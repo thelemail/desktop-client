@@ -125,3 +125,112 @@ fn text_quote_split_matches_web() {
         check_split(&case, thelemail_render::split_quoted_text(&case.input));
     }
 }
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Source {
+    from_display: String,
+    from_address: String,
+    to_line: String,
+    cc_line: Option<String>,
+    epoch: i64,
+    subject: String,
+    html: Option<String>,
+    text: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Build {
+    locale: String,
+    zone: String,
+    date_format: String,
+    time_format: String,
+    source: usize,
+    reply_attribution: String,
+    reply_quote_html: String,
+    reply_quote_text: String,
+    forward_quote_html: String,
+    forward_quote_text: String,
+}
+
+#[derive(Deserialize)]
+struct Builds {
+    sources: Vec<Source>,
+    builds: Vec<Build>,
+    snippets: Vec<Pair<String, String>>,
+}
+
+#[test]
+fn quote_builders_match_web() {
+    use thelemail_i18n::{DateFormat, DateStyle, Locale, TimeFormat};
+    let all = load::<Builds>("quote-build.json");
+    let sources: Vec<thelemail_render::QuoteSource> = all
+        .sources
+        .into_iter()
+        .map(|s| thelemail_render::QuoteSource {
+            from_display: s.from_display,
+            from_address: s.from_address,
+            to_line: s.to_line,
+            cc_line: s.cc_line,
+            epoch_ms: s.epoch,
+            subject: s.subject,
+            html: s.html,
+            text: s.text,
+        })
+        .collect();
+    for b in all.builds {
+        let style = DateStyle {
+            locale: Locale::parse(&b.locale).unwrap(),
+            date_format: match b.date_format.as_str() {
+                "dmy" => DateFormat::Dmy,
+                "mdy" => DateFormat::Mdy,
+                _ => DateFormat::Iso,
+            },
+            time_format: if b.time_format == "12" {
+                TimeFormat::H12
+            } else {
+                TimeFormat::H24
+            },
+            time_zone: jiff::tz::TimeZone::get(&b.zone).unwrap(),
+        };
+        let src = &sources[b.source];
+        let label = format!(
+            "{} {} {} {} #{}",
+            b.locale, b.zone, b.date_format, b.time_format, b.source
+        );
+        assert_eq!(
+            thelemail_render::reply_attribution(src, &style),
+            b.reply_attribution,
+            "{label}"
+        );
+        assert_eq!(
+            thelemail_render::reply_quote_html(src, &style),
+            b.reply_quote_html,
+            "{label}"
+        );
+        assert_eq!(
+            thelemail_render::reply_quote_text(src, &style),
+            b.reply_quote_text,
+            "{label}"
+        );
+        assert_eq!(
+            thelemail_render::forward_quote_html(src, &style),
+            b.forward_quote_html,
+            "{label}"
+        );
+        assert_eq!(
+            thelemail_render::forward_quote_text(src, &style),
+            b.forward_quote_text,
+            "{label}"
+        );
+    }
+    for case in all.snippets {
+        assert_eq!(
+            thelemail_render::snippet_source(&case.input),
+            case.output,
+            "{:?}",
+            case.input
+        );
+    }
+}

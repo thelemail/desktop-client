@@ -7756,9 +7756,11 @@ dependencies = [
  "cssparser",
  "form_urlencoded",
  "html5ever 0.40.1",
+ "jiff",
  "regex",
  "serde",
  "serde_json",
+ "thelemail-i18n",
  "thelemail-mime",
  "url",
 ]
