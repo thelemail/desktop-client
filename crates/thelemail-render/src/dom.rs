@@ -49,6 +49,7 @@ pub(crate) struct Node {
 pub(crate) struct Dom {
     pub nodes: Vec<Node>,
     pub truncated: bool,
+    pub quirks: bool,
 }
 
 const MAX_PARSER_DEPTH: u32 = 4096;
@@ -154,8 +155,60 @@ impl Dom {
         self.nodes[id].first_child
     }
 
+    pub fn last_child(&self, id: NodeId) -> Option<NodeId> {
+        self.nodes[id].last_child
+    }
+
     pub fn next_sibling(&self, id: NodeId) -> Option<NodeId> {
         self.nodes[id].next
+    }
+
+    pub fn prev_sibling(&self, id: NodeId) -> Option<NodeId> {
+        self.nodes[id].prev
+    }
+
+    pub fn parent(&self, id: NodeId) -> Option<NodeId> {
+        self.nodes[id].parent
+    }
+
+    pub fn create_html_element(&mut self, local: &str) -> NodeId {
+        self.push(Data::Element {
+            name: QualName::new(None, ns!(html), LocalName::from(local)),
+            attrs: Vec::new(),
+            template: None,
+            annotation_xml_html: false,
+        })
+    }
+
+    pub fn shallow_clone(&mut self, id: NodeId) -> NodeId {
+        let data = match &self.nodes[id].data {
+            Data::Element {
+                name,
+                attrs,
+                template,
+                annotation_xml_html,
+            } => {
+                let (name, attrs, has_template, annotation_xml_html) = (
+                    name.clone(),
+                    attrs.clone(),
+                    template.is_some(),
+                    *annotation_xml_html,
+                );
+                let template = has_template.then(|| self.push(Data::Fragment));
+                Data::Element {
+                    name,
+                    attrs,
+                    template,
+                    annotation_xml_html,
+                }
+            }
+            Data::Text(text) => Data::Text(text.clone()),
+            Data::Comment(text) => Data::Comment(text.clone()),
+            Data::Document => Data::Document,
+            Data::Doctype => Data::Doctype,
+            Data::Fragment => Data::Fragment,
+        };
+        self.push(data)
     }
 
     pub fn detach(&mut self, id: NodeId) {
@@ -275,9 +328,19 @@ impl Dom {
         out
     }
 
+    pub fn outer_html(&self, id: NodeId) -> String {
+        let mut out = String::new();
+        self.serialize_steps(vec![Step::Open(id)], false, &mut out);
+        out
+    }
+
     pub fn serialize_children(&self, root: NodeId, sorted_attrs: bool, out: &mut String) {
+        let content_root = self.template_contents(root).unwrap_or(root);
+        self.serialize_steps(self.child_steps(content_root), sorted_attrs, out);
+    }
+
+    fn serialize_steps(&self, mut stack: Vec<Step>, sorted_attrs: bool, out: &mut String) {
         let content_root = |id: NodeId| self.template_contents(id).unwrap_or(id);
-        let mut stack: Vec<Step> = self.child_steps(content_root(root));
         while let Some(step) = stack.pop() {
             match step {
                 Step::Close(id) => {
@@ -435,6 +498,7 @@ impl ElemName for NameRef<'_> {
 }
 
 struct Sink {
+    quirks: Cell<bool>,
     dom: RefCell<Dom>,
     depth: RefCell<Vec<u32>>,
     work: Cell<u64>,
@@ -479,7 +543,9 @@ impl TreeSink for Sink {
     type ElemName<'a> = NameRef<'a>;
 
     fn finish(self) -> Dom {
-        self.dom.into_inner()
+        let mut dom = self.dom.into_inner();
+        dom.quirks = self.quirks.get();
+        dom
     }
 
     fn parse_error(&self, _msg: Cow<'static, str>) {}
@@ -567,7 +633,9 @@ impl TreeSink for Sink {
         x == y
     }
 
-    fn set_quirks_mode(&self, _mode: QuirksMode) {}
+    fn set_quirks_mode(&self, mode: QuirksMode) {
+        self.quirks.set(mode == QuirksMode::Quirks);
+    }
 
     fn append_before_sibling(&self, sibling: &NodeId, new_node: NodeOrText<NodeId>) {
         let Some(parent) = self.dom.borrow().nodes[*sibling].parent else {
@@ -637,6 +705,7 @@ pub(crate) fn parse(html: &str) -> Dom {
     };
     let exceeded = std::rc::Rc::new(Cell::new(false));
     let sink = Sink {
+        quirks: Cell::new(false),
         dom: RefCell::new(dom),
         depth: RefCell::new(Vec::new()),
         work: Cell::new(0),

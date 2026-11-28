@@ -4,7 +4,7 @@ use serde::Deserialize;
 use thelemail_mime::{InlinePart, InlineParts};
 
 use crate::invariants::{check_body, check_css, check_signature, rendered_violations};
-use crate::{SanitizeOptions, sanitize_html};
+use crate::{SanitizeOptions, sanitize_html, split_quoted_html, split_quoted_text};
 
 #[derive(Deserialize)]
 struct Vector {
@@ -157,4 +157,80 @@ fn checker_flags_the_raw_corpus() {
         unflagged,
         ["attr-breakouts", "is-attribute", "attributename"]
     );
+}
+
+#[test]
+fn quote_split_stays_bounded() {
+    let budget = Duration::from_secs(if cfg!(debug_assertions) { 30 } else { 3 });
+    let attribution = "<div>On Tue, Bo wrote:</div>";
+    let cases = [
+        (
+            "empty trailing quotes",
+            format!("<p>Ok</p>{}", "<blockquote></blockquote>".repeat(50_000)),
+        ),
+        (
+            "attributed quotes",
+            format!(
+                "<p>Ok</p>{}",
+                format!("{attribution}<blockquote>x</blockquote><p>y</p>").repeat(20_000)
+            ),
+        ),
+        (
+            "unattributed quotes",
+            "<blockquote>x</blockquote>".repeat(50_000),
+        ),
+        (
+            "deep then wide",
+            format!(
+                "{}{}",
+                "<div>".repeat(3_000),
+                "<blockquote></blockquote>".repeat(30_000)
+            ),
+        ),
+        (
+            "deep last children",
+            format!(
+                "{}x{}<blockquote>q</blockquote>",
+                "<div><p>a</p><div>".repeat(1_500),
+                "</div></div>".repeat(1_500)
+            ),
+        ),
+        ("header storm", "<div>From: a<br>x</div>".repeat(30_000)),
+        (
+            "whitespace before quote",
+            format!("<p>{}x</p><blockquote>q</blockquote>", " ".repeat(4 << 20)),
+        ),
+        (
+            "long attribution text",
+            format!(
+                "<p>{}</p>{}",
+                "word ".repeat(200_000),
+                "<blockquote>q</blockquote>".repeat(10_000)
+            ),
+        ),
+    ];
+    for (name, html) in cases {
+        let started = Instant::now();
+        let split = split_quoted_html(&html);
+        let elapsed = started.elapsed();
+        assert!(elapsed < budget, "{name} took {elapsed:?}");
+        assert!(!split.main.is_empty(), "{name}");
+    }
+    let text_cases = [
+        (
+            "many quote lines",
+            format!("On Mon, Ada wrote:\n{}", "> x\n".repeat(200_000)),
+        ),
+        ("many header lines", "From: a\n".repeat(200_000)),
+        (
+            "long lines",
+            format!("On {} wrote:\n> x", "y".repeat(4 << 20)),
+        ),
+    ];
+    for (name, text) in text_cases {
+        let started = Instant::now();
+        split_quoted_text(&text);
+        let elapsed = started.elapsed();
+        assert!(elapsed < budget, "{name} took {elapsed:?}");
+    }
 }

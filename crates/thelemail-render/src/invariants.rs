@@ -1,7 +1,7 @@
 use crate::dom::{self, DOCUMENT, Data, Dom, NodeId};
 use crate::{
     InlinePart, InlineParts, SanitizeOptions, build_src_doc, sanitize_html,
-    sanitize_signature_html, scrub_css,
+    sanitize_signature_html, scrub_css, split_quoted_html,
 };
 
 const FORBIDDEN_TAGS: [&str; 19] = [
@@ -153,7 +153,18 @@ pub fn check_body(input: &str) -> Result<(), String> {
             "not a fixed point\n  once:  {once}\n  twice: {twice}"
         ));
     }
-    settles_after_one_parse(&once)
+    settles_after_one_parse(&once)?;
+    let split = split_quoted_html(&once);
+    for part in [Some(&split.main), split.quoted.as_ref()]
+        .into_iter()
+        .flatten()
+    {
+        let found = rendered_violations(part, false);
+        if !found.is_empty() {
+            return Err(format!("{found:?}\n  split part: {part}\n  from: {once}"));
+        }
+    }
+    Ok(())
 }
 
 pub fn check_signature(input: &str) -> Result<(), String> {

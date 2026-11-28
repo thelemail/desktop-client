@@ -197,3 +197,77 @@ fn allowlists_are_dompurify_defaults() {
     assert_eq!(owned(&URI_SAFE_ATTRS), set(&[&p.uri_safe_attrs], true));
     assert_eq!(owned(&CLOBBER_NAMES), set(&[&p.clobber_names], false));
 }
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RenderSplit {
+    name: String,
+    html: Option<String>,
+    text: Option<String>,
+    src_doc: String,
+    content_html: Option<String>,
+    content_text: Option<String>,
+    quoted: Option<String>,
+    forwarded: bool,
+}
+
+fn same_document(rust: &str, web: &str) -> bool {
+    let split = |doc: &str| -> Option<(String, String)> {
+        let open = doc.find("<body>")? + "<body>".len();
+        let close = doc.rfind("</body></html>")?;
+        Some((doc[..open].to_owned(), doc[open..close].to_owned()))
+    };
+    match (split(rust), split(web)) {
+        (Some((rust_head, rust_body)), Some((web_head, web_body))) => {
+            rust_head == web_head && same_dom(&rust_body, &web_body)
+        }
+        _ => false,
+    }
+}
+
+#[test]
+fn rendered_split_matches_web() {
+    let base = crate::base_style();
+    let lean = |doc: &str| doc.replace(&base, "");
+    for case in load::<Vec<RenderSplit>>("render-split.json") {
+        let rendered = crate::render_body(
+            crate::BodySource::Parts {
+                html: case.html.as_deref(),
+                text: case.text.as_deref(),
+            },
+            crate::RenderOptions {
+                strip_tracking: true,
+                utc_offset_seconds: 0,
+            },
+        );
+        assert!(
+            same_document(&lean(&rendered.src_doc), &case.src_doc),
+            "{}\n{}\n{}",
+            case.name,
+            lean(&rendered.src_doc),
+            case.src_doc
+        );
+        match (rendered.quoted_src_doc.as_deref(), case.quoted.as_deref()) {
+            (Some(rust), Some(web)) => assert!(
+                same_document(&lean(rust), web),
+                "{}\n{}\n{web}",
+                case.name,
+                lean(rust)
+            ),
+            (rust, web) => assert_eq!(rust.is_some(), web.is_some(), "{}", case.name),
+        }
+        assert_eq!(rendered.forwarded, case.forwarded, "{}", case.name);
+        if case.html.is_some() {
+            match (
+                rendered.content_html.as_deref(),
+                case.content_html.as_deref(),
+            ) {
+                (Some(rust), Some(web)) => assert!(same_dom(rust, web), "{}", case.name),
+                (rust, web) => assert_eq!(rust.is_some(), web.is_some(), "{}", case.name),
+            }
+        }
+        if case.text.is_some() {
+            assert_eq!(rendered.content_text, case.content_text, "{}", case.name);
+        }
+    }
+}

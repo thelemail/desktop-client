@@ -3,6 +3,7 @@ use thelemail_mime::{BodyOptions, InlineParts, parse_body};
 use crate::designed::looks_designed;
 use crate::js;
 use crate::plain::plain_to_html;
+use crate::quote_split::{SplitKind, split_quoted_html, split_quoted_text};
 use crate::sanitize::{SanitizeOptions, sanitize_html};
 
 const PLAIN_DARK: &str = r#":root[data-theme="dark"]:not(.designed)"#;
@@ -102,6 +103,8 @@ pub struct RenderOptions {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RenderedBody {
     pub src_doc: String,
+    pub quoted_src_doc: Option<String>,
+    pub forwarded: bool,
     pub designed: bool,
     pub content_html: Option<String>,
     pub content_text: Option<String>,
@@ -138,6 +141,8 @@ pub fn render_body(source: BodySource<'_>, options: RenderOptions) -> RenderedBo
     };
     let has_html = !is_blank(html.as_deref());
     let has_text = !is_blank(text.as_deref());
+    let mut quoted_src_doc = None;
+    let mut forwarded = false;
     let (body, wrap_plain, content_html) = if has_html {
         let sanitized = sanitize_html(
             html.as_deref().unwrap_or_default(),
@@ -146,23 +151,36 @@ pub fn render_body(source: BodySource<'_>, options: RenderOptions) -> RenderedBo
                 strip_tracking: options.strip_tracking,
             },
         );
-        (
-            sanitized.clone(),
-            false,
-            Some(sanitized).filter(|s| !s.is_empty()),
-        )
+        let split = split_quoted_html(&sanitized);
+        match (split.kind, split.quoted) {
+            (SplitKind::Quoted, Some(quoted)) if !quoted.is_empty() => {
+                quoted_src_doc = Some(build_src_doc(&quoted, false));
+            }
+            (SplitKind::Forwarded, _) => forwarded = true,
+            _ => {}
+        }
+        (split.main, false, Some(sanitized).filter(|s| !s.is_empty()))
     } else if has_text {
-        (
-            plain_to_html(text.as_deref().unwrap_or_default()),
-            true,
-            None,
-        )
+        let full = text.as_deref().unwrap_or_default();
+        let split = split_quoted_text(full);
+        match (split.kind, split.quoted) {
+            (SplitKind::Quoted, Some(quoted)) if !quoted.is_empty() => {
+                quoted_src_doc = Some(build_src_doc(&plain_to_html(&quoted), true));
+                (plain_to_html(&split.main), true, None)
+            }
+            (kind, _) => {
+                forwarded = kind == SplitKind::Forwarded;
+                (plain_to_html(full), true, None)
+            }
+        }
     } else {
         (EMPTY_BODY.to_owned(), true, None)
     };
     RenderedBody {
         designed: !wrap_plain && looks_designed(&body),
         src_doc: build_src_doc(&body, wrap_plain),
+        quoted_src_doc,
+        forwarded,
         content_html,
         content_text: if has_text { text } else { None },
         inline,

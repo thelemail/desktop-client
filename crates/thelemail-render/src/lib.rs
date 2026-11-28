@@ -14,6 +14,7 @@ mod invariants;
 mod js;
 mod plain;
 mod policy;
+mod quote_split;
 mod sanitize;
 mod tracking;
 
@@ -30,6 +31,7 @@ pub use document::{
 };
 pub use plain::plain_to_html;
 pub use policy::{Resource, opens_externally, resolve_resource};
+pub use quote_split::{QuoteSplit, SplitKind, split_quoted_html, split_quoted_text};
 pub use sanitize::{MAX_ELEMENT_DEPTH, SanitizeOptions, sanitize_html, sanitize_signature_html};
 pub use thelemail_mime::{InlinePart, InlineParts};
 pub use tracking::{TRACKING_PARAMS, strip_tracking_params};

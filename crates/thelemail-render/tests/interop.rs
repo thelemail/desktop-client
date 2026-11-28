@@ -80,3 +80,48 @@ fn reader_document_matches_web() {
         );
     }
 }
+
+#[derive(Deserialize)]
+struct SplitCase {
+    name: String,
+    input: String,
+    kind: String,
+    #[serde(rename = "mainHtml")]
+    main: String,
+    #[serde(rename = "quotedHtml")]
+    quoted: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct Splits {
+    html: Vec<SplitCase>,
+    text: Vec<SplitCase>,
+}
+
+fn kind_name(kind: thelemail_render::SplitKind) -> &'static str {
+    match kind {
+        thelemail_render::SplitKind::Quoted => "quoted",
+        thelemail_render::SplitKind::Forwarded => "forwarded",
+        thelemail_render::SplitKind::None => "none",
+    }
+}
+
+fn check_split(case: &SplitCase, got: thelemail_render::QuoteSplit) {
+    assert_eq!(kind_name(got.kind), case.kind, "{}", case.name);
+    assert_eq!(got.main, case.main, "{}", case.name);
+    assert_eq!(got.quoted, case.quoted, "{}", case.name);
+}
+
+#[test]
+fn html_quote_split_matches_web() {
+    for case in load::<Splits>("quote-split.json").html {
+        check_split(&case, thelemail_render::split_quoted_html(&case.input));
+    }
+}
+
+#[test]
+fn text_quote_split_matches_web() {
+    for case in load::<Splits>("quote-split.json").text {
+        check_split(&case, thelemail_render::split_quoted_text(&case.input));
+    }
+}
