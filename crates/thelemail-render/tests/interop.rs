@@ -234,3 +234,90 @@ fn quote_builders_match_web() {
         );
     }
 }
+
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+enum Fold {
+    Focus {
+        spec: String,
+        preferred: Option<String>,
+        output: Option<String>,
+    },
+    Initial {
+        spec: String,
+        focus: Option<String>,
+        output: Vec<String>,
+    },
+    Rows {
+        spec: String,
+        open: Vec<String>,
+        revealed: bool,
+        output: Vec<Vec<usize>>,
+    },
+}
+
+fn fold_entries(spec: &str) -> Vec<thelemail_render::FoldEntry> {
+    spec.chars()
+        .enumerate()
+        .map(|(i, c)| thelemail_render::FoldEntry {
+            id: match c {
+                '_' => None,
+                '0' => Some(String::new()),
+                _ => Some(format!("m{i}")),
+            },
+            unread: matches!(c, 'u' | 'U'),
+            me: matches!(c, 'M' | 'U'),
+        })
+        .collect()
+}
+
+#[test]
+fn thread_fold_matches_web() {
+    for case in load::<Vec<Fold>>("thread-fold.json") {
+        match case {
+            Fold::Focus {
+                spec,
+                preferred,
+                output,
+            } => {
+                let entries = fold_entries(&spec);
+                assert_eq!(
+                    thelemail_render::focus_id_of(&entries, preferred.as_deref()),
+                    output.as_deref(),
+                    "{spec} {preferred:?}"
+                );
+            }
+            Fold::Initial {
+                spec,
+                focus,
+                output,
+            } => {
+                let entries = fold_entries(&spec);
+                assert_eq!(
+                    thelemail_render::initial_open_ids(&entries, focus.as_deref()),
+                    output,
+                    "{spec} {focus:?}"
+                );
+            }
+            Fold::Rows {
+                spec,
+                open,
+                revealed,
+                output,
+            } => {
+                let entries = fold_entries(&spec);
+                let open: std::collections::HashSet<String> = open.into_iter().collect();
+                let rows: Vec<Vec<usize>> = thelemail_render::fold_rows(&entries, &open, revealed)
+                    .into_iter()
+                    .map(|row| match row {
+                        thelemail_render::FoldRow::Entry(i) => vec![i],
+                        thelemail_render::FoldRow::Fold { start, count } => {
+                            vec![start, count]
+                        }
+                    })
+                    .collect();
+                assert_eq!(rows, output, "{spec} {open:?} {revealed}");
+            }
+        }
+    }
+}
