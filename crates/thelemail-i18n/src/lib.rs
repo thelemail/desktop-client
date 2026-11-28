@@ -1,8 +1,10 @@
+pub mod dates;
 mod locale;
 pub mod messages;
 pub mod plural;
 pub mod rich;
 
+pub use dates::{DateFormat, DateStyle, TimeFormat};
 pub use locale::{Locale, locale, set_locale};
 pub use messages as m;
 pub use rich::{Rich, Run};
