@@ -25,6 +25,7 @@ thelemail-mime = { path = "../thelemail-mime" }
 thelemail-keystore = { path = "../thelemail-keystore" }
 thelemail-store = { path = "../thelemail-store" }
 thelemail-state = { path = "../thelemail-state" }
+thelemail-trust = { path = "../thelemail-trust" }
 thiserror.workspace = true
 tokio = { workspace = true }
 tracing.workspace = true
@@ -75,5 +76,5 @@ reqwest = { workspace = true, features = ["blocking", "json"] }
 dataview = "1.1"
 pelite = "0.10.0"
 tempfile = "3"
-thelemail-trust = { path = "../thelemail-trust", features = ["testkit"] }
+thelemail-trust = { path = "../thelemail-trust", features = ["testkit", "devroot"] }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time", "net", "io-util"] }

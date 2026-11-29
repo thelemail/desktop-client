@@ -1,6 +1,7 @@
 pub mod account;
 pub mod api;
 pub mod avatars;
+pub mod directory;
 pub mod ids;
 pub mod keychain;
 pub mod keystore;

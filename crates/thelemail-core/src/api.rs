@@ -2,6 +2,7 @@ pub mod account_settings;
 mod auth;
 pub mod billing;
 mod client;
+pub mod directory;
 mod error;
 pub mod me;
 pub(crate) mod wire;
