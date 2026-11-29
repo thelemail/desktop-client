@@ -49,6 +49,11 @@ pub static MIGRATIONS: &[Migration] = &[
         name: "avatars",
         up: m0008_avatars,
     },
+    Migration {
+        version: 9,
+        name: "directory_seen",
+        up: m0009_directory_seen,
+    },
 ];
 
 pub fn migrate(conn: &Connection) -> Result<(), StoreError> {
@@ -100,6 +105,27 @@ fn m0007_reply_to(tx: &Transaction) -> rusqlite::Result<()> {
     tx.execute_batch(
         "ALTER TABLE messages ADD COLUMN reply_to_json TEXT NOT NULL DEFAULT '[]';
          UPDATE sync_state SET cursor = NULL;",
+    )
+}
+
+fn m0009_directory_seen(tx: &Transaction) -> rusqlite::Result<()> {
+    tx.execute_batch(
+        "CREATE TABLE directory_seen (
+           address         TEXT PRIMARY KEY,
+           version         INTEGER NOT NULL,
+           key_fingerprint TEXT NOT NULL,
+           account_id      TEXT,
+           first_seen_at   INTEGER NOT NULL,
+           last_seen_at    INTEGER NOT NULL
+         ) WITHOUT ROWID;
+         CREATE TABLE directory_own_seen (
+           address         TEXT PRIMARY KEY,
+           version         INTEGER NOT NULL,
+           key_fingerprint TEXT NOT NULL,
+           account_id      TEXT,
+           first_seen_at   INTEGER NOT NULL,
+           last_seen_at    INTEGER NOT NULL
+         ) WITHOUT ROWID;",
     )
 }
 

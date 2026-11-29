@@ -1,0 +1,77 @@
+use rusqlite::{Connection, OptionalExtension, params};
+
+use crate::db::StoreError;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Pins {
+    Contacts,
+    Own,
+}
+
+impl Pins {
+    fn table(self) -> &'static str {
+        match self {
+            Self::Contacts => "directory_seen",
+            Self::Own => "directory_own_seen",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SeenRecord {
+    pub address: String,
+    pub version: u64,
+    pub key_fingerprint: String,
+    pub account_id: Option<String>,
+    pub first_seen_at: i64,
+    pub last_seen_at: i64,
+}
+
+pub fn seen(
+    conn: &Connection,
+    pins: Pins,
+    address: &str,
+) -> Result<Option<SeenRecord>, StoreError> {
+    let sql = format!(
+        "SELECT address, version, key_fingerprint, account_id, first_seen_at, last_seen_at \
+         FROM {} WHERE address = ?1",
+        pins.table()
+    );
+    Ok(conn
+        .query_row(&sql, [address], |row| {
+            Ok(SeenRecord {
+                address: row.get(0)?,
+                version: u64::try_from(row.get::<_, i64>(1)?).unwrap_or(0),
+                key_fingerprint: row.get(2)?,
+                account_id: row.get(3)?,
+                first_seen_at: row.get(4)?,
+                last_seen_at: row.get(5)?,
+            })
+        })
+        .optional()?)
+}
+
+pub fn upsert_seen(conn: &Connection, pins: Pins, record: &SeenRecord) -> Result<(), StoreError> {
+    let sql = format!(
+        "INSERT INTO {} (address, version, key_fingerprint, account_id, first_seen_at, last_seen_at) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6) \
+         ON CONFLICT(address) DO UPDATE SET version = excluded.version, \
+         key_fingerprint = excluded.key_fingerprint, account_id = excluded.account_id, \
+         first_seen_at = excluded.first_seen_at, last_seen_at = excluded.last_seen_at",
+        pins.table()
+    );
+    let version = i64::try_from(record.version)
+        .map_err(|_| StoreError::Sqlite(rusqlite::Error::IntegralValueOutOfRange(1, i64::MAX)))?;
+    conn.execute(
+        &sql,
+        params![
+            record.address,
+            version,
+            record.key_fingerprint,
+            record.account_id,
+            record.first_seen_at,
+            record.last_seen_at
+        ],
+    )?;
+    Ok(())
+}
