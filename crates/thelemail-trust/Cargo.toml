@@ -7,6 +7,7 @@ license.workspace = true
 
 [features]
 testkit = ["thelemail-trust-sys/testkit"]
+devroot = ["thelemail-trust-sys/devroot"]
 
 [dependencies]
 serde.workspace = true

@@ -101,11 +101,16 @@ fn testkit() -> bool {
     env::var_os("CARGO_FEATURE_TESTKIT").is_some()
 }
 
+fn devroot() -> bool {
+    env::var_os("CARGO_FEATURE_DEVROOT").is_some()
+}
+
 fn go_build(module: &Path, mode: &str, artifact: &Path, extra: &[&str]) -> Command {
-    let tags = if testkit() {
-        "-tags=testexports"
-    } else {
-        "-tags="
+    let tags = match (testkit(), devroot()) {
+        (true, true) => "-tags=testexports,devroot",
+        (true, false) => "-tags=testexports",
+        (false, true) => "-tags=devroot",
+        (false, false) => "-tags=",
     };
     let mut cmd = go();
     cmd.current_dir(module)
