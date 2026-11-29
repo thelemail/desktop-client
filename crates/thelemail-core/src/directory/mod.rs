@@ -5,6 +5,9 @@ pub mod retired;
 pub mod roots;
 pub mod verify;
 
+#[cfg(test)]
+mod tests;
+
 use std::sync::Arc;
 
 use serde::Serialize;

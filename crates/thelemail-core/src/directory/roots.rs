@@ -30,7 +30,14 @@ impl Root {
     }
 }
 
+#[cfg(test)]
+pub(crate) static TEST_ROOT: OnceLock<Root> = OnceLock::new();
+
 pub fn directory_root() -> Option<&'static Root> {
+    #[cfg(test)]
+    if let Some(root) = TEST_ROOT.get() {
+        return Some(root);
+    }
     static ROOT: OnceLock<Option<Root>> = OnceLock::new();
     ROOT.get_or_init(|| Root::from_armored(DIRECTORY_SIGNING_KEY))
         .as_ref()
@@ -38,4 +45,31 @@ pub fn directory_root() -> Option<&'static Root> {
 
 pub(crate) fn js_trim(value: &str) -> &str {
     value.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_embedded_root_is_the_one_trust_compiles_in() {
+        let dir = std::process::Command::new(std::env::var("GO").unwrap_or_else(|_| "go".into()))
+            .current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../trust"))
+            .args(["list", "-m", "-f", "{{.Dir}}", "github.com/thelemail/trust"])
+            .output()
+            .expect("go list");
+        assert!(
+            dir.status.success(),
+            "{}",
+            String::from_utf8_lossy(&dir.stderr)
+        );
+        let dir = String::from_utf8(dir.stdout).expect("utf-8");
+        let compiled = std::fs::read_to_string(
+            std::path::Path::new(dir.trim()).join("roots/directory-signing-key.asc"),
+        )
+        .expect("trust root");
+        assert_eq!(compiled.trim(), DIRECTORY_SIGNING_KEY.trim());
+        let root = Root::from_armored(DIRECTORY_SIGNING_KEY).expect("embedded root");
+        assert_eq!(root.fingerprint.len(), 64);
+    }
 }
