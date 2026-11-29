@@ -111,7 +111,7 @@ fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
     era * 146_097 + doe - 719_468
 }
 
-pub(crate) fn timestamp_millis(value: &str) -> Option<i64> {
+pub fn timestamp_millis(value: &str) -> Option<i64> {
     let b = value.as_bytes();
     if b.len() != 20 || b[4] != b'-' || b[7] != b'-' || b[10] != b'T' || b[13] != b':' {
         return None;
