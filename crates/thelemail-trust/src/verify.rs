@@ -1,0 +1,217 @@
+use serde::de::DeserializeOwned;
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
+
+use crate::{Family, TrustError, call};
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Failure {
+    #[serde(rename = "failure")]
+    pub code: String,
+    #[serde(default)]
+    pub detail: Option<String>,
+    #[serde(default)]
+    pub version: Option<u64>,
+    #[serde(default)]
+    pub statement: Option<Map<String, Value>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Verdict<T> {
+    Accepted(T),
+    Refused(Failure),
+}
+
+impl<T> Verdict<T> {
+    pub fn accepted(self) -> Option<T> {
+        match self {
+            Self::Accepted(value) => Some(value),
+            Self::Refused(_) => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KeyTransition {
+    pub previous_key_fingerprint: String,
+    pub retired_at: String,
+    pub signature: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Statement {
+    pub account_id: String,
+    pub address: String,
+    pub issued_at: String,
+    pub key_algorithm: String,
+    pub key_fingerprint: String,
+    #[serde(default)]
+    pub key_transitions: Vec<KeyTransition>,
+    pub signing_key_fingerprint: String,
+    pub version: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Directory {
+    pub statement: Statement,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Signed {
+    pub statement: Map<String, Value>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Delegation<'a> {
+    pub statement: &'a str,
+    pub statement_signature: &'a str,
+    pub public_key_armored: &'a str,
+    pub id: &'a str,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct Transition<'a> {
+    pub account_id: &'a str,
+    pub new_key_fingerprint: &'a str,
+    pub previous_key_fingerprint: &'a str,
+    pub signature: &'a str,
+    pub previous_public_key: &'a str,
+}
+
+fn verdict<T: DeserializeOwned>(request: &Value) -> Result<Verdict<T>, TrustError> {
+    let result: Value = call(Family::Trust, request)?;
+    if result.get("failure").is_some() {
+        return serde_json::from_value(result)
+            .map(Verdict::Refused)
+            .map_err(|_| TrustError::Response);
+    }
+    serde_json::from_value(result)
+        .map(Verdict::Accepted)
+        .map_err(|_| TrustError::Response)
+}
+
+pub fn directory(
+    statement_raw: &str,
+    signature: &str,
+    public_key: &str,
+    address: &str,
+    signing_key: &str,
+) -> Result<Verdict<Directory>, TrustError> {
+    verdict(&serde_json::json!({
+        "op": "directory",
+        "statementRaw": statement_raw,
+        "signature": signature,
+        "publicKey": public_key,
+        "address": address,
+        "signingKey": signing_key,
+    }))
+}
+
+pub fn key_transition(t: Transition<'_>) -> Result<Verdict<()>, TrustError> {
+    let out: Verdict<Map<String, Value>> = verdict(&serde_json::json!({
+        "op": "keyTransition",
+        "accountId": t.account_id,
+        "newKeyFingerprint": t.new_key_fingerprint,
+        "previousKeyFingerprint": t.previous_key_fingerprint,
+        "signature": t.signature,
+        "previousPublicKey": t.previous_public_key,
+    }))?;
+    Ok(match out {
+        Verdict::Accepted(_) => Verdict::Accepted(()),
+        Verdict::Refused(f) => Verdict::Refused(f),
+    })
+}
+
+pub fn delegation(
+    d: Delegation<'_>,
+    address: &str,
+    received_at_unix: i64,
+    min_version: u64,
+    signing_key: &str,
+) -> Result<Verdict<Signed>, TrustError> {
+    verdict(&serde_json::json!({
+        "op": "delegation",
+        "delegation": d,
+        "address": address,
+        "receivedAt": received_at_unix,
+        "minVersion": min_version,
+        "signingKey": signing_key,
+    }))
+}
+
+pub fn read_delegation(
+    d: Delegation<'_>,
+    address: &str,
+    now_unix: i64,
+    min_version: u64,
+    signing_key: &str,
+) -> Result<Verdict<Signed>, TrustError> {
+    verdict(&serde_json::json!({
+        "op": "readDelegation",
+        "delegation": d,
+        "address": address,
+        "nowUnix": now_unix,
+        "minVersion": min_version,
+        "signingKey": signing_key,
+    }))
+}
+
+pub fn sender_mismatch(pairs: &[(&str, &str)]) -> Result<Vec<bool>, TrustError> {
+    #[derive(Deserialize)]
+    struct Out {
+        mismatch: Vec<bool>,
+    }
+    let pairs: Vec<Value> = pairs
+        .iter()
+        .map(|(attested, claimed)| serde_json::json!({"attested": attested, "claimed": claimed}))
+        .collect();
+    let out: Out = call(
+        Family::Trust,
+        &serde_json::json!({"op": "senderMismatch", "pairs": pairs}),
+    )?;
+    if out.mismatch.len() != pairs.len() {
+        return Err(TrustError::Response);
+    }
+    Ok(out.mismatch)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_malformed_statement_is_a_refusal_not_an_error() {
+        let out = directory("", "", "", "a@thelemail.test", "").expect("bridge answers");
+        match out {
+            Verdict::Refused(f) => assert_eq!(f.code, "statementMalformed"),
+            Verdict::Accepted(_) => panic!("empty statement accepted"),
+        }
+    }
+
+    #[test]
+    fn a_transition_without_a_signature_is_malformed() {
+        let out = key_transition(Transition {
+            account_id: "a",
+            new_key_fingerprint: "b",
+            previous_key_fingerprint: "c",
+            signature: "!",
+            previous_public_key: "",
+        })
+        .expect("bridge answers");
+        assert!(matches!(out, Verdict::Refused(f) if f.code == "malformed"));
+    }
+
+    #[test]
+    fn sender_pairs_come_back_in_order() {
+        let out = sender_mismatch(&[
+            ("nora@thelemail.test", "NORA@thelemail.test"),
+            ("nora@thelemail.test", "zoe@thelemail.test"),
+            ("", "zoe@thelemail.test"),
+        ])
+        .expect("bridge answers");
+        assert_eq!(out, vec![false, true, false]);
+    }
+}
