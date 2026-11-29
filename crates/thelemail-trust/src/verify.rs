@@ -11,6 +11,8 @@ pub struct Failure {
     #[serde(default)]
     pub detail: Option<String>,
     #[serde(default)]
+    pub field: Option<String>,
+    #[serde(default)]
     pub version: Option<u64>,
     #[serde(default)]
     pub statement: Option<Map<String, Value>>,
@@ -79,6 +81,25 @@ pub struct Transition<'a> {
     pub previous_key_fingerprint: &'a str,
     pub signature: &'a str,
     pub previous_public_key: &'a str,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KeyInfo {
+    pub fingerprint: String,
+    pub version: u8,
+    pub label: String,
+    #[serde(default)]
+    pub user_ids: Vec<String>,
+    #[serde(default)]
+    pub private: bool,
+}
+
+pub fn inspect(armored: &str) -> Result<KeyInfo, TrustError> {
+    call(
+        Family::Keys,
+        &serde_json::json!({"op": "inspect", "armored": armored}),
+    )
 }
 
 fn verdict<T: DeserializeOwned>(request: &Value) -> Result<Verdict<T>, TrustError> {
@@ -202,6 +223,11 @@ mod tests {
         })
         .expect("bridge answers");
         assert!(matches!(out, Verdict::Refused(f) if f.code == "malformed"));
+    }
+
+    #[test]
+    fn an_unreadable_key_does_not_inspect() {
+        assert!(inspect("not a key").is_err());
     }
 
     #[test]
