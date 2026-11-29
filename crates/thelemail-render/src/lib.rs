@@ -14,7 +14,10 @@ mod invariants;
 mod js;
 mod plain;
 mod policy;
+mod quote;
+mod quote_split;
 mod sanitize;
+mod thread_fold;
 mod tracking;
 
 #[cfg(feature = "fuzzing")]
@@ -30,6 +33,12 @@ pub use document::{
 };
 pub use plain::plain_to_html;
 pub use policy::{Resource, opens_externally, resolve_resource};
+pub use quote::{
+    FORWARD_MARKER, QuoteSource, forward_quote_html, forward_quote_text, reply_attribution,
+    reply_quote_html, reply_quote_text, snippet_source, stripped_subject,
+};
+pub use quote_split::{QuoteSplit, SplitKind, split_quoted_html, split_quoted_text};
 pub use sanitize::{MAX_ELEMENT_DEPTH, SanitizeOptions, sanitize_html, sanitize_signature_html};
 pub use thelemail_mime::{InlinePart, InlineParts};
+pub use thread_fold::{FoldEntry, FoldRow, focus_id_of, fold_rows, initial_open_ids};
 pub use tracking::{TRACKING_PARAMS, strip_tracking_params};

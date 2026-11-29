@@ -11,6 +11,7 @@ cssparser.workspace = true
 form_urlencoded.workspace = true
 html5ever.workspace = true
 regex.workspace = true
+thelemail-i18n = { path = "../thelemail-i18n" }
 thelemail-mime = { path = "../thelemail-mime" }
 url.workspace = true
 
@@ -18,5 +19,6 @@ url.workspace = true
 fuzzing = []
 
 [dev-dependencies]
+jiff.workspace = true
 serde.workspace = true
 serde_json.workspace = true

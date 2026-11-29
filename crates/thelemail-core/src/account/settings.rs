@@ -1,4 +1,5 @@
 use serde_json::{Map, Value, json};
+pub use thelemail_i18n::{DateFormat, TimeFormat};
 
 use crate::api::account_settings::Section;
 
@@ -168,21 +169,6 @@ impl MailRecents {
             RecentKind::Labels => &mut self.labels,
         }
     }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum DateFormat {
-    #[default]
-    Dmy,
-    Mdy,
-    Iso,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum TimeFormat {
-    #[default]
-    H24,
-    H12,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

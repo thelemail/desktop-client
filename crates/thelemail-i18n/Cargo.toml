@@ -5,5 +5,12 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[dependencies]
+icu_calendar.workspace = true
+icu_datetime.workspace = true
+icu_locale_core.workspace = true
+jiff.workspace = true
+writeable.workspace = true
+
 [dev-dependencies]
 serde_json.workspace = true

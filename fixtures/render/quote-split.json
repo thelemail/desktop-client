@@ -1,0 +1,1126 @@
+{
+	"html": [
+		{
+			"name": "gmail-reply",
+			"input": "<div dir=\"ltr\">Thanks!</div><br><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<div dir=\"ltr\">Thanks!</div>",
+			"quotedHtml": "<div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div>"
+		},
+		{
+			"name": "growing-1",
+			"input": "<p>Reply number 1.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<p>Reply number 1.</p>",
+			"quotedHtml": "<div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div>"
+		},
+		{
+			"name": "growing-2",
+			"input": "<p>Reply number 2.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Thu, 3 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 1.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div></blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<p>Reply number 2.</p>",
+			"quotedHtml": "<div class=\"gmail_quote\"><div class=\"gmail_attr\">On Thu, 3 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 1.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div></blockquote></div>"
+		},
+		{
+			"name": "growing-3",
+			"input": "<p>Reply number 3.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Fri, 4 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 2.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Thu, 3 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 1.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div></blockquote></div></blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<p>Reply number 3.</p>",
+			"quotedHtml": "<div class=\"gmail_quote\"><div class=\"gmail_attr\">On Fri, 4 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 2.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Thu, 3 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 1.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div></blockquote></div></blockquote></div>"
+		},
+		{
+			"name": "growing-4",
+			"input": "<p>Reply number 4.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Sat, 5 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 3.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Fri, 4 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 2.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Thu, 3 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 1.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div></blockquote></div></blockquote></div></blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<p>Reply number 4.</p>",
+			"quotedHtml": "<div class=\"gmail_quote\"><div class=\"gmail_attr\">On Sat, 5 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 3.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Fri, 4 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 2.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Thu, 3 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 1.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div></blockquote></div></blockquote></div></blockquote></div>"
+		},
+		{
+			"name": "growing-5",
+			"input": "<p>Reply number 5.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Sun, 6 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 4.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Sat, 5 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 3.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Fri, 4 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 2.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Thu, 3 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 1.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div></blockquote></div></blockquote></div></blockquote></div></blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<p>Reply number 5.</p>",
+			"quotedHtml": "<div class=\"gmail_quote\"><div class=\"gmail_attr\">On Sun, 6 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 4.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Sat, 5 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 3.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Fri, 4 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 2.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Thu, 3 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 1.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div></blockquote></div></blockquote></div></blockquote></div></blockquote></div>"
+		},
+		{
+			"name": "growing-6",
+			"input": "<p>Reply number 6.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Mon, 7 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 5.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Sun, 6 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 4.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Sat, 5 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 3.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Fri, 4 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 2.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Thu, 3 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 1.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div></blockquote></div></blockquote></div></blockquote></div></blockquote></div></blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<p>Reply number 6.</p>",
+			"quotedHtml": "<div class=\"gmail_quote\"><div class=\"gmail_attr\">On Mon, 7 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 5.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Sun, 6 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 4.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Sat, 5 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 3.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Fri, 4 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 2.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Thu, 3 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Reply number 1.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div></blockquote></div></blockquote></div></blockquote></div></blockquote></div></blockquote></div>"
+		},
+		{
+			"name": "gmail-native",
+			"input": "<div dir=\"ltr\">Sounds good, see you then.</div><br><div class=\"gmail_quote\"><div dir=\"ltr\" class=\"gmail_attr\">On Tue, 3 Nov 2026 at 10:00, Bo Calloway &lt;<a href=\"mailto:bo@calloway.test\">bo@calloway.test</a>&gt; wrote:<br></div><blockquote class=\"gmail_quote\" style=\"margin:0px 0px 0px 0.8ex;border-left:1px solid rgb(204,204,204);padding-left:1ex\"><div dir=\"ltr\">Lunch on Friday?</div></blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<div dir=\"ltr\">Sounds good, see you then.</div>",
+			"quotedHtml": "<div class=\"gmail_quote\"><div dir=\"ltr\" class=\"gmail_attr\">On Tue, 3 Nov 2026 at 10:00, Bo Calloway &lt;<a href=\"mailto:bo@calloway.test\">bo@calloway.test</a>&gt; wrote:<br></div><blockquote class=\"gmail_quote\" style=\"margin:0px 0px 0px 0.8ex;border-left:1px solid rgb(204,204,204);padding-left:1ex\"><div dir=\"ltr\">Lunch on Friday?</div></blockquote></div>"
+		},
+		{
+			"name": "gmail-container",
+			"input": "<div dir=\"ltr\">Ok</div><br><div class=\"gmail_quote gmail_quote_container\"><div dir=\"ltr\" class=\"gmail_attr\">On Tue, 3 Nov 2026 at 10:00, Bo &lt;<a href=\"mailto:bo@calloway.test\">bo@calloway.test</a>&gt; wrote:<br></div><blockquote class=\"gmail_quote\" style=\"margin:0px 0px 0px 0.8ex;border-left:1px solid rgb(204,204,204);padding-left:1ex\"><div>x</div></blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<div dir=\"ltr\">Ok</div>",
+			"quotedHtml": "<div class=\"gmail_quote gmail_quote_container\"><div dir=\"ltr\" class=\"gmail_attr\">On Tue, 3 Nov 2026 at 10:00, Bo &lt;<a href=\"mailto:bo@calloway.test\">bo@calloway.test</a>&gt; wrote:<br></div><blockquote class=\"gmail_quote\" style=\"margin:0px 0px 0px 0.8ex;border-left:1px solid rgb(204,204,204);padding-left:1ex\"><div>x</div></blockquote></div>"
+		},
+		{
+			"name": "gmail-signature",
+			"input": "<div dir=\"ltr\">See below.<br clear=\"all\"><div><br></div>-- <br><div dir=\"ltr\" class=\"gmail_signature\" data-smartmail=\"gmail_signature\">Ada Calloway<br>Calloway &amp; Co</div></div><br><div class=\"gmail_quote\"><div dir=\"ltr\" class=\"gmail_attr\">On Tue, 3 Nov 2026 at 10:00, Bo &lt;<a href=\"mailto:bo@calloway.test\">bo@calloway.test</a>&gt; wrote:<br></div><blockquote class=\"gmail_quote\" style=\"margin:0px 0px 0px 0.8ex;border-left:1px solid rgb(204,204,204);padding-left:1ex\"><div>Earlier</div></blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<div dir=\"ltr\">See below.<br clear=\"all\"><div><br></div>-- <br><div dir=\"ltr\" class=\"gmail_signature\" data-smartmail=\"gmail_signature\">Ada Calloway<br>Calloway &amp; Co</div></div>",
+			"quotedHtml": "<div class=\"gmail_quote\"><div dir=\"ltr\" class=\"gmail_attr\">On Tue, 3 Nov 2026 at 10:00, Bo &lt;<a href=\"mailto:bo@calloway.test\">bo@calloway.test</a>&gt; wrote:<br></div><blockquote class=\"gmail_quote\" style=\"margin:0px 0px 0px 0.8ex;border-left:1px solid rgb(204,204,204);padding-left:1ex\"><div>Earlier</div></blockquote></div>"
+		},
+		{
+			"name": "gmail-class-case",
+			"input": "<div>Ok</div><div class=\"GMAIL_QUOTE\"><div dir=\"ltr\" class=\"gmail_attr\">On Tue, 3 Nov 2026 at 10:00, Bo &lt;<a href=\"mailto:bo@calloway.test\">bo@calloway.test</a>&gt; wrote:<br></div><blockquote class=\"gmail_quote\" style=\"margin:0px 0px 0px 0.8ex;border-left:1px solid rgb(204,204,204);padding-left:1ex\"><div>x</div></blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<div>Ok</div>",
+			"quotedHtml": "<div class=\"GMAIL_QUOTE\"><div dir=\"ltr\" class=\"gmail_attr\">On Tue, 3 Nov 2026 at 10:00, Bo &lt;<a href=\"mailto:bo@calloway.test\">bo@calloway.test</a>&gt; wrote:<br></div><blockquote class=\"gmail_quote\" style=\"margin:0px 0px 0px 0.8ex;border-left:1px solid rgb(204,204,204);padding-left:1ex\"><div>x</div></blockquote></div>"
+		},
+		{
+			"name": "gmail-nested",
+			"input": "<div>Top</div><div class=\"gmail_quote\"><div dir=\"ltr\" class=\"gmail_attr\">On Tue, 3 Nov 2026 at 10:00, Bo &lt;<a href=\"mailto:bo@calloway.test\">bo@calloway.test</a>&gt; wrote:<br></div><blockquote class=\"gmail_quote\" style=\"margin:0px 0px 0px 0.8ex;border-left:1px solid rgb(204,204,204);padding-left:1ex\"><div>Middle</div><div class=\"gmail_quote\"><div dir=\"ltr\" class=\"gmail_attr\">On Tue, 3 Nov 2026 at 10:00, Cy &lt;<a href=\"mailto:bo@calloway.test\">bo@calloway.test</a>&gt; wrote:<br></div><blockquote class=\"gmail_quote\" style=\"margin:0px 0px 0px 0.8ex;border-left:1px solid rgb(204,204,204);padding-left:1ex\"><div>Bottom</div></blockquote></div></blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<div>Top</div>",
+			"quotedHtml": "<div class=\"gmail_quote\"><div dir=\"ltr\" class=\"gmail_attr\">On Tue, 3 Nov 2026 at 10:00, Bo &lt;<a href=\"mailto:bo@calloway.test\">bo@calloway.test</a>&gt; wrote:<br></div><blockquote class=\"gmail_quote\" style=\"margin:0px 0px 0px 0.8ex;border-left:1px solid rgb(204,204,204);padding-left:1ex\"><div>Middle</div><div class=\"gmail_quote\"><div dir=\"ltr\" class=\"gmail_attr\">On Tue, 3 Nov 2026 at 10:00, Cy &lt;<a href=\"mailto:bo@calloway.test\">bo@calloway.test</a>&gt; wrote:<br></div><blockquote class=\"gmail_quote\" style=\"margin:0px 0px 0px 0.8ex;border-left:1px solid rgb(204,204,204);padding-left:1ex\"><div>Bottom</div></blockquote></div></blockquote></div>"
+		},
+		{
+			"name": "forward-in-quote",
+			"input": "<p>Got it.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Thu, 3 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>fyi</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">---------- Forwarded message ---------<br>From: Ada Calloway &lt;ada@calloway.test&gt;<br>Date: Wed, 2 Sept 2026 at 09:30<br>Subject: Plans<br>To: cy@calloway.test</div><br><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></div></blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<p>Got it.</p>",
+			"quotedHtml": "<div class=\"gmail_quote\"><div class=\"gmail_attr\">On Thu, 3 Sept 2026 at 09:30, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>fyi</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">---------- Forwarded message ---------<br>From: Ada Calloway &lt;ada@calloway.test&gt;<br>Date: Wed, 2 Sept 2026 at 09:30<br>Subject: Plans<br>To: cy@calloway.test</div><br><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></div></blockquote></div>"
+		},
+		{
+			"name": "forward-in-main",
+			"input": "<p>fyi</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">---------- Forwarded message ---------<br>From: Ada Calloway &lt;ada@calloway.test&gt;<br>Date: Wed, 2 Sept 2026 at 09:30<br>Subject: Plans<br>To: cy@calloway.test</div><br><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></div>",
+			"kind": "forwarded",
+			"mainHtml": "<p>fyi</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">---------- Forwarded message ---------<br>From: Ada Calloway &lt;ada@calloway.test&gt;<br>Date: Wed, 2 Sept 2026 at 09:30<br>Subject: Plans<br>To: cy@calloway.test</div><br><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></div>"
+		},
+		{
+			"name": "forward-gmail-native",
+			"input": "<div dir=\"ltr\"><br><br><div class=\"gmail_quote\"><div dir=\"ltr\" class=\"gmail_attr\">---------- Forwarded message ---------<br>From: <strong class=\"gmail_sendername\" dir=\"auto\">Bo Calloway</strong> <span dir=\"auto\">&lt;<a href=\"mailto:bo@calloway.test\">bo@calloway.test</a>&gt;</span><br>Date: Tue, 3 Nov 2026 at 10:00<br>Subject: Plans<br>To: &lt;<a href=\"mailto:ada@calloway.test\">ada@calloway.test</a>&gt;<br></div><br><br><div dir=\"ltr\">Original body</div></div></div>",
+			"kind": "forwarded",
+			"mainHtml": "<div dir=\"ltr\"><br><br><div class=\"gmail_quote\"><div dir=\"ltr\" class=\"gmail_attr\">---------- Forwarded message ---------<br>From: <strong class=\"gmail_sendername\" dir=\"auto\">Bo Calloway</strong> <span dir=\"auto\">&lt;<a href=\"mailto:bo@calloway.test\">bo@calloway.test</a>&gt;</span><br>Date: Tue, 3 Nov 2026 at 10:00<br>Subject: Plans<br>To: &lt;<a href=\"mailto:ada@calloway.test\">ada@calloway.test</a>&gt;<br></div><br><br><div dir=\"ltr\">Original body</div></div></div>"
+		},
+		{
+			"name": "forward-apple",
+			"input": "<html><body><div>FYI</div><div><br><blockquote type=\"cite\"><div>Begin forwarded message:</div><br class=\"Apple-interchange-newline\"><div><span><b>From: </b></span>Bo Calloway &lt;bo@calloway.test&gt;<br><span><b>Subject: </b></span>Plans<br><span><b>Date: </b></span>3 November 2026 at 10:00:00 CET<br></div><br><div>Body</div></blockquote></div></body></html>",
+			"kind": "forwarded",
+			"mainHtml": "<html><body><div>FYI</div><div><br><blockquote type=\"cite\"><div>Begin forwarded message:</div><br class=\"Apple-interchange-newline\"><div><span><b>From: </b></span>Bo Calloway &lt;bo@calloway.test&gt;<br><span><b>Subject: </b></span>Plans<br><span><b>Date: </b></span>3 November 2026 at 10:00:00 CET<br></div><br><div>Body</div></blockquote></div></body></html>"
+		},
+		{
+			"name": "forward-only-text",
+			"input": "<p>---------- Forwarded message ---------<br>From: Bo</p><p>Body</p>",
+			"kind": "forwarded",
+			"mainHtml": "<p>---------- Forwarded message ---------<br>From: Bo</p><p>Body</p>"
+		},
+		{
+			"name": "wrapper-many-children",
+			"input": "<div class=\"wrap\"><p>First line.</p><p>Second line.</p><p>Third line.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div></div>",
+			"kind": "quoted",
+			"mainHtml": "<div class=\"wrap\"><p>First line.</p><p>Second line.</p><p>Third line.</p></div>",
+			"quotedHtml": "<div class=\"wrap\"><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div></div>"
+		},
+		{
+			"name": "deep-wrapper",
+			"input": "<div><div><section><div><p>Deep reply.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div></div></section></div></div>",
+			"kind": "quoted",
+			"mainHtml": "<div><div><section><div><p>Deep reply.</p></div></section></div></div>",
+			"quotedHtml": "<div><div><section><div><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div></div></section></div></div>"
+		},
+		{
+			"name": "outlook-divrplyfwdmsg",
+			"input": "<div class=\"WordSection1\"><p>Sounds good.</p></div><hr><div id=\"divRplyFwdMsg\"><b>From:</b> Ada &lt;ada@calloway.test&gt;<br><b>Sent:</b> Monday, September 1, 2026 9:30 AM<br><b>Subject:</b> Plans</div><div><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></div>",
+			"kind": "quoted",
+			"mainHtml": "<div class=\"WordSection1\"><p>Sounds good.</p></div>",
+			"quotedHtml": "<div id=\"divRplyFwdMsg\"><b>From:</b> Ada &lt;ada@calloway.test&gt;<br><b>Sent:</b> Monday, September 1, 2026 9:30 AM<br><b>Subject:</b> Plans</div><div><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></div>"
+		},
+		{
+			"name": "outlook-prefixed-id",
+			"input": "<div><p>Fine.</p></div><div id=\"x_divRplyFwdMsg\"><b>From:</b> Ada<br><b>Sent:</b> Monday</div><div>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </div>",
+			"kind": "quoted",
+			"mainHtml": "<div><p>Fine.</p></div>",
+			"quotedHtml": "<div id=\"x_divRplyFwdMsg\"><b>From:</b> Ada<br><b>Sent:</b> Monday</div><div>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </div>"
+		},
+		{
+			"name": "outlook-id-case",
+			"input": "<div><p>Fine.</p></div><div id=\"DIVRPLYFWDMSG\"><b>Von:</b> Ada<br><b>Gesendet:</b> Montag</div><div>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </div>",
+			"kind": "quoted",
+			"mainHtml": "<div><p>Fine.</p></div>",
+			"quotedHtml": "<div id=\"DIVRPLYFWDMSG\"><b>Von:</b> Ada<br><b>Gesendet:</b> Montag</div><div>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </div>"
+		},
+		{
+			"name": "outlook-appendonsend",
+			"input": "<div>Sounds good.</div><div id=\"appendonsend\"></div><hr><div><b>From:</b> Ada<br><b>Sent:</b> Monday<br><b>To:</b> Bo</div><div><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></div>",
+			"kind": "quoted",
+			"mainHtml": "<div>Sounds good.</div>",
+			"quotedHtml": "<div id=\"appendonsend\"></div><hr><div><b>From:</b> Ada<br><b>Sent:</b> Monday<br><b>To:</b> Bo</div><div><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></div>"
+		},
+		{
+			"name": "outlook-message-header",
+			"input": "<p>Agreed.</p><div class=\"OutlookMessageHeader\"><b>From:</b> Bo<br><b>Date:</b> Mon</div><p>Older</p>",
+			"kind": "quoted",
+			"mainHtml": "<p>Agreed.</p>",
+			"quotedHtml": "<div class=\"OutlookMessageHeader\"><b>From:</b> Bo<br><b>Date:</b> Mon</div><p>Older</p>"
+		},
+		{
+			"name": "outlook-desktop",
+			"input": "<div class=\"WordSection1\"><p class=\"MsoNormal\">Thanks, approved.<o:p></o:p></p><p class=\"MsoNormal\"><o:p>&nbsp;</o:p></p><div style=\"border:none;border-top:solid #E1E1E1 1.0pt;padding:3.0pt 0cm 0cm 0cm\"><p class=\"MsoNormal\"><b>From:</b> Bo Calloway &lt;bo@calloway.test&gt;<br><b>Sent:</b> 03 November 2026 10:00<br><b>To:</b> Ada Calloway &lt;ada@calloway.test&gt;<br><b>Subject:</b> Budget<o:p></o:p></p></div><p class=\"MsoNormal\"><o:p>&nbsp;</o:p></p><p class=\"MsoNormal\">Please approve.<o:p></o:p></p></div>",
+			"kind": "quoted",
+			"mainHtml": "<div class=\"WordSection1\"><p class=\"MsoNormal\">Thanks, approved.</p></div>",
+			"quotedHtml": "<div class=\"WordSection1\"><div style=\"border:none;border-top:solid #E1E1E1 1.0pt;padding:3.0pt 0cm 0cm 0cm\"><p class=\"MsoNormal\"><b>From:</b> Bo Calloway &lt;bo@calloway.test&gt;<br><b>Sent:</b> 03 November 2026 10:00<br><b>To:</b> Ada Calloway &lt;ada@calloway.test&gt;<br><b>Subject:</b> Budget<o:p></o:p></p></div><p class=\"MsoNormal\"><o:p>&nbsp;</o:p></p><p class=\"MsoNormal\">Please approve.<o:p></o:p></p></div>"
+		},
+		{
+			"name": "outlook-desktop-de",
+			"input": "<div class=\"WordSection1\"><p class=\"MsoNormal\">Passt.</p><div style=\"border:none;border-top:solid #E1E1E1 1.0pt\"><p class=\"MsoNormal\"><b>Von:</b> Bo Calloway &lt;bo@calloway.test&gt;<br><b>Gesendet:</b> Dienstag, 3. November 2026 10:00<br><b>An:</b> Ada<br><b>Betreff:</b> Budget</p></div><p class=\"MsoNormal\">Bitte freigeben.</p></div>",
+			"kind": "quoted",
+			"mainHtml": "<div class=\"WordSection1\"><p class=\"MsoNormal\">Passt.</p></div>",
+			"quotedHtml": "<div class=\"WordSection1\"><div style=\"border:none;border-top:solid #E1E1E1 1.0pt\"><p class=\"MsoNormal\"><b>Von:</b> Bo Calloway &lt;bo@calloway.test&gt;<br><b>Gesendet:</b> Dienstag, 3. November 2026 10:00<br><b>An:</b> Ada<br><b>Betreff:</b> Budget</p></div><p class=\"MsoNormal\">Bitte freigeben.</p></div>"
+		},
+		{
+			"name": "outlook-desktop-fr",
+			"input": "<div><p>Parfait.</p><div><p><b>De :</b> Bo Calloway<br><b>Envoyé :</b> mardi 3 novembre 2026 10:00<br><b>À :</b> Ada</p></div><p>Merci</p></div>",
+			"kind": "quoted",
+			"mainHtml": "<div><p>Parfait.</p></div>",
+			"quotedHtml": "<div><div><p><b>De :</b> Bo Calloway<br><b>Envoyé :</b> mardi 3 novembre 2026 10:00<br><b>À :</b> Ada</p></div><p>Merci</p></div>"
+		},
+		{
+			"name": "outlook-desktop-ru",
+			"input": "<div><p>Да.</p><div><p><b>От:</b> Bo Calloway<br><b>Отправлено:</b> 3 ноября 2026 г. 10:00<br><b>Кому:</b> Ada</p></div><p>Текст</p></div>",
+			"kind": "quoted",
+			"mainHtml": "<div><p>Да.</p></div>",
+			"quotedHtml": "<div><div><p><b>От:</b> Bo Calloway<br><b>Отправлено:</b> 3 ноября 2026 г. 10:00<br><b>Кому:</b> Ada</p></div><p>Текст</p></div>"
+		},
+		{
+			"name": "outlook-original-message",
+			"input": "<div><p>See below.</p><div>-----Original Message-----<br>From: Bo &lt;bo@calloway.test&gt;<br>Sent: Monday<br>Subject: x</div><div>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </div></div>",
+			"kind": "quoted",
+			"mainHtml": "<div><p>See below.</p></div>",
+			"quotedHtml": "<div><div>-----Original Message-----<br>From: Bo &lt;bo@calloway.test&gt;<br>Sent: Monday<br>Subject: x</div><div>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </div></div>"
+		},
+		{
+			"name": "outlook-starred-header",
+			"input": "<p>Ok</p><p>*From:* Bo<br>*Sent:* Monday</p><p>Old</p>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok</p>",
+			"quotedHtml": "<p>*From:* Bo<br>*Sent:* Monday</p><p>Old</p>"
+		},
+		{
+			"name": "header-too-far",
+			"input": "<p>Ok</p><div>From: Bo<br>a<br>b<br>c<br>d<br>Sent: Monday</div><p>Old</p>",
+			"kind": "none",
+			"mainHtml": "<p>Ok</p><div>From: Bo<br>a<br>b<br>c<br>d<br>Sent: Monday</div><p>Old</p>"
+		},
+		{
+			"name": "header-from-only",
+			"input": "<p>Ok</p><div>From: Bo Calloway</div><p>Body</p>",
+			"kind": "none",
+			"mainHtml": "<p>Ok</p><div>From: Bo Calloway</div><p>Body</p>"
+		},
+		{
+			"name": "header-from-empty",
+			"input": "<p>Ok</p><div>From:<br>Sent: x</div><p>Body</p>",
+			"kind": "none",
+			"mainHtml": "<p>Ok</p><div>From:<br>Sent: x</div><p>Body</p>"
+		},
+		{
+			"name": "header-in-span",
+			"input": "<p>Ok</p><span>From: Bo<br>Sent: Monday</span><p>Old</p>",
+			"kind": "none",
+			"mainHtml": "<p>Ok</p><span>From: Bo<br>Sent: Monday</span><p>Old</p>"
+		},
+		{
+			"name": "header-leading-dash",
+			"input": "<p>Ok</p><div>- note<br>From: Bo<br>Sent: x</div><p>Old</p>",
+			"kind": "none",
+			"mainHtml": "<p>Ok</p><div>- note<br>From: Bo<br>Sent: x</div><p>Old</p>"
+		},
+		{
+			"name": "header-first",
+			"input": "<div>From: Bo<br>Sent: Monday</div><p>Old</p>",
+			"kind": "none",
+			"mainHtml": "<div>From: Bo<br>Sent: Monday</div><p>Old</p>"
+		},
+		{
+			"name": "apple-reply",
+			"input": "<html><head><meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\"></head><body style=\"overflow-wrap: break-word;\">Yes.<br id=\"lineBreakAtBeginningOfMessage\"><div><br><blockquote type=\"cite\"><div>On 3 Nov 2026, at 10:00, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><br class=\"Apple-interchange-newline\"><div><div>Ready?</div></div></blockquote></div><br></body></html>",
+			"kind": "quoted",
+			"mainHtml": "Yes.",
+			"quotedHtml": "<div><blockquote type=\"cite\"><div>On 3 Nov 2026, at 10:00, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><br class=\"Apple-interchange-newline\"><div><div>Ready?</div></div></blockquote></div><br>"
+		},
+		{
+			"name": "apple-attr-outside",
+			"input": "<div>Yes.</div><div><br></div><div>On 3 Nov 2026, at 10:00, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote type=\"cite\"><div>Ready?</div></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<div>Yes.</div>",
+			"quotedHtml": "<div>On 3 Nov 2026, at 10:00, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><blockquote type=\"cite\"><div>Ready?</div></blockquote>"
+		},
+		{
+			"name": "cite-type-case",
+			"input": "<div>Yes.</div><div>On Tue, Bo wrote:</div><blockquote type=\"CITE\"><div>Ready?</div></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<div>Yes.</div>",
+			"quotedHtml": "<div>On Tue, Bo wrote:</div><blockquote type=\"CITE\"><div>Ready?</div></blockquote>"
+		},
+		{
+			"name": "thunderbird",
+			"input": "<p>Works for me.</p><div class=\"moz-cite-prefix\">On 03/11/2026 10:00, Bo Calloway wrote:<br></div><blockquote type=\"cite\" cite=\"mid:1@calloway.test\"><p>Shall we?</p></blockquote><br>",
+			"kind": "quoted",
+			"mainHtml": "<p>Works for me.</p>",
+			"quotedHtml": "<div class=\"moz-cite-prefix\">On 03/11/2026 10:00, Bo Calloway wrote:<br></div><blockquote type=\"cite\" cite=\"mid:1@calloway.test\"><p>Shall we?</p></blockquote><br>"
+		},
+		{
+			"name": "thunderbird-signature",
+			"input": "<p>Works.</p><div class=\"moz-cite-prefix\">On 03/11/2026 10:00, Bo wrote:<br></div><blockquote type=\"cite\">x</blockquote><br><div class=\"moz-signature\">-- <br>Ada</div>",
+			"kind": "none",
+			"mainHtml": "<p>Works.</p><div class=\"moz-cite-prefix\">On 03/11/2026 10:00, Bo wrote:<br></div><blockquote type=\"cite\">x</blockquote><br><div class=\"moz-signature\">-- <br>Ada</div>"
+		},
+		{
+			"name": "proton",
+			"input": "<div>Sure</div><div class=\"protonmail_quote\">On Tuesday, 3 November 2026 at 10:00, Bo Calloway &lt;bo@calloway.test&gt; wrote:<br><blockquote class=\"protonmail_quote\" type=\"cite\"><div>Plans?</div></blockquote><br></div>",
+			"kind": "quoted",
+			"mainHtml": "<div>Sure</div>",
+			"quotedHtml": "<div class=\"protonmail_quote\">On Tuesday, 3 November 2026 at 10:00, Bo Calloway &lt;bo@calloway.test&gt; wrote:<br><blockquote class=\"protonmail_quote\" type=\"cite\"><div>Plans?</div></blockquote><br></div>"
+		},
+		{
+			"name": "proton-signature",
+			"input": "<div>Sure</div><div class=\"protonmail_signature_block\"><div>Sent with Proton Mail</div></div><div class=\"protonmail_quote\">On Tue, Bo wrote:<br><blockquote class=\"protonmail_quote\" type=\"cite\">x</blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<div>Sure</div><div class=\"protonmail_signature_block\"><div>Sent with Proton Mail</div></div>",
+			"quotedHtml": "<div class=\"protonmail_quote\">On Tue, Bo wrote:<br><blockquote class=\"protonmail_quote\" type=\"cite\">x</blockquote></div>"
+		},
+		{
+			"name": "yahoo",
+			"input": "<div class=\"ydp1\"><div>Yes</div></div><div id=\"yahoo_quoted_123\" class=\"yahoo_quoted\"><div style=\"font-family:Helvetica\"><div>On Tuesday, 3 November 2026, 10:00:00 GMT, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><div><br></div><div>Plans?</div></div></div>",
+			"kind": "quoted",
+			"mainHtml": "<div class=\"ydp1\"><div>Yes</div></div>",
+			"quotedHtml": "<div id=\"yahoo_quoted_123\" class=\"yahoo_quoted\"><div style=\"font-family:Helvetica\"><div>On Tuesday, 3 November 2026, 10:00:00 GMT, Bo Calloway &lt;bo@calloway.test&gt; wrote:</div><div><br></div><div>Plans?</div></div></div>"
+		},
+		{
+			"name": "fastmail",
+			"input": "<div>Sure thing.</div><div><br></div><div>On Tue, 3 Nov 2026, at 10:00, Bo Calloway wrote:</div><blockquote type=\"cite\" id=\"qt\"><div>Plans?</div></blockquote><div><br></div>",
+			"kind": "quoted",
+			"mainHtml": "<div>Sure thing.</div>",
+			"quotedHtml": "<div>On Tue, 3 Nov 2026, at 10:00, Bo Calloway wrote:</div><blockquote type=\"cite\" id=\"qt\"><div>Plans?</div></blockquote><div><br></div>"
+		},
+		{
+			"name": "unattributed-middle",
+			"input": "<p>He said</p><blockquote>something wise</blockquote><p>and I agree.</p>",
+			"kind": "none",
+			"mainHtml": "<p>He said</p><blockquote>something wise</blockquote><p>and I agree.</p>"
+		},
+		{
+			"name": "unattributed-trailing",
+			"input": "<p>A poem I like:</p><blockquote>roses are red</blockquote>",
+			"kind": "none",
+			"mainHtml": "<p>A poem I like:</p><blockquote>roses are red</blockquote>"
+		},
+		{
+			"name": "unattributed-then-attributed",
+			"input": "<p>Quote:</p><blockquote>wise</blockquote><p>More.</p><div>On Tue, Bo wrote:</div><blockquote>old</blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Quote:</p><blockquote>wise</blockquote><p>More.</p>",
+			"quotedHtml": "<div>On Tue, Bo wrote:</div><blockquote>old</blockquote>"
+		},
+		{
+			"name": "only-quote",
+			"input": "<div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div>",
+			"kind": "none",
+			"mainHtml": "<div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div>"
+		},
+		{
+			"name": "only-blockquote",
+			"input": "<div>On Tue, Bo wrote:</div><blockquote>x</blockquote>",
+			"kind": "none",
+			"mainHtml": "<div>On Tue, Bo wrote:</div><blockquote>x</blockquote>"
+		},
+		{
+			"name": "image-only-reply",
+			"input": "<p><img src=\"cid:a@b\"></p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<p><img src=\"cid:a@b\"></p>",
+			"quotedHtml": "<div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div>"
+		},
+		{
+			"name": "media-reply",
+			"input": "<p><video src=\"data:video/mp4;base64,AA\"></video></p><div>On Tue, Bo wrote:</div><blockquote>x</blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p><video src=\"data:video/mp4;base64,AA\"></video></p>",
+			"quotedHtml": "<div>On Tue, Bo wrote:</div><blockquote>x</blockquote>"
+		},
+		{
+			"name": "attr-wrapped",
+			"input": "<p>Yes.</p><div>On Mon, Sep 1, 2026 at 9:30 AM Ada Calloway\n&lt;ada@calloway.test&gt; wrote:</div><blockquote><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Yes.</p>",
+			"quotedHtml": "<div>On Mon, Sep 1, 2026 at 9:30 AM Ada Calloway\n&lt;ada@calloway.test&gt; wrote:</div><blockquote><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote>"
+		},
+		{
+			"name": "attr-two-blocks",
+			"input": "<p>Yes.</p><div>On Mon, Sep 1, 2026 at 9:30 AM Ada Calloway</div><div>&lt;ada@calloway.test&gt; wrote:</div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Yes.</p>",
+			"quotedHtml": "<div>On Mon, Sep 1, 2026 at 9:30 AM Ada Calloway</div><div>&lt;ada@calloway.test&gt; wrote:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-pt",
+			"input": "<p>Ok.</p><div>Em seg., 1 de set. de 2026 às 09:30, Ada escreveu:</div><blockquote><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>Em seg., 1 de set. de 2026 às 09:30, Ada escreveu:</div><blockquote><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote>"
+		},
+		{
+			"name": "attr-ru",
+			"input": "<p>Ok.</p><div>1 сент. 2026 г., в 9:30, Ada &lt;ada@calloway.test&gt; пишет:</div><blockquote><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>1 сент. 2026 г., в 9:30, Ada &lt;ada@calloway.test&gt; пишет:</div><blockquote><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote>"
+		},
+		{
+			"name": "attr-ru-napisal",
+			"input": "<p>Ok.</p><div>Вт, 3 нояб. 2026 г. в 10:00, Bo &lt;bo@calloway.test&gt; написал(а):</div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>Вт, 3 нояб. 2026 г. в 10:00, Bo &lt;bo@calloway.test&gt; написал(а):</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-ru-upper",
+			"input": "<p>Ok.</p><div>Bo ПИШЕТ:</div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>Bo ПИШЕТ:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-fr",
+			"input": "<p>Ok.</p><div>Le mar. 3 nov. 2026 à 10:00, Bo Calloway &lt;bo@calloway.test&gt; a écrit :</div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>Le mar. 3 nov. 2026 à 10:00, Bo Calloway &lt;bo@calloway.test&gt; a écrit :</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-fr-upper",
+			"input": "<p>Ok.</p><div>LE MAR. 3 NOV., BO A ÉCRIT :</div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>LE MAR. 3 NOV., BO A ÉCRIT :</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-de",
+			"input": "<p>Ok.</p><div>Am Di., 3. Nov. 2026 um 10:00 Uhr schrieb Bo Calloway &lt;bo@calloway.test&gt;:</div><blockquote><p>x</p></blockquote>",
+			"kind": "none",
+			"mainHtml": "<p>Ok.</p><div>Am Di., 3. Nov. 2026 um 10:00 Uhr schrieb Bo Calloway &lt;bo@calloway.test&gt;:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-de-suffix",
+			"input": "<p>Ok.</p><div>Am 3. Nov. 2026 schrieb Bo:</div><blockquote><p>x</p></blockquote>",
+			"kind": "none",
+			"mainHtml": "<p>Ok.</p><div>Am 3. Nov. 2026 schrieb Bo:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-es",
+			"input": "<p>Ok.</p><div>El mar, 3 nov 2026 a las 10:00, Bo Calloway (&lt;bo@calloway.test&gt;) escribió:</div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>El mar, 3 nov 2026 a las 10:00, Bo Calloway (&lt;bo@calloway.test&gt;) escribió:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-sv",
+			"input": "<p>Ok.</p><div>Den tis 3 nov. 2026 kl 10:00 skrev Bo Calloway &lt;bo@calloway.test&gt;:</div><blockquote><p>x</p></blockquote>",
+			"kind": "none",
+			"mainHtml": "<p>Ok.</p><div>Den tis 3 nov. 2026 kl 10:00 skrev Bo Calloway &lt;bo@calloway.test&gt;:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-nl",
+			"input": "<p>Ok.</p><div>Op di 3 nov 2026 om 10:00 schreef Bo Calloway &lt;bo@calloway.test&gt;:</div><blockquote><p>x</p></blockquote>",
+			"kind": "none",
+			"mainHtml": "<p>Ok.</p><div>Op di 3 nov 2026 om 10:00 schreef Bo Calloway &lt;bo@calloway.test&gt;:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-it",
+			"input": "<p>Ok.</p><div>Il giorno mar 3 nov 2026 alle ore 10:00 Bo Calloway &lt;bo@calloway.test&gt; ha scritto:</div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>Il giorno mar 3 nov 2026 alle ore 10:00 Bo Calloway &lt;bo@calloway.test&gt; ha scritto:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-pl",
+			"input": "<p>Ok.</p><div>W dniu 3.11.2026 o 10:00, Bo Calloway pisze napisał(a):</div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>W dniu 3.11.2026 o 10:00, Bo Calloway pisze napisał(a):</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-pl-napisala",
+			"input": "<p>Ok.</p><div>W dniu wt., 3 lis 2026 Bo napisała:</div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>W dniu wt., 3 lis 2026 Bo napisała:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-de-at-end",
+			"input": "<p>Ok.</p><div>Am 3. Nov. 2026 um 10:00 Bo Calloway schrieb:</div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>Am 3. Nov. 2026 um 10:00 Bo Calloway schrieb:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-sv-upper",
+			"input": "<p>Ok.</p><div>DEN TIS BO SKREV:</div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>DEN TIS BO SKREV:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-long-s",
+			"input": "<p>Ok.</p><div>Am 3. Nov. Bo ſchrieb:</div><blockquote><p>x</p></blockquote>",
+			"kind": "none",
+			"mainHtml": "<p>Ok.</p><div>Am 3. Nov. Bo ſchrieb:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-kelvin",
+			"input": "<p>Ok.</p><div>Den tis Bo sKrev:</div><blockquote><p>x</p></blockquote>",
+			"kind": "none",
+			"mainHtml": "<p>Ok.</p><div>Den tis Bo sKrev:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-word-glued",
+			"input": "<p>Ok.</p><div>Onward Bo wrote:</div><blockquote><p>x</p></blockquote>",
+			"kind": "none",
+			"mainHtml": "<p>Ok.</p><div>Onward Bo wrote:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-word-glued-suffix",
+			"input": "<p>Ok.</p><div>On Tue Bowrote:</div><blockquote><p>x</p></blockquote>",
+			"kind": "none",
+			"mainHtml": "<p>Ok.</p><div>On Tue Bowrote:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-unicode-boundary",
+			"input": "<p>Ok.</p><div>On éBo éwrote:</div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>On éBo éwrote:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-298",
+			"input": "<p>Ok.</p><div>On xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx wrote:</div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>On xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx wrote:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-299",
+			"input": "<p>Ok.</p><div>On xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx wrote:</div><blockquote><p>x</p></blockquote>",
+			"kind": "none",
+			"mainHtml": "<p>Ok.</p><div>On xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx wrote:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-emoji-149",
+			"input": "<p>Ok.</p><div>On 😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀 wrote:</div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>On 😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀 wrote:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-emoji-150",
+			"input": "<p>Ok.</p><div>On 😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀 wrote:</div><blockquote><p>x</p></blockquote>",
+			"kind": "none",
+			"mainHtml": "<p>Ok.</p><div>On 😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀 wrote:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-ru-emoji",
+			"input": "<p>Ok.</p><div>😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀 пишет:</div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀 пишет:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-ru-emoji-short",
+			"input": "<p>Ok.</p><div>😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀 пишет:</div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀 пишет:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-pair-400",
+			"input": "<p>Ok.</p><div>On y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y </div><div>z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z wrote:</div><blockquote><p>x</p></blockquote>",
+			"kind": "none",
+			"mainHtml": "<p>Ok.</p><div>On y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y </div><div>z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z wrote:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-pair-401",
+			"input": "<p>Ok.</p><div>On y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y </div><div>z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z wrote:</div><blockquote><p>x</p></blockquote>",
+			"kind": "none",
+			"mainHtml": "<p>Ok.</p><div>On y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y </div><div>z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z wrote:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-whitespace",
+			"input": "<p>Ok.</p><div> On Tue,　Bo﻿ wrote : </div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>&nbsp;On Tue,　Bo﻿ wrote&nbsp;: </div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-nel",
+			"input": "<p>Ok.</p><div>On Tue, Bo wrote:</div><blockquote><p>x</p></blockquote>",
+			"kind": "none",
+			"mainHtml": "<p>Ok.</p><div>On Tue, Bo wrote:</div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-in-last-child",
+			"input": "<p>Ok.</p><div><p>Some context</p><p>On Tue, Bo wrote:</p></div><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p><div><p>Some context</p></div>",
+			"quotedHtml": "<div><p>On Tue, Bo wrote:</p></div><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-text-node",
+			"input": "Ok.<br>On Tue, Bo wrote:<blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "Ok.",
+			"quotedHtml": "On Tue, Bo wrote:<blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-comment-between",
+			"input": "<p>Ok.</p><div>On Tue, Bo wrote:</div><!-- c --><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>On Tue, Bo wrote:</div><!-- c --><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "attr-empty-between",
+			"input": "<p>Ok.</p><div>On Tue, Bo wrote:</div><div> </div><span></span><blockquote><p>x</p></blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>On Tue, Bo wrote:</div><div> </div><span></span><blockquote><p>x</p></blockquote>"
+		},
+		{
+			"name": "trailing-empty-wrappers",
+			"input": "<p>Ok.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div><div><br></div>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div><div><br></div>"
+		},
+		{
+			"name": "trailing-content",
+			"input": "<p>Ok.</p><div>On Tue, Bo wrote:</div><blockquote>x</blockquote><p>Inline answer.</p>",
+			"kind": "none",
+			"mainHtml": "<p>Ok.</p><div>On Tue, Bo wrote:</div><blockquote>x</blockquote><p>Inline answer.</p>"
+		},
+		{
+			"name": "trailing-image",
+			"input": "<p>Ok.</p><div>On Tue, Bo wrote:</div><blockquote>x</blockquote><p><img src=\"cid:x\"></p>",
+			"kind": "none",
+			"mainHtml": "<p>Ok.</p><div>On Tue, Bo wrote:</div><blockquote>x</blockquote><p><img src=\"cid:x\"></p>"
+		},
+		{
+			"name": "trailing-style",
+			"input": "<p>Ok.</p><div>On Tue, Bo wrote:</div><blockquote>x</blockquote><style>.late{color:red}</style>",
+			"kind": "quoted",
+			"mainHtml": "<style>.late{color:red}</style><p>Ok.</p>",
+			"quotedHtml": "<style>.late{color:red}</style><div>On Tue, Bo wrote:</div><blockquote>x</blockquote>"
+		},
+		{
+			"name": "trailing-in-parent",
+			"input": "<div><p>Ok.</p><div>On Tue, Bo wrote:</div><blockquote>x</blockquote></div><p>after parent</p>",
+			"kind": "none",
+			"mainHtml": "<div><p>Ok.</p><div>On Tue, Bo wrote:</div><blockquote>x</blockquote></div><p>after parent</p>"
+		},
+		{
+			"name": "inline-replies",
+			"input": "<div>On Tue, Bo wrote:</div><blockquote>Question one?</blockquote><p>Answer one.</p><blockquote>Question two?</blockquote><p>Answer two.</p>",
+			"kind": "none",
+			"mainHtml": "<div>On Tue, Bo wrote:</div><blockquote>Question one?</blockquote><p>Answer one.</p><blockquote>Question two?</blockquote><p>Answer two.</p>"
+		},
+		{
+			"name": "styles-carried",
+			"input": "<style>.x{color:red}</style><p>Ok.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p class=\"x\">A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<style>.x{color:red}</style><p>Ok.</p>",
+			"quotedHtml": "<style>.x{color:red}</style><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p class=\"x\">A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. </p></blockquote></div>"
+		},
+		{
+			"name": "styles-many",
+			"input": "<style>.a{}</style><p>Ok.</p><style media=\"print\">.b{}</style><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>x</p></blockquote></div><style>.c{}</style>",
+			"kind": "quoted",
+			"mainHtml": "<style>.a{}</style><style media=\"print\">.b{}</style><style>.c{}</style><p>Ok.</p>",
+			"quotedHtml": "<style>.a{}</style><style media=\"print\">.b{}</style><style>.c{}</style><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>x</p></blockquote></div>"
+		},
+		{
+			"name": "head-and-body",
+			"input": "<html><head><title>T</title><style>p{margin:0}</style></head><body><p>Ok.</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>x</p></blockquote></div></body></html>",
+			"kind": "quoted",
+			"mainHtml": "<style>p{margin:0}</style><p>Ok.</p>",
+			"quotedHtml": "<style>p{margin:0}</style><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 2 Sept 2026 at 09:30, Ada Calloway &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>x</p></blockquote></div>"
+		},
+		{
+			"name": "template-skipped",
+			"input": "<p>Ok.</p><template><div>On Tue, Bo wrote:</div></template><div>On Tue, Bo wrote:</div><blockquote>x</blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p><template><div>On Tue, Bo wrote:</div></template>",
+			"quotedHtml": "<div>On Tue, Bo wrote:</div><blockquote>x</blockquote>"
+		},
+		{
+			"name": "nested-blockquote-attr-inside",
+			"input": "<p>Top</p><blockquote><div>On Mon, Cy wrote:</div><blockquote>deep</blockquote></blockquote>",
+			"kind": "none",
+			"mainHtml": "<p>Top</p><blockquote><div>On Mon, Cy wrote:</div><blockquote>deep</blockquote></blockquote>"
+		},
+		{
+			"name": "blockquote-in-table",
+			"input": "<table><tr><td><p>Ok.</p><div>On Tue, Bo wrote:</div><blockquote>x</blockquote></td></tr></table>",
+			"kind": "quoted",
+			"mainHtml": "<table><tbody><tr><td><p>Ok.</p></td></tr></tbody></table>",
+			"quotedHtml": "<table><tbody><tr><td><div>On Tue, Bo wrote:</div><blockquote>x</blockquote></td></tr></tbody></table>"
+		},
+		{
+			"name": "table-after-quote",
+			"input": "<p>Ok.</p><div>On Tue, Bo wrote:</div><blockquote>x</blockquote><table><tr><td> </td></tr></table>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>On Tue, Bo wrote:</div><blockquote>x</blockquote><table><tbody><tr><td> </td></tr></tbody></table>"
+		},
+		{
+			"name": "svg-after-quote",
+			"input": "<p>Ok.</p><div>On Tue, Bo wrote:</div><blockquote>x</blockquote><svg></svg>",
+			"kind": "none",
+			"mainHtml": "<p>Ok.</p><div>On Tue, Bo wrote:</div><blockquote>x</blockquote><svg></svg>"
+		},
+		{
+			"name": "br-attribution",
+			"input": "<p>Ok.<br>On Tue, Bo wrote:<br></p><blockquote>x</blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<p>On Tue, Bo wrote:<br></p><blockquote>x</blockquote>"
+		},
+		{
+			"name": "attr-in-pre",
+			"input": "<pre>Ok.\n\nOn Tue, Bo wrote:</pre><blockquote>x</blockquote>",
+			"kind": "none",
+			"mainHtml": "<pre>Ok.\n\nOn Tue, Bo wrote:</pre><blockquote>x</blockquote>"
+		},
+		{
+			"name": "forward-marker-variants",
+			"input": "<p>FYI</p><div>-------- Message transféré --------</div><div>De : Bo</div>",
+			"kind": "forwarded",
+			"mainHtml": "<p>FYI</p><div>-------- Message transféré --------</div><div>De : Bo</div>"
+		},
+		{
+			"name": "forward-de",
+			"input": "<p>Siehe unten</p><div>-------- Weitergeleitete Nachricht --------</div><div>Von: Bo</div>",
+			"kind": "forwarded",
+			"mainHtml": "<p>Siehe unten</p><div>-------- Weitergeleitete Nachricht --------</div><div>Von: Bo</div>"
+		},
+		{
+			"name": "forward-ru",
+			"input": "<p>См.</p><div>-------- Пересылаемое сообщение --------</div>",
+			"kind": "forwarded",
+			"mainHtml": "<p>См.</p><div>-------- Пересылаемое сообщение --------</div>"
+		},
+		{
+			"name": "forward-quoted-prefix",
+			"input": "<p>FYI</p><div>&gt; ---------- Forwarded message ---------</div>",
+			"kind": "forwarded",
+			"mainHtml": "<p>FYI</p><div>&gt; ---------- Forwarded message ---------</div>"
+		},
+		{
+			"name": "forward-inline-dashes",
+			"input": "<p>a --- Forwarded message</p>",
+			"kind": "none",
+			"mainHtml": "<p>a --- Forwarded message</p>"
+		},
+		{
+			"name": "forward-first-line-of-quote",
+			"input": "<p>Note</p><div class=\"gmail_quote\"><div>---------- Forwarded message ---------<br>From: Bo</div><div>body</div></div>",
+			"kind": "forwarded",
+			"mainHtml": "<p>Note</p><div class=\"gmail_quote\"><div>---------- Forwarded message ---------<br>From: Bo</div><div>body</div></div>"
+		},
+		{
+			"name": "empty",
+			"input": "",
+			"kind": "none",
+			"mainHtml": ""
+		},
+		{
+			"name": "whitespace",
+			"input": "   \n  ",
+			"kind": "none",
+			"mainHtml": "   \n  "
+		},
+		{
+			"name": "text-only",
+			"input": "just text, no tags",
+			"kind": "none",
+			"mainHtml": "just text, no tags"
+		},
+		{
+			"name": "no-quote",
+			"input": "<p>Hello</p><p>World</p>",
+			"kind": "none",
+			"mainHtml": "<p>Hello</p><p>World</p>"
+		},
+		{
+			"name": "entities",
+			"input": "<p>a &amp; b &lt;c&gt; &nbsp;</p><div>On Tue, &quot;Bo&quot; wrote:</div><blockquote>&lt;x&gt; &amp; y</blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<p>a &amp; b &lt;c&gt; &nbsp;</p>",
+			"quotedHtml": "<div>On Tue, \"Bo\" wrote:</div><blockquote>&lt;x&gt; &amp; y</blockquote>"
+		},
+		{
+			"name": "attributes-kept",
+			"input": "<p id=\"top\" class=\"lead\" style=\"color:#333\">Ok.</p><div class=\"gmail_quote\" data-x=\"1\"><div class=\"gmail_attr\" dir=\"ltr\">On Tue, Bo wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0\">x</blockquote></div>",
+			"kind": "quoted",
+			"mainHtml": "<p id=\"top\" class=\"lead\" style=\"color:#333\">Ok.</p>",
+			"quotedHtml": "<div class=\"gmail_quote\" data-x=\"1\"><div class=\"gmail_attr\" dir=\"ltr\">On Tue, Bo wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0\">x</blockquote></div>"
+		},
+		{
+			"name": "rtl",
+			"input": "<div dir=\"rtl\">حسنا</div><div dir=\"rtl\">On Tue, Bo wrote:</div><blockquote dir=\"rtl\">مرحبا</blockquote>",
+			"kind": "quoted",
+			"mainHtml": "<div dir=\"rtl\">حسنا</div>",
+			"quotedHtml": "<div dir=\"rtl\">On Tue, Bo wrote:</div><blockquote dir=\"rtl\">مرحبا</blockquote>"
+		},
+		{
+			"name": "comments-kept",
+			"input": "<p>Ok.<!-- a --></p><!-- b --><div>On Tue, Bo wrote:</div><blockquote><!-- c -->x</blockquote><!-- d -->",
+			"kind": "quoted",
+			"mainHtml": "<p>Ok.</p>",
+			"quotedHtml": "<div>On Tue, Bo wrote:</div><blockquote><!-- c -->x</blockquote><!-- d -->"
+		}
+	],
+	"text": [
+		{
+			"name": "one-line-reply",
+			"input": "Thanks!\n\nOn Wed, 2 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. ",
+			"kind": "quoted",
+			"mainHtml": "Thanks!",
+			"quotedHtml": "On Wed, 2 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. "
+		},
+		{
+			"name": "growing-1",
+			"input": "Reply number 1.\n\nOn Wed, 2 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. ",
+			"kind": "quoted",
+			"mainHtml": "Reply number 1.",
+			"quotedHtml": "On Wed, 2 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. "
+		},
+		{
+			"name": "growing-2",
+			"input": "Reply number 2.\n\nOn Thu, 3 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> Reply number 1.\n> \n> On Wed, 2 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. ",
+			"kind": "quoted",
+			"mainHtml": "Reply number 2.",
+			"quotedHtml": "On Thu, 3 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> Reply number 1.\n> \n> On Wed, 2 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. "
+		},
+		{
+			"name": "growing-3",
+			"input": "Reply number 3.\n\nOn Fri, 4 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> Reply number 2.\n> \n> On Thu, 3 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> > Reply number 1.\n> > \n> > On Wed, 2 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > > A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. ",
+			"kind": "quoted",
+			"mainHtml": "Reply number 3.",
+			"quotedHtml": "On Fri, 4 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> Reply number 2.\n> \n> On Thu, 3 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> > Reply number 1.\n> > \n> > On Wed, 2 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > > A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. "
+		},
+		{
+			"name": "growing-4",
+			"input": "Reply number 4.\n\nOn Sat, 5 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> Reply number 3.\n> \n> On Fri, 4 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > Reply number 2.\n> > \n> > On Thu, 3 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> > > Reply number 1.\n> > > \n> > > On Wed, 2 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > > > A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. ",
+			"kind": "quoted",
+			"mainHtml": "Reply number 4.",
+			"quotedHtml": "On Sat, 5 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> Reply number 3.\n> \n> On Fri, 4 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > Reply number 2.\n> > \n> > On Thu, 3 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> > > Reply number 1.\n> > > \n> > > On Wed, 2 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > > > A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. "
+		},
+		{
+			"name": "growing-5",
+			"input": "Reply number 5.\n\nOn Sun, 6 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> Reply number 4.\n> \n> On Sat, 5 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> > Reply number 3.\n> > \n> > On Fri, 4 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > > Reply number 2.\n> > > \n> > > On Thu, 3 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> > > > Reply number 1.\n> > > > \n> > > > On Wed, 2 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > > > > A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. ",
+			"kind": "quoted",
+			"mainHtml": "Reply number 5.",
+			"quotedHtml": "On Sun, 6 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> Reply number 4.\n> \n> On Sat, 5 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> > Reply number 3.\n> > \n> > On Fri, 4 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > > Reply number 2.\n> > > \n> > > On Thu, 3 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> > > > Reply number 1.\n> > > > \n> > > > On Wed, 2 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > > > > A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. "
+		},
+		{
+			"name": "growing-6",
+			"input": "Reply number 6.\n\nOn Mon, 7 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> Reply number 5.\n> \n> On Sun, 6 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > Reply number 4.\n> > \n> > On Sat, 5 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> > > Reply number 3.\n> > > \n> > > On Fri, 4 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > > > Reply number 2.\n> > > > \n> > > > On Thu, 3 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> > > > > Reply number 1.\n> > > > > \n> > > > > On Wed, 2 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > > > > > A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. ",
+			"kind": "quoted",
+			"mainHtml": "Reply number 6.",
+			"quotedHtml": "On Mon, 7 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> Reply number 5.\n> \n> On Sun, 6 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > Reply number 4.\n> > \n> > On Sat, 5 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> > > Reply number 3.\n> > > \n> > > On Fri, 4 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > > > Reply number 2.\n> > > > \n> > > > On Thu, 3 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> > > > > Reply number 1.\n> > > > > \n> > > > > On Wed, 2 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> > > > > > A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. "
+		},
+		{
+			"name": "single-quoted-line",
+			"input": "Sure.\n\nOn Mon, Sep 1, 2026, Ada <ada@calloway.test> wrote:\n> see you then",
+			"kind": "quoted",
+			"mainHtml": "Sure.",
+			"quotedHtml": "On Mon, Sep 1, 2026, Ada <ada@calloway.test> wrote:\n> see you then"
+		},
+		{
+			"name": "interleaved",
+			"input": "On Mon, Sep 1, 2026, Ada <ada@calloway.test> wrote:\n> first question\n> still first\n\nAnswer one.\n\n> second question\n> still second\n\nAnswer two.",
+			"kind": "none",
+			"mainHtml": "On Mon, Sep 1, 2026, Ada <ada@calloway.test> wrote:\n> first question\n> still first\n\nAnswer one.\n\n> second question\n> still second\n\nAnswer two."
+		},
+		{
+			"name": "interleaved-trailing-quote",
+			"input": "Top answer.\n\nOn Mon, Ada wrote:\n> first\n\nMiddle.\n\nOn Tue, Bo wrote:\n> second\n> more",
+			"kind": "quoted",
+			"mainHtml": "Top answer.\n\nOn Mon, Ada wrote:\n> first\n\nMiddle.",
+			"quotedHtml": "On Tue, Bo wrote:\n> second\n> more"
+		},
+		{
+			"name": "signature-after-quote",
+			"input": "Sure.\n\nOn Mon, Sep 1, 2026, Ada <ada@calloway.test> wrote:\n> one\n> two\n\n-- \nBo",
+			"kind": "quoted",
+			"mainHtml": "Sure.",
+			"quotedHtml": "On Mon, Sep 1, 2026, Ada <ada@calloway.test> wrote:\n> one\n> two\n\n-- \nBo"
+		},
+		{
+			"name": "signature-no-space",
+			"input": "Sure.\n\nOn Mon, Ada wrote:\n> one\n\n--\nBo",
+			"kind": "quoted",
+			"mainHtml": "Sure.",
+			"quotedHtml": "On Mon, Ada wrote:\n> one\n\n--\nBo"
+		},
+		{
+			"name": "signature-without-quote",
+			"input": "Sure.\n\n-- \nBo",
+			"kind": "none",
+			"mainHtml": "Sure.\n\n-- \nBo"
+		},
+		{
+			"name": "text-after-quote-no-sig",
+			"input": "Sure.\n\nOn Mon, Ada wrote:\n> one\n\nBo",
+			"kind": "none",
+			"mainHtml": "Sure.\n\nOn Mon, Ada wrote:\n> one\n\nBo"
+		},
+		{
+			"name": "outlook-original",
+			"input": "Sounds good.\n\n-----Original Message-----\nFrom: Ada <ada@calloway.test>\nSent: Monday, September 1, 2026 9:30 AM\nSubject: Plans\n\nA long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. ",
+			"kind": "quoted",
+			"mainHtml": "Sounds good.",
+			"quotedHtml": "-----Original Message-----\nFrom: Ada <ada@calloway.test>\nSent: Monday, September 1, 2026 9:30 AM\nSubject: Plans\n\nA long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. "
+		},
+		{
+			"name": "outlook-original-de",
+			"input": "Passt.\n\n-----Ursprüngliche Nachricht-----\nVon: Ada\nGesendet: Montag\n\nAlt",
+			"kind": "quoted",
+			"mainHtml": "Passt.",
+			"quotedHtml": "-----Ursprüngliche Nachricht-----\nVon: Ada\nGesendet: Montag\n\nAlt"
+		},
+		{
+			"name": "outlook-original-fr",
+			"input": "Ok.\n\n----- Message d'origine -----\nDe : Ada\n\nVieux",
+			"kind": "quoted",
+			"mainHtml": "Ok.",
+			"quotedHtml": "----- Message d'origine -----\nDe : Ada\n\nVieux"
+		},
+		{
+			"name": "outlook-original-ru",
+			"input": "Да.\n\n-----Исходное сообщение-----\nОт: Ada\n\nСтарое",
+			"kind": "quoted",
+			"mainHtml": "Да.",
+			"quotedHtml": "-----Исходное сообщение-----\nОт: Ada\n\nСтарое"
+		},
+		{
+			"name": "outlook-header-block",
+			"input": "Sounds good.\n\nFrom: Ada <ada@calloway.test>\nSent: Monday, September 1, 2026 9:30 AM\nTo: Bo <bo@calloway.test>\nSubject: Plans\n\nA long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. ",
+			"kind": "quoted",
+			"mainHtml": "Sounds good.",
+			"quotedHtml": "From: Ada <ada@calloway.test>\nSent: Monday, September 1, 2026 9:30 AM\nTo: Bo <bo@calloway.test>\nSubject: Plans\n\nA long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. "
+		},
+		{
+			"name": "outlook-header-starred",
+			"input": "Ok.\n\n*From:* Ada\n*Sent:* Monday\n\nOld",
+			"kind": "quoted",
+			"mainHtml": "Ok.",
+			"quotedHtml": "*From:* Ada\n*Sent:* Monday\n\nOld"
+		},
+		{
+			"name": "outlook-header-de",
+			"input": "Ok.\n\nVon: Ada\nAn: Bo\nDatum: Montag\n\nAlt",
+			"kind": "quoted",
+			"mainHtml": "Ok.",
+			"quotedHtml": "Von: Ada\nAn: Bo\nDatum: Montag\n\nAlt"
+		},
+		{
+			"name": "outlook-header-too-far",
+			"input": "Ok.\n\nFrom: Ada\na\nb\nc\nd\nSent: Monday\n\nOld",
+			"kind": "none",
+			"mainHtml": "Ok.\n\nFrom: Ada\na\nb\nc\nd\nSent: Monday\n\nOld"
+		},
+		{
+			"name": "header-before-quote",
+			"input": "Ok.\n\nFrom: Ada\nSent: Mon\n\nOn Tue, Bo wrote:\n> x",
+			"kind": "quoted",
+			"mainHtml": "Ok.",
+			"quotedHtml": "From: Ada\nSent: Mon\n\nOn Tue, Bo wrote:\n> x"
+		},
+		{
+			"name": "forward-in-quote",
+			"input": "Got it.\n\nOn Thu, 3 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> fyi\n> \n> ---------- Forwarded message ---------\n> From: Ada\n> \n> A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. ",
+			"kind": "quoted",
+			"mainHtml": "Got it.",
+			"quotedHtml": "On Thu, 3 Sept 2026 at 09:30, Bo Calloway <bo@calloway.test> wrote:\n> fyi\n> \n> ---------- Forwarded message ---------\n> From: Ada\n> \n> A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. "
+		},
+		{
+			"name": "forward-in-main",
+			"input": "fyi\n\n---------- Forwarded message ---------\nFrom: Ada\n\nA long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. ",
+			"kind": "forwarded",
+			"mainHtml": "fyi\n\n---------- Forwarded message ---------\nFrom: Ada\n\nA long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. "
+		},
+		{
+			"name": "forward-builder",
+			"input": "---------- Forwarded message ---------\nFrom: Ada Calloway <ada@calloway.test>\nDate: Wed, 2 Sept 2026 at 09:30\nSubject: Plans\nTo: cy@calloway.test\n\nBody line\nSecond",
+			"kind": "forwarded",
+			"mainHtml": "---------- Forwarded message ---------\nFrom: Ada Calloway <ada@calloway.test>\nDate: Wed, 2 Sept 2026 at 09:30\nSubject: Plans\nTo: cy@calloway.test\n\nBody line\nSecond"
+		},
+		{
+			"name": "forward-begin",
+			"input": "FYI\n\nBegin forwarded message:\n\nFrom: Bo\nSubject: x\n\nBody",
+			"kind": "forwarded",
+			"mainHtml": "FYI\n\nBegin forwarded message:\n\nFrom: Bo\nSubject: x\n\nBody"
+		},
+		{
+			"name": "forward-crlf",
+			"input": "FYI\r\n\r\n---------- Forwarded message ---------\r\nFrom: Bo\r\n\r\nBody",
+			"kind": "forwarded",
+			"mainHtml": "FYI\r\n\r\n---------- Forwarded message ---------\r\nFrom: Bo\r\n\r\nBody"
+		},
+		{
+			"name": "forward-cr-only",
+			"input": "FYI\r---------- Forwarded message ---------\rFrom: Bo",
+			"kind": "forwarded",
+			"mainHtml": "FYI\r---------- Forwarded message ---------\rFrom: Bo"
+		},
+		{
+			"name": "forward-ls",
+			"input": "FYI ---------- Forwarded message ---------",
+			"kind": "forwarded",
+			"mainHtml": "FYI ---------- Forwarded message ---------"
+		},
+		{
+			"name": "forward-quoted",
+			"input": "Look\n> ---------- Forwarded message ---------\n> From: Bo",
+			"kind": "forwarded",
+			"mainHtml": "Look\n> ---------- Forwarded message ---------\n> From: Bo"
+		},
+		{
+			"name": "forward-first-line-of-quote",
+			"input": "Note\n\nFrom: Bo\nSent: Mon\n---------- Forwarded message ---------",
+			"kind": "quoted",
+			"mainHtml": "Note",
+			"quotedHtml": "From: Bo\nSent: Mon\n---------- Forwarded message ---------"
+		},
+		{
+			"name": "only-quote",
+			"input": "On Wed, 2 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. ",
+			"kind": "none",
+			"mainHtml": "On Wed, 2 Sept 2026 at 09:30, Ada Calloway <ada@calloway.test> wrote:\n> A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. A long paragraph of earlier discussion that keeps going for a while. "
+		},
+		{
+			"name": "needs-attribution",
+			"input": "Look at this:\n> a\n> b",
+			"kind": "none",
+			"mainHtml": "Look at this:\n> a\n> b"
+		},
+		{
+			"name": "attr-two-lines",
+			"input": "Yes.\n\nOn Mon, Sep 1, 2026 at 9:30 AM Ada Calloway\n<ada@calloway.test> wrote:\n> x",
+			"kind": "quoted",
+			"mainHtml": "Yes.",
+			"quotedHtml": "On Mon, Sep 1, 2026 at 9:30 AM Ada Calloway\n<ada@calloway.test> wrote:\n> x"
+		},
+		{
+			"name": "attr-pl",
+			"input": "Ok.\n\nW dniu 3.11.2026 o 10:00, Bo napisał:\n> x",
+			"kind": "quoted",
+			"mainHtml": "Ok.",
+			"quotedHtml": "W dniu 3.11.2026 o 10:00, Bo napisał:\n> x"
+		},
+		{
+			"name": "attr-ru",
+			"input": "Ок.\n\n3 нояб. 2026 г., в 10:00, Bo <bo@calloway.test> написал:\n> x",
+			"kind": "quoted",
+			"mainHtml": "Ок.",
+			"quotedHtml": "3 нояб. 2026 г., в 10:00, Bo <bo@calloway.test> написал:\n> x"
+		},
+		{
+			"name": "attr-blank-before-quote",
+			"input": "Ok.\n\nOn Mon, Ada wrote:\n\n\n> x",
+			"kind": "quoted",
+			"mainHtml": "Ok.",
+			"quotedHtml": "On Mon, Ada wrote:\n\n\n> x"
+		},
+		{
+			"name": "crlf-reply",
+			"input": "Thanks!\r\n\r\nOn Mon, Ada wrote:\r\n> x\r\n> y\r\n",
+			"kind": "quoted",
+			"mainHtml": "Thanks!",
+			"quotedHtml": "On Mon, Ada wrote:\n> x\n> y\n"
+		},
+		{
+			"name": "indented-quote",
+			"input": "Ok\n\nOn Mon, Ada wrote:\n   > x\n\t> y",
+			"kind": "quoted",
+			"mainHtml": "Ok",
+			"quotedHtml": "On Mon, Ada wrote:\n   > x\n\t> y"
+		},
+		{
+			"name": "nested-quote",
+			"input": "Ok\n\nOn Mon, Ada wrote:\n> On Sun, Bo wrote:\n> > older\n> newer",
+			"kind": "quoted",
+			"mainHtml": "Ok",
+			"quotedHtml": "On Mon, Ada wrote:\n> On Sun, Bo wrote:\n> > older\n> newer"
+		},
+		{
+			"name": "trailing-blank-lines",
+			"input": "Ok\n\nOn Mon, Ada wrote:\n> x\n\n\n  \n",
+			"kind": "quoted",
+			"mainHtml": "Ok",
+			"quotedHtml": "On Mon, Ada wrote:\n> x\n\n\n  \n"
+		},
+		{
+			"name": "trailing-whitespace-main",
+			"input": "Ok   \t\n\n\nOn Mon, Ada wrote:\n> x",
+			"kind": "quoted",
+			"mainHtml": "Ok",
+			"quotedHtml": "On Mon, Ada wrote:\n> x"
+		},
+		{
+			"name": "emoji-attr",
+			"input": "Ok\n\nOn 😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀 wrote:\n> x",
+			"kind": "none",
+			"mainHtml": "Ok\n\nOn 😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀 wrote:\n> x"
+		},
+		{
+			"name": "emoji-attr-short",
+			"input": "Ok\n\nOn 😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀 wrote:\n> x",
+			"kind": "quoted",
+			"mainHtml": "Ok",
+			"quotedHtml": "On 😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀 wrote:\n> x"
+		},
+		{
+			"name": "empty",
+			"input": "",
+			"kind": "none",
+			"mainHtml": ""
+		},
+		{
+			"name": "blank-lines",
+			"input": "\n\n\n",
+			"kind": "none",
+			"mainHtml": "\n\n\n"
+		},
+		{
+			"name": "plain",
+			"input": "Just a note.\nNothing quoted.",
+			"kind": "none",
+			"mainHtml": "Just a note.\nNothing quoted."
+		},
+		{
+			"name": "unicode-ws-lines",
+			"input": "Ok\n　\nOn Mon, Ada wrote:\n > x",
+			"kind": "quoted",
+			"mainHtml": "Ok",
+			"quotedHtml": "On Mon, Ada wrote:\n > x"
+		},
+		{
+			"name": "nel-line",
+			"input": "Ok\n\nOn Mon, Ada wrote:\n> x",
+			"kind": "none",
+			"mainHtml": "Ok\n\nOn Mon, Ada wrote:\n> x"
+		}
+	]
+}
