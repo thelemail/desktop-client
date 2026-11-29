@@ -3,7 +3,7 @@ use std::sync::OnceLock;
 
 use serde::Deserialize;
 
-use super::roots::{OFFICIAL_SENDER_POLICY, js_trim};
+use super::roots::{js_trim, official_sender_policy};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OfficialSender {
@@ -76,7 +76,7 @@ impl OfficialSender {
     pub fn embedded() -> Option<&'static Self> {
         static POLICY: OnceLock<Option<OfficialSender>> = OnceLock::new();
         POLICY
-            .get_or_init(|| Self::parse(OFFICIAL_SENDER_POLICY).ok())
+            .get_or_init(|| Self::parse(official_sender_policy()).ok())
             .as_ref()
     }
 

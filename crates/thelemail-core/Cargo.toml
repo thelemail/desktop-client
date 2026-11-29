@@ -5,6 +5,9 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+devroot = ["thelemail-trust/devroot"]
+
 [dependencies]
 base64.workspace = true
 futures-util = "0.3"

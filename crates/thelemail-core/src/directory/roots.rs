@@ -10,6 +10,29 @@ pub const OFFICIAL_SENDER_POLICY: &str = include_str!(concat!(
     "/../../web-client/trust-roots/official-sender.json"
 ));
 
+#[cfg(feature = "devroot")]
+const DEV_DIRECTORY_SIGNING_KEY: Option<&str> =
+    option_env!("PUBLIC_DIRECTORY_SIGNING_PUBLIC_KEY_ARMORED");
+
+#[cfg(feature = "devroot")]
+const DEV_OFFICIAL_SENDER_POLICY: Option<&str> = option_env!("PUBLIC_OFFICIAL_SENDER_POLICY");
+
+pub fn directory_signing_key() -> &'static str {
+    #[cfg(feature = "devroot")]
+    if let Some(key) = DEV_DIRECTORY_SIGNING_KEY.filter(|k| !k.trim().is_empty()) {
+        return key;
+    }
+    DIRECTORY_SIGNING_KEY
+}
+
+pub fn official_sender_policy() -> &'static str {
+    #[cfg(feature = "devroot")]
+    if let Some(policy) = DEV_OFFICIAL_SENDER_POLICY.filter(|p| !p.trim().is_empty()) {
+        return policy;
+    }
+    OFFICIAL_SENDER_POLICY
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Root {
     pub armored: String,
@@ -39,7 +62,7 @@ pub fn directory_root() -> Option<&'static Root> {
         return Some(root);
     }
     static ROOT: OnceLock<Option<Root>> = OnceLock::new();
-    ROOT.get_or_init(|| Root::from_armored(DIRECTORY_SIGNING_KEY))
+    ROOT.get_or_init(|| Root::from_armored(directory_signing_key()))
         .as_ref()
 }
 
