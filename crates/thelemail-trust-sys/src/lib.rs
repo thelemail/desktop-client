@@ -1,6 +1,9 @@
 #![no_std]
 #![allow(non_snake_case)]
 
+#[cfg(all(feature = "devroot", not(debug_assertions)))]
+compile_error!("the devroot trust build accepts any directory root and must not be released");
+
 use core::ffi::c_char;
 
 #[cfg_attr(windows, link(name = "thelemail_trust", kind = "raw-dylib"))]

@@ -5,8 +5,14 @@ use serde_json::{Value, json};
 use thelemail_api::ApiConfig;
 use thelemail_core::account::settings::{Composing, ReplyDefault};
 use thelemail_core::api::Call;
-use thelemail_core::{Core, CoreEvent, account, realtime};
-use thelemail_keystore::{OpaqueFinishAuthArgs, OpaqueFinishAuthResponse, OpaqueStartAuthArgs};
+use thelemail_core::directory::{self, Outcome};
+use thelemail_core::{Core, CoreEvent, account, keystore, realtime};
+use thelemail_keystore::{
+    AuthScheme, OpaqueCompleteLoginUnlockArgs, OpaqueFinishAuthArgs, OpaqueFinishAuthResponse,
+    OpaqueStartAuthArgs,
+};
+use thelemail_store::db::{generate_db_key, open_account_db};
+use thelemail_store::directory::{Pins, seen};
 
 fn core() -> Arc<Core> {
     let api =
@@ -21,7 +27,18 @@ fn core() -> Arc<Core> {
     core
 }
 
+struct SignedIn {
+    account_id: String,
+    email: String,
+    operation_id: String,
+    grant: Value,
+}
+
 async fn sign_in(core: &Core) -> String {
+    signed_in(core).await.account_id
+}
+
+async fn signed_in(core: &Core) -> SignedIn {
     let email = std::env::var("THELEMAIL_TEST_EMAIL").expect("THELEMAIL_TEST_EMAIL");
     let password = std::env::var("THELEMAIL_TEST_PASSWORD").expect("THELEMAIL_TEST_PASSWORD");
     let ks = core.keystore();
@@ -33,6 +50,7 @@ async fn sign_in(core: &Core) -> String {
         })
         .await
         .expect("start auth");
+    let operation_id = start.operation_id.clone();
     let init: Value = core
         .api()
         .public(
@@ -69,7 +87,12 @@ async fn sign_in(core: &Core) -> String {
         Duration::from_secs(grant["expiresInSeconds"].as_u64().unwrap_or(60)),
         grant["csrfToken"].as_str(),
     );
-    account_id
+    SignedIn {
+        account_id,
+        email,
+        operation_id,
+        grant,
+    }
 }
 
 async fn until(
@@ -168,4 +191,85 @@ async fn resources_refresh_and_hints_against_the_local_stack() {
         .await
         .expect("restore the setting");
     desktop.realtime().close(&account_id);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "requires a local backend, two dev accounts and a devroot build with the local directory key"]
+async fn the_directory_verifies_and_pins_against_the_local_stack() {
+    let peer = std::env::var("THELEMAIL_TEST_PEER").expect("THELEMAIL_TEST_PEER");
+    let desktop = core();
+    let me = signed_in(&desktop).await;
+    let g = &me.grant;
+    let unlocked = keystore::opaque_complete_login_unlock(
+        &desktop,
+        OpaqueCompleteLoginUnlockArgs {
+            operation_id: me.operation_id.clone(),
+            account_id: me.account_id.clone(),
+            encrypted_private_key: g["encryptedPrivateKey"].as_str().unwrap().to_owned(),
+            wrapped_master_key: g["wrappedMasterKey"].as_str().unwrap().to_owned(),
+            master_key_id: g["masterKeyId"].as_str().unwrap().to_owned(),
+            opaque_params_version: g["opaqueParamsVersion"].as_i64().unwrap_or(1),
+            server_auth_scheme: AuthScheme::OpaqueV1,
+        },
+    )
+    .await
+    .expect("unlock");
+    assert!(
+        serde_json::to_value(&unlocked).unwrap()["ok"] == json!(true),
+        "{unlocked:?}"
+    );
+
+    let dir = tempfile::tempdir().expect("tempdir");
+    let path = dir.path().join("offline.db");
+    let key = generate_db_key();
+    let conn = open_account_db(&path, &key, &me.account_id).expect("mirror");
+    desktop
+        .mirror()
+        .adopt_connection(&me.account_id, conn)
+        .unwrap();
+
+    let Outcome::Verified(to) = directory::recipient(&desktop, &me.account_id, &peer, None).await
+    else {
+        panic!("recipient did not verify")
+    };
+    assert!(to.verification.first_contact);
+    let Outcome::Verified(from) = directory::sender(&desktop, &me.account_id, &peer, None).await
+    else {
+        panic!("sender did not verify")
+    };
+    assert!(!from.verification.first_contact);
+    assert_eq!(
+        from.verification.statement.key_fingerprint,
+        to.verification.statement.key_fingerprint
+    );
+
+    let profile: Value = desktop
+        .api()
+        .json(&me.account_id, Call::get("/v1/me"))
+        .await
+        .expect("me");
+    let fingerprint = profile["keyFingerprint"].as_str().unwrap().to_lowercase();
+    let own = directory::own(&desktop, &me.account_id, &me.email, &fingerprint).await;
+    assert!(
+        matches!(
+            &own,
+            Outcome::Verified(directory::verify::OwnStatement::Verified { .. })
+        ),
+        "{own:?}"
+    );
+
+    desktop.mirror().take_connection(&me.account_id);
+    let reopened = open_account_db(&path, &key, &me.account_id).expect("reopen");
+    let pinned = seen(&reopened, Pins::Contacts, &peer.to_lowercase())
+        .unwrap()
+        .expect("pin survives a reopen");
+    assert_eq!(
+        pinned.key_fingerprint,
+        to.verification.statement.key_fingerprint
+    );
+    assert!(
+        seen(&reopened, Pins::Own, &me.email.to_lowercase())
+            .unwrap()
+            .is_some()
+    );
 }

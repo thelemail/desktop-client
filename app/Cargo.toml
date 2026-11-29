@@ -13,6 +13,9 @@ path = "src/lib.rs"
 name = "thelemail"
 path = "src/main.rs"
 
+[features]
+devroot = ["thelemail-core/devroot"]
+
 [dependencies]
 anyhow.workspace = true
 async-channel.workspace = true

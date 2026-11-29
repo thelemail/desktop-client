@@ -1455,6 +1455,7 @@ impl Keystore {
         account_id: &str,
         ciphertext: &[u8],
         verification_keys: &[String],
+        scope: MailScope,
     ) -> Result<(Vec<u8>, Option<SignatureVerdict>), &'static str> {
         if !self.unlocked(account_id) {
             return Err("locked");
@@ -1466,7 +1467,7 @@ impl Keystore {
         };
         let decrypted = trust::<Decrypted>(
             Family::Mail,
-            &json!({"op": "decrypt", "accountId": account_id, "items": [item]}),
+            &json!({"op": "decrypt", "scope": scope.as_str(), "accountId": account_id, "items": [item]}),
         )
         .map_err(|_| "locked")?;
         let Some(item) = decrypted.items.into_iter().next() else {
@@ -1492,7 +1493,12 @@ impl Keystore {
             (None, None) => return DecryptResponse::err("invalid_ciphertext"),
         };
         let verification_keys = args.verification_keys_armored.unwrap_or_default();
-        match self.decrypt_one(&args.account_id, &ciphertext, &verification_keys) {
+        match self.decrypt_one(
+            &args.account_id,
+            &ciphertext,
+            &verification_keys,
+            args.scope,
+        ) {
             Ok((plain, signature)) => {
                 if args.binary {
                     DecryptResponse::Binary {
@@ -1588,7 +1594,16 @@ impl Keystore {
         ciphertext: &[u8],
         _key_fingerprint_hex: Option<&str>,
     ) -> Result<Vec<u8>, &'static str> {
-        self.decrypt_one(account_id, ciphertext, &[])
+        self.decrypt_one(account_id, ciphertext, &[], MailScope::Storage)
+            .map(|(plain, _)| plain)
+    }
+
+    pub fn decrypt_external_bytes(
+        &self,
+        account_id: &str,
+        ciphertext: &[u8],
+    ) -> Result<Vec<u8>, &'static str> {
+        self.decrypt_one(account_id, ciphertext, &[], MailScope::External)
             .map(|(plain, _)| plain)
     }
 
@@ -1616,7 +1631,7 @@ impl Keystore {
         plaintext: &[u8],
         sign: bool,
         alias_id: Option<&str>,
-        armor: bool,
+        (armor, scope): (bool, MailScope),
     ) -> Result<Encrypted, &'static str> {
         let signer = self
             .signer_for(account_id, sign, alias_id)
@@ -1625,6 +1640,7 @@ impl Keystore {
             Family::Mail,
             &json!({
                 "op": "encrypt",
+                "scope": scope.as_str(),
                 "accountId": account_id,
                 "plaintext": b64().encode(plaintext),
                 "recipients": recipients,
@@ -1649,7 +1665,7 @@ impl Keystore {
             &args.plaintext,
             args.sign_with_vault_key,
             args.alias_id.as_deref(),
-            false,
+            (false, MailScope::Storage),
         );
         match encrypted.map(|e| e.data.and_then(|d| b64().decode(d).ok())) {
             Ok(Some(ciphertext)) => EncryptResponse::Ok {
@@ -1683,7 +1699,7 @@ impl Keystore {
             &args.plaintext,
             args.sign_with_vault_key,
             args.alias_id.as_deref(),
-            true,
+            (true, args.scope),
         );
         match encrypted.map(|e| e.armored) {
             Ok(Some(armored)) => EncryptToKeysResponse::Ok { ok: true, armored },

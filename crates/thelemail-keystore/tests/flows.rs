@@ -36,6 +36,7 @@ fn decrypt(
 ) -> Value {
     json_of(ks.decrypt(DecryptArgs {
         account_id: account_id.to_owned(),
+        scope: Default::default(),
         ciphertext_armored: None,
         ciphertext_binary: Some(ciphertext),
         binary: false,

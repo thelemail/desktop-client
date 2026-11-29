@@ -1,5 +1,6 @@
 pub mod avatars;
 pub mod db;
+pub mod directory;
 pub mod list;
 pub mod migrations;
 pub mod search;
