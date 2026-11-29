@@ -201,6 +201,7 @@ fn encrypt_to(ks: &Keystore, public_key_armored: &str, plaintext: &[u8]) -> Vec<
 fn decrypt(ks: &Keystore, ciphertext: &[u8], hint: Option<&str>) -> Value {
     serde_json::to_value(ks.decrypt(DecryptArgs {
         account_id: acct().to_owned(),
+        scope: Default::default(),
         ciphertext_armored: None,
         ciphertext_binary: Some(ciphertext.to_vec()),
         binary: false,

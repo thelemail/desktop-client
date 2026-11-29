@@ -113,10 +113,31 @@ pub struct AccountScopedArgs {
     pub account_id: String,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MailScope {
+    #[default]
+    Storage,
+    Shared,
+    External,
+}
+
+impl MailScope {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Storage => "storage",
+            Self::Shared => "shared",
+            Self::External => "external",
+        }
+    }
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DecryptArgs {
     pub account_id: String,
+    #[serde(default)]
+    pub scope: MailScope,
     #[serde(default)]
     pub ciphertext_armored: Option<String>,
     #[serde(default)]
@@ -380,6 +401,8 @@ pub enum SignDetachedResponse {
 #[serde(rename_all = "camelCase")]
 pub struct EncryptToKeysArgs {
     pub account_id: String,
+    #[serde(default)]
+    pub scope: MailScope,
     pub recipient_public_keys_armored: Vec<String>,
     pub plaintext: Vec<u8>,
     #[serde(default = "sign_by_default")]

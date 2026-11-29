@@ -2053,7 +2053,7 @@ fn unwrap_pgp_layers(ks: &Keystore, account_id: &str, outer: Vec<u8>) -> Result<
             return Err("missing PGP payload".to_owned());
         };
         current = ks
-            .decrypt_bytes(account_id, armor.as_bytes(), None)
+            .decrypt_external_bytes(account_id, armor.as_bytes())
             .map_err(|code| code.to_owned())?;
     }
     Ok(current)
