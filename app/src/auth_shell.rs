@@ -1,13 +1,17 @@
 use gpui_kit::{App, IntoElement, SharedString};
 use thelemail_i18n::{Locale, m};
-use thelemail_ui::auth::{AuthShell, LanguageTrigger};
+use thelemail_ui::auth::{AuthShell, LanguageTrigger, SignedInStrip};
+use thelemail_ui::avatar::sender;
 use thelemail_ui::button::Button;
 use thelemail_ui::overlay::{Align, DropdownMenu, MenuItem, Placement};
+use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::Theme;
+use thelemail_ui::tokens::ColorToken;
 
 use crate::language::{self, Language};
 use crate::nav::navigator;
 use crate::router::{AuthPage, Entry, Route};
+use crate::services::Services;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Switch {
@@ -73,7 +77,7 @@ fn language_picker(theme: Theme, cx: &App) -> impl IntoElement {
         })
 }
 
-pub fn shell(page: &AuthPage, theme: Theme, cx: &App) -> AuthShell {
+pub fn shell(page: &AuthPage, theme: Theme, cx: &mut App) -> AuthShell {
     let mut shell = AuthShell::new("auth-shell")
         .theme(theme)
         .language(language_picker(theme, cx));
@@ -91,7 +95,72 @@ pub fn shell(page: &AuthPage, theme: Theme, cx: &App) -> AuthShell {
                 }),
         );
     }
+    if shows_strip(page)
+        && let Some(strip) = strip(theme, cx)
+    {
+        shell = shell.strip(strip);
+    }
     shell
+}
+
+fn shows_strip(page: &AuthPage) -> bool {
+    !matches!(page, AuthPage::Chooser { .. } | AuthPage::Register(_))
+}
+
+fn strip(theme: Theme, cx: &mut App) -> Option<SignedInStrip> {
+    let core = cx.global::<Services>().core().clone();
+    let unlocked = core.keystore().status().accounts;
+    let mut known: Vec<_> = core
+        .accounts()
+        .list()
+        .into_iter()
+        .filter(|r| {
+            unlocked.iter().any(|a| a.account_id == r.account_id)
+                && !core.auth().is_lost(&r.account_id)
+        })
+        .collect();
+    known.sort_by_key(|r| std::cmp::Reverse(r.last_active_at));
+    let strip = match known.as_slice() {
+        [] => return None,
+        [only] => {
+            let profile = core.account().profile(&only.account_id);
+            let me = profile.data();
+            let name = me
+                .map(|m| m.full_name.trim().to_owned())
+                .unwrap_or_default();
+            let who = sender(&name, &only.email, None);
+            let avatar = crate::avatars::own_avatar(
+                cx,
+                "auth-strip-avatar",
+                &only.account_id,
+                me.and_then(|m| m.avatar_path.as_deref()),
+                &who,
+            )
+            .size(32.0)
+            .tones(ColorToken::Pine100, ColorToken::Pine700)
+            .theme(theme);
+            let route = Route::inbox(only.slot);
+            SignedInStrip::new(
+                "auth-strip",
+                Spans::new(&m::auth_signed_in_as(&only.email)).styled(&theme),
+                m::auth_signed_in_open_mailbox(),
+            )
+            .avatar(avatar)
+            .on_click(move |_, _, cx| {
+                let route = route.clone();
+                navigator(cx).update(cx, |nav, cx| nav.push(route, cx));
+            })
+        }
+        many => SignedInStrip::new(
+            "auth-strip",
+            m::auth_signed_in_count(many.len() as u64),
+            m::auth_signed_in_choose_account(),
+        )
+        .on_click(|_, _, cx| {
+            navigator(cx).update(cx, |nav, cx| nav.push(Route::chooser(), cx));
+        }),
+    };
+    Some(strip.theme(theme))
 }
 
 #[cfg(test)]
@@ -122,6 +191,14 @@ mod tests {
         assert_eq!(register.route, Route::login(Entry::default()));
         let recover = switch(&AuthPage::Recover).expect("switch");
         assert_eq!(recover.route, Route::login(Entry::default()));
+    }
+
+    #[test]
+    fn the_strip_stays_off_the_chooser_and_register() {
+        assert!(!shows_strip(&AuthPage::Chooser { redirect: None }));
+        assert!(!shows_strip(&AuthPage::Register(Entry::default())));
+        assert!(shows_strip(&AuthPage::Login(Entry::default())));
+        assert!(shows_strip(&AuthPage::Recover));
     }
 
     #[test]

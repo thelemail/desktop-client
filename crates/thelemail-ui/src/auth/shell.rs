@@ -135,6 +135,7 @@ fn glows(theme: Theme) -> impl IntoElement {
 pub struct AuthShell {
     id: ElementId,
     switch: Option<(SharedString, AnyElement)>,
+    strip: Option<AnyElement>,
     language: Option<AnyElement>,
     children: Vec<AnyElement>,
     overlays: Vec<AnyElement>,
@@ -146,6 +147,7 @@ impl AuthShell {
         Self {
             id: id.into(),
             switch: None,
+            strip: None,
             language: None,
             children: Vec::new(),
             overlays: Vec::new(),
@@ -155,6 +157,11 @@ impl AuthShell {
 
     pub fn switch(mut self, lead: impl Into<SharedString>, action: impl IntoElement) -> Self {
         self.switch = Some((lead.into(), action.into_any_element()));
+        self
+    }
+
+    pub fn strip(mut self, strip: impl IntoElement) -> Self {
+        self.strip = Some(strip.into_any_element());
         self
     }
 
@@ -227,6 +234,7 @@ impl RenderOnce for AuthShell {
             .pt(px(stage_top(height)))
             .px(px(GUTTER))
             .pb(px(STAGE_BOTTOM))
+            .children(self.strip)
             .children(self.children);
         let foot = div()
             .flex()
