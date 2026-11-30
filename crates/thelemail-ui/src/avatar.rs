@@ -34,7 +34,7 @@ impl Picture {
     }
 }
 
-#[derive(IntoElement)]
+#[derive(Clone, IntoElement)]
 pub struct Avatar {
     id: ElementId,
     initials: SharedString,
