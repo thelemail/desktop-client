@@ -3,7 +3,7 @@ use thelemail_core::notify::NotificationTarget;
 
 pub use thelemail_core::api::messages::Sort as MailSort;
 use thelemail_core::mailbox::query::collection_id;
-pub use thelemail_core::mailbox::{MailFolder, SystemFolder};
+pub use thelemail_core::mailbox::{MailFolder, SystemFolder, ViewQuery};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct MailQuery {
@@ -125,6 +125,18 @@ impl MailQuery {
         self.unread = false;
         self.starred = false;
         self.attach = false;
+    }
+
+    pub fn view(&self, folder: MailFolder) -> ViewQuery {
+        ViewQuery {
+            folder,
+            labels: self.labels.clone(),
+            unread: self.unread,
+            starred: self.starred,
+            attach: self.attach,
+            sort: self.sort,
+            direct: self.direct,
+        }
     }
 }
 
@@ -738,6 +750,27 @@ impl History {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_mail_query_becomes_the_core_view_for_its_folder() {
+        let route = Route::parse("/u/0/mail/archive?labels=0193b2f4-5a6b-7c8d-9e0f-1a2b3c4d5e6f&unread=true&attach=true&sort=oldest&scope=direct").unwrap();
+        let Route::Account {
+            page: AccountPage::Mail { folder, query, .. },
+            ..
+        } = route
+        else {
+            panic!("not a mail route");
+        };
+        let view = query.view(folder.clone());
+        assert_eq!(view.folder, folder);
+        assert_eq!(view.labels, query.labels);
+        assert!(view.unread && view.attach && view.direct && !view.starred);
+        assert_eq!(view.sort, MailSort::Oldest);
+        assert_eq!(
+            MailQuery::default().view(MailFolder::INBOX),
+            ViewQuery::default()
+        );
+    }
+
     use super::*;
 
     const ACCOUNT_A: &str = "0c0c0c0c-0c0c-4c0c-8c0c-0c0c0c0c0c0c";
