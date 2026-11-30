@@ -20,6 +20,7 @@ pub mod sender;
 pub mod session;
 pub mod settings;
 pub mod shell;
+pub mod signin;
 #[cfg(test)]
 pub(crate) mod stub;
 pub mod trust;

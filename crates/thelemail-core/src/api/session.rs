@@ -329,6 +329,35 @@ pub async fn two_factor_status(
         .await
 }
 
+#[derive(Serialize, Zeroize, ZeroizeOnDrop)]
+#[serde(rename_all = "camelCase")]
+struct FinalizeRequest {
+    finalize_token: String,
+}
+
+pub async fn migration_finalize(api: Api<'_>, finalize_token: &str) -> Result<(), ApiError> {
+    let request = FinalizeRequest {
+        finalize_token: finalize_token.to_owned(),
+    };
+    let call = Call::post("/v1/auth/migration/finalize").json(&request);
+    api.public_empty(call).await
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MigrationStatus {
+    pub auth_scheme: String,
+    #[serde(default)]
+    pub migration_state: Option<String>,
+    #[serde(default)]
+    pub master_key_id: Option<String>,
+}
+
+pub async fn migration_status(api: Api<'_>, account_id: &str) -> Result<MigrationStatus, ApiError> {
+    api.json(account_id, Call::get("/v1/auth/migration/status"))
+        .await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
