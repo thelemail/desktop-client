@@ -659,3 +659,37 @@ async fn read_delegates_outside_the_log_are_dropped() {
     assert_eq!(kept, vec![delegate("logged")]);
     assert_eq!(stored(&core, &account).map(|s| s.tree_size), Some(4));
 }
+
+#[tokio::test]
+async fn concurrent_lookups_never_move_the_accepted_tree_back() {
+    let (lookup, address) = first_sight();
+    let logged = log(
+        &lookup,
+        &address,
+        false,
+        json!([bundle(3), bundle(4)]),
+        json!([{"from": 2, "to": 3}, {"from": 2, "to": 4}, {"from": 3, "to": 4}]),
+        json!([2]),
+    );
+    let at3 = with_proof(&lookup, &logged.bundles[0], Some(&logged.consistency[0])).to_string();
+    let at4 = with_proof(&lookup, &logged.bundles[1], Some(&logged.consistency[1])).to_string();
+    let bridge = with_proof(&lookup, &logged.bundles[1], Some(&logged.consistency[2])).to_string();
+    let (_stub, core, account) = rig(move |seen, n| {
+        let since = serde_json::from_str::<Value>(&seen.body).unwrap()["tlogSince"].as_u64();
+        match (since, n) {
+            (Some(2), 1) => reply("200 OK", &at3),
+            (Some(2), _) => reply("200 OK", &at4),
+            _ => reply("200 OK", &bridge),
+        }
+    })
+    .await;
+    unlock(&core, &account);
+    store_state(&core, &account, &logged.states[0]);
+    let (a, b) = tokio::join!(
+        recipient(&core, &account, &address, None),
+        recipient(&core, &account, &address, None)
+    );
+    assert!(matches!(a, Outcome::Verified(_)), "{a:?}");
+    assert!(matches!(b, Outcome::Verified(_)), "{b:?}");
+    assert_eq!(stored(&core, &account).map(|s| s.tree_size), Some(4));
+}
