@@ -468,10 +468,7 @@ impl Render for Reauth {
             .is_some_and(|f| f.needs_factor() && !f.needs_code());
         let (tone, text): (Tone, SharedString) = match (&prompt.error, stranded) {
             (Some(error), _) => (Tone::Bad, error.clone()),
-            (None, true) => (
-                Tone::Hint,
-                m::settings_ceremony_twofa_confirm_no_method().into(),
-            ),
+            (None, true) => (Tone::Hint, m::desktop_reauth_no_method().into()),
             (None, false) => (Tone::Hint, SharedString::default()),
         };
         body = body.child(

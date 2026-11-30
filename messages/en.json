@@ -27,5 +27,6 @@
 	"desktop_menu_help": "Help",
 	"desktop_menu_help_app": "Thelemail Help",
 	"desktop_login_legacy_upgrade": "This account uses our older sign-in. Sign in once at app.thelemail.com to upgrade it.",
-	"desktop_login_sub": "Your mail is decrypted on this device. We never see your password."
+	"desktop_login_sub": "Your mail is decrypted on this device. We never see your password.",
+	"desktop_reauth_no_method": "Security keys don’t work in this app yet. Add an authenticator app or backup codes on the web."
 }

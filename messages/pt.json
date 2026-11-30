@@ -27,5 +27,6 @@
 	"desktop_menu_help": "Ajuda",
 	"desktop_menu_help_app": "Ajuda do Thelemail",
 	"desktop_login_legacy_upgrade": "Esta conta usa o início de sessão antigo. Inicie sessão uma vez em app.thelemail.com para a atualizar.",
-	"desktop_login_sub": "O seu correio é desencriptado neste dispositivo. Nunca vemos a sua palavra-passe."
+	"desktop_login_sub": "O seu correio é desencriptado neste dispositivo. Nunca vemos a sua palavra-passe.",
+	"desktop_reauth_no_method": "As chaves de segurança ainda não funcionam aqui. Adicione uma aplicação de autenticação ou códigos de recuperação na web."
 }

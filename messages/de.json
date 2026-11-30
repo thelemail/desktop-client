@@ -27,5 +27,6 @@
 	"desktop_menu_help": "Hilfe",
 	"desktop_menu_help_app": "Thelemail-Hilfe",
 	"desktop_login_legacy_upgrade": "Dieses Konto nutzt die ältere Anmeldung. Melden Sie sich einmal auf app.thelemail.com an, um es umzustellen.",
-	"desktop_login_sub": "Ihre E-Mails werden auf diesem Gerät entschlüsselt. Ihr Passwort sehen wir nie."
+	"desktop_login_sub": "Ihre E-Mails werden auf diesem Gerät entschlüsselt. Ihr Passwort sehen wir nie.",
+	"desktop_reauth_no_method": "Sicherheitsschlüssel gehen in dieser App noch nicht. Richten Sie im Web eine Authentifizierungs-App oder Ersatzcodes ein."
 }

@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3892;
+pub const KEY_COUNT: usize = 3893;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11078,6 +11078,22 @@ pub fn desktop_notify_new_message() -> &'static str {
         Locale::De => "Neue Nachricht",
         Locale::Fr => "Nouveau message",
         Locale::Pt => "Nova mensagem",
+    }
+}
+pub fn desktop_reauth_no_method() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Security keys don’t work in this app yet. Add an authenticator app or backup codes on the web."
+        }
+        Locale::De => {
+            "Sicherheitsschlüssel gehen in dieser App noch nicht. Richten Sie im Web eine Authentifizierungs-App oder Ersatzcodes ein."
+        }
+        Locale::Fr => {
+            "Les clés de sécurité ne marchent pas encore ici. Ajoutez une application d’authentification ou des codes de secours sur le web."
+        }
+        Locale::Pt => {
+            "As chaves de segurança ainda não funcionam aqui. Adicione uma aplicação de autenticação ou códigos de recuperação na web."
+        }
     }
 }
 pub fn desktop_tray_quit() -> &'static str {
