@@ -1,4 +1,5 @@
 pub mod account;
+pub mod accounts;
 pub mod api;
 pub mod avatars;
 pub mod directory;
@@ -30,6 +31,7 @@ use thelemail_keystore::{Broadcast, Keystore};
 use tokio::sync::broadcast;
 
 use crate::account::Account;
+use crate::accounts::Accounts;
 use crate::api::{Api, Auth};
 use crate::avatars::Avatars;
 use crate::keystore::PersistentHalves;
@@ -86,6 +88,7 @@ pub struct Core {
     net: Net,
     auth: Auth,
     account: Account,
+    accounts: Accounts,
     keystore: Keystore,
     halves: PersistentHalves,
     mirror: Mirror,
@@ -106,6 +109,7 @@ impl Core {
             net,
             auth: Auth::new(events.clone()),
             account: Account::default(),
+            accounts: Accounts::load(accounts_path()),
             keystore: Keystore::new(),
             halves: PersistentHalves::default(),
             mirror: Mirror::default(),
@@ -126,6 +130,10 @@ impl Core {
 
     pub fn account(&self) -> &Account {
         &self.account
+    }
+
+    pub fn accounts(&self) -> &Accounts {
+        &self.accounts
     }
 
     pub fn api(&self) -> Api<'_> {
@@ -232,6 +240,18 @@ impl Core {
         }
         let _ = self.events.send(CoreEvent::Keystore(event));
     }
+}
+
+#[cfg(not(test))]
+fn accounts_path() -> std::path::PathBuf {
+    paths::data_root().join("accounts.json")
+}
+
+#[cfg(test)]
+fn accounts_path() -> std::path::PathBuf {
+    std::env::temp_dir()
+        .join(format!("thelemail-core-{}", uuid::Uuid::new_v4()))
+        .join("accounts.json")
 }
 
 #[cfg(test)]
