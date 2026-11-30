@@ -161,6 +161,8 @@ impl RenderOnce for Status {
             .id(self.id.clone())
             .role(self.tone.role())
             .when(!text.is_empty(), |el| el.aria_label(text.clone()))
+            .w_full()
+            .min_w_0()
             .flex()
             .items_start()
             .gap(px(STATUS_GAP))
@@ -176,6 +178,8 @@ impl RenderOnce for Status {
                 el.child(
                     div()
                         .flex()
+                        .flex_1()
+                        .min_w_0()
                         .items_start()
                         .gap(px(STATUS_GAP))
                         .relative()
