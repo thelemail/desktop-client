@@ -20,6 +20,7 @@ pub mod shell;
 pub(crate) mod stub;
 pub mod trust;
 pub mod updates;
+pub mod webview_import;
 
 use std::sync::Arc;
 
