@@ -1043,27 +1043,38 @@ impl MessageList {
             .into_any_element()
     }
 
-    fn strips(&mut self, theme: Theme, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let mut out = Vec::new();
+    fn new_pill(&self, theme: Theme, cx: &mut Context<Self>) -> Option<AnyElement> {
         let pending = Self::core(cx)
             .mailbox()
             .pending_for(&self.account_id, &self.view);
-        if pending > 0 {
-            let this = cx.entity().downgrade();
-            out.push(
-                Strip::new(
-                    "mail-list-new",
-                    StripTone::Primary,
-                    IconName::ArrowUp,
-                    m::mail_list_new_messages(pending as u64),
-                )
-                .theme(theme)
-                .on_click(move |_, _, cx| {
-                    this.update(cx, |l, cx| l.flush(cx)).ok();
-                })
-                .into_any_element(),
-            );
+        if pending == 0 {
+            return None;
         }
+        let this = cx.entity().downgrade();
+        Some(
+            div()
+                .absolute()
+                .top_0()
+                .left_0()
+                .right_0()
+                .child(
+                    Strip::new(
+                        "mail-list-new",
+                        StripTone::Primary,
+                        IconName::ArrowUp,
+                        m::mail_list_new_messages(pending as u64),
+                    )
+                    .theme(theme)
+                    .on_click(move |_, _, cx| {
+                        this.update(cx, |l, cx| l.flush(cx)).ok();
+                    }),
+                )
+                .into_any_element(),
+        )
+    }
+
+    fn strips(&mut self, theme: Theme, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let mut out = Vec::new();
         if self.folder.is(SystemFolder::Inbox) && !self.snooze_dismissed {
             let back = present::snooze_returned(&self.snapshot.rows, self.now_ms);
             if back > 0 {
@@ -1211,6 +1222,7 @@ impl Render for MessageList {
         let header = header::render(self, theme, cx);
         let strips = self.strips(theme, cx);
         let body = self.body(theme, window, cx);
+        let pill = self.new_pill(theme, cx);
         let this = cx.entity().downgrade();
         let confirm = ConfirmDialog::new(
             "mail-delete-forever",
@@ -1244,7 +1256,16 @@ impl Render for MessageList {
             .bg(theme.color(ColorToken::Bg))
             .child(header)
             .children(strips)
-            .child(body)
+            .child(
+                div()
+                    .relative()
+                    .flex_1()
+                    .min_h_0()
+                    .flex()
+                    .flex_col()
+                    .child(body)
+                    .children(pill),
+            )
             .child(confirm)
     }
 }
