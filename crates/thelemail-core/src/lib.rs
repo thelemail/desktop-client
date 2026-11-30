@@ -17,6 +17,7 @@ pub mod password;
 pub mod paths;
 pub mod productkeys;
 pub mod proof;
+pub mod readiness;
 pub mod realtime;
 pub mod recipient;
 pub mod recovery;
@@ -43,6 +44,7 @@ use crate::api::{Api, Auth};
 use crate::avatars::Avatars;
 use crate::keystore::PersistentHalves;
 use crate::mirror::Mirror;
+use crate::readiness::Tracker;
 use crate::realtime::Realtime;
 use crate::settings::Settings;
 
@@ -89,6 +91,9 @@ pub enum CoreEvent {
         account_id: String,
         ids: Vec<String>,
     },
+    ReadinessChanged {
+        account_id: String,
+    },
 }
 
 pub struct Core {
@@ -102,6 +107,7 @@ pub struct Core {
     realtime: Realtime,
     settings: Settings,
     avatars: Avatars,
+    readiness: Tracker,
     events: broadcast::Sender<CoreEvent>,
 }
 
@@ -123,6 +129,7 @@ impl Core {
             realtime: Realtime::default(),
             settings: Settings::load(paths::data_root().join("settings.json")),
             avatars: Avatars::default(),
+            readiness: Tracker::default(),
             events,
         }
     }
@@ -165,6 +172,10 @@ impl Core {
 
     pub fn avatars(&self) -> &Avatars {
         &self.avatars
+    }
+
+    pub fn readiness(&self) -> &Tracker {
+        &self.readiness
     }
 
     pub fn shutdown(&self) {
@@ -233,10 +244,12 @@ impl Core {
             Broadcast::Cleared { account_id } => {
                 self.avatars.forget(account_id);
                 self.account.forget(account_id);
+                self.readiness.forget(account_id);
             }
             Broadcast::ClearedAll => {
                 self.avatars.forget_all();
                 self.account.forget_all();
+                self.readiness.forget_all();
             }
             Broadcast::VaultChanged { account_id, .. } => {
                 let core = self.clone();
