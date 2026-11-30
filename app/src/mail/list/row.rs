@@ -477,8 +477,9 @@ pub fn render(
         )
         .child(
             ellipsis(sans(13.0))
+                .flex_basis(px(0.0))
                 .flex_grow(1.0)
-                .flex_shrink(999.0)
+                .flex_shrink(1.0)
                 .line_height(relative(1.4))
                 .text_color(c(ColorToken::FgFaint))
                 .child(view.snippet.clone()),
