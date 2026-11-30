@@ -64,6 +64,7 @@ pub struct MenuItem {
     disabled: bool,
     inset: bool,
     keep_open: bool,
+    selected: bool,
     kind: Kind,
     body: Option<Body>,
     on_select: Option<Action>,
@@ -82,6 +83,7 @@ impl MenuItem {
             disabled: false,
             inset: false,
             keep_open: false,
+            selected: false,
             kind: Kind::Action,
             body: None,
             on_select: None,
@@ -125,6 +127,11 @@ impl MenuItem {
 
     pub fn keep_open(mut self) -> Self {
         self.keep_open = true;
+        self
+    }
+
+    pub fn selected(mut self, selected: bool) -> Self {
+        self.selected = selected;
         self
     }
 
@@ -483,7 +490,7 @@ fn item_row(
     } else {
         theme.color(ColorToken::FgMuted)
     };
-    let bg = highlighted.then(|| {
+    let bg = (highlighted || item.selected).then(|| {
         theme.color(if item.danger {
             ColorToken::Danger100
         } else {
