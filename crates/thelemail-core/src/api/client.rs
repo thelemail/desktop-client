@@ -49,6 +49,7 @@ pub struct Call {
     target: Target,
     auth: bool,
     retry_unauthorized: bool,
+    reauth: bool,
     csrf: bool,
     headers: Vec<(String, String)>,
 }
@@ -62,6 +63,7 @@ impl Call {
             target: Target::Api,
             auth: true,
             retry_unauthorized: true,
+            reauth: true,
             csrf: false,
             headers: Vec::new(),
         }
@@ -111,6 +113,11 @@ impl Call {
 
     pub fn credential_check(mut self) -> Self {
         self.retry_unauthorized = false;
+        self
+    }
+
+    pub fn without_reauth(mut self) -> Self {
+        self.reauth = false;
         self
     }
 
@@ -244,7 +251,10 @@ impl<'a> Api<'a> {
             }
             match err.code() {
                 Some(ErrorCode::ReauthenticationRequired)
-                    if call.auth && !reauthed && self.auth.reauthenticate(account_id).await =>
+                    if call.auth
+                        && call.reauth
+                        && !reauthed
+                        && self.auth.reauthenticate(account_id).await =>
                 {
                     reauthed = true;
                     continue;
