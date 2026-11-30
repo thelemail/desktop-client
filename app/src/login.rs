@@ -707,7 +707,7 @@ impl Login {
         } else if unlocking {
             (m::auth_login_unlock_title(), m::auth_login_unlock_sub())
         } else {
-            (m::auth_login_title(), m::auth_login_sub())
+            (m::auth_login_title(), m::desktop_login_sub())
         };
         let this = cx.entity().downgrade();
         let password_step = self.step == Step::Password;

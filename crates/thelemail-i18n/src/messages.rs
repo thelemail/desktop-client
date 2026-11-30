@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3891;
+pub const KEY_COUNT: usize = 3892;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10871,6 +10871,20 @@ pub fn desktop_login_legacy_upgrade() -> &'static str {
         }
         Locale::Pt => {
             "Esta conta usa o início de sessão antigo. Inicie sessão uma vez em app.thelemail.com para a atualizar."
+        }
+    }
+}
+pub fn desktop_login_sub() -> &'static str {
+    match locale() {
+        Locale::En => "Your mail is decrypted on this device. We never see your password.",
+        Locale::De => {
+            "Ihre E-Mails werden auf diesem Gerät entschlüsselt. Ihr Passwort sehen wir nie."
+        }
+        Locale::Fr => {
+            "Vos e-mails sont déchiffrés sur cet appareil. Nous ne voyons jamais votre mot de passe."
+        }
+        Locale::Pt => {
+            "O seu correio é desencriptado neste dispositivo. Nunca vemos a sua palavra-passe."
         }
     }
 }
