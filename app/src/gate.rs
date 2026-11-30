@@ -337,12 +337,21 @@ impl Gate {
             return;
         }
         let services = SlotServices::start(account_id, cx);
+        let mut opened = services.mirror_opened();
         self.services = Some(services);
         let core = Self::core(cx);
         let id = account_id.to_string();
         on_core(
             cx,
             async move {
+                let open = opened
+                    .wait_for(Option::is_some)
+                    .await
+                    .map(|v| *v == Some(true))
+                    .unwrap_or(false);
+                if !open {
+                    return Ok((id, false));
+                }
                 let core2 = core.clone();
                 let lookup = id.clone();
                 tokio::task::spawn_blocking(move || core2.mirror().date_floor(&lookup))

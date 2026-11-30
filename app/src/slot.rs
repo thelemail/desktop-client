@@ -1,5 +1,6 @@
 use gpui_kit::App;
 use thelemail_core::{mirror, realtime, session};
+use tokio::sync::watch;
 use tokio::task::JoinHandle;
 
 use crate::services::Services;
@@ -7,6 +8,7 @@ use crate::services::Services;
 pub struct SlotServices {
     account_id: String,
     fresh: JoinHandle<()>,
+    opened: watch::Receiver<Option<bool>>,
 }
 
 impl SlotServices {
@@ -16,6 +18,7 @@ impl SlotServices {
         let runtime = services.runtime();
         let fresh = runtime.spawn(session::keep_fresh(core.clone(), account_id.to_string()));
         let id = account_id.to_string();
+        let (opened_tx, opened) = watch::channel(None);
         runtime.spawn(async move {
             if let Err(err) = realtime::open(&core, &id) {
                 tracing::warn!("slot: realtime did not open: {err}");
@@ -24,20 +27,33 @@ impl SlotServices {
             let opened_id = id.clone();
             let opened =
                 tokio::task::spawn_blocking(move || opening.mirror().open(&opened_id)).await;
-            match opened {
+            let open = match opened {
                 Ok(Ok(())) => {
                     if let Err(err) = mirror::start_sync(&core, &id) {
                         tracing::warn!("slot: mirror sync did not start: {err}");
                     }
+                    true
                 }
-                Ok(Err(err)) => tracing::warn!("slot: mirror did not open: {err}"),
-                Err(err) => tracing::warn!("slot: opening the mirror failed: {err}"),
-            }
+                Ok(Err(err)) => {
+                    tracing::warn!("slot: mirror did not open: {err}");
+                    false
+                }
+                Err(err) => {
+                    tracing::warn!("slot: opening the mirror failed: {err}");
+                    false
+                }
+            };
+            let _ = opened_tx.send(Some(open));
         });
         Self {
             account_id: account_id.to_string(),
             fresh,
+            opened,
         }
+    }
+
+    pub fn mirror_opened(&self) -> watch::Receiver<Option<bool>> {
+        self.opened.clone()
     }
 
     pub fn account_id(&self) -> &str {
