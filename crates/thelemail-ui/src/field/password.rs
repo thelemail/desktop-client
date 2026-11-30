@@ -27,6 +27,8 @@ pub struct PasswordField {
     invalid: bool,
     disabled: bool,
     label: Option<SharedString>,
+    placeholder: Option<SharedString>,
+    shown_placeholder: Option<SharedString>,
     theme: Option<Theme>,
 }
 
@@ -43,6 +45,8 @@ impl PasswordField {
             invalid: false,
             disabled: false,
             label: None,
+            placeholder: None,
+            shown_placeholder: None,
             theme: None,
         }
     }
@@ -61,9 +65,34 @@ impl PasswordField {
         self
     }
 
+    pub fn placeholder(mut self, placeholder: impl Into<SharedString>) -> Self {
+        self.placeholder = Some(placeholder.into());
+        self
+    }
+
     pub fn theme(mut self, theme: Theme) -> Self {
         self.theme = Some(theme);
         self
+    }
+
+    pub fn set_label(&mut self, label: impl Into<SharedString>, cx: &mut Context<Self>) {
+        let label = Some(label.into());
+        if self.label != label {
+            self.label = label;
+            cx.notify();
+        }
+    }
+
+    pub fn set_placeholder(
+        &mut self,
+        placeholder: impl Into<SharedString>,
+        cx: &mut Context<Self>,
+    ) {
+        let placeholder = Some(placeholder.into());
+        if self.placeholder != placeholder {
+            self.placeholder = placeholder;
+            cx.notify();
+        }
     }
 
     pub fn set_invalid(&mut self, invalid: bool, cx: &mut Context<Self>) {
@@ -92,6 +121,13 @@ impl PasswordField {
 impl Render for PasswordField {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
+        if self.placeholder != self.shown_placeholder {
+            let placeholder = self.placeholder.clone().unwrap_or_default();
+            self.state.update(cx, |state, cx| {
+                state.set_placeholder(placeholder, window, cx)
+            });
+            self.shown_placeholder = self.placeholder.clone();
+        }
         let lit = self.hovered && !self.disabled;
         let fg = ease_color(
             self.child_id("reveal-fg"),

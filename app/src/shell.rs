@@ -22,12 +22,14 @@ use crate::field_gallery::FieldGallery;
 use crate::gate::{Gate, Phase, gate};
 #[cfg(debug_assertions)]
 use crate::icon_gallery::IconGallery;
+use crate::login::{self, Login};
 use crate::mirror_scope::ScopePrompt;
 #[cfg(debug_assertions)]
 use crate::motion_gallery::MotionGallery;
 use crate::nav::{Navigator, navigator};
 #[cfg(debug_assertions)]
 use crate::overlay_gallery::OverlayGallery;
+use crate::reauth::Reauth;
 use crate::router::{AuthPage, Route};
 #[cfg(debug_assertions)]
 use crate::router::{DebugPage, GalleryTab};
@@ -40,6 +42,8 @@ pub struct Shell {
     nav: Entity<Navigator>,
     gate: Entity<Gate>,
     chooser: Option<Entity<Chooser>>,
+    login: Option<Entity<Login>>,
+    reauth: Entity<Reauth>,
     scope: Entity<ScopePrompt>,
     frame: FrameSaver,
     #[cfg(debug_assertions)]
@@ -68,10 +72,12 @@ impl Shell {
         let nav = navigator(cx);
         let gate = gate(cx);
         let scope = ScopePrompt::new(cx);
+        let reauth = crate::reauth::init(window, cx);
         let subscriptions = vec![
             cx.observe(&nav, |_, _, cx| cx.notify()),
             cx.observe(&gate, |_, _, cx| cx.notify()),
             cx.observe(&scope, |_, _, cx| cx.notify()),
+            cx.observe(&reauth, |_, _, cx| cx.notify()),
             cx.observe_window_bounds(window, |this, window, cx| this.frame.changed(window, cx)),
             Theme::follow_system(window, cx),
         ];
@@ -79,6 +85,8 @@ impl Shell {
             nav,
             gate,
             chooser: None,
+            login: None,
+            reauth: reauth.clone(),
             scope,
             frame: FrameSaver::default(),
             #[cfg(debug_assertions)]
@@ -183,7 +191,6 @@ impl Render for Shell {
                 .clone();
             return root.child(brand);
         }
-        let _ = window;
         let theme = *cx.tokens();
         let (phase, prompt, transition) = {
             let gate = self.gate.read(cx);
@@ -193,9 +200,23 @@ impl Render for Shell {
                 gate.transition(),
             )
         };
+        if !matches!(&route, Route::Auth(AuthPage::Login(_))) || phase != Phase::Open {
+            self.login = None;
+        }
         let body: AnyElement = if phase != Phase::Open {
             self.chooser = None;
             splash().into_any_element()
+        } else if let Route::Auth(AuthPage::Login(entry)) = &route {
+            self.chooser = None;
+            let login = match &self.login {
+                Some(login) if login.read(cx).entry() == entry => login.clone(),
+                _ => {
+                    let login = login::new(entry.clone(), window, cx);
+                    self.login = Some(login.clone());
+                    login
+                }
+            };
+            login.into_any_element()
         } else if let Route::Auth(AuthPage::Chooser { redirect }) = &route {
             let chooser = match &self.chooser {
                 Some(chooser) => {
@@ -221,6 +242,7 @@ impl Render for Shell {
         });
         root.child(body)
             .children(prompt)
+            .child(self.reauth.clone())
             .child(AccountTransition::new("account-transition", transition).theme(theme))
     }
 }

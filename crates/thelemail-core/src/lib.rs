@@ -13,12 +13,14 @@ pub mod net;
 pub mod notify;
 pub mod paths;
 pub mod productkeys;
+pub mod proof;
 pub mod realtime;
 pub mod recipient;
 pub mod sender;
 pub mod session;
 pub mod settings;
 pub mod shell;
+pub mod signin;
 #[cfg(test)]
 pub(crate) mod stub;
 pub mod trust;

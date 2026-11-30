@@ -25,5 +25,8 @@
   "desktop_menu_minimize": "Placer dans le Dock",
   "desktop_menu_zoom": "Réduire/agrandir",
   "desktop_menu_help": "Aide",
-  "desktop_menu_help_app": "Aide Thelemail"
+  "desktop_menu_help_app": "Aide Thelemail",
+  "desktop_login_legacy_upgrade": "Ce compte utilise l’ancienne connexion. Connectez-vous une fois sur app.thelemail.com pour le mettre à jour.",
+  "desktop_login_sub": "Vos e-mails sont déchiffrés sur cet appareil. Nous ne voyons jamais votre mot de passe.",
+  "desktop_reauth_no_method": "Les clés de sécurité ne marchent pas encore ici. Ajoutez une application d’authentification ou des codes de secours sur le web."
 }

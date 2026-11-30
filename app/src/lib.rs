@@ -1,4 +1,5 @@
 mod appearance;
+mod auth_shell;
 pub mod bridge;
 mod chooser;
 #[cfg(debug_assertions)]
@@ -11,11 +12,13 @@ mod language;
 #[cfg(debug_assertions)]
 mod language_gallery;
 mod logging;
+mod login;
 mod menus;
 mod mirror_scope;
 #[cfg(debug_assertions)]
 mod motion_gallery;
 pub mod nav;
+mod reauth;
 pub mod router;
 mod screens;
 pub mod services;

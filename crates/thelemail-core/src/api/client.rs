@@ -49,6 +49,7 @@ pub struct Call {
     target: Target,
     auth: bool,
     retry_unauthorized: bool,
+    reauth: bool,
     csrf: bool,
     headers: Vec<(String, String)>,
 }
@@ -62,6 +63,7 @@ impl Call {
             target: Target::Api,
             auth: true,
             retry_unauthorized: true,
+            reauth: true,
             csrf: false,
             headers: Vec::new(),
         }
@@ -111,6 +113,11 @@ impl Call {
 
     pub fn credential_check(mut self) -> Self {
         self.retry_unauthorized = false;
+        self
+    }
+
+    pub fn without_reauth(mut self) -> Self {
+        self.reauth = false;
         self
     }
 
@@ -197,6 +204,15 @@ impl<'a> Api<'a> {
     }
 
     pub async fn public<T: DeserializeOwned>(&self, call: Call) -> Result<T, ApiError> {
+        let body = self.public_raw(call).await?;
+        serde_json::from_slice(&body).map_err(|e| ApiError::Decode(e.to_string()))
+    }
+
+    pub async fn public_empty(&self, call: Call) -> Result<(), ApiError> {
+        self.public_raw(call).await.map(drop)
+    }
+
+    async fn public_raw(&self, call: Call) -> Result<Vec<u8>, ApiError> {
         let call = call.anonymous();
         let (resp, _) = self.attempt(None, &call).await?;
         if !(200..300).contains(&resp.status) {
@@ -206,8 +222,7 @@ impl<'a> Api<'a> {
                 resp.body.as_deref(),
             ));
         }
-        serde_json::from_slice(&resp.body.unwrap_or_default())
-            .map_err(|e| ApiError::Decode(e.to_string()))
+        Ok(resp.body.unwrap_or_default())
     }
 
     pub async fn send(&self, account_id: &str, mut call: Call) -> Result<Response, ApiError> {
@@ -244,7 +259,10 @@ impl<'a> Api<'a> {
             }
             match err.code() {
                 Some(ErrorCode::ReauthenticationRequired)
-                    if call.auth && !reauthed && self.auth.reauthenticate(account_id).await =>
+                    if call.auth
+                        && call.reauth
+                        && !reauthed
+                        && self.auth.reauthenticate(account_id).await =>
                 {
                     reauthed = true;
                     continue;

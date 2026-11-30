@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3890;
+pub const KEY_COUNT: usize = 3893;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10858,6 +10858,36 @@ pub fn common_something_went_wrong() -> &'static str {
         Locale::Pt => "Ocorreu um erro. Tente novamente.",
     }
 }
+pub fn desktop_login_legacy_upgrade() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This account uses our older sign-in. Sign in once at app.thelemail.com to upgrade it."
+        }
+        Locale::De => {
+            "Dieses Konto nutzt die ältere Anmeldung. Melden Sie sich einmal auf app.thelemail.com an, um es umzustellen."
+        }
+        Locale::Fr => {
+            "Ce compte utilise l’ancienne connexion. Connectez-vous une fois sur app.thelemail.com pour le mettre à jour."
+        }
+        Locale::Pt => {
+            "Esta conta usa o início de sessão antigo. Inicie sessão uma vez em app.thelemail.com para a atualizar."
+        }
+    }
+}
+pub fn desktop_login_sub() -> &'static str {
+    match locale() {
+        Locale::En => "Your mail is decrypted on this device. We never see your password.",
+        Locale::De => {
+            "Ihre E-Mails werden auf diesem Gerät entschlüsselt. Ihr Passwort sehen wir nie."
+        }
+        Locale::Fr => {
+            "Vos e-mails sont déchiffrés sur cet appareil. Nous ne voyons jamais votre mot de passe."
+        }
+        Locale::Pt => {
+            "O seu correio é desencriptado neste dispositivo. Nunca vemos a sua palavra-passe."
+        }
+    }
+}
 pub fn desktop_menu_about() -> &'static str {
     match locale() {
         Locale::En => "About Thelemail",
@@ -11048,6 +11078,22 @@ pub fn desktop_notify_new_message() -> &'static str {
         Locale::De => "Neue Nachricht",
         Locale::Fr => "Nouveau message",
         Locale::Pt => "Nova mensagem",
+    }
+}
+pub fn desktop_reauth_no_method() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Security keys don’t work in this app yet. Add an authenticator app or backup codes on the web."
+        }
+        Locale::De => {
+            "Sicherheitsschlüssel gehen in dieser App noch nicht. Richten Sie im Web eine Authentifizierungs-App oder Ersatzcodes ein."
+        }
+        Locale::Fr => {
+            "Les clés de sécurité ne marchent pas encore ici. Ajoutez une application d’authentification ou des codes de secours sur le web."
+        }
+        Locale::Pt => {
+            "As chaves de segurança ainda não funcionam aqui. Adicione uma aplicação de autenticação ou códigos de recuperação na web."
+        }
     }
 }
 pub fn desktop_tray_quit() -> &'static str {

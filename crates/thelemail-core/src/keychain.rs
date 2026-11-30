@@ -1,10 +1,24 @@
+#[cfg(not(debug_assertions))]
 const DB_KEY_SERVICE: &str = "com.thelemail.desktop.dbkey";
+#[cfg(not(debug_assertions))]
 const REFRESH_SERVICE: &str = "com.thelemail.desktop.refresh";
+#[cfg(not(debug_assertions))]
 const LOCAL_HALF_SERVICE: &str = "com.thelemail.desktop.localhalf";
+#[cfg(debug_assertions)]
+const DB_KEY_SERVICE: &str = "com.thelemail.desktop.dev.dbkey";
+#[cfg(debug_assertions)]
+const REFRESH_SERVICE: &str = "com.thelemail.desktop.dev.refresh";
+#[cfg(debug_assertions)]
+const LOCAL_HALF_SERVICE: &str = "com.thelemail.desktop.dev.localhalf";
 
+#[cfg(all(target_os = "macos", debug_assertions))]
+mod dev;
 #[cfg(target_os = "macos")]
+#[cfg_attr(debug_assertions, allow(dead_code))]
 mod macos;
-#[cfg(target_os = "macos")]
+#[cfg(all(target_os = "macos", debug_assertions))]
+use dev as platform;
+#[cfg(all(target_os = "macos", not(debug_assertions)))]
 use macos as platform;
 #[cfg(windows)]
 mod windows;
@@ -94,6 +108,17 @@ mod tests {
     use super::*;
 
     const TEST_SERVICE: &str = "com.thelemail.desktop.test.migration";
+
+    #[test]
+    fn a_debug_build_never_reads_the_installed_app_keychain() {
+        for service in [DB_KEY_SERVICE, REFRESH_SERVICE, LOCAL_HALF_SERVICE] {
+            assert_eq!(
+                cfg!(debug_assertions),
+                service.starts_with("com.thelemail.desktop.dev."),
+                "{service}"
+            );
+        }
+    }
 
     #[test]
     fn a_hostile_account_never_reaches_the_keychain() {
