@@ -57,7 +57,12 @@ pub(super) fn read_in(path: &Path, service: &str, account: &str) -> Read {
     }
 }
 
-pub(super) fn write_in(path: &Path, service: &str, account: &str, value: &str) -> Result<(), String> {
+pub(super) fn write_in(
+    path: &Path,
+    service: &str,
+    account: &str,
+    value: &str,
+) -> Result<(), String> {
     let _guard = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     let mut entries = load(path)?;
     entries.insert(key(service, account), value.to_owned());
