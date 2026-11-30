@@ -26,6 +26,11 @@ pub async fn logout(api: Api<'_>, account_id: &str) -> Result<(), ApiError> {
     api.empty(account_id, call).await
 }
 
+pub async fn logout_all(api: Api<'_>, account_id: &str) -> Result<(), ApiError> {
+    let call = Call::post("/v1/auth/logout/all").anonymous().csrf();
+    api.empty(account_id, call).await
+}
+
 wire_enum!(TwoFactorMethod {
     Totp => "totp",
     Webauthn => "webauthn",
