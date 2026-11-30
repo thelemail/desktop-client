@@ -118,7 +118,16 @@ fn trust_statement_vectors_get_the_web_verdict() {
                     expect
                 };
                 match want {
-                    "ok" | "stale" => assert!(out.is_ok(), "{name}: {out:?}"),
+                    "ok" | "stale" => {
+                        let accepted = out.unwrap_or_else(|e| panic!("{name}: {e:?}"));
+                        let canonical: serde_json::Value =
+                            serde_json::from_slice(&accepted.canonical).expect("canonical json");
+                        assert_eq!(
+                            canonical["readDelegationId"].as_str(),
+                            Some(accepted.statement.read_delegation_id.as_str()),
+                            "{name}"
+                        );
+                    }
                     code => assert_eq!(
                         out.map(|_| ()),
                         Err(DelegationStop::Refused(

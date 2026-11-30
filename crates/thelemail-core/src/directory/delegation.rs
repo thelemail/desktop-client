@@ -41,6 +41,12 @@ pub struct ReadDelegationStatement {
     pub version: serde_json::Number,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AcceptedReadDelegate {
+    pub statement: ReadDelegationStatement,
+    pub canonical: Vec<u8>,
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct Signed<'a> {
     pub id: &'a str,
@@ -147,7 +153,7 @@ pub fn verify_read_delegate(
     requested: &str,
     now_millis: i64,
     root: &Root,
-) -> Result<ReadDelegationStatement, DelegationStop> {
+) -> Result<AcceptedReadDelegate, DelegationStop> {
     let address = js_trim(requested).to_lowercase();
     let statement = d.statement.unwrap_or_default();
     let signature = d.statement_signature.unwrap_or_default();
@@ -188,7 +194,17 @@ pub fn verify_read_delegate(
     )
     .map_err(|_| DelegationStop::Unreachable(Unreachable::Verifier))?;
     match verdict {
-        Verdict::Accepted(_) => Ok(parsed),
+        Verdict::Accepted(signed) => {
+            let canonical = signed
+                .canonical
+                .as_deref()
+                .and_then(|c| base64::engine::general_purpose::STANDARD.decode(c).ok())
+                .ok_or(DelegationStop::Unreachable(Unreachable::Verifier))?;
+            Ok(AcceptedReadDelegate {
+                statement: parsed,
+                canonical,
+            })
+        }
         Verdict::Refused(f) => Err(failure(&f.code)),
     }
 }

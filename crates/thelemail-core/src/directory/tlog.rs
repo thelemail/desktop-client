@@ -70,7 +70,14 @@ impl Policy {
     }
 }
 
+#[cfg(test)]
+pub(crate) static TEST_POLICY: OnceLock<Policy> = OnceLock::new();
+
 pub fn policy() -> Option<&'static Policy> {
+    #[cfg(test)]
+    if let Some(policy) = TEST_POLICY.get() {
+        return Some(policy);
+    }
     static POLICY: OnceLock<Option<Policy>> = OnceLock::new();
     POLICY.get_or_init(|| Policy::parse(tlog_policy())).as_ref()
 }
