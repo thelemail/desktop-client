@@ -17,6 +17,7 @@ pub mod settings;
 pub mod shell;
 #[cfg(test)]
 pub(crate) mod stub;
+pub mod trust;
 pub mod updates;
 
 use std::sync::Arc;

@@ -162,7 +162,7 @@ pub struct Details {
     pub cosignature_timestamp: Option<u64>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "state", rename_all = "snake_case")]
 pub enum TlogOutcome {
     #[serde(rename_all = "camelCase")]
@@ -182,13 +182,13 @@ pub enum TlogOutcome {
     },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TechnicalRow {
     pub label: String,
     pub value: String,
 }
 
-fn row(label: &str, value: impl ToString) -> TechnicalRow {
+pub(crate) fn row(label: &str, value: impl ToString) -> TechnicalRow {
     TechnicalRow {
         label: label.to_owned(),
         value: value.to_string(),

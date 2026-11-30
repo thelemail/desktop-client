@@ -1,7 +1,7 @@
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use rusqlite::Connection;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use thelemail_store::directory::{Pins, SeenRecord, seen, upsert_seen};
 use thelemail_trust::verify::{self as trust, Transition, Verdict};
 
@@ -11,7 +11,7 @@ use super::codes::{
 use super::roots::Root;
 use super::{Stop, Unreachable};
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct KeyTransition {
     pub previous_key_fingerprint: String,
@@ -20,7 +20,7 @@ pub struct KeyTransition {
     pub signature: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Statement {
     pub account_id: String,
@@ -28,6 +28,7 @@ pub struct Statement {
     pub issued_at: String,
     pub key_algorithm: String,
     pub key_fingerprint: String,
+    #[serde(default)]
     pub key_transitions: Vec<KeyTransition>,
     pub signing_key_fingerprint: String,
     pub version: u64,
@@ -47,7 +48,7 @@ pub struct Served<'a> {
     pub previous_key: Option<&'a PreviousKey>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TransitionResult {
     pub previous_fingerprint: String,

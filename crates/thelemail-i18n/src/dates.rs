@@ -183,6 +183,18 @@ pub fn format_date_long(epoch_ms: i64, style: &DateStyle) -> String {
     }
 }
 
+pub fn format_day_utc(epoch_ms: i64) -> String {
+    let Ok(at) = Timestamp::from_millisecond(epoch_ms) else {
+        return String::new();
+    };
+    let at = TimeZone::UTC.to_datetime(at);
+    let tag = match locale() {
+        Locale::En => "en-GB",
+        other => other.language_tag(),
+    };
+    format!("{:02} {} {}", at.day(), format(tag, "LLL", at), at.year())
+}
+
 pub fn format_row_time(epoch_ms: i64, now_ms: i64, style: &DateStyle) -> String {
     let same_day = match (style.civil(epoch_ms), style.civil(now_ms)) {
         (Some(at), Some(now)) => at.date() == now.date(),

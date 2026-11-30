@@ -1,5 +1,5 @@
 use rusqlite::{Connection, params};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::db::StoreError;
 
@@ -12,8 +12,8 @@ pub struct StoredVerdict {
     pub previous_key_retired_at_millis: Option<i64>,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
 pub struct DomainAuth {
     pub spf: Option<String>,
     pub dkim: Option<String>,
