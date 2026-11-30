@@ -230,6 +230,10 @@ fn accounts_root() -> std::path::PathBuf {
     crate::paths::accounts_root()
 }
 
+pub(crate) fn local_accounts() -> Vec<String> {
+    persisted_accounts().into_iter().map(|(id, _)| id).collect()
+}
+
 fn persisted_accounts() -> Vec<(String, String)> {
     let Ok(entries) = std::fs::read_dir(accounts_root()) else {
         return Vec::new();

@@ -18,6 +18,7 @@ mod screens;
 pub mod services;
 mod shell;
 mod tray;
+mod webview_import;
 pub mod window;
 
 pub use boot::run;

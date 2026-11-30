@@ -1,6 +1,7 @@
 use gpui_kit::{App, QuitMode, application};
 use thelemail_api::ApiConfig;
 use thelemail_core::notify::{self, NotificationTarget};
+use thelemail_core::webview_import;
 use thelemail_core::{Core, CoreEvent};
 
 use crate::bridge::{self, HubEvent};
@@ -45,16 +46,15 @@ pub fn run() {
     };
     let core = {
         let _enter = runtime.enter();
-        let core = match Core::new(config) {
+        match Core::new(config) {
             Ok(core) => core,
             Err(err) => {
                 tracing::error!("boot: cannot build the network client: {err}");
                 return;
             }
-        };
-        core.start();
-        core
+        }
     };
+    let import_stage = webview_import::stage();
 
     let (show_tx, show_rx) = async_channel::unbounded::<()>();
     if let Some(listener) = listener {
@@ -106,6 +106,7 @@ pub fn run() {
         .detach();
 
         window::open_main(cx);
+        crate::webview_import::begin(import_stage, cx);
         if let Some(target) = notify::take_opened() {
             open_notification(&target, cx);
         }
