@@ -13,6 +13,7 @@ use thelemail_store::trust::{DomainAuth, StoredVerdict};
 use thelemail_store::{account_db_path, open_account_db};
 use tokio::sync::Notify;
 
+use crate::api::messages::{MessageListItem, MessageListResponse};
 use crate::api::{Api, ApiError, Call};
 use crate::trust::verify::{KeyLookup, SenderKeys, sender_keys, wants_keys};
 use crate::{Core, CoreEvent, keychain, trust};
@@ -45,59 +46,6 @@ pub struct MessageChange {
     deleted: bool,
     #[serde(default)]
     message: Option<MessageListItem>,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct MessageListResponse {
-    pub items: Vec<MessageListItem>,
-    #[serde(rename = "nextCursor")]
-    pub next_cursor: Option<String>,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct MessageListItem {
-    id: String,
-    direction: String,
-    #[serde(default)]
-    source: String,
-    #[serde(rename = "mailboxState")]
-    mailbox_state: String,
-    #[serde(default)]
-    starred: bool,
-    #[serde(default)]
-    read: bool,
-    #[serde(rename = "storedAt")]
-    stored_at: String,
-    #[serde(default, rename = "bodySizeBytes")]
-    body_size_bytes: i64,
-    #[serde(default, rename = "attachmentCount")]
-    attachment_count: i64,
-    #[serde(default, rename = "threadRootId")]
-    thread_root_id: Option<String>,
-    #[serde(default)]
-    folder_id: Option<String>,
-    #[serde(default)]
-    returns_to_archive: bool,
-    #[serde(default)]
-    label_ids: Vec<String>,
-    #[serde(default, rename = "encryptedPreview")]
-    encrypted_preview: Option<String>,
-    #[serde(default)]
-    encrypted: bool,
-    #[serde(default, rename = "signatureStatus")]
-    signature_status: Option<String>,
-    #[serde(default, rename = "signerKeyFingerprint")]
-    signer_key_fingerprint: Option<String>,
-    #[serde(default, rename = "signerDelegationId")]
-    signer_delegation_id: Option<String>,
-    #[serde(default)]
-    attested_sender: Option<AttestedSender>,
-}
-
-#[derive(Debug, Deserialize)]
-struct AttestedSender {
-    address: String,
 }
 
 #[derive(Debug, Deserialize, Default)]
@@ -1232,6 +1180,7 @@ pub async fn watch_inbox(core: Arc<Core>, account_id: String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::api::messages::AttestedSender;
 
     #[test]
     fn a_plus_tagged_delivery_is_kept_for_the_reader_and_search() {
@@ -1784,14 +1733,18 @@ mod tests {
             body_size_bytes: 0,
             attachment_count: 0,
             thread_root_id: None,
+            thread_count: None,
             folder_id: None,
             returns_to_archive: false,
             label_ids: Vec::new(),
+            snoozed_until: None,
             encrypted_preview: None,
             encrypted: false,
             signature_status: None,
             signer_key_fingerprint: None,
             signer_delegation_id: None,
+            sent_via_alias_id: None,
+            sent_by_account_id: None,
             attested_sender: None,
         }
     }

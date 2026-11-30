@@ -444,3 +444,60 @@ async fn a_declined_reauth_is_not_replayed() {
     );
     assert_eq!(rig.stub.hits("/v1/me/keys"), 1);
 }
+
+#[test]
+fn list_params_follow_the_web_query_string() {
+    let params = messages::ListParams {
+        direction: Some("sent"),
+        mailbox: Some("inbox"),
+        unread: true,
+        label_ids: vec!["a".into(), "b".into()],
+        direct: true,
+        cursor: Some("c 1".into()),
+        limit: 50,
+        ..Default::default()
+    };
+    assert_eq!(
+        params.query(),
+        "direction=sent&mailbox=inbox&unread=true&labelIds=a%2Cb&descendants=false&sort=newest&cursor=c+1&limit=50"
+    );
+}
+
+#[tokio::test]
+async fn threads_never_carry_a_direction() {
+    let rig = Rig::new(|_, _| json("200 OK", r#"{"items":[]}"#))
+        .await
+        .signed_in("t");
+    let params = messages::ListParams {
+        direction: Some("received"),
+        mailbox: Some("inbox"),
+        limit: 50,
+        ..Default::default()
+    };
+    messages::list_threads(rig.api(), ACCOUNT, &params)
+        .await
+        .expect("threads");
+    assert_eq!(
+        rig.stub.requests()[0].path,
+        "/v1/threads?mailbox=inbox&sort=newest&limit=50"
+    );
+}
+
+#[tokio::test]
+async fn a_refused_move_to_inbox_reads_as_missing() {
+    let rig = Rig::new(|_, _| {
+        json(
+            "200 OK",
+            r#"{"results":[{"messageId":"m1","outcome":"not_found"}]}"#,
+        )
+    })
+    .await
+    .signed_in("t");
+    let err = messages::move_to_inbox(rig.api(), ACCOUNT, "m1")
+        .await
+        .unwrap_err();
+    assert!(matches!(err, ApiError::NotFound(_)));
+    let seen = &rig.stub.requests()[0];
+    assert_eq!(seen.path, "/v1/mail/batch/move");
+    assert_eq!(seen.body, r#"{"messageIds":["m1"],"destination":"inbox"}"#);
+}
