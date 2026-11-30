@@ -165,7 +165,8 @@ impl Render for Shell {
         let root = div()
             .size_full()
             .bg(cx.tokens().color(ColorToken::Bg))
-            .text_color(cx.tokens().color(ColorToken::FgMuted));
+            .text_color(cx.tokens().color(ColorToken::FgMuted))
+            .child(leave::render(&self.leave, *cx.tokens(), cx));
         #[cfg(debug_assertions)]
         if route == Route::Debug(DebugPage::Tokens(GalleryTab::Motion)) {
             let motion = self
@@ -353,7 +354,6 @@ impl Render for Shell {
         root.child(body)
             .children(prompt)
             .child(self.reauth.clone())
-            .child(leave::render(&self.leave, theme, cx))
             .child(AccountTransition::new("account-transition", transition).theme(theme))
     }
 }
