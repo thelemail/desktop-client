@@ -5,9 +5,10 @@ use thelemail_core::webview_import;
 use thelemail_core::{Core, CoreEvent};
 
 use crate::bridge::{self, HubEvent};
+use crate::gate;
 use crate::instance::{self, Claim};
-use crate::nav::{self, navigator};
-use crate::router::{AuthPage, Route};
+use crate::nav;
+use crate::router::Route;
 use crate::services::{self, Services};
 use crate::window::{self, show_main};
 use crate::{appearance, language, logging, menus, tray};
@@ -82,6 +83,7 @@ pub fn run() {
 
         nav::init(start, cx);
         let hub = bridge::start(cx);
+        gate::init(cx);
         cx.subscribe(&hub, |_, event, cx| {
             if let HubEvent::Core(CoreEvent::NotificationOpened(target)) = event {
                 open_notification(target, cx);
@@ -115,9 +117,7 @@ pub fn run() {
 
 fn open_notification(target: &NotificationTarget, cx: &mut App) {
     show_main(cx);
-    navigator(cx).update(cx, |nav, cx| {
-        nav.open_target(target, cx);
-    });
+    gate::open_notification(target, cx);
 }
 
 fn initial_route() -> Route {
@@ -132,5 +132,5 @@ fn initial_route() -> Route {
             }
         }
     }
-    Route::Auth(AuthPage::Welcome)
+    Route::chooser()
 }

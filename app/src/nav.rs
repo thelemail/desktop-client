@@ -1,11 +1,10 @@
 use gpui_kit::{App, AppContext, Context, Entity, Global};
-use thelemail_core::notify::NotificationTarget;
 
 use crate::router::{AccountPage, History, Route};
 
 pub struct Navigator {
     history: History,
-    accounts: Vec<String>,
+    accounts: Vec<(String, u8)>,
 }
 
 #[derive(Clone)]
@@ -28,6 +27,18 @@ impl Navigator {
         }
     }
 
+    pub fn replace(&mut self, route: Route, cx: &mut Context<Self>) {
+        if *self.history.current() != route {
+            self.history.replace(route);
+            self.changed(cx);
+        }
+    }
+
+    pub fn reset(&mut self, route: Route, cx: &mut Context<Self>) {
+        self.history.reset(route);
+        self.changed(cx);
+    }
+
     pub fn open_account_page(&mut self, page: AccountPage, cx: &mut Context<Self>) {
         let slot = self.current_slot();
         self.push(Route::Account { slot, page }, cx);
@@ -45,18 +56,8 @@ impl Navigator {
         }
     }
 
-    pub fn set_accounts(&mut self, accounts: Vec<String>) {
+    pub fn set_accounts(&mut self, accounts: Vec<(String, u8)>) {
         self.accounts = accounts;
-    }
-
-    pub fn open_target(&mut self, target: &NotificationTarget, cx: &mut Context<Self>) -> bool {
-        match Route::for_notification(target, &self.accounts) {
-            Some(route) => {
-                self.push(route, cx);
-                true
-            }
-            None => false,
-        }
     }
 
     fn changed(&mut self, cx: &mut Context<Self>) {

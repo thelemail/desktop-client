@@ -1,3 +1,4 @@
+use thelemail_core::guard::encode_uri_component;
 use thelemail_core::notify::NotificationTarget;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -82,11 +83,133 @@ fn collection_id(raw: &str) -> Option<String> {
         .map(str::to_string)
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Entry {
+    pub add_account: bool,
+    pub slot: Option<u8>,
+    pub redirect: Option<String>,
+}
+
+impl Entry {
+    pub fn add_account(redirect: Option<String>) -> Self {
+        Self {
+            add_account: true,
+            slot: None,
+            redirect,
+        }
+    }
+
+    pub fn for_slot(slot: u8, redirect: Option<String>) -> Self {
+        Self {
+            add_account: false,
+            slot: Some(slot),
+            redirect,
+        }
+    }
+
+    fn query(&self) -> String {
+        let mut parts = Vec::new();
+        if self.add_account {
+            parts.push("addAccount=1".to_string());
+        }
+        if let Some(slot) = self.slot {
+            parts.push(format!("slot={slot}"));
+        }
+        if let Some(redirect) = &self.redirect {
+            parts.push(format!("redirect={}", encode_uri_component(redirect)));
+        }
+        query_string(parts)
+    }
+
+    fn parse(query: &Query) -> Self {
+        Self {
+            add_account: query.get("addAccount") == Some("1"),
+            slot: query.get("slot").and_then(parse_slot),
+            redirect: query.get("redirect").map(str::to_string),
+        }
+    }
+}
+
+fn query_string(parts: Vec<String>) -> String {
+    if parts.is_empty() {
+        String::new()
+    } else {
+        format!("?{}", parts.join("&"))
+    }
+}
+
+fn redirect_query(redirect: &Option<String>) -> String {
+    query_string(
+        redirect
+            .iter()
+            .map(|r| format!("redirect={}", encode_uri_component(r)))
+            .collect(),
+    )
+}
+
+fn parse_slot(raw: &str) -> Option<u8> {
+    if raw.is_empty() || raw.len() > 2 || !raw.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    raw.parse().ok()
+}
+
+struct Query(Vec<(String, String)>);
+
+impl Query {
+    fn parse(raw: &str) -> Self {
+        Self(
+            raw.split('&')
+                .filter(|pair| !pair.is_empty())
+                .map(|pair| {
+                    let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
+                    (decode_component(name), decode_component(value))
+                })
+                .collect(),
+        )
+    }
+
+    fn get(&self, name: &str) -> Option<&str> {
+        self.0
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, v)| v.as_str())
+    }
+}
+
+fn decode_component(raw: &str) -> String {
+    let bytes = raw.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        let hex = bytes
+            .get(i + 1..i + 3)
+            .filter(|pair| pair.iter().all(u8::is_ascii_hexdigit))
+            .and_then(|pair| std::str::from_utf8(pair).ok())
+            .and_then(|pair| u8::from_str_radix(pair, 16).ok());
+        match (bytes[i], hex) {
+            (b'%', Some(byte)) => {
+                out.push(byte);
+                i += 3;
+            }
+            (b'+', _) => {
+                out.push(b' ');
+                i += 1;
+            }
+            (other, _) => {
+                out.push(other);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AuthPage {
-    Welcome,
-    Login,
-    Register,
+    Chooser { redirect: Option<String> },
+    Login(Entry),
+    Register(Entry),
     Recover,
     Invite(String),
     ForwardingConfirm,
@@ -169,7 +292,6 @@ pub enum LifecyclePage {
     Export,
     Downgrade,
     DeletionPending,
-    Recovery,
     BillingChoose,
     BillingStart,
     BillingReturn,
@@ -177,14 +299,13 @@ pub enum LifecyclePage {
 }
 
 impl LifecyclePage {
-    const ALL: [(&'static str, Self); 11] = [
+    const ALL: [(&'static str, Self); 10] = [
         ("lifecycle/suspended", Self::Suspended),
         ("lifecycle/expired", Self::Expired),
         ("lifecycle/restore", Self::Restore),
         ("lifecycle/export", Self::Export),
         ("lifecycle/downgrade", Self::Downgrade),
         ("deletion-pending", Self::DeletionPending),
-        ("recovery", Self::Recovery),
         ("billing/choose", Self::BillingChoose),
         ("billing/start", Self::BillingStart),
         ("billing/return", Self::BillingReturn),
@@ -216,6 +337,9 @@ pub enum AccountPage {
     },
     Settings(SettingsSection),
     Lifecycle(LifecyclePage),
+    Recovery {
+        redirect: Option<String>,
+    },
 }
 
 #[cfg(debug_assertions)]
@@ -309,9 +433,9 @@ impl Route {
     pub fn path(&self) -> String {
         match self {
             Self::Auth(page) => match page {
-                AuthPage::Welcome => "/".into(),
-                AuthPage::Login => "/login".into(),
-                AuthPage::Register => "/register".into(),
+                AuthPage::Chooser { redirect } => format!("/{}", redirect_query(redirect)),
+                AuthPage::Login(entry) => format!("/login{}", entry.query()),
+                AuthPage::Register(entry) => format!("/register{}", entry.query()),
                 AuthPage::Recover => "/recover".into(),
                 AuthPage::Invite(token) => format!("/invite/{token}"),
                 AuthPage::ForwardingConfirm => "/forwarding/confirm".into(),
@@ -326,18 +450,48 @@ impl Route {
                     format!("/u/{slot}/settings/{}", section.path())
                 }
                 AccountPage::Lifecycle(page) => format!("/u/{slot}/{}", page.path()),
+                AccountPage::Recovery { redirect } => {
+                    format!("/u/{slot}/recovery{}", redirect_query(redirect))
+                }
             },
             #[cfg(debug_assertions)]
             Self::Debug(DebugPage::Tokens(tab)) => format!("/debug/tokens/{}", tab.slug()),
         }
     }
 
-    pub fn parse(path: &str) -> Option<Self> {
+    pub fn chooser() -> Self {
+        Self::Auth(AuthPage::Chooser { redirect: None })
+    }
+
+    pub fn login(entry: Entry) -> Self {
+        Self::Auth(AuthPage::Login(entry))
+    }
+
+    pub fn pathname(&self) -> String {
+        let path = self.path();
+        match path.split_once('?') {
+            Some((pathname, _)) => pathname.to_string(),
+            None => path,
+        }
+    }
+
+    pub fn search(&self) -> String {
+        let path = self.path();
+        path.find('?')
+            .map(|i| path[i..].to_string())
+            .unwrap_or_default()
+    }
+
+    pub fn parse(location: &str) -> Option<Self> {
+        let (path, query) = location.split_once('?').unwrap_or((location, ""));
+        let query = Query::parse(query);
         let segments: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
         match segments.as_slice() {
-            [] => Some(Self::Auth(AuthPage::Welcome)),
-            ["login"] => Some(Self::Auth(AuthPage::Login)),
-            ["register"] => Some(Self::Auth(AuthPage::Register)),
+            [] => Some(Self::Auth(AuthPage::Chooser {
+                redirect: query.get("redirect").map(str::to_string),
+            })),
+            ["login"] => Some(Self::login(Entry::parse(&query))),
+            ["register"] => Some(Self::Auth(AuthPage::Register(Entry::parse(&query)))),
             ["recover"] => Some(Self::Auth(AuthPage::Recover)),
             ["invite", token] => Some(Self::Auth(AuthPage::Invite((*token).to_string()))),
             ["forwarding", "confirm"] => Some(Self::Auth(AuthPage::ForwardingConfirm)),
@@ -371,6 +525,9 @@ impl Route {
                     ["settings", section @ ..] => {
                         AccountPage::Settings(SettingsSection::parse(section)?)
                     }
+                    ["recovery"] => AccountPage::Recovery {
+                        redirect: query.get("redirect").map(str::to_string),
+                    },
                     other => AccountPage::Lifecycle(LifecyclePage::parse(other)?),
                 };
                 Some(Self::Account { slot, page })
@@ -379,16 +536,62 @@ impl Route {
         }
     }
 
-    pub fn for_notification(target: &NotificationTarget, accounts: &[String]) -> Option<Self> {
-        let slot = accounts.iter().position(|id| *id == target.account_id)?;
+    pub fn for_notification(
+        target: &NotificationTarget,
+        accounts: &[(String, u8)],
+    ) -> Option<Self> {
+        let slot = accounts
+            .iter()
+            .find(|(id, _)| *id == target.account_id)
+            .map(|(_, slot)| *slot)?;
         Some(Self::Account {
-            slot: u8::try_from(slot).ok()?,
+            slot,
             page: AccountPage::Mail {
                 folder: MailFolder::System(SystemFolder::Inbox),
                 id: Some(target.message_id.clone()),
             },
         })
     }
+}
+
+fn account_path(path: &str) -> bool {
+    let Some(rest) = path.strip_prefix("/u/") else {
+        return false;
+    };
+    let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
+    digits > 0 && matches!(rest.as_bytes().get(digits), None | Some(b'/'))
+}
+
+fn invite_path(path: &str) -> bool {
+    path.strip_prefix("/invite/")
+        .is_some_and(|token| !token.is_empty() && !token.contains('/'))
+}
+
+pub fn resolve_return_to(raw: Option<&str>, slot: u8) -> Route {
+    let inbox = Route::inbox(slot);
+    let Some(raw) =
+        raw.filter(|r| r.starts_with('/') && !r.starts_with("//") && !r.starts_with("/\\"))
+    else {
+        return inbox;
+    };
+    let path = raw.split(['?', '#']).next().unwrap_or_default();
+    if !account_path(path) && !invite_path(path) {
+        return inbox;
+    }
+    let bare = path
+        .strip_prefix("/u/")
+        .is_some_and(|rest| rest.bytes().all(|b| b.is_ascii_digit()));
+    if bare {
+        return inbox;
+    }
+    let rewritten = match raw.strip_prefix("/u/") {
+        Some(rest) => {
+            let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
+            format!("/u/{slot}{}", &rest[digits..])
+        }
+        None => raw.to_string(),
+    };
+    Route::parse(&rewritten).unwrap_or(inbox)
 }
 
 #[derive(Debug, Clone)]
@@ -572,14 +775,14 @@ mod tests {
 
     #[test]
     fn a_notification_opens_its_message_in_the_right_slot() {
-        let accounts = vec![ACCOUNT_A.to_string(), ACCOUNT_B.to_string()];
+        let accounts = vec![(ACCOUNT_A.to_string(), 0), (ACCOUNT_B.to_string(), 4)];
         let target = NotificationTarget {
             account_id: ACCOUNT_B.into(),
             message_id: "m-9".into(),
         };
         assert_eq!(
             Route::for_notification(&target, &accounts).map(|r| r.path()),
-            Some("/u/1/mail/inbox/m-9".to_string())
+            Some("/u/4/mail/inbox/m-9".to_string())
         );
     }
 
@@ -589,7 +792,10 @@ mod tests {
             account_id: ACCOUNT_B.into(),
             message_id: "m-9".into(),
         };
-        assert_eq!(Route::for_notification(&target, &[ACCOUNT_A.into()]), None);
+        assert_eq!(
+            Route::for_notification(&target, &[(ACCOUNT_A.into(), 0)]),
+            None
+        );
         assert_eq!(Route::for_notification(&target, &[]), None);
     }
 
@@ -638,9 +844,85 @@ mod tests {
         assert_eq!(h.current(), &settings(SettingsSection::Region));
         assert!(h.back());
         assert!(h.forward());
-        h.reset(Route::Auth(AuthPage::Welcome));
+        h.reset(Route::chooser());
         assert!(!h.can_back());
         assert!(!h.can_forward());
-        assert_eq!(h.current(), &Route::Auth(AuthPage::Welcome));
+        assert_eq!(h.current(), &Route::chooser());
+    }
+
+    #[test]
+    fn guard_redirects_round_trip_with_their_query() {
+        for path in [
+            "/?redirect=%2Fu%2F2%2Fmail%2Fsent",
+            "/login?slot=2&redirect=%2Fu%2F2%2Fmail%2Finbox",
+            "/login?addAccount=1&redirect=%2Fu%2F0%2Fsettings%2Faccount",
+            "/login?addAccount=1",
+            "/register?addAccount=1",
+            "/u/3/recovery?redirect=%2Fu%2F3%2Fmail%2Fsent%3Fq%3Da%20b",
+        ] {
+            let route = Route::parse(path).unwrap_or_else(|| panic!("{path} did not parse"));
+            assert_eq!(route.path(), path);
+        }
+        assert_eq!(
+            Route::parse("/login?slot=2&redirect=%2Fu%2F2%2Fmail%2Finbox"),
+            Some(Route::login(Entry::for_slot(
+                2,
+                Some("/u/2/mail/inbox".into())
+            )))
+        );
+    }
+
+    #[test]
+    fn query_values_decode_like_the_browser() {
+        let route = Route::parse("/login?redirect=%2Fu%2F0%2Fmail+x%zz%E2%9C%93").unwrap();
+        assert_eq!(
+            route,
+            Route::login(Entry {
+                redirect: Some("/u/0/mail x%zz✓".into()),
+                ..Entry::default()
+            })
+        );
+        assert_eq!(
+            Route::parse("/login?slot=abc&slot=1"),
+            Some(Route::login(Entry::default()))
+        );
+        assert_eq!(
+            Route::parse("/login?slot=+1"),
+            Some(Route::login(Entry::default()))
+        );
+    }
+
+    #[test]
+    fn pathname_and_search_split_a_route() {
+        let route = Route::Account {
+            slot: 1,
+            page: AccountPage::Recovery {
+                redirect: Some("/u/1/mail/sent".into()),
+            },
+        };
+        assert_eq!(route.pathname(), "/u/1/recovery");
+        assert_eq!(route.search(), "?redirect=%2Fu%2F1%2Fmail%2Fsent");
+        assert_eq!(Route::inbox(1).search(), "");
+    }
+
+    #[test]
+    fn return_targets_follow_the_web_rules() {
+        let cases = [
+            (None, "/u/3/mail/inbox"),
+            (Some("https://evil.test/u/0"), "/u/3/mail/inbox"),
+            (Some("//evil.test/u/0"), "/u/3/mail/inbox"),
+            (Some("/\\evil.test"), "/u/3/mail/inbox"),
+            (Some("/settings"), "/u/3/mail/inbox"),
+            (Some("/u/0"), "/u/3/mail/inbox"),
+            (Some("/u/0/"), "/u/3/mail/inbox"),
+            (Some("/u/0/mail/sent"), "/u/3/mail/sent"),
+            (Some("/u/12/settings/profile?x=1"), "/u/3/settings/profile"),
+            (Some("/u/0/mail/nowhere"), "/u/3/mail/inbox"),
+            (Some("/invite/tok"), "/invite/tok"),
+            (Some("/invite/a/b"), "/u/3/mail/inbox"),
+        ];
+        for (raw, want) in cases {
+            assert_eq!(resolve_return_to(raw, 3).path(), want, "{raw:?}");
+        }
     }
 }

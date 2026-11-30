@@ -13,7 +13,7 @@ pub use identity::{Choice, PALETTE, Sender, choice, initials, palette_slot, send
 
 use crate::motion::{EASE_OUT, FAST, Spec, animate_from};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{FONT_SANS, RADIUS_AVATAR_FRACTION};
+use crate::tokens::{ColorToken, FONT_SANS, RADIUS_AVATAR_FRACTION};
 
 pub const SIZE: f32 = 30.0;
 const FONT_SHARE: f32 = 0.4;
@@ -43,6 +43,7 @@ pub struct Avatar {
     font: Option<f32>,
     picture: Option<Picture>,
     label: Option<SharedString>,
+    tones: Option<(ColorToken, ColorToken)>,
     theme: Option<Theme>,
 }
 
@@ -56,6 +57,7 @@ impl Avatar {
             font: None,
             picture: None,
             label: None,
+            tones: None,
             theme: None,
         }
     }
@@ -84,6 +86,11 @@ impl Avatar {
         self
     }
 
+    pub fn tones(mut self, bg: ColorToken, fg: ColorToken) -> Self {
+        self.tones = Some((bg, fg));
+        self
+    }
+
     pub fn theme(mut self, theme: Theme) -> Self {
         self.theme = Some(theme);
         self
@@ -97,7 +104,7 @@ impl Avatar {
 impl RenderOnce for Avatar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
-        let (bg, fg) = PALETTE[self.slot];
+        let (bg, fg) = self.tones.unwrap_or(PALETTE[self.slot]);
         let radius = px(self.size * RADIUS_AVATAR_FRACTION);
         let font = self.font.unwrap_or((self.size * FONT_SHARE).round());
         let layer = self.picture.clone().map(|picture| {

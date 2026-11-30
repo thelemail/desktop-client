@@ -1,8 +1,11 @@
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::Duration;
 
 use sha2::{Digest, Sha256};
 use thelemail_api::Net;
+use thelemail_keystore::TryRestoreArgs;
 
+use crate::api::{ApiError, REFRESH_SKEW};
 use crate::{Core, keychain};
 
 static SAVED_SESSION: Mutex<()> = Mutex::new(());
@@ -101,13 +104,137 @@ pub fn forget(
     purged.and(cookie).and(db_key)
 }
 
-pub fn sign_out(core: &Core, account_id: &str) -> Result<(), String> {
-    forget(core, account_id, |id| core.mirror().purge(id))
+pub async fn sign_out(core: &Arc<Core>, account_id: &str) -> Result<(), String> {
+    crate::ids::account_id(account_id)?;
+    if let Err(err) = crate::api::session::logout(core.api(), account_id).await {
+        tracing::warn!("session: server sign-out failed: {err}");
+    }
+    core.realtime().close(account_id);
+    let cleared = core.clone();
+    let id = account_id.to_owned();
+    let forgotten = tokio::task::spawn_blocking(move || {
+        crate::keystore::clear_account(&cleared, &id);
+        forget(&cleared, &id, |id| cleared.mirror().purge(id))
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+    core.accounts().remove(account_id);
+    forgotten
+}
+
+const FRESH_RETRY: Duration = Duration::from_secs(30);
+
+pub async fn keep_fresh(core: Arc<Core>, account_id: String) {
+    loop {
+        if core.auth().is_lost(&account_id) {
+            core.auth().revived(&account_id).notified().await;
+            continue;
+        }
+        let wait = core
+            .auth()
+            .expires_in(&account_id)
+            .map_or(FRESH_RETRY, |left| left.saturating_sub(REFRESH_SKEW));
+        tokio::time::sleep(wait.max(Duration::from_secs(1))).await;
+        if core.auth().fresh(core.net(), &account_id).await.is_err() {
+            tokio::time::sleep(FRESH_RETRY).await;
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Unlock {
+    Open,
+    Refused,
+    Unreachable,
+}
+
+fn unlock_failure(err: &ApiError) -> Unlock {
+    match err {
+        ApiError::SessionLost | ApiError::Unauthorized(_) | ApiError::Forbidden(_) => {
+            Unlock::Refused
+        }
+        _ => Unlock::Unreachable,
+    }
+}
+
+pub async fn ensure_unlocked(core: &Arc<Core>, account_id: &str) -> Unlock {
+    let status = crate::keystore::status(core);
+    let Some(account) = status.accounts.iter().find(|a| a.account_id == account_id) else {
+        return Unlock::Refused;
+    };
+    if account.unlocked {
+        return Unlock::Open;
+    }
+    if !account.has_persistent {
+        return Unlock::Refused;
+    }
+    if let Err(err) = core.auth().fresh(core.net(), account_id).await {
+        return unlock_failure(&err);
+    }
+    let half = match crate::api::session::persistent_half(core.api(), account_id).await {
+        Ok(half) => half,
+        Err(err) => {
+            tracing::warn!("session: no server half: {err}");
+            return unlock_failure(&err);
+        }
+    };
+    let restoring = core.clone();
+    let args = TryRestoreArgs {
+        account_id: account_id.to_owned(),
+        server_half: Some(half.as_str().to_owned()),
+    };
+    let restored = tokio::task::spawn_blocking(move || {
+        crate::keystore::try_restore_from_persistent(&restoring, args)
+    })
+    .await;
+    match restored {
+        Ok(restored) if restored.ok => {
+            if let Some(email) = restored.email.as_deref() {
+                core.accounts().set_email(account_id, email);
+            }
+            Unlock::Open
+        }
+        Ok(restored) => {
+            tracing::warn!(
+                "session: saved vault did not open: {}",
+                restored.reason.unwrap_or("unknown")
+            );
+            Unlock::Refused
+        }
+        Err(err) => {
+            tracing::warn!("session: restoring the vault failed: {err}");
+            Unlock::Refused
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::{legacy_refresh_cookie_name, refresh_cookie_name};
+
+    #[tokio::test]
+    async fn a_held_token_is_renewed_a_minute_before_it_expires() {
+        use crate::stub::{ACCOUNT, Stub, json, refreshed};
+        let stub = Stub::start(|s, _| match s.path.as_str() {
+            "/v1/auth/refresh" => refreshed("next"),
+            _ => json("200 OK", "{}"),
+        })
+        .await;
+        let core = std::sync::Arc::new(crate::Core::with_net(
+            thelemail_api::Net::new(stub.config()).expect("net"),
+        ));
+        core.auth().adopt(
+            ACCOUNT,
+            "old",
+            super::REFRESH_SKEW + std::time::Duration::from_millis(300),
+            None,
+        );
+        let task = tokio::spawn(super::keep_fresh(core.clone(), ACCOUNT.to_owned()));
+        tokio::time::sleep(std::time::Duration::from_millis(1600)).await;
+        task.abort();
+        assert_eq!(stub.hits("/v1/auth/refresh"), 1);
+        assert!(core.auth().expires_in(ACCOUNT).unwrap() > super::REFRESH_SKEW);
+    }
 
     #[test]
     fn cookie_name_matches_the_backend_derivation() {

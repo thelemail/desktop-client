@@ -14,6 +14,9 @@ use crate::CoreEvent;
 
 pub const REFRESH_SKEW: Duration = Duration::from_secs(60);
 
+pub type ReauthHandler =
+    Arc<dyn Fn(String) -> futures_util::future::BoxFuture<'static, bool> + Send + Sync>;
+
 struct Slot {
     access: Zeroizing<String>,
     expires_at: Instant,
@@ -47,6 +50,8 @@ pub struct Auth {
     events: broadcast::Sender<CoreEvent>,
     lifecycle: mpsc::UnboundedSender<String>,
     lifecycle_rx: Mutex<Option<mpsc::UnboundedReceiver<String>>>,
+    reauth: Mutex<Option<ReauthHandler>>,
+    prompts: Mutex<HashMap<String, Arc<tokio::sync::Mutex<Option<Instant>>>>>,
 }
 
 impl Auth {
@@ -62,6 +67,8 @@ impl Auth {
             events,
             lifecycle,
             lifecycle_rx: Mutex::new(Some(rx)),
+            reauth: Mutex::default(),
+            prompts: Mutex::default(),
         }
     }
 
@@ -106,6 +113,14 @@ impl Auth {
             .contains_key(account_id)
     }
 
+    pub fn expires_in(&self, account_id: &str) -> Option<Duration> {
+        self.slots
+            .lock()
+            .expect("auth slots")
+            .get(account_id)
+            .map(|s| s.expires_at.saturating_duration_since(Instant::now()))
+    }
+
     pub fn revived(&self, account_id: &str) -> Arc<Notify> {
         self.revived
             .lock()
@@ -130,6 +145,33 @@ impl Auth {
             .expect("auth slots")
             .get(account_id)
             .and_then(|s| s.csrf.clone())
+    }
+
+    pub fn set_reauth(&self, handler: Option<ReauthHandler>) {
+        *self.reauth.lock().expect("auth reauth") = handler;
+    }
+
+    pub(crate) async fn reauthenticate(&self, account_id: &str) -> bool {
+        let Some(handler) = self.reauth.lock().expect("auth reauth").clone() else {
+            return false;
+        };
+        let asked = Instant::now();
+        let prompt = self
+            .prompts
+            .lock()
+            .expect("auth prompts")
+            .entry(account_id.to_owned())
+            .or_default()
+            .clone();
+        let mut settled = prompt.lock().await;
+        if settled.is_some_and(|at| at >= asked) {
+            return true;
+        }
+        let ok = handler(account_id.to_owned()).await;
+        if ok {
+            *settled = Some(Instant::now());
+        }
+        ok
     }
 
     pub fn take_lifecycle(&self) -> Option<mpsc::UnboundedReceiver<String>> {

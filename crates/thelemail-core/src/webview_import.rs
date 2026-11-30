@@ -10,6 +10,7 @@ use thelemail_store::tlog::{LogState, put_state, state};
 use thelemail_store::{StoreError, account_db_path, open_account_db};
 
 use crate::Core;
+use crate::accounts::{AccountRecord, Accounts, MAX_SLOT};
 use crate::settings::{AppSettings, MIN_MAIL_LIST_WIDTH, Theme};
 
 const MARKER: &str = "webview-import";
@@ -28,7 +29,7 @@ pub struct Dump {
     #[serde(default)]
     pub vault_count: Option<u64>,
     #[serde(default)]
-    pub accounts_count: Option<u64>,
+    pub accounts: Option<Vec<Value>>,
     #[serde(default)]
     pub errors: Vec<String>,
 }
@@ -78,8 +79,20 @@ pub struct Prefs {
     pub reply_pane: bool,
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct WebSlot {
+    account_id: String,
+    slot: u8,
+    #[serde(default)]
+    email: String,
+    added_at: i64,
+    last_active_at: i64,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Plan {
+    pub slots: Vec<AccountRecord>,
     pub contacts: Vec<SeenRecord>,
     pub own: Vec<(String, SeenRecord)>,
     pub logs: Vec<LogState>,
@@ -123,8 +136,59 @@ pub fn plan(dump: &Dump) -> Plan {
             None => plan.skipped += 1,
         }
     }
+    for row in dump.accounts.iter().flatten() {
+        match slot_row(row) {
+            Some(record)
+                if !plan
+                    .slots
+                    .iter()
+                    .any(|r| r.slot == record.slot || r.account_id == record.account_id) =>
+            {
+                plan.slots.push(record)
+            }
+            _ => plan.skipped += 1,
+        }
+    }
     plan.prefs = dump.prefs.as_ref().map(prefs);
     plan
+}
+
+fn slot_row(row: &Value) -> Option<AccountRecord> {
+    let web: WebSlot = serde_json::from_value(row.clone()).ok()?;
+    crate::ids::account_id(&web.account_id).ok()?;
+    if web.slot > MAX_SLOT || web.added_at < 0 || web.last_active_at < 0 {
+        return None;
+    }
+    Some(AccountRecord {
+        account_id: web.account_id,
+        slot: web.slot,
+        email: web.email,
+        added_at: web.added_at,
+        last_active_at: web.last_active_at,
+        verdict: None,
+    })
+}
+
+pub fn adopt_slots(accounts: &Accounts, slots: &[AccountRecord]) -> usize {
+    let mut adopted = 0;
+    for record in slots {
+        if accounts.by_id(&record.account_id).is_some() {
+            continue;
+        }
+        let record = match accounts.by_slot(record.slot) {
+            None => record.clone(),
+            Some(_) => match accounts.allocate_slot() {
+                Some(slot) => AccountRecord {
+                    slot,
+                    ..record.clone()
+                },
+                None => continue,
+            },
+        };
+        accounts.upsert(record);
+        adopted += 1;
+    }
+    adopted
 }
 
 enum Pin {
@@ -301,11 +365,12 @@ pub fn import(core: &Core, dump: &Dump) -> Result<(), String> {
     for error in &dump.errors {
         tracing::warn!("webview import: unreadable store: {error}");
     }
-    let leftovers = dump.vault_count.unwrap_or(0) + dump.accounts_count.unwrap_or(0);
+    let leftovers = dump.vault_count.unwrap_or(0);
     if leftovers > 0 {
-        tracing::warn!("webview import: {leftovers} vault or account rows left in the webview");
+        tracing::warn!("webview import: {leftovers} vault rows left in the webview");
     }
     let plan = plan(dump);
+    let slots = adopt_slots(core.accounts(), &plan.slots);
     let accounts = crate::keystore::local_accounts();
     let mut total = Written::default();
     let mut failed = 0;
@@ -330,8 +395,9 @@ pub fn import(core: &Core, dump: &Dump) -> Result<(), String> {
             .map_err(|e| format!("saving settings failed: {e}"))?;
     }
     tracing::info!(
-        "webview import: {} accounts, {} pins, {} log states, {} kept, {} skipped",
+        "webview import: {} accounts, {} slots, {} pins, {} log states, {} kept, {} skipped",
         accounts.len(),
+        slots,
         total.pins,
         total.logs,
         total.kept,

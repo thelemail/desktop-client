@@ -213,6 +213,7 @@ impl<'a> Api<'a> {
     pub async fn send(&self, account_id: &str, mut call: Call) -> Result<Response, ApiError> {
         crate::ids::account_id(account_id).map_err(|_| ApiError::Request)?;
         let mut renewed = false;
+        let mut reauthed = false;
         loop {
             let (resp, generation) = self.attempt(Some(account_id), &call).await?;
             if (200..300).contains(&resp.status) {
@@ -242,6 +243,12 @@ impl<'a> Api<'a> {
                 }
             }
             match err.code() {
+                Some(ErrorCode::ReauthenticationRequired)
+                    if call.auth && !reauthed && self.auth.reauthenticate(account_id).await =>
+                {
+                    reauthed = true;
+                    continue;
+                }
                 Some(ErrorCode::StepUpGrantRequired) if !call.has_header(STEP_UP_GRANT) => {
                     let grant = self.step_up_grant(account_id, &call).await?;
                     call = call.header(STEP_UP_GRANT, grant);

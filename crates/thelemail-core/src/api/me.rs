@@ -65,7 +65,7 @@ pub struct Me {
     pub status: AccountStatus,
     pub created_at: String,
     #[serde(default)]
-    pub recovery_enabled: bool,
+    pub recovery_enabled: Option<bool>,
     #[serde(default)]
     pub avatar_path: Option<String>,
     #[serde(default)]
@@ -97,7 +97,7 @@ mod tests {
         }))
         .unwrap();
         assert_eq!(me.status, AccountStatus::Active);
-        assert!(!me.recovery_enabled);
+        assert_eq!(me.recovery_enabled, None);
         assert_eq!(me.lifecycle, None);
         assert_eq!(me.key_rotation_blocker, None);
     }
