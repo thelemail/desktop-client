@@ -1,4 +1,6 @@
-use gpui_kit::{FontWeight, SharedString, Styled, px};
+use std::sync::{Arc, LazyLock};
+
+use gpui_kit::{FontFeatures, FontWeight, SharedString, Styled, px};
 
 use crate::theme::Theme;
 use crate::tokens::{Family, TextStyleToken};
@@ -25,4 +27,11 @@ pub fn cased(style: &TextStyleToken, text: &str) -> SharedString {
     } else {
         SharedString::from(text.to_string())
     }
+}
+
+static TABULAR: LazyLock<FontFeatures> =
+    LazyLock::new(|| FontFeatures(Arc::new(vec![("tnum".into(), 1)])));
+
+pub fn tabular() -> FontFeatures {
+    TABULAR.clone()
 }
