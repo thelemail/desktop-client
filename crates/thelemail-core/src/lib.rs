@@ -13,6 +13,7 @@ pub mod net;
 pub mod notify;
 pub mod paths;
 pub mod productkeys;
+pub mod proof;
 pub mod realtime;
 pub mod recipient;
 pub mod sender;
