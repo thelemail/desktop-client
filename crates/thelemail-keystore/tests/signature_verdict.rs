@@ -42,7 +42,12 @@ fn open(a: &Account, ciphertext: &[u8], keys: &[String]) -> Option<SignatureVerd
 #[test]
 fn a_signature_by_the_sender_key_is_valid() {
     let a = account();
-    let verdict = open(&a, &sealed(&a, true), &[a.key.public_key_armored.clone()]).unwrap();
+    let verdict = open(
+        &a,
+        &sealed(&a, true),
+        std::slice::from_ref(&a.key.public_key_armored),
+    )
+    .unwrap();
     assert_eq!(verdict.state, "valid");
     assert_eq!(
         verdict.key_fingerprint_hex.as_deref(),
@@ -70,7 +75,7 @@ fn a_signature_by_another_key_names_its_issuer() {
 fn an_unsigned_message_has_no_signature_and_no_keys_mean_no_verdict() {
     let a = account();
     let plain = sealed(&a, false);
-    let verdict = open(&a, &plain, &[a.key.public_key_armored.clone()]).unwrap();
+    let verdict = open(&a, &plain, std::slice::from_ref(&a.key.public_key_armored)).unwrap();
     assert_eq!(verdict.state, "none");
     assert!(open(&a, &sealed(&a, true), &[]).is_none());
 }
