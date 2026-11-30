@@ -1,7 +1,9 @@
 use std::collections::BTreeSet;
+use std::sync::Mutex;
 
 use serde::Deserialize;
 use serde_json::Value;
+use thelemail_core::trust::enc::{EncStatus, summarize};
 use thelemail_core::trust::{Channel, Signature, TrustFacts, TrustTier, derive, official_facts};
 use thelemail_i18n::{Locale, set_locale};
 
@@ -9,6 +11,8 @@ const TIERS: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../fixtures/trust/tiers.json"
 );
+
+static LOCALE: Mutex<()> = Mutex::new(());
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -43,6 +47,7 @@ fn cases() -> Vec<Case> {
 
 #[test]
 fn every_tier_matches_the_web() {
+    let _locale = LOCALE.lock().unwrap_or_else(|e| e.into_inner());
     let cases = cases();
     assert_eq!(cases.len(), 416);
     let mut tiers = BTreeSet::new();
@@ -67,5 +72,35 @@ fn every_tier_matches_the_web() {
     }
     let all: BTreeSet<_> = TrustTier::ALL.iter().map(|t| t.as_str()).collect();
     assert_eq!(tiers, all, "every tier is covered");
+    set_locale(Locale::En);
+}
+
+#[derive(Deserialize)]
+struct EncCase {
+    locale: String,
+    statuses: Vec<Option<EncStatus>>,
+    summary: Value,
+}
+
+#[derive(Deserialize)]
+struct EncFile {
+    cases: Vec<EncCase>,
+}
+
+#[test]
+fn every_encryption_summary_matches_the_web() {
+    let _locale = LOCALE.lock().unwrap_or_else(|e| e.into_inner());
+    let raw = std::fs::read(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../fixtures/trust/enc.json"
+    ))
+    .expect("enc");
+    let file: EncFile = serde_json::from_slice(&raw).expect("json");
+    assert_eq!(file.cases.len(), 52);
+    for case in &file.cases {
+        set_locale(Locale::parse(&case.locale).expect("locale"));
+        let got = serde_json::to_value(summarize(&case.statuses)).expect("serialize");
+        assert_eq!(got, case.summary, "{:?} [{}]", case.statuses, case.locale);
+    }
     set_locale(Locale::En);
 }

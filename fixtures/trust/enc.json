@@ -1,0 +1,616 @@
+{
+ "cases": [
+  {
+   "locale": "en",
+   "statuses": [],
+   "summary": {
+    "tone": "ok",
+    "label": "Encrypted",
+    "title": "Mail to Thelemail accounts and to anyone with a published key is end-to-end encrypted."
+   }
+  },
+  {
+   "locale": "en",
+   "statuses": [
+    "internal"
+   ],
+   "summary": {
+    "tone": "ok",
+    "label": "Encrypted",
+    "title": "End-to-end encrypted for every recipient."
+   }
+  },
+  {
+   "locale": "en",
+   "statuses": [
+    "encrypted",
+    "internal"
+   ],
+   "summary": {
+    "tone": "ok",
+    "label": "Encrypted",
+    "title": "End-to-end encrypted for every recipient."
+   }
+  },
+  {
+   "locale": "en",
+   "statuses": [
+    "checking"
+   ],
+   "summary": {
+    "tone": "pending",
+    "label": "Checking keys",
+    "title": "Looking up encryption keys for the recipients."
+   }
+  },
+  {
+   "locale": "en",
+   "statuses": [
+    null
+   ],
+   "summary": {
+    "tone": "pending",
+    "label": "Checking keys",
+    "title": "Looking up encryption keys for the recipients."
+   }
+  },
+  {
+   "locale": "en",
+   "statuses": [
+    "failed"
+   ],
+   "summary": {
+    "tone": "unknown",
+    "label": "Couldn't check keys",
+    "title": "Some recipients' encryption keys couldn't be looked up. Sending tries again."
+   }
+  },
+  {
+   "locale": "en",
+   "statuses": [
+    "failed",
+    "checking"
+   ],
+   "summary": {
+    "tone": "pending",
+    "label": "Checking keys",
+    "title": "Looking up encryption keys for the recipients."
+   }
+  },
+  {
+   "locale": "en",
+   "statuses": [
+    "cleartext",
+    "failed"
+   ],
+   "summary": {
+    "tone": "unknown",
+    "label": "Couldn't check keys",
+    "title": "Some recipients' encryption keys couldn't be looked up. Sending tries again."
+   }
+  },
+  {
+   "locale": "en",
+   "statuses": [
+    "cleartext"
+   ],
+   "summary": {
+    "tone": "none",
+    "label": "Not encrypted",
+    "title": "The recipient has no encryption key, so this message is sent unencrypted."
+   }
+  },
+  {
+   "locale": "en",
+   "statuses": [
+    "cleartext",
+    "cleartext"
+   ],
+   "summary": {
+    "tone": "none",
+    "label": "Not encrypted",
+    "title": "No recipient has an encryption key, so this message is sent unencrypted."
+   }
+  },
+  {
+   "locale": "en",
+   "statuses": [
+    "cleartext",
+    "internal",
+    "encrypted"
+   ],
+   "summary": {
+    "tone": "partial",
+    "label": "Partly encrypted",
+    "title": "1 of 3 recipients has no encryption key, so their copy is sent unencrypted."
+   }
+  },
+  {
+   "locale": "en",
+   "statuses": [
+    "cleartext",
+    "cleartext",
+    "internal"
+   ],
+   "summary": {
+    "tone": "partial",
+    "label": "Partly encrypted",
+    "title": "2 of 3 recipients have no encryption key, so their copy is sent unencrypted."
+   }
+  },
+  {
+   "locale": "en",
+   "statuses": [
+    "cleartext",
+    "cleartext",
+    "cleartext",
+    "encrypted",
+    "internal"
+   ],
+   "summary": {
+    "tone": "partial",
+    "label": "Partly encrypted",
+    "title": "3 of 5 recipients have no encryption key, so their copy is sent unencrypted."
+   }
+  },
+  {
+   "locale": "de",
+   "statuses": [],
+   "summary": {
+    "tone": "ok",
+    "label": "Verschlüsselt",
+    "title": "E-Mails an Thelemail-Konten und an Personen mit veröffentlichtem Schlüssel sind Ende-zu-Ende verschlüsselt."
+   }
+  },
+  {
+   "locale": "de",
+   "statuses": [
+    "internal"
+   ],
+   "summary": {
+    "tone": "ok",
+    "label": "Verschlüsselt",
+    "title": "Für alle Empfänger Ende-zu-Ende verschlüsselt."
+   }
+  },
+  {
+   "locale": "de",
+   "statuses": [
+    "encrypted",
+    "internal"
+   ],
+   "summary": {
+    "tone": "ok",
+    "label": "Verschlüsselt",
+    "title": "Für alle Empfänger Ende-zu-Ende verschlüsselt."
+   }
+  },
+  {
+   "locale": "de",
+   "statuses": [
+    "checking"
+   ],
+   "summary": {
+    "tone": "pending",
+    "label": "Schlüssel werden geprüft",
+    "title": "Verschlüsselungsschlüssel der Empfänger werden gesucht."
+   }
+  },
+  {
+   "locale": "de",
+   "statuses": [
+    null
+   ],
+   "summary": {
+    "tone": "pending",
+    "label": "Schlüssel werden geprüft",
+    "title": "Verschlüsselungsschlüssel der Empfänger werden gesucht."
+   }
+  },
+  {
+   "locale": "de",
+   "statuses": [
+    "failed"
+   ],
+   "summary": {
+    "tone": "unknown",
+    "label": "Schlüssel nicht geprüft",
+    "title": "Die Verschlüsselungsschlüssel einiger Empfänger konnten nicht abgefragt werden. Beim Senden wird es erneut versucht."
+   }
+  },
+  {
+   "locale": "de",
+   "statuses": [
+    "failed",
+    "checking"
+   ],
+   "summary": {
+    "tone": "pending",
+    "label": "Schlüssel werden geprüft",
+    "title": "Verschlüsselungsschlüssel der Empfänger werden gesucht."
+   }
+  },
+  {
+   "locale": "de",
+   "statuses": [
+    "cleartext",
+    "failed"
+   ],
+   "summary": {
+    "tone": "unknown",
+    "label": "Schlüssel nicht geprüft",
+    "title": "Die Verschlüsselungsschlüssel einiger Empfänger konnten nicht abgefragt werden. Beim Senden wird es erneut versucht."
+   }
+  },
+  {
+   "locale": "de",
+   "statuses": [
+    "cleartext"
+   ],
+   "summary": {
+    "tone": "none",
+    "label": "Nicht verschlüsselt",
+    "title": "Der Empfänger hat keinen Verschlüsselungsschlüssel. Diese Nachricht wird daher unverschlüsselt gesendet."
+   }
+  },
+  {
+   "locale": "de",
+   "statuses": [
+    "cleartext",
+    "cleartext"
+   ],
+   "summary": {
+    "tone": "none",
+    "label": "Nicht verschlüsselt",
+    "title": "Kein Empfänger hat einen Verschlüsselungsschlüssel. Diese Nachricht wird daher unverschlüsselt gesendet."
+   }
+  },
+  {
+   "locale": "de",
+   "statuses": [
+    "cleartext",
+    "internal",
+    "encrypted"
+   ],
+   "summary": {
+    "tone": "partial",
+    "label": "Teilweise verschlüsselt",
+    "title": "1 von 3 Empfängern hat keinen Verschlüsselungsschlüssel. Seine Kopie wird unverschlüsselt gesendet."
+   }
+  },
+  {
+   "locale": "de",
+   "statuses": [
+    "cleartext",
+    "cleartext",
+    "internal"
+   ],
+   "summary": {
+    "tone": "partial",
+    "label": "Teilweise verschlüsselt",
+    "title": "2 von 3 Empfängern haben keinen Verschlüsselungsschlüssel. Ihre Kopien werden unverschlüsselt gesendet."
+   }
+  },
+  {
+   "locale": "de",
+   "statuses": [
+    "cleartext",
+    "cleartext",
+    "cleartext",
+    "encrypted",
+    "internal"
+   ],
+   "summary": {
+    "tone": "partial",
+    "label": "Teilweise verschlüsselt",
+    "title": "3 von 5 Empfängern haben keinen Verschlüsselungsschlüssel. Ihre Kopien werden unverschlüsselt gesendet."
+   }
+  },
+  {
+   "locale": "fr",
+   "statuses": [],
+   "summary": {
+    "tone": "ok",
+    "label": "Chiffré",
+    "title": "Les e-mails aux comptes Thelemail et aux personnes ayant une clé publiée sont chiffrés de bout en bout."
+   }
+  },
+  {
+   "locale": "fr",
+   "statuses": [
+    "internal"
+   ],
+   "summary": {
+    "tone": "ok",
+    "label": "Chiffré",
+    "title": "Chiffré de bout en bout pour tous les destinataires."
+   }
+  },
+  {
+   "locale": "fr",
+   "statuses": [
+    "encrypted",
+    "internal"
+   ],
+   "summary": {
+    "tone": "ok",
+    "label": "Chiffré",
+    "title": "Chiffré de bout en bout pour tous les destinataires."
+   }
+  },
+  {
+   "locale": "fr",
+   "statuses": [
+    "checking"
+   ],
+   "summary": {
+    "tone": "pending",
+    "label": "Vérification des clés",
+    "title": "Recherche des clés de chiffrement des destinataires."
+   }
+  },
+  {
+   "locale": "fr",
+   "statuses": [
+    null
+   ],
+   "summary": {
+    "tone": "pending",
+    "label": "Vérification des clés",
+    "title": "Recherche des clés de chiffrement des destinataires."
+   }
+  },
+  {
+   "locale": "fr",
+   "statuses": [
+    "failed"
+   ],
+   "summary": {
+    "tone": "unknown",
+    "label": "Clés non vérifiées",
+    "title": "Les clés de chiffrement de certains destinataires n’ont pas pu être récupérées. L’envoi réessaiera."
+   }
+  },
+  {
+   "locale": "fr",
+   "statuses": [
+    "failed",
+    "checking"
+   ],
+   "summary": {
+    "tone": "pending",
+    "label": "Vérification des clés",
+    "title": "Recherche des clés de chiffrement des destinataires."
+   }
+  },
+  {
+   "locale": "fr",
+   "statuses": [
+    "cleartext",
+    "failed"
+   ],
+   "summary": {
+    "tone": "unknown",
+    "label": "Clés non vérifiées",
+    "title": "Les clés de chiffrement de certains destinataires n’ont pas pu être récupérées. L’envoi réessaiera."
+   }
+  },
+  {
+   "locale": "fr",
+   "statuses": [
+    "cleartext"
+   ],
+   "summary": {
+    "tone": "none",
+    "label": "Non chiffré",
+    "title": "Le destinataire n’a pas de clé de chiffrement : ce message est donc envoyé sans chiffrement."
+   }
+  },
+  {
+   "locale": "fr",
+   "statuses": [
+    "cleartext",
+    "cleartext"
+   ],
+   "summary": {
+    "tone": "none",
+    "label": "Non chiffré",
+    "title": "Aucun destinataire n’a de clé de chiffrement : ce message est donc envoyé sans chiffrement."
+   }
+  },
+  {
+   "locale": "fr",
+   "statuses": [
+    "cleartext",
+    "internal",
+    "encrypted"
+   ],
+   "summary": {
+    "tone": "partial",
+    "label": "Partiellement chiffré",
+    "title": "1 destinataire sur 3 n’a pas de clé de chiffrement : sa copie est donc envoyée sans chiffrement."
+   }
+  },
+  {
+   "locale": "fr",
+   "statuses": [
+    "cleartext",
+    "cleartext",
+    "internal"
+   ],
+   "summary": {
+    "tone": "partial",
+    "label": "Partiellement chiffré",
+    "title": "2 destinataires sur 3 n’ont pas de clé de chiffrement : leur copie est donc envoyée sans chiffrement."
+   }
+  },
+  {
+   "locale": "fr",
+   "statuses": [
+    "cleartext",
+    "cleartext",
+    "cleartext",
+    "encrypted",
+    "internal"
+   ],
+   "summary": {
+    "tone": "partial",
+    "label": "Partiellement chiffré",
+    "title": "3 destinataires sur 5 n’ont pas de clé de chiffrement : leur copie est donc envoyée sans chiffrement."
+   }
+  },
+  {
+   "locale": "pt",
+   "statuses": [],
+   "summary": {
+    "tone": "ok",
+    "label": "Cifrado",
+    "title": "As mensagens para contas Thelemail e para quem tenha uma chave publicada têm cifragem ponto a ponto."
+   }
+  },
+  {
+   "locale": "pt",
+   "statuses": [
+    "internal"
+   ],
+   "summary": {
+    "tone": "ok",
+    "label": "Cifrado",
+    "title": "Cifragem ponto a ponto para todos os destinatários."
+   }
+  },
+  {
+   "locale": "pt",
+   "statuses": [
+    "encrypted",
+    "internal"
+   ],
+   "summary": {
+    "tone": "ok",
+    "label": "Cifrado",
+    "title": "Cifragem ponto a ponto para todos os destinatários."
+   }
+  },
+  {
+   "locale": "pt",
+   "statuses": [
+    "checking"
+   ],
+   "summary": {
+    "tone": "pending",
+    "label": "A verificar chaves",
+    "title": "A procurar chaves de cifragem dos destinatários."
+   }
+  },
+  {
+   "locale": "pt",
+   "statuses": [
+    null
+   ],
+   "summary": {
+    "tone": "pending",
+    "label": "A verificar chaves",
+    "title": "A procurar chaves de cifragem dos destinatários."
+   }
+  },
+  {
+   "locale": "pt",
+   "statuses": [
+    "failed"
+   ],
+   "summary": {
+    "tone": "unknown",
+    "label": "Chaves não verificadas",
+    "title": "Não foi possível obter as chaves de cifragem de alguns destinatários. O envio volta a tentar."
+   }
+  },
+  {
+   "locale": "pt",
+   "statuses": [
+    "failed",
+    "checking"
+   ],
+   "summary": {
+    "tone": "pending",
+    "label": "A verificar chaves",
+    "title": "A procurar chaves de cifragem dos destinatários."
+   }
+  },
+  {
+   "locale": "pt",
+   "statuses": [
+    "cleartext",
+    "failed"
+   ],
+   "summary": {
+    "tone": "unknown",
+    "label": "Chaves não verificadas",
+    "title": "Não foi possível obter as chaves de cifragem de alguns destinatários. O envio volta a tentar."
+   }
+  },
+  {
+   "locale": "pt",
+   "statuses": [
+    "cleartext"
+   ],
+   "summary": {
+    "tone": "none",
+    "label": "Sem cifragem",
+    "title": "O destinatário não tem chave de cifragem, pelo que esta mensagem é enviada sem cifragem."
+   }
+  },
+  {
+   "locale": "pt",
+   "statuses": [
+    "cleartext",
+    "cleartext"
+   ],
+   "summary": {
+    "tone": "none",
+    "label": "Sem cifragem",
+    "title": "Nenhum destinatário tem chave de cifragem, pelo que esta mensagem é enviada sem cifragem."
+   }
+  },
+  {
+   "locale": "pt",
+   "statuses": [
+    "cleartext",
+    "internal",
+    "encrypted"
+   ],
+   "summary": {
+    "tone": "partial",
+    "label": "Parcialmente cifrado",
+    "title": "1 de 3 destinatários não tem chave de cifragem, pelo que a respetiva cópia é enviada sem cifragem."
+   }
+  },
+  {
+   "locale": "pt",
+   "statuses": [
+    "cleartext",
+    "cleartext",
+    "internal"
+   ],
+   "summary": {
+    "tone": "partial",
+    "label": "Parcialmente cifrado",
+    "title": "2 de 3 destinatários não têm chave de cifragem, pelo que as respetivas cópias são enviadas sem cifragem."
+   }
+  },
+  {
+   "locale": "pt",
+   "statuses": [
+    "cleartext",
+    "cleartext",
+    "cleartext",
+    "encrypted",
+    "internal"
+   ],
+   "summary": {
+    "tone": "partial",
+    "label": "Parcialmente cifrado",
+    "title": "3 de 5 destinatários não têm chave de cifragem, pelo que as respetivas cópias são enviadas sem cifragem."
+   }
+  }
+ ]
+}

@@ -25,7 +25,7 @@ function fill(text, args) {
 function render(entry, args, tag) {
 	if (typeof entry === 'string') return fill(entry, args);
 	const variant = entry[0];
-	const selected = {};
+	const selected = Object.fromEntries(Object.entries(args ?? {}).map(([k, v]) => [k, String(v)]));
 	for (const d of variant.declarations ?? []) {
 		const local = d.match(/^local (\\w+) = (\\w+): plural/);
 		if (local) selected[local[1]] = new Intl.PluralRules(tag).select(Number(args?.[local[2]]));
@@ -64,6 +64,7 @@ register('data:text/javascript,' + encodeURIComponent(hooks));
 const { deriveTrust } = await import(core + 'mail/trust.ts');
 const { officialFacts } = await import(core + 'mail/officialSender.ts');
 const { OFFICIAL_FINGERPRINTS } = await import(core + 'directory/official.ts');
+const { summarizeEncryption } = await import(core + 'mail/encSummary.ts');
 
 const NOW = Date.UTC(2026, 7, 27, 12, 0, 0);
 const OFFICIAL_ADDRESS = 'no-reply@thel.email';
@@ -391,3 +392,26 @@ for (const locale of Object.keys(LOCALES)) {
 const target = new URL('../../fixtures/trust/tiers.json', import.meta.url);
 writeFileSync(target, JSON.stringify({ now: NOW, officialFingerprint: OFFICIAL_FP, cases: out }) + '\n');
 console.log(`wrote ${out.length} cases (${cases.length} per locale)`);
+
+const lists = [
+	[],
+	['internal'],
+	['encrypted', 'internal'],
+	['checking'],
+	[null],
+	['failed'],
+	['failed', 'checking'],
+	['cleartext', 'failed'],
+	['cleartext'],
+	['cleartext', 'cleartext'],
+	['cleartext', 'internal', 'encrypted'],
+	['cleartext', 'cleartext', 'internal'],
+	['cleartext', 'cleartext', 'cleartext', 'encrypted', 'internal']
+];
+const summaries = [];
+for (const locale of Object.keys(LOCALES)) {
+	setLocale(locale);
+	for (const statuses of lists) summaries.push({ locale, statuses, summary: summarizeEncryption(statuses) });
+}
+writeFileSync(new URL('../../fixtures/trust/enc.json', import.meta.url), JSON.stringify({ cases: summaries }, null, 1) + '\n');
+console.log(`wrote ${summaries.length} encryption summaries`);

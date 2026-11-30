@@ -6,6 +6,7 @@ use serde_json::{Value, json};
 use thelemail_i18n::{Locale, set_locale};
 use thelemail_keystore::{EncryptArgs, EncryptResponse};
 
+use super::enc::{Approved, EncStatus, EncStatusTracker};
 use super::tiers::TrustTier;
 use super::verify::SenderKeys;
 use super::{AcceptStop, accept_key_change, message, verify};
@@ -313,4 +314,103 @@ async fn nothing_to_accept_is_reported_not_guessed() {
         accept_key_change(&core, &account, "  ").await,
         Err(AcceptStop::NothingToAccept)
     );
+}
+
+fn enc_route() -> (
+    impl Fn(&Seen, usize) -> String + Send + Sync + 'static,
+    Arc<AtomicBool>,
+) {
+    let healed = Arc::new(AtomicBool::new(false));
+    let flag = healed.clone();
+    let route = move |seen: &Seen, _: usize| {
+        let email = serde_json::from_str::<Value>(&seen.body)
+            .ok()
+            .and_then(|b| b["email"].as_str().map(str::to_owned))
+            .unwrap_or_default();
+        let missing = r#"{"error":{"code":"not_found"}}"#;
+        match (seen.path.as_str(), email.as_str()) {
+            (LOOKUP, "ines@thelemail.test") => reply(
+                "200 OK",
+                r#"{"accountId":"a","email":"ines@thelemail.test","publicKeyArmored":"k",
+                    "directoryStatement":{},"directorySignature":"s"}"#,
+            ),
+            (LOOKUP, "broken@mail.test") => reply("500 Internal Server Error", "{}"),
+            (LOOKUP, _) => reply("404 Not Found", missing),
+            (EXTERNAL, "ana@proton.me") => reply("200 OK", &external_key("pinned")),
+            (EXTERNAL, "flaky@mail.test") if !flag.swap(true, Ordering::SeqCst) => {
+                reply("502 Bad Gateway", "{}")
+            }
+            (EXTERNAL, "flaky@mail.test") => reply("200 OK", &external_key("pinned")),
+            _ => reply("404 Not Found", missing),
+        }
+    };
+    (route, healed)
+}
+
+fn emails(list: &[&str]) -> Vec<String> {
+    list.iter().map(|e| (*e).to_owned()).collect()
+}
+
+fn external_hits(stub: &crate::stub::Stub, email: &str) -> usize {
+    stub.requests()
+        .iter()
+        .filter(|s| s.path == EXTERNAL && s.body.contains(email))
+        .count()
+}
+
+#[tokio::test]
+async fn recipients_resolve_to_an_encryption_status() {
+    let (route, _) = enc_route();
+    let (stub, core, account) = rig(route).await;
+    let tracker = EncStatusTracker::new(core, account);
+    let all = emails(&[
+        "ines+news@thelemail.test",
+        "Ana@Proton.me",
+        "bob@gmail.com",
+        "broken@mail.test",
+    ]);
+    assert_eq!(tracker.status_for("bob@gmail.com"), EncStatus::Checking);
+    tracker.settle(&all).await;
+
+    assert_eq!(
+        tracker.status_for("INES+news@thelemail.test"),
+        EncStatus::Internal
+    );
+    assert_eq!(tracker.status_for("ana@proton.me"), EncStatus::Encrypted);
+    assert_eq!(tracker.status_for("bob@gmail.com"), EncStatus::Cleartext);
+    assert_eq!(tracker.status_for("broken@mail.test"), EncStatus::Failed);
+    assert_eq!(external_hits(&stub, "ines"), 0);
+    assert_eq!(external_hits(&stub, "broken"), 0);
+    let lookups: Vec<Value> = stub
+        .requests()
+        .iter()
+        .filter(|s| s.path == LOOKUP)
+        .map(|s| serde_json::from_str(&s.body).unwrap())
+        .collect();
+    assert!(lookups.contains(&json!({"email": "ines@thelemail.test"})));
+
+    let approved = tracker.approvals(&all);
+    assert_eq!(approved.len(), 3);
+    assert_eq!(approved.get("ana@proton.me"), Some(&Approved::Encrypted));
+    assert!(!approved.contains_key("broken@mail.test"));
+
+    tracker.settle(&emails(&["ANA@proton.me"])).await;
+    assert_eq!(external_hits(&stub, "ana@proton.me"), 1);
+}
+
+#[tokio::test]
+async fn a_failed_recipient_is_checked_again_and_a_pending_one_is_shared() {
+    let (route, healed) = enc_route();
+    let (stub, core, account) = rig(route).await;
+    let tracker = EncStatusTracker::new(core, account);
+    let flaky = emails(&["flaky@mail.test"]);
+    tracker.settle(&flaky).await;
+    assert!(healed.load(Ordering::SeqCst));
+    assert_eq!(tracker.status_for("flaky@mail.test"), EncStatus::Failed);
+
+    let first = tracker.settle(&flaky);
+    let second = tracker.settle(&flaky);
+    futures_util::future::join(first, second).await;
+    assert_eq!(tracker.status_for("flaky@mail.test"), EncStatus::Encrypted);
+    assert_eq!(external_hits(&stub, "flaky"), 2);
 }
