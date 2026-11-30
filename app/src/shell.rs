@@ -22,6 +22,7 @@ use crate::field_gallery::FieldGallery;
 use crate::gate::{Gate, Phase, gate};
 #[cfg(debug_assertions)]
 use crate::icon_gallery::IconGallery;
+use crate::login::{self, Login};
 use crate::mirror_scope::ScopePrompt;
 #[cfg(debug_assertions)]
 use crate::motion_gallery::MotionGallery;
@@ -40,6 +41,7 @@ pub struct Shell {
     nav: Entity<Navigator>,
     gate: Entity<Gate>,
     chooser: Option<Entity<Chooser>>,
+    login: Option<Entity<Login>>,
     scope: Entity<ScopePrompt>,
     frame: FrameSaver,
     #[cfg(debug_assertions)]
@@ -79,6 +81,7 @@ impl Shell {
             nav,
             gate,
             chooser: None,
+            login: None,
             scope,
             frame: FrameSaver::default(),
             #[cfg(debug_assertions)]
@@ -183,7 +186,6 @@ impl Render for Shell {
                 .clone();
             return root.child(brand);
         }
-        let _ = window;
         let theme = *cx.tokens();
         let (phase, prompt, transition) = {
             let gate = self.gate.read(cx);
@@ -193,9 +195,23 @@ impl Render for Shell {
                 gate.transition(),
             )
         };
+        if !matches!(&route, Route::Auth(AuthPage::Login(_))) || phase != Phase::Open {
+            self.login = None;
+        }
         let body: AnyElement = if phase != Phase::Open {
             self.chooser = None;
             splash().into_any_element()
+        } else if let Route::Auth(AuthPage::Login(entry)) = &route {
+            self.chooser = None;
+            let login = match &self.login {
+                Some(login) if login.read(cx).entry() == entry => login.clone(),
+                _ => {
+                    let login = login::new(entry.clone(), window, cx);
+                    self.login = Some(login.clone());
+                    login
+                }
+            };
+            login.into_any_element()
         } else if let Route::Auth(AuthPage::Chooser { redirect }) = &route {
             let chooser = match &self.chooser {
                 Some(chooser) => {

@@ -142,6 +142,11 @@ impl Gate {
         }
     }
 
+    pub fn signed_in(&mut self, account_id: &str, cx: &mut Context<Self>) {
+        self.checked.remove(account_id);
+        self.publish_accounts(cx);
+    }
+
     fn core(cx: &App) -> std::sync::Arc<thelemail_core::Core> {
         cx.global::<Services>().core().clone()
     }
