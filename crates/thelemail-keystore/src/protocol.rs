@@ -150,7 +150,7 @@ pub struct DecryptArgs {
     pub key_fingerprint_hex: Option<String>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SignatureVerdict {
     pub state: &'static str,
@@ -158,6 +158,10 @@ pub struct SignatureVerdict {
     pub key_fingerprint_hex: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub signed_at_millis: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub issuer_fingerprint_hex: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub issuer_key_id_hex: Option<String>,
 }
 
 #[derive(Debug, Serialize)]

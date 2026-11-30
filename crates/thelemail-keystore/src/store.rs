@@ -140,10 +140,15 @@ struct Decrypted {
 }
 
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct DecryptedItem {
     data: Option<String>,
     signature: Option<Verdict>,
     error: Option<String>,
+    #[serde(default)]
+    issuer_fingerprint: Option<String>,
+    #[serde(default)]
+    issuer_key_id: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -480,7 +485,12 @@ fn reopen(account_id: &str, keys: &SavedKeys) -> bool {
     .is_ok()
 }
 
-fn verdict(v: Verdict) -> SignatureVerdict {
+fn verdict(
+    v: Verdict,
+    issuer_fingerprint: Option<String>,
+    issuer_key_id: Option<String>,
+) -> SignatureVerdict {
+    let unknown = !matches!(v.state.as_str(), "valid" | "invalid" | "none");
     SignatureVerdict {
         state: match v.state.as_str() {
             "valid" => "valid",
@@ -490,6 +500,10 @@ fn verdict(v: Verdict) -> SignatureVerdict {
         },
         key_fingerprint_hex: v.fingerprint,
         signed_at_millis: v.signed_at_millis,
+        issuer_fingerprint_hex: issuer_fingerprint
+            .filter(|_| unknown)
+            .map(|f| f.to_lowercase()),
+        issuer_key_id_hex: issuer_key_id.filter(|_| unknown).map(|k| k.to_lowercase()),
     }
 }
 
@@ -1477,7 +1491,8 @@ impl Keystore {
             return Err(decrypt_failure(item.error.as_deref()));
         };
         let plain = b64().decode(data).map_err(|_| "invalid_ciphertext")?;
-        Ok((plain, item.signature.map(verdict)))
+        let (fp, id) = (item.issuer_fingerprint, item.issuer_key_id);
+        Ok((plain, item.signature.map(|v| verdict(v, fp, id))))
     }
 
     pub fn decrypt(&self, args: DecryptArgs) -> DecryptResponse {
@@ -1605,6 +1620,16 @@ impl Keystore {
     ) -> Result<Vec<u8>, &'static str> {
         self.decrypt_one(account_id, ciphertext, &[], MailScope::External)
             .map(|(plain, _)| plain)
+    }
+
+    pub fn decrypt_verified(
+        &self,
+        account_id: &str,
+        ciphertext: &[u8],
+        verification_keys: &[String],
+        scope: MailScope,
+    ) -> Result<(Vec<u8>, Option<SignatureVerdict>), &'static str> {
+        self.decrypt_one(account_id, ciphertext, verification_keys, scope)
     }
 
     fn signer_for(
