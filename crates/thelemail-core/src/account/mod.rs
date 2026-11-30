@@ -94,6 +94,11 @@ impl Account {
         self.subscriptions.get(account_id)
     }
 
+    pub(crate) fn mark_recovery_enabled(&self, account_id: &str) {
+        self.profiles
+            .update(account_id, |me| me.recovery_enabled = Some(true));
+    }
+
     pub fn catalog(&self) -> Resource<PlanCatalog, ApiError> {
         self.catalog.get(CATALOG)
     }

@@ -1,0 +1,144 @@
+use bip39::Language;
+use sha2::{Digest, Sha256};
+use zeroize::Zeroizing;
+
+pub const WORDS: usize = 12;
+
+pub fn clean_word(raw: &str) -> String {
+    raw.to_lowercase()
+        .chars()
+        .filter(char::is_ascii_lowercase)
+        .collect()
+}
+
+fn tokens(text: &str) -> Vec<Zeroizing<String>> {
+    let lower = Zeroizing::new(text.to_lowercase());
+    lower
+        .split(|c: char| !c.is_ascii_lowercase())
+        .filter(|t| !t.is_empty())
+        .map(|t| Zeroizing::new(t.to_owned()))
+        .collect()
+}
+
+pub fn spread(words: &mut [Zeroizing<String>; WORDS], at: usize, pasted: &str) -> Option<usize> {
+    let tokens = tokens(pasted);
+    if tokens.len() < 2 {
+        return None;
+    }
+    let start = if tokens.len() == WORDS {
+        0
+    } else {
+        at.min(WORDS - 1)
+    };
+    for (slot, token) in words[start..].iter_mut().zip(tokens.iter()) {
+        slot.clone_from(token);
+    }
+    Some((start + tokens.len() - 1).min(WORDS - 1))
+}
+
+pub fn is_bad_word(word: &str) -> bool {
+    let word = word.trim().to_lowercase();
+    !word.is_empty() && Language::English.find_word(&word).is_none()
+}
+
+pub fn join(words: &[Zeroizing<String>]) -> Zeroizing<String> {
+    let mut out = Zeroizing::new(String::new());
+    for word in words {
+        let word = word.trim();
+        if !out.is_empty() {
+            out.push(' ');
+        }
+        out.extend(word.chars().flat_map(char::to_lowercase));
+    }
+    out
+}
+
+pub fn is_valid(phrase: &str) -> bool {
+    let words: Vec<&str> = phrase.split(' ').collect();
+    if words.len() != WORDS {
+        return false;
+    }
+    let mut bits = Zeroizing::new([0u8; 17]);
+    for (i, word) in words.iter().enumerate() {
+        let Some(index) = Language::English.find_word(word) else {
+            return false;
+        };
+        for b in 0..11 {
+            if index & (1 << (10 - b)) != 0 {
+                let at = i * 11 + b;
+                bits[at / 8] |= 0x80 >> (at % 8);
+            }
+        }
+    }
+    bits[16] >> 4 == Sha256::digest(&bits[..16])[0] >> 4
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const VALID: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+    const SECOND: &str =
+        "legal winner thank year wave sausage worth useful legal winner thank yellow";
+
+    fn grid(words: &[&str]) -> [Zeroizing<String>; WORDS] {
+        std::array::from_fn(|i| Zeroizing::new(words.get(i).copied().unwrap_or("").to_owned()))
+    }
+
+    fn plain(words: &[Zeroizing<String>; WORDS]) -> Vec<&str> {
+        words.iter().map(|w| w.as_str()).collect()
+    }
+
+    #[test]
+    fn known_vectors_pass_and_a_bad_checksum_fails() {
+        assert!(is_valid(VALID));
+        assert!(is_valid(SECOND));
+        assert!(!is_valid(&VALID.replace("about", "abandon")));
+        assert!(!is_valid(&VALID.replace("about", "zzzz")));
+        assert!(!is_valid("abandon about"));
+    }
+
+    #[test]
+    fn typing_keeps_only_letters() {
+        assert_eq!(clean_word(" Ab1an-DON "), "abandon");
+        assert_eq!(clean_word("ÉCOLE"), "cole");
+    }
+
+    #[test]
+    fn a_full_paste_fills_from_the_first_cell() {
+        let mut words = grid(&[]);
+        let last = spread(&mut words, 5, &SECOND.to_uppercase().replace(' ', "\n"));
+        assert_eq!(last, Some(11));
+        assert_eq!(plain(&words).join(" "), SECOND);
+    }
+
+    #[test]
+    fn a_partial_paste_fills_from_the_current_cell() {
+        let mut words = grid(&["one"]);
+        assert_eq!(spread(&mut words, 3, "1. legal 2. winner, thank"), Some(5));
+        assert_eq!(
+            &plain(&words)[..7],
+            ["one", "", "", "legal", "winner", "thank", ""]
+        );
+        assert_eq!(spread(&mut words, 10, "a b c d"), Some(11));
+        assert_eq!(&plain(&words)[10..], ["a", "b"]);
+        assert_eq!(spread(&mut words, 0, "single"), None);
+    }
+
+    #[test]
+    fn only_unknown_words_are_marked() {
+        assert!(is_bad_word("abandom"));
+        assert!(!is_bad_word(" Abandon "));
+        assert!(!is_bad_word(""));
+    }
+
+    #[test]
+    fn joining_matches_the_web_phrase() {
+        let words = grid(&[
+            " Legal", "winner ", "thank", "year", "wave", "sausage", "worth", "useful", "legal",
+            "winner", "thank", "yellow",
+        ]);
+        assert_eq!(join(&words).as_str(), SECOND);
+        assert!(is_valid(&join(&words)));
+    }
+}
