@@ -63,6 +63,8 @@ pub struct Directory {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct Signed {
     pub statement: Map<String, Value>,
+    #[serde(default)]
+    pub canonical: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
