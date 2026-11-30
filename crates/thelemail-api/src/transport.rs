@@ -170,11 +170,13 @@ impl Net {
             let v = HeaderValue::from_str(value).map_err(|_| TransportError::InvalidRequest)?;
             headers.insert(n, v);
         }
-        headers.insert(
-            ORIGIN,
-            HeaderValue::from_str(&self.config.web_origin)
-                .map_err(|_| TransportError::InvalidRequest)?,
-        );
+        if !is_native_custody(&method, url.path()) {
+            headers.insert(
+                ORIGIN,
+                HeaderValue::from_str(&self.config.web_origin)
+                    .map_err(|_| TransportError::InvalidRequest)?,
+            );
+        }
 
         let mut builder = client.request(method, url).headers(headers);
         if let Some(body) = req.body {
@@ -308,6 +310,22 @@ fn user_agent() -> String {
     format!("Thelemail/{} (macOS)", env!("CARGO_PKG_VERSION"))
 }
 
+const NATIVE_CUSTODY_PATHS: [&str; 7] = [
+    "/v1/auth/refresh",
+    "/v1/auth/password/complete",
+    "/v1/auth/password/complete-opaque",
+    "/v1/auth/recovery/setup",
+    "/v1/auth/recovery/setup-opaque",
+    "/v1/me/keys/rotations",
+    "/v1/me/crypto-state/heads",
+];
+
+pub(crate) fn is_native_custody(method: &Method, path: &str) -> bool {
+    NATIVE_CUSTODY_PATHS.contains(&path)
+        || path.starts_with("/v1/me/crypto-state/bundles/")
+        || (*method == Method::PUT && path.starts_with("/v1/me/product-keys/"))
+}
+
 pub(crate) fn is_forbidden_request_header(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
     matches!(lower.as_str(), "cookie" | "origin" | "referer" | "host")
@@ -319,4 +337,38 @@ pub(crate) fn is_hidden_response_header(name: &str) -> bool {
         lower.as_str(),
         "set-cookie" | "connection" | "keep-alive" | "transfer-encoding" | "upgrade"
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn custody_calls_match_the_mobile_list() {
+        for path in [
+            "/v1/auth/refresh",
+            "/v1/auth/recovery/setup-opaque",
+            "/v1/me/keys/rotations",
+            "/v1/me/crypto-state/heads",
+            "/v1/me/crypto-state/bundles/b-1/revisions/2",
+        ] {
+            assert!(is_native_custody(&Method::POST, path), "{path}");
+        }
+        assert!(is_native_custody(
+            &Method::PUT,
+            "/v1/me/product-keys/app/bundles/b-1/revisions/1"
+        ));
+        assert!(!is_native_custody(
+            &Method::GET,
+            "/v1/me/product-keys/app/bundles/b-1/revisions/1"
+        ));
+        for path in [
+            "/v1/auth/recovery/opaque/registration-init",
+            "/v1/auth/session/persistent-half",
+            "/v1/me",
+            "/v1/auth/refresh/extra",
+        ] {
+            assert!(!is_native_custody(&Method::POST, path), "{path}");
+        }
+    }
 }

@@ -87,6 +87,18 @@ async fn reads_a_blob_with_auth_and_origin() {
 }
 
 #[tokio::test]
+async fn custody_calls_leave_the_origin_off() {
+    let (base, rx) = server("200 OK", b"{}".to_vec(), true).await;
+    let mut req = get(format!("{base}/v1/auth/recovery/setup-opaque"));
+    req.method = "POST".to_owned();
+    net(&base).fetch_blob(req).await.expect("fetch");
+    let head = rx.await.expect("server").to_ascii_lowercase();
+    assert!(head.starts_with("post /v1/auth/recovery/setup-opaque http/1.1"));
+    assert!(head.contains("authorization: bearer t"));
+    assert!(!head.contains("origin:"));
+}
+
+#[tokio::test]
 async fn hands_error_statuses_back_with_their_headers() {
     for status in [
         "401 Unauthorized",
