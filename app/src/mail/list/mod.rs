@@ -57,7 +57,10 @@ const AT_TOP: f32 = 4.0;
 const TICK: Duration = Duration::from_secs(30);
 const REFRESH_SPIN: Duration = Duration::from_millis(800);
 
+const SAVED_ENTRIES: usize = 64;
+
 struct Saved {
+    view_key: String,
     top: f32,
     anchors: Vec<(String, f32)>,
 }
@@ -80,7 +83,8 @@ pub struct MessageList {
     stale: bool,
     cache: HashMap<SharedString, Rc<RowView>>,
     scroll: VirtualListScrollHandle,
-    saved: HashMap<String, Saved>,
+    saved: HashMap<u64, Saved>,
+    entry: u64,
     restore: Option<Saved>,
     to_top: bool,
     hovered: Option<SharedString>,
@@ -167,6 +171,7 @@ impl MessageList {
             cache: HashMap::new(),
             scroll: VirtualListScrollHandle::new(),
             saved: HashMap::new(),
+            entry: 0,
             restore: None,
             to_top: false,
             hovered: None,
@@ -211,7 +216,11 @@ impl MessageList {
     }
 
     fn sync_route(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let route = navigator(cx).read(cx).current().clone();
+        let (route, entry) = {
+            let nav = navigator(cx).read(cx);
+            (nav.current().clone(), nav.entry())
+        };
+        let left = std::mem::replace(&mut self.entry, entry);
         let Route::Account {
             page: AccountPage::Mail { folder, id, query },
             ..
@@ -235,7 +244,7 @@ impl MessageList {
             return;
         }
         let folder_changed = folder != self.folder;
-        self.leave_view(cx);
+        self.leave_view(left, cx);
         self.folder = folder;
         self.query = query;
         self.view_key = view.key();
@@ -243,7 +252,7 @@ impl MessageList {
         self.enter_view(folder_changed, window, cx);
     }
 
-    fn leave_view(&mut self, cx: &mut Context<Self>) {
+    fn leave_view(&mut self, entry: u64, cx: &mut Context<Self>) {
         if self.ticket.is_none() {
             return;
         }
@@ -251,16 +260,29 @@ impl MessageList {
         let anchors = self
             .layout
             .anchors(&self.snapshot.rows, self.sticky_row.as_ref(), top);
-        self.saved
-            .insert(self.view_key.clone(), Saved { top, anchors });
+        if self.saved.len() >= SAVED_ENTRIES
+            && let Some(oldest) = self.saved.keys().min().copied()
+        {
+            self.saved.remove(&oldest);
+        }
+        self.saved.insert(
+            entry,
+            Saved {
+                view_key: self.view_key.clone(),
+                top,
+                anchors,
+            },
+        );
         if self.auto_flush == Some(true) {
             mailbox::set_auto_flush(&Self::core(cx), &self.account_id, &self.view, false);
         }
     }
 
     fn enter_view(&mut self, folder_changed: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let key = self.view_key.clone();
-        self.restore = self.saved.remove(&key);
+        self.restore = self
+            .saved
+            .remove(&self.entry)
+            .filter(|saved| saved.view_key == self.view_key);
         self.set_top(0.0);
         self.ticket = Some(bridge::ticket(cx, &self.account_id));
         self.snapshot = StreamSnapshot::default();
