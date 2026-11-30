@@ -3,11 +3,13 @@ mod auth;
 pub mod billing;
 mod client;
 pub mod directory;
+pub mod drafts;
 mod error;
 pub mod external_keys;
 pub mod me;
 pub mod messages;
 pub mod recovery;
+pub mod scheduled;
 pub mod session;
 pub(crate) mod wire;
 

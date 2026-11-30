@@ -22,6 +22,7 @@ rusqlite = { workspace = true, features = ["bundled-sqlcipher-vendored-openssl"]
 semver = "1"
 serde.workspace = true
 serde_json.workspace = true
+jiff.workspace = true
 sha2.workspace = true
 thelemail-api = { path = "../thelemail-api" }
 thelemail-i18n = { path = "../thelemail-i18n" }
@@ -76,7 +77,6 @@ windows-sys = { version = "0.61", features = [
 ] }
 
 [dev-dependencies]
-jiff.workspace = true
 reqwest = { workspace = true, features = ["blocking", "json"] }
 dataview = "1.1"
 pelite = "0.10.0"
