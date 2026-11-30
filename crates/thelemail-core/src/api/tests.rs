@@ -388,3 +388,59 @@ async fn expiry_is_reported_per_account() {
     assert!(left > Duration::from_secs(110) && left <= Duration::from_secs(120));
     assert_eq!(rig.auth.expires_in("other"), None);
 }
+
+#[tokio::test]
+async fn reauthentication_asks_once_and_replays_the_call() {
+    let rig = Rig::new(|_, hit| {
+        if hit == 1 {
+            error("403 Forbidden", "reauthentication_required")
+        } else {
+            json("200 OK", "{}")
+        }
+    })
+    .await
+    .signed_in("t");
+    let asked = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let counter = asked.clone();
+    rig.auth
+        .set_reauth(Some(std::sync::Arc::new(move |id: String| {
+            counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            Box::pin(async move { id == ACCOUNT })
+        })));
+    rig.api()
+        .empty(ACCOUNT, Call::post("/v1/me/keys"))
+        .await
+        .unwrap();
+    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert_eq!(rig.stub.hits("/v1/me/keys"), 2);
+}
+
+#[tokio::test]
+async fn without_a_reauth_prompt_the_refusal_stands() {
+    let rig = Rig::new(|_, _| error("403 Forbidden", "reauthentication_required"))
+        .await
+        .signed_in("t");
+    let err = rig
+        .api()
+        .empty(ACCOUNT, Call::post("/v1/me/keys"))
+        .await
+        .unwrap_err();
+    assert_eq!(err.code(), Some(&ErrorCode::ReauthenticationRequired));
+    assert_eq!(rig.stub.hits("/v1/me/keys"), 1);
+}
+
+#[tokio::test]
+async fn a_declined_reauth_is_not_replayed() {
+    let rig = Rig::new(|_, _| error("403 Forbidden", "reauthentication_required"))
+        .await
+        .signed_in("t");
+    rig.auth
+        .set_reauth(Some(std::sync::Arc::new(|_| Box::pin(async { false }))));
+    assert!(
+        rig.api()
+            .empty(ACCOUNT, Call::post("/v1/me/keys"))
+            .await
+            .is_err()
+    );
+    assert_eq!(rig.stub.hits("/v1/me/keys"), 1);
+}
