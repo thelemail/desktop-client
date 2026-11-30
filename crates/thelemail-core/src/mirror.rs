@@ -2287,21 +2287,7 @@ pub fn apply_changes(
 
     for change in changes {
         if change.deleted {
-            tx.execute(
-                "UPDATE messages SET deleted = 1 WHERE id = ?1",
-                params![change.id],
-            )
-            .map_err(|e| e.to_string())?;
-            tx.execute(
-                "DELETE FROM search_docs WHERE rowid = (SELECT rowid FROM messages WHERE id = ?1)",
-                params![change.id],
-            )
-            .map_err(|e| e.to_string())?;
-            tx.execute(
-                "DELETE FROM bodies WHERE rowid = (SELECT rowid FROM messages WHERE id = ?1)",
-                params![change.id],
-            )
-            .map_err(|e| e.to_string())?;
+            thelemail_store::view::forget(&tx, &change.id).map_err(|e| e.to_string())?;
             continue;
         }
 
