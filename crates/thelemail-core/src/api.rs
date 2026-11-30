@@ -4,6 +4,7 @@ pub mod billing;
 mod client;
 pub mod directory;
 mod error;
+pub mod external_keys;
 pub mod me;
 pub(crate) mod wire;
 
