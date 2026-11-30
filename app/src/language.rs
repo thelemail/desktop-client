@@ -23,7 +23,6 @@ pub fn init(cx: &mut App) {
     apply(choice, cx);
 }
 
-#[cfg(debug_assertions)]
 pub fn set(choice: Option<Locale>, cx: &mut App) {
     apply(choice, cx);
     let services = cx.global::<Services>();

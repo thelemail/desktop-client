@@ -22,7 +22,7 @@ pub struct AuthCard {
     id: ElementId,
     eyebrow: Option<SharedString>,
     title: SharedString,
-    lede: Option<SharedString>,
+    lede: Option<AnyElement>,
     children: Vec<AnyElement>,
     theme: Option<Theme>,
 }
@@ -45,7 +45,12 @@ impl AuthCard {
     }
 
     pub fn lede(mut self, lede: impl Into<SharedString>) -> Self {
-        self.lede = Some(lede.into());
+        self.lede = Some(lede.into().into_any_element());
+        self
+    }
+
+    pub fn lede_content(mut self, lede: impl IntoElement) -> Self {
+        self.lede = Some(lede.into_any_element());
         self
     }
 

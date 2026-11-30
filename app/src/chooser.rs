@@ -285,18 +285,12 @@ impl Render for Chooser {
                 }
             }))
         });
-        div()
-            .id("chooser")
-            .size_full()
-            .overflow_y_scroll()
-            .flex()
-            .flex_col()
-            .items_center()
-            .px(px(16.0))
-            .pt(px(72.0))
-            .pb(px(24.0))
+        let page = AuthPage::Chooser {
+            redirect: self.redirect.clone(),
+        };
+        crate::auth_shell::shell(&page, theme, cx)
             .child(card)
-            .children(dialog)
+            .when_some(dialog, |shell, dialog| shell.overlay(dialog))
     }
 }
 

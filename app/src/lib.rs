@@ -1,4 +1,5 @@
 mod appearance;
+mod auth_shell;
 pub mod bridge;
 mod chooser;
 #[cfg(debug_assertions)]
