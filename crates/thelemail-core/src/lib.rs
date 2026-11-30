@@ -11,12 +11,14 @@ pub mod notify;
 pub mod paths;
 pub mod productkeys;
 pub mod realtime;
+pub mod recipient;
 pub mod sender;
 pub mod session;
 pub mod settings;
 pub mod shell;
 #[cfg(test)]
 pub(crate) mod stub;
+pub mod trust;
 pub mod updates;
 
 use std::sync::Arc;
@@ -71,6 +73,10 @@ pub enum CoreEvent {
     NotifyStatus(notify::NotifyStatus),
     AvatarsChanged {
         account_id: String,
+    },
+    TrustChanged {
+        account_id: String,
+        ids: Vec<String>,
     },
 }
 

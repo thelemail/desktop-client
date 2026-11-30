@@ -156,7 +156,7 @@ fn trust(family: Family, request: Value) -> Value {
     thelemail_trust::call(family, &request).expect("trust")
 }
 
-fn unlock(core: &Core, account: &str) {
+pub(crate) fn unlock(core: &Core, account: &str) -> Value {
     let pass = uuid::Uuid::new_v4().to_string();
     let key = trust(
         Family::Testkit,
@@ -188,9 +188,10 @@ fn unlock(core: &Core, account: &str) {
         persisted["wrapVersion"].as_i64().unwrap(),
         &half,
     ));
+    key
 }
 
-async fn rig(
+pub(crate) async fn rig(
     route: impl Fn(&crate::stub::Seen, usize) -> String + Send + Sync + 'static,
 ) -> (Stub, Arc<Core>, String) {
     rig_as(route, uuid::Uuid::new_v4().to_string()).await

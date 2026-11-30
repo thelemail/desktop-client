@@ -59,6 +59,11 @@ pub static MIGRATIONS: &[Migration] = &[
         name: "tlog_state",
         up: m0010_tlog_state,
     },
+    Migration {
+        version: 11,
+        name: "message_trust",
+        up: m0011_message_trust,
+    },
 ];
 
 pub fn migrate(conn: &Connection) -> Result<(), StoreError> {
@@ -142,6 +147,22 @@ fn m0010_tlog_state(tx: &Transaction) -> rusqlite::Result<()> {
            root_hash  BLOB NOT NULL,
            updated_at INTEGER NOT NULL
          ) WITHOUT ROWID;",
+    )
+}
+
+fn m0011_message_trust(tx: &Transaction) -> rusqlite::Result<()> {
+    tx.execute_batch(
+        "ALTER TABLE messages ADD COLUMN auth_spf TEXT;
+         ALTER TABLE messages ADD COLUMN auth_dkim TEXT;
+         ALTER TABLE messages ADD COLUMN auth_dmarc TEXT;
+         ALTER TABLE messages ADD COLUMN signature_verdict TEXT;
+         ALTER TABLE messages ADD COLUMN signature_key_fp TEXT;
+         ALTER TABLE messages ADD COLUMN signature_signed_at INTEGER;
+         ALTER TABLE messages ADD COLUMN signature_retired_at INTEGER;
+         ALTER TABLE messages ADD COLUMN trust_tier TEXT;
+         ALTER TABLE messages ADD COLUMN trust_at INTEGER;
+         CREATE INDEX ix_messages_sender_address ON messages(sender_address);
+         UPDATE sync_state SET cursor = NULL;",
     )
 }
 

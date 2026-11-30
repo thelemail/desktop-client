@@ -85,12 +85,10 @@ fn pruning_keeps_the_most_recently_used() {
     assert!(all_avatars(&conn, 10).expect("all").is_empty());
 }
 
-#[test]
-fn the_avatar_migration_keeps_every_sync_cursor() {
-    let conn = rusqlite::Connection::open_in_memory().expect("db");
+fn migrate_through(conn: &rusqlite::Connection, versions: std::ops::RangeInclusive<i32>) {
     for migration in thelemail_store::migrations::MIGRATIONS
         .iter()
-        .filter(|m| m.version < 8)
+        .filter(|m| versions.contains(&m.version))
     {
         let tx = conn.unchecked_transaction().expect("tx");
         (migration.up)(&tx).expect("migration");
@@ -98,12 +96,18 @@ fn the_avatar_migration_keeps_every_sync_cursor() {
             .expect("user_version");
         tx.commit().expect("commit");
     }
+}
+
+#[test]
+fn the_avatar_migration_keeps_every_sync_cursor() {
+    let conn = rusqlite::Connection::open_in_memory().expect("db");
+    migrate_through(&conn, 1..=7);
     conn.execute(
         "INSERT INTO sync_state (scope, cursor) VALUES ('inbox', 'c-9')",
         [],
     )
     .expect("seed");
-    thelemail_store::migrations::migrate(&conn).expect("migrate");
+    migrate_through(&conn, 8..=10);
     let cursor: Option<String> = conn
         .query_row(
             "SELECT cursor FROM sync_state WHERE scope = 'inbox'",
