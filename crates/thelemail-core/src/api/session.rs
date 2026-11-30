@@ -303,6 +303,8 @@ pub struct BackupCodes {
 #[serde(rename_all = "camelCase")]
 pub struct TwoFactorStatus {
     #[serde(default)]
+    pub enabled: bool,
+    #[serde(default)]
     pub totp: Option<TotpState>,
     #[serde(default)]
     pub webauthn_credentials: Vec<serde_json::Value>,
