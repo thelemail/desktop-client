@@ -1,8 +1,7 @@
 use gpui_kit::{App, IntoElement, SharedString};
 use thelemail_i18n::{Locale, m};
-use thelemail_ui::auth::AuthShell;
-use thelemail_ui::button::{Button, Size};
-use thelemail_ui::icons::IconName;
+use thelemail_ui::auth::{AuthShell, LanguageTrigger};
+use thelemail_ui::button::Button;
 use thelemail_ui::overlay::{Align, DropdownMenu, MenuItem, Placement};
 use thelemail_ui::theme::Theme;
 
@@ -62,17 +61,15 @@ fn language_picker(theme: Theme, cx: &App) -> impl IntoElement {
         .theme(theme)
         .entries(entries)
         .trigger(move |open, toggle, focus| {
-            Button::new("auth-language-trigger")
-                .ghost()
-                .size(Size::Sm)
-                .track_focus(&focus)
-                .icon(IconName::Language)
-                .label(name.clone())
-                .trailing(IconName::ChevronDown)
-                .expanded(open)
-                .accessibility_label(m::language_picker_label(&name))
-                .theme(theme)
-                .on_click(move |_, window, cx| toggle(window, cx))
+            LanguageTrigger::new(
+                "auth-language-trigger",
+                name.clone(),
+                m::language_picker_label(&name),
+            )
+            .open(open)
+            .track_focus(&focus)
+            .theme(theme)
+            .on_click(move |_, window, cx| toggle(window, cx))
         })
 }
 
