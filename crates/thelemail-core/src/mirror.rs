@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use thelemail_keystore::Keystore;
 use thelemail_store::list::{MirrorMessage, MirrorRow, get_message, get_thread, list_mailbox};
 use thelemail_store::search::{SearchHit, search_messages};
+use thelemail_store::trust::DomainAuth;
 use thelemail_store::{account_db_path, open_account_db};
 use tokio::sync::Notify;
 
@@ -122,6 +123,15 @@ struct MessagePreview {
 #[derive(Debug, Default)]
 struct PreviewFlags {
     bimi_domain: Option<String>,
+    auth: DomainAuth,
+}
+
+fn auth_value(auth: Option<&serde_json::Value>, key: &str) -> Option<String> {
+    auth?
+        .get(key)?
+        .as_str()
+        .map(|v| v.trim().to_lowercase())
+        .filter(|v| !v.is_empty())
 }
 
 fn lenient_flags<'de, D: serde::Deserializer<'de>>(de: D) -> Result<PreviewFlags, D::Error> {
@@ -130,8 +140,14 @@ fn lenient_flags<'de, D: serde::Deserializer<'de>>(de: D) -> Result<PreviewFlags
         .get("bimi_domain")
         .and_then(serde_json::Value::as_str)
         .map(str::to_owned);
+    let auth = value.get("auth").filter(|a| a.is_object());
     Ok(PreviewFlags {
         bimi_domain: domain,
+        auth: DomainAuth {
+            spf: auth_value(auth, "spf"),
+            dkim: auth_value(auth, "dkim"),
+            dmarc: auth_value(auth, "dmarc"),
+        },
     })
 }
 
@@ -494,10 +510,23 @@ fn upsert_message(
           sender_address, recipients_json, snippet, display_date, preview_state, synced_at, \
           delivered_to, encrypted, signature_status, signer_key_fingerprint, signer_delegation_id, \
           folder_id, labels_json, returns_to_archive, attested_sender_address, reply_to_json, \
-          bimi_domain) \
+          bimi_domain, auth_spf, auth_dkim, auth_dmarc) \
          VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,?22,?23, \
-          ?24,?25,?26,?27,?28,?29) \
+          ?24,?25,?26,?27,?28,?29,?30,?31,?32) \
          ON CONFLICT(id) DO UPDATE SET \
+          trust_tier=CASE WHEN messages.source IS excluded.source \
+            AND messages.encrypted IS excluded.encrypted \
+            AND messages.signature_status IS excluded.signature_status \
+            AND messages.signer_key_fingerprint IS excluded.signer_key_fingerprint \
+            AND messages.signer_delegation_id IS excluded.signer_delegation_id \
+            AND messages.attested_sender_address IS excluded.attested_sender_address \
+            AND (excluded.preview_state <> 'ok' OR (messages.sender_address IS excluded.sender_address \
+              AND messages.auth_spf IS excluded.auth_spf AND messages.auth_dkim IS excluded.auth_dkim \
+              AND messages.auth_dmarc IS excluded.auth_dmarc)) \
+            THEN messages.trust_tier ELSE NULL END, \
+          auth_spf=CASE WHEN excluded.preview_state <> 'ok' AND messages.preview_state = 'ok' THEN messages.auth_spf ELSE excluded.auth_spf END, \
+          auth_dkim=CASE WHEN excluded.preview_state <> 'ok' AND messages.preview_state = 'ok' THEN messages.auth_dkim ELSE excluded.auth_dkim END, \
+          auth_dmarc=CASE WHEN excluded.preview_state <> 'ok' AND messages.preview_state = 'ok' THEN messages.auth_dmarc ELSE excluded.auth_dmarc END, \
           mailbox_state=excluded.mailbox_state, starred=excluded.starred, read=excluded.read, \
           attachment_count=excluded.attachment_count, thread_root_id=excluded.thread_root_id, \
           subject=CASE WHEN excluded.preview_state <> 'ok' AND messages.preview_state = 'ok' THEN messages.subject ELSE excluded.subject END, \
@@ -548,6 +577,9 @@ fn upsert_message(
             item.attested_sender.as_ref().map(|a| a.address.as_str()),
             reply_to,
             preview_bimi_domain(item, preview),
+            preview.flags.auth.spf,
+            preview.flags.auth.dkim,
+            preview.flags.auth.dmarc,
         ],
     )?;
 
@@ -1413,6 +1445,48 @@ mod tests {
         );
         assert_eq!(got.signer_delegation_id, None);
         assert!(!got.encrypted);
+    }
+
+    #[test]
+    fn domain_auth_is_kept_and_a_changed_fact_clears_the_tier() {
+        let conn = Connection::open_in_memory().expect("db");
+        thelemail_store::migrations::migrate(&conn).expect("migrate");
+        let item = |status: &str| -> MessageListItem {
+            serde_json::from_value(serde_json::json!({
+                "id": "m1",
+                "direction": "received",
+                "source": "inbound_external",
+                "mailboxState": "inbox",
+                "storedAt": "2026-11-20T10:00:00Z",
+                "signatureStatus": status
+            }))
+            .expect("item")
+        };
+        let preview: MessagePreview = serde_json::from_str(
+            r#"{"subject":"hi","sender":{"address":"ana@gmail.com"},
+                "flags":{"auth":{"spf":" Pass ","dkim":"","dmarc":"FAIL","arc":"pass"}}}"#,
+        )
+        .expect("preview");
+        let tier = |conn: &Connection| {
+            thelemail_store::list::get_message(conn, "m1", "now")
+                .expect("query")
+                .expect("message")
+                .trust_tier
+        };
+
+        upsert_message(&conn, &item("unsigned"), &preview, true).expect("upsert");
+        let got = thelemail_store::list::get_message(&conn, "m1", "now")
+            .expect("query")
+            .expect("message");
+        assert_eq!(got.auth.spf.as_deref(), Some("pass"));
+        assert_eq!(got.auth.dkim, None);
+        assert_eq!(got.auth.dmarc.as_deref(), Some("fail"));
+
+        thelemail_store::trust::put_tier(&conn, "m1", Some("failed"), 1).expect("tier");
+        upsert_message(&conn, &item("unsigned"), &preview, true).expect("same");
+        assert_eq!(tier(&conn).as_deref(), Some("failed"));
+        upsert_message(&conn, &item("verified"), &preview, true).expect("changed");
+        assert_eq!(tier(&conn), None);
     }
 
     #[test]

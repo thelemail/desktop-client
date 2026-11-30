@@ -2,6 +2,7 @@ use rusqlite::Connection;
 use serde::Serialize;
 
 use crate::db::StoreError;
+use crate::trust::{DomainAuth, StoredVerdict};
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -25,6 +26,7 @@ pub struct MirrorRow {
     pub labels_json: String,
     pub attested_sender_address: Option<String>,
     pub bimi_domain: String,
+    pub trust_tier: Option<String>,
 }
 
 pub fn list_mailbox(
@@ -38,7 +40,7 @@ pub fn list_mailbox(
         "SELECT id, direction, mailbox_state, subject, sender_display, sender_address, \
                 recipients_json, snippet, display_date, stored_at, read, starred, \
                 attachment_count, thread_root_id, labels_json, folder_id, returns_to_archive, \
-                attested_sender_address, bimi_domain \
+                attested_sender_address, bimi_domain, trust_tier \
          FROM messages \
          WHERE deleted = 0 AND mailbox_state = ?1 \
            AND (?2 IS NULL OR direction = ?2) \
@@ -70,6 +72,7 @@ pub fn list_mailbox(
                 returns_to_archive: row.get::<_, i64>(16)? != 0,
                 attested_sender_address: row.get(17)?,
                 bimi_domain: row.get(18)?,
+                trust_tier: row.get(19)?,
             })
         },
     )?;
@@ -116,6 +119,9 @@ pub struct MirrorMessage {
     pub encrypted: bool,
     pub attested_sender_address: Option<String>,
     pub bimi_domain: String,
+    pub auth: DomainAuth,
+    pub signature_verdict: Option<StoredVerdict>,
+    pub trust_tier: Option<String>,
     pub subject: String,
     pub sender_display: String,
     pub sender_address: String,
@@ -134,10 +140,22 @@ const MESSAGE_COLUMNS: &str = "m.rowid, m.id, m.direction, m.source, m.mailbox_s
      m.signature_status, m.subject, m.sender_display, m.sender_address, m.recipients_json, \
      m.snippet, m.display_date, m.attachment_count, b.mime, m.delivered_to, \
      m.signer_key_fingerprint, m.signer_delegation_id, m.encrypted, m.folder_id, \
-     m.returns_to_archive, m.attested_sender_address, m.reply_to_json, m.bimi_domain";
+     m.returns_to_archive, m.attested_sender_address, m.reply_to_json, m.bimi_domain, \
+     m.auth_spf, m.auth_dkim, m.auth_dmarc, m.signature_verdict, m.signature_key_fp, \
+     m.signature_signed_at, m.signature_retired_at, m.trust_tier";
 
 fn read_message(row: &rusqlite::Row<'_>) -> rusqlite::Result<(i64, MirrorMessage)> {
     let mime: Option<Vec<u8>> = row.get(20)?;
+    let verdict: Option<String> = row.get(33)?;
+    let signature_verdict = match verdict {
+        Some(state) => Some(StoredVerdict {
+            state,
+            key_fingerprint_hex: row.get(34)?,
+            signed_at_millis: row.get(35)?,
+            previous_key_retired_at_millis: row.get(36)?,
+        }),
+        None => None,
+    };
     Ok((
         row.get(0)?,
         MirrorMessage {
@@ -160,6 +178,13 @@ fn read_message(row: &rusqlite::Row<'_>) -> rusqlite::Result<(i64, MirrorMessage
             encrypted: row.get::<_, i64>(24)? != 0,
             attested_sender_address: row.get(27)?,
             bimi_domain: row.get(29)?,
+            auth: DomainAuth {
+                spf: row.get(30)?,
+                dkim: row.get(31)?,
+                dmarc: row.get(32)?,
+            },
+            signature_verdict,
+            trust_tier: row.get(37)?,
             subject: row.get(13)?,
             sender_display: row.get(14)?,
             sender_address: row.get(15)?,
