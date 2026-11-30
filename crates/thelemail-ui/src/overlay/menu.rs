@@ -64,9 +64,13 @@ pub struct MenuItem {
     disabled: bool,
     inset: bool,
     keep_open: bool,
+    selected: bool,
     kind: Kind,
+    body: Option<Body>,
     on_select: Option<Action>,
 }
+
+type Body = Rc<dyn Fn(bool, &Theme) -> AnyElement>;
 
 impl MenuItem {
     pub fn new(label: impl Into<SharedString>) -> Self {
@@ -79,9 +83,16 @@ impl MenuItem {
             disabled: false,
             inset: false,
             keep_open: false,
+            selected: false,
             kind: Kind::Action,
+            body: None,
             on_select: None,
         }
+    }
+
+    pub fn body(mut self, body: impl Fn(bool, &Theme) -> AnyElement + 'static) -> Self {
+        self.body = Some(Rc::new(body));
+        self
     }
 
     pub fn icon(mut self, icon: IconName) -> Self {
@@ -116,6 +127,11 @@ impl MenuItem {
 
     pub fn keep_open(mut self) -> Self {
         self.keep_open = true;
+        self
+    }
+
+    pub fn selected(mut self, selected: bool) -> Self {
+        self.selected = selected;
         self
     }
 
@@ -474,7 +490,7 @@ fn item_row(
     } else {
         theme.color(ColorToken::FgMuted)
     };
-    let bg = highlighted.then(|| {
+    let bg = (highlighted || item.selected).then(|| {
         theme.color(if item.danger {
             ColorToken::Danger100
         } else {
@@ -547,15 +563,18 @@ fn item_row(
         .when_some(item.icon, |el, icon| {
             el.child(glyph(icon, px(ICON), icon_fg))
         })
-        .child(
-            div()
-                .flex_1()
-                .min_w_0()
-                .whitespace_nowrap()
-                .overflow_hidden()
-                .text_ellipsis()
-                .child(item.label.clone()),
-        )
+        .map(|el| match &item.body {
+            Some(body) => el.child(body(highlighted, theme)),
+            None => el.child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .whitespace_nowrap()
+                    .overflow_hidden()
+                    .text_ellipsis()
+                    .child(item.label.clone()),
+            ),
+        })
         .when_some(item.meta.clone(), |el, meta| {
             el.child(
                 div()
@@ -792,6 +811,7 @@ fn render_menu(
 }
 
 type Trigger = Box<dyn FnOnce(bool, Action, FocusHandle) -> AnyElement>;
+type OnToggle = Rc<dyn Fn(bool, &mut Window, &mut App)>;
 
 #[derive(IntoElement)]
 pub struct DropdownMenu {
@@ -802,6 +822,7 @@ pub struct DropdownMenu {
     placement: Placement,
     align: Align,
     theme: Option<Theme>,
+    on_toggle: Option<OnToggle>,
 }
 
 impl DropdownMenu {
@@ -814,7 +835,13 @@ impl DropdownMenu {
             placement: Placement::Bottom,
             align: Align::Start,
             theme: None,
+            on_toggle: None,
         }
+    }
+
+    pub fn on_toggle(mut self, handler: impl Fn(bool, &mut Window, &mut App) + 'static) -> Self {
+        self.on_toggle = Some(Rc::new(handler));
+        self
     }
 
     pub fn trigger<E: IntoElement>(
@@ -874,14 +901,19 @@ impl RenderOnce for DropdownMenu {
         let trigger_bounds = anchor::slot(&self.id, "trigger", window, cx);
         let toggle: Action = {
             let state = state.clone();
+            let on_toggle = self.on_toggle.clone();
             Rc::new(move |window, cx| {
-                state.update(cx, |state, _| {
+                let open = state.update(cx, |state, _| {
                     if state.open {
                         state.hide();
                     } else {
                         state.show(None);
                     }
+                    state.open
                 });
+                if let Some(on_toggle) = &on_toggle {
+                    on_toggle(open, window, cx);
+                }
                 window.refresh();
             })
         };

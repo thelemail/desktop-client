@@ -122,6 +122,33 @@ pub async fn sign_out(core: &Arc<Core>, account_id: &str) -> Result<(), String> 
     forgotten
 }
 
+pub async fn sign_out_all(core: &Arc<Core>) -> Result<(), String> {
+    let records = core.accounts().list();
+    let current = core
+        .accounts()
+        .active()
+        .filter(|id| records.iter().any(|r| r.account_id == *id))
+        .or_else(|| records.first().map(|r| r.account_id.clone()));
+    if let Some(current) = current
+        && let Err(err) = crate::api::session::logout_all(core.api(), &current).await
+    {
+        tracing::warn!("session: server sign-out of every account failed: {err}");
+    }
+    core.realtime().close_all();
+    let cleared = core.clone();
+    let ids: Vec<String> = records.into_iter().map(|r| r.account_id).collect();
+    let forgotten = tokio::task::spawn_blocking(move || {
+        crate::keystore::clear_all(&cleared);
+        ids.iter()
+            .map(|id| forget(&cleared, id, |id| cleared.mirror().purge(id)))
+            .fold(Ok(()), Result::and)
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+    core.accounts().clear();
+    forgotten
+}
+
 const FRESH_RETRY: Duration = Duration::from_secs(30);
 
 pub async fn keep_fresh(core: Arc<Core>, account_id: String) {
@@ -234,6 +261,55 @@ mod tests {
         task.abort();
         assert_eq!(stub.hits("/v1/auth/refresh"), 1);
         assert!(core.auth().expires_in(ACCOUNT).unwrap() > super::REFRESH_SKEW);
+    }
+
+    #[tokio::test]
+    async fn signing_out_of_all_revokes_every_session_in_one_call_and_forgets_each_account() {
+        use crate::keychain;
+        use crate::stub::{Stub, no_content};
+        let stub = Stub::start(|_, _| no_content()).await;
+        let core = std::sync::Arc::new(crate::Core::with_net(
+            thelemail_api::Net::new(stub.config()).expect("net"),
+        ));
+        let ids: Vec<String> = (0..3).map(|_| uuid::Uuid::new_v4().to_string()).collect();
+        for (n, id) in ids.iter().enumerate() {
+            core.accounts().add(id, &format!("ada{n}@thelemail.test"));
+            core.net()
+                .import_cookie(&refresh_cookie_name(id), &format!("rt-{n}"))
+                .unwrap();
+            keychain::put_refresh_cookie(id, &format!("rt-{n}")).unwrap();
+            keychain::put_db_key(id, &"ab".repeat(32)).unwrap();
+        }
+        core.accounts().activate(&ids[1]);
+
+        super::sign_out_all(&core).await.unwrap();
+
+        let seen = stub.requests();
+        assert_eq!(seen.len(), 1);
+        assert_eq!(seen[0].method, "POST");
+        assert_eq!(seen[0].path, "/v1/auth/logout/all");
+        assert_eq!(seen[0].header("x-account-id"), Some(ids[1].as_str()));
+        let sent = seen[0].header("cookie").unwrap_or_default();
+        for id in &ids {
+            assert!(sent.contains(&refresh_cookie_name(id)), "{sent}");
+            assert!(matches!(
+                keychain::refresh_cookie(id),
+                keychain::Read::NotPresent
+            ));
+            assert!(matches!(keychain::db_key(id), keychain::Read::NotPresent));
+            assert!(matches!(
+                keychain::local_half(id),
+                keychain::Read::NotPresent
+            ));
+            assert!(!crate::paths::accounts_root().join(id).exists());
+        }
+        assert!(core.accounts().is_empty());
+        assert!(
+            core.net()
+                .export_cookies()
+                .iter()
+                .all(|(name, _)| !name.starts_with("rt_"))
+        );
     }
 
     #[test]

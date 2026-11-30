@@ -1,16 +1,16 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::future::Future;
 use std::time::Instant;
 
 use gpui_kit::{App, AppContext, Context, Entity, Global, Subscription, Task};
 use thelemail_core::guard::{self, Outcome};
 use thelemail_core::notify::NotificationTarget;
-use thelemail_core::{CoreEvent, boot};
+use thelemail_core::{CoreEvent, boot, keystore, session};
 use thelemail_keystore::Broadcast;
 use thelemail_ui::overlay::Transition;
 use thelemail_ui::state::Latest;
 
-use crate::bridge::{Hub, HubEvent};
+use crate::bridge::{self, Hub, HubEvent};
 use crate::nav::{Navigator, navigator};
 use crate::router::{AuthPage, Entry, Route, resolve_return_to};
 use crate::services::Services;
@@ -31,12 +31,23 @@ pub struct Gate {
     checked: HashSet<String>,
     checking: Option<String>,
     latest: Latest,
-    services: Option<SlotServices>,
+    services: HashMap<String, SlotServices>,
     scope_prompt: Option<String>,
+    scope_asked: Option<String>,
     transition: Option<Transition>,
+    switch: Option<Switch>,
     started_at: Instant,
     _check: Option<Task<()>>,
     _subscriptions: Vec<Subscription>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Switch {
+    pub serial: u64,
+    pub kind: &'static str,
+    pub to: Option<String>,
+    pub at: Instant,
+    pub arrived: bool,
 }
 
 #[derive(Clone)]
@@ -59,9 +70,11 @@ pub fn init(cx: &mut App) -> Entity<Gate> {
         checked: HashSet::new(),
         checking: None,
         latest: Latest::new(),
-        services: None,
+        services: HashMap::new(),
         scope_prompt: None,
+        scope_asked: None,
         transition: None,
+        switch: None,
         started_at: Instant::now(),
         _check: None,
         _subscriptions: vec![
@@ -135,6 +148,99 @@ impl Gate {
         self.transition.clone()
     }
 
+    pub fn active(&self) -> Option<&str> {
+        self.active.as_deref()
+    }
+
+    pub fn switch(&self) -> Option<&Switch> {
+        self.switch.as_ref()
+    }
+
+    pub fn switch_to(&mut self, account_id: &str, cx: &mut Context<Self>) {
+        if self.active.as_deref() == Some(account_id) || self.transition.is_some() {
+            return;
+        }
+        let core = Self::core(cx);
+        let Some(record) = core.accounts().by_id(account_id) else {
+            return;
+        };
+        self.mark("switch", Some(account_id.to_string()));
+        self.transition = Some(Transition::switch(record.email.clone()));
+        cx.notify();
+        let nav = Self::nav(cx);
+        let route = nav.read(cx).mail_route(record.slot);
+        nav.update(cx, |nav, cx| nav.push(route, cx));
+    }
+
+    pub fn sign_out(&mut self, cx: &mut Context<Self>) {
+        let Some(id) = self.active.clone() else {
+            return;
+        };
+        if self.transition.is_some() {
+            return;
+        }
+        let core = Self::core(cx);
+        let next = core
+            .accounts()
+            .recent()
+            .into_iter()
+            .find(|r| r.account_id != id)
+            .map(|r| r.account_id);
+        self.mark("sign out", next);
+        self.transition = Some(Transition::sign_out());
+        cx.notify();
+        on_core(
+            cx,
+            async move { session::sign_out(&core, &id).await },
+            |gate, result, cx| gate.signed_out(result, cx),
+        )
+        .detach();
+    }
+
+    pub fn sign_out_all(&mut self, cx: &mut Context<Self>) {
+        if self.transition.is_some() {
+            return;
+        }
+        let core = Self::core(cx);
+        self.mark("sign out of all", None);
+        self.transition = Some(Transition::sign_out());
+        cx.notify();
+        on_core(
+            cx,
+            async move { session::sign_out_all(&core).await },
+            |gate, result, cx| gate.signed_out(result, cx),
+        )
+        .detach();
+    }
+
+    fn signed_out(&mut self, result: Result<(), String>, cx: &mut Context<Self>) {
+        if let Err(err) = result {
+            tracing::warn!("gate: signing out left something behind: {err}");
+        }
+        self.publish_accounts(cx);
+        self.evaluate(cx);
+    }
+
+    fn mark(&mut self, kind: &'static str, to: Option<String>) {
+        let serial = self.switch.as_ref().map_or(1, |s| s.serial + 1);
+        self.switch = Some(Switch {
+            serial,
+            kind,
+            to,
+            at: Instant::now(),
+            arrived: false,
+        });
+    }
+
+    fn arrive(&mut self) {
+        if let Some(switch) = self.switch.as_mut()
+            && !switch.arrived
+            && switch.to.as_deref() == self.active.as_deref()
+        {
+            switch.arrived = true;
+        }
+    }
+
     pub fn scope_chosen(&mut self, account_id: &str, cx: &mut Context<Self>) {
         if self.scope_prompt.as_deref() == Some(account_id) {
             self.scope_prompt = None;
@@ -180,9 +286,23 @@ impl Gate {
         let running = core.clone();
         on_core(
             cx,
-            async move { boot::run(&running).await },
-            |gate, _, cx| {
+            async move {
+                boot::run(&running).await;
+                let status = tokio::task::spawn_blocking(move || {
+                    let ids: Vec<String> = keystore::status(&running)
+                        .accounts
+                        .into_iter()
+                        .filter(|a| a.unlocked && !running.auth().is_lost(&a.account_id))
+                        .map(|a| a.account_id)
+                        .collect();
+                    ids
+                })
+                .await;
+                status.unwrap_or_default()
+            },
+            |gate, unlocked, cx| {
                 gate.unlocked = true;
+                gate.run_background(unlocked, cx);
                 gate.publish_accounts(cx);
                 tracing::info!(
                     "gate: accounts ready in {} ms",
@@ -242,7 +362,11 @@ impl Gate {
     }
 
     fn open(&mut self, cx: &mut Context<Self>) {
-        self.transition = None;
+        if self.transition.is_some() {
+            self.arrive();
+            self.transition = None;
+            cx.notify();
+        }
         self.set_phase(Phase::Open, cx);
     }
 
@@ -265,7 +389,10 @@ impl Gate {
         };
         let id = record.account_id.clone();
         if self.active.as_deref() != Some(id.as_str()) {
-            self.leave(cx);
+            if let Some(previous) = self.active.take() {
+                bridge::invalidate(cx, &previous);
+            }
+            self.leave();
             core.accounts().activate(&id);
             self.active = Some(id.clone());
         }
@@ -328,17 +455,45 @@ impl Gate {
         }
     }
 
+    fn run_services(&mut self, account_id: &str, cx: &mut Context<Self>) {
+        if !self.services.contains_key(account_id) {
+            let services = SlotServices::start(account_id, cx);
+            self.services.insert(account_id.to_string(), services);
+        }
+    }
+
+    fn stop_services(&mut self, account_id: &str, cx: &mut Context<Self>) {
+        if let Some(services) = self.services.remove(account_id) {
+            services.stop(cx);
+        }
+    }
+
+    fn stop_all_services(&mut self, cx: &mut Context<Self>) {
+        for (_, services) in self.services.drain() {
+            services.stop(cx);
+        }
+    }
+
+    fn run_background(&mut self, unlocked: Vec<String>, cx: &mut Context<Self>) {
+        for id in unlocked {
+            self.run_services(&id, cx);
+        }
+        tracing::info!("gate: {} account(s) syncing", self.services.len());
+    }
+
     fn enter(&mut self, account_id: &str, cx: &mut Context<Self>) {
-        if self
-            .services
-            .as_ref()
-            .is_some_and(|s| s.account_id() == account_id)
-        {
+        if self.scope_checked(account_id) {
             return;
         }
-        let services = SlotServices::start(account_id, cx);
-        let mut opened = services.mirror_opened();
-        self.services = Some(services);
+        self.run_services(account_id, cx);
+        let Some(mut opened) = self
+            .services
+            .get(account_id)
+            .map(SlotServices::mirror_opened)
+        else {
+            return;
+        };
+        self.scope_asked = Some(account_id.to_string());
         let core = Self::core(cx);
         let id = account_id.to_string();
         on_core(
@@ -372,11 +527,13 @@ impl Gate {
         .detach();
     }
 
-    fn leave(&mut self, cx: &mut Context<Self>) {
-        if let Some(services) = self.services.take() {
-            services.stop(cx);
-        }
+    fn scope_checked(&self, account_id: &str) -> bool {
+        self.scope_asked.as_deref() == Some(account_id)
+    }
+
+    fn leave(&mut self) {
         self.scope_prompt = None;
+        self.scope_asked = None;
         self.checking = None;
         self.latest.invalidate();
     }
@@ -411,33 +568,43 @@ impl Gate {
                 self.checked.remove(account_id);
                 self.evaluate(cx);
             }
-            CoreEvent::SessionLost { account_id } if is_active(account_id) => {
+            CoreEvent::SessionLost { account_id } => {
+                self.stop_services(account_id, cx);
+                if !is_active(account_id) {
+                    return;
+                }
                 self.checked.remove(account_id);
                 let route = Self::nav(cx).read(cx).current().clone();
                 if let Some(slot) = route.slot() {
                     self.redirect(Route::login(Entry::for_slot(slot, Some(route.path()))), cx);
                 }
             }
+            CoreEvent::Keystore(Broadcast::Locked { account_id }) => {
+                self.stop_services(account_id, cx);
+            }
             CoreEvent::Keystore(Broadcast::Cleared { account_id }) => {
                 self.checked.remove(account_id);
+                self.stop_services(account_id, cx);
                 self.publish_accounts(cx);
                 if is_active(account_id) {
-                    self.leave(cx);
+                    self.leave();
                     self.active = None;
                     let core = Self::core(cx);
+                    let nav = Self::nav(cx);
                     let next = core
                         .accounts()
-                        .list()
+                        .recent()
                         .into_iter()
                         .find(|r| r.account_id != *account_id)
-                        .map(|r| Route::inbox(r.slot))
+                        .map(|r| nav.read(cx).mail_route(r.slot))
                         .unwrap_or_else(|| Route::login(Entry::default()));
-                    Self::nav(cx).update(cx, |nav, cx| nav.reset(next, cx));
+                    nav.update(cx, |nav, cx| nav.reset(next, cx));
                 }
             }
             CoreEvent::Keystore(Broadcast::ClearedAll) => {
                 self.checked.clear();
-                self.leave(cx);
+                self.stop_all_services(cx);
+                self.leave();
                 self.active = None;
                 self.publish_accounts(cx);
                 Self::nav(cx).update(cx, |nav, cx| nav.reset(Route::login(Entry::default()), cx));

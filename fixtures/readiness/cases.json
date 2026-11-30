@@ -1,0 +1,642 @@
+[
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": false,
+			"sessionLost": false,
+			"probe": "idle",
+			"countsLoaded": false
+		},
+		"readiness": "locked"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": false,
+			"sessionLost": false,
+			"probe": "idle",
+			"countsLoaded": true
+		},
+		"readiness": "locked"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": false,
+			"sessionLost": false,
+			"probe": "pending",
+			"countsLoaded": false
+		},
+		"readiness": "locked"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": false,
+			"sessionLost": false,
+			"probe": "pending",
+			"countsLoaded": true
+		},
+		"readiness": "locked"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": false,
+			"sessionLost": false,
+			"probe": "ok",
+			"countsLoaded": false
+		},
+		"readiness": "locked"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": false,
+			"sessionLost": false,
+			"probe": "ok",
+			"countsLoaded": true
+		},
+		"readiness": "locked"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": false,
+			"sessionLost": false,
+			"probe": "failed",
+			"countsLoaded": false
+		},
+		"readiness": "locked"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": false,
+			"sessionLost": false,
+			"probe": "failed",
+			"countsLoaded": true
+		},
+		"readiness": "locked"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": false,
+			"sessionLost": true,
+			"probe": "idle",
+			"countsLoaded": false
+		},
+		"readiness": "locked"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": false,
+			"sessionLost": true,
+			"probe": "idle",
+			"countsLoaded": true
+		},
+		"readiness": "locked"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": false,
+			"sessionLost": true,
+			"probe": "pending",
+			"countsLoaded": false
+		},
+		"readiness": "locked"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": false,
+			"sessionLost": true,
+			"probe": "pending",
+			"countsLoaded": true
+		},
+		"readiness": "locked"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": false,
+			"sessionLost": true,
+			"probe": "ok",
+			"countsLoaded": false
+		},
+		"readiness": "locked"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": false,
+			"sessionLost": true,
+			"probe": "ok",
+			"countsLoaded": true
+		},
+		"readiness": "locked"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": false,
+			"sessionLost": true,
+			"probe": "failed",
+			"countsLoaded": false
+		},
+		"readiness": "locked"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": false,
+			"sessionLost": true,
+			"probe": "failed",
+			"countsLoaded": true
+		},
+		"readiness": "locked"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": true,
+			"sessionLost": false,
+			"probe": "idle",
+			"countsLoaded": false
+		},
+		"readiness": "syncing"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": true,
+			"sessionLost": false,
+			"probe": "idle",
+			"countsLoaded": true
+		},
+		"readiness": "ready"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": true,
+			"sessionLost": false,
+			"probe": "pending",
+			"countsLoaded": false
+		},
+		"readiness": "syncing"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": true,
+			"sessionLost": false,
+			"probe": "pending",
+			"countsLoaded": true
+		},
+		"readiness": "syncing"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": true,
+			"sessionLost": false,
+			"probe": "ok",
+			"countsLoaded": false
+		},
+		"readiness": "syncing"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": true,
+			"sessionLost": false,
+			"probe": "ok",
+			"countsLoaded": true
+		},
+		"readiness": "ready"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": true,
+			"sessionLost": false,
+			"probe": "failed",
+			"countsLoaded": false
+		},
+		"readiness": "unavailable"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": true,
+			"sessionLost": false,
+			"probe": "failed",
+			"countsLoaded": true
+		},
+		"readiness": "unavailable"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": true,
+			"sessionLost": true,
+			"probe": "idle",
+			"countsLoaded": false
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": true,
+			"sessionLost": true,
+			"probe": "idle",
+			"countsLoaded": true
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": true,
+			"sessionLost": true,
+			"probe": "pending",
+			"countsLoaded": false
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": true,
+			"sessionLost": true,
+			"probe": "pending",
+			"countsLoaded": true
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": true,
+			"sessionLost": true,
+			"probe": "ok",
+			"countsLoaded": false
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": true,
+			"sessionLost": true,
+			"probe": "ok",
+			"countsLoaded": true
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": true,
+			"sessionLost": true,
+			"probe": "failed",
+			"countsLoaded": false
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": false,
+			"restorable": true,
+			"sessionLost": true,
+			"probe": "failed",
+			"countsLoaded": true
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": false,
+			"sessionLost": false,
+			"probe": "idle",
+			"countsLoaded": false
+		},
+		"readiness": "syncing"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": false,
+			"sessionLost": false,
+			"probe": "idle",
+			"countsLoaded": true
+		},
+		"readiness": "ready"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": false,
+			"sessionLost": false,
+			"probe": "pending",
+			"countsLoaded": false
+		},
+		"readiness": "syncing"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": false,
+			"sessionLost": false,
+			"probe": "pending",
+			"countsLoaded": true
+		},
+		"readiness": "syncing"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": false,
+			"sessionLost": false,
+			"probe": "ok",
+			"countsLoaded": false
+		},
+		"readiness": "syncing"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": false,
+			"sessionLost": false,
+			"probe": "ok",
+			"countsLoaded": true
+		},
+		"readiness": "ready"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": false,
+			"sessionLost": false,
+			"probe": "failed",
+			"countsLoaded": false
+		},
+		"readiness": "unavailable"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": false,
+			"sessionLost": false,
+			"probe": "failed",
+			"countsLoaded": true
+		},
+		"readiness": "unavailable"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": false,
+			"sessionLost": true,
+			"probe": "idle",
+			"countsLoaded": false
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": false,
+			"sessionLost": true,
+			"probe": "idle",
+			"countsLoaded": true
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": false,
+			"sessionLost": true,
+			"probe": "pending",
+			"countsLoaded": false
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": false,
+			"sessionLost": true,
+			"probe": "pending",
+			"countsLoaded": true
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": false,
+			"sessionLost": true,
+			"probe": "ok",
+			"countsLoaded": false
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": false,
+			"sessionLost": true,
+			"probe": "ok",
+			"countsLoaded": true
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": false,
+			"sessionLost": true,
+			"probe": "failed",
+			"countsLoaded": false
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": false,
+			"sessionLost": true,
+			"probe": "failed",
+			"countsLoaded": true
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": true,
+			"sessionLost": false,
+			"probe": "idle",
+			"countsLoaded": false
+		},
+		"readiness": "syncing"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": true,
+			"sessionLost": false,
+			"probe": "idle",
+			"countsLoaded": true
+		},
+		"readiness": "ready"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": true,
+			"sessionLost": false,
+			"probe": "pending",
+			"countsLoaded": false
+		},
+		"readiness": "syncing"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": true,
+			"sessionLost": false,
+			"probe": "pending",
+			"countsLoaded": true
+		},
+		"readiness": "syncing"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": true,
+			"sessionLost": false,
+			"probe": "ok",
+			"countsLoaded": false
+		},
+		"readiness": "syncing"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": true,
+			"sessionLost": false,
+			"probe": "ok",
+			"countsLoaded": true
+		},
+		"readiness": "ready"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": true,
+			"sessionLost": false,
+			"probe": "failed",
+			"countsLoaded": false
+		},
+		"readiness": "unavailable"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": true,
+			"sessionLost": false,
+			"probe": "failed",
+			"countsLoaded": true
+		},
+		"readiness": "unavailable"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": true,
+			"sessionLost": true,
+			"probe": "idle",
+			"countsLoaded": false
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": true,
+			"sessionLost": true,
+			"probe": "idle",
+			"countsLoaded": true
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": true,
+			"sessionLost": true,
+			"probe": "pending",
+			"countsLoaded": false
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": true,
+			"sessionLost": true,
+			"probe": "pending",
+			"countsLoaded": true
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": true,
+			"sessionLost": true,
+			"probe": "ok",
+			"countsLoaded": false
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": true,
+			"sessionLost": true,
+			"probe": "ok",
+			"countsLoaded": true
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": true,
+			"sessionLost": true,
+			"probe": "failed",
+			"countsLoaded": false
+		},
+		"readiness": "expired"
+	},
+	{
+		"facts": {
+			"unlocked": true,
+			"restorable": true,
+			"sessionLost": true,
+			"probe": "failed",
+			"countsLoaded": true
+		},
+		"readiness": "expired"
+	}
+]

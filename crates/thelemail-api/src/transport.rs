@@ -233,8 +233,8 @@ impl Net {
             .filter(|c| c.name() == name)
             .map(|c| {
                 (
-                    c.domain().unwrap_or_default().to_owned(),
-                    c.path().unwrap_or("/").to_owned(),
+                    String::from(&c.domain),
+                    String::from(&c.path),
                     c.name().to_owned(),
                 )
             })
@@ -370,5 +370,36 @@ mod tests {
         ] {
             assert!(!is_native_custody(&Method::POST, path), "{path}");
         }
+    }
+
+    fn net() -> Net {
+        Net::new(ApiConfig {
+            api_base: "https://api.thelemail.test/".parse().unwrap(),
+            submission_base: "https://submit.thelemail.test/".parse().unwrap(),
+            web_origin: "https://app.thelemail.test".to_owned(),
+        })
+        .unwrap()
+    }
+
+    #[test]
+    fn a_forgotten_cookie_leaves_the_jar_and_others_stay() {
+        let net = net();
+        net.import_cookie("rt_aaaa0000", "one").unwrap();
+        net.import_cookie("rt_bbbb1111", "two").unwrap();
+        {
+            let mut store = net.cookies.lock().unwrap();
+            store
+                .parse(
+                    "rt_cccc2222=three; Path=/; HttpOnly; Secure",
+                    &"https://api.thelemail.test/v1/auth/refresh"
+                        .parse()
+                        .unwrap(),
+                )
+                .unwrap();
+        }
+        net.forget_cookie("rt_aaaa0000");
+        net.forget_cookie("rt_cccc2222");
+        let left: Vec<String> = net.export_cookies().into_iter().map(|(n, _)| n).collect();
+        assert_eq!(left, vec!["rt_bbbb1111".to_owned()]);
     }
 }

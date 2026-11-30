@@ -437,11 +437,17 @@ impl Chooser {
                                 .tooltip(m::auth_picker_remove_title())
                                 .accessibility_label(m::auth_picker_remove_label(&row.record.email))
                                 .theme(*theme)
-                                .on_click(click(this, move |this, cx| {
-                                    this.removing = Some(removing.clone());
-                                    this.error = None;
-                                    cx.notify();
-                                })),
+                                .on_click({
+                                    let ask = click(this, move |this, cx| {
+                                        this.removing = Some(removing.clone());
+                                        this.error = None;
+                                        cx.notify();
+                                    });
+                                    move |event, window, cx| {
+                                        cx.stop_propagation();
+                                        ask(event, window, cx);
+                                    }
+                                }),
                         ),
                 )
             })

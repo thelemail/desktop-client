@@ -56,10 +56,6 @@ impl SlotServices {
         self.opened.clone()
     }
 
-    pub fn account_id(&self) -> &str {
-        &self.account_id
-    }
-
     pub fn stop(self, cx: &App) {
         self.fresh.abort();
         let core = cx.global::<Services>().core();
