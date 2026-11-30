@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3890;
+pub const KEY_COUNT: usize = 3891;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10856,6 +10856,22 @@ pub fn common_something_went_wrong() -> &'static str {
         Locale::De => "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
         Locale::Fr => "Une erreur s’est produite. Réessayez.",
         Locale::Pt => "Ocorreu um erro. Tente novamente.",
+    }
+}
+pub fn desktop_login_legacy_upgrade() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This account uses our older sign-in. Sign in once at app.thelemail.com to upgrade it."
+        }
+        Locale::De => {
+            "Dieses Konto nutzt die ältere Anmeldung. Melden Sie sich einmal auf app.thelemail.com an, um es umzustellen."
+        }
+        Locale::Fr => {
+            "Ce compte utilise l’ancienne connexion. Connectez-vous une fois sur app.thelemail.com pour le mettre à jour."
+        }
+        Locale::Pt => {
+            "Esta conta usa o início de sessão antigo. Inicie sessão uma vez em app.thelemail.com para a atualizar."
+        }
     }
 }
 pub fn desktop_menu_about() -> &'static str {

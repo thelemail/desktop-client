@@ -25,5 +25,6 @@
 	"desktop_menu_minimize": "Minimize",
 	"desktop_menu_zoom": "Zoom",
 	"desktop_menu_help": "Help",
-	"desktop_menu_help_app": "Thelemail Help"
+	"desktop_menu_help_app": "Thelemail Help",
+	"desktop_login_legacy_upgrade": "This account uses our older sign-in. Sign in once at app.thelemail.com to upgrade it."
 }
