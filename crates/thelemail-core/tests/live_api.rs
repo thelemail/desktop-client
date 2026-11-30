@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 use thelemail_api::ApiConfig;
 use thelemail_core::account::settings::{Composing, ReplyDefault};
 use thelemail_core::api::Call;
+use thelemail_core::directory::codes::{DirectoryCode, TlogOutcome};
 use thelemail_core::directory::{self, Outcome};
 use thelemail_core::{Core, CoreEvent, account, keystore, realtime};
 use thelemail_keystore::{
@@ -13,6 +14,7 @@ use thelemail_keystore::{
 };
 use thelemail_store::db::{generate_db_key, open_account_db};
 use thelemail_store::directory::{Pins, seen};
+use thelemail_store::tlog::{LogState, put_state, state as tlog_state};
 
 fn core() -> Arc<Core> {
     let api =
@@ -228,11 +230,26 @@ async fn the_directory_verifies_and_pins_against_the_local_stack() {
         .adopt_connection(&me.account_id, conn)
         .unwrap();
 
-    let Outcome::Verified(to) = directory::recipient(&desktop, &me.account_id, &peer, None).await
-    else {
-        panic!("recipient did not verify")
+    let to = match directory::recipient(&desktop, &me.account_id, &peer, None).await {
+        Outcome::Verified(to) => to,
+        other => panic!("recipient did not verify: {other:?}"),
     };
     assert!(to.verification.first_contact);
+    let TlogOutcome::Verified {
+        origin,
+        tree_size: logged_at,
+        ..
+    } = to.verification.tlog.clone()
+    else {
+        panic!(
+            "recipient was not checked against the log: {:?}",
+            to.verification.tlog
+        )
+    };
+    assert_eq!(
+        Some(origin.as_str()),
+        directory::tlog::policy().map(|p| p.origin.as_str())
+    );
     let Outcome::Verified(from) = directory::sender(&desktop, &me.account_id, &peer, None).await
     else {
         panic!("sender did not verify")
@@ -272,4 +289,37 @@ async fn the_directory_verifies_and_pins_against_the_local_stack() {
             .unwrap()
             .is_some()
     );
+
+    let accepted = tlog_state(&reopened, &origin)
+        .unwrap()
+        .expect("the accepted tree survives a reopen");
+    assert!(accepted.tree_size >= logged_at);
+    let forged = LogState {
+        root_hash: vec![0x42; 32],
+        ..accepted.clone()
+    };
+    put_state(&reopened, &forged).unwrap();
+    desktop
+        .mirror()
+        .adopt_connection(&me.account_id, reopened)
+        .unwrap();
+    let Outcome::Refused(refusal) =
+        directory::recipient(&desktop, &me.account_id, &peer, None).await
+    else {
+        panic!("a forked log was not refused")
+    };
+    assert!(
+        matches!(
+            refusal.code,
+            DirectoryCode::TlogCheckpointConflict | DirectoryCode::TlogConsistencyInvalid
+        ),
+        "{refusal:?}"
+    );
+    let kept = desktop
+        .mirror()
+        .with_conn(&me.account_id, |c| {
+            tlog_state(c, &origin).map_err(|e| e.to_string())
+        })
+        .unwrap();
+    assert_eq!(kept, Some(forged));
 }
