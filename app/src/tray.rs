@@ -43,7 +43,7 @@ pub fn init(cx: &mut App) {
         while let Ok(request) = rx.recv().await {
             cx.update(|cx| match request {
                 Request::Show => show_main(cx),
-                Request::Quit => cx.quit(),
+                Request::Quit => crate::leave::quit(cx),
             });
         }
     })

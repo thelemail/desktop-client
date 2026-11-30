@@ -22,6 +22,7 @@ use crate::field_gallery::FieldGallery;
 use crate::gate::{Gate, Phase, gate};
 #[cfg(debug_assertions)]
 use crate::icon_gallery::IconGallery;
+use crate::leave::{self, Leave};
 use crate::login::{self, Login};
 use crate::mail::{self, MailShell};
 use crate::mirror_scope::ScopePrompt;
@@ -50,6 +51,7 @@ pub struct Shell {
     recover: Option<Entity<Recover>>,
     recovery: Option<Entity<RecoveryPage>>,
     reauth: Entity<Reauth>,
+    leave: Entity<Leave>,
     scope: Entity<ScopePrompt>,
     switcher: Option<Entity<AccountSwitcher>>,
     mail: Option<Entity<MailShell>>,
@@ -82,6 +84,7 @@ impl Shell {
         let gate = gate(cx);
         let scope = ScopePrompt::new(cx);
         let reauth = crate::reauth::init(window, cx);
+        let leave = cx.global::<crate::leave::LeaveHandle>().0.clone();
         let subscriptions = vec![
             cx.observe(&nav, |_, _, cx| cx.notify()),
             cx.observe_in(&gate, window, |this: &mut Self, gate, window, cx| {
@@ -90,6 +93,7 @@ impl Shell {
             }),
             cx.observe(&scope, |_, _, cx| cx.notify()),
             cx.observe(&reauth, |_, _, cx| cx.notify()),
+            cx.observe(&leave, |_, _, cx| cx.notify()),
             cx.observe_window_bounds(window, |this, window, cx| this.frame.changed(window, cx)),
             Theme::follow_system(window, cx),
         ];
@@ -101,6 +105,7 @@ impl Shell {
             recover: None,
             recovery: None,
             reauth: reauth.clone(),
+            leave,
             scope,
             switcher: None,
             mail: None,
@@ -344,6 +349,7 @@ impl Render for Shell {
         root.child(body)
             .children(prompt)
             .child(self.reauth.clone())
+            .child(leave::render(&self.leave, theme, cx))
             .child(AccountTransition::new("account-transition", transition).theme(theme))
     }
 }

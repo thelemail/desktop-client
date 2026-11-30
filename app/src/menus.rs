@@ -52,7 +52,7 @@ pub fn init(cx: &mut App) {
     cx.on_action(|_: &Hide, cx| cx.hide());
     cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
     cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
-    cx.on_action(|_: &Quit, cx| cx.quit());
+    cx.on_action(|_: &Quit, cx| crate::leave::quit(cx));
     cx.on_action(|_: &Back, cx| navigator(cx).update(cx, |nav, cx| nav.back(cx)));
     cx.on_action(|_: &Forward, cx| navigator(cx).update(cx, |nav, cx| nav.forward(cx)));
     cx.on_action(|_: &ToggleFullScreen, cx| {

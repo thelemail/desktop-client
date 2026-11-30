@@ -160,6 +160,20 @@ impl Gate {
         if self.active.as_deref() == Some(account_id) || self.transition.is_some() {
             return;
         }
+        if crate::leave::pending(cx) {
+            let id = account_id.to_string();
+            crate::leave::request(cx, move |cx| {
+                gate(cx).update(cx, |gate, cx| gate.switch_now(&id, cx))
+            });
+            return;
+        }
+        self.switch_now(account_id, cx);
+    }
+
+    fn switch_now(&mut self, account_id: &str, cx: &mut Context<Self>) {
+        if self.active.as_deref() == Some(account_id) || self.transition.is_some() {
+            return;
+        }
         let core = Self::core(cx);
         let Some(record) = core.accounts().by_id(account_id) else {
             return;
@@ -173,6 +187,16 @@ impl Gate {
     }
 
     pub fn sign_out(&mut self, cx: &mut Context<Self>) {
+        if crate::leave::pending(cx) {
+            crate::leave::request(cx, |cx| {
+                gate(cx).update(cx, |gate, cx| gate.sign_out_now(cx))
+            });
+            return;
+        }
+        self.sign_out_now(cx);
+    }
+
+    fn sign_out_now(&mut self, cx: &mut Context<Self>) {
         let Some(id) = self.active.clone() else {
             return;
         };
@@ -198,6 +222,16 @@ impl Gate {
     }
 
     pub fn sign_out_all(&mut self, cx: &mut Context<Self>) {
+        if crate::leave::pending(cx) {
+            crate::leave::request(cx, |cx| {
+                gate(cx).update(cx, |gate, cx| gate.sign_out_all_now(cx))
+            });
+            return;
+        }
+        self.sign_out_all_now(cx);
+    }
+
+    fn sign_out_all_now(&mut self, cx: &mut Context<Self>) {
         if self.transition.is_some() {
             return;
         }

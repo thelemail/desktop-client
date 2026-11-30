@@ -11,6 +11,7 @@ mod instance;
 mod language;
 #[cfg(debug_assertions)]
 mod language_gallery;
+mod leave;
 mod logging;
 mod login;
 mod mail;
