@@ -3,6 +3,7 @@ pub mod delegation;
 pub mod official;
 pub mod retired;
 pub mod roots;
+pub mod tlog;
 pub mod verify;
 
 #[cfg(test)]
