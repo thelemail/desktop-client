@@ -289,17 +289,22 @@ fn filter_panel(
         .when(active > 0, |el| {
             let this = this.clone();
             el.child(
-                Link::new("mail-filter-clear", m::mail_list_clear_all())
-                    .theme(theme)
-                    .on_click(move |_, _, cx| {
-                        this.update(cx, |l, cx| {
-                            let mut q = l.query.clone();
-                            q.clear_filters();
-                            q.direct = false;
-                            l.set_query(q, cx);
-                        })
-                        .ok();
-                    }),
+                div()
+                    .font_family(FONT_SANS.name)
+                    .text_size(px(12.0 * FONT_SANS.size_adjust))
+                    .child(
+                        Link::new("mail-filter-clear", m::mail_list_clear_all())
+                            .theme(theme)
+                            .on_click(move |_, _, cx| {
+                                this.update(cx, |l, cx| {
+                                    let mut q = l.query.clone();
+                                    q.clear_filters();
+                                    q.direct = false;
+                                    l.set_query(q, cx);
+                                })
+                                .ok();
+                            }),
+                    ),
             )
         });
     let cap = div()
