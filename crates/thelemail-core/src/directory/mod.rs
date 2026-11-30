@@ -3,6 +3,7 @@ pub mod delegation;
 pub mod official;
 pub mod retired;
 pub mod roots;
+pub mod tlog;
 pub mod verify;
 
 #[cfg(test)]
@@ -12,16 +13,17 @@ use std::sync::Arc;
 
 use serde::Serialize;
 use thelemail_store::directory::{Pins, seen};
+use thelemail_store::tlog::state as tlog_state;
 
 use crate::Core;
 use crate::api::ApiError;
-use crate::api::directory::{AccountLookup, lookup};
+use crate::api::directory::{AccountLookup, ConsistencyProof, lookup};
 use codes::{Refusal, TlogCheck};
 use delegation::{DelegationStop, Signed};
 use roots::{Root, directory_root, js_trim};
 use verify::{
     OwnKey, OwnStatement, PreviousKey, Served, Statement, Verification, check_statement, settle,
-    settle_own, transition_from, verified_previous_key,
+    settle_own, strict_base64, transition_from, verified_previous_key,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -127,13 +129,25 @@ fn pinned_fingerprint(core: &Core, account_id: &str, address: &str) -> Option<St
         .map(|s| s.key_fingerprint.to_lowercase())
 }
 
+fn accepted_tree_size(core: &Core, account_id: &str) -> Option<u64> {
+    let policy = tlog::policy()?;
+    core.mirror()
+        .with_conn(account_id, |conn| {
+            tlog_state(conn, &policy.origin).map_err(|e| e.to_string())
+        })
+        .ok()
+        .flatten()
+        .map(|s| s.tree_size)
+}
+
 async fn fetch(
     core: &Core,
     account_id: &str,
     address: &str,
     previous: Option<&str>,
 ) -> Result<AccountLookup, Outcome<()>> {
-    match lookup(core.api(), account_id, address, None, previous).await {
+    let since = accepted_tree_size(core, account_id);
+    match lookup(core.api(), account_id, address, since, previous).await {
         Ok(found) => Ok(found),
         Err(ApiError::NotFound(_)) => Err(Outcome::NotFound),
         Err(err) => Err(Outcome::Unreachable(Unreachable::Api(err))),
@@ -147,23 +161,85 @@ fn previous_of(found: &AccountLookup) -> Option<PreviousKey> {
     })
 }
 
+fn served<'a>(found: &'a AccountLookup, previous: Option<&'a PreviousKey>) -> Served<'a> {
+    Served {
+        public_key_armored: &found.public_key_armored,
+        statement_raw: found.directory_statement_raw.as_deref(),
+        signature: &found.directory_signature,
+        previous_key: previous,
+    }
+}
+
+async fn check_log(
+    core: &Arc<Core>,
+    account_id: &str,
+    address: &str,
+    statement: Vec<u8>,
+    proof: Option<String>,
+    consistency: Option<ConsistencyProof>,
+) -> Result<TlogCheck, Stop> {
+    let input = tlog::Owned {
+        label: address.to_lowercase(),
+        statement,
+        proof,
+        consistency,
+    };
+    tlog::check(core, account_id, input, |since| async move {
+        lookup(core.api(), account_id, address, Some(since), None)
+            .await
+            .map(|found| found.tlog_consistency)
+    })
+    .await
+    .map_err(Stop::Unreachable)
+}
+
+async fn check_lookup_log(
+    core: &Arc<Core>,
+    account_id: &str,
+    address: &str,
+    found: &AccountLookup,
+) -> Result<TlogCheck, Stop> {
+    let statement = found
+        .directory_statement_raw
+        .as_deref()
+        .and_then(strict_base64)
+        .unwrap_or_default();
+    check_log(
+        core,
+        account_id,
+        address,
+        statement,
+        found.tlog_proof.clone(),
+        found.tlog_consistency.clone(),
+    )
+    .await
+}
+
+async fn checked_statement(
+    found: &AccountLookup,
+    requested: &str,
+    root: &'static Root,
+) -> Result<Statement, Stop> {
+    let (found, requested) = (found.clone(), requested.to_owned());
+    tokio::task::spawn_blocking(move || {
+        let previous = previous_of(&found);
+        check_statement(&served(&found, previous.as_ref()), &requested, root)
+    })
+    .await
+    .map_err(|_| Stop::Unreachable(Unreachable::Verifier))?
+}
+
 fn verify_lookup(
     core: &Core,
     account_id: &str,
     found: &AccountLookup,
+    stmt: Statement,
     requested: &str,
+    tlog: &TlogCheck,
     accept: Option<&str>,
-    root: &Root,
 ) -> Result<Verification, Stop> {
     let previous = previous_of(found);
-    let served = Served {
-        public_key_armored: &found.public_key_armored,
-        statement_raw: found.directory_statement_raw.as_deref(),
-        signature: &found.directory_signature,
-        previous_key: previous.as_ref(),
-    };
-    let stmt = check_statement(&served, requested, root)?;
-    let tlog = TlogCheck::not_configured();
+    let served = served(found, previous.as_ref());
     core.mirror()
         .with_conn(account_id, |conn| {
             Ok(settle(
@@ -171,7 +247,7 @@ fn verify_lookup(
                 &served,
                 stmt,
                 requested,
-                &tlog,
+                tlog,
                 accept,
                 now_millis(),
             ))
@@ -198,9 +274,15 @@ async fn resolve(
     let root = ready(core, account_id).map_err(Outcome::from)?;
     let previous = previous.or_else(|| pinned_fingerprint(core, account_id, address));
     let found = fetch(core, account_id, address, previous.as_deref()).await?;
+    let stmt = checked_statement(&found, address, root)
+        .await
+        .map_err(Outcome::from)?;
+    let tlog = check_lookup_log(core, account_id, address, &found)
+        .await
+        .map_err(Outcome::from)?;
     let (c, id, addr) = (core.clone(), account_id.to_owned(), address.to_owned());
     tokio::task::spawn_blocking(move || -> Result<_, Stop> {
-        let verified = verify_lookup(&c, &id, &found, &addr, accept.as_deref(), root)?;
+        let verified = verify_lookup(&c, &id, &found, stmt, &addr, &tlog, accept.as_deref())?;
         Ok((found, verified))
     })
     .await
@@ -208,16 +290,16 @@ async fn resolve(
     .map_err(Outcome::from)
 }
 
-fn read_delegates(
+fn signed_read_delegates(
     found: &AccountLookup,
     address: &str,
     now_millis: i64,
     root: &Root,
-) -> Vec<VerifiedReadDelegate> {
+) -> Vec<(VerifiedReadDelegate, Vec<u8>, Option<String>)> {
     found
         .read_delegates
         .iter()
-        .filter(|d| {
+        .filter_map(|d| {
             let signed = Signed {
                 id: &d.id,
                 public_key_armored: &d.public_key_armored,
@@ -225,18 +307,43 @@ fn read_delegates(
                 statement_signature: Some(&d.statement_signature),
             };
             match delegation::verify_read_delegate(signed, address, now_millis, root) {
-                Ok(_) => true,
+                Ok(accepted) => Some((
+                    VerifiedReadDelegate {
+                        id: d.id.clone(),
+                        public_key_armored: d.public_key_armored.clone(),
+                    },
+                    accepted.canonical,
+                    d.tlog_proof.clone(),
+                )),
                 Err(stop) => {
                     tracing::warn!(id = %d.id, ?stop, "read delegate did not verify");
-                    false
+                    None
                 }
             }
         })
-        .map(|d| VerifiedReadDelegate {
-            id: d.id.clone(),
-            public_key_armored: d.public_key_armored.clone(),
-        })
         .collect()
+}
+
+async fn read_delegates(
+    core: &Arc<Core>,
+    account_id: &str,
+    address: &str,
+    signed: Vec<(VerifiedReadDelegate, Vec<u8>, Option<String>)>,
+) -> Vec<VerifiedReadDelegate> {
+    let address = js_trim(address).to_lowercase();
+    let mut out = Vec::with_capacity(signed.len());
+    for (delegate, canonical, proof) in signed {
+        match check_log(core, account_id, &address, canonical, proof, None).await {
+            Ok(check) if check.enforced.is_none() => out.push(delegate),
+            Ok(check) => {
+                tracing::warn!(id = %delegate.id, code = ?check.failed_code(), "read delegate is not in the log");
+            }
+            Err(stop) => {
+                tracing::warn!(id = %delegate.id, ?stop, "read delegate log check unreachable");
+            }
+        }
+    }
+    out
 }
 
 pub async fn recipient(
@@ -263,13 +370,15 @@ pub async fn recipient(
     let server_now = now_millis().saturating_add(core.net().clock_offset_ms());
     let now = now_millis().max(server_now);
     let address = normalised.to_owned();
-    let delegates = {
+    let signed = {
         let found = found.clone();
-        tokio::task::spawn_blocking(move || read_delegates(&found, &address, now, root)).await
+        tokio::task::spawn_blocking(move || signed_read_delegates(&found, &address, now, root))
+            .await
     };
-    let Ok(read_delegates) = delegates else {
+    let Ok(signed) = signed else {
         return Outcome::Unreachable(Unreachable::Verifier);
     };
+    let read_delegates = read_delegates(core, account_id, normalised, signed).await;
     Outcome::Verified(Recipient {
         verification,
         full_name: found.full_name,
@@ -347,21 +456,24 @@ pub async fn own(
         Ok(found) => found,
         Err(o) => return retype(o),
     };
-    let (c, id, addr, fp) = (
+    let own_found = AccountLookup {
+        previous_key: None,
+        ..found.clone()
+    };
+    let stmt = match checked_statement(&own_found, address, root).await {
+        Ok(stmt) => stmt,
+        Err(stop) => return stop.into(),
+    };
+    let tlog = match check_lookup_log(core, account_id, address, &found).await {
+        Ok(tlog) => tlog,
+        Err(stop) => return stop.into(),
+    };
+    let (c, id, fp) = (
         core.clone(),
         account_id.to_owned(),
-        address.to_owned(),
         key_fingerprint.to_owned(),
     );
     let settled = tokio::task::spawn_blocking(move || -> Result<OwnStatement, Stop> {
-        let served = Served {
-            public_key_armored: &found.public_key_armored,
-            statement_raw: found.directory_statement_raw.as_deref(),
-            signature: &found.directory_signature,
-            previous_key: None,
-        };
-        let stmt = check_statement(&served, &addr, root)?;
-        let tlog = TlogCheck::not_configured();
         let expected = OwnKey {
             account_id: &id,
             key_fingerprint: &fp,

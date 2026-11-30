@@ -1,4 +1,6 @@
 use serde::{Deserialize, Serialize};
+use thelemail_i18n::m;
+use thelemail_mime::iso_date;
 
 macro_rules! codes {
     ($name:ident { $($variant:ident => $wire:literal),+ $(,)? }) => {
@@ -181,6 +183,87 @@ pub enum TlogOutcome {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct TechnicalRow {
+    pub label: String,
+    pub value: String,
+}
+
+fn row(label: &str, value: impl ToString) -> TechnicalRow {
+    TechnicalRow {
+        label: label.to_owned(),
+        value: value.to_string(),
+    }
+}
+
+impl TlogOutcome {
+    pub fn log_rows(&self) -> Vec<TechnicalRow> {
+        match self {
+            Self::Verified {
+                origin,
+                tree_size,
+                leaf_index,
+                ..
+            } => vec![
+                row(m::trust_row_log(), origin),
+                row(m::trust_row_tree_size(), tree_size),
+                row(m::trust_row_leaf_index(), leaf_index),
+            ],
+            Self::Failed { code, details } => {
+                let mut rows = vec![row(m::trust_row_finding(), code.as_str())];
+                if let Some(origin) = details.log_origin.as_deref().filter(|o| !o.is_empty()) {
+                    rows.push(row(m::trust_row_log(), origin));
+                }
+                if let Some(size) = details.tree_size {
+                    rows.push(row(m::trust_row_tree_size(), size));
+                }
+                rows
+            }
+            Self::NotConfigured => Vec::new(),
+        }
+    }
+
+    pub fn witness_rows(&self) -> Vec<TechnicalRow> {
+        match self {
+            Self::Verified {
+                valid_witness_count,
+                witness_threshold,
+                cosignature_timestamp,
+                ..
+            } => {
+                let mut rows = vec![
+                    row(m::trust_row_confirmed_by(), valid_witness_count),
+                    row(m::trust_row_required(), witness_threshold),
+                ];
+                if let Some(ts) = cosignature_timestamp.filter(|t| *t > 0) {
+                    let ts = i64::try_from(ts).unwrap_or(i64::MAX / 1_000);
+                    rows.push(row(m::trust_row_last_cosigned(), iso_date(ts)));
+                }
+                rows
+            }
+            Self::Failed { details, .. } => match details.valid_witness_count {
+                Some(count) => vec![
+                    row(m::trust_row_confirmed_by(), count),
+                    row(
+                        m::trust_row_required(),
+                        details.witness_threshold.unwrap_or(0),
+                    ),
+                ],
+                None => Vec::new(),
+            },
+            Self::NotConfigured => Vec::new(),
+        }
+    }
+
+    pub fn witnesses_met(&self) -> bool {
+        matches!(
+            self,
+            Self::Verified { valid_witness_count, witness_threshold, .. }
+                if *witness_threshold >= 1 && valid_witness_count >= witness_threshold
+        )
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Refusal {
     pub code: DirectoryCode,
     pub details: Details,
@@ -225,3 +308,101 @@ impl TlogCheck {
 }
 
 pub const PENDING_TLOG_CODES: &[DirectoryCode] = &[DirectoryCode::TlogProofMissing];
+
+#[cfg(test)]
+mod tests {
+    use thelemail_i18n::{Locale, set_locale};
+
+    use super::*;
+
+    fn pairs(rows: Vec<TechnicalRow>) -> Vec<(String, String)> {
+        rows.into_iter().map(|r| (r.label, r.value)).collect()
+    }
+
+    fn p(label: &str, value: &str) -> (String, String) {
+        (label.to_owned(), value.to_owned())
+    }
+
+    #[test]
+    fn verified_rows_name_the_log_and_the_cosigners() {
+        set_locale(Locale::En);
+        let verified = TlogOutcome::Verified {
+            origin: "thelemail.com/keys".into(),
+            tree_size: 1042,
+            leaf_index: 0,
+            valid_witness_count: 3,
+            witness_threshold: 2,
+            cosignature_timestamp: Some(1_790_856_000),
+        };
+        assert_eq!(
+            pairs(verified.log_rows()),
+            vec![
+                p("Log", "thelemail.com/keys"),
+                p("Tree size", "1042"),
+                p("Leaf index", "0")
+            ]
+        );
+        assert_eq!(
+            pairs(verified.witness_rows()),
+            vec![
+                p("Confirmed by", "3"),
+                p("Required", "2"),
+                p("Last cosigned", "2026-10-01T12:00:00.000Z")
+            ]
+        );
+        assert!(verified.witnesses_met());
+    }
+
+    #[test]
+    fn failed_rows_carry_what_the_finding_knew() {
+        set_locale(Locale::En);
+        let stale = TlogOutcome::Failed {
+            code: DirectoryCode::TlogCheckpointStale,
+            details: Box::new(Details {
+                log_origin: Some("thelemail.com/keys".into()),
+                tree_size: Some(7),
+                valid_witness_count: Some(1),
+                witness_threshold: Some(2),
+                cosignature_timestamp: Some(1),
+                ..Details::default()
+            }),
+        };
+        assert_eq!(
+            pairs(stale.log_rows()),
+            vec![
+                p("Finding", "tlog_checkpoint_stale"),
+                p("Log", "thelemail.com/keys"),
+                p("Tree size", "7")
+            ]
+        );
+        assert_eq!(
+            pairs(stale.witness_rows()),
+            vec![p("Confirmed by", "1"), p("Required", "2")]
+        );
+        assert!(!stale.witnesses_met());
+        let missing = TlogOutcome::Failed {
+            code: DirectoryCode::TlogProofMissing,
+            details: Box::new(Details::default()),
+        };
+        assert_eq!(
+            pairs(missing.log_rows()),
+            vec![p("Finding", "tlog_proof_missing")]
+        );
+        assert!(missing.witness_rows().is_empty());
+        assert!(TlogOutcome::NotConfigured.log_rows().is_empty());
+    }
+
+    #[test]
+    fn a_zero_threshold_never_counts_as_witnessed() {
+        let unwitnessed = TlogOutcome::Verified {
+            origin: "o".into(),
+            tree_size: 1,
+            leaf_index: 0,
+            valid_witness_count: 0,
+            witness_threshold: 0,
+            cosignature_timestamp: None,
+        };
+        assert!(!unwitnessed.witnesses_met());
+        assert_eq!(unwitnessed.witness_rows().len(), 2);
+    }
+}

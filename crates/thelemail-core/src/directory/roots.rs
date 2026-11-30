@@ -10,6 +10,14 @@ pub const OFFICIAL_SENDER_POLICY: &str = include_str!(concat!(
     "/../../web-client/trust-roots/official-sender.json"
 ));
 
+pub const TLOG_POLICY: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../web-client/trust-roots/tlog-policy.json"
+));
+
+#[cfg(feature = "devroot")]
+const DEV_TLOG_POLICY: Option<&str> = option_env!("PUBLIC_TLOG_POLICY");
+
 #[cfg(feature = "devroot")]
 const DEV_DIRECTORY_SIGNING_KEY: Option<&str> =
     option_env!("PUBLIC_DIRECTORY_SIGNING_PUBLIC_KEY_ARMORED");
@@ -23,6 +31,14 @@ pub fn directory_signing_key() -> &'static str {
         return key;
     }
     DIRECTORY_SIGNING_KEY
+}
+
+pub fn tlog_policy() -> &'static str {
+    #[cfg(feature = "devroot")]
+    if let Some(policy) = DEV_TLOG_POLICY.filter(|p| !p.trim().is_empty()) {
+        return policy;
+    }
+    TLOG_POLICY
 }
 
 pub fn official_sender_policy() -> &'static str {

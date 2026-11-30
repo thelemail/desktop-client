@@ -89,7 +89,7 @@ pub struct OwnKey<'a> {
     pub key_fingerprint: &'a str,
 }
 
-fn strict_base64(value: &str) -> Option<Vec<u8>> {
+pub(crate) fn strict_base64(value: &str) -> Option<Vec<u8>> {
     if value.is_empty() || !value.len().is_multiple_of(4) {
         return None;
     }

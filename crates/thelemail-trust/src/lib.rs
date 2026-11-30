@@ -1,3 +1,4 @@
+pub mod tlog;
 pub mod verify;
 
 use std::ffi::{CStr, CString, c_char};
