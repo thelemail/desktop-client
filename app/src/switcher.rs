@@ -248,6 +248,13 @@ fn row_label(row: &Row) -> String {
     }
 }
 
+fn address_parts(address: &str) -> Vec<String> {
+    match address.rfind('@') {
+        Some(at) if at > 0 => vec![address[..at].to_string(), address[at..].to_string()],
+        _ => vec![address.to_string()],
+    }
+}
+
 fn next_theme(choice: ThemeChoice) -> ThemeChoice {
     match choice {
         ThemeChoice::Light => ThemeChoice::Dark,
@@ -321,7 +328,7 @@ impl AccountSwitcher {
         .size(ROW_AVATAR);
         let body_row = row.clone();
         let target = row.clone();
-        let item = MenuItem::new(row_label(row));
+        let item = MenuItem::new(row_label(row)).selected(row.current);
         let item = if row.readiness == Readiness::Unavailable && !row.current {
             item.keep_open()
         } else {
@@ -506,6 +513,8 @@ fn account_body(
         None
     };
     let address = div()
+        .flex()
+        .flex_wrap()
         .when(named, |el| {
             el.font_family(FONT_MONO.name)
                 .text_size(px(11.5 * FONT_MONO.size_adjust))
@@ -517,7 +526,14 @@ fn account_body(
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(theme.color(ColorToken::FgStrong))
         })
-        .child(row.email.clone());
+        .children(address_parts(&row.email).into_iter().map(|part| {
+            div()
+                .max_w_full()
+                .whitespace_nowrap()
+                .overflow_hidden()
+                .text_ellipsis()
+                .child(part)
+        }));
     div()
         .flex()
         .items_center()
