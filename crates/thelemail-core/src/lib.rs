@@ -2,6 +2,7 @@ pub mod account;
 pub mod accounts;
 pub mod api;
 pub mod avatars;
+pub mod boot;
 pub mod directory;
 pub mod guard;
 pub mod ids;
