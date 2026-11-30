@@ -49,13 +49,13 @@
 	};
 
 	const read = async () => {
-		const dump = { seen: null, tlog: null, prefs: null, vaultCount: null, accountsCount: null, errors };
+		const dump = { seen: null, tlog: null, prefs: null, vaultCount: null, accounts: null, errors };
 
 		const main = await open('thelemail').catch((err) => failed('thelemail', err));
 		if (main) {
 			dump.seen = await all(main, 'directory_seen').catch((err) => failed('directory_seen', err));
 			dump.vaultCount = await count(main, 'vault').catch((err) => failed('vault', err));
-			dump.accountsCount = await count(main, 'accounts').catch((err) => failed('accounts', err));
+			dump.accounts = await all(main, 'accounts').catch((err) => failed('accounts', err));
 			main.close();
 		} else if (!errors.length) {
 			dump.seen = [];

@@ -330,3 +330,51 @@ fn the_marker_moves_through_its_stages_and_survives_a_reload() {
     mark_in(&root, Stage::Pending).unwrap();
     assert!(!marker_path(&root).exists());
 }
+
+#[test]
+fn web_slot_records_keep_their_slots_and_order() {
+    let plan = plan(&dump(json!({
+        "accounts": [
+            {"accountId": ME, "slot": 2, "email": "me@thelemail.test", "addedAt": 1,
+             "lastActiveAt": 30, "sessionOrigin": "host", "sessionId": "s"},
+            {"accountId": OTHER, "slot": 0, "email": "other@thelemail.test", "addedAt": 2,
+             "lastActiveAt": 10},
+            {"accountId": OTHER, "slot": 5, "email": "dup@thelemail.test", "addedAt": 3,
+             "lastActiveAt": 1},
+            {"accountId": "not-an-id", "slot": 1, "addedAt": 1, "lastActiveAt": 1},
+            {"accountId": "77777777-7777-4777-8777-777777777777", "slot": 100,
+             "addedAt": 1, "lastActiveAt": 1}
+        ]
+    })));
+    assert_eq!(plan.skipped, 3);
+    let slots: Vec<(&str, u8, i64)> = plan
+        .slots
+        .iter()
+        .map(|r| (r.account_id.as_str(), r.slot, r.last_active_at))
+        .collect();
+    assert_eq!(slots, vec![(ME, 2, 30), (OTHER, 0, 10)]);
+}
+
+#[test]
+fn imported_slots_never_displace_native_records() {
+    let dir = std::env::temp_dir().join(format!("slots-{}", uuid::Uuid::new_v4()));
+    let accounts = Accounts::load(dir.join("accounts.json"));
+    accounts.upsert(AccountRecord {
+        account_id: OTHER.to_owned(),
+        slot: 0,
+        email: "native@thelemail.test".to_owned(),
+        added_at: 9,
+        last_active_at: 9,
+        verdict: None,
+    });
+    let plan = plan(&dump(json!({
+        "accounts": [
+            {"accountId": OTHER, "slot": 3, "email": "web@thelemail.test", "addedAt": 1, "lastActiveAt": 1},
+            {"accountId": ME, "slot": 0, "email": "me@thelemail.test", "addedAt": 1, "lastActiveAt": 50}
+        ]
+    })));
+    assert_eq!(adopt_slots(&accounts, &plan.slots), 1);
+    assert_eq!(accounts.by_id(OTHER).unwrap().slot, 0);
+    assert_eq!(accounts.by_id(ME).unwrap().slot, 1);
+    assert_eq!(accounts.by_id(ME).unwrap().last_active_at, 50);
+}
