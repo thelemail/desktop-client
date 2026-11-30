@@ -75,6 +75,12 @@ fn cancel(id: &str) {
     );
 }
 
+async fn cancelled_signal(cancelled: &mut watch::Receiver<bool>) {
+    if cancelled.wait_for(|c| *c).await.is_err() {
+        std::future::pending::<()>().await;
+    }
+}
+
 pub async fn solve(
     raw: &Value,
     mut cancelled: watch::Receiver<bool>,
@@ -104,7 +110,7 @@ pub async fn solve(
             stop(&id);
             return Err(ProofError::Failed);
         }
-        _ = cancelled.wait_for(|c| *c) => {
+        () = cancelled_signal(&mut cancelled) => {
             stop(&id);
             return Err(ProofError::Cancelled);
         }
@@ -156,6 +162,13 @@ mod tests {
                 .unwrap()
                 .starts_with("00")
         );
+    }
+
+    #[tokio::test]
+    async fn a_dropped_cancel_handle_does_not_cancel() {
+        let (tx, rx) = watch::channel(false);
+        drop(tx);
+        assert!(solve(&vector(), rx).await.is_ok());
     }
 
     #[tokio::test]
