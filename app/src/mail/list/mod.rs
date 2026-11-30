@@ -1,3 +1,5 @@
+#[cfg(feature = "list-bench")]
+mod bench;
 mod header;
 mod items;
 pub mod keys;
@@ -98,6 +100,8 @@ pub struct MessageList {
     now_ms: i64,
     day: DayBounds,
     focus: FocusHandle,
+    #[cfg(feature = "list-bench")]
+    bench: bench::Bench,
     _events: Subscription,
     _tick: Task<()>,
 }
@@ -182,6 +186,8 @@ impl MessageList {
             now_ms: now,
             day: day_bounds(now, &jiff::tz::TimeZone::system()),
             focus: cx.focus_handle(),
+            #[cfg(feature = "list-bench")]
+            bench: bench::Bench::new(now),
             _events: events,
             _tick: tick,
         }
@@ -304,6 +310,9 @@ impl MessageList {
 
     fn refresh_snapshot(&mut self, cx: &mut Context<Self>) {
         let core = Self::core(cx);
+        #[cfg(feature = "list-bench")]
+        let next = bench::snapshot(&self.bench.rows);
+        #[cfg(not(feature = "list-bench"))]
         let next = core.mailbox().snapshot(&self.account_id, &self.view);
         let sticky = track_open_row(&next.rows, self.open.as_deref(), self.sticky.as_ref());
         let sticky_row = sticky
@@ -709,6 +718,8 @@ impl MessageList {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Vec<AnyElement> {
+        #[cfg(feature = "list-bench")]
+        let started = (Instant::now(), bench::allocations());
         self.track_scroll(&range, window, cx);
         let theme = *cx.tokens();
         let list = cx.entity().downgrade();
@@ -731,7 +742,24 @@ impl MessageList {
         if !self.fresh.is_empty() {
             window.request_animation_frame();
         }
+        #[cfg(feature = "list-bench")]
+        self.bench.add(
+            started.0.elapsed().as_secs_f32() * 1000.0,
+            bench::allocations() - started.1,
+        );
         out
+    }
+
+    #[cfg(feature = "list-bench")]
+    fn bench_tick(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(top) = self.bench.frame(self.top(), self.layout.height) {
+            self.set_top(top);
+            cx.notify();
+            let this = cx.entity().downgrade();
+            window.on_next_frame(move |window, cx| {
+                this.update(cx, |l, cx| l.bench_tick(window, cx)).ok();
+            });
+        }
     }
 
     fn row_view(&mut self, row: &MailRow, cx: &App) -> Rc<RowView> {
@@ -1151,6 +1179,13 @@ impl Render for MessageList {
         self.sync_localization(cx);
         self.refresh_snapshot(cx);
         self.log_paint(window);
+        #[cfg(feature = "list-bench")]
+        if window.is_window_active() && self.bench.start() {
+            let this = cx.entity().downgrade();
+            window.on_next_frame(move |window, cx| {
+                this.update(cx, |l, cx| l.bench_tick(window, cx)).ok();
+            });
+        }
         let header = header::render(self, theme, cx);
         let strips = self.strips(theme, cx);
         let body = self.body(theme, window, cx);

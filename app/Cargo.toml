@@ -15,6 +15,7 @@ path = "src/main.rs"
 
 [features]
 devroot = ["thelemail-core/devroot"]
+list-bench = []
 
 [dependencies]
 anyhow.workspace = true
