@@ -54,6 +54,11 @@ pub static MIGRATIONS: &[Migration] = &[
         name: "directory_seen",
         up: m0009_directory_seen,
     },
+    Migration {
+        version: 10,
+        name: "tlog_state",
+        up: m0010_tlog_state,
+    },
 ];
 
 pub fn migrate(conn: &Connection) -> Result<(), StoreError> {
@@ -125,6 +130,17 @@ fn m0009_directory_seen(tx: &Transaction) -> rusqlite::Result<()> {
            account_id      TEXT,
            first_seen_at   INTEGER NOT NULL,
            last_seen_at    INTEGER NOT NULL
+         ) WITHOUT ROWID;",
+    )
+}
+
+fn m0010_tlog_state(tx: &Transaction) -> rusqlite::Result<()> {
+    tx.execute_batch(
+        "CREATE TABLE tlog_state (
+           origin     TEXT PRIMARY KEY,
+           tree_size  INTEGER NOT NULL,
+           root_hash  BLOB NOT NULL,
+           updated_at INTEGER NOT NULL
          ) WITHOUT ROWID;",
     )
 }
