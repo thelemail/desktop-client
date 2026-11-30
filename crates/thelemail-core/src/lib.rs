@@ -13,6 +13,7 @@ pub mod net;
 pub mod notify;
 #[cfg(test)]
 pub(crate) mod opaque_server;
+pub mod password;
 pub mod paths;
 pub mod productkeys;
 pub mod proof;
