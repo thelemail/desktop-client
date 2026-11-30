@@ -11,9 +11,14 @@ const REFRESH_SERVICE: &str = "com.thelemail.desktop.dev.refresh";
 #[cfg(debug_assertions)]
 const LOCAL_HALF_SERVICE: &str = "com.thelemail.desktop.dev.localhalf";
 
+#[cfg(all(target_os = "macos", debug_assertions))]
+mod dev;
 #[cfg(target_os = "macos")]
+#[cfg_attr(debug_assertions, allow(dead_code))]
 mod macos;
-#[cfg(target_os = "macos")]
+#[cfg(all(target_os = "macos", debug_assertions))]
+use dev as platform;
+#[cfg(all(target_os = "macos", not(debug_assertions)))]
 use macos as platform;
 #[cfg(windows)]
 mod windows;
