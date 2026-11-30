@@ -1,0 +1,769 @@
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::{
+    AnyElement, App, ElementId, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement,
+    Role, SharedString, StatefulInteractiveElement, Styled, WeakEntity, Window, div, px, relative,
+};
+use thelemail_core::mailbox::present::{
+    self, AliasMember, Caps, LabelEntry, QuickAction, quick_actions,
+};
+use thelemail_core::mailbox::row::Sealed;
+use thelemail_core::mailbox::{MailFolder, MailRow, SystemFolder};
+use thelemail_i18n::dates::{
+    DateStyle, format_clock, format_date_short, format_row_time, format_weekday,
+};
+use thelemail_i18n::m;
+use thelemail_ui::avatar::{Avatar, Picture, Sender};
+use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::icons::{Gesture, Icon, IconName, StateIcon, Tint};
+use thelemail_ui::mail_chip::{CountPill, LabelChip, LocationChip, MoreChip, collection_color};
+use thelemail_ui::motion::{
+    BASE, EASE, EASE_OUT, FAST, Look, Moving as _, Spec, animate, ease_color,
+};
+use thelemail_ui::text::tabular;
+use thelemail_ui::theme::Theme;
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, ShadowToken};
+
+use super::MessageList;
+use super::items::ROW_HEIGHT;
+use crate::avatars;
+use crate::mail::folders;
+
+const PAD_TOP: f32 = 9.0;
+const PAD_LEFT: f32 = 13.0;
+const PAD_RIGHT: f32 = 14.0;
+const LEAD: f32 = 22.0;
+const LEAD_GAP: f32 = 10.0;
+const R1_GAP: f32 = 7.0;
+const R2_GAP: f32 = 8.0;
+const CHIP_GAP: f32 = 4.0;
+const QA_SIZE: f32 = 38.0;
+const QA_RIGHT: f32 = 10.0;
+const QA_SHIFT: f32 = 6.0;
+const DAY_MS: i64 = 24 * 60 * 60 * 1000;
+const SIX_DAYS_MS: i64 = 6 * DAY_MS;
+
+pub struct RowView {
+    pub key: u64,
+    pub id: SharedString,
+    pub sender: SharedString,
+    pub initials: SharedString,
+    pub slot: usize,
+    pub who: Sender,
+    pub address: String,
+    pub bimi: String,
+    pub forged: bool,
+    pub fallback: bool,
+    pub by: Option<SharedString>,
+    pub thread: Option<(SharedString, SharedString)>,
+    pub invitation: bool,
+    pub attached: Option<(SharedString, SharedString)>,
+    pub time: SharedString,
+    pub wake: Option<SharedString>,
+    pub location: Option<(IconName, SharedString, SharedString)>,
+    pub chips: Vec<(SharedString, SharedString, ColorToken, bool)>,
+    pub more: Option<(usize, SharedString)>,
+    pub subject: SharedString,
+    pub snippet: SharedString,
+    pub described: SharedString,
+    pub unread: bool,
+    pub starred: bool,
+}
+
+pub struct Context<'a> {
+    pub view: &'a MailFolder,
+    pub searching: bool,
+    pub account_id: &'a str,
+    pub now_ms: i64,
+    pub style: &'a DateStyle,
+    pub labels: &'a dyn Fn(&str) -> Option<LabelEntry>,
+    pub folder_name: &'a dyn Fn(&str) -> Option<String>,
+    pub member: &'a dyn Fn(&str, &str) -> Option<AliasMember>,
+}
+
+pub fn key_of(id: &str) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    id.hash(&mut h);
+    h.finish()
+}
+
+pub fn when_long(epoch_ms: i64, now_ms: i64, style: &DateStyle) -> String {
+    let clock = format_clock(epoch_ms, style);
+    if format_date_short(epoch_ms, style) == format_date_short(now_ms, style) {
+        return m::mailbox_when_today_at(clock);
+    }
+    let day = if (0..SIX_DAYS_MS).contains(&(now_ms - epoch_ms)) {
+        format_weekday(epoch_ms, true, style)
+    } else {
+        format_date_short(epoch_ms, style)
+    };
+    m::mailbox_when_day_at(day, clock)
+}
+
+fn location_icon(folder: &MailFolder) -> IconName {
+    match folder {
+        MailFolder::System(SystemFolder::Inbox) => IconName::Inbox,
+        MailFolder::System(SystemFolder::Archive) => IconName::BoxArchive,
+        MailFolder::System(SystemFolder::Sent) => IconName::PaperPlane,
+        MailFolder::System(SystemFolder::Snoozed) => IconName::AlarmClock,
+        MailFolder::System(SystemFolder::Spam) => IconName::ShieldExclamation,
+        MailFolder::System(SystemFolder::Trash) => IconName::TrashCan,
+        _ => IconName::Folder,
+    }
+}
+
+impl RowView {
+    pub fn new(row: &MailRow, cx: &Context) -> Self {
+        let who = thelemail_ui::avatar::sender(
+            &row.from,
+            &row.from_addr,
+            row.sender_mismatch.then_some(row.from_addr.as_str()),
+        );
+        let by = row
+            .sent_by
+            .as_ref()
+            .and_then(|s| present::sent_by_name(s, cx.account_id, cx.member))
+            .map(|name| SharedString::from(m::mail_sent_by(name)));
+        let thread_count = row.thread_count.unwrap_or(0);
+        let thread = (thread_count > 1).then(|| {
+            (
+                SharedString::from(thread_count.to_string()),
+                SharedString::from(m::mail_row_thread_count(thread_count)),
+            )
+        });
+        let attached = (row.attachment_count > 0).then(|| {
+            (
+                SharedString::from(row.attachment_count.to_string()),
+                SharedString::from(m::mail_row_attached_count(row.attachment_count)),
+            )
+        });
+        let wake_at = present::wake_epoch(row);
+        let time = format_row_time(wake_at.unwrap_or(row.epoch), cx.now_ms, cx.style);
+        let wake = wake_at.map(|at| {
+            SharedString::from(m::mail_row_comes_back(when_long(at, cx.now_ms, cx.style)))
+        });
+        let location = present::shows_location(&row.folder, cx.view, cx.searching)
+            .then(|| {
+                let name = match &row.folder {
+                    MailFolder::System(f) => Some(folders::name(*f).to_owned()),
+                    MailFolder::Folder(id) => (cx.folder_name)(id),
+                    MailFolder::Label(_) => None,
+                }?;
+                Some((
+                    location_icon(&row.folder),
+                    SharedString::from(m::mail_location_in(&name)),
+                    SharedString::from(name),
+                ))
+            })
+            .flatten()
+            .map(|(icon, described, name)| (icon, name, described));
+        let chips = present::label_chips(row, cx.view, cx.labels);
+        let more = (!chips.hidden.is_empty()).then(|| {
+            let paths: Vec<&str> = chips.hidden.iter().map(|c| c.entry.path.as_str()).collect();
+            (
+                chips.hidden.len(),
+                SharedString::from(m::mail_row_labels_more_named(paths.join(", "))),
+            )
+        });
+        let shown = chips
+            .shown
+            .iter()
+            .map(|c| {
+                let described = if c.partial {
+                    m::mail_label_chip_partial(&c.entry.path)
+                } else {
+                    c.entry.path.clone()
+                };
+                (
+                    SharedString::from(c.entry.name.clone()),
+                    SharedString::from(described),
+                    collection_color(c.entry.color.as_deref()),
+                    c.partial,
+                )
+            })
+            .collect();
+        let fallback = match &row.sealed {
+            Sealed::Failed { code } => Some(code.as_str()),
+            Sealed::Open => None,
+        };
+        let subject = match fallback {
+            Some(code) => m::mailbox_fallback_decrypt_failed(code),
+            None => present::plain_subject(&row.subject),
+        };
+        let snippet = match fallback {
+            Some(_) => m::mailbox_fallback_preview_ciphertext().to_owned(),
+            None => row.snippet.clone(),
+        };
+        let mut who = who;
+        if fallback.is_some() {
+            who.from = m::mailbox_fallback_encrypted_message().to_owned();
+            who.initials = "!".to_owned();
+        }
+        let state: Vec<&str> = [
+            (row.sender_mismatch, m::mail_row_sender_mismatch()),
+            (row.unread, m::mail_row_unread()),
+            (row.starred, m::mail_row_starred()),
+        ]
+        .into_iter()
+        .filter_map(|(on, text)| on.then_some(text))
+        .collect();
+        let mut described = state.join(", ");
+        for part in [
+            who.from.as_str(),
+            subject.as_str(),
+            time.as_str(),
+            row.snippet.as_str(),
+        ] {
+            if part.is_empty() {
+                continue;
+            }
+            if !described.is_empty() {
+                described.push_str(", ");
+            }
+            described.push_str(part);
+        }
+        Self {
+            key: key_of(&row.id),
+            id: row.id.clone().into(),
+            sender: who.from.clone().into(),
+            initials: who.initials.clone().into(),
+            slot: who.slot,
+            address: row.from_addr.clone(),
+            bimi: row.bimi_domain.clone().unwrap_or_default(),
+            forged: row.sender_mismatch,
+            fallback: fallback.is_some(),
+            who,
+            by,
+            thread,
+            invitation: row.calendar_method.is_some(),
+            attached,
+            time: time.into(),
+            wake,
+            location,
+            chips: shown,
+            more,
+            subject: subject.into(),
+            snippet: snippet.into(),
+            described: described.into(),
+            unread: row.unread,
+            starred: row.starred,
+        }
+    }
+}
+
+pub struct State {
+    pub active: bool,
+    pub hovered: bool,
+    pub caps: Caps,
+    pub arrive: Option<Look>,
+    pub acting: Option<QuickAction>,
+}
+
+fn id(name: &'static str, key: u64) -> ElementId {
+    ElementId::NamedInteger(name.into(), key)
+}
+
+fn sans(size: f32) -> gpui_kit::Div {
+    div()
+        .font_family(FONT_SANS.name)
+        .text_size(px(size * FONT_SANS.size_adjust))
+}
+
+fn mono(size: f32) -> gpui_kit::Div {
+    div()
+        .font_family(FONT_MONO.name)
+        .font_features(tabular())
+        .text_size(px(size * FONT_MONO.size_adjust))
+}
+
+fn ellipsis(el: gpui_kit::Div) -> gpui_kit::Div {
+    el.min_w_0()
+        .overflow_hidden()
+        .whitespace_nowrap()
+        .text_ellipsis()
+}
+
+pub fn render(
+    view: &RowView,
+    state: State,
+    theme: Theme,
+    list: WeakEntity<MessageList>,
+    account_id: &str,
+    window: &mut Window,
+    cx: &mut App,
+) -> AnyElement {
+    let key = view.key;
+    let c = |t| theme.color(t);
+    let bg_target = if state.active {
+        c(ColorToken::Pine100)
+    } else if state.hovered {
+        c(ColorToken::BgRaised)
+    } else {
+        Hsla::transparent_black()
+    };
+    let bg = ease_color(
+        id("row-bg", key),
+        bg_target,
+        Spec::new(FAST, EASE),
+        window,
+        cx,
+    );
+    let picture: Option<Picture> = (!view.fallback)
+        .then(|| {
+            avatars::picture(
+                cx,
+                &avatars::Message {
+                    account_id,
+                    display: &view.who.from,
+                    address: &view.address,
+                    attested: None,
+                    bimi_domain: &view.bimi,
+                },
+                &view.who,
+            )
+        })
+        .flatten();
+    let mut avatar = Avatar::new(id("row-avatar", key), view.initials.clone(), view.slot)
+        .size(LEAD)
+        .font(9.0)
+        .picture(picture)
+        .label(view.sender.clone())
+        .theme(theme);
+    if view.fallback {
+        avatar = avatar.tones(ColorToken::Danger100, ColorToken::Danger700);
+    }
+
+    let strong = view.unread;
+    let from = ellipsis(sans(13.0))
+        .flex_shrink(1.0)
+        .line_height(relative(1.35))
+        .font_weight(FontWeight(if strong { 560.0 } else { 450.0 }))
+        .text_color(c(if strong {
+            ColorToken::FgStrong
+        } else {
+            ColorToken::FgMuted
+        }))
+        .child(view.sender.clone());
+    let tick = |icon: IconName, color: ColorToken| Icon::hidden(icon).size(12.0).color(c(color));
+    let time = mono(11.0)
+        .flex_none()
+        .ml_auto()
+        .text_color(c(if view.wake.is_some() {
+            ColorToken::Brass600
+        } else if strong {
+            ColorToken::FgMuted
+        } else {
+            ColorToken::FgFaint
+        }))
+        .child(view.time.clone());
+    let star = state.caps.star.then(|| {
+        let list = list.clone();
+        let row = view.id.clone();
+        let shown = state.hovered || view.starred;
+        let tone = if view.starred {
+            ColorToken::Brass500
+        } else {
+            ColorToken::FgFaint
+        };
+        div()
+            .id(id("row-star", key))
+            .flex_none()
+            .relative()
+            .when(!shown, |el| el.opacity(0.0))
+            .cursor_pointer()
+            .on_click(move |_, window, cx| {
+                cx.stop_propagation();
+                list.update(cx, |l, cx| l.quick(&row, QuickAction::Star, window, cx))
+                    .ok();
+            })
+            .child(
+                StateIcon::new(id("row-star-icon", key), IconName::Star)
+                    .active_icon(IconName::StarSolid)
+                    .active(view.starred)
+                    .gesture(Gesture::Spin)
+                    .size(13.0)
+                    .color(Tint::Token(tone)),
+            )
+    });
+    let r1 = div()
+        .flex()
+        .items_center()
+        .gap(px(R1_GAP))
+        .min_w_0()
+        .child(from)
+        .when(view.forged, |el| {
+            el.child(tick(IconName::ShieldExclamation, ColorToken::Danger700))
+        })
+        .when_some(view.by.clone(), |el, by| {
+            el.child(
+                ellipsis(sans(11.5))
+                    .flex_shrink(1.0)
+                    .text_color(c(ColorToken::Info700))
+                    .child(by),
+            )
+        })
+        .when_some(view.thread.clone(), |el, (n, described)| {
+            el.child(
+                CountPill::new(id("row-thread", key), n, described)
+                    .strong(strong)
+                    .theme(theme),
+            )
+        })
+        .when(view.invitation, |el| {
+            el.child(tick(IconName::Calendar, ColorToken::FgFaint))
+        })
+        .when_some(view.attached.clone(), |el, (n, _)| {
+            el.child(
+                mono(10.5)
+                    .flex_none()
+                    .flex()
+                    .items_center()
+                    .gap(px(3.0))
+                    .text_color(c(ColorToken::FgFaint))
+                    .child(tick(IconName::Paperclip, ColorToken::FgFaint))
+                    .child(n),
+            )
+        })
+        .child(time)
+        .children(star);
+
+    let has_chips = view.location.is_some() || !view.chips.is_empty();
+    let chips = has_chips.then(|| {
+        div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(px(CHIP_GAP))
+            .min_w_0()
+            .max_w(relative(0.5))
+            .overflow_hidden()
+            .when_some(view.location.clone(), |el, (icon, name, described)| {
+                el.child(LocationChip::new(id("row-loc", key), icon, name, described).theme(theme))
+            })
+            .children(view.chips.iter().enumerate().map(
+                |(i, (name, described, color, partial))| {
+                    LabelChip::new(
+                        ElementId::NamedInteger("row-chip".into(), key.wrapping_add(i as u64)),
+                        name.clone(),
+                        described.clone(),
+                    )
+                    .color(*color)
+                    .partial(*partial)
+                    .theme(theme)
+                },
+            ))
+            .when_some(view.more.clone(), |el, (n, described)| {
+                el.child(MoreChip::new(id("row-more", key), n, described).theme(theme))
+            })
+    });
+    let r2 = div()
+        .mt(px(1.0))
+        .flex()
+        .items_center()
+        .gap(px(R2_GAP))
+        .min_w_0()
+        .children(chips)
+        .child(
+            ellipsis(sans(13.5))
+                .flex_shrink(1.0)
+                .line_height(relative(1.4))
+                .when(strong, |el| el.font_weight(FontWeight(550.0)))
+                .text_color(c(if strong {
+                    ColorToken::FgStrong
+                } else {
+                    ColorToken::Fg
+                }))
+                .child(view.subject.clone()),
+        )
+        .child(
+            ellipsis(sans(13.0))
+                .flex_grow(1.0)
+                .flex_shrink(999.0)
+                .line_height(relative(1.4))
+                .text_color(c(ColorToken::FgFaint))
+                .child(view.snippet.clone()),
+        );
+
+    let qa_value = animate(
+        id("row-qa", key),
+        if state.hovered { 1.0 } else { 0.0 },
+        Spec::new(FAST, EASE),
+        window,
+        cx,
+    )
+    .value;
+    let qa = (qa_value > 0.001).then(|| {
+        let shift = animate(
+            id("row-qa-shift", key),
+            if state.hovered { 0.0 } else { QA_SHIFT },
+            Spec::new(BASE, EASE_OUT),
+            window,
+            cx,
+        )
+        .value;
+        quick_panel(view, &state, theme, list.clone())
+            .absolute()
+            .top(px((ROW_HEIGHT - 1.0 - QA_SIZE) / 2.0))
+            .right(px(QA_RIGHT - shift))
+            .opacity(qa_value)
+    });
+
+    let open_list = list.clone();
+    let open_id = view.id.clone();
+    let hover_list = list.clone();
+    let hover_id = view.id.clone();
+    let mut row = div()
+        .id(ElementId::Name(view.id.clone()))
+        .size_full()
+        .relative()
+        .flex()
+        .gap(px(LEAD_GAP))
+        .pt(px(PAD_TOP))
+        .pl(px(PAD_LEFT))
+        .pr(px(PAD_RIGHT))
+        .border_b_1()
+        .border_color(c(ColorToken::BorderSoft))
+        .bg(bg)
+        .cursor_pointer()
+        .role(Role::Link)
+        .aria_label(view.described.clone())
+        .aria_selected(state.active)
+        .on_hover(move |hovered, _, cx| {
+            let id = hover_id.clone();
+            let hovered = *hovered;
+            hover_list
+                .update(cx, |l, cx| l.set_hovered(&id, hovered, cx))
+                .ok();
+        })
+        .on_click(move |_, window, cx| {
+            open_list
+                .update(cx, |l, cx| l.open(&open_id, window, cx))
+                .ok();
+        })
+        .child(div().flex_none().size(px(LEAD)).mt(px(1.0)).child(avatar))
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_col()
+                .child(r1)
+                .child(r2),
+        )
+        .when(view.unread, |el| {
+            el.child(
+                div()
+                    .absolute()
+                    .left_0()
+                    .top_0()
+                    .bottom_0()
+                    .w(px(2.0))
+                    .bg(c(ColorToken::Primary)),
+            )
+        })
+        .when(state.active, |el| {
+            el.child(
+                div()
+                    .absolute()
+                    .left_0()
+                    .top_0()
+                    .bottom_0()
+                    .w(px(2.0))
+                    .bg(c(ColorToken::Brass500)),
+            )
+        })
+        .children(qa);
+    if let Some(look) = state.arrive {
+        let mut flash = c(ColorToken::Pine100);
+        flash.a *= look.flash();
+        row = row
+            .bg(if state.active || state.hovered {
+                bg
+            } else {
+                flash
+            })
+            .look(&look);
+    }
+    row.into_any_element()
+}
+
+fn quick_panel(
+    view: &RowView,
+    state: &State,
+    theme: Theme,
+    list: WeakEntity<MessageList>,
+) -> gpui_kit::Div {
+    let key = view.key;
+    div()
+        .flex()
+        .gap(px(2.0))
+        .p(px(2.0))
+        .bg(theme.color(ColorToken::Surface))
+        .border_1()
+        .border_color(theme.color(ColorToken::BorderSoft))
+        .rounded(px(RADIUS_CONTROL))
+        .shadow(theme.shadow(ShadowToken::Md))
+        .children(quick_actions(state.caps).map(|action| {
+            let (label, icon, solid, gesture, active, danger) = match action {
+                QuickAction::Star => (
+                    if view.starred {
+                        m::mail_action_unstar()
+                    } else {
+                        m::mail_action_star()
+                    },
+                    IconName::Star,
+                    IconName::StarSolid,
+                    Gesture::Spin,
+                    view.starred,
+                    false,
+                ),
+                QuickAction::Read => (
+                    if view.unread {
+                        m::mail_action_mark_read()
+                    } else {
+                        m::mail_action_mark_unread()
+                    },
+                    IconName::Envelope,
+                    IconName::EnvelopeOpen,
+                    Gesture::Pulse,
+                    view.unread,
+                    false,
+                ),
+                QuickAction::Restore => (
+                    m::mail_action_restore(),
+                    IconName::ArrowRotateLeft,
+                    IconName::ArrowRotateLeft,
+                    Gesture::Tilt,
+                    state.acting == Some(action),
+                    false,
+                ),
+                QuickAction::Archive => (
+                    m::mail_action_archive(),
+                    IconName::BoxArchive,
+                    IconName::BoxArchiveSolid,
+                    Gesture::Drop,
+                    state.acting == Some(action),
+                    false,
+                ),
+                QuickAction::Spam => (
+                    m::mail_action_report_spam(),
+                    IconName::ShieldExclamation,
+                    IconName::ShieldExclamationSolid,
+                    Gesture::Pulse,
+                    state.acting == Some(action),
+                    false,
+                ),
+                QuickAction::Trash => (
+                    m::mail_action_trash(),
+                    IconName::TrashCan,
+                    IconName::TrashCanSolid,
+                    Gesture::Shake,
+                    state.acting == Some(action),
+                    true,
+                ),
+                QuickAction::Delete => (
+                    m::mail_action_delete_forever(),
+                    IconName::TrashCan,
+                    IconName::TrashCanSolid,
+                    Gesture::Shake,
+                    state.acting == Some(action),
+                    true,
+                ),
+            };
+            let tone = if danger {
+                ColorToken::Danger700
+            } else if action == QuickAction::Star && view.starred {
+                ColorToken::Brass500
+            } else {
+                ColorToken::FgMuted
+            };
+            let list = list.clone();
+            let row = view.id.clone();
+            let mut button = Button::new(ElementId::NamedInteger(qa_name(action).into(), key))
+                .variant(if danger {
+                    Variant::GhostDanger
+                } else {
+                    Variant::Ghost
+                })
+                .size(Size::IconSm)
+                .tooltip(label)
+                .accessibility_label(label)
+                .theme(theme)
+                .content(
+                    StateIcon::new(ElementId::NamedInteger(qa_icon(action).into(), key), icon)
+                        .active_icon(solid)
+                        .active(active)
+                        .gesture(gesture)
+                        .size(15.0)
+                        .color(Tint::Token(tone)),
+                )
+                .on_click(move |_, window, cx| {
+                    cx.stop_propagation();
+                    list.update(cx, |l, cx| l.quick(&row, action, window, cx))
+                        .ok();
+                });
+            if action == QuickAction::Star {
+                button = button.star().pressed(view.starred);
+            }
+            button
+        }))
+}
+
+fn qa_name(action: QuickAction) -> &'static str {
+    match action {
+        QuickAction::Star => "qa-star",
+        QuickAction::Read => "qa-read",
+        QuickAction::Restore => "qa-restore",
+        QuickAction::Archive => "qa-archive",
+        QuickAction::Spam => "qa-spam",
+        QuickAction::Trash => "qa-trash",
+        QuickAction::Delete => "qa-delete",
+    }
+}
+
+fn qa_icon(action: QuickAction) -> &'static str {
+    match action {
+        QuickAction::Star => "qa-star-icon",
+        QuickAction::Read => "qa-read-icon",
+        QuickAction::Restore => "qa-restore-icon",
+        QuickAction::Archive => "qa-archive-icon",
+        QuickAction::Spam => "qa-spam-icon",
+        QuickAction::Trash => "qa-trash-icon",
+        QuickAction::Delete => "qa-delete-icon",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use thelemail_i18n::dates::{DateFormat, TimeFormat};
+
+    #[test]
+    fn long_times_say_today_or_name_the_day() {
+        let mut style = DateStyle::current(DateFormat::Dmy, TimeFormat::H24);
+        style.time_zone = jiff::tz::TimeZone::UTC;
+        let now = 1_796_039_600_000;
+        let earlier_today = now - 60 * 60 * 1000;
+        let clock = format_clock(earlier_today, &style);
+        assert_eq!(
+            when_long(earlier_today, now, &style),
+            m::mailbox_when_today_at(&clock)
+        );
+        let three_days = now - 3 * DAY_MS;
+        assert_eq!(
+            when_long(three_days, now, &style),
+            m::mailbox_when_day_at(
+                format_weekday(three_days, true, &style),
+                format_clock(three_days, &style)
+            )
+        );
+        let later = now + 10 * DAY_MS;
+        assert_eq!(
+            when_long(later, now, &style),
+            m::mailbox_when_day_at(
+                format_date_short(later, &style),
+                format_clock(later, &style)
+            )
+        );
+    }
+}

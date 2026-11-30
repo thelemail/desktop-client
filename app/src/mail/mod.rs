@@ -1,4 +1,5 @@
 mod folders;
+mod list;
 mod sidebar;
 mod top_bar;
 
@@ -7,8 +8,9 @@ use std::time::Instant;
 use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
-    Render, SharedString, Styled, Subscription, Window, actions, div, px,
+    AnyElement, App, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
+    KeyDownEvent, ParentElement, Render, SharedString, Styled, Subscription, Window, actions, div,
+    px,
 };
 use thelemail_core::account::{self, AccountSettings};
 use thelemail_core::{CoreEvent, counts, drafts, scheduled};
@@ -28,13 +30,18 @@ use crate::switcher::AccountSwitcher;
 
 pub use sidebar::RAIL_WIDTH;
 
-actions!(thelemail_mail, [NewMessage]);
+actions!(
+    thelemail_mail,
+    [NewMessage, OpenMovePicker, OpenLabelPicker]
+);
 
 pub struct MailShell {
     account_id: String,
     slot: u8,
     switcher: Entity<AccountSwitcher>,
     search: Entity<InputState>,
+    list: Entity<list::MessageList>,
+    focus: FocusHandle,
     placeholder: SharedString,
     drawer: bool,
     show_more: Option<bool>,
@@ -87,6 +94,9 @@ impl MailShell {
                 cx.notify();
             }
         });
+        let list = list::new(account_id.clone(), slot, cx);
+        let focus = cx.focus_handle();
+        window.focus(&focus, cx);
         let list_width = stored_width(
             cx.global::<Services>()
                 .core()
@@ -99,6 +109,8 @@ impl MailShell {
             slot,
             switcher,
             search,
+            list,
+            focus,
             placeholder,
             drawer: false,
             show_more: None,
@@ -205,6 +217,43 @@ impl MailShell {
             }
         }
         cx.notify();
+    }
+
+    fn key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let contexts = window.context_stack();
+        if list::keys::blocked(
+            contexts
+                .iter()
+                .filter_map(|c| c.primary())
+                .map(|p| p.key.as_ref()),
+        ) {
+            return;
+        }
+        let stroke = &event.keystroke;
+        let mods = list::keys::Mods {
+            control: stroke.modifiers.control,
+            platform: stroke.modifiers.platform,
+            alt: stroke.modifiers.alt,
+            shift: stroke.modifiers.shift,
+        };
+        let route = navigator(cx).read(cx).current().clone();
+        let has_open = matches!(
+            route,
+            Route::Account {
+                page: AccountPage::Mail { id: Some(_), .. },
+                ..
+            }
+        );
+        let Some(shortcut) = list::keys::shortcut(&stroke.key, mods, has_open) else {
+            return;
+        };
+        if single_pane(current_folder(&route).as_ref()) {
+            return;
+        }
+        cx.stop_propagation();
+        window.prevent_default();
+        self.list
+            .update(cx, |list, cx| list.shortcut(shortcut, window, cx));
     }
 
     fn sync_placeholder(&mut self, wanted: SharedString, window: &mut Window, cx: &mut App) {
@@ -331,6 +380,9 @@ impl Render for MailShell {
         let drawer_open = self.drawer;
         div()
             .id("mail-app")
+            .key_context("MailApp")
+            .track_focus(&self.focus)
+            .on_key_down(cx.listener(Self::key_down))
             .size_full()
             .flex()
             .bg(theme.color(ColorToken::Bg))
@@ -378,6 +430,7 @@ fn body(
     let width = shell
         .dragging
         .unwrap_or_else(|| list_width(shell.list_width, host));
+    shell.list.update(cx, |list, _| list.set_width(width));
     let this = cx.entity().downgrade();
     div()
         .id("mail-body")
@@ -390,7 +443,8 @@ fn body(
                 .flex_none()
                 .w(px(width))
                 .border_r_1()
-                .border_color(theme.color(ColorToken::BorderSoft)),
+                .border_color(theme.color(ColorToken::BorderSoft))
+                .child(shell.list.clone()),
         )
         .child(pane().flex_1().min_w_0())
         .child(

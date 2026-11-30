@@ -63,6 +63,7 @@ pub fn render(
     });
     div()
         .id("mail-rail")
+        .key_context("MailNav")
         .w(px(RAIL_WIDTH))
         .h_full()
         .flex_none()
