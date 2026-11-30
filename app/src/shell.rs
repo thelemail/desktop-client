@@ -55,6 +55,7 @@ pub struct Shell {
     scope: Entity<ScopePrompt>,
     switcher: Option<Entity<AccountSwitcher>>,
     mail: Option<Entity<MailShell>>,
+    mail_timed: bool,
     timed: Option<u64>,
     frame: FrameSaver,
     #[cfg(debug_assertions)]
@@ -109,6 +110,7 @@ impl Shell {
             scope,
             switcher: None,
             mail: None,
+            mail_timed: false,
             timed: None,
             frame: FrameSaver::default(),
             #[cfg(debug_assertions)]
@@ -328,7 +330,9 @@ impl Render for Shell {
             let shell = match &self.mail {
                 Some(shell) if shell.read(cx).is_for(&account_id, slot) => shell.clone(),
                 _ => {
-                    let shell = mail::new(account_id, slot, switcher, window, cx);
+                    let cold = (!self.mail_timed).then(|| self.gate.read(cx).started_at());
+                    self.mail_timed = true;
+                    let shell = mail::new(account_id, slot, switcher, cold, window, cx);
                     self.mail = Some(shell.clone());
                     shell
                 }

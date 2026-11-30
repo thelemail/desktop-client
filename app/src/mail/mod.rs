@@ -2,6 +2,8 @@ mod folders;
 mod sidebar;
 mod top_bar;
 
+use std::time::Instant;
+
 use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
@@ -38,6 +40,7 @@ pub struct MailShell {
     show_more: Option<bool>,
     list_width: Option<f32>,
     dragging: Option<f32>,
+    cold: Option<Instant>,
     _events: Subscription,
 }
 
@@ -45,10 +48,11 @@ pub fn new(
     account_id: String,
     slot: u8,
     switcher: Entity<AccountSwitcher>,
+    cold: Option<Instant>,
     window: &mut Window,
     cx: &mut App,
 ) -> Entity<MailShell> {
-    cx.new(|cx| MailShell::new(account_id, slot, switcher, window, cx))
+    cx.new(|cx| MailShell::new(account_id, slot, switcher, cold, window, cx))
 }
 
 impl MailShell {
@@ -56,6 +60,7 @@ impl MailShell {
         account_id: String,
         slot: u8,
         switcher: Entity<AccountSwitcher>,
+        cold: Option<Instant>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -99,6 +104,7 @@ impl MailShell {
             show_more: None,
             list_width,
             dragging: None,
+            cold,
             _events: events,
         };
         shell.load(cx);
@@ -211,6 +217,10 @@ impl MailShell {
     }
 }
 
+fn data_ready(core: &thelemail_core::Core, account_id: &str) -> bool {
+    core.counts().data(account_id).is_some()
+}
+
 fn save_width(width: Option<u32>, cx: &mut App) {
     let core = cx.global::<Services>().core().clone();
     cx.global::<Services>().runtime().spawn_blocking(move || {
@@ -272,6 +282,18 @@ impl Render for MailShell {
         );
         self.sync_placeholder(wanted.into(), window, cx);
 
+        if data_ready(&core, &self.account_id)
+            && let Some(start) = self.cold.take()
+        {
+            window.on_next_frame(move |window, _| {
+                window.on_next_frame(move |_, _| {
+                    tracing::info!(
+                        "mail: frame painted in {:.1} ms",
+                        start.elapsed().as_secs_f64() * 1000.0
+                    );
+                });
+            });
+        }
         let data = sidebar::Data {
             folder: folder.clone(),
             counts: core.counts().data(&self.account_id),

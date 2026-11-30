@@ -152,6 +152,10 @@ impl Gate {
         self.active.as_deref()
     }
 
+    pub fn started_at(&self) -> Instant {
+        self.started_at
+    }
+
     pub fn switch(&self) -> Option<&Switch> {
         self.switch.as_ref()
     }
