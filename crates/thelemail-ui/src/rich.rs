@@ -11,6 +11,18 @@ use crate::tokens::{ColorToken, FONT_MONO};
 
 const LINKS: [&str; 5] = ["link", "a", "retry", "terms", "privacy"];
 const MONO: [&str; 3] = ["mono", "code", "addr"];
+const WORD_JOINER: char = '\u{2060}';
+
+fn unbreakable(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        out.push(c);
+        if matches!(c, '-' | '/') {
+            out.push(WORD_JOINER);
+        }
+    }
+    out
+}
 
 pub struct Spans {
     text: SharedString,
@@ -23,7 +35,11 @@ impl Spans {
         let mut tagged = Vec::new();
         for run in rich.runs() {
             let start = text.len();
-            text.push_str(&run.text);
+            if run.tag.is_some_and(|tag| MONO.contains(&tag)) {
+                text.push_str(&unbreakable(&run.text));
+            } else {
+                text.push_str(&run.text);
+            }
             if let Some(tag) = run.tag
                 && !run.text.is_empty()
             {
@@ -118,5 +134,13 @@ mod tests {
             .collect();
         assert_eq!(ranges, vec![9..27]);
         assert_eq!(&spans.text[9..27], "ada@thelemail.test");
+    }
+
+    #[test]
+    fn an_address_never_breaks_at_its_hyphen() {
+        let rich = thelemail_i18n::Rich::parse("For <addr>the103-second@x.test</addr> - now");
+        let spans = Spans::new(&rich);
+        assert!(spans.text.contains("the103-\u{2060}second@x.test"));
+        assert!(spans.text.ends_with(" - now"));
     }
 }
