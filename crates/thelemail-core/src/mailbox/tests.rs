@@ -1,0 +1,1404 @@
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use serde_json::{Value, json as j};
+use tokio::sync::oneshot;
+
+use super::*;
+use crate::api::messages::Sort;
+use crate::stub::{ACCOUNT, Reply, Seen, Stub, error, json, no_content};
+
+enum Step {
+    Now(String),
+    Gate(oneshot::Receiver<String>),
+}
+
+type Route = (String, String, VecDeque<Step>);
+
+#[derive(Clone, Default)]
+struct Script {
+    steps: Arc<Mutex<Vec<Route>>>,
+}
+
+impl Script {
+    fn on(&self, method: &str, prefix: &str, reply: String) -> &Self {
+        self.push(method, prefix, Step::Now(reply));
+        self
+    }
+
+    fn gate(&self, method: &str, prefix: &str) -> oneshot::Sender<String> {
+        let (tx, rx) = oneshot::channel();
+        self.push(method, prefix, Step::Gate(rx));
+        tx
+    }
+
+    fn push(&self, method: &str, prefix: &str, step: Step) {
+        let mut steps = self.steps.lock().expect("script");
+        match steps
+            .iter_mut()
+            .find(|(m, p, _)| m == method && p == prefix)
+        {
+            Some((_, _, queue)) => queue.push_back(step),
+            None => steps.push((method.to_owned(), prefix.to_owned(), VecDeque::from([step]))),
+        }
+    }
+
+    fn reply(&self, seen: &Seen) -> Reply {
+        let step = {
+            let mut steps = self.steps.lock().expect("script");
+            steps
+                .iter_mut()
+                .filter(|(m, p, _)| *m == seen.method && seen.path.starts_with(p.as_str()))
+                .max_by_key(|(_, p, _)| p.len())
+                .and_then(|(_, _, queue)| queue.pop_front())
+        };
+        Box::pin(async move {
+            match step {
+                Some(Step::Now(reply)) => reply,
+                Some(Step::Gate(rx)) => rx
+                    .await
+                    .unwrap_or_else(|_| error("500 Internal Server Error", "gone")),
+                None => error("500 Internal Server Error", "unscripted"),
+            }
+        })
+    }
+}
+
+struct Rig {
+    stub: Stub,
+    core: Arc<Core>,
+    script: Script,
+}
+
+impl Rig {
+    async fn new() -> Self {
+        let script = Script::default();
+        let routes = script.clone();
+        let stub = Stub::start_async(move |seen, _| routes.reply(seen)).await;
+        let core = Arc::new(Core::with_net(
+            thelemail_api::Net::new(stub.config()).expect("net"),
+        ));
+        core.auth()
+            .adopt(ACCOUNT, "held", Duration::from_secs(900), None);
+        Self { stub, core, script }
+    }
+
+    fn with_mirror(self) -> Self {
+        let conn = rusqlite::Connection::open_in_memory().expect("db");
+        thelemail_store::migrations::migrate(&conn).expect("migrate");
+        self.core
+            .mirror()
+            .adopt_connection(ACCOUNT, conn)
+            .expect("adopt");
+        self
+    }
+
+    fn mirror_row(&self, id: &str, state: &str, stored_at: &str) {
+        self.core
+            .mirror()
+            .with_conn(ACCOUNT, |conn| {
+                conn.execute(
+                    "INSERT INTO messages (id, direction, mailbox_state, stored_at, subject, \
+                     sender_display, sender_address, snippet, read, synced_at) \
+                     VALUES (?1,'received',?2,?3,?1,'','','',1,'2026-08-31T10:00:00Z')",
+                    rusqlite::params![id, state, stored_at],
+                )
+                .map(drop)
+                .map_err(|e| e.to_string())
+            })
+            .expect("mirror row");
+    }
+
+    fn mirror_sql(&self, sql: &str) {
+        self.core
+            .mirror()
+            .with_conn(ACCOUNT, |conn| {
+                conn.execute_batch(sql).map_err(|e| e.to_string())
+            })
+            .expect("mirror sql");
+    }
+
+    fn snap(&self, query: &ViewQuery) -> StreamSnapshot {
+        self.core.mailbox().snapshot(ACCOUNT, query)
+    }
+
+    fn ids(&self, query: &ViewQuery) -> Vec<String> {
+        self.snap(query).rows.iter().map(|r| r.id.clone()).collect()
+    }
+
+    fn hits(&self, prefix: &str) -> usize {
+        self.stub
+            .requests()
+            .iter()
+            .filter(|s| s.path.starts_with(prefix))
+            .count()
+    }
+
+    async fn until(&self, what: &str, f: impl Fn(&Self) -> bool) {
+        for _ in 0..400 {
+            if f(self) {
+                return;
+            }
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        panic!("timed out waiting for {what}");
+    }
+}
+
+fn sent() -> ViewQuery {
+    ViewQuery::of(MailFolder::System(SystemFolder::Sent))
+}
+
+fn inbox() -> ViewQuery {
+    ViewQuery::of(MailFolder::INBOX)
+}
+
+fn trash() -> ViewQuery {
+    ViewQuery::of(MailFolder::System(SystemFolder::Trash))
+}
+
+fn item(id: &str, stored_at: &str, extra: Value) -> Value {
+    let mut base = j!({
+        "id": id,
+        "direction": "sent",
+        "mailboxState": "inbox",
+        "storedAt": stored_at,
+        "read": true,
+        "starred": false,
+        "returnsToArchive": false,
+    });
+    if let (Some(base), Some(extra)) = (base.as_object_mut(), extra.as_object()) {
+        for (k, v) in extra {
+            base.insert(k.clone(), v.clone());
+        }
+    }
+    base
+}
+
+fn row(id: &str) -> Value {
+    item(id, "2026-08-20T12:00:00Z", j!({}))
+}
+
+fn page(items: &[Value], cursor: Option<&str>) -> String {
+    json(
+        "200 OK",
+        &j!({"items": items, "nextCursor": cursor}).to_string(),
+    )
+}
+
+fn threads(items: &[(Value, u64, u64)], cursor: Option<&str>) -> String {
+    let items: Vec<Value> = items
+        .iter()
+        .map(|(latest, count, unread)| {
+            j!({
+                "threadKey": latest["threadRootId"].as_str().unwrap_or(latest["id"].as_str().unwrap_or_default()),
+                "latest": latest,
+                "messageCount": count,
+                "unreadCount": unread,
+                "hasAttachments": false,
+                "starred": false,
+                "labelCounts": {}
+            })
+        })
+        .collect();
+    json(
+        "200 OK",
+        &j!({"items": items, "nextCursor": cursor}).to_string(),
+    )
+}
+
+fn state(id: &str, mailbox: &str, extra: Value) -> String {
+    let mut base = j!({
+        "id": id,
+        "mailboxState": mailbox,
+        "returnsToArchive": false,
+        "starred": false,
+        "read": true,
+    });
+    if let (Some(base), Some(extra)) = (base.as_object_mut(), extra.as_object()) {
+        for (k, v) in extra {
+            base.insert(k.clone(), v.clone());
+        }
+    }
+    json("200 OK", &base.to_string())
+}
+
+fn spawn_ensure(rig: &Rig, query: &ViewQuery) -> tokio::task::JoinHandle<()> {
+    let core = rig.core.clone();
+    let query = query.clone();
+    tokio::spawn(async move { ensure_loaded(&core, ACCOUNT, &query).await })
+}
+
+#[tokio::test]
+async fn a_stream_never_fetched_is_not_loaded_rather_than_empty() {
+    let rig = Rig::new().await;
+    let snap = rig.snap(&sent());
+    assert!(!snap.loaded);
+    assert!(snap.rows.is_empty());
+}
+
+#[tokio::test]
+async fn it_is_loading_then_loaded_and_empty_and_does_not_refetch_an_empty_folder() {
+    let rig = Rig::new().await;
+    let gate = rig.script.gate("GET", "/v1/messages?");
+    let task = spawn_ensure(&rig, &sent());
+    rig.until("the request", |r| r.hits("/v1/messages?") == 1)
+        .await;
+    let snap = rig.snap(&sent());
+    assert!(snap.loading);
+    assert!(!snap.loaded);
+    gate.send(page(&[], None)).expect("gate");
+    task.await.expect("task");
+    let snap = rig.snap(&sent());
+    assert!(snap.loaded && !snap.loading && snap.rows.is_empty());
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    assert_eq!(rig.hits("/v1/messages?"), 1);
+}
+
+#[tokio::test]
+async fn a_failed_first_load_stays_an_error_and_only_retry_refetches() {
+    let rig = Rig::new().await;
+    rig.script
+        .on(
+            "GET",
+            "/v1/messages?",
+            error("503 Service Unavailable", "offline"),
+        )
+        .on("GET", "/v1/messages?", page(&[row("a")], None));
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    let snap = rig.snap(&sent());
+    assert!(!snap.loaded);
+    assert!(snap.load_error.is_some());
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    assert_eq!(rig.hits("/v1/messages?"), 1);
+    retry(&rig.core, ACCOUNT, &sent()).await;
+    let snap = rig.snap(&sent());
+    assert!(snap.loaded && snap.load_error.is_none());
+    assert_eq!(rig.ids(&sent()), ["a"]);
+}
+
+#[tokio::test]
+async fn a_failed_refresh_keeps_the_rows_and_marks_the_error() {
+    let rig = Rig::new().await;
+    rig.script
+        .on("GET", "/v1/messages?", page(&[row("a")], None));
+    let gate = rig.script.gate("GET", "/v1/messages?");
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    let core = rig.core.clone();
+    let task = tokio::spawn(async move { refresh(&core, ACCOUNT, &[sent()]).await });
+    rig.until("the refresh", |r| r.hits("/v1/messages?") == 2)
+        .await;
+    let snap = rig.snap(&sent());
+    assert!(snap.refreshing && !snap.loading);
+    gate.send(error("500 Internal Server Error", "down"))
+        .expect("gate");
+    task.await.expect("task");
+    let snap = rig.snap(&sent());
+    assert_eq!(rig.ids(&sent()), ["a"]);
+    assert!(snap.loaded && !snap.refreshing);
+    assert!(snap.load_error.is_some());
+}
+
+#[tokio::test]
+async fn a_failed_next_page_is_reported_apart_from_the_list() {
+    let rig = Rig::new().await;
+    rig.script
+        .on("GET", "/v1/messages?", page(&[row("a")], Some("c2")))
+        .on(
+            "GET",
+            "/v1/messages?",
+            error("500 Internal Server Error", "page"),
+        );
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    load_more(&rig.core, ACCOUNT, &sent()).await;
+    let snap = rig.snap(&sent());
+    assert!(snap.load_error.is_none());
+    assert!(snap.more_error.is_some());
+    assert!(!snap.loading_more);
+    assert!(rig.stub.requests()[1].path.contains("cursor=c2"));
+}
+
+#[tokio::test]
+async fn an_older_first_page_that_lands_after_a_newer_one_is_dropped() {
+    let rig = Rig::new().await;
+    let old = rig.script.gate("GET", "/v1/messages?");
+    rig.script
+        .on("GET", "/v1/messages?", page(&[row("new")], None));
+    let task = spawn_ensure(&rig, &sent());
+    rig.until("the first load", |r| r.hits("/v1/messages?") == 1)
+        .await;
+    refresh(&rig.core, ACCOUNT, &[sent()]).await;
+    old.send(page(&[row("old")], None)).expect("gate");
+    task.await.expect("task");
+    assert_eq!(rig.ids(&sent()), ["new"]);
+}
+
+#[tokio::test]
+async fn an_optimistic_change_made_during_a_refresh_is_kept() {
+    let rig = Rig::new().await;
+    rig.script
+        .on("GET", "/v1/messages?", page(&[row("a")], None));
+    let gate = rig.script.gate("GET", "/v1/messages?");
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    let core = rig.core.clone();
+    let task = tokio::spawn(async move { refresh(&core, ACCOUNT, &[sent()]).await });
+    rig.until("the refresh", |r| r.hits("/v1/messages?") == 2)
+        .await;
+    patch(
+        &rig.core,
+        ACCOUNT,
+        "a",
+        &Patch {
+            starred: Some(true),
+            ..Patch::default()
+        },
+    );
+    gate.send(page(&[row("a")], None)).expect("gate");
+    task.await.expect("task");
+    assert!(rig.core.mailbox().find(ACCOUNT, "a").expect("a").starred);
+}
+
+#[tokio::test]
+async fn a_row_moved_away_during_a_refresh_does_not_come_back() {
+    let rig = Rig::new().await;
+    let b = item("b", "2026-08-19T12:00:00Z", j!({}));
+    rig.script
+        .on("GET", "/v1/messages?", page(&[row("a"), b.clone()], None));
+    let gate = rig.script.gate("GET", "/v1/messages?");
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    let core = rig.core.clone();
+    let task = tokio::spawn(async move { refresh(&core, ACCOUNT, &[sent()]).await });
+    rig.until("the refresh", |r| r.hits("/v1/messages?") == 2)
+        .await;
+    patch(
+        &rig.core,
+        ACCOUNT,
+        "a",
+        &Patch {
+            folder: Some(MailFolder::System(SystemFolder::Trash)),
+            ..Patch::default()
+        },
+    );
+    gate.send(page(&[row("a"), b], None)).expect("gate");
+    task.await.expect("task");
+    assert_eq!(rig.ids(&sent()), ["b"]);
+}
+
+#[tokio::test]
+async fn a_page_that_lands_after_the_account_is_forgotten_is_dropped() {
+    let rig = Rig::new().await;
+    let gate = rig.script.gate("GET", "/v1/messages?");
+    let task = spawn_ensure(&rig, &sent());
+    rig.until("the request", |r| r.hits("/v1/messages?") == 1)
+        .await;
+    rig.core.mailbox().forget(ACCOUNT);
+    gate.send(page(&[row("a")], None)).expect("gate");
+    task.await.expect("task");
+    assert!(!rig.snap(&sent()).loaded);
+}
+
+#[tokio::test]
+async fn a_reloaded_first_page_clears_a_stale_next_page_spinner() {
+    let rig = Rig::new().await;
+    rig.script
+        .on("GET", "/v1/messages?", page(&[row("a")], Some("c2")));
+    let more = rig.script.gate("GET", "/v1/messages?");
+    rig.script
+        .on("GET", "/v1/messages?", page(&[row("a")], Some("c2")));
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    let core = rig.core.clone();
+    let task = tokio::spawn(async move { load_more(&core, ACCOUNT, &sent()).await });
+    rig.until("the next page", |r| r.hits("/v1/messages?") == 2)
+        .await;
+    refresh(&rig.core, ACCOUNT, &[sent()]).await;
+    more.send(page(&[item("z", "2026-08-01T12:00:00Z", j!({}))], None))
+        .expect("gate");
+    task.await.expect("task");
+    let snap = rig.snap(&sent());
+    assert!(!snap.loading_more);
+    assert_eq!(rig.ids(&sent()), ["a"]);
+}
+
+#[tokio::test]
+async fn a_lookup_tells_a_missing_message_from_a_failed_fetch() {
+    let rig = Rig::new().await;
+    rig.script
+        .on(
+            "GET",
+            "/v1/messages/gone",
+            error("404 Not Found", "not_found"),
+        )
+        .on(
+            "GET",
+            "/v1/messages/flaky",
+            error("502 Bad Gateway", "network"),
+        );
+    assert_eq!(resolve(&rig.core, ACCOUNT, "gone").await, Lookup::Missing);
+    assert!(matches!(
+        resolve(&rig.core, ACCOUNT, "flaky").await,
+        Lookup::Error(Some(_))
+    ));
+}
+
+#[tokio::test]
+async fn a_found_lookup_is_pinned_and_served_from_cache() {
+    let rig = Rig::new().await;
+    rig.script.on(
+        "GET",
+        "/v1/messages/m1",
+        json(
+            "200 OK",
+            &item("m1", "2026-08-20T12:00:00Z", j!({"attachments": []})).to_string(),
+        ),
+    );
+    let Lookup::Found(found) = resolve(&rig.core, ACCOUNT, "m1").await else {
+        panic!("found");
+    };
+    assert_eq!(found.id, "m1");
+    assert_eq!(
+        rig.core.mailbox().pinned(ACCOUNT).map(|p| p.id),
+        Some("m1".into())
+    );
+    assert!(matches!(
+        resolve(&rig.core, ACCOUNT, "m1").await,
+        Lookup::Found(_)
+    ));
+    assert_eq!(rig.hits("/v1/messages/m1"), 1);
+}
+
+#[tokio::test]
+async fn counts_asked_for_during_a_fetch_are_fetched_again_so_the_last_answer_wins() {
+    let rig = Rig::new().await;
+    let first = rig.script.gate("GET", "/v1/messages/counts");
+    rig.script.on(
+        "GET",
+        "/v1/messages/counts",
+        json(
+            "200 OK",
+            r#"{"inbox":5,"starred":0,"spam":0,"snoozed":0,"drafts":0}"#,
+        ),
+    );
+    let core = rig.core.clone();
+    let task = tokio::spawn(async move { crate::counts::load(&core, ACCOUNT).await });
+    rig.until("the counts", |r| r.hits("/v1/messages/counts") == 1)
+        .await;
+    crate::counts::load(&rig.core, ACCOUNT).await;
+    crate::counts::load(&rig.core, ACCOUNT).await;
+    first
+        .send(json(
+            "200 OK",
+            r#"{"inbox":9,"starred":0,"spam":0,"snoozed":0,"drafts":0}"#,
+        ))
+        .expect("gate");
+    task.await.expect("task");
+    assert_eq!(rig.hits("/v1/messages/counts"), 2);
+    assert_eq!(rig.core.counts().data(ACCOUNT).expect("counts").inbox, 5);
+}
+
+#[tokio::test]
+async fn an_optimistic_read_moves_the_inbox_badge() {
+    let rig = Rig::new().await;
+    rig.script
+        .on(
+            "GET",
+            "/v1/messages/counts",
+            json(
+                "200 OK",
+                r#"{"inbox":3,"starred":0,"spam":0,"snoozed":0,"drafts":0}"#,
+            ),
+        )
+        .on(
+            "GET",
+            "/v1/threads?",
+            threads(
+                &[(
+                    item(
+                        "r1",
+                        "2026-08-20T12:00:00Z",
+                        j!({"direction": "received", "read": false}),
+                    ),
+                    1,
+                    1,
+                )],
+                None,
+            ),
+        );
+    crate::counts::load(&rig.core, ACCOUNT).await;
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    patch(
+        &rig.core,
+        ACCOUNT,
+        "r1",
+        &Patch {
+            unread: Some(false),
+            ..Patch::default()
+        },
+    );
+    assert_eq!(rig.core.counts().data(ACCOUNT).expect("counts").inbox, 2);
+}
+
+#[tokio::test]
+async fn the_mirror_is_shown_before_the_server_answers() {
+    let rig = Rig::new().await.with_mirror();
+    rig.mirror_row("m1", "inbox", "2026-08-20T12:00:00Z");
+    let gate = rig.script.gate("GET", "/v1/threads?");
+    let task = spawn_ensure(&rig, &inbox());
+    rig.until("the seed", |r| r.snap(&inbox()).loaded).await;
+    let snap = rig.snap(&inbox());
+    assert!(snap.refreshing);
+    assert_eq!(rig.ids(&inbox()), ["m1"]);
+    gate.send(threads(
+        &[(
+            item("s1", "2026-08-21T12:00:00Z", j!({"direction": "received"})),
+            1,
+            0,
+        )],
+        None,
+    ))
+    .expect("gate");
+    task.await.expect("task");
+    let snap = rig.snap(&inbox());
+    assert!(!snap.refreshing && !snap.offline);
+    assert_eq!(
+        rig.ids(&inbox()),
+        ["s1"],
+        "mirror rows past the first page are dropped"
+    );
+}
+
+#[tokio::test]
+async fn a_change_made_to_a_mirror_row_survives_the_server_page() {
+    let rig = Rig::new().await.with_mirror();
+    rig.mirror_row("m1", "inbox", "2026-08-20T12:00:00Z");
+    let gate = rig.script.gate("GET", "/v1/threads?");
+    let task = spawn_ensure(&rig, &inbox());
+    rig.until("the seed", |r| r.snap(&inbox()).loaded).await;
+    patch(
+        &rig.core,
+        ACCOUNT,
+        "m1",
+        &Patch {
+            starred: Some(true),
+            ..Patch::default()
+        },
+    );
+    gate.send(threads(
+        &[(
+            item("m1", "2026-08-20T12:00:00Z", j!({"direction": "received"})),
+            1,
+            0,
+        )],
+        None,
+    ))
+    .expect("gate");
+    task.await.expect("task");
+    assert!(rig.core.mailbox().find(ACCOUNT, "m1").expect("row").starred);
+}
+
+#[tokio::test]
+async fn an_empty_mirror_is_not_shown_as_an_empty_folder() {
+    let rig = Rig::new().await.with_mirror();
+    let gate = rig.script.gate("GET", "/v1/threads?");
+    let task = spawn_ensure(&rig, &inbox());
+    rig.until("the request", |r| r.hits("/v1/threads?") == 1)
+        .await;
+    let snap = rig.snap(&inbox());
+    assert!(snap.loading && !snap.loaded);
+    gate.send(threads(&[], None)).expect("gate");
+    task.await.expect("task");
+    assert!(rig.snap(&inbox()).loaded);
+}
+
+#[tokio::test]
+async fn a_failed_load_keeps_the_mirror_rows_offline_until_a_later_success() {
+    let rig = Rig::new().await.with_mirror();
+    rig.mirror_row("m1", "inbox", "2026-08-20T12:00:00Z");
+    rig.script
+        .on("GET", "/v1/threads?", error("502 Bad Gateway", "network"))
+        .on(
+            "GET",
+            "/v1/threads?",
+            threads(
+                &[(
+                    item("m1", "2026-08-20T12:00:00Z", j!({"direction": "received"})),
+                    1,
+                    0,
+                )],
+                None,
+            ),
+        );
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    let snap = rig.snap(&inbox());
+    assert!(snap.loaded && snap.offline && snap.exhausted);
+    assert!(snap.load_error.is_none());
+    assert_eq!(rig.ids(&inbox()), ["m1"]);
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    assert_eq!(rig.hits("/v1/threads?"), 1);
+    retry(&rig.core, ACCOUNT, &inbox()).await;
+    let snap = rig.snap(&inbox());
+    assert!(snap.loaded && !snap.offline);
+}
+
+#[tokio::test]
+async fn a_mirror_thread_is_one_row_with_its_aggregates() {
+    let rig = Rig::new().await.with_mirror();
+    rig.mirror_row("a1", "inbox", "2026-08-01T12:00:00Z");
+    rig.mirror_row("a2", "inbox", "2026-08-02T12:00:00Z");
+    rig.mirror_sql("UPDATE messages SET thread_root_id = 'a1', read = 0 WHERE id = 'a2'");
+    let gate = rig.script.gate("GET", "/v1/threads?");
+    let task = spawn_ensure(&rig, &inbox());
+    rig.until("the seed", |r| r.snap(&inbox()).loaded).await;
+    let rows = rig.snap(&inbox()).rows;
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].id, "a2");
+    assert_eq!(rows[0].thread_root_id.as_deref(), Some("a1"));
+    assert_eq!(rows[0].thread_count, Some(2));
+    assert!(rows[0].unread);
+    drop(gate);
+    task.await.expect("task");
+}
+
+#[tokio::test]
+async fn a_failed_action_rolls_back_every_field_it_touched() {
+    let rig = Rig::new().await;
+    rig.script
+        .on(
+            "GET",
+            "/v1/threads?",
+            threads(
+                &[(
+                    item(
+                        "t1",
+                        "2026-08-20T12:00:00Z",
+                        j!({"direction": "received", "mailboxState": "trash", "returnsToArchive": true, "read": true}),
+                    ),
+                    1,
+                    0,
+                )],
+                None,
+            ),
+        )
+        .on("POST", "/v1/messages/t1/restore", error("500 Internal Server Error", "x"))
+        .on("DELETE", "/v1/messages/t1/read", error("500 Internal Server Error", "x"));
+    ensure_loaded(&rig.core, ACCOUNT, &trash()).await;
+    let err = act(&rig.core, ACCOUNT, "t1", Verb::Restore).await;
+    assert!(matches!(err, Err(ActionError::Failed(_))));
+    let row = rig
+        .core
+        .mailbox()
+        .find(ACCOUNT, "t1")
+        .expect("back in trash");
+    assert!(row.folder.is(SystemFolder::Trash));
+    assert!(row.returns_to_archive);
+    assert!(act(&rig.core, ACCOUNT, "t1", Verb::Unread).await.is_err());
+    assert!(!rig.core.mailbox().find(ACCOUNT, "t1").expect("row").unread);
+}
+
+#[tokio::test]
+async fn restore_goes_to_archive_when_the_home_folder_is_gone() {
+    let rig = Rig::new().await;
+    let gate = rig.script.gate("POST", "/v1/messages/t1/restore");
+    rig.script
+        .on(
+            "GET",
+            "/v1/mail/collections",
+            json("200 OK", r#"{"collections":[]}"#),
+        )
+        .on(
+            "GET",
+            "/v1/threads?",
+            threads(
+                &[(
+                    item(
+                        "t1",
+                        "2026-08-20T12:00:00Z",
+                        j!({"direction": "received", "mailboxState": "trash", "returnsToArchive": true}),
+                    ),
+                    1,
+                    0,
+                )],
+                None,
+            ),
+        );
+    crate::collections::load(&rig.core, ACCOUNT).await;
+    ensure_loaded(&rig.core, ACCOUNT, &trash()).await;
+    let core = rig.core.clone();
+    let task = tokio::spawn(async move { act(&core, ACCOUNT, "t1", Verb::Restore).await });
+    rig.until("the restore", |r| r.hits("/v1/messages/t1/restore") == 1)
+        .await;
+    let row = rig.core.mailbox().find_any(ACCOUNT, "t1").expect("row");
+    assert!(row.folder.is(SystemFolder::Archive));
+    assert!(!row.returns_to_archive);
+    gate.send(state("t1", "archive", j!({}))).expect("gate");
+    task.await.expect("task").expect("restored");
+}
+
+#[tokio::test]
+async fn a_confirmed_action_writes_the_server_state_to_the_mirror() {
+    let rig = Rig::new().await.with_mirror();
+    rig.mirror_row("m1", "inbox", "2026-08-20T12:00:00Z");
+    rig.script
+        .on(
+            "GET",
+            "/v1/threads?",
+            threads(
+                &[(
+                    item("m1", "2026-08-20T12:00:00Z", j!({"direction": "received"})),
+                    1,
+                    0,
+                )],
+                None,
+            ),
+        )
+        .on(
+            "POST",
+            "/v1/messages/m1/star",
+            state("m1", "inbox", j!({"starred": true})),
+        );
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    act(&rig.core, ACCOUNT, "m1", Verb::Star)
+        .await
+        .expect("starred");
+    assert!(rig.core.mailbox().find(ACCOUNT, "m1").expect("row").starred);
+    rig.until("the mirror write", |r| {
+        r.core
+            .mirror()
+            .with_conn(ACCOUNT, |conn| {
+                conn.query_row("SELECT starred FROM messages WHERE id = 'm1'", [], |row| {
+                    row.get::<_, i64>(0)
+                })
+                .map_err(|e| e.to_string())
+            })
+            .unwrap_or(0)
+            == 1
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn a_thread_action_reaches_only_the_eligible_members() {
+    let rig = Rig::new().await;
+    rig.script
+        .on(
+            "GET",
+            "/v1/threads?",
+            threads(
+                &[(
+                    item(
+                        "m2",
+                        "2026-08-20T12:00:00Z",
+                        j!({"direction": "received", "threadRootId": "m1", "threadCount": 2}),
+                    ),
+                    2,
+                    0,
+                )],
+                None,
+            ),
+        )
+        .on(
+            "GET",
+            "/v1/messages/m2/thread",
+            json(
+                "200 OK",
+                &j!({"threadRootId": "m1", "items": [
+                    item("m1", "2026-08-19T12:00:00Z", j!({"mailboxState": "archive"})),
+                    item("m2", "2026-08-20T12:00:00Z", j!({"direction": "received"}))
+                ]})
+                .to_string(),
+            ),
+        )
+        .on(
+            "POST",
+            "/v1/messages/m2/archive",
+            state("m2", "archive", j!({})),
+        );
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    act(&rig.core, ACCOUNT, "m2", Verb::Archive)
+        .await
+        .expect("archived");
+    assert_eq!(rig.hits("/v1/messages/m1/archive"), 0);
+    assert_eq!(rig.hits("/v1/messages/m2/archive"), 1);
+    assert!(rig.ids(&inbox()).is_empty());
+}
+
+#[tokio::test]
+async fn undoing_a_trash_restores_the_message() {
+    let rig = Rig::new().await;
+    rig.script
+        .on(
+            "GET",
+            "/v1/threads?",
+            threads(
+                &[(
+                    item("m1", "2026-08-20T12:00:00Z", j!({"direction": "received"})),
+                    1,
+                    0,
+                )],
+                None,
+            ),
+        )
+        .on(
+            "POST",
+            "/v1/messages/m1/trash",
+            state("m1", "trash", j!({})),
+        )
+        .on(
+            "POST",
+            "/v1/messages/m1/restore",
+            state("m1", "inbox", j!({})),
+        );
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    let undo_token = act(&rig.core, ACCOUNT, "m1", Verb::Trash)
+        .await
+        .expect("trashed")
+        .expect("undo");
+    assert!(rig.ids(&inbox()).is_empty());
+    undo(&rig.core, ACCOUNT, undo_token).await.expect("undone");
+    assert_eq!(rig.ids(&inbox()), ["m1"]);
+}
+
+#[tokio::test]
+async fn a_bulk_move_rolls_back_when_the_batch_fails() {
+    let rig = Rig::new().await;
+    rig.script
+        .on(
+            "GET",
+            "/v1/threads?",
+            threads(
+                &[(
+                    item("m1", "2026-08-20T12:00:00Z", j!({"direction": "received"})),
+                    1,
+                    0,
+                )],
+                None,
+            ),
+        )
+        .on(
+            "POST",
+            "/v1/mail/batch/move",
+            error("500 Internal Server Error", "x"),
+        )
+        .on(
+            "GET",
+            "/v1/threads?",
+            threads(
+                &[(
+                    item("m1", "2026-08-20T12:00:00Z", j!({"direction": "received"})),
+                    1,
+                    0,
+                )],
+                None,
+            ),
+        );
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    let outcome = move_many(
+        &rig.core,
+        ACCOUNT,
+        &["m1".into()],
+        MoveTarget::Archive,
+        true,
+    )
+    .await;
+    assert_eq!(outcome, MoveOutcome { ok: 0, failed: 1 });
+    assert_eq!(rig.ids(&inbox()), ["m1"]);
+}
+
+#[tokio::test]
+async fn labels_apply_at_once_and_take_the_server_answer() {
+    let rig = Rig::new().await;
+    rig.script
+        .on(
+            "GET",
+            "/v1/threads?",
+            threads(
+                &[(
+                    item("m1", "2026-08-20T12:00:00Z", j!({"direction": "received"})),
+                    1,
+                    0,
+                )],
+                None,
+            ),
+        )
+        .on(
+            "POST",
+            "/v1/mail/batch/labels",
+            json(
+                "200 OK",
+                r#"{"results":[{"messageId":"m1","outcome":"ok","labelIds":["l1","l9"]}]}"#,
+            ),
+        );
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    let outcome = label(
+        &rig.core,
+        ACCOUNT,
+        &["m1".into()],
+        &["l1".into()],
+        &[],
+        true,
+    )
+    .await
+    .expect("labelled");
+    assert_eq!(outcome, LabelOutcome::Ok);
+    assert_eq!(
+        rig.core.mailbox().find(ACCOUNT, "m1").expect("row").labels,
+        ["l1", "l9"]
+    );
+    assert_eq!(
+        rig.stub.requests().last().expect("request").body,
+        r#"{"messageIds":["m1"],"add":["l1"]}"#
+    );
+}
+
+#[tokio::test]
+async fn delete_forever_removes_the_row_and_reloads() {
+    let rig = Rig::new().await;
+    let listed = threads(
+        &[(
+            item(
+                "m1",
+                "2026-08-20T12:00:00Z",
+                j!({"direction": "received", "mailboxState": "trash"}),
+            ),
+            1,
+            0,
+        )],
+        None,
+    );
+    rig.script
+        .on("GET", "/v1/threads?", listed)
+        .on("DELETE", "/v1/messages/m1", no_content())
+        .on("GET", "/v1/threads?", threads(&[], None));
+    ensure_loaded(&rig.core, ACCOUNT, &trash()).await;
+    let outcome = delete_forever(&rig.core, ACCOUNT, &["m1".into()]).await;
+    assert_eq!(outcome, MoveOutcome { ok: 1, failed: 0 });
+    assert!(rig.ids(&trash()).is_empty());
+}
+
+#[tokio::test]
+async fn a_next_page_appends_and_keeps_the_listed_thread_row() {
+    let rig = Rig::new().await;
+    rig.script
+        .on(
+            "GET",
+            "/v1/threads?",
+            threads(
+                &[(
+                    item(
+                        "a2",
+                        "2026-08-20T12:00:00Z",
+                        j!({"direction": "received", "threadRootId": "a1"}),
+                    ),
+                    2,
+                    0,
+                )],
+                Some("c2"),
+            ),
+        )
+        .on(
+            "GET",
+            "/v1/threads?",
+            threads(
+                &[
+                    (
+                        item(
+                            "a1",
+                            "2026-08-10T12:00:00Z",
+                            j!({"direction": "received", "threadRootId": "a1"}),
+                        ),
+                        2,
+                        0,
+                    ),
+                    (
+                        item("b1", "2026-08-09T12:00:00Z", j!({"direction": "received"})),
+                        1,
+                        0,
+                    ),
+                ],
+                None,
+            ),
+        );
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    load_more(&rig.core, ACCOUNT, &inbox()).await;
+    assert_eq!(rig.ids(&inbox()), ["a2", "b1"]);
+    assert!(rig.snap(&inbox()).exhausted);
+}
+
+#[tokio::test]
+async fn a_deleted_folder_reads_as_missing() {
+    let rig = Rig::new().await;
+    let folder = ViewQuery::of(MailFolder::Folder(
+        "11111111-2222-4333-8444-555555555555".into(),
+    ));
+    rig.script
+        .on("GET", "/v1/threads?", error("404 Not Found", "not_found"));
+    ensure_loaded(&rig.core, ACCOUNT, &folder).await;
+    let snap = rig.snap(&folder);
+    assert!(snap.loaded && snap.missing && snap.rows.is_empty());
+}
+
+mod placement {
+    use super::*;
+
+    fn mail(id: &str, epoch: i64, folder: MailFolder, direction: Direction) -> MailRow {
+        let item: crate::api::messages::MessageListItem = serde_json::from_value(item(
+            id,
+            "2026-08-20T12:00:00Z",
+            j!({"direction": if direction == Direction::Sent { "sent" } else { "received" }}),
+        ))
+        .expect("item");
+        let mut row = MailRow::fallback(&item, "x");
+        row.epoch = epoch;
+        row.folder = folder;
+        row
+    }
+
+    fn book(query: &ViewQuery, rows: Vec<MailRow>, auto: bool) -> Book {
+        let mut stream = Stream::new(query.clone());
+        stream.rows = Arc::new(rows);
+        stream.loaded = true;
+        let mut book = Book::default();
+        book.streams.insert(query.key(), stream);
+        if auto {
+            book.auto_flush.insert(query.key());
+        }
+        book
+    }
+
+    fn ids(book: &Book, query: &ViewQuery) -> Vec<String> {
+        book.streams[&query.key()]
+            .rows
+            .iter()
+            .map(|r| r.id.clone())
+            .collect()
+    }
+
+    fn selfish(id: &str) -> Vec<String> {
+        vec![id.to_owned()]
+    }
+
+    #[test]
+    fn a_new_row_waits_in_the_buffer_until_flushed() {
+        let q = inbox();
+        let mut b = book(
+            &q,
+            vec![mail("a", 10, MailFolder::INBOX, Direction::Received)],
+            false,
+        );
+        realtime::place_in(
+            &mut b,
+            mail("n", 20, MailFolder::INBOX, Direction::Received),
+            &selfish,
+        );
+        assert_eq!(ids(&b, &q), ["a"]);
+        assert_eq!(b.pending_new[&q.key()].len(), 1);
+    }
+
+    #[test]
+    fn a_new_row_is_prepended_when_the_list_flushes_itself() {
+        let q = inbox();
+        let mut b = book(
+            &q,
+            vec![mail("a", 10, MailFolder::INBOX, Direction::Received)],
+            true,
+        );
+        realtime::place_in(
+            &mut b,
+            mail("n", 20, MailFolder::INBOX, Direction::Received),
+            &selfish,
+        );
+        assert_eq!(ids(&b, &q), ["n", "a"]);
+    }
+
+    #[test]
+    fn a_sent_reply_does_not_open_a_new_inbox_row() {
+        let q = inbox();
+        let mut b = book(&q, vec![], true);
+        realtime::place_in(
+            &mut b,
+            mail(
+                "s",
+                20,
+                MailFolder::System(SystemFolder::Sent),
+                Direction::Sent,
+            ),
+            &selfish,
+        );
+        assert!(ids(&b, &q).is_empty());
+    }
+
+    #[test]
+    fn a_row_that_left_the_view_is_removed() {
+        let q = inbox();
+        let mut b = book(
+            &q,
+            vec![mail("a", 10, MailFolder::INBOX, Direction::Received)],
+            true,
+        );
+        realtime::place_in(
+            &mut b,
+            mail(
+                "a",
+                10,
+                MailFolder::System(SystemFolder::Archive),
+                Direction::Received,
+            ),
+            &selfish,
+        );
+        assert!(ids(&b, &q).is_empty());
+    }
+
+    #[test]
+    fn an_older_thread_member_never_replaces_the_listed_row() {
+        let q = inbox();
+        let mut newer = mail("a2", 20, MailFolder::INBOX, Direction::Received);
+        newer.thread_root_id = Some("a1".into());
+        let mut older = mail("a1", 10, MailFolder::INBOX, Direction::Received);
+        older.thread_root_id = Some("a1".into());
+        let mut b = book(&q, vec![newer], true);
+        realtime::place_in(&mut b, older, &selfish);
+        assert_eq!(ids(&b, &q), ["a2"]);
+    }
+
+    #[test]
+    fn oldest_sort_appends_only_once_everything_is_loaded() {
+        let mut q = inbox();
+        q.sort = Sort::Oldest;
+        let mut b = book(
+            &q,
+            vec![mail("a", 10, MailFolder::INBOX, Direction::Received)],
+            true,
+        );
+        realtime::place_in(
+            &mut b,
+            mail("n", 20, MailFolder::INBOX, Direction::Received),
+            &selfish,
+        );
+        assert_eq!(ids(&b, &q), ["a"]);
+        b.streams.get_mut(&q.key()).expect("stream").exhausted = true;
+        realtime::place_in(
+            &mut b,
+            mail("m", 30, MailFolder::INBOX, Direction::Received),
+            &selfish,
+        );
+        assert_eq!(ids(&b, &q), ["a", "m"]);
+    }
+
+    #[test]
+    fn a_patched_row_leaves_and_a_rollback_puts_it_back_in_place() {
+        let q = inbox();
+        let mut b = book(
+            &q,
+            vec![
+                mail("a", 30, MailFolder::INBOX, Direction::Received),
+                mail("b", 20, MailFolder::INBOX, Direction::Received),
+                mail("c", 10, MailFolder::INBOX, Direction::Received),
+            ],
+            false,
+        );
+        let away = Patch {
+            folder: Some(MailFolder::System(SystemFolder::Archive)),
+            ..Patch::default()
+        };
+        b.patch("b", &away, &selfish);
+        assert_eq!(ids(&b, &q), ["a", "c"]);
+        let back = Patch {
+            folder: Some(MailFolder::INBOX),
+            ..Patch::default()
+        };
+        b.patch("b", &back, &selfish);
+        assert_eq!(ids(&b, &q), ["a", "b", "c"]);
+    }
+}
+
+#[tokio::test]
+async fn a_deleted_hint_removes_the_row_and_a_stale_rev_is_ignored() {
+    let rig = Rig::new().await;
+    rig.script.on(
+        "GET",
+        "/v1/messages?",
+        page(&[row("a"), item("b", "2026-08-19T12:00:00Z", j!({}))], None),
+    );
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    let hint = |kind: &str, id: &str, rev: Option<i64>| crate::realtime::Hint {
+        account_id: ACCOUNT.to_owned(),
+        kind: crate::realtime::HintKind::parse(kind),
+        id: Some(id.to_owned()),
+        thread_id: None,
+        rev,
+    };
+    apply_hint(&rig.core, &hint("message.deleted", "a", None));
+    assert_eq!(rig.ids(&sent()), ["b"]);
+    rig.script.on(
+        "GET",
+        "/v1/messages/b",
+        json(
+            "200 OK",
+            &item("b", "2026-08-19T12:00:00Z", j!({"starred": true})).to_string(),
+        ),
+    );
+    apply_hint(&rig.core, &hint("message.updated", "b", Some(2)));
+    rig.until("the update", |r| {
+        r.core
+            .mailbox()
+            .find(ACCOUNT, "b")
+            .is_some_and(|b| b.starred)
+    })
+    .await;
+    apply_hint(&rig.core, &hint("message.updated", "b", Some(1)));
+    tokio::time::sleep(Duration::from_millis(30)).await;
+    assert_eq!(rig.hits("/v1/messages/b"), 1);
+}
+
+#[test]
+fn the_stream_key_matches_the_web() {
+    let mut q = ViewQuery::of(MailFolder::Label("l1".into()));
+    q.labels = vec!["b".into(), "a".into()];
+    q.unread = true;
+    q.direct = true;
+    assert_eq!(q.key(), "l-l1|newest|1|-|0|D|L:a,b");
+}
+
+#[test]
+fn view_params_follow_the_endpoint_table() {
+    let p = sent().params().expect("sent");
+    assert_eq!(
+        p.query(),
+        "direction=sent&mailbox=inbox&sort=newest&limit=50"
+    );
+    assert!(!sent().threaded());
+    let p = ViewQuery::of(MailFolder::System(SystemFolder::Starred))
+        .params()
+        .expect("starred");
+    assert_eq!(p.query(), "starred=true&sort=newest&limit=50");
+    let mut label = ViewQuery::of(MailFolder::Label("l1".into()));
+    label.labels = vec!["l2".into()];
+    assert_eq!(
+        label.params().expect("label").query(),
+        "labelIds=l1&sort=newest&limit=50"
+    );
+    assert!(
+        ViewQuery::of(MailFolder::System(SystemFolder::Drafts))
+            .params()
+            .is_none()
+    );
+}
+
+#[test]
+fn the_inbox_holds_own_replies_and_starred_skips_the_bins() {
+    let item: crate::api::messages::MessageListItem =
+        serde_json::from_value(row("s")).expect("item");
+    let mut reply = MailRow::fallback(&item, "x");
+    assert!(reply.folder.is(SystemFolder::Sent));
+    assert!(inbox().matches(&reply, &|id| vec![id.to_owned()]));
+    reply.starred = true;
+    reply.folder = MailFolder::System(SystemFolder::Trash);
+    let starred = ViewQuery::of(MailFolder::System(SystemFolder::Starred));
+    assert!(!starred.matches(&reply, &|id| vec![id.to_owned()]));
+}
+
+#[test]
+fn a_folder_view_holds_its_subfolders_unless_direct() {
+    let item: crate::api::messages::MessageListItem = serde_json::from_value(item(
+        "m",
+        "2026-08-20T12:00:00Z",
+        j!({"mailboxState": "folder", "folderId": "child"}),
+    ))
+    .expect("item");
+    let row = MailRow::fallback(&item, "x");
+    let tree = |id: &str| {
+        if id == "parent" {
+            vec!["parent".to_owned(), "child".to_owned()]
+        } else {
+            vec![id.to_owned()]
+        }
+    };
+    let mut q = ViewQuery::of(MailFolder::Folder("parent".into()));
+    assert!(q.matches(&row, &tree));
+    q.direct = true;
+    assert!(!q.matches(&row, &tree));
+}
+
+#[test]
+fn the_selector_covers_inbox_but_not_the_bins() {
+    let selector = inbox().selector().expect("inbox");
+    assert_eq!(
+        serde_json::to_string(&selector).expect("json"),
+        r#"{"unit":"threads","mailbox":"inbox"}"#
+    );
+    assert!(trash().selector().is_none());
+    assert!(sent().selector().is_none());
+}
+
+#[test]
+fn day_buckets_follow_the_local_calendar() {
+    use buckets::{DayBucket, bucket_in};
+    let tz = jiff::tz::TimeZone::get("Europe/Berlin").expect("tz");
+    let ms = |s: &str| s.parse::<jiff::Timestamp>().expect("ts").as_millisecond();
+    let now = ms("2026-08-20T10:00:00Z");
+    assert_eq!(
+        bucket_in(ms("2026-08-19T22:30:00Z"), now, &tz),
+        DayBucket::Today
+    );
+    assert_eq!(
+        bucket_in(ms("2026-08-19T21:30:00Z"), now, &tz),
+        DayBucket::ThisWeek
+    );
+    assert_eq!(
+        bucket_in(ms("2026-08-14T10:00:01Z"), now, &tz),
+        DayBucket::ThisWeek
+    );
+    assert_eq!(
+        bucket_in(ms("2026-08-14T10:00:00Z"), now, &tz),
+        DayBucket::Earlier
+    );
+    assert_eq!(
+        bucket_in(ms("2026-08-21T10:00:00Z"), now, &tz),
+        DayBucket::Earlier
+    );
+}
+
+#[test]
+fn back_from_snooze_needs_an_unread_inbox_row_past_its_time() {
+    let item: crate::api::messages::MessageListItem = serde_json::from_value(item(
+        "m",
+        "2026-08-20T12:00:00Z",
+        j!({"direction": "received", "read": false, "snoozedUntil": "2026-08-20T09:00:00Z"}),
+    ))
+    .expect("item");
+    let mut row = MailRow::fallback(&item, "x");
+    let now = "2026-08-20T10:00:00Z"
+        .parse::<jiff::Timestamp>()
+        .expect("ts")
+        .as_millisecond();
+    assert!(row.returned_from_snooze(now));
+    assert!(!row.returned_from_snooze(now - 3_600_001));
+    row.unread = false;
+    assert!(!row.returned_from_snooze(now));
+}
+
+#[test]
+fn an_open_row_that_left_the_list_stays_in_place() {
+    use sticky::{track_open_row, with_open_row};
+    let mk = |id: &str| {
+        let item: crate::api::messages::MessageListItem =
+            serde_json::from_value(row(id)).expect("item");
+        MailRow::fallback(&item, "x")
+    };
+    let rows = vec![mk("a"), mk("b"), mk("c")];
+    let sticky = track_open_row(&rows, Some("b"), None).expect("sticky");
+    assert_eq!(sticky.index, 1);
+    let after = vec![mk("a"), mk("c")];
+    let kept = track_open_row(&after, Some("b"), Some(&sticky));
+    assert_eq!(kept.as_ref(), Some(&sticky));
+    let shown: Vec<String> = with_open_row(&after, kept.as_ref(), Some("b"), |_| None)
+        .into_iter()
+        .map(|r| r.id)
+        .collect();
+    assert_eq!(shown, ["a", "b", "c"]);
+    assert!(track_open_row(&after, Some("b"), None).is_none());
+    assert_eq!(
+        with_open_row(&after, Some(&sticky), Some("c"), |_| None).len(),
+        2
+    );
+}

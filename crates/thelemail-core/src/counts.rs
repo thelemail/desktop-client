@@ -40,6 +40,13 @@ impl Counts {
         self.store.forget(account_id);
     }
 
+    pub(crate) fn adjust(&self, account_id: &str, inbox: i64, spam: i64) -> bool {
+        self.store.update(account_id, |c| {
+            c.inbox = c.inbox.saturating_add_signed(inbox);
+            c.spam = c.spam.saturating_add_signed(spam);
+        })
+    }
+
     pub fn forget_all(&self) {
         self.store.forget_all();
     }

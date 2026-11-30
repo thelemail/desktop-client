@@ -1,0 +1,66 @@
+use jiff::Timestamp;
+use jiff::tz::TimeZone;
+
+use super::row::MailRow;
+use crate::api::messages::Sort;
+
+const SIX_DAYS_MS: i64 = 6 * 24 * 60 * 60 * 1000;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DayBucket {
+    Today,
+    ThisWeek,
+    Earlier,
+}
+
+impl DayBucket {
+    pub const ORDER: [Self; 3] = [Self::Today, Self::ThisWeek, Self::Earlier];
+}
+
+fn civil(epoch_ms: i64, tz: &TimeZone) -> Option<jiff::civil::Date> {
+    Timestamp::from_millisecond(epoch_ms)
+        .ok()
+        .map(|t| tz.to_datetime(t).date())
+}
+
+pub fn bucket_in(epoch_ms: i64, now_ms: i64, tz: &TimeZone) -> DayBucket {
+    if civil(epoch_ms, tz).is_some() && civil(epoch_ms, tz) == civil(now_ms, tz) {
+        return DayBucket::Today;
+    }
+    let diff = now_ms - epoch_ms;
+    if (0..SIX_DAYS_MS).contains(&diff) {
+        DayBucket::ThisWeek
+    } else {
+        DayBucket::Earlier
+    }
+}
+
+pub fn bucket(epoch_ms: i64, now_ms: i64) -> DayBucket {
+    bucket_in(epoch_ms, now_ms, &TimeZone::system())
+}
+
+pub fn group_in<'a>(
+    rows: &'a [MailRow],
+    sort: Sort,
+    now_ms: i64,
+    tz: &TimeZone,
+) -> Vec<(DayBucket, Vec<&'a MailRow>)> {
+    let mut order = DayBucket::ORDER.to_vec();
+    if sort == Sort::Oldest {
+        order.reverse();
+    }
+    order
+        .into_iter()
+        .filter_map(|b| {
+            let members: Vec<&MailRow> = rows
+                .iter()
+                .filter(|r| bucket_in(r.epoch, now_ms, tz) == b)
+                .collect();
+            (!members.is_empty()).then_some((b, members))
+        })
+        .collect()
+}
+
+pub fn group(rows: &[MailRow], sort: Sort, now_ms: i64) -> Vec<(DayBucket, Vec<&MailRow>)> {
+    group_in(rows, sort, now_ms, &TimeZone::system())
+}

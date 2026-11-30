@@ -35,7 +35,7 @@ fn backfills_a_real_mailbox_and_searches_it_offline() {
         .expect("list messages");
     assert_eq!(resp.status, 200, "listing the mailbox must succeed");
 
-    let page: thelemail_core::mirror::MessageListResponse =
+    let page: thelemail_core::api::messages::MessageListResponse =
         serde_json::from_slice(&resp.body.expect("body")).expect("parse page");
     assert!(
         !page.items.is_empty(),
