@@ -73,6 +73,10 @@ pub enum CoreEvent {
     AvatarsChanged {
         account_id: String,
     },
+    TrustChanged {
+        account_id: String,
+        ids: Vec<String>,
+    },
 }
 
 pub struct Core {

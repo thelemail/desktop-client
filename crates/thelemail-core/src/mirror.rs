@@ -9,12 +9,13 @@ use serde::{Deserialize, Serialize};
 use thelemail_keystore::Keystore;
 use thelemail_store::list::{MirrorMessage, MirrorRow, get_message, get_thread, list_mailbox};
 use thelemail_store::search::{SearchHit, search_messages};
-use thelemail_store::trust::DomainAuth;
+use thelemail_store::trust::{DomainAuth, StoredVerdict};
 use thelemail_store::{account_db_path, open_account_db};
 use tokio::sync::Notify;
 
 use crate::api::{Api, ApiError, Call};
-use crate::{Core, CoreEvent, keychain};
+use crate::trust::verify::{KeyLookup, SenderKeys, sender_keys, wants_keys};
+use crate::{Core, CoreEvent, keychain, trust};
 
 const SCOPES: &[&str] = &["inbox", "archive", "folder", "spam", "trash"];
 const PAGE_LIMIT: u32 = 100;
@@ -781,8 +782,11 @@ async fn retry_pass(core: &Arc<Core>, account_id: &str) -> RetryPass {
         account_id: account_id.to_string(),
         arrived: 0,
     });
-    if let Err(err) = prefetch_bodies(api, ks, mirror, account_id, |_, _| {}).await {
+    if let Err(err) = prefetch_bodies(api, ks, mirror, account_id, Some(core), |_, _| {}).await {
         tracing::warn!("mirror: fetching recovered bodies for {account_id} failed: {err}");
+    }
+    if let Err(err) = trust::derive_pending(core, account_id).await {
+        tracing::warn!("mirror: deriving trust for {account_id} failed: {err}");
     }
     RetryPass::Done
 }
@@ -869,17 +873,24 @@ pub async fn backfill(core: Arc<Core>, account_id: String) {
     {
         let ks = core.keystore();
         let mirror = core.mirror();
-        let result = prefetch_bodies(core.api(), ks, mirror, &account_id, |done, total| {
-            core.emit(CoreEvent::MirrorProgress(SyncProgress {
-                account_id: account_id.clone(),
-                scope: "all".to_owned(),
-                phase: "bodies".to_owned(),
-                previews_done: 0,
-                bodies_done: done,
-                bodies_total: total,
-                complete: false,
-            }));
-        })
+        let result = prefetch_bodies(
+            core.api(),
+            ks,
+            mirror,
+            &account_id,
+            Some(&core),
+            |done, total| {
+                core.emit(CoreEvent::MirrorProgress(SyncProgress {
+                    account_id: account_id.clone(),
+                    scope: "all".to_owned(),
+                    phase: "bodies".to_owned(),
+                    previews_done: 0,
+                    bodies_done: done,
+                    bodies_total: total,
+                    complete: false,
+                }));
+            },
+        )
         .await;
         if let Err(err) = result {
             core.emit(CoreEvent::MirrorError {
@@ -888,6 +899,10 @@ pub async fn backfill(core: Arc<Core>, account_id: String) {
                 error: err.to_string(),
             });
         }
+    }
+
+    if let Err(err) = trust::derive_pending(&core, &account_id).await {
+        tracing::warn!("mirror: deriving trust for {account_id} failed: {err}");
     }
 
     core.emit(CoreEvent::MirrorProgress(SyncProgress {
@@ -1945,6 +1960,7 @@ struct AttachmentDetailResponse {
 
 struct FetchedBody {
     rowid: i64,
+    verdict: Option<StoredVerdict>,
     mime: Vec<u8>,
     extracted: thelemail_mime::Extracted,
     attachment_ids: Vec<(String, i64, bool)>,
@@ -1986,6 +2002,7 @@ pub async fn prefetch_bodies(
     ks: &Keystore,
     mirror: &Mirror,
     account_id: &str,
+    verifier: Option<&Arc<Core>>,
     mut on_progress: impl FnMut(u64, u64),
 ) -> Result<u64, String> {
     let work = mirror.with_conn(account_id, pending_bodies)?;
@@ -1996,10 +2013,29 @@ pub async fn prefetch_bodies(
     on_progress(0, total);
 
     let mut done: u64 = 0;
+    let mut keys: HashMap<String, KeyLookup> = HashMap::new();
     for chunk in work.chunks(BODY_BATCH) {
+        if let Some(core) = verifier {
+            for body in chunk {
+                let sender = body.sender.trim().to_lowercase();
+                if keys.contains_key(&sender) || !wants_keys(&body.direction, &body.source, &sender)
+                {
+                    continue;
+                }
+                let found =
+                    sender_keys(core, account_id, &body.direction, &body.source, &sender).await;
+                keys.insert(sender, found);
+            }
+        }
         let pending: Vec<_> = chunk
             .iter()
-            .map(|(rowid, message_id)| fetch_one_body(api, ks, account_id, *rowid, message_id))
+            .map(|body| {
+                let verify = verifier.zip(match keys.get(&body.sender.trim().to_lowercase()) {
+                    Some(KeyLookup::Keys(k)) => Some(k),
+                    _ => None,
+                });
+                fetch_one_body(api, ks, account_id, body, verify)
+            })
             .collect();
         let results: Vec<Result<FetchedBody, String>> = stream::iter(pending)
             .buffer_unordered(BODY_CONCURRENCY)
@@ -2025,7 +2061,16 @@ pub async fn prefetch_bodies(
     Ok(done)
 }
 
-fn pending_bodies(conn: &Connection) -> Result<Vec<(i64, String)>, String> {
+struct PendingBody {
+    rowid: i64,
+    id: String,
+    direction: String,
+    source: String,
+    sender: String,
+    stored_at: String,
+}
+
+fn pending_bodies(conn: &Connection) -> Result<Vec<PendingBody>, String> {
     let floor: Option<String> = conn
         .query_row(
             "SELECT date_floor FROM sync_state WHERE scope = '__scope__'",
@@ -2037,7 +2082,8 @@ fn pending_bodies(conn: &Connection) -> Result<Vec<(i64, String)>, String> {
 
     let mut stmt = conn
         .prepare(
-            "SELECT m.rowid, m.id FROM messages m \
+            "SELECT m.rowid, m.id, m.direction, m.source, m.sender_address, m.stored_at \
+             FROM messages m \
              LEFT JOIN bodies b ON b.rowid = m.rowid \
              WHERE m.deleted = 0 AND b.rowid IS NULL \
                AND (?1 IS NULL OR m.stored_at >= ?1) \
@@ -2045,9 +2091,7 @@ fn pending_bodies(conn: &Connection) -> Result<Vec<(i64, String)>, String> {
         )
         .map_err(|e| e.to_string())?;
     let rows = stmt
-        .query_map(rusqlite::params![floor], |row| {
-            Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
-        })
+        .query_map(rusqlite::params![floor], read_pending)
         .map_err(|e| e.to_string())?;
 
     let mut out = Vec::new();
@@ -2057,13 +2101,54 @@ fn pending_bodies(conn: &Connection) -> Result<Vec<(i64, String)>, String> {
     Ok(out)
 }
 
+pub async fn fetch_body(
+    core: &Arc<Core>,
+    account_id: &str,
+    message_id: &str,
+    keys: Option<&SenderKeys>,
+) -> Result<(), String> {
+    let pending = core.mirror().with_conn(account_id, |conn| {
+        conn.query_row(
+            "SELECT rowid, id, direction, source, sender_address, stored_at \
+             FROM messages WHERE id = ?1 AND deleted = 0",
+            [message_id],
+            read_pending,
+        )
+        .map_err(|e| e.to_string())
+    })?;
+    let ks = core.keystore();
+    let body = fetch_one_body(
+        core.api(),
+        ks,
+        account_id,
+        &pending,
+        keys.map(|k| (core, k)),
+    )
+    .await?;
+    core.mirror().with_conn(account_id, |conn| {
+        store_bodies(conn, std::slice::from_ref(&body))
+    })
+}
+
+fn read_pending(row: &rusqlite::Row<'_>) -> rusqlite::Result<PendingBody> {
+    Ok(PendingBody {
+        rowid: row.get(0)?,
+        id: row.get(1)?,
+        direction: row.get(2)?,
+        source: row.get(3)?,
+        sender: row.get(4)?,
+        stored_at: row.get(5)?,
+    })
+}
+
 async fn fetch_one_body(
     api: Api<'_>,
     ks: &Keystore,
     account_id: &str,
-    rowid: i64,
-    message_id: &str,
+    pending: &PendingBody,
+    verify: Option<(&Arc<Core>, &SenderKeys)>,
 ) -> Result<FetchedBody, String> {
+    let (rowid, message_id) = (pending.rowid, pending.id.as_str());
     let detail = get_detail(api, account_id, message_id).await?;
     let url = api
         .net()
@@ -2076,14 +2161,32 @@ async fn fetch_one_body(
         .await
         .map_err(|e| api_failure("message body", e))?;
 
-    let plain = ks
-        .decrypt_bytes(account_id, &resp.body, None)
-        .map_err(|code| code.to_owned())?;
-    let mime = unwrap_pgp_layers(ks, account_id, plain)?;
+    let (mime, verdict) = match verify {
+        Some((core, keys)) => {
+            let stored_at = chrono_parse(&pending.stored_at).ok().map(|s| s * 1000);
+            let verified = trust::verify(
+                core,
+                account_id,
+                &pending.sender,
+                keys,
+                &resp.body,
+                stored_at,
+            )
+            .await?;
+            (verified.mime, verified.verdict)
+        }
+        None => {
+            let plain = ks
+                .decrypt_bytes(account_id, &resp.body, None)
+                .map_err(|code| code.to_owned())?;
+            (unwrap_pgp_layers(ks, account_id, plain)?, None)
+        }
+    };
     let extracted = thelemail_mime::extract(&mime, thelemail_mime::DEFAULT_MAX_TEXT_BYTES);
 
     Ok(FetchedBody {
         rowid,
+        verdict,
         mime,
         extracted,
         attachment_ids: detail
@@ -2157,6 +2260,21 @@ fn store_bodies(conn: &Connection, bodies: &[FetchedBody]) -> Result<(), String>
         tx.execute(
             "UPDATE search_docs SET body = ?2 WHERE rowid = ?1",
             params![body.rowid, body.extracted.plain_text],
+        )
+        .map_err(|e| e.to_string())?;
+
+        let verdict = body.verdict.as_ref();
+        tx.execute(
+            "UPDATE messages SET signature_verdict = ?2, signature_key_fp = ?3, \
+             signature_signed_at = ?4, signature_retired_at = ?5, trust_tier = NULL, \
+             trust_at = NULL WHERE rowid = ?1",
+            params![
+                body.rowid,
+                verdict.map(|v| v.state.as_str()),
+                verdict.and_then(|v| v.key_fingerprint_hex.as_deref()),
+                verdict.and_then(|v| v.signed_at_millis),
+                verdict.and_then(|v| v.previous_key_retired_at_millis),
+            ],
         )
         .map_err(|e| e.to_string())?;
 

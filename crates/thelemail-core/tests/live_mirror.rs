@@ -266,6 +266,7 @@ fn backfills_a_real_mailbox_and_searches_it_offline() {
             &ks,
             &mirror,
             &account_id,
+            None,
             |_, _| {},
         ))
         .expect("prefetch bodies");
