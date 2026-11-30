@@ -150,7 +150,6 @@ const LIST_SENDER: f32 = 0.34;
 const LIST_PREVIEW_WIDTH: f32 = 0.88;
 const LIST_PREVIEW_OPACITY: f32 = 0.6;
 const LIST_SEAL_FILL: f32 = 0.08;
-const LIST_NARROW: f32 = 1000.0;
 
 struct Pad {
     top: f32,
@@ -221,7 +220,7 @@ impl ListSkeleton {
 impl RenderOnce for ListSkeleton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
-        let pad = if window.viewport_size().width <= px(LIST_NARROW) {
+        let pad = if crate::layout::nav_is_drawer(f32::from(window.viewport_size().width)) {
             &LIST_PAD_NARROW
         } else {
             &LIST_PAD
