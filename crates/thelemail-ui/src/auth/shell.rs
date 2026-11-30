@@ -197,13 +197,13 @@ impl RenderOnce for AuthShell {
             .text_size(px(FOOT_FONT * FONT_SANS.size_adjust))
             .child(
                 Link::new(terms_id, thelemail_i18n::m::auth_foot_terms())
-                    .muted()
+                    .quiet()
                     .theme(theme)
                     .on_click(external(TERMS_URL)),
             )
             .child(
                 Link::new(privacy_id, thelemail_i18n::m::auth_foot_privacy())
-                    .muted()
+                    .quiet()
                     .theme(theme)
                     .on_click(external(PRIVACY_URL)),
             )

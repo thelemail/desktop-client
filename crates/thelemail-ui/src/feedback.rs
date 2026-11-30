@@ -199,6 +199,7 @@ pub struct Link {
     id: ElementId,
     label: SharedString,
     muted: bool,
+    quiet: bool,
     disabled: bool,
     theme: Option<Theme>,
     on_click: Option<Activate>,
@@ -210,6 +211,7 @@ impl Link {
             id: id.into(),
             label: label.into(),
             muted: false,
+            quiet: false,
             disabled: false,
             theme: None,
             on_click: None,
@@ -218,6 +220,12 @@ impl Link {
 
     pub fn muted(mut self) -> Self {
         self.muted = true;
+        self
+    }
+
+    pub fn quiet(mut self) -> Self {
+        self.muted = true;
+        self.quiet = true;
         self
     }
 
@@ -261,11 +269,20 @@ impl RenderOnce for Link {
                 link.on_activate(move |event, window, cx| on_click(event, window, cx))
             })
             .relative()
-            .font_weight(FontWeight::SEMIBOLD)
+            .font_weight(if self.quiet {
+                FontWeight::NORMAL
+            } else {
+                FontWeight::SEMIBOLD
+            })
             .text_color(ink)
             .when(self.disabled, |link| link.opacity(DISABLED_OPACITY))
-            .when(!self.disabled, |link| {
+            .when(!self.disabled && !self.quiet, |link| {
                 link.cursor_pointer().hover(|style| style.underline())
+            })
+            .when(!self.disabled && self.quiet, |link| {
+                let strong = theme.color(ColorToken::FgStrong);
+                link.cursor_pointer()
+                    .hover(move |style| style.text_color(strong))
             })
             .child(self.label)
             .when(ring, |link| {
