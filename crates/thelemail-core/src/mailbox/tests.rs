@@ -7,7 +7,7 @@ use tokio::sync::oneshot;
 
 use super::*;
 use crate::api::messages::Sort;
-use crate::stub::{ACCOUNT, Reply, Seen, Stub, error, json, no_content};
+use crate::stub::{ACCOUNT, Reply, Seen, Stub, error, json, no_content, refreshed};
 
 enum Step {
     Now(String),
@@ -236,6 +236,92 @@ async fn a_stream_never_fetched_is_not_loaded_rather_than_empty() {
     let snap = rig.snap(&sent());
     assert!(!snap.loaded);
     assert!(snap.rows.is_empty());
+}
+
+#[tokio::test]
+async fn a_stream_opened_before_the_session_token_arrives_still_loads() {
+    let rig = Rig::new().await;
+    rig.core.auth().forget(ACCOUNT);
+    rig.script
+        .on("POST", "/v1/auth/refresh", refreshed("fresh"))
+        .on("GET", "/v1/messages?", page(&[row("a")], None));
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    assert_eq!(rig.hits("/v1/auth/refresh"), 1);
+    assert_eq!(rig.ids(&sent()), ["a"]);
+    assert!(rig.snap(&sent()).loaded);
+}
+
+#[tokio::test]
+async fn a_lost_session_does_not_start_a_load() {
+    let rig = Rig::new().await;
+    rig.core.auth().forget(ACCOUNT);
+    rig.script.on(
+        "POST",
+        "/v1/auth/refresh",
+        error("401 Unauthorized", "invalid_credentials"),
+    );
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    assert_eq!(rig.hits("/v1/messages"), 0);
+    assert!(!rig.snap(&sent()).loading);
+}
+
+#[tokio::test]
+async fn rows_that_could_not_open_while_locked_are_fetched_again_once_the_vault_opens() {
+    let rig = Rig::new().await;
+    let sealed = item(
+        "a",
+        "2026-08-20T12:00:00Z",
+        j!({"encryptedPreview": "AAAA"}),
+    );
+    rig.script
+        .on(
+            "GET",
+            "/v1/messages?",
+            page(std::slice::from_ref(&sealed), None),
+        )
+        .on("GET", "/v1/messages?", page(&[sealed], None));
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    assert!(rig.snap(&sent()).rows[0].is_locked());
+    reopen_locked(rig.core.clone(), ACCOUNT.to_owned()).await;
+    assert_eq!(rig.hits("/v1/messages?"), 2);
+}
+
+#[tokio::test]
+async fn an_opened_vault_does_not_refetch_streams_that_decrypted() {
+    let rig = Rig::new().await;
+    rig.script
+        .on("GET", "/v1/messages?", page(&[row("a")], None));
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    reopen_locked(rig.core.clone(), ACCOUNT.to_owned()).await;
+    assert_eq!(rig.hits("/v1/messages?"), 1);
+}
+
+#[tokio::test]
+async fn a_moved_row_stays_findable_for_undo_after_its_own_realtime_echo() {
+    let rig = Rig::new().await;
+    rig.script
+        .on("GET", "/v1/messages?", page(&[row("a")], None));
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    patch(
+        &rig.core,
+        ACCOUNT,
+        "a",
+        &Patch {
+            folder: Some(MailFolder::System(SystemFolder::Archive)),
+            ..Patch::default()
+        },
+    );
+    assert!(rig.ids(&sent()).is_empty());
+    let mut echoed = rig.core.mailbox().find_any(ACCOUNT, "a").expect("detached");
+    echoed.folder = MailFolder::System(SystemFolder::Archive);
+    let epoch = rig.core.mailbox().with_book(ACCOUNT, |b| b.epoch);
+    realtime::place(&rig.core, ACCOUNT, epoch, echoed);
+    let found = rig
+        .core
+        .mailbox()
+        .find_any(ACCOUNT, "a")
+        .expect("still known");
+    assert!(found.folder.is(SystemFolder::Archive));
 }
 
 #[tokio::test]

@@ -1,0 +1,351 @@
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::{
+    AnyElement, Context, FontWeight, IntoElement, ParentElement, SharedString, Styled, div, px,
+};
+use thelemail_core::api::messages::Sort;
+use thelemail_core::mailbox::MailFolder;
+use thelemail_i18n::m;
+use thelemail_ui::button::{Button, Size};
+use thelemail_ui::choice::{Chip, SegmentOption, Segmented, SegmentedSize};
+use thelemail_ui::feedback::Link;
+use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::overlay::{Align, DropdownMenu, MenuEntry, MenuItem, Popover};
+use thelemail_ui::skeleton::Skeleton;
+use thelemail_ui::spinner::{BUTTON_PERIOD, Spinner};
+use thelemail_ui::text::tabular;
+use thelemail_ui::theme::Theme;
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_PILL, RADIUS_XS};
+
+use super::MessageList;
+
+const MIN_HEIGHT: f32 = 54.0;
+const NARROW: f32 = 400.0;
+const TIGHT: f32 = 340.0;
+const FILTER_WIDTH: f32 = 256.0;
+
+pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -> AnyElement {
+    let c = |t| theme.color(t);
+    let width = list.width;
+    let this = cx.entity().downgrade();
+    let title = match list.title() {
+        Some(name) => div()
+            .min_w_0()
+            .overflow_hidden()
+            .whitespace_nowrap()
+            .text_ellipsis()
+            .child(name)
+            .into_any_element(),
+        None => Skeleton::new("mail-list-title-wait")
+            .w(px(96.0))
+            .h(14.0)
+            .radius(RADIUS_XS)
+            .theme(theme)
+            .into_any_element(),
+    };
+    let count = list.unread_count(cx).filter(|_| width > TIGHT).map(|n| {
+        div()
+            .flex_none()
+            .font_family(FONT_MONO.name)
+            .font_features(tabular())
+            .text_size(px(12.0 * FONT_MONO.size_adjust))
+            .font_weight(FontWeight(500.0))
+            .text_color(c(ColorToken::FgFaint))
+            .child(n.to_string())
+    });
+    let heading = div()
+        .flex()
+        .items_baseline()
+        .gap(px(8.0))
+        .min_w_0()
+        .flex_shrink(1.0)
+        .pl(px(5.0))
+        .font_family(FONT_SANS.name)
+        .text_size(px(19.0 * FONT_SANS.size_adjust))
+        .font_weight(FontWeight(580.0))
+        .text_color(c(ColorToken::FgStrong))
+        .child(title)
+        .children(count);
+
+    let unread = list.query.unread;
+    let seg = Segmented::new(
+        "mail-list-show",
+        vec![
+            SegmentOption::new("all", m::mail_list_all()),
+            SegmentOption::new("unread", m::mail_list_filter_unread()),
+        ],
+    )
+    .size(SegmentedSize::Sm)
+    .label(m::mail_list_show())
+    .value(Some(if unread { "unread" } else { "all" }))
+    .theme(theme)
+    .on_change({
+        let this = this.clone();
+        move |value, _, cx| {
+            this.update(cx, |l, cx| {
+                let mut q = l.query.clone();
+                q.unread = value.as_ref() == "unread";
+                l.set_query(q, cx);
+            })
+            .ok();
+        }
+    });
+
+    let icon_size = if width <= NARROW {
+        Size::IconXs
+    } else {
+        Size::IconSm
+    };
+    let refreshing = list.refreshing();
+    let refresh = Button::new("mail-list-refresh")
+        .ghost()
+        .size(icon_size)
+        .tooltip(m::mail_refresh())
+        .accessibility_label(m::mail_refresh())
+        .busy(refreshing)
+        .theme(theme)
+        .content(if refreshing {
+            Spinner::new("mail-list-refresh-spin", 16.0, c(ColorToken::FgMuted))
+                .period(BUTTON_PERIOD)
+                .into_any_element()
+        } else {
+            Icon::hidden(IconName::ArrowsRotate)
+                .size(16.0)
+                .color(c(ColorToken::FgMuted))
+                .into_any_element()
+        })
+        .on_click({
+            let this = this.clone();
+            move |_, window, cx| {
+                this.update(cx, |l, cx| l.refresh(window, cx)).ok();
+            }
+        });
+
+    let sort = list.view.sort;
+    let sort_item = |value: Sort, label: &'static str, icon: IconName| {
+        let this = this.clone();
+        MenuItem::new(label)
+            .icon(icon)
+            .radio(sort == value)
+            .on_select(move |_, cx| {
+                this.update(cx, |l, cx| {
+                    let mut q = l.query.clone();
+                    q.sort = value;
+                    l.set_query(q, cx);
+                })
+                .ok();
+            })
+    };
+    let sort_menu = DropdownMenu::new("mail-list-sort")
+        .width(220.0)
+        .align(Align::End)
+        .theme(theme)
+        .entries([
+            MenuEntry::Label(m::mail_list_sort_by().into()),
+            sort_item(Sort::Newest, m::mailbox_sort_newest(), IconName::ArrowDown).into(),
+            sort_item(Sort::Oldest, m::mailbox_sort_oldest(), IconName::ArrowUp).into(),
+        ])
+        .trigger(move |open, toggle, focus| {
+            Button::new("mail-list-sort-trigger")
+                .ghost()
+                .size(icon_size)
+                .icon(IconName::ArrowDownArrowUp)
+                .tooltip(m::mail_list_sort())
+                .accessibility_label(m::mail_list_sort())
+                .expanded(open)
+                .track_focus(&focus)
+                .theme(theme)
+                .on_click(move |_, window, cx| toggle(window, cx))
+        });
+
+    let active = list.view.active_filters();
+    let query = list.query.clone();
+    let collection = match &list.folder {
+        MailFolder::Folder(_) => Some((IconName::Folder, m::mail_view_only_folder())),
+        MailFolder::Label(_) => Some((IconName::Tag, m::mail_view_only_label())),
+        MailFolder::System(_) => None,
+    };
+    let filter = Popover::new("mail-list-filter")
+        .label(m::mail_list_filter_aria())
+        .width(FILTER_WIDTH)
+        .align(Align::End)
+        .theme(theme)
+        .trigger(move |open, toggle, focus| {
+            let badge = (active > 0).then(|| {
+                div()
+                    .absolute()
+                    .top(px(-1.0))
+                    .right(px(-1.0))
+                    .min_w(px(15.0))
+                    .h(px(15.0))
+                    .px(px(4.0))
+                    .rounded(px(RADIUS_PILL))
+                    .bg(theme.color(ColorToken::Brass600))
+                    .border_2()
+                    .border_color(theme.color(ColorToken::Bg))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .font_family(FONT_MONO.name)
+                    .text_size(px(9.5 * FONT_MONO.size_adjust))
+                    .font_weight(FontWeight(600.0))
+                    .text_color(theme.color(ColorToken::PrimaryFg))
+                    .child(active.to_string())
+            });
+            let label = if active > 0 {
+                SharedString::from(m::mail_list_filters_active(active as u64))
+            } else {
+                SharedString::from(m::mail_list_filter())
+            };
+            div()
+                .relative()
+                .child(
+                    Button::new("mail-list-filter-trigger")
+                        .ghost()
+                        .size(icon_size)
+                        .icon(IconName::Sliders)
+                        .tooltip(m::mail_list_filter())
+                        .accessibility_label(label)
+                        .expanded(open)
+                        .track_focus(&focus)
+                        .theme(theme)
+                        .on_click(move |_, window, cx| toggle(window, cx)),
+                )
+                .children(badge)
+        })
+        .content({
+            let this = this.clone();
+            move |_| filter_panel(query, collection, active, theme, this)
+        });
+
+    div()
+        .flex_none()
+        .min_h(px(MIN_HEIGHT))
+        .flex()
+        .items_center()
+        .gap(px(if width <= NARROW { 2.0 } else { 4.0 }))
+        .pt(px(6.0))
+        .pb(px(6.0))
+        .pl(px(10.0))
+        .pr(px(9.0))
+        .border_b_1()
+        .border_color(c(ColorToken::BorderSoft))
+        .bg(c(ColorToken::Bg))
+        .child(heading)
+        .child(div().flex_none().ml_auto().child(seg))
+        .child(
+            div()
+                .flex_none()
+                .flex()
+                .items_center()
+                .gap(px(4.0))
+                .pl(px(2.0))
+                .child(refresh)
+                .child(sort_menu)
+                .child(filter),
+        )
+        .into_any_element()
+}
+
+fn filter_panel(
+    query: crate::router::MailQuery,
+    collection: Option<(IconName, &'static str)>,
+    active: usize,
+    theme: Theme,
+    this: gpui_kit::WeakEntity<MessageList>,
+) -> AnyElement {
+    let c = |t| theme.color(t);
+    let toggle = |name: &'static str, label: &'static str, icon: IconName, on: bool| {
+        let this = this.clone();
+        Chip::new(name, label)
+            .leading(Icon::hidden(icon).size(15.0).color(c(ColorToken::FgMuted)))
+            .pressed(on, move |pressed, _, cx| {
+                this.update(cx, |l, cx| {
+                    let mut q = l.query.clone();
+                    match name {
+                        "mail-filter-unread" => q.unread = pressed,
+                        "mail-filter-starred" => q.starred = pressed,
+                        "mail-filter-attach" => q.attach = pressed,
+                        _ => q.direct = pressed,
+                    }
+                    l.set_query(q, cx);
+                })
+                .ok();
+            })
+            .theme(theme)
+    };
+    let head = div()
+        .flex()
+        .items_center()
+        .justify_between()
+        .mb(px(9.0))
+        .child(
+            div()
+                .font_family(FONT_SANS.name)
+                .text_size(px(12.0 * FONT_SANS.size_adjust))
+                .font_weight(FontWeight(600.0))
+                .text_color(c(ColorToken::FgMuted))
+                .child(m::mail_list_filter()),
+        )
+        .when(active > 0, |el| {
+            let this = this.clone();
+            el.child(
+                div()
+                    .font_family(FONT_SANS.name)
+                    .text_size(px(12.0 * FONT_SANS.size_adjust))
+                    .child(
+                        Link::new("mail-filter-clear", m::mail_list_clear_all())
+                            .theme(theme)
+                            .on_click(move |_, _, cx| {
+                                this.update(cx, |l, cx| {
+                                    let mut q = l.query.clone();
+                                    q.clear_filters();
+                                    q.direct = false;
+                                    l.set_query(q, cx);
+                                })
+                                .ok();
+                            }),
+                    ),
+            )
+        });
+    let cap = div()
+        .mx(px(2.0))
+        .mt(px(2.0))
+        .mb(px(8.0))
+        .font_family(FONT_SANS.name)
+        .text_size(px(11.0 * FONT_SANS.size_adjust))
+        .font_weight(FontWeight(600.0))
+        .text_color(c(ColorToken::FgFaint))
+        .child(m::mail_list_show_only().to_uppercase());
+    let chips = div()
+        .flex()
+        .flex_wrap()
+        .gap(px(7.0))
+        .child(toggle(
+            "mail-filter-unread",
+            m::mail_list_filter_unread(),
+            IconName::Envelope,
+            query.unread,
+        ))
+        .child(toggle(
+            "mail-filter-starred",
+            m::mail_list_filter_starred(),
+            IconName::Star,
+            query.starred,
+        ))
+        .child(toggle(
+            "mail-filter-attach",
+            m::mail_list_filter_attach(),
+            IconName::Paperclip,
+            query.attach,
+        ))
+        .when_some(collection, |el, (icon, label)| {
+            el.child(toggle("mail-filter-direct", label, icon, query.direct))
+        });
+    div()
+        .flex()
+        .flex_col()
+        .child(head)
+        .child(cap)
+        .child(chips)
+        .into_any_element()
+}

@@ -56,8 +56,13 @@ pub fn lookups(cx: &App, message: &Message, who: &Sender) -> (Lookup, Lookup) {
 
 pub fn sender_avatar(cx: &mut App, id: impl Into<ElementId>, message: &Message) -> Avatar {
     let who = identity(message);
-    let (photo, logo) = lookups(cx, message, &who);
-    let picture = match choice(
+    let picture = picture(cx, message, &who);
+    Avatar::of(id, &who).picture(picture).label(who.from)
+}
+
+pub fn picture(cx: &mut App, message: &Message, who: &Sender) -> Option<Picture> {
+    let (photo, logo) = lookups(cx, message, who);
+    match choice(
         who.mismatch,
         photo.image().is_some(),
         logo.image().is_some(),
@@ -65,8 +70,7 @@ pub fn sender_avatar(cx: &mut App, id: impl Into<ElementId>, message: &Message) 
         Choice::Photo => photo.image().map(|i| Picture::Photo(image(cx, i))),
         Choice::Logo => logo.image().map(|i| Picture::Logo(image(cx, i))),
         Choice::Initials => None,
-    };
-    Avatar::of(id, &who).picture(picture).label(who.from)
+    }
 }
 
 pub fn own_avatar(

@@ -3,7 +3,7 @@ use thelemail_core::notify::NotificationTarget;
 
 pub use thelemail_core::api::messages::Sort as MailSort;
 use thelemail_core::mailbox::query::collection_id;
-pub use thelemail_core::mailbox::{MailFolder, SystemFolder};
+pub use thelemail_core::mailbox::{MailFolder, SystemFolder, ViewQuery};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct MailQuery {
@@ -125,6 +125,18 @@ impl MailQuery {
         self.unread = false;
         self.starred = false;
         self.attach = false;
+    }
+
+    pub fn view(&self, folder: MailFolder) -> ViewQuery {
+        ViewQuery {
+            folder,
+            labels: self.labels.clone(),
+            unread: self.unread,
+            starred: self.starred,
+            attach: self.attach,
+            sort: self.sort,
+            direct: self.direct,
+        }
     }
 }
 
@@ -676,38 +688,52 @@ pub fn resolve_return_to(raw: Option<&str>, slot: u8) -> Route {
 
 #[derive(Debug, Clone)]
 pub struct History {
-    entries: Vec<Route>,
+    entries: Vec<(Route, u64)>,
     index: usize,
+    next: u64,
 }
 
 impl History {
     pub fn new(start: Route) -> Self {
         Self {
-            entries: vec![start],
+            entries: vec![(start, 0)],
             index: 0,
+            next: 1,
         }
     }
 
     pub fn current(&self) -> &Route {
-        &self.entries[self.index]
+        &self.entries[self.index].0
+    }
+
+    pub fn entry(&self) -> u64 {
+        self.entries[self.index].1
+    }
+
+    fn fresh(&mut self) -> u64 {
+        let id = self.next;
+        self.next += 1;
+        id
     }
 
     pub fn push(&mut self, route: Route) -> bool {
         if *self.current() == route {
             return false;
         }
+        let id = self.fresh();
         self.entries.truncate(self.index + 1);
-        self.entries.push(route);
+        self.entries.push((route, id));
         self.index += 1;
         true
     }
 
     pub fn replace(&mut self, route: Route) {
-        self.entries[self.index] = route;
+        self.entries[self.index].0 = route;
     }
 
     pub fn reset(&mut self, route: Route) {
-        self.entries = vec![route];
+        let id = self.fresh();
+        self.entries = vec![(route, id)];
         self.index = 0;
     }
 
@@ -738,6 +764,27 @@ impl History {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_mail_query_becomes_the_core_view_for_its_folder() {
+        let route = Route::parse("/u/0/mail/archive?labels=0193b2f4-5a6b-7c8d-9e0f-1a2b3c4d5e6f&unread=true&attach=true&sort=oldest&scope=direct").unwrap();
+        let Route::Account {
+            page: AccountPage::Mail { folder, query, .. },
+            ..
+        } = route
+        else {
+            panic!("not a mail route");
+        };
+        let view = query.view(folder.clone());
+        assert_eq!(view.folder, folder);
+        assert_eq!(view.labels, query.labels);
+        assert!(view.unread && view.attach && view.direct && !view.starred);
+        assert_eq!(view.sort, MailSort::Oldest);
+        assert_eq!(
+            MailQuery::default().view(MailFolder::INBOX),
+            ViewQuery::default()
+        );
+    }
+
     use super::*;
 
     const ACCOUNT_A: &str = "0c0c0c0c-0c0c-4c0c-8c0c-0c0c0c0c0c0c";
@@ -970,6 +1017,27 @@ mod tests {
         assert!(h.forward());
         assert_eq!(h.current(), &settings(SettingsSection::Security));
         assert!(!h.forward());
+    }
+
+    #[test]
+    fn entries_keep_their_identity_across_back_forward_and_replace() {
+        let mut h = History::new(Route::inbox(0));
+        let first = h.entry();
+        h.push(Route::mail(0, MailFolder::System(SystemFolder::Archive)));
+        let second = h.entry();
+        assert_ne!(first, second);
+        h.replace(Route::mail(0, MailFolder::System(SystemFolder::Spam)));
+        assert_eq!(h.entry(), second);
+        h.back();
+        assert_eq!(h.entry(), first);
+        h.forward();
+        assert_eq!(h.entry(), second);
+        h.back();
+        h.push(Route::mail(0, MailFolder::System(SystemFolder::Trash)));
+        assert_ne!(h.entry(), second);
+        assert_ne!(h.entry(), first);
+        h.reset(Route::inbox(0));
+        assert_ne!(h.entry(), first);
     }
 
     #[test]

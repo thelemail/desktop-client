@@ -15,12 +15,14 @@ path = "src/main.rs"
 
 [features]
 devroot = ["thelemail-core/devroot"]
+list-bench = []
 
 [dependencies]
 anyhow.workspace = true
 async-channel.workspace = true
 gpui-kit.workspace = true
 gpui-webview = "=0.11.0"
+jiff.workspace = true
 interprocess = { version = "2.4.10", features = ["tokio"] }
 png = "0.18.1"
 raw-window-handle = "0.6.2"

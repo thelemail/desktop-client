@@ -20,6 +20,10 @@ impl Navigator {
         self.history.current()
     }
 
+    pub fn entry(&self) -> u64 {
+        self.history.entry()
+    }
+
     pub fn current_slot(&self) -> u8 {
         self.history.current().slot().unwrap_or(0)
     }

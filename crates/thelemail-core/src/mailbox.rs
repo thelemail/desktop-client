@@ -1,6 +1,7 @@
 mod actions;
 pub mod buckets;
 mod load;
+pub mod present;
 pub mod query;
 mod realtime;
 pub mod row;
@@ -321,6 +322,17 @@ impl Mailbox {
             out
         })
         .unwrap_or_default()
+    }
+}
+
+pub async fn reopen_locked(core: Arc<Core>, account_id: String) {
+    let locked = core.mailbox().with_book(&account_id, |b| {
+        b.streams
+            .values()
+            .any(|s| s.rows.iter().any(MailRow::is_locked))
+    });
+    if locked {
+        refresh_loaded(&core, &account_id).await;
     }
 }
 
