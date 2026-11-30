@@ -187,6 +187,17 @@ async fn fixture_with(
             }
             "/v1/auth/login/complete" => reply("200 OK", &granted),
             "/v1/me" => reply("200 OK", &me()),
+            "/v1/auth/step-up/opaque/init" => {
+                let ke2 = answering.ask(json!({
+                    "op": "login", "accountId": ACCOUNT, "message": body(seen)["ke1"],
+                    "record": record, "recovery": false
+                }));
+                reply(
+                    "200 OK",
+                    &json!({"challengeId": "s1", "challengeTtlSeconds": 60, "ke2": ke2}).to_string(),
+                )
+            }
+            "/v1/auth/step-up/opaque/confirm" => crate::stub::refreshed("stepped"),
             _ => error("404 Not Found", "not_found"),
         }
     })
@@ -514,4 +525,83 @@ async fn a_dropped_challenge_releases_the_keystore_operation() {
         Err(SignInError::ChallengeExpired)
     );
     assert!(!unlocked(&f.core));
+}
+
+async fn signed_in(f: &Fixture) {
+    assert!(matches!(
+        run(&f.core, PASSWORD, None).await,
+        Ok(Outcome::SignedIn(_))
+    ));
+}
+
+fn csrf_of(core: &Core) -> Option<String> {
+    core.auth().csrf(ACCOUNT).map(|c| c.as_str().to_owned())
+}
+
+#[tokio::test]
+async fn a_step_up_rotates_the_session() {
+    let f = fixture(|_, _, _| None).await;
+    signed_in(&f).await;
+    let password = Zeroizing::new(PASSWORD.to_owned());
+    let proof = session::CodeProof::new(CodeKind::Totp, "123456");
+    assert_eq!(
+        step_up(&f.core, ACCOUNT, &password, Some(proof)).await,
+        Ok(())
+    );
+    assert_eq!(csrf_of(&f.core).as_deref(), Some("csrf-stepped"));
+    let confirm = last(&f.stub, "/v1/auth/step-up/opaque/confirm");
+    assert_eq!(body(&confirm)["challengeId"], "s1");
+    assert_eq!(
+        body(&confirm)["proof"],
+        json!({"method": "totp", "code": "123456"})
+    );
+    assert_eq!(confirm.header("Authorization"), Some("Bearer access"));
+}
+
+#[tokio::test]
+async fn a_wrong_step_up_password_never_confirms() {
+    let f = fixture(|_, _, _| None).await;
+    signed_in(&f).await;
+    let password = Zeroizing::new("not it".to_owned());
+    assert_eq!(
+        step_up(&f.core, ACCOUNT, &password, None).await,
+        Err(StepUpError::Password)
+    );
+    assert_eq!(f.stub.hits("/v1/auth/step-up/opaque/confirm"), 0);
+    assert_eq!(csrf_of(&f.core).as_deref(), Some("csrf"));
+}
+
+#[tokio::test]
+async fn step_up_refusals_map_to_their_messages() {
+    for (status, with_code, expected) in [
+        ("401 Unauthorized", true, StepUpError::NotVerified),
+        ("401 Unauthorized", false, StepUpError::Password),
+        ("409 Conflict", false, StepUpError::Upgrade),
+        ("429 Too Many Requests", false, StepUpError::Locked),
+        ("502 Bad Gateway", false, StepUpError::Network),
+    ] {
+        let f = fixture(move |seen, _, _| {
+            (seen.path == "/v1/auth/step-up/opaque/confirm").then(|| error(status, "refused"))
+        })
+        .await;
+        signed_in(&f).await;
+        let password = Zeroizing::new(PASSWORD.to_owned());
+        let proof = with_code.then(|| session::CodeProof::new(CodeKind::Backup, "AAAA-BBBB"));
+        assert_eq!(
+            step_up(&f.core, ACCOUNT, &password, proof).await,
+            Err(expected),
+            "{status}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_step_up_needs_an_opaque_account() {
+    let f = fixture(|_, _, _| None).await;
+    let password = Zeroizing::new(PASSWORD.to_owned());
+    assert_eq!(
+        step_up(&f.core, ACCOUNT, &password, None).await,
+        Err(StepUpError::Upgrade)
+    );
+    assert!(f.stub.requests().is_empty());
 }

@@ -561,5 +561,96 @@ async fn server_finalized(core: &Arc<Core>, account_id: &str, master_key_id: &st
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum StepUpError {
+    #[error("sign-in upgrade needed")]
+    Upgrade,
+    #[error("wrong password")]
+    Password,
+    #[error("code not verified")]
+    NotVerified,
+    #[error("locked")]
+    Locked,
+    #[error("network")]
+    Network,
+}
+
+impl StepUpError {
+    fn from_api(err: &ApiError, with_code: bool) -> Self {
+        match err {
+            ApiError::Conflict(_) => Self::Upgrade,
+            ApiError::Unauthorized(_) if with_code => Self::NotVerified,
+            ApiError::Unauthorized(_) => Self::Password,
+            ApiError::RateLimited { .. } => Self::Locked,
+            _ => Self::Network,
+        }
+    }
+}
+
+pub async fn step_up(
+    core: &Arc<Core>,
+    account_id: &str,
+    password: &Zeroizing<String>,
+    proof: Option<session::CodeProof>,
+) -> Result<(), StepUpError> {
+    let opaque = crate::keystore::status(core)
+        .accounts
+        .iter()
+        .any(|a| a.account_id == account_id && a.auth_scheme == AuthScheme::OpaqueV1);
+    if !opaque {
+        return Err(StepUpError::Upgrade);
+    }
+    let start = core
+        .keystore()
+        .opaque_start_auth(OpaqueStartAuthArgs {
+            password: password.as_str().to_owned(),
+            email: None,
+            recovery: false,
+        })
+        .await
+        .map_err(|_| StepUpError::Network)?;
+    let operation = Operation {
+        core,
+        id: start.operation_id,
+        held: true,
+    };
+    let init = session::step_up_init(core.api(), account_id, &start.ke1)
+        .await
+        .map_err(|err| StepUpError::from_api(&err, false))?;
+    let finished = core
+        .keystore()
+        .opaque_finish_auth(OpaqueFinishAuthArgs {
+            operation_id: operation.id.clone(),
+            account_id: account_id.to_owned(),
+            ke2: init.ke2.clone(),
+            recovery: false,
+        })
+        .await;
+    let OpaqueFinishAuthResponse::Ok { ke3, .. } = finished else {
+        return Err(StepUpError::Password);
+    };
+    let ke3 = Zeroizing::new(ke3);
+    let rotated = session::step_up_confirm(
+        core.api(),
+        account_id,
+        &init.challenge_id,
+        &ke3,
+        proof.as_ref(),
+    )
+    .await
+    .map_err(|err| StepUpError::from_api(&err, proof.is_some()))?;
+    if rotated.account_id != account_id {
+        return Err(StepUpError::Network);
+    }
+    core.auth().adopt(
+        account_id,
+        &rotated.access_token,
+        Duration::from_secs(rotated.expires_in_seconds),
+        rotated.csrf_token.as_deref(),
+    );
+    drop(operation);
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests;
