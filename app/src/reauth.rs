@@ -155,6 +155,7 @@ impl Reauth {
         let password = cx.new(|cx| {
             PasswordField::new("reauth-password", window, cx)
                 .label(m::settings_ceremony_twofa_password())
+                .placeholder(m::settings_ceremony_twofa_password_placeholder())
         });
         let code = cx.new(|cx| InputState::new(window, cx));
         let password_state = password.read(cx).state().clone();
@@ -410,6 +411,10 @@ impl Render for Reauth {
             return div().into_any_element();
         };
         let theme = *cx.tokens();
+        self.password.update(cx, |p, cx| {
+            p.set_label(m::settings_ceremony_twofa_password(), cx);
+            p.set_placeholder(m::settings_ceremony_twofa_password_placeholder(), cx);
+        });
         let this = cx.entity().downgrade();
         let factors = match &prompt.methods {
             Methods::Loaded(factors) => Some(factors.clone()),
@@ -426,7 +431,11 @@ impl Render for Reauth {
             .flex_col()
             .gap(px(12.0))
             .child(div().child(lede))
-            .child(self.password.clone());
+            .child(
+                FieldLabel::new(m::settings_ceremony_twofa_password())
+                    .theme(theme)
+                    .control(self.password.clone()),
+            );
         if let Some(factors) = factors.as_ref().filter(|f| f.needs_code()) {
             let label = match prompt.mode {
                 Mode::Totp => m::settings_ceremony_twofa_authenticator_code(),

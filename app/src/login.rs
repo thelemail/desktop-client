@@ -688,6 +688,8 @@ impl Drop for Login {
 impl Render for Login {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.tokens();
+        self.password
+            .update(cx, |p, cx| p.set_label(m::common_password(), cx));
         let page = AuthPage::Login(self.entry.clone());
         let card = match self.challenge.as_ref() {
             Some(challenge) if challenge.choosing => self.switch_card(challenge, &theme, cx),
