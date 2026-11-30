@@ -7,7 +7,7 @@ use tokio::sync::oneshot;
 
 use super::*;
 use crate::api::messages::Sort;
-use crate::stub::{ACCOUNT, Reply, Seen, Stub, error, json, no_content};
+use crate::stub::{ACCOUNT, Reply, Seen, Stub, error, json, no_content, refreshed};
 
 enum Step {
     Now(String),
@@ -236,6 +236,33 @@ async fn a_stream_never_fetched_is_not_loaded_rather_than_empty() {
     let snap = rig.snap(&sent());
     assert!(!snap.loaded);
     assert!(snap.rows.is_empty());
+}
+
+#[tokio::test]
+async fn a_stream_opened_before_the_session_token_arrives_still_loads() {
+    let rig = Rig::new().await;
+    rig.core.auth().forget(ACCOUNT);
+    rig.script
+        .on("POST", "/v1/auth/refresh", refreshed("fresh"))
+        .on("GET", "/v1/messages?", page(&[row("a")], None));
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    assert_eq!(rig.hits("/v1/auth/refresh"), 1);
+    assert_eq!(rig.ids(&sent()), ["a"]);
+    assert!(rig.snap(&sent()).loaded);
+}
+
+#[tokio::test]
+async fn a_lost_session_does_not_start_a_load() {
+    let rig = Rig::new().await;
+    rig.core.auth().forget(ACCOUNT);
+    rig.script.on(
+        "POST",
+        "/v1/auth/refresh",
+        error("401 Unauthorized", "invalid_credentials"),
+    );
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    assert_eq!(rig.hits("/v1/messages"), 0);
+    assert!(!rig.snap(&sent()).loading);
 }
 
 #[tokio::test]

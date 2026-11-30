@@ -201,6 +201,13 @@ pub fn sent_by_name(
     })
 }
 
+pub fn plain_subject(subject: &str) -> String {
+    subject
+        .chars()
+        .filter(|c| !matches!(c, '\u{FE0E}' | '\u{FE0F}' | '\u{20D0}'..='\u{20FF}'))
+        .collect()
+}
+
 pub fn snooze_returned(rows: &[MailRow], now_ms: i64) -> usize {
     rows.iter()
         .filter(|r| r.returned_from_snooze(now_ms))
@@ -400,6 +407,16 @@ mod tests {
         later.snoozed_until = Some("2026-12-30T10:00:00Z".into());
         let now = super::super::row::parse_epoch("2026-11-30T12:00:00Z").unwrap();
         assert_eq!(snooze_returned(&[back, read, later], now), 1);
+    }
+
+    #[test]
+    fn plain_subjects_drop_emoji_presentation_selectors_and_combining_marks() {
+        assert_eq!(
+            plain_subject("Hi \u{2764}\u{FE0F} there"),
+            "Hi \u{2764} there"
+        );
+        assert_eq!(plain_subject("1\u{20E3} keycap"), "1 keycap");
+        assert_eq!(plain_subject("plain"), "plain");
     }
 
     #[test]

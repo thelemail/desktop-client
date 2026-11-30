@@ -73,7 +73,7 @@ enum Begin {
 }
 
 fn begin(core: &Core, account_id: &str, query: &ViewQuery, more: bool, force: bool) -> Begin {
-    if !query.is_served() || !core.auth().has_token(account_id) {
+    if !query.is_served() {
         return Begin::Done;
     }
     let key = query.key();
@@ -142,6 +142,14 @@ impl Ticket {
 }
 
 async fn load(core: &Arc<Core>, account_id: &str, query: &ViewQuery, more: bool, force: bool) {
+    if !core.auth().has_token(account_id)
+        && matches!(
+            core.auth().fresh(core.net(), account_id).await,
+            Err(ApiError::SessionLost)
+        )
+    {
+        return;
+    }
     let (ticket, done) = match begin(core, account_id, query, more, force) {
         Begin::Done => return,
         Begin::Wait(mut rx) => {
