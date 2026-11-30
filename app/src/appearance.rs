@@ -12,7 +12,6 @@ fn choice(stored: Stored) -> ThemeChoice {
     }
 }
 
-#[cfg(debug_assertions)]
 fn stored(choice: ThemeChoice) -> Stored {
     match choice {
         ThemeChoice::Light => Stored::Light,
@@ -26,7 +25,6 @@ pub fn init(cx: &mut App) {
     Theme::apply(choice(saved), cx);
 }
 
-#[cfg(debug_assertions)]
 pub fn set(next: ThemeChoice, cx: &mut App) {
     Theme::apply(next, cx);
     let services = cx.global::<Services>();

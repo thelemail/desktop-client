@@ -38,6 +38,7 @@ use crate::router::{DebugPage, GalleryTab};
 use crate::screens;
 #[cfg(debug_assertions)]
 use crate::states_gallery::StatesGallery;
+use crate::switcher::{self, AccountSwitcher};
 use crate::window::FrameSaver;
 
 pub struct Shell {
@@ -49,6 +50,8 @@ pub struct Shell {
     recovery: Option<Entity<RecoveryPage>>,
     reauth: Entity<Reauth>,
     scope: Entity<ScopePrompt>,
+    switcher: Option<Entity<AccountSwitcher>>,
+    timed: Option<u64>,
     frame: FrameSaver,
     #[cfg(debug_assertions)]
     motion: Option<Entity<MotionGallery>>,
@@ -79,7 +82,10 @@ impl Shell {
         let reauth = crate::reauth::init(window, cx);
         let subscriptions = vec![
             cx.observe(&nav, |_, _, cx| cx.notify()),
-            cx.observe(&gate, |_, _, cx| cx.notify()),
+            cx.observe_in(&gate, window, |this: &mut Self, gate, window, cx| {
+                this.time_switch(&gate, window, cx);
+                cx.notify();
+            }),
             cx.observe(&scope, |_, _, cx| cx.notify()),
             cx.observe(&reauth, |_, _, cx| cx.notify()),
             cx.observe_window_bounds(window, |this, window, cx| this.frame.changed(window, cx)),
@@ -94,6 +100,8 @@ impl Shell {
             recovery: None,
             reauth: reauth.clone(),
             scope,
+            switcher: None,
+            timed: None,
             frame: FrameSaver::default(),
             #[cfg(debug_assertions)]
             motion: None,
@@ -115,6 +123,29 @@ impl Shell {
             brand: None,
             _subscriptions: subscriptions,
         }
+    }
+}
+
+impl Shell {
+    fn time_switch(&mut self, gate: &Entity<Gate>, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(switch) = gate
+            .read(cx)
+            .switch()
+            .filter(|s| s.arrived && self.timed != Some(s.serial))
+            .cloned()
+        else {
+            return;
+        };
+        self.timed = Some(switch.serial);
+        window.on_next_frame(move |window, _| {
+            window.on_next_frame(move |_, _| {
+                tracing::info!(
+                    "switch: {} painted in {:.1} ms",
+                    switch.kind,
+                    switch.at.elapsed().as_secs_f64() * 1000.0
+                );
+            });
+        });
     }
 }
 
@@ -276,6 +307,13 @@ impl Render for Shell {
                 }
             };
             chooser.into_any_element()
+        } else if screens::is_mail(&route) {
+            self.chooser = None;
+            let switcher = self
+                .switcher
+                .get_or_insert_with(|| switcher::new(cx))
+                .clone();
+            screens::mail(&route, switcher, theme)
         } else {
             self.chooser = None;
             screens::render(&route, cx)
