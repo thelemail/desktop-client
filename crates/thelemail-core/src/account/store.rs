@@ -71,6 +71,16 @@ impl<T: Clone> Store<T> {
             .is_some_and(|c| !matches!(c.value, Resource::NotLoaded))
     }
 
+    pub(crate) fn seed(&self, key: &str, value: T) -> bool {
+        let mut cells = self.cells.lock().expect("resource cells");
+        let cell = cells.entry(key.to_owned()).or_default();
+        if !matches!(cell.value, Resource::NotLoaded) {
+            return false;
+        }
+        cell.value = Resource::Loaded(value);
+        true
+    }
+
     pub fn forget(&self, key: &str) {
         let mut cells = self.cells.lock().expect("resource cells");
         if let Some(mut cell) = cells.remove(key) {
@@ -248,6 +258,17 @@ mod tests {
         first.await.unwrap();
         assert_eq!(calls.load(Ordering::SeqCst), 2);
         assert_eq!(store.get("a"), Resource::Loaded(2));
+    }
+
+    #[tokio::test]
+    async fn a_seed_fills_only_an_empty_cell_and_a_load_refreshes_it() {
+        let store = Store::<u32>::default();
+        assert!(store.seed("a", 3));
+        assert!(!store.seed("a", 4));
+        assert_eq!(store.get("a"), Resource::Loaded(3));
+        store.load("a", || async { Ok(8) }).await;
+        assert_eq!(store.get("a"), Resource::Loaded(8));
+        assert!(!store.seed("a", 1));
     }
 
     #[tokio::test]

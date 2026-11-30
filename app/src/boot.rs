@@ -84,6 +84,7 @@ pub fn run() {
         nav::init(start, cx);
         let hub = bridge::start(cx);
         gate::init(cx);
+        crate::leave::init(cx);
         cx.subscribe(&hub, |_, event, cx| {
             if let HubEvent::Core(CoreEvent::NotificationOpened(target)) = event {
                 open_notification(target, cx);

@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3893;
+pub const KEY_COUNT: usize = 3895;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10856,6 +10856,22 @@ pub fn common_something_went_wrong() -> &'static str {
         Locale::De => "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
         Locale::Fr => "Une erreur s’est produite. Réessayez.",
         Locale::Pt => "Ocorreu um erro. Tente novamente.",
+    }
+}
+pub fn desktop_leave_anyway() -> &'static str {
+    match locale() {
+        Locale::En => "Leave anyway",
+        Locale::De => "Trotzdem verlassen",
+        Locale::Fr => "Partir quand même",
+        Locale::Pt => "Sair mesmo assim",
+    }
+}
+pub fn desktop_leave_stay() -> &'static str {
+    match locale() {
+        Locale::En => "Stay",
+        Locale::De => "Bleiben",
+        Locale::Fr => "Rester",
+        Locale::Pt => "Ficar",
     }
 }
 pub fn desktop_login_legacy_upgrade() -> &'static str {

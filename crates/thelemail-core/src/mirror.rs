@@ -1050,6 +1050,7 @@ fn announce(core: &Arc<Core>, account_id: &str, fresh: &[crate::notify::NewMail]
         account_id: account_id.to_string(),
         arrived: fresh.len(),
     });
+    crate::counts::refresh(core, account_id);
 }
 
 pub async fn sync_scope(

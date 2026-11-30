@@ -83,6 +83,136 @@ fn collection_id(raw: &str) -> Option<String> {
         .map(str::to_string)
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum MailSort {
+    #[default]
+    Newest,
+    Oldest,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MailQuery {
+    pub labels: Vec<String>,
+    pub unread: bool,
+    pub starred: bool,
+    pub attach: bool,
+    pub sort: MailSort,
+    pub direct: bool,
+    extra: Vec<(String, String)>,
+}
+
+const MAX_LABEL_FILTERS: usize = 32;
+const MAIL_KEYS: [&str; 6] = ["labels", "unread", "starred", "attach", "sort", "scope"];
+
+fn parse_labels(raw: Option<&str>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for part in raw.unwrap_or_default().split(',') {
+        let Some(id) = collection_id(part.trim()) else {
+            continue;
+        };
+        if out.contains(&id) {
+            continue;
+        }
+        out.push(id);
+        if out.len() == MAX_LABEL_FILTERS {
+            break;
+        }
+    }
+    out
+}
+
+fn parse_bool(raw: Option<&str>) -> bool {
+    matches!(raw, Some("true" | "1"))
+}
+
+impl MailQuery {
+    fn parse(folder: &MailFolder, query: &Query) -> Self {
+        Self {
+            labels: parse_labels(query.get("labels")),
+            unread: parse_bool(query.get("unread")),
+            starred: *folder != MailFolder::System(SystemFolder::Starred)
+                && parse_bool(query.get("starred")),
+            attach: parse_bool(query.get("attach")),
+            sort: if query.get("sort") == Some("oldest") {
+                MailSort::Oldest
+            } else {
+                MailSort::Newest
+            },
+            direct: query.get("scope") == Some("direct"),
+            extra: query
+                .0
+                .iter()
+                .filter(|(name, _)| !MAIL_KEYS.contains(&name.as_str()))
+                .cloned()
+                .collect(),
+        }
+    }
+
+    fn search(&self) -> String {
+        let mut parts: Vec<String> = self
+            .extra
+            .iter()
+            .map(|(name, value)| {
+                format!(
+                    "{}={}",
+                    encode_uri_component(name),
+                    encode_uri_component(value)
+                )
+            })
+            .collect();
+        if !self.labels.is_empty() {
+            parts.push(format!(
+                "labels={}",
+                encode_uri_component(&self.labels.join(","))
+            ));
+        }
+        for (on, name) in [
+            (self.unread, "unread"),
+            (self.starred, "starred"),
+            (self.attach, "attach"),
+        ] {
+            if on {
+                parts.push(format!("{name}=true"));
+            }
+        }
+        if self.sort == MailSort::Oldest {
+            parts.push("sort=oldest".into());
+        }
+        if self.direct {
+            parts.push("scope=direct".into());
+        }
+        query_string(parts)
+    }
+
+    pub fn active_filters(&self) -> usize {
+        usize::from(self.unread)
+            + usize::from(self.starred)
+            + usize::from(self.attach)
+            + usize::from(self.direct)
+            + self.labels.len()
+    }
+
+    pub fn toggle_label(&mut self, id: &str) {
+        let Some(id) = collection_id(id) else {
+            return;
+        };
+        match self.labels.iter().position(|l| *l == id) {
+            Some(at) => {
+                self.labels.remove(at);
+            }
+            None if self.labels.len() < MAX_LABEL_FILTERS => self.labels.push(id),
+            None => {}
+        }
+    }
+
+    pub fn clear_filters(&mut self) {
+        self.labels.clear();
+        self.unread = false;
+        self.starred = false;
+        self.attach = false;
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Entry {
     pub add_account: bool,
@@ -334,6 +464,7 @@ pub enum AccountPage {
     Mail {
         folder: MailFolder,
         id: Option<String>,
+        query: MailQuery,
     },
     Settings(SettingsSection),
     Lifecycle(LifecyclePage),
@@ -417,6 +548,18 @@ impl Route {
             page: AccountPage::Mail {
                 folder: MailFolder::System(SystemFolder::Inbox),
                 id: None,
+                query: MailQuery::default(),
+            },
+        }
+    }
+
+    pub fn mail(slot: u8, folder: MailFolder) -> Self {
+        Self::Account {
+            slot,
+            page: AccountPage::Mail {
+                folder,
+                id: None,
+                query: MailQuery::default(),
             },
         }
     }
@@ -450,9 +593,11 @@ impl Route {
                 AuthPage::NotificationEmailConfirm => "/notification-email/confirm".into(),
             },
             Self::Account { slot, page } => match page {
-                AccountPage::Mail { folder, id } => match id {
-                    Some(id) => format!("/u/{slot}/mail/{}/{id}", folder.segment()),
-                    None => format!("/u/{slot}/mail/{}", folder.segment()),
+                AccountPage::Mail { folder, id, query } => match id {
+                    Some(id) => {
+                        format!("/u/{slot}/mail/{}/{id}{}", folder.segment(), query.search())
+                    }
+                    None => format!("/u/{slot}/mail/{}{}", folder.segment(), query.search()),
                 },
                 AccountPage::Settings(section) => {
                     format!("/u/{slot}/settings/{}", section.path())
@@ -523,15 +668,24 @@ impl Route {
                     ["mail"] => AccountPage::Mail {
                         folder: MailFolder::System(SystemFolder::Inbox),
                         id: None,
+                        query: MailQuery::default(),
                     },
-                    ["mail", folder] => AccountPage::Mail {
-                        folder: MailFolder::parse(folder)?,
-                        id: None,
-                    },
-                    ["mail", folder, id] => AccountPage::Mail {
-                        folder: MailFolder::parse(folder)?,
-                        id: Some((*id).to_string()),
-                    },
+                    ["mail", folder] => {
+                        let folder = MailFolder::parse(folder)?;
+                        AccountPage::Mail {
+                            query: MailQuery::parse(&folder, &query),
+                            folder,
+                            id: None,
+                        }
+                    }
+                    ["mail", folder, id] => {
+                        let folder = MailFolder::parse(folder)?;
+                        AccountPage::Mail {
+                            query: MailQuery::parse(&folder, &query),
+                            folder,
+                            id: Some((*id).to_string()),
+                        }
+                    }
                     ["settings", section @ ..] => {
                         AccountPage::Settings(SettingsSection::parse(section)?)
                     }
@@ -559,6 +713,7 @@ impl Route {
             page: AccountPage::Mail {
                 folder: MailFolder::System(SystemFolder::Inbox),
                 id: Some(target.message_id.clone()),
+                query: MailQuery::default(),
             },
         })
     }
@@ -703,6 +858,9 @@ mod tests {
             "/u/0/mail/trash/m-1",
             "/u/0/mail/f-2e2e2e2e-2e2e-4e2e-8e2e-2e2e2e2e2e2e",
             "/u/0/mail/l-2e2e2e2e-2e2e-4e2e-8e2e-2e2e2e2e2e2e/m-2",
+            "/u/0/mail/inbox?unread=true&attach=true&sort=oldest",
+            "/u/0/mail/f-2e2e2e2e-2e2e-4e2e-8e2e-2e2e2e2e2e2e?scope=direct",
+            "/u/0/mail/archive/m-3?labels=2e2e2e2e-2e2e-4e2e-8e2e-2e2e2e2e2e2e&starred=true",
             "/u/0/settings/about",
             "/u/0/settings/account",
             "/u/0/settings/addresses",
@@ -744,6 +902,77 @@ mod tests {
         }
     }
 
+    fn mail_query(path: &str) -> MailQuery {
+        match Route::parse(path) {
+            Some(Route::Account {
+                page: AccountPage::Mail { query, .. },
+                ..
+            }) => query,
+            other => panic!("{path} parsed as {other:?}"),
+        }
+    }
+
+    #[test]
+    fn mail_filters_parse_like_the_web() {
+        let query = mail_query(
+            "/u/0/mail/inbox?labels=2E2E2E2E-2E2E-4E2E-8E2E-2E2E2E2E2E2E,%20nope,2e2e2e2e-2e2e-4e2e-8e2e-2e2e2e2e2e2e&unread=1&starred=yes&attach=true&sort=newest&scope=all",
+        );
+        assert_eq!(query.labels, [COLLECTION]);
+        assert!(query.unread);
+        assert!(!query.starred);
+        assert!(query.attach);
+        assert_eq!(query.sort, MailSort::Newest);
+        assert!(!query.direct);
+        assert_eq!(query.active_filters(), 3);
+    }
+
+    #[test]
+    fn the_starred_filter_is_ignored_inside_starred() {
+        assert!(!mail_query("/u/0/mail/starred?starred=true").starred);
+        assert!(mail_query("/u/0/mail/sent?starred=true").starred);
+    }
+
+    #[test]
+    fn label_filters_stop_at_thirty_two() {
+        let ids: Vec<String> = (0..40)
+            .map(|n| format!("00000000-0000-4000-8000-{n:012}"))
+            .collect();
+        let query = mail_query(&format!("/u/0/mail/inbox?labels={}", ids.join(",")));
+        assert_eq!(query.labels, ids[..32]);
+    }
+
+    #[test]
+    fn filters_are_written_back_canonically_and_keep_unknown_keys() {
+        let route =
+            Route::parse("/u/0/mail/inbox?sort=oldest&q=from%3Anora&unread=1&labels=").unwrap();
+        assert_eq!(
+            route.path(),
+            "/u/0/mail/inbox?q=from%3Anora&unread=true&sort=oldest"
+        );
+    }
+
+    #[test]
+    fn clearing_filters_keeps_sort_and_scope() {
+        let mut query = mail_query(&format!(
+            "/u/0/mail/inbox?labels={COLLECTION}&unread=true&starred=true&attach=true&sort=oldest&scope=direct"
+        ));
+        query.clear_filters();
+        assert_eq!(query.active_filters(), 1);
+        assert_eq!(query.sort, MailSort::Oldest);
+        assert!(query.direct);
+    }
+
+    #[test]
+    fn toggling_a_label_adds_then_removes_it() {
+        let mut query = MailQuery::default();
+        query.toggle_label(&COLLECTION.to_uppercase());
+        assert_eq!(query.labels, [COLLECTION]);
+        query.toggle_label("not-a-label");
+        assert_eq!(query.labels, [COLLECTION]);
+        query.toggle_label(COLLECTION);
+        assert!(query.labels.is_empty());
+    }
+
     #[test]
     fn bare_mail_is_the_inbox() {
         assert_eq!(Route::parse("/u/2/mail"), Some(Route::inbox(2)));
@@ -758,7 +987,8 @@ mod tests {
                 slot: 0,
                 page: AccountPage::Mail {
                     folder: MailFolder::Folder(COLLECTION.into()),
-                    id: None
+                    id: None,
+                    query: MailQuery::default(),
                 }
             })
         );

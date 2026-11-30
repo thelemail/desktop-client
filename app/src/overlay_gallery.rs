@@ -49,6 +49,7 @@ pub struct OverlayGallery {
     sort: usize,
     last: SharedString,
     row_focus: FocusHandle,
+    held: Vec<Subscription>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -85,6 +86,7 @@ impl OverlayGallery {
             sort: 0,
             last: "Nothing picked yet".into(),
             row_focus: cx.focus_handle(),
+            held: Vec::new(),
             _subscriptions: subscriptions,
         }
     }
@@ -236,6 +238,7 @@ impl OverlayGallery {
                 self.transitions(&theme, this),
                 &theme,
             ))
+            .child(section("Leave guard", self.leave(&theme, this), &theme))
             .child(section(
                 "Native surface",
                 self.native(&theme, this, covered, surface),
@@ -726,6 +729,45 @@ impl OverlayGallery {
                             Toasts::push(window, cx, Toast::info(text));
                         }
                     }),
+            )
+            .into_any_element()
+    }
+
+    fn leave(&self, theme: &Theme, this: &WeakEntity<Self>) -> AnyElement {
+        let held = !self.held.is_empty();
+        row()
+            .child(
+                Button::new("leave-hold")
+                    .label(if held { "Release" } else { "Hold unsaved work" })
+                    .pressed(held)
+                    .theme(*theme)
+                    .on_click(click(this, |this, _, cx| {
+                        if this.held.is_empty() {
+                            this.held = crate::leave::Reason::ALL
+                                .into_iter()
+                                .map(|reason| {
+                                    crate::leave::hold(
+                                        crate::leave::Guard {
+                                            pending: Box::new(|_| true),
+                                            settle: Box::new(|_| gpui_kit::Task::ready(false)),
+                                            reason: Box::new(move |_| reason),
+                                            focus: None,
+                                        },
+                                        cx,
+                                    )
+                                })
+                                .collect();
+                        } else {
+                            this.held.clear();
+                        }
+                        cx.notify();
+                    })),
+            )
+            .child(
+                Button::new("leave-quit")
+                    .label("Quit")
+                    .theme(*theme)
+                    .on_click(|_, _, cx| crate::leave::quit(cx)),
             )
             .into_any_element()
     }

@@ -1,0 +1,438 @@
+mod folders;
+mod sidebar;
+mod top_bar;
+
+use std::time::Instant;
+
+use gpui_kit::component::input::InputState;
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::{
+    AnyElement, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
+    Render, SharedString, Styled, Subscription, Window, actions, div, px,
+};
+use thelemail_core::account::{self, AccountSettings};
+use thelemail_core::{CoreEvent, counts, drafts, scheduled};
+use thelemail_i18n::m;
+use thelemail_ui::layout::nav_is_drawer;
+use thelemail_ui::overlay::Drawer;
+use thelemail_ui::split::{PaneChange, PaneDivider, list_width, stored_width};
+use thelemail_ui::state::Resource;
+use thelemail_ui::theme::{ActiveTokens, Theme};
+use thelemail_ui::tokens::ColorToken;
+
+use crate::bridge::{Hub, HubEvent};
+use crate::nav::navigator;
+use crate::router::{AccountPage, MailFolder, Route, SystemFolder};
+use crate::services::Services;
+use crate::switcher::AccountSwitcher;
+
+pub use sidebar::RAIL_WIDTH;
+
+actions!(thelemail_mail, [NewMessage]);
+
+pub struct MailShell {
+    account_id: String,
+    slot: u8,
+    switcher: Entity<AccountSwitcher>,
+    search: Entity<InputState>,
+    placeholder: SharedString,
+    drawer: bool,
+    show_more: Option<bool>,
+    list_width: Option<f32>,
+    dragging: Option<f32>,
+    cold: Option<Instant>,
+    _events: Subscription,
+}
+
+pub fn new(
+    account_id: String,
+    slot: u8,
+    switcher: Entity<AccountSwitcher>,
+    cold: Option<Instant>,
+    window: &mut Window,
+    cx: &mut App,
+) -> Entity<MailShell> {
+    cx.new(|cx| MailShell::new(account_id, slot, switcher, cold, window, cx))
+}
+
+impl MailShell {
+    fn new(
+        account_id: String,
+        slot: u8,
+        switcher: Entity<AccountSwitcher>,
+        cold: Option<Instant>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let placeholder: SharedString = m::mail_search_placeholder().into();
+        let search = {
+            let placeholder = placeholder.clone();
+            cx.new(|cx| InputState::new(window, cx).placeholder(placeholder))
+        };
+        let hub = cx.global::<Hub>().0.clone();
+        let events = cx.subscribe(&hub, |this: &mut Self, _, event, cx| {
+            let HubEvent::Core(event) = event else {
+                return;
+            };
+            let id = match event {
+                CoreEvent::CountsChanged { account_id }
+                | CoreEvent::DraftsChanged { account_id }
+                | CoreEvent::ScheduledChanged { account_id }
+                | CoreEvent::ProfileChanged { account_id }
+                | CoreEvent::SettingsChanged { account_id }
+                | CoreEvent::BillingChanged { account_id } => account_id,
+                _ => return,
+            };
+            if *id == this.account_id {
+                cx.notify();
+            }
+        });
+        let list_width = stored_width(
+            cx.global::<Services>()
+                .core()
+                .settings()
+                .current()
+                .mail_list_width,
+        );
+        let shell = Self {
+            account_id,
+            slot,
+            switcher,
+            search,
+            placeholder,
+            drawer: false,
+            show_more: None,
+            list_width,
+            dragging: None,
+            cold,
+            _events: events,
+        };
+        shell.load(cx);
+        shell
+    }
+
+    pub fn is_for(&self, account_id: &str, slot: u8) -> bool {
+        self.account_id == account_id && self.slot == slot
+    }
+
+    fn load(&self, cx: &mut Context<Self>) {
+        let services = cx.global::<Services>();
+        let core = services.core().clone();
+        let id = self.account_id.clone();
+        services.runtime().spawn(async move {
+            let account = core.account();
+            let profile = matches!(account.profile(&id), Resource::NotLoaded);
+            let settings = matches!(account.settings(&id), Resource::NotLoaded);
+            let billing = matches!(account.subscription(&id), Resource::NotLoaded);
+            tokio::join!(
+                counts::load(&core, &id),
+                drafts::load(&core, &id),
+                scheduled::load(&core, &id),
+                async {
+                    if profile {
+                        account::load_profile(&core, &id).await;
+                    }
+                },
+                async {
+                    if settings {
+                        account::load_settings(&core, &id).await;
+                    }
+                },
+                async {
+                    if billing {
+                        account::load_billing(&core, &id).await;
+                    }
+                },
+            );
+        });
+    }
+
+    fn settings(&self, cx: &App) -> Option<AccountSettings> {
+        cx.global::<Services>()
+            .core()
+            .account()
+            .settings(&self.account_id)
+            .data()
+            .cloned()
+    }
+
+    fn show_more(&self, cx: &App) -> bool {
+        self.show_more
+            .unwrap_or_else(|| self.settings(cx).is_some_and(|s| s.mail_sidebar.show_more))
+    }
+
+    fn toggle_more(&mut self, cx: &mut Context<Self>) {
+        let next = !self.show_more(cx);
+        self.show_more = Some(next);
+        let core = cx.global::<Services>().core().clone();
+        if let Some(settings) = self.settings(cx) {
+            let mut sidebar = settings.mail_sidebar;
+            sidebar.show_more = next;
+            let id = self.account_id.clone();
+            cx.global::<Services>()
+                .runtime()
+                .spawn(async move { account::persist_mail_sidebar(&core, &id, sidebar) });
+        }
+        cx.notify();
+    }
+
+    fn open_folder(&mut self, folder: MailFolder, cx: &mut Context<Self>) {
+        self.drawer = false;
+        let route = Route::mail(self.slot, folder);
+        navigator(cx).update(cx, |nav, cx| nav.push(route, cx));
+        cx.notify();
+    }
+
+    fn set_drawer(&mut self, open: bool, cx: &mut Context<Self>) {
+        if self.drawer != open {
+            self.drawer = open;
+            cx.notify();
+        }
+    }
+
+    fn change_width(&mut self, change: PaneChange, commit: bool, cx: &mut Context<Self>) {
+        match change {
+            PaneChange::Set(width) if !commit => self.dragging = Some(width),
+            PaneChange::Set(width) => {
+                self.dragging = None;
+                self.list_width = Some(width);
+                save_width(Some(width.round() as u32), cx);
+            }
+            PaneChange::Reset => {
+                self.dragging = None;
+                self.list_width = None;
+                save_width(None, cx);
+            }
+        }
+        cx.notify();
+    }
+
+    fn sync_placeholder(&mut self, wanted: SharedString, window: &mut Window, cx: &mut App) {
+        if self.placeholder == wanted {
+            return;
+        }
+        self.placeholder = wanted.clone();
+        self.search
+            .update(cx, |state, cx| state.set_placeholder(wanted, window, cx));
+    }
+}
+
+fn data_ready(core: &thelemail_core::Core, account_id: &str) -> bool {
+    core.counts().data(account_id).is_some()
+}
+
+fn save_width(width: Option<u32>, cx: &mut App) {
+    let core = cx.global::<Services>().core().clone();
+    cx.global::<Services>().runtime().spawn_blocking(move || {
+        if core.settings().edit(|s| s.mail_list_width = width)
+            && let Err(err) = core.settings().save()
+        {
+            tracing::warn!("mail: list width not saved: {err}");
+        }
+    });
+}
+
+fn current_folder(route: &Route) -> Option<MailFolder> {
+    match route {
+        Route::Account {
+            page: AccountPage::Mail { folder, .. },
+            ..
+        } => Some(folder.clone()),
+        _ => None,
+    }
+}
+
+fn single_pane(folder: Option<&MailFolder>) -> bool {
+    matches!(
+        folder,
+        Some(MailFolder::System(
+            SystemFolder::Drafts | SystemFolder::Scheduled
+        ))
+    )
+}
+
+fn placeholder_for(folder: Option<&MailFolder>, address: Option<&str>, accounts: usize) -> String {
+    match folder {
+        Some(MailFolder::System(SystemFolder::Drafts)) => m::mail_search_drafts().into(),
+        Some(MailFolder::System(SystemFolder::Scheduled)) => m::mail_search_scheduled().into(),
+        _ => match address {
+            Some(address) if accounts > 1 => m::mail_search_in_account(address),
+            _ => m::mail_search_placeholder().into(),
+        },
+    }
+}
+
+impl Render for MailShell {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let theme = *cx.tokens();
+        let route = navigator(cx).read(cx).current().clone();
+        let folder = current_folder(&route);
+        let viewport = f32::from(window.viewport_size().width);
+        let narrow = nav_is_drawer(viewport);
+        if !narrow && self.drawer {
+            self.drawer = false;
+        }
+        let core = cx.global::<Services>().core().clone();
+        let profile = core.account().profile(&self.account_id).data().cloned();
+        let accounts = core.accounts().list().len();
+        let wanted = placeholder_for(
+            folder.as_ref(),
+            profile.as_ref().map(|p| p.email.as_str()),
+            accounts,
+        );
+        self.sync_placeholder(wanted.into(), window, cx);
+
+        if data_ready(&core, &self.account_id)
+            && let Some(start) = self.cold.take()
+        {
+            window.on_next_frame(move |window, _| {
+                window.on_next_frame(move |_, _| {
+                    tracing::info!(
+                        "mail: frame painted in {:.1} ms",
+                        start.elapsed().as_secs_f64() * 1000.0
+                    );
+                });
+            });
+        }
+        let data = sidebar::Data {
+            folder: folder.clone(),
+            counts: core.counts().data(&self.account_id),
+            scheduled: core.scheduled().count(&self.account_id),
+            storage: core
+                .account()
+                .subscription(&self.account_id)
+                .data()
+                .and_then(|s| Some((s.storage_bytes_used.unwrap_or(0), s.storage_bytes_limit?)))
+                .filter(|(_, limit)| *limit > 0),
+            show_more: self.show_more(cx),
+            touch: narrow,
+        };
+        let rail = sidebar::render(data, self.switcher.clone(), theme, window, cx);
+
+        let top = top_bar::render(
+            top_bar::Data {
+                narrow,
+                drawer_open: self.drawer,
+                slot: self.slot,
+            },
+            &self.search,
+            theme,
+            cx,
+        );
+
+        let host = viewport - if narrow { 0.0 } else { RAIL_WIDTH };
+        let body = body(self, single_pane(folder.as_ref()), host, theme, cx);
+        let this = cx.entity().downgrade();
+        let (inline, drawn) = if narrow {
+            (None, Some(rail))
+        } else {
+            (Some(rail), None)
+        };
+        let drawer_open = self.drawer;
+        div()
+            .id("mail-app")
+            .size_full()
+            .flex()
+            .bg(theme.color(ColorToken::Bg))
+            .children(inline)
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .h_full()
+                    .flex()
+                    .flex_col()
+                    .child(top)
+                    .child(body),
+            )
+            .when_some(drawn, move |el, rail| {
+                el.child(
+                    Drawer::new("mail-drawer", RAIL_WIDTH)
+                        .open(drawer_open)
+                        .theme(theme)
+                        .on_close(move |_, cx| {
+                            this.update(cx, |this, cx| this.set_drawer(false, cx)).ok();
+                        })
+                        .child(rail),
+                )
+            })
+    }
+}
+
+fn body(
+    shell: &MailShell,
+    single: bool,
+    host: f32,
+    theme: Theme,
+    cx: &mut Context<MailShell>,
+) -> AnyElement {
+    let pane = || div().h_full().bg(theme.color(ColorToken::Bg));
+    if single {
+        return div()
+            .flex_1()
+            .min_h_0()
+            .flex()
+            .child(pane().flex_1().min_w_0())
+            .into_any_element();
+    }
+    let width = shell
+        .dragging
+        .unwrap_or_else(|| list_width(shell.list_width, host));
+    let this = cx.entity().downgrade();
+    div()
+        .id("mail-body")
+        .relative()
+        .flex_1()
+        .min_h_0()
+        .flex()
+        .child(
+            pane()
+                .flex_none()
+                .w(px(width))
+                .border_r_1()
+                .border_color(theme.color(ColorToken::BorderSoft)),
+        )
+        .child(pane().flex_1().min_w_0())
+        .child(
+            PaneDivider::new("mail-pane-divider", width, host)
+                .label(m::mail_pane_resize())
+                .theme(theme)
+                .on_change(move |change, commit, _, cx| {
+                    this.update(cx, |this, cx| this.change_width(change, commit, cx))
+                        .ok();
+                }),
+        )
+        .into_any_element()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn drafts_and_scheduled_have_no_reader_pane() {
+        assert!(single_pane(Some(&MailFolder::System(SystemFolder::Drafts))));
+        assert!(single_pane(Some(&MailFolder::System(
+            SystemFolder::Scheduled
+        ))));
+        assert!(!single_pane(Some(&MailFolder::System(SystemFolder::Inbox))));
+        assert!(!single_pane(None));
+    }
+
+    #[test]
+    fn the_search_placeholder_names_the_view_and_the_account() {
+        let inbox = MailFolder::System(SystemFolder::Inbox);
+        assert_eq!(
+            placeholder_for(Some(&inbox), Some("nora@thelemail.test"), 1),
+            m::mail_search_placeholder()
+        );
+        assert_eq!(
+            placeholder_for(Some(&inbox), Some("nora@thelemail.test"), 2),
+            m::mail_search_in_account("nora@thelemail.test")
+        );
+        assert_eq!(
+            placeholder_for(Some(&MailFolder::System(SystemFolder::Drafts)), None, 3),
+            m::mail_search_drafts()
+        );
+    }
+}

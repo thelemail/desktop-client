@@ -3,6 +3,9 @@ use super::hint::{Entity, HintKind};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Effects {
     pub poke_mirror: bool,
+    pub counts: bool,
+    pub drafts: bool,
+    pub scheduled: bool,
     pub profile: bool,
     pub settings: bool,
     pub billing: bool,
@@ -19,8 +22,15 @@ pub fn effects(kind: &HintKind) -> Effects {
             | Entity::SharedAlias
             | Entity::MailCollection
     );
+    let counts = matches!(
+        kind.entity,
+        Entity::Message | Entity::Thread | Entity::Mailbox | Entity::Draft | Entity::MailCollection
+    );
     let mut out = Effects {
         poke_mirror: source,
+        counts,
+        drafts: kind.entity == Entity::Draft,
+        scheduled: kind.entity == Entity::ScheduledSend,
         ..Effects::default()
     };
     match kind.entity {
@@ -46,26 +56,60 @@ mod tests {
     }
 
     #[test]
-    fn mail_changes_poke_the_mirror_and_nothing_else() {
+    fn mail_changes_poke_the_mirror_and_reload_counts() {
         for kind in [
             "message.created",
             "message.deleted",
             "thread.updated",
             "mailbox.invalidated",
-            "draft.updated",
-            "scheduled_send.invalidated",
-            "shared_alias.created",
             "mail_collection.deleted",
         ] {
             assert_eq!(
                 of(kind),
                 Effects {
                     poke_mirror: true,
+                    counts: true,
                     ..Effects::default()
                 },
                 "{kind}"
             );
         }
+    }
+
+    #[test]
+    fn draft_changes_reload_drafts_and_counts() {
+        assert_eq!(
+            of("draft.updated"),
+            Effects {
+                poke_mirror: true,
+                counts: true,
+                drafts: true,
+                ..Effects::default()
+            }
+        );
+    }
+
+    #[test]
+    fn scheduled_changes_reload_the_scheduled_list() {
+        assert_eq!(
+            of("scheduled_send.invalidated"),
+            Effects {
+                poke_mirror: true,
+                scheduled: true,
+                ..Effects::default()
+            }
+        );
+    }
+
+    #[test]
+    fn shared_alias_changes_poke_the_mirror_only() {
+        assert_eq!(
+            of("shared_alias.created"),
+            Effects {
+                poke_mirror: true,
+                ..Effects::default()
+            }
+        );
     }
 
     #[test]

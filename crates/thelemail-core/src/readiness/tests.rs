@@ -72,25 +72,20 @@ fn an_account_is_due_until_a_probe_succeeds_and_again_after_a_minute() {
     let tracker = Tracker::default();
     let now = Instant::now();
     assert!(tracker.is_due(ACCOUNT, now, false));
-    tracker.settle(ACCOUNT, Some(Ok(MailboxCounts::default())), now);
+    tracker.settle(ACCOUNT, Some(Ok(())), now);
     assert!(!tracker.is_due(ACCOUNT, now + Duration::from_secs(59), false));
     assert!(tracker.is_due(ACCOUNT, now + Duration::from_secs(59), true));
     assert!(tracker.is_due(ACCOUNT, now + FRESH + Duration::from_millis(1), false));
 }
 
 #[test]
-fn a_failed_probe_is_always_due_and_keeps_earlier_counts() {
+fn a_failed_probe_is_always_due() {
     let tracker = Tracker::default();
     let now = Instant::now();
-    let counts = MailboxCounts {
-        inbox: 4,
-        ..MailboxCounts::default()
-    };
-    tracker.settle(ACCOUNT, Some(Ok(counts.clone())), now);
+    tracker.settle(ACCOUNT, Some(Ok(())), now);
     tracker.settle(ACCOUNT, Some(Err(())), now);
     assert_eq!(tracker.probe_of(ACCOUNT), Probe::Failed);
     assert!(tracker.is_due(ACCOUNT, now, false));
-    assert_eq!(tracker.counts(ACCOUNT), Some(counts));
 }
 
 #[test]
@@ -125,7 +120,7 @@ async fn a_successful_probe_loads_thread_counts() {
     let core = core_with(&stub).await;
     probe_one(&core, ACCOUNT.to_owned(), true).await;
     assert_eq!(core.readiness().probe_of(ACCOUNT), Probe::Ok);
-    let counts = core.readiness().counts(ACCOUNT).expect("counts");
+    let counts = core.counts().data(ACCOUNT).expect("counts");
     assert_eq!(counts.inbox, 3);
     assert_eq!(counts.folders["f1"].subtree, 2);
     let seen = stub.requests();
@@ -139,7 +134,7 @@ async fn a_server_failure_marks_the_account_unavailable() {
     let core = core_with(&stub).await;
     probe_one(&core, ACCOUNT.to_owned(), true).await;
     assert_eq!(core.readiness().probe_of(ACCOUNT), Probe::Failed);
-    assert_eq!(core.readiness().counts(ACCOUNT), None);
+    assert_eq!(core.counts().data(ACCOUNT), None);
 }
 
 #[tokio::test]

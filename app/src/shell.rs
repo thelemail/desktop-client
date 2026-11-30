@@ -22,7 +22,9 @@ use crate::field_gallery::FieldGallery;
 use crate::gate::{Gate, Phase, gate};
 #[cfg(debug_assertions)]
 use crate::icon_gallery::IconGallery;
+use crate::leave::{self, Leave};
 use crate::login::{self, Login};
+use crate::mail::{self, MailShell};
 use crate::mirror_scope::ScopePrompt;
 #[cfg(debug_assertions)]
 use crate::motion_gallery::MotionGallery;
@@ -49,8 +51,11 @@ pub struct Shell {
     recover: Option<Entity<Recover>>,
     recovery: Option<Entity<RecoveryPage>>,
     reauth: Entity<Reauth>,
+    leave: Entity<Leave>,
     scope: Entity<ScopePrompt>,
     switcher: Option<Entity<AccountSwitcher>>,
+    mail: Option<Entity<MailShell>>,
+    mail_timed: bool,
     timed: Option<u64>,
     frame: FrameSaver,
     #[cfg(debug_assertions)]
@@ -80,6 +85,7 @@ impl Shell {
         let gate = gate(cx);
         let scope = ScopePrompt::new(cx);
         let reauth = crate::reauth::init(window, cx);
+        let leave = cx.global::<crate::leave::LeaveHandle>().0.clone();
         let subscriptions = vec![
             cx.observe(&nav, |_, _, cx| cx.notify()),
             cx.observe_in(&gate, window, |this: &mut Self, gate, window, cx| {
@@ -88,6 +94,7 @@ impl Shell {
             }),
             cx.observe(&scope, |_, _, cx| cx.notify()),
             cx.observe(&reauth, |_, _, cx| cx.notify()),
+            cx.observe(&leave, |_, _, cx| cx.notify()),
             cx.observe_window_bounds(window, |this, window, cx| this.frame.changed(window, cx)),
             Theme::follow_system(window, cx),
         ];
@@ -99,8 +106,11 @@ impl Shell {
             recover: None,
             recovery: None,
             reauth: reauth.clone(),
+            leave,
             scope,
             switcher: None,
+            mail: None,
+            mail_timed: false,
             timed: None,
             frame: FrameSaver::default(),
             #[cfg(debug_assertions)]
@@ -155,7 +165,8 @@ impl Render for Shell {
         let root = div()
             .size_full()
             .bg(cx.tokens().color(ColorToken::Bg))
-            .text_color(cx.tokens().color(ColorToken::FgMuted));
+            .text_color(cx.tokens().color(ColorToken::FgMuted))
+            .child(leave::render(&self.leave, *cx.tokens(), cx));
         #[cfg(debug_assertions)]
         if route == Route::Debug(DebugPage::Tokens(GalleryTab::Motion)) {
             let motion = self
@@ -307,17 +318,34 @@ impl Render for Shell {
                 }
             };
             chooser.into_any_element()
-        } else if screens::is_mail(&route) {
+        } else if let (true, Some(slot), Some(account_id)) = (
+            screens::is_mail(&route),
+            route.slot(),
+            self.gate.read(cx).active().map(str::to_string),
+        ) {
             self.chooser = None;
             let switcher = self
                 .switcher
                 .get_or_insert_with(|| switcher::new(cx))
                 .clone();
-            screens::mail(&route, switcher, theme)
+            let shell = match &self.mail {
+                Some(shell) if shell.read(cx).is_for(&account_id, slot) => shell.clone(),
+                _ => {
+                    let cold = (!self.mail_timed).then(|| self.gate.read(cx).started_at());
+                    self.mail_timed = true;
+                    let shell = mail::new(account_id, slot, switcher, cold, window, cx);
+                    self.mail = Some(shell.clone());
+                    shell
+                }
+            };
+            shell.into_any_element()
         } else {
             self.chooser = None;
             screens::render(&route, cx)
         };
+        if !screens::is_mail(&route) || phase != Phase::Open {
+            self.mail = None;
+        }
         let prompt = prompt.map(|account_id| {
             self.scope
                 .read(cx)

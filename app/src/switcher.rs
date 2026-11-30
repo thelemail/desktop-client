@@ -65,6 +65,7 @@ impl AccountSwitcher {
                     this.probe(vec![account_id.clone()], true, cx);
                 }
                 CoreEvent::ReadinessChanged { .. }
+                | CoreEvent::CountsChanged { .. }
                 | CoreEvent::Keystore(_)
                 | CoreEvent::SessionLost { .. }
                 | CoreEvent::ProfileChanged { .. }

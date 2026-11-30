@@ -1,6 +1,6 @@
 pub mod plans;
 pub mod settings;
-mod store;
+pub(crate) mod store;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
