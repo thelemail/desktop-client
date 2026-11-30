@@ -13,12 +13,44 @@ pub enum Theme {
     System,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub const MIN_MAIL_LIST_WIDTH: u32 = 300;
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AppSettings {
     #[serde(default)]
     pub theme: Theme,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub locale: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mail_list_width: Option<u32>,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub compose_expanded: bool,
+    #[serde(default = "shown", skip_serializing_if = "is_shown")]
+    pub reply_pane: bool,
+}
+
+impl Default for AppSettings {
+    fn default() -> Self {
+        Self {
+            theme: Theme::default(),
+            locale: None,
+            mail_list_width: None,
+            compose_expanded: false,
+            reply_pane: true,
+        }
+    }
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
+}
+
+fn shown() -> bool {
+    true
+}
+
+fn is_shown(value: &bool) -> bool {
+    *value
 }
 
 pub struct Settings {
@@ -62,6 +94,13 @@ impl Settings {
         let changed = current.locale != next;
         current.locale = next;
         changed
+    }
+
+    pub fn edit(&self, change: impl FnOnce(&mut AppSettings)) -> bool {
+        let mut current = self.current.lock().unwrap();
+        let before = current.clone();
+        change(&mut current);
+        *current != before
     }
 
     pub fn save(&self) -> std::io::Result<()> {
@@ -145,6 +184,33 @@ mod tests {
         assert_eq!(reloaded.locale(), Some(Locale::De));
         assert!(reloaded.set_locale(None));
         reloaded.save().unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            "{\n  \"theme\": \"system\"\n}"
+        );
+    }
+
+    #[test]
+    fn layout_preferences_survive_a_reload_and_defaults_are_not_written() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        let settings = Settings::load(path.clone());
+        assert!(settings.current().reply_pane);
+        assert!(settings.edit(|s| {
+            s.mail_list_width = Some(412);
+            s.compose_expanded = true;
+            s.reply_pane = false;
+        }));
+        assert!(!settings.edit(|s| s.compose_expanded = true));
+        settings.save().unwrap();
+        let reloaded = Settings::load(path.clone()).current();
+        assert_eq!(reloaded.mail_list_width, Some(412));
+        assert!(reloaded.compose_expanded);
+        assert!(!reloaded.reply_pane);
+
+        let settings = Settings::load(path.clone());
+        settings.edit(|s| *s = AppSettings::default());
+        settings.save().unwrap();
         assert_eq!(
             std::fs::read_to_string(&path).unwrap(),
             "{\n  \"theme\": \"system\"\n}"
