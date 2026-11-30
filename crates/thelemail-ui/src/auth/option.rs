@@ -8,7 +8,7 @@ use gpui_kit::{
 
 use crate::choice::{child, focus, hovered, ring, set_hover};
 use crate::icons::{Icon, IconName};
-use crate::motion::{EASE_OUT, FAST, Spec, ease_color};
+use crate::motion::{EASE_OUT, FAST, Spec, ease_color, mix};
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_SANS};
 
@@ -28,10 +28,12 @@ type Activate = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 #[derive(IntoElement)]
 pub struct AuthOption {
     id: ElementId,
-    icon: IconName,
+    icon: Option<IconName>,
     label: SharedString,
     pick: SharedString,
     disabled: bool,
+    done: bool,
+    chevron: bool,
     theme: Option<Theme>,
     on_click: Option<Activate>,
 }
@@ -45,13 +47,44 @@ impl AuthOption {
     ) -> Self {
         Self {
             id: id.into(),
-            icon,
+            icon: Some(icon),
             label: label.into(),
             pick: pick.into(),
             disabled: false,
+            done: false,
+            chevron: true,
             theme: None,
             on_click: None,
         }
+    }
+
+    pub fn info(
+        id: impl Into<ElementId>,
+        label: impl Into<SharedString>,
+        body: impl Into<SharedString>,
+    ) -> Self {
+        Self {
+            icon: None,
+            chevron: false,
+            ..Self::new(id, IconName::ChevronRight, label, body)
+        }
+    }
+
+    pub fn action(
+        id: impl Into<ElementId>,
+        icon: IconName,
+        label: impl Into<SharedString>,
+        body: impl Into<SharedString>,
+    ) -> Self {
+        Self {
+            chevron: false,
+            ..Self::new(id, icon, label, body)
+        }
+    }
+
+    pub fn done(mut self, done: bool) -> Self {
+        self.done = done;
+        self
     }
 
     pub fn disabled(mut self, disabled: bool) -> Self {
@@ -77,10 +110,13 @@ impl RenderOnce for AuthOption {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
         let hover = hovered(&self.id, window, cx);
-        let lit = *hover.read(cx) && !self.disabled;
+        let interactive = self.on_click.is_some() && !self.disabled;
+        let lit = *hover.read(cx) && interactive && !self.done;
         let bg = ease_color(
             child(&self.id, "bg"),
-            theme.color(if lit {
+            theme.color(if self.done {
+                ColorToken::Success100
+            } else if lit {
                 ColorToken::BgRaised
             } else {
                 ColorToken::Surface
@@ -91,11 +127,19 @@ impl RenderOnce for AuthOption {
         );
         let border = ease_color(
             child(&self.id, "border"),
-            theme.color(if lit {
-                ColorToken::BorderStrong
+            if self.done {
+                mix(
+                    theme.color(ColorToken::Success100),
+                    theme.color(ColorToken::Success500),
+                    0.4,
+                )
             } else {
-                ColorToken::Border
-            }),
+                theme.color(if lit {
+                    ColorToken::BorderStrong
+                } else {
+                    ColorToken::Border
+                })
+            },
             COLOR,
             window,
             cx,
@@ -103,6 +147,22 @@ impl RenderOnce for AuthOption {
         let handle = focus(&self.id, window, cx);
         let keyboard = handle.is_focused(window) && window.last_input_was_keyboard();
         let on_click = self.on_click.filter(|_| !self.disabled);
+        let tile = self.icon.map(|icon| {
+            let (icon, color, bg) = if self.done {
+                (IconName::Check, ColorToken::Success500, None)
+            } else {
+                (icon, ColorToken::FgMuted, Some(ColorToken::BgSunken))
+            };
+            div()
+                .flex()
+                .flex_none()
+                .items_center()
+                .justify_center()
+                .size(px(TILE))
+                .rounded(px(TILE_RADIUS))
+                .when_some(bg, |el, bg| el.bg(theme.color(bg)))
+                .child(Icon::hidden(icon).size(ICON).color(theme.color(color)))
+        });
         div()
             .id(self.id.clone())
             .relative()
@@ -115,10 +175,11 @@ impl RenderOnce for AuthOption {
             .border_1()
             .border_color(border)
             .bg(bg)
-            .role(Role::Button)
-            .aria_label(self.label.clone())
+            .when(interactive || self.disabled, |el| {
+                el.role(Role::Button).aria_label(self.label.clone())
+            })
             .when(self.disabled, |el| el.opacity(0.5).cursor_not_allowed())
-            .when(!self.disabled, |el| {
+            .when(interactive, |el| {
                 el.cursor_pointer()
                     .track_focus(&handle.clone().tab_index(0).tab_stop(true))
             })
@@ -126,21 +187,7 @@ impl RenderOnce for AuthOption {
             .when_some(on_click, |el, on_click| {
                 el.on_click(move |event, window, cx| on_click(event, window, cx))
             })
-            .child(
-                div()
-                    .flex()
-                    .flex_none()
-                    .items_center()
-                    .justify_center()
-                    .size(px(TILE))
-                    .rounded(px(TILE_RADIUS))
-                    .bg(theme.color(ColorToken::BgSunken))
-                    .child(
-                        Icon::hidden(self.icon)
-                            .size(ICON)
-                            .color(theme.color(ColorToken::FgMuted)),
-                    ),
-            )
+            .children(tile)
             .child(
                 div()
                     .flex()
@@ -165,12 +212,14 @@ impl RenderOnce for AuthOption {
                             .child(self.pick),
                     ),
             )
-            .child(
-                Icon::hidden(IconName::ChevronRight)
-                    .size(CHEVRON)
-                    .color(theme.color(ColorToken::FgFaint)),
-            )
-            .when(keyboard, |el| {
+            .when(self.chevron, |el| {
+                el.child(
+                    Icon::hidden(IconName::ChevronRight)
+                        .size(CHEVRON)
+                        .color(theme.color(ColorToken::FgFaint)),
+                )
+            })
+            .when(keyboard && interactive, |el| {
                 el.child(ring(1.0, RADIUS, theme.color(ColorToken::FocusRing)))
             })
     }
