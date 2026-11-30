@@ -32,9 +32,12 @@ pub fn begin(stage: Stage, cx: &mut App) {
 }
 
 fn start_core(cx: &mut App) {
-    let services = cx.global::<Services>();
-    let _enter = services.runtime().enter();
-    services.core().start();
+    {
+        let services = cx.global::<Services>();
+        let _enter = services.runtime().enter();
+        services.core().start();
+    }
+    crate::gate::start(cx);
 }
 
 fn import(cx: &mut App) {

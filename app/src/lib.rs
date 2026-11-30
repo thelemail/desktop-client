@@ -1,7 +1,9 @@
 mod appearance;
 pub mod bridge;
+mod chooser;
 #[cfg(debug_assertions)]
 mod gallery;
+mod gate;
 #[cfg(debug_assertions)]
 mod icon_gallery;
 mod instance;
@@ -10,6 +12,7 @@ mod language;
 mod language_gallery;
 mod logging;
 mod menus;
+mod mirror_scope;
 #[cfg(debug_assertions)]
 mod motion_gallery;
 pub mod nav;
@@ -17,6 +20,7 @@ pub mod router;
 mod screens;
 pub mod services;
 mod shell;
+mod slot;
 mod tray;
 mod webview_import;
 pub mod window;
@@ -25,7 +29,6 @@ pub use boot::run;
 
 #[cfg(debug_assertions)]
 mod avatar_gallery;
-#[cfg(debug_assertions)]
 mod avatars;
 mod boot;
 #[cfg(debug_assertions)]

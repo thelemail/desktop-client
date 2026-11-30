@@ -1,7 +1,9 @@
 use gpui_kit::{
-    AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled, Subscription, Window,
-    div,
+    AnyElement, AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled,
+    Subscription, Window, div,
 };
+use thelemail_ui::brand::Mark;
+use thelemail_ui::overlay::AccountTransition;
 
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
@@ -14,17 +16,21 @@ use crate::brand_gallery::BrandGallery;
 use crate::button_gallery::ButtonGallery;
 #[cfg(debug_assertions)]
 use crate::choice_gallery::ChoiceGallery;
+use crate::chooser::{self, Chooser};
 #[cfg(debug_assertions)]
 use crate::field_gallery::FieldGallery;
+use crate::gate::{Gate, Phase, gate};
 #[cfg(debug_assertions)]
 use crate::icon_gallery::IconGallery;
+use crate::mirror_scope::ScopePrompt;
 #[cfg(debug_assertions)]
 use crate::motion_gallery::MotionGallery;
 use crate::nav::{Navigator, navigator};
 #[cfg(debug_assertions)]
 use crate::overlay_gallery::OverlayGallery;
+use crate::router::{AuthPage, Route};
 #[cfg(debug_assertions)]
-use crate::router::{DebugPage, GalleryTab, Route};
+use crate::router::{DebugPage, GalleryTab};
 use crate::screens;
 #[cfg(debug_assertions)]
 use crate::states_gallery::StatesGallery;
@@ -32,6 +38,9 @@ use crate::window::FrameSaver;
 
 pub struct Shell {
     nav: Entity<Navigator>,
+    gate: Entity<Gate>,
+    chooser: Option<Entity<Chooser>>,
+    scope: Entity<ScopePrompt>,
     frame: FrameSaver,
     #[cfg(debug_assertions)]
     motion: Option<Entity<MotionGallery>>,
@@ -57,13 +66,20 @@ pub struct Shell {
 impl Shell {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let nav = navigator(cx);
+        let gate = gate(cx);
+        let scope = ScopePrompt::new(cx);
         let subscriptions = vec![
             cx.observe(&nav, |_, _, cx| cx.notify()),
+            cx.observe(&gate, |_, _, cx| cx.notify()),
+            cx.observe(&scope, |_, _, cx| cx.notify()),
             cx.observe_window_bounds(window, |this, window, cx| this.frame.changed(window, cx)),
             Theme::follow_system(window, cx),
         ];
         Self {
             nav,
+            gate,
+            chooser: None,
+            scope,
             frame: FrameSaver::default(),
             #[cfg(debug_assertions)]
             motion: None,
@@ -168,6 +184,52 @@ impl Render for Shell {
             return root.child(brand);
         }
         let _ = window;
-        root.child(screens::render(&route, cx))
+        let theme = *cx.tokens();
+        let (phase, prompt, transition) = {
+            let gate = self.gate.read(cx);
+            (
+                gate.phase(),
+                gate.scope_prompt().map(str::to_string),
+                gate.transition(),
+            )
+        };
+        let body: AnyElement = if phase != Phase::Open {
+            self.chooser = None;
+            splash().into_any_element()
+        } else if let Route::Auth(AuthPage::Chooser { redirect }) = &route {
+            let chooser = match &self.chooser {
+                Some(chooser) => {
+                    let redirect = redirect.clone();
+                    chooser.update(cx, |c, _| c.set_redirect(redirect));
+                    chooser.clone()
+                }
+                None => {
+                    let chooser = chooser::new(redirect.clone(), cx);
+                    self.chooser = Some(chooser.clone());
+                    chooser
+                }
+            };
+            chooser.into_any_element()
+        } else {
+            self.chooser = None;
+            screens::render(&route, cx)
+        };
+        let prompt = prompt.map(|account_id| {
+            self.scope
+                .read(cx)
+                .render(&self.scope, &self.gate, &account_id, theme)
+        });
+        root.child(body)
+            .children(prompt)
+            .child(AccountTransition::new("account-transition", transition).theme(theme))
     }
+}
+
+fn splash() -> impl IntoElement {
+    div()
+        .size_full()
+        .flex()
+        .items_center()
+        .justify_center()
+        .child(Mark::new("splash-mark").size(40.0))
 }
