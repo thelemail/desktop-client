@@ -2,6 +2,7 @@ pub mod account;
 pub mod api;
 pub mod avatars;
 pub mod directory;
+pub mod guard;
 pub mod ids;
 pub mod keychain;
 pub mod keystore;

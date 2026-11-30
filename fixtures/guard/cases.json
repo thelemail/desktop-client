@@ -1,0 +1,446 @@
+{
+	"stages": [
+		{
+			"info": null,
+			"stage": "active"
+		},
+		{
+			"info": {
+				"stage": "active",
+				"day0": "2026-10-01T00:00:00Z",
+				"suspendAt": "2026-10-15T00:00:00Z",
+				"deletionDate": "2026-11-15T00:00:00Z",
+				"expiryScreenShown": false
+			},
+			"stage": "active"
+		},
+		{
+			"info": {
+				"stage": "active",
+				"day0": "2026-10-01T00:00:00Z",
+				"suspendAt": "2026-10-15T00:00:00Z",
+				"deletionDate": "2026-11-15T00:00:00Z",
+				"expiryScreenShown": true
+			},
+			"stage": "active"
+		},
+		{
+			"info": {
+				"stage": "grace",
+				"day0": "2026-10-01T00:00:00Z",
+				"suspendAt": "2026-10-15T00:00:00Z",
+				"deletionDate": "2026-11-15T00:00:00Z",
+				"expiryScreenShown": false
+			},
+			"stage": "expired"
+		},
+		{
+			"info": {
+				"stage": "grace",
+				"day0": "2026-10-01T00:00:00Z",
+				"suspendAt": "2026-10-15T00:00:00Z",
+				"deletionDate": "2026-11-15T00:00:00Z",
+				"expiryScreenShown": true
+			},
+			"stage": "grace"
+		},
+		{
+			"info": {
+				"stage": "suspended",
+				"day0": "2026-10-01T00:00:00Z",
+				"suspendAt": "2026-10-15T00:00:00Z",
+				"deletionDate": "2026-11-15T00:00:00Z",
+				"expiryScreenShown": false
+			},
+			"stage": "suspended"
+		},
+		{
+			"info": {
+				"stage": "suspended",
+				"day0": "2026-10-01T00:00:00Z",
+				"suspendAt": "2026-10-15T00:00:00Z",
+				"deletionDate": "2026-11-15T00:00:00Z",
+				"expiryScreenShown": true
+			},
+			"stage": "suspended"
+		},
+		{
+			"info": {
+				"stage": "pending_deletion",
+				"day0": "2026-10-01T00:00:00Z",
+				"suspendAt": "2026-10-15T00:00:00Z",
+				"deletionDate": "2026-11-15T00:00:00Z",
+				"expiryScreenShown": false
+			},
+			"stage": "suspended"
+		},
+		{
+			"info": {
+				"stage": "pending_deletion",
+				"day0": "2026-10-01T00:00:00Z",
+				"suspendAt": "2026-10-15T00:00:00Z",
+				"deletionDate": "2026-11-15T00:00:00Z",
+				"expiryScreenShown": true
+			},
+			"stage": "suspended"
+		},
+		{
+			"info": {
+				"stage": "something_new",
+				"day0": "2026-10-01T00:00:00Z",
+				"suspendAt": "2026-10-15T00:00:00Z",
+				"deletionDate": "2026-11-15T00:00:00Z",
+				"expiryScreenShown": false
+			},
+			"stage": "active"
+		},
+		{
+			"info": {
+				"stage": "something_new",
+				"day0": "2026-10-01T00:00:00Z",
+				"suspendAt": "2026-10-15T00:00:00Z",
+				"deletionDate": "2026-11-15T00:00:00Z",
+				"expiryScreenShown": true
+			},
+			"stage": "active"
+		}
+	],
+	"gates": [
+		{
+			"pathname": "/u/0",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": null,
+			"target": null
+		},
+		{
+			"pathname": "/u/0",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": false,
+			"target": "/u/0/recovery"
+		},
+		{
+			"pathname": "/u/0",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": true,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": null,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": false,
+			"target": "/u/0/recovery"
+		},
+		{
+			"pathname": "/u/0/",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": true,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/mail/inbox",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": null,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/mail/inbox",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": false,
+			"target": "/u/0/recovery?redirect=%2Fu%2F0%2Fmail%2Finbox"
+		},
+		{
+			"pathname": "/u/0/mail/inbox",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": true,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/mail/inbox/abc",
+			"search": "?q=from%3Aada",
+			"slot": 0,
+			"recoveryEnabled": null,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/mail/inbox/abc",
+			"search": "?q=from%3Aada",
+			"slot": 0,
+			"recoveryEnabled": false,
+			"target": "/u/0/recovery?redirect=%2Fu%2F0%2Fmail%2Finbox%2Fabc%3Fq%3Dfrom%253Aada"
+		},
+		{
+			"pathname": "/u/0/mail/inbox/abc",
+			"search": "?q=from%3Aada",
+			"slot": 0,
+			"recoveryEnabled": true,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/mail/l-7",
+			"search": "?scope=direct",
+			"slot": 0,
+			"recoveryEnabled": null,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/mail/l-7",
+			"search": "?scope=direct",
+			"slot": 0,
+			"recoveryEnabled": false,
+			"target": "/u/0/recovery?redirect=%2Fu%2F0%2Fmail%2Fl-7%3Fscope%3Ddirect"
+		},
+		{
+			"pathname": "/u/0/mail/l-7",
+			"search": "?scope=direct",
+			"slot": 0,
+			"recoveryEnabled": true,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/settings/account",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": null,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/settings/account",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": false,
+			"target": "/u/0/recovery?redirect=%2Fu%2F0%2Fsettings%2Faccount"
+		},
+		{
+			"pathname": "/u/0/settings/account",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": true,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/recovery",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": null,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/recovery",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": false,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/recovery",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": true,
+			"target": "/u/0/mail/inbox"
+		},
+		{
+			"pathname": "/u/0/recovery/",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": null,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/recovery/",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": false,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/recovery/",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": true,
+			"target": "/u/0/mail/inbox"
+		},
+		{
+			"pathname": "/u/0/recoveryx",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": null,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/recoveryx",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": false,
+			"target": "/u/0/recovery?redirect=%2Fu%2F0%2Frecoveryx"
+		},
+		{
+			"pathname": "/u/0/recoveryx",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": true,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/billing",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": null,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/billing",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": false,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/billing",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": true,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/billing/choose",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": null,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/billing/choose",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": false,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/billing/choose",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": true,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/lifecycle/suspended",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": null,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/lifecycle/suspended",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": false,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/lifecycle/suspended",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": true,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/deletion-pending",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": null,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/deletion-pending",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": false,
+			"target": null
+		},
+		{
+			"pathname": "/u/0/deletion-pending",
+			"search": "",
+			"slot": 0,
+			"recoveryEnabled": true,
+			"target": null
+		},
+		{
+			"pathname": "/u/3/mail/sent",
+			"search": "",
+			"slot": 3,
+			"recoveryEnabled": null,
+			"target": null
+		},
+		{
+			"pathname": "/u/3/mail/sent",
+			"search": "",
+			"slot": 3,
+			"recoveryEnabled": false,
+			"target": "/u/3/recovery?redirect=%2Fu%2F3%2Fmail%2Fsent"
+		},
+		{
+			"pathname": "/u/3/mail/sent",
+			"search": "",
+			"slot": 3,
+			"recoveryEnabled": true,
+			"target": null
+		},
+		{
+			"pathname": "/u/3/recovery",
+			"search": "?redirect=%2Fu%2F3%2Fmail%2Fsent",
+			"slot": 3,
+			"recoveryEnabled": null,
+			"target": null
+		},
+		{
+			"pathname": "/u/3/recovery",
+			"search": "?redirect=%2Fu%2F3%2Fmail%2Fsent",
+			"slot": 3,
+			"recoveryEnabled": false,
+			"target": null
+		},
+		{
+			"pathname": "/u/3/recovery",
+			"search": "?redirect=%2Fu%2F3%2Fmail%2Fsent",
+			"slot": 3,
+			"recoveryEnabled": true,
+			"target": "/u/3/mail/inbox"
+		},
+		{
+			"pathname": "/u/12/mail/inbox/a b&c",
+			"search": "?x=1 2",
+			"slot": 12,
+			"recoveryEnabled": null,
+			"target": null
+		},
+		{
+			"pathname": "/u/12/mail/inbox/a b&c",
+			"search": "?x=1 2",
+			"slot": 12,
+			"recoveryEnabled": false,
+			"target": "/u/12/recovery?redirect=%2Fu%2F12%2Fmail%2Finbox%2Fa%20b%26c%3Fx%3D1%202"
+		},
+		{
+			"pathname": "/u/12/mail/inbox/a b&c",
+			"search": "?x=1 2",
+			"slot": 12,
+			"recoveryEnabled": true,
+			"target": null
+		}
+	]
+}
