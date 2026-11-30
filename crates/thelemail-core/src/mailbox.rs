@@ -325,6 +325,17 @@ impl Mailbox {
     }
 }
 
+pub async fn reopen_locked(core: Arc<Core>, account_id: String) {
+    let locked = core.mailbox().with_book(&account_id, |b| {
+        b.streams
+            .values()
+            .any(|s| s.rows.iter().any(MailRow::is_locked))
+    });
+    if locked {
+        refresh_loaded(&core, &account_id).await;
+    }
+}
+
 pub(crate) fn changed(core: &Core, account_id: &str) {
     core.emit(CoreEvent::MailboxChanged {
         account_id: account_id.to_owned(),

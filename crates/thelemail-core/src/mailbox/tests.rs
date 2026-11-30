@@ -266,6 +266,33 @@ async fn a_lost_session_does_not_start_a_load() {
 }
 
 #[tokio::test]
+async fn rows_that_could_not_open_while_locked_are_fetched_again_once_the_vault_opens() {
+    let rig = Rig::new().await;
+    let sealed = item(
+        "a",
+        "2026-08-20T12:00:00Z",
+        j!({"encryptedPreview": "AAAA"}),
+    );
+    rig.script
+        .on("GET", "/v1/messages?", page(std::slice::from_ref(&sealed), None))
+        .on("GET", "/v1/messages?", page(&[sealed], None));
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    assert!(rig.snap(&sent()).rows[0].is_locked());
+    reopen_locked(rig.core.clone(), ACCOUNT.to_owned()).await;
+    assert_eq!(rig.hits("/v1/messages?"), 2);
+}
+
+#[tokio::test]
+async fn an_opened_vault_does_not_refetch_streams_that_decrypted() {
+    let rig = Rig::new().await;
+    rig.script
+        .on("GET", "/v1/messages?", page(&[row("a")], None));
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    reopen_locked(rig.core.clone(), ACCOUNT.to_owned()).await;
+    assert_eq!(rig.hits("/v1/messages?"), 1);
+}
+
+#[tokio::test]
 async fn it_is_loading_then_loaded_and_empty_and_does_not_refetch_an_empty_folder() {
     let rig = Rig::new().await;
     let gate = rig.script.gate("GET", "/v1/messages?");
