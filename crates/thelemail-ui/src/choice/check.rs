@@ -24,6 +24,7 @@ const DOT: f32 = 8.0;
 const REACH: f32 = 4.0;
 const LABEL_GAP: f32 = 8.0;
 const LABEL_FONT: f32 = 14.0;
+const HINT_FONT: f32 = 12.5;
 const GROUP_GAP: f32 = 12.0;
 const COLOR: Spec = Spec::new(FAST, EASE);
 const GROW: Spec = Spec::new(FAST, EASE_OUT);
@@ -77,6 +78,7 @@ fn tick(scale: f32, color: Hsla) -> impl IntoElement {
 struct Chrome {
     id: ElementId,
     label: Option<SharedString>,
+    hint: Option<SharedString>,
     disabled: bool,
     theme: Theme,
 }
@@ -108,18 +110,33 @@ impl Chrome {
                 )
             });
         match self.label {
-            Some(label) => base
-                .gap(px(LABEL_GAP))
-                .aria_label(label.clone())
-                .child(control)
-                .child(
-                    div()
-                        .font_family(FONT_SANS.name)
-                        .text_size(px(LABEL_FONT * FONT_SANS.size_adjust))
-                        .line_height(relative(1.3))
-                        .text_color(self.theme.color(ColorToken::Fg))
-                        .child(label),
-                ),
+            Some(label) => {
+                let hint = self.hint;
+                base.gap(px(LABEL_GAP))
+                    .when(hint.is_some(), |el| el.items_start())
+                    .aria_label(label.clone())
+                    .child(control)
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .gap(px(2.0))
+                            .font_family(FONT_SANS.name)
+                            .text_size(px(LABEL_FONT * FONT_SANS.size_adjust))
+                            .line_height(relative(1.3))
+                            .text_color(self.theme.color(ColorToken::Fg))
+                            .child(label)
+                            .when_some(hint, |el, hint| {
+                                el.child(
+                                    div()
+                                        .text_size(px(HINT_FONT * FONT_SANS.size_adjust))
+                                        .line_height(relative(1.4))
+                                        .text_color(self.theme.color(ColorToken::FgMuted))
+                                        .child(hint),
+                                )
+                            }),
+                    )
+            }
             None => base.m(px(-REACH)).p(px(REACH)).child(control),
         }
     }
@@ -130,6 +147,7 @@ pub struct Checkbox {
     id: ElementId,
     mark: Mark,
     label: Option<SharedString>,
+    hint: Option<SharedString>,
     accessibility_label: Option<SharedString>,
     disabled: bool,
     invalid: bool,
@@ -143,6 +161,7 @@ impl Checkbox {
             id: id.into(),
             mark: Mark::Off,
             label: None,
+            hint: None,
             accessibility_label: None,
             disabled: false,
             invalid: false,
@@ -163,6 +182,11 @@ impl Checkbox {
 
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
+        self
+    }
+
+    pub fn hint(mut self, hint: impl Into<SharedString>) -> Self {
+        self.hint = Some(hint.into());
         self
     }
 
@@ -265,6 +289,7 @@ impl RenderOnce for Checkbox {
         Chrome {
             id: self.id,
             label: self.label,
+            hint: self.hint,
             disabled,
             theme,
         }
@@ -416,6 +441,7 @@ impl RenderOnce for Radio {
         Chrome {
             id: self.id,
             label: self.label,
+            hint: None,
             disabled,
             theme,
         }
