@@ -1,6 +1,11 @@
+use std::sync::Arc;
+
 use serde::{Deserialize, Serialize};
 
+use crate::Core;
+use crate::api::ApiError;
 use crate::api::me::{LifecycleInfo, LifecycleStage, Me};
+use crate::session::{self, Unlock};
 
 const RECOVERY_EXEMPT: [&str; 4] = ["recovery", "billing", "lifecycle", "deletion-pending"];
 
@@ -125,6 +130,59 @@ pub fn decide(verdict: &Verdict, slot: u8, pathname: &str, search: &str) -> Opti
         return None;
     }
     recovery_gate_target(pathname, search, slot, verdict.recovery_enabled)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Outcome {
+    Ready(Verdict),
+    SignIn,
+    Forgotten,
+    Unreachable,
+}
+
+pub async fn check(core: &Arc<Core>, account_id: &str) -> Outcome {
+    match session::ensure_unlocked(core, account_id).await {
+        Unlock::Open => {}
+        Unlock::Unreachable => return Outcome::Unreachable,
+        Unlock::Refused => {
+            let known = crate::keystore::status(core)
+                .accounts
+                .iter()
+                .any(|a| a.account_id == account_id);
+            if !known {
+                core.accounts().remove(account_id);
+                return Outcome::Forgotten;
+            }
+            return Outcome::SignIn;
+        }
+    }
+    match core.auth().fresh(core.net(), account_id).await {
+        Ok(_) => {}
+        Err(ApiError::SessionLost) => return Outcome::SignIn,
+        Err(_) => return Outcome::Unreachable,
+    }
+    if core.account().profile(account_id).data().is_none() {
+        crate::account::load_profile(core, account_id).await;
+    }
+    let profile = core.account().profile(account_id);
+    let Some(me) = profile.data() else {
+        return Outcome::Unreachable;
+    };
+    core.accounts().set_email(account_id, &me.email);
+    let entitled = if me.deletion.is_some() {
+        None
+    } else {
+        if core.account().subscription(account_id).data().is_none() {
+            crate::account::load_billing(core, account_id).await;
+        }
+        core.account()
+            .subscription(account_id)
+            .data()
+            .map(|s| s.entitled)
+    };
+    let verdict = Verdict::of(me, entitled);
+    core.accounts().set_verdict(account_id, verdict.clone());
+    Outcome::Ready(verdict)
 }
 
 pub fn encode_uri_component(raw: &str) -> String {
