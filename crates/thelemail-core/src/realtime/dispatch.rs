@@ -3,6 +3,7 @@ use super::hint::{Entity, HintKind};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Effects {
     pub poke_mirror: bool,
+    pub counts: bool,
     pub profile: bool,
     pub settings: bool,
     pub billing: bool,
@@ -19,8 +20,13 @@ pub fn effects(kind: &HintKind) -> Effects {
             | Entity::SharedAlias
             | Entity::MailCollection
     );
+    let counts = matches!(
+        kind.entity,
+        Entity::Message | Entity::Thread | Entity::Mailbox | Entity::Draft | Entity::MailCollection
+    );
     let mut out = Effects {
         poke_mirror: source,
+        counts,
         ..Effects::default()
     };
     match kind.entity {
@@ -46,17 +52,30 @@ mod tests {
     }
 
     #[test]
-    fn mail_changes_poke_the_mirror_and_nothing_else() {
+    fn mail_changes_poke_the_mirror_and_reload_counts() {
         for kind in [
             "message.created",
             "message.deleted",
             "thread.updated",
             "mailbox.invalidated",
             "draft.updated",
-            "scheduled_send.invalidated",
-            "shared_alias.created",
             "mail_collection.deleted",
         ] {
+            assert_eq!(
+                of(kind),
+                Effects {
+                    poke_mirror: true,
+                    counts: true,
+                    ..Effects::default()
+                },
+                "{kind}"
+            );
+        }
+    }
+
+    #[test]
+    fn sends_and_shared_aliases_poke_the_mirror_only() {
+        for kind in ["scheduled_send.invalidated", "shared_alias.created"] {
             assert_eq!(
                 of(kind),
                 Effects {

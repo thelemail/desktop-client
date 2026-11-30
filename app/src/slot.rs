@@ -1,5 +1,5 @@
 use gpui_kit::App;
-use thelemail_core::{mirror, realtime, session};
+use thelemail_core::{counts, mirror, realtime, session};
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
 
@@ -25,8 +25,13 @@ impl SlotServices {
             }
             let opening = core.clone();
             let opened_id = id.clone();
-            let opened =
-                tokio::task::spawn_blocking(move || opening.mirror().open(&opened_id)).await;
+            let opened = tokio::task::spawn_blocking(move || {
+                opening.mirror().open(&opened_id)?;
+                let rows = counts::snapshot(&opening, &opened_id);
+                counts::restore(&opening, &opened_id, &rows);
+                Ok::<_, String>(())
+            })
+            .await;
             let open = match opened {
                 Ok(Ok(())) => {
                     if let Err(err) = mirror::start_sync(&core, &id) {

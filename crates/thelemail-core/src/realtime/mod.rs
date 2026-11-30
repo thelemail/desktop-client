@@ -124,6 +124,9 @@ pub fn apply(core: &Arc<Core>, hint: Hint) {
 }
 
 fn refresh(core: &Arc<Core>, account_id: &str, wanted: Effects) {
+    if wanted.counts {
+        crate::counts::refresh(core, account_id);
+    }
     let account = core.account();
     let profile = wanted.profile;
     let settings = wanted.settings && account.has_settings(account_id);
@@ -159,6 +162,7 @@ fn spawn_loads(core: &Arc<Core>, account_id: &str, profile: bool, settings: bool
 
 fn resync(core: &Arc<Core>, account_id: &str, down: Duration) {
     crate::mirror::poke(core, account_id);
+    crate::counts::refresh(core, account_id);
     let account = core.account();
     spawn_loads(
         core,

@@ -3,6 +3,7 @@ pub mod accounts;
 pub mod api;
 pub mod avatars;
 pub mod boot;
+pub mod counts;
 pub mod directory;
 pub mod guard;
 pub mod ids;
@@ -42,6 +43,7 @@ use crate::account::Account;
 use crate::accounts::Accounts;
 use crate::api::{Api, Auth};
 use crate::avatars::Avatars;
+use crate::counts::Counts;
 use crate::keystore::PersistentHalves;
 use crate::mirror::Mirror;
 use crate::readiness::Tracker;
@@ -94,6 +96,9 @@ pub enum CoreEvent {
     ReadinessChanged {
         account_id: String,
     },
+    CountsChanged {
+        account_id: String,
+    },
 }
 
 pub struct Core {
@@ -108,6 +113,7 @@ pub struct Core {
     settings: Settings,
     avatars: Avatars,
     readiness: Tracker,
+    counts: Counts,
     events: broadcast::Sender<CoreEvent>,
 }
 
@@ -130,6 +136,7 @@ impl Core {
             settings: Settings::load(paths::data_root().join("settings.json")),
             avatars: Avatars::default(),
             readiness: Tracker::default(),
+            counts: Counts::default(),
             events,
         }
     }
@@ -176,6 +183,10 @@ impl Core {
 
     pub fn readiness(&self) -> &Tracker {
         &self.readiness
+    }
+
+    pub fn counts(&self) -> &Counts {
+        &self.counts
     }
 
     pub fn shutdown(&self) {
@@ -245,11 +256,13 @@ impl Core {
                 self.avatars.forget(account_id);
                 self.account.forget(account_id);
                 self.readiness.forget(account_id);
+                self.counts.forget(account_id);
             }
             Broadcast::ClearedAll => {
                 self.avatars.forget_all();
                 self.account.forget_all();
                 self.readiness.forget_all();
+                self.counts.forget_all();
             }
             Broadcast::VaultChanged { account_id, .. } => {
                 let core = self.clone();

@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use crate::api::messages::{self, MailboxCounts};
+use crate::api::messages::MailboxCounts;
 use crate::{Core, CoreEvent, keystore};
 
 pub const FRESH: Duration = Duration::from_secs(60);
@@ -61,7 +61,6 @@ pub struct AccountState {
 struct Entry {
     probe: Probe,
     checked_at: Option<Instant>,
-    counts: Option<MailboxCounts>,
 }
 
 #[derive(Default)]
@@ -77,10 +76,6 @@ impl Tracker {
 
     pub fn probe_of(&self, account_id: &str) -> Probe {
         self.with(|e| e.get(account_id).map(|e| e.probe).unwrap_or_default())
-    }
-
-    pub fn counts(&self, account_id: &str) -> Option<MailboxCounts> {
-        self.with(|e| e.get(account_id).and_then(|e| e.counts.clone()))
     }
 
     pub fn is_due(&self, account_id: &str, now: Instant, force: bool) -> bool {
@@ -108,23 +103,18 @@ impl Tracker {
         })
     }
 
-    fn settle(&self, account_id: &str, outcome: Option<Result<MailboxCounts, ()>>, now: Instant) {
+    fn settle(&self, account_id: &str, outcome: Option<Result<(), ()>>, now: Instant) {
         self.with(|e| {
             let entry = e.entry(account_id.to_owned()).or_default();
             match outcome {
                 None => entry.probe = Probe::Idle,
-                Some(Ok(counts)) => {
+                Some(Ok(())) => {
                     entry.probe = Probe::Ok;
                     entry.checked_at = Some(now);
-                    entry.counts = Some(counts);
                 }
                 Some(Err(())) => entry.probe = Probe::Failed,
             }
         })
-    }
-
-    pub fn set_counts(&self, account_id: &str, counts: MailboxCounts) {
-        self.with(|e| e.entry(account_id.to_owned()).or_default().counts = Some(counts));
     }
 
     pub fn forget(&self, account_id: &str) {
@@ -144,7 +134,7 @@ pub fn states(core: &Core) -> Vec<AccountState> {
         .map(|record| {
             let id = record.account_id;
             let key = status.accounts.iter().find(|a| a.account_id == id);
-            let counts = core.readiness().counts(&id);
+            let counts = core.counts().data(&id);
             let facts = Facts {
                 unlocked: key.is_some_and(|k| k.unlocked),
                 restorable: key.is_some_and(|k| k.has_persistent),
@@ -203,11 +193,9 @@ async fn probe_one(core: &Arc<Core>, account_id: String, openable: bool) {
     } else if fresh.is_err() {
         Some(Err(()))
     } else {
-        Some(
-            messages::counts(core.api(), &account_id)
-                .await
-                .map_err(|_| ()),
-        )
+        crate::counts::load(core, &account_id)
+            .await
+            .map(|r| r.map_err(|_| ()))
     };
     core.readiness()
         .settle(&account_id, outcome, Instant::now());
