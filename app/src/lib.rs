@@ -18,6 +18,7 @@ mod mirror_scope;
 #[cfg(debug_assertions)]
 mod motion_gallery;
 pub mod nav;
+mod reauth;
 pub mod router;
 mod screens;
 pub mod services;
