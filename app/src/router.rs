@@ -1,94 +1,9 @@
 use thelemail_core::guard::encode_uri_component;
 use thelemail_core::notify::NotificationTarget;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SystemFolder {
-    Inbox,
-    Starred,
-    Sent,
-    Drafts,
-    Scheduled,
-    Snoozed,
-    Archive,
-    Spam,
-    Trash,
-}
-
-impl SystemFolder {
-    const ALL: [Self; 9] = [
-        Self::Inbox,
-        Self::Starred,
-        Self::Sent,
-        Self::Drafts,
-        Self::Scheduled,
-        Self::Snoozed,
-        Self::Archive,
-        Self::Spam,
-        Self::Trash,
-    ];
-
-    pub fn slug(self) -> &'static str {
-        match self {
-            Self::Inbox => "inbox",
-            Self::Starred => "starred",
-            Self::Sent => "sent",
-            Self::Drafts => "drafts",
-            Self::Scheduled => "scheduled",
-            Self::Snoozed => "snoozed",
-            Self::Archive => "archive",
-            Self::Spam => "spam",
-            Self::Trash => "trash",
-        }
-    }
-
-    fn parse(slug: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|f| f.slug() == slug)
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum MailFolder {
-    System(SystemFolder),
-    Folder(String),
-    Label(String),
-}
-
-impl MailFolder {
-    fn segment(&self) -> String {
-        match self {
-            Self::System(f) => f.slug().to_string(),
-            Self::Folder(id) => format!("f-{id}"),
-            Self::Label(id) => format!("l-{id}"),
-        }
-    }
-
-    fn parse(segment: &str) -> Option<Self> {
-        if let Some(f) = SystemFolder::parse(segment) {
-            return Some(Self::System(f));
-        }
-        if let Some(id) = segment.strip_prefix("f-").and_then(collection_id) {
-            return Some(Self::Folder(id));
-        }
-        segment
-            .strip_prefix("l-")
-            .and_then(collection_id)
-            .map(Self::Label)
-    }
-}
-
-fn collection_id(raw: &str) -> Option<String> {
-    let lower = raw.to_ascii_lowercase();
-    thelemail_core::ids::account_id(&lower)
-        .ok()
-        .map(str::to_string)
-}
-
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum MailSort {
-    #[default]
-    Newest,
-    Oldest,
-}
+pub use thelemail_core::api::messages::Sort as MailSort;
+use thelemail_core::mailbox::query::collection_id;
+pub use thelemail_core::mailbox::{MailFolder, SystemFolder};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct MailQuery {
