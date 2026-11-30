@@ -391,7 +391,9 @@ mod tests {
             store
                 .parse(
                     "rt_cccc2222=three; Path=/; HttpOnly; Secure",
-                    &"https://api.thelemail.test/v1/auth/refresh".parse().unwrap(),
+                    &"https://api.thelemail.test/v1/auth/refresh"
+                        .parse()
+                        .unwrap(),
                 )
                 .unwrap();
         }

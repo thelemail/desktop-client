@@ -292,9 +292,15 @@ mod tests {
         let sent = seen[0].header("cookie").unwrap_or_default();
         for id in &ids {
             assert!(sent.contains(&refresh_cookie_name(id)), "{sent}");
-            assert!(matches!(keychain::refresh_cookie(id), keychain::Read::NotPresent));
+            assert!(matches!(
+                keychain::refresh_cookie(id),
+                keychain::Read::NotPresent
+            ));
             assert!(matches!(keychain::db_key(id), keychain::Read::NotPresent));
-            assert!(matches!(keychain::local_half(id), keychain::Read::NotPresent));
+            assert!(matches!(
+                keychain::local_half(id),
+                keychain::Read::NotPresent
+            ));
             assert!(!crate::paths::accounts_root().join(id).exists());
         }
         assert!(core.accounts().is_empty());
