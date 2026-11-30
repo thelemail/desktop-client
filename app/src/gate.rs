@@ -182,7 +182,7 @@ impl Gate {
         let core = Self::core(cx);
         let next = core
             .accounts()
-            .list()
+            .recent()
             .into_iter()
             .find(|r| r.account_id != id)
             .map(|r| r.account_id);
@@ -590,14 +590,15 @@ impl Gate {
                     self.leave();
                     self.active = None;
                     let core = Self::core(cx);
+                    let nav = Self::nav(cx);
                     let next = core
                         .accounts()
-                        .list()
+                        .recent()
                         .into_iter()
                         .find(|r| r.account_id != *account_id)
-                        .map(|r| Route::inbox(r.slot))
+                        .map(|r| nav.read(cx).mail_route(r.slot))
                         .unwrap_or_else(|| Route::login(Entry::default()));
-                    Self::nav(cx).update(cx, |nav, cx| nav.reset(next, cx));
+                    nav.update(cx, |nav, cx| nav.reset(next, cx));
                 }
             }
             CoreEvent::Keystore(Broadcast::ClearedAll) => {
