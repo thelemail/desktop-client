@@ -210,7 +210,7 @@ pub enum AuthPage {
     Chooser { redirect: Option<String> },
     Login(Entry),
     Register(Entry),
-    Recover,
+    Recover { email: Option<String> },
     Invite(String),
     ForwardingConfirm,
     NotificationEmailConfirm,
@@ -436,7 +436,15 @@ impl Route {
                 AuthPage::Chooser { redirect } => format!("/{}", redirect_query(redirect)),
                 AuthPage::Login(entry) => format!("/login{}", entry.query()),
                 AuthPage::Register(entry) => format!("/register{}", entry.query()),
-                AuthPage::Recover => "/recover".into(),
+                AuthPage::Recover { email } => format!(
+                    "/recover{}",
+                    query_string(
+                        email
+                            .iter()
+                            .map(|e| format!("email={}", encode_uri_component(e)))
+                            .collect()
+                    )
+                ),
                 AuthPage::Invite(token) => format!("/invite/{token}"),
                 AuthPage::ForwardingConfirm => "/forwarding/confirm".into(),
                 AuthPage::NotificationEmailConfirm => "/notification-email/confirm".into(),
@@ -492,7 +500,9 @@ impl Route {
             })),
             ["login"] => Some(Self::login(Entry::parse(&query))),
             ["register"] => Some(Self::Auth(AuthPage::Register(Entry::parse(&query)))),
-            ["recover"] => Some(Self::Auth(AuthPage::Recover)),
+            ["recover"] => Some(Self::Auth(AuthPage::Recover {
+                email: query.get("email").map(str::to_string),
+            })),
             ["invite", token] => Some(Self::Auth(AuthPage::Invite((*token).to_string()))),
             ["forwarding", "confirm"] => Some(Self::Auth(AuthPage::ForwardingConfirm)),
             ["notification-email", "confirm"] => {
@@ -678,6 +688,7 @@ mod tests {
             "/login",
             "/register",
             "/recover",
+            "/recover?email=nora%2Bkit%40thelemail.test",
             "/invite/abc123",
             "/forwarding/confirm",
             "/notification-email/confirm",

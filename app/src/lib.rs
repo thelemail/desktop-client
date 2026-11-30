@@ -19,6 +19,8 @@ mod mirror_scope;
 mod motion_gallery;
 pub mod nav;
 mod reauth;
+mod recover;
+mod recovery_page;
 pub mod router;
 mod screens;
 mod secure;

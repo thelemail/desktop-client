@@ -40,7 +40,7 @@ pub fn switch(page: &AuthPage) -> Option<Switch> {
             label: m::auth_switch_sign_in(),
             route: Route::login(carried(entry)),
         }),
-        AuthPage::Recover => Some(Switch {
+        AuthPage::Recover { .. } => Some(Switch {
             lead: m::auth_switch_remembered_lead(),
             label: m::auth_switch_sign_in(),
             route: Route::login(Entry::default()),
@@ -77,10 +77,14 @@ fn language_picker(theme: Theme, cx: &App) -> impl IntoElement {
         })
 }
 
-pub fn shell(page: &AuthPage, theme: Theme, cx: &mut App) -> AuthShell {
-    let mut shell = AuthShell::new("auth-shell")
+pub fn bare(theme: Theme, cx: &mut App) -> AuthShell {
+    AuthShell::new("auth-shell")
         .theme(theme)
-        .language(language_picker(theme, cx));
+        .language(language_picker(theme, cx))
+}
+
+pub fn shell(page: &AuthPage, theme: Theme, cx: &mut App) -> AuthShell {
+    let mut shell = bare(theme, cx);
     if let Some(found) = switch(page) {
         let route = found.route.clone();
         shell = shell.switch(
@@ -189,7 +193,7 @@ mod tests {
     fn register_and_recover_lead_back_to_sign_in() {
         let register = switch(&AuthPage::Register(Entry::default())).expect("switch");
         assert_eq!(register.route, Route::login(Entry::default()));
-        let recover = switch(&AuthPage::Recover).expect("switch");
+        let recover = switch(&AuthPage::Recover { email: None }).expect("switch");
         assert_eq!(recover.route, Route::login(Entry::default()));
     }
 
@@ -198,7 +202,7 @@ mod tests {
         assert!(!shows_strip(&AuthPage::Chooser { redirect: None }));
         assert!(!shows_strip(&AuthPage::Register(Entry::default())));
         assert!(shows_strip(&AuthPage::Login(Entry::default())));
-        assert!(shows_strip(&AuthPage::Recover));
+        assert!(shows_strip(&AuthPage::Recover { email: None }));
     }
 
     #[test]
