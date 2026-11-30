@@ -7,7 +7,7 @@ use thelemail_core::{Core, CoreEvent};
 use crate::bridge::{self, HubEvent};
 use crate::instance::{self, Claim};
 use crate::nav::{self, navigator};
-use crate::router::{AuthPage, Route};
+use crate::router::Route;
 use crate::services::{self, Services};
 use crate::window::{self, show_main};
 use crate::{appearance, language, logging, menus, tray};
@@ -132,5 +132,5 @@ fn initial_route() -> Route {
             }
         }
     }
-    Route::Auth(AuthPage::Welcome)
+    Route::chooser()
 }
