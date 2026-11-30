@@ -11,6 +11,8 @@ pub mod keystore;
 pub mod mirror;
 pub mod net;
 pub mod notify;
+#[cfg(test)]
+pub(crate) mod opaque_server;
 pub mod paths;
 pub mod productkeys;
 pub mod proof;
