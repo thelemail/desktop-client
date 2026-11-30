@@ -1,0 +1,3062 @@
+{
+	"cases": [
+		{
+			"source": "trust-vectors",
+			"name": "ok",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgY=\n— witness1.thelemail.test rmxkKwAAAABqvksEkZKyzJU+drlN3r7/wsRWi3W+E02H20mh0RI1j895KEGoo535eFHhValiiMkKKVpS9HrbUmANZnmcmZyfRA7rAA==\n— witness2.thelemail.test F4irRQAAAABqvksECEOqTOudsMNzAoTPHmRmbJfjSz5a1PIvPkO76eNwPqE1b539iJY3tWlJcIrf7M9XZWXQa/9+57y4qGfYy9avAg==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "log.thelemail.test/keys",
+				"treeSize": 4,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1790855940
+			},
+			"stored": {
+				"treeSize": 4,
+				"rootHash": "KmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "witness-threshold-missed",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgY=\n— witness1.thelemail.test rmxkKwAAAABqvksEkZKyzJU+drlN3r7/wsRWi3W+E02H20mh0RI1j895KEGoo535eFHhValiiMkKKVpS9HrbUmANZnmcmZyfRA7rAA==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_witness_policy_unmet",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 4,
+					"validWitnessCount": 1,
+					"witnessThreshold": 2
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "trust-vectors",
+			"name": "only-unknown-witnesses",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgY=\n— witness1.thelemail.test rmxkKwAAAABqvksEkZKyzJU+drlN3r7/wsRWi3W+E02H20mh0RI1j895KEGoo535eFHhValiiMkKKVpS9HrbUmANZnmcmZyfRA7rAA==\n— outsider.thelemail.test l488vgAAAABqvksE7I2/dcUmg4MOUrCyCHRaGBfjgmgLwARRkTi6c2NsmpWAdVOGkW3wUYesh1kBcE7EkVUi9V3NXPTfNE2jjJOYDw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_witness_policy_unmet",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 4,
+					"validWitnessCount": 1,
+					"witnessThreshold": 2
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "trust-vectors",
+			"name": "stale-cosignatures",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgY=\n— witness1.thelemail.test rmxkKwAAAABqu6hANKcbn1CBTWMFSwnC3NAQuzMZC6Z7RPpdtD8eFZqQnnnB6kdwTlNEj4ZNiy8cLek/OuJHqRxEzUCi35qHY3KzBw==\n— witness2.thelemail.test F4irRQAAAABqu6hAiQK1IX8CE0dRaYBaq4MWxcZ6/sxdtRkTCZt+1YKYJvHbcTdn+JwlXd40UOUVFyqQ2y1HsY8i/yZvkQ1APlv4Bw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_stale",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 4,
+					"validWitnessCount": 0,
+					"witnessThreshold": 2,
+					"cosignatureTimestamp": 1790683200
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "trust-vectors",
+			"name": "one-cosignature-from-the-future",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgY=\n— witness1.thelemail.test rmxkKwAAAABqvllQYtHTv7PXwXwwg538djq/p5ATlZ3TYnIbQEG4t4oGs1ZYW6QZlYx336mV0tnMK7jmZl3iFufm2p7wesMBAEihCw==\n— witness2.thelemail.test F4irRQAAAABqvksECEOqTOudsMNzAoTPHmRmbJfjSz5a1PIvPkO76eNwPqE1b539iJY3tWlJcIrf7M9XZWXQa/9+57y4qGfYy9avAg==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_stale",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 4,
+					"validWitnessCount": 1,
+					"witnessThreshold": 2,
+					"cosignatureTimestamp": 1790859600
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "trust-vectors",
+			"name": "stale-extra-witness",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgY=\n— witness1.thelemail.test rmxkKwAAAABqvksEkZKyzJU+drlN3r7/wsRWi3W+E02H20mh0RI1j895KEGoo535eFHhValiiMkKKVpS9HrbUmANZnmcmZyfRA7rAA==\n— witness2.thelemail.test F4irRQAAAABqvksECEOqTOudsMNzAoTPHmRmbJfjSz5a1PIvPkO76eNwPqE1b539iJY3tWlJcIrf7M9XZWXQa/9+57y4qGfYy9avAg==\n— witness3.thelemail.test BFHLugAAAABqu6hAvYY04LJhA7SMioXZMWIrXmoFIg6a+0fuZEdbh+PZ3D3FonUm9IvKeDUoaJOtWr51789CJpV+bUmsxuchQn2gBw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "log.thelemail.test/keys",
+				"treeSize": 4,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1790855940
+			},
+			"stored": {
+				"treeSize": 4,
+				"rootHash": "KmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "repeated-witness-counts-once",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgY=\n— witness1.thelemail.test rmxkKwAAAABqvksEkZKyzJU+drlN3r7/wsRWi3W+E02H20mh0RI1j895KEGoo535eFHhValiiMkKKVpS9HrbUmANZnmcmZyfRA7rAA==\n— witness1.thelemail.test rmxkKwAAAABqvksFMouFcGmoPjXP7PNI1NqwhlYkcx1oEkGfoNB6TBRlsv9FNI/AqQHDQvOs1ZhvRWF5nm02Os01ymRlLg/RjSTqAQ==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_witness_policy_unmet",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 4,
+					"validWitnessCount": 1,
+					"witnessThreshold": 2
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "trust-vectors",
+			"name": "bad-witness-signature",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgY=\n— witness1.thelemail.test rmxkKwAAAABqvksEkZKyzJU+drlN3r7/wsRWi3W+E02H20mh0RI1j895KEGoo535eFHhValiiMkKKVpS9HrbUmANZnmcmZyfRA7rAA==\n— witness2.thelemail.test F4irRQAAAABqvksECEOqTOudsMNzAoTPHmRmbJfjSz5a1PIvPkO76eNwPqE1b539iJY3tWlJcIrf7M9XZWXQa/9+57y4qGfYy9avAg==\n— witness3.thelemail.test BFHLugAAAABqvksEbjWRE38W5LqVfKoiDYzG7XGBTNbO+hbDbZShhVQU2MKdMfiIDiFcoVZdpB12trSfteVWwQ+s5/skSaU/T1HlBQ==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_unverified",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 4
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "trust-vectors",
+			"name": "bad-log-signature",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgc=\n— witness1.thelemail.test rmxkKwAAAABqvksEkZKyzJU+drlN3r7/wsRWi3W+E02H20mh0RI1j895KEGoo535eFHhValiiMkKKVpS9HrbUmANZnmcmZyfRA7rAA==\n— witness2.thelemail.test F4irRQAAAABqvksECEOqTOudsMNzAoTPHmRmbJfjSz5a1PIvPkO76eNwPqE1b539iJY3tWlJcIrf7M9XZWXQa/9+57y4qGfYy9avAg==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_unverified",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 4
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "trust-vectors",
+			"name": "vrf-for-another-address",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "zoe@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgY=\n— witness1.thelemail.test rmxkKwAAAABqvksEkZKyzJU+drlN3r7/wsRWi3W+E02H20mh0RI1j895KEGoo535eFHhValiiMkKKVpS9HrbUmANZnmcmZyfRA7rAA==\n— witness2.thelemail.test F4irRQAAAABqvksECEOqTOudsMNzAoTPHmRmbJfjSz5a1PIvPkO76eNwPqE1b539iJY3tWlJcIrf7M9XZWXQa/9+57y4qGfYy9avAg==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_vrf_invalid",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"requestedAddress": "zoe@thelemail.test"
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "trust-vectors",
+			"name": "statement-not-in-log",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1} ",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgY=\n— witness1.thelemail.test rmxkKwAAAABqvksEkZKyzJU+drlN3r7/wsRWi3W+E02H20mh0RI1j895KEGoo535eFHhValiiMkKKVpS9HrbUmANZnmcmZyfRA7rAA==\n— witness2.thelemail.test F4irRQAAAABqvksECEOqTOudsMNzAoTPHmRmbJfjSz5a1PIvPkO76eNwPqE1b539iJY3tWlJcIrf7M9XZWXQa/9+57y4qGfYy9avAg==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_inclusion_invalid",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 4,
+					"leafIndex": 1
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "trust-vectors",
+			"name": "proof-missing",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_proof_missing",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys"
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "trust-vectors",
+			"name": "proof-malformed",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nindex one\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_proof_malformed",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys"
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "trust-vectors",
+			"name": "first-checkpoint",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgY=\n— witness1.thelemail.test rmxkKwAAAABqvksEkZKyzJU+drlN3r7/wsRWi3W+E02H20mh0RI1j895KEGoo535eFHhValiiMkKKVpS9HrbUmANZnmcmZyfRA7rAA==\n— witness2.thelemail.test F4irRQAAAABqvksECEOqTOudsMNzAoTPHmRmbJfjSz5a1PIvPkO76eNwPqE1b539iJY3tWlJcIrf7M9XZWXQa/9+57y4qGfYy9avAg==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "log.thelemail.test/keys",
+				"treeSize": 4,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1790855940
+			},
+			"stored": {
+				"treeSize": 4,
+				"rootHash": "KmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "repeated-identical-checkpoint",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgY=\n— witness1.thelemail.test rmxkKwAAAABqvksEkZKyzJU+drlN3r7/wsRWi3W+E02H20mh0RI1j895KEGoo535eFHhValiiMkKKVpS9HrbUmANZnmcmZyfRA7rAA==\n— witness2.thelemail.test F4irRQAAAABqvksECEOqTOudsMNzAoTPHmRmbJfjSz5a1PIvPkO76eNwPqE1b539iJY3tWlJcIrf7M9XZWXQa/9+57y4qGfYy9avAg==\n",
+			"previous": {
+				"treeSize": 4,
+				"rootHash": "KmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g="
+			},
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "log.thelemail.test/keys",
+				"treeSize": 4,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1790855940
+			},
+			"stored": {
+				"treeSize": 4,
+				"rootHash": "KmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "conflicting-root-same-size",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\ntA1YDSUWDXfzxlSMMfCaA4BQm3m6dZJJouD5KkrdIuE=\n\nlog.thelemail.test/keys\n4\n5z1fLn9NGg+xtJncb2GtUR6ZPPdvlRVgb2HBBXSJBfs=\n\n— log.thelemail.test/keys ppapAbTc2QR5UJBGYbaWnB5Na0Ja9hUtYmgmDsLEUCe3+oA9hLcUSKEtFpNN6MejCUw179Nbky0bmcK8TexD0f7tawY=\n— witness1.thelemail.test rmxkKwAAAABqvksEoPTvfWrNvqSImz6bCKFWYavpAGs1bYiPtemnio1gt2EYrysKmuAhKftHxO84f02yQ8at9M3460wDcAiDqjW3CQ==\n— witness2.thelemail.test F4irRQAAAABqvksEbodGuKB8Wuq2OA20HUKRG9pAEgDow1m761iv/Am3lEXH9v1hDZsR7BGlqi6QhVgWx/tiFgsZNqZQ2ELrZ0FeCg==\n",
+			"previous": {
+				"treeSize": 4,
+				"rootHash": "KmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g="
+			},
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_conflict",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 4,
+					"previousTreeSize": 4
+				}
+			},
+			"stored": {
+				"treeSize": 4,
+				"rootHash": "KmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "valid-growth",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n/aWYODV3u3pR+WGlkEmUXo+8fSX8aGOuU/WfKbfaDJY=\n\nlog.thelemail.test/keys\n6\nxfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0=\n\n— log.thelemail.test/keys ppapAXoNQP5PJ7RpmJ1nv8dqgTi5K4ZdiYNpf9DNLtql5O8iRaBJjWyyYvwBTHtMS6hZ4sp8nbnb3kMqv4JhD0uSJA4=\n— witness1.thelemail.test rmxkKwAAAABqvksEEOMunVAWPud7JPfwigmHXMRkI+ltQuZQyxIy5DAODEAmSXhvafI4JCmyOIz06kIf5sRvwXY6bz9D2CSIHkEMDQ==\n— witness2.thelemail.test F4irRQAAAABqvksELGfY2BQ8VRfCAjmCgXU+K5gH+HIPHhsR0LUkw6CAyJ4+OIgc+KBAf0zIGlywMVWZeiPjpXSvHVo99dp4FR5CDg==\n",
+			"previous": {
+				"treeSize": 3,
+				"rootHash": "JIiIWxlqsGjdT1HCdvcPc1++qXujsDs4gOCjqArE7RI="
+			},
+			"consistency": {
+				"fromSize": 3,
+				"toSize": 6,
+				"hashes": [
+					"iUF0phNDHpKbEon9WWrKtfFKxn6DuKZ9nzGh1dvQFhk=",
+					"biK67mNEMie3QaBdZp2XnFnYJMwUUVKG8mEI54xc3s0=",
+					"doY53lE7sitUOjwPOEh1lqe/1QaE17oXWsmb5v72ua8=",
+					"/aWYODV3u3pR+WGlkEmUXo+8fSX8aGOuU/WfKbfaDJY="
+				]
+			},
+			"outcome": {
+				"state": "verified",
+				"origin": "log.thelemail.test/keys",
+				"treeSize": 6,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1790855940
+			},
+			"stored": {
+				"treeSize": 6,
+				"rootHash": "xfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "valid-growth-power-of-two",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgY=\n— witness1.thelemail.test rmxkKwAAAABqvksEkZKyzJU+drlN3r7/wsRWi3W+E02H20mh0RI1j895KEGoo535eFHhValiiMkKKVpS9HrbUmANZnmcmZyfRA7rAA==\n— witness2.thelemail.test F4irRQAAAABqvksECEOqTOudsMNzAoTPHmRmbJfjSz5a1PIvPkO76eNwPqE1b539iJY3tWlJcIrf7M9XZWXQa/9+57y4qGfYy9avAg==\n",
+			"previous": {
+				"treeSize": 2,
+				"rootHash": "doY53lE7sitUOjwPOEh1lqe/1QaE17oXWsmb5v72ua8="
+			},
+			"consistency": {
+				"fromSize": 2,
+				"toSize": 4,
+				"hashes": [
+					"RScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co="
+				]
+			},
+			"outcome": {
+				"state": "verified",
+				"origin": "log.thelemail.test/keys",
+				"treeSize": 4,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1790855940
+			},
+			"stored": {
+				"treeSize": 4,
+				"rootHash": "KmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "growth-without-proof",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n/aWYODV3u3pR+WGlkEmUXo+8fSX8aGOuU/WfKbfaDJY=\n\nlog.thelemail.test/keys\n6\nxfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0=\n\n— log.thelemail.test/keys ppapAXoNQP5PJ7RpmJ1nv8dqgTi5K4ZdiYNpf9DNLtql5O8iRaBJjWyyYvwBTHtMS6hZ4sp8nbnb3kMqv4JhD0uSJA4=\n— witness1.thelemail.test rmxkKwAAAABqvksEEOMunVAWPud7JPfwigmHXMRkI+ltQuZQyxIy5DAODEAmSXhvafI4JCmyOIz06kIf5sRvwXY6bz9D2CSIHkEMDQ==\n— witness2.thelemail.test F4irRQAAAABqvksELGfY2BQ8VRfCAjmCgXU+K5gH+HIPHhsR0LUkw6CAyJ4+OIgc+KBAf0zIGlywMVWZeiPjpXSvHVo99dp4FR5CDg==\n",
+			"previous": {
+				"treeSize": 3,
+				"rootHash": "JIiIWxlqsGjdT1HCdvcPc1++qXujsDs4gOCjqArE7RI="
+			},
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_consistency_unavailable",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 6,
+					"previousTreeSize": 3
+				}
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "JIiIWxlqsGjdT1HCdvcPc1++qXujsDs4gOCjqArE7RI="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "growth-forged-proof-hash",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n/aWYODV3u3pR+WGlkEmUXo+8fSX8aGOuU/WfKbfaDJY=\n\nlog.thelemail.test/keys\n6\nxfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0=\n\n— log.thelemail.test/keys ppapAXoNQP5PJ7RpmJ1nv8dqgTi5K4ZdiYNpf9DNLtql5O8iRaBJjWyyYvwBTHtMS6hZ4sp8nbnb3kMqv4JhD0uSJA4=\n— witness1.thelemail.test rmxkKwAAAABqvksEEOMunVAWPud7JPfwigmHXMRkI+ltQuZQyxIy5DAODEAmSXhvafI4JCmyOIz06kIf5sRvwXY6bz9D2CSIHkEMDQ==\n— witness2.thelemail.test F4irRQAAAABqvksELGfY2BQ8VRfCAjmCgXU+K5gH+HIPHhsR0LUkw6CAyJ4+OIgc+KBAf0zIGlywMVWZeiPjpXSvHVo99dp4FR5CDg==\n",
+			"previous": {
+				"treeSize": 3,
+				"rootHash": "JIiIWxlqsGjdT1HCdvcPc1++qXujsDs4gOCjqArE7RI="
+			},
+			"consistency": {
+				"fromSize": 3,
+				"toSize": 6,
+				"hashes": [
+					"iEF0phNDHpKbEon9WWrKtfFKxn6DuKZ9nzGh1dvQFhk=",
+					"biK67mNEMie3QaBdZp2XnFnYJMwUUVKG8mEI54xc3s0=",
+					"doY53lE7sitUOjwPOEh1lqe/1QaE17oXWsmb5v72ua8=",
+					"/aWYODV3u3pR+WGlkEmUXo+8fSX8aGOuU/WfKbfaDJY="
+				]
+			},
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_consistency_invalid",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 6,
+					"previousTreeSize": 3
+				}
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "JIiIWxlqsGjdT1HCdvcPc1++qXujsDs4gOCjqArE7RI="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "growth-empty-proof",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n/aWYODV3u3pR+WGlkEmUXo+8fSX8aGOuU/WfKbfaDJY=\n\nlog.thelemail.test/keys\n6\nxfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0=\n\n— log.thelemail.test/keys ppapAXoNQP5PJ7RpmJ1nv8dqgTi5K4ZdiYNpf9DNLtql5O8iRaBJjWyyYvwBTHtMS6hZ4sp8nbnb3kMqv4JhD0uSJA4=\n— witness1.thelemail.test rmxkKwAAAABqvksEEOMunVAWPud7JPfwigmHXMRkI+ltQuZQyxIy5DAODEAmSXhvafI4JCmyOIz06kIf5sRvwXY6bz9D2CSIHkEMDQ==\n— witness2.thelemail.test F4irRQAAAABqvksELGfY2BQ8VRfCAjmCgXU+K5gH+HIPHhsR0LUkw6CAyJ4+OIgc+KBAf0zIGlywMVWZeiPjpXSvHVo99dp4FR5CDg==\n",
+			"previous": {
+				"treeSize": 3,
+				"rootHash": "JIiIWxlqsGjdT1HCdvcPc1++qXujsDs4gOCjqArE7RI="
+			},
+			"consistency": {
+				"fromSize": 3,
+				"toSize": 6,
+				"hashes": []
+			},
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_consistency_invalid",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 6,
+					"previousTreeSize": 3
+				}
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "JIiIWxlqsGjdT1HCdvcPc1++qXujsDs4gOCjqArE7RI="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "growth-proof-for-other-size",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n/aWYODV3u3pR+WGlkEmUXo+8fSX8aGOuU/WfKbfaDJY=\n\nlog.thelemail.test/keys\n6\nxfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0=\n\n— log.thelemail.test/keys ppapAXoNQP5PJ7RpmJ1nv8dqgTi5K4ZdiYNpf9DNLtql5O8iRaBJjWyyYvwBTHtMS6hZ4sp8nbnb3kMqv4JhD0uSJA4=\n— witness1.thelemail.test rmxkKwAAAABqvksEEOMunVAWPud7JPfwigmHXMRkI+ltQuZQyxIy5DAODEAmSXhvafI4JCmyOIz06kIf5sRvwXY6bz9D2CSIHkEMDQ==\n— witness2.thelemail.test F4irRQAAAABqvksELGfY2BQ8VRfCAjmCgXU+K5gH+HIPHhsR0LUkw6CAyJ4+OIgc+KBAf0zIGlywMVWZeiPjpXSvHVo99dp4FR5CDg==\n",
+			"previous": {
+				"treeSize": 3,
+				"rootHash": "JIiIWxlqsGjdT1HCdvcPc1++qXujsDs4gOCjqArE7RI="
+			},
+			"consistency": {
+				"fromSize": 2,
+				"toSize": 6,
+				"hashes": [
+					"RScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=",
+					"/aWYODV3u3pR+WGlkEmUXo+8fSX8aGOuU/WfKbfaDJY="
+				]
+			},
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_consistency_unavailable",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 6,
+					"previousTreeSize": 3
+				}
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "JIiIWxlqsGjdT1HCdvcPc1++qXujsDs4gOCjqArE7RI="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "growth-proof-relabelled-size",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n/aWYODV3u3pR+WGlkEmUXo+8fSX8aGOuU/WfKbfaDJY=\n\nlog.thelemail.test/keys\n6\nxfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0=\n\n— log.thelemail.test/keys ppapAXoNQP5PJ7RpmJ1nv8dqgTi5K4ZdiYNpf9DNLtql5O8iRaBJjWyyYvwBTHtMS6hZ4sp8nbnb3kMqv4JhD0uSJA4=\n— witness1.thelemail.test rmxkKwAAAABqvksEEOMunVAWPud7JPfwigmHXMRkI+ltQuZQyxIy5DAODEAmSXhvafI4JCmyOIz06kIf5sRvwXY6bz9D2CSIHkEMDQ==\n— witness2.thelemail.test F4irRQAAAABqvksELGfY2BQ8VRfCAjmCgXU+K5gH+HIPHhsR0LUkw6CAyJ4+OIgc+KBAf0zIGlywMVWZeiPjpXSvHVo99dp4FR5CDg==\n",
+			"previous": {
+				"treeSize": 3,
+				"rootHash": "JIiIWxlqsGjdT1HCdvcPc1++qXujsDs4gOCjqArE7RI="
+			},
+			"consistency": {
+				"fromSize": 3,
+				"toSize": 6,
+				"hashes": [
+					"RScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=",
+					"/aWYODV3u3pR+WGlkEmUXo+8fSX8aGOuU/WfKbfaDJY="
+				]
+			},
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_consistency_invalid",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 6,
+					"previousTreeSize": 3
+				}
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "JIiIWxlqsGjdT1HCdvcPc1++qXujsDs4gOCjqArE7RI="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "late-fork-growth-from-four",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\npAwC8HL04MQkPprHZADmWsJQn9IXpd3i19EWMnH+DNE=\n\nlog.thelemail.test/keys\n6\nUw1fkMUVQgJF/gkLEy+cMdjLxeCs4nMd2NUzwKkh3/k=\n\n— log.thelemail.test/keys ppapAfF35VkMLIwXkgZYvei8Iip5Wh3CDtKPCp0sCDymCKBwkeXrG8HfE3ZiJyWd6A2HnXLAB8WjQ/LcWSfuoUqH4w4=\n— witness1.thelemail.test rmxkKwAAAABqvksE07SDWLEQ5Ne0LksmoVkDVobb+V53bQPlCN9jcqLw9ghTaAcfEFljfxIZkDQM9PQs9XnrcIDGjjM0xR0VOnjjAA==\n— witness2.thelemail.test F4irRQAAAABqvksEt95lJvDzyWARKwX1BnwnCtravQpDpBRvDSjCPbSELMqoEc6gY0a+gkdxfC8bMN07Y6jCalY/3YgfOBavsr37CQ==\n",
+			"previous": {
+				"treeSize": 4,
+				"rootHash": "KmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g="
+			},
+			"consistency": {
+				"fromSize": 4,
+				"toSize": 6,
+				"hashes": [
+					"pAwC8HL04MQkPprHZADmWsJQn9IXpd3i19EWMnH+DNE="
+				]
+			},
+			"outcome": {
+				"state": "verified",
+				"origin": "log.thelemail.test/keys",
+				"treeSize": 6,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1790855940
+			},
+			"stored": {
+				"treeSize": 6,
+				"rootHash": "Uw1fkMUVQgJF/gkLEy+cMdjLxeCs4nMd2NUzwKkh3/k="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "late-fork-after-honest-growth",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\npAwC8HL04MQkPprHZADmWsJQn9IXpd3i19EWMnH+DNE=\n\nlog.thelemail.test/keys\n6\nUw1fkMUVQgJF/gkLEy+cMdjLxeCs4nMd2NUzwKkh3/k=\n\n— log.thelemail.test/keys ppapAfF35VkMLIwXkgZYvei8Iip5Wh3CDtKPCp0sCDymCKBwkeXrG8HfE3ZiJyWd6A2HnXLAB8WjQ/LcWSfuoUqH4w4=\n— witness1.thelemail.test rmxkKwAAAABqvksE07SDWLEQ5Ne0LksmoVkDVobb+V53bQPlCN9jcqLw9ghTaAcfEFljfxIZkDQM9PQs9XnrcIDGjjM0xR0VOnjjAA==\n— witness2.thelemail.test F4irRQAAAABqvksEt95lJvDzyWARKwX1BnwnCtravQpDpBRvDSjCPbSELMqoEc6gY0a+gkdxfC8bMN07Y6jCalY/3YgfOBavsr37CQ==\n",
+			"previous": {
+				"treeSize": 6,
+				"rootHash": "xfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0="
+			},
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_conflict",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 6,
+					"previousTreeSize": 6
+				}
+			},
+			"stored": {
+				"treeSize": 6,
+				"rootHash": "xfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "fork-at-larger-size",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\ntA1YDSUWDXfzxlSMMfCaA4BQm3m6dZJJouD5KkrdIuE=\n/aWYODV3u3pR+WGlkEmUXo+8fSX8aGOuU/WfKbfaDJY=\n\nlog.thelemail.test/keys\n6\nBmdm1Ur9TKAsPeumd4RDzVdbcmZ6w0qTxcTjF6n05MQ=\n\n— log.thelemail.test/keys ppapARfsrW7fWNAYjP7mwlUo0eCb8l9ukF7nDKurCxgj6DKj3KmZ8mPMooOx0WBdcbPI5k12ywrVtnoCOIRjdQf3jg0=\n— witness1.thelemail.test rmxkKwAAAABqvksERjYtojJk7HXxFA81/sxvbULQ3JtG4mh5vqz0Yqyw0nD1CS2cbh+utoPwNmJyn83ThIoKQcd8m39yO2F0F2sgDg==\n— witness2.thelemail.test F4irRQAAAABqvksE4t4OKcFjfpoLtMRnPLYwCpkFmWBEm73jpSe5Xti3gJRn25WZnITu+GgU0K3w/fTjurXDfw7d1wEi1E54kT5/Ag==\n",
+			"previous": {
+				"treeSize": 4,
+				"rootHash": "KmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g="
+			},
+			"consistency": {
+				"fromSize": 4,
+				"toSize": 6,
+				"hashes": [
+					"/aWYODV3u3pR+WGlkEmUXo+8fSX8aGOuU/WfKbfaDJY="
+				]
+			},
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_consistency_invalid",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 6,
+					"previousTreeSize": 4
+				}
+			},
+			"stored": {
+				"treeSize": 4,
+				"rootHash": "KmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "older-consistent-checkpoint",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgY=\n— witness1.thelemail.test rmxkKwAAAABqvksEkZKyzJU+drlN3r7/wsRWi3W+E02H20mh0RI1j895KEGoo535eFHhValiiMkKKVpS9HrbUmANZnmcmZyfRA7rAA==\n— witness2.thelemail.test F4irRQAAAABqvksECEOqTOudsMNzAoTPHmRmbJfjSz5a1PIvPkO76eNwPqE1b539iJY3tWlJcIrf7M9XZWXQa/9+57y4qGfYy9avAg==\n",
+			"previous": {
+				"treeSize": 6,
+				"rootHash": "xfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0="
+			},
+			"consistency": {
+				"fromSize": 4,
+				"toSize": 6,
+				"hashes": [
+					"/aWYODV3u3pR+WGlkEmUXo+8fSX8aGOuU/WfKbfaDJY="
+				]
+			},
+			"outcome": {
+				"state": "verified",
+				"origin": "log.thelemail.test/keys",
+				"treeSize": 4,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1790855940
+			},
+			"stored": {
+				"treeSize": 6,
+				"rootHash": "xfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "rollback-to-forked-tree",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\ntA1YDSUWDXfzxlSMMfCaA4BQm3m6dZJJouD5KkrdIuE=\n\nlog.thelemail.test/keys\n4\n5z1fLn9NGg+xtJncb2GtUR6ZPPdvlRVgb2HBBXSJBfs=\n\n— log.thelemail.test/keys ppapAbTc2QR5UJBGYbaWnB5Na0Ja9hUtYmgmDsLEUCe3+oA9hLcUSKEtFpNN6MejCUw179Nbky0bmcK8TexD0f7tawY=\n— witness1.thelemail.test rmxkKwAAAABqvksEoPTvfWrNvqSImz6bCKFWYavpAGs1bYiPtemnio1gt2EYrysKmuAhKftHxO84f02yQ8at9M3460wDcAiDqjW3CQ==\n— witness2.thelemail.test F4irRQAAAABqvksEbodGuKB8Wuq2OA20HUKRG9pAEgDow1m761iv/Am3lEXH9v1hDZsR7BGlqi6QhVgWx/tiFgsZNqZQ2ELrZ0FeCg==\n",
+			"previous": {
+				"treeSize": 6,
+				"rootHash": "xfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0="
+			},
+			"consistency": {
+				"fromSize": 4,
+				"toSize": 6,
+				"hashes": [
+					"/aWYODV3u3pR+WGlkEmUXo+8fSX8aGOuU/WfKbfaDJY="
+				]
+			},
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_tree_rolled_back",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 4,
+					"previousTreeSize": 6
+				}
+			},
+			"stored": {
+				"treeSize": 6,
+				"rootHash": "xfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "rollback-forged-proof-hash",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgY=\n— witness1.thelemail.test rmxkKwAAAABqvksEkZKyzJU+drlN3r7/wsRWi3W+E02H20mh0RI1j895KEGoo535eFHhValiiMkKKVpS9HrbUmANZnmcmZyfRA7rAA==\n— witness2.thelemail.test F4irRQAAAABqvksECEOqTOudsMNzAoTPHmRmbJfjSz5a1PIvPkO76eNwPqE1b539iJY3tWlJcIrf7M9XZWXQa/9+57y4qGfYy9avAg==\n",
+			"previous": {
+				"treeSize": 6,
+				"rootHash": "xfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0="
+			},
+			"consistency": {
+				"fromSize": 4,
+				"toSize": 6,
+				"hashes": [
+					"/KWYODV3u3pR+WGlkEmUXo+8fSX8aGOuU/WfKbfaDJY="
+				]
+			},
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_tree_rolled_back",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 4,
+					"previousTreeSize": 6
+				}
+			},
+			"stored": {
+				"treeSize": 6,
+				"rootHash": "xfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0="
+			}
+		},
+		{
+			"source": "trust-vectors",
+			"name": "rollback-without-proof",
+			"nowUnix": 1790856000,
+			"policy": {
+				"origin": "log.thelemail.test/keys",
+				"logVerifierKey": "log.thelemail.test/keys+a696a901+Ac8OaQqgdpxkSo5Cw2eH13Q64sSV12qFh4du6ERwJqz4",
+				"vrfPublicKey": "BMdkDg0hsoeqCKYkUjleplrrp6W65csqZnb2jnTj3BM=",
+				"witnessVerifierKeys": [
+					"witness1.thelemail.test+ae6c642b+BPmaweUNU6yiPILUOXm8Sf7gDJ7oli7XSglZZCzGLyir",
+					"witness2.thelemail.test+1788ab45+BBLPxd0vU9joO4WysBNam2nf/r3tQdLYmFHaJVk4+fRO",
+					"witness3.thelemail.test+0451cbba+BG77zSRgOjDS4cdJlM33wA/MMjh8MSJttGGwl9us4lUr"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "nora@thelemail.test",
+			"statement": "{\"accountId\":\"6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15\",\"address\":\"nora@thelemail.test\",\"issuedAt\":\"2026-10-01T11:00:00Z\",\"keyAlgorithm\":\"openpgp-curve25519-v6\",\"keyFingerprint\":\"abababababababababababababababababababababababababababababababab\",\"signingKeyFingerprint\":\"96317b48df10a1acb53ac7820a4b1714b1b333844a2f2a72a28129c13f9d8584\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra 8kIDcbtjrZ0VC86G/NqU0qPoz1ueKW7lJfKsgvIEdnyojrEh3G/sh5azKPBskzW2QvAGpXM2mmyQlecLEoQVbf919rTBNBdOSxIziJtb6QI=\nindex 1\nrV12Gg8khihLAmx8YxA/RRs4/q347noTpyquymxn2j4=\nRScHpyolMvIORAzwIAkGKv0y0HGaBqjXjWt2GP/V1Co=\n\nlog.thelemail.test/keys\n4\nKmKYw6IntiKz1FTnW1ot0U2wOhEWVOqU2e0xsyAHH0g=\n\n— log.thelemail.test/keys ppapAXURpjZ2M62yj0gsfYmRI8p0yNBHunqZRo02z50dk0mQOrO7/AwopH5nthJx+oBT5W5SQsVgppwD4JhPENBZHgY=\n— witness1.thelemail.test rmxkKwAAAABqvksEkZKyzJU+drlN3r7/wsRWi3W+E02H20mh0RI1j895KEGoo535eFHhValiiMkKKVpS9HrbUmANZnmcmZyfRA7rAA==\n— witness2.thelemail.test F4irRQAAAABqvksECEOqTOudsMNzAoTPHmRmbJfjSz5a1PIvPkO76eNwPqE1b539iJY3tWlJcIrf7M9XZWXQa/9+57y4qGfYy9avAg==\n",
+			"previous": {
+				"treeSize": 6,
+				"rootHash": "xfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0="
+			},
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_consistency_unavailable",
+				"details": {
+					"logOrigin": "log.thelemail.test/keys",
+					"treeSize": 4,
+					"previousTreeSize": 6
+				}
+			},
+			"stored": {
+				"treeSize": 6,
+				"rootHash": "xfSZ42BlhHikwuKhrEOsjP2yJhD4YAVCdmAA5R5Lyr0="
+			}
+		},
+		{
+			"source": "web-proofs",
+			"name": "ok-dev",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": null,
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 3,
+				"leafIndex": 1,
+				"validWitnessCount": 0,
+				"witnessThreshold": 0
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "WUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc="
+			}
+		},
+		{
+			"source": "web-proofs",
+			"name": "ok-witnessed",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n— witness2.example.org 948M9gAAAABqqxseeEKyhTluQQs6IvzMM6PeLxFfuLzduuPMKRJsGZyiLsuInrwyCH2DiWiR3G8RWOD4oUyPN872pjtdxpkRgMrcAw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 3,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1789598494
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "WUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc="
+			}
+		},
+		{
+			"source": "web-proofs",
+			"name": "ok-second-label",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": null,
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "zoe@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"zoe@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra jpD0SMSGngE+WvSkUjx7sf6JhDLIV7Kogr4Q8CipSxiYuJwRI1FP5Fgix264sD0ixuu6+bCu6HakzWeID5NaDVOYZQUIJKRvpomy5awJew0=\nindex 2\nOeQvgiv3RK3Qz1F9LwKDYM+8aLwFWnhH36cU+qd7OwU=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 3,
+				"leafIndex": 2,
+				"validWitnessCount": 0,
+				"witnessThreshold": 0
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "WUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc="
+			}
+		},
+		{
+			"source": "web-proofs",
+			"name": "witness-threshold-unmet",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_witness_policy_unmet",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 3,
+					"validWitnessCount": 1,
+					"witnessThreshold": 2
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "ok-witnessed-all-three",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 3,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n— witness2.example.org 948M9gAAAABqqxseeEKyhTluQQs6IvzMM6PeLxFfuLzduuPMKRJsGZyiLsuInrwyCH2DiWiR3G8RWOD4oUyPN872pjtdxpkRgMrcAw==\n— witness3.example.org Sy/SuAAAAABqqxseZvElHDBFgcjHeczPcPJGdOWxPBO/dQntKCdXVa+BvM6Oa49sHyohxBZMGve3psWDqGwJlRv0dhQRDPNfpkMgDQ==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 3,
+				"leafIndex": 1,
+				"validWitnessCount": 3,
+				"witnessThreshold": 3,
+				"cosignatureTimestamp": 1789598494
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "WUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc="
+			}
+		},
+		{
+			"source": "web-proofs",
+			"name": "witness-duplicate-key",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_policy_invalid",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"witnessThreshold": 2
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "witness-aliased-key",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness1-alias.example.org+6d64e932+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n— witness1-alias.example.org bWTpMgAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_policy_invalid",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"witnessThreshold": 2
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "witness-threshold-exceeds-keys",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX"
+				],
+				"witnessThreshold": 3,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n— witness2.example.org 948M9gAAAABqqxseeEKyhTluQQs6IvzMM6PeLxFfuLzduuPMKRJsGZyiLsuInrwyCH2DiWiR3G8RWOD4oUyPN872pjtdxpkRgMrcAw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_policy_invalid",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"witnessThreshold": 3
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "stale-cosignatures",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqpybam5wlqzuFhEOiyT2CxyvSdelIM79xU0iZsu4eSe3meluqpMv1ttrBxTfU7mDqOC4WEPkUrE4MXi5HwQWL7us0Bg==\n— witness2.example.org 948M9gAAAABqpybabFzTFwmuZIQtXZeKuatOQFdJwOa34qYHi2jYbJAU6VkVB0vSMpVkWQaRmd+pzzOZibXgLdMJivHIhUXK45eSDA==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_stale",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 3,
+					"validWitnessCount": 0,
+					"witnessThreshold": 2,
+					"cosignatureTimestamp": 1789339354
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "ok-fresh-quorum-stale-extra",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n— witness2.example.org 948M9gAAAABqqxseeEKyhTluQQs6IvzMM6PeLxFfuLzduuPMKRJsGZyiLsuInrwyCH2DiWiR3G8RWOD4oUyPN872pjtdxpkRgMrcAw==\n— witness3.example.org Sy/SuAAAAABqpybap0UxzOvTwYD4mgbp0p+EQJ0Q0+kdvr3wYi39fv9VbaHu1BTFQIfdGsDvHftq4RKo7JZiWa32qPXh1nNDukVIAw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 3,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1789598494
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "WUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc="
+			}
+		},
+		{
+			"source": "web-proofs",
+			"name": "ok-fresh-quorum-future-extra",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n— witness2.example.org 948M9gAAAABqqxseeEKyhTluQQs6IvzMM6PeLxFfuLzduuPMKRJsGZyiLsuInrwyCH2DiWiR3G8RWOD4oUyPN872pjtdxpkRgMrcAw==\n— witness3.example.org Sy/SuAAAAABqqylqTso9Lf69fEHtNZCl0HXGzsvPgtAsAP9FnPcoLTtLobGnB93A8N4/rrX2gkJOSSc6okRNyBYJZ01pX+i+Hmw6CQ==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 3,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1789598494
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "WUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc="
+			}
+		},
+		{
+			"source": "web-proofs",
+			"name": "stale-quorum-one-fresh",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n— witness2.example.org 948M9gAAAABqpybabFzTFwmuZIQtXZeKuatOQFdJwOa34qYHi2jYbJAU6VkVB0vSMpVkWQaRmd+pzzOZibXgLdMJivHIhUXK45eSDA==\n— witness3.example.org Sy/SuAAAAABqpybap0UxzOvTwYD4mgbp0p+EQJ0Q0+kdvr3wYi39fv9VbaHu1BTFQIfdGsDvHftq4RKo7JZiWa32qPXh1nNDukVIAw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_stale",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 3,
+					"validWitnessCount": 1,
+					"witnessThreshold": 2,
+					"cosignatureTimestamp": 1789598494
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "future-cosignatures",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqylqwwnsPKoMsiEp0AUa13epvDgJexvDuzlnFW2/L2MUHPnj5381HKCgGj3QBMPMzCP0RvUwuH7rJTTGKBB1e1q2BA==\n— witness2.example.org 948M9gAAAABqqylqUyf7swSUvtVvCr4yUfPXcVQkYHE1FCZhtXsXOwTacdldCVCb0Sv61AmIcAHi/m6fIk6PtdHYLxcgcmEmf8LEDw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_stale",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 3,
+					"validWitnessCount": 0,
+					"witnessThreshold": 2,
+					"cosignatureTimestamp": 1789602154
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "one-fresh-one-stale-one-future",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n— witness2.example.org 948M9gAAAABqpybabFzTFwmuZIQtXZeKuatOQFdJwOa34qYHi2jYbJAU6VkVB0vSMpVkWQaRmd+pzzOZibXgLdMJivHIhUXK45eSDA==\n— witness3.example.org Sy/SuAAAAABqqylqTso9Lf69fEHtNZCl0HXGzsvPgtAsAP9FnPcoLTtLobGnB93A8N4/rrX2gkJOSSc6okRNyBYJZ01pX+i+Hmw6CQ==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_stale",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 3,
+					"validWitnessCount": 1,
+					"witnessThreshold": 2,
+					"cosignatureTimestamp": 1789602154
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "wrong-origin-policy",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "other.example.org/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": null,
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_unverified",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys"
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "tampered-index",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": null,
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 2\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_inclusion_invalid",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 3,
+					"leafIndex": 2
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "tampered-path",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": null,
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nkkkKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_inclusion_invalid",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 3,
+					"leafIndex": 1
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "tampered-record",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": null,
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"eve1@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_inclusion_invalid",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 3,
+					"leafIndex": 1
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "vrf-tampered-gamma",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": null,
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra H4ZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_vrf_invalid",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"requestedAddress": "vlad@thelemail.com"
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "vrf-tampered-c",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": null,
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QIeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_vrf_invalid",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"requestedAddress": "vlad@thelemail.com"
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "vrf-tampered-s",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": null,
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IWaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_vrf_invalid",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"requestedAddress": "vlad@thelemail.com"
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "wrong-label",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": null,
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "zoe@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_vrf_invalid",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"requestedAddress": "zoe@thelemail.com"
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "truncated-proof",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": null,
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_proof_malformed",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys"
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "garbage-proof",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": null,
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "not a proof at all\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_proof_malformed",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys"
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "missing-proof",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": null,
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_proof_missing",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys"
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "witness-invalid-first",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBg==\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n— witness2.example.org 948M9gAAAABqqxseeEKyhTluQQs6IvzMM6PeLxFfuLzduuPMKRJsGZyiLsuInrwyCH2DiWiR3G8RWOD4oUyPN872pjtdxpkRgMrcAw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_unverified",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 3
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "witness-invalid-last",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n— witness2.example.org 948M9gAAAABqqxseeEKyhTluQQs6IvzMM6PeLxFfuLzduuPMKRJsGZyiLsuInrwyCH2DiWiR3G8RWOD4oUyPN872pjtdxpkRgMrcAw==\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBg==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_unverified",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 3
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "witness-invalid-only-extra",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n— witness2.example.org 948M9gAAAABqqxseeEKyhTluQQs6IvzMM6PeLxFfuLzduuPMKRJsGZyiLsuInrwyCH2DiWiR3G8RWOD4oUyPN872pjtdxpkRgMrcAw==\n— witness3.example.org Sy/SuAAAAABqqxseZvElHDBFgcjHeczPcPJGdOWxPBO/dQntKCdXVa+BvM6Oa49sHyohxBZMGve3psWDqGwJlRv0dhQRDPNfpkMgDA==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_unverified",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 3
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "witness-invalid-below-threshold",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBg==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_unverified",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 3
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "ok-witness-repeated-fresh-newest-first",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxs836biHrT/C/o5KCZFfTM+YBFk39Vu9EsGcWGGkMs03GtzEc5/Mi21mwkD/ZUseRtrOXLuYaVZXtOmc3KyZZHkAQ==\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n— witness2.example.org 948M9gAAAABqqxseeEKyhTluQQs6IvzMM6PeLxFfuLzduuPMKRJsGZyiLsuInrwyCH2DiWiR3G8RWOD4oUyPN872pjtdxpkRgMrcAw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 3,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1789598524
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "WUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc="
+			}
+		},
+		{
+			"source": "web-proofs",
+			"name": "ok-witness-repeated-fresh-newest-last",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n— witness1.example.org UKZguAAAAABqqxs836biHrT/C/o5KCZFfTM+YBFk39Vu9EsGcWGGkMs03GtzEc5/Mi21mwkD/ZUseRtrOXLuYaVZXtOmc3KyZZHkAQ==\n— witness2.example.org 948M9gAAAABqqxseeEKyhTluQQs6IvzMM6PeLxFfuLzduuPMKRJsGZyiLsuInrwyCH2DiWiR3G8RWOD4oUyPN872pjtdxpkRgMrcAw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 3,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1789598524
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "WUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc="
+			}
+		},
+		{
+			"source": "web-proofs",
+			"name": "ok-witness-repeated-stale-first",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqpybam5wlqzuFhEOiyT2CxyvSdelIM79xU0iZsu4eSe3meluqpMv1ttrBxTfU7mDqOC4WEPkUrE4MXi5HwQWL7us0Bg==\n— witness1.example.org UKZguAAAAABqqxs836biHrT/C/o5KCZFfTM+YBFk39Vu9EsGcWGGkMs03GtzEc5/Mi21mwkD/ZUseRtrOXLuYaVZXtOmc3KyZZHkAQ==\n— witness2.example.org 948M9gAAAABqqxseeEKyhTluQQs6IvzMM6PeLxFfuLzduuPMKRJsGZyiLsuInrwyCH2DiWiR3G8RWOD4oUyPN872pjtdxpkRgMrcAw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 3,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1789598524
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "WUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc="
+			}
+		},
+		{
+			"source": "web-proofs",
+			"name": "ok-witness-repeated-stale-last",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxs836biHrT/C/o5KCZFfTM+YBFk39Vu9EsGcWGGkMs03GtzEc5/Mi21mwkD/ZUseRtrOXLuYaVZXtOmc3KyZZHkAQ==\n— witness1.example.org UKZguAAAAABqpybam5wlqzuFhEOiyT2CxyvSdelIM79xU0iZsu4eSe3meluqpMv1ttrBxTfU7mDqOC4WEPkUrE4MXi5HwQWL7us0Bg==\n— witness2.example.org 948M9gAAAABqqxseeEKyhTluQQs6IvzMM6PeLxFfuLzduuPMKRJsGZyiLsuInrwyCH2DiWiR3G8RWOD4oUyPN872pjtdxpkRgMrcAw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 3,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1789598524
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "WUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc="
+			}
+		},
+		{
+			"source": "web-proofs",
+			"name": "ok-witness-repeated-future-first",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqylqwwnsPKoMsiEp0AUa13epvDgJexvDuzlnFW2/L2MUHPnj5381HKCgGj3QBMPMzCP0RvUwuH7rJTTGKBB1e1q2BA==\n— witness1.example.org UKZguAAAAABqqxs836biHrT/C/o5KCZFfTM+YBFk39Vu9EsGcWGGkMs03GtzEc5/Mi21mwkD/ZUseRtrOXLuYaVZXtOmc3KyZZHkAQ==\n— witness2.example.org 948M9gAAAABqqxseeEKyhTluQQs6IvzMM6PeLxFfuLzduuPMKRJsGZyiLsuInrwyCH2DiWiR3G8RWOD4oUyPN872pjtdxpkRgMrcAw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 3,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1789598524
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "WUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc="
+			}
+		},
+		{
+			"source": "web-proofs",
+			"name": "ok-witness-repeated-future-last",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxs836biHrT/C/o5KCZFfTM+YBFk39Vu9EsGcWGGkMs03GtzEc5/Mi21mwkD/ZUseRtrOXLuYaVZXtOmc3KyZZHkAQ==\n— witness1.example.org UKZguAAAAABqqylqwwnsPKoMsiEp0AUa13epvDgJexvDuzlnFW2/L2MUHPnj5381HKCgGj3QBMPMzCP0RvUwuH7rJTTGKBB1e1q2BA==\n— witness2.example.org 948M9gAAAABqqxseeEKyhTluQQs6IvzMM6PeLxFfuLzduuPMKRJsGZyiLsuInrwyCH2DiWiR3G8RWOD4oUyPN872pjtdxpkRgMrcAw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 3,
+				"leafIndex": 1,
+				"validWitnessCount": 2,
+				"witnessThreshold": 2,
+				"cosignatureTimestamp": 1789598524
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "WUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc="
+			}
+		},
+		{
+			"source": "web-proofs",
+			"name": "witness-repeated-counts-once",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqqxsedtkpphS1zpbtF5uAXD1pqpCATUtiZsKYK1qutWwe5iE06S7lXs3YS4Kde/aueHUljFI8dltK38ZWpyU9qrJHBw==\n— witness1.example.org UKZguAAAAABqqxs836biHrT/C/o5KCZFfTM+YBFk39Vu9EsGcWGGkMs03GtzEc5/Mi21mwkD/ZUseRtrOXLuYaVZXtOmc3KyZZHkAQ==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_witness_policy_unmet",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 3,
+					"validWitnessCount": 1,
+					"witnessThreshold": 2
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "witness-repeated-stale-counts-once",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": [
+					"witness1.example.org+50a660b8+BAZWaVFFE+mDe0S1PVR7qaGVBAOf/vtdlPMhSU2SA668",
+					"witness2.example.org+f78f0cf6+BLDXImq2PIJmS0YiW7Olvocsg21dN42+JyxJCuLG99iX",
+					"witness3.example.org+4b2fd2b8+BLg2jqBybU5R1JUaM5YHoMKP3kvsPq7IkE7Vv3M+0RBp"
+				],
+				"witnessThreshold": 2,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— witness1.example.org UKZguAAAAABqpybam5wlqzuFhEOiyT2CxyvSdelIM79xU0iZsu4eSe3meluqpMv1ttrBxTfU7mDqOC4WEPkUrE4MXi5HwQWL7us0Bg==\n— witness1.example.org UKZguAAAAABqpybam5wlqzuFhEOiyT2CxyvSdelIM79xU0iZsu4eSe3meluqpMv1ttrBxTfU7mDqOC4WEPkUrE4MXi5HwQWL7us0Bg==\n— witness2.example.org 948M9gAAAABqqxseeEKyhTluQQs6IvzMM6PeLxFfuLzduuPMKRJsGZyiLsuInrwyCH2DiWiR3G8RWOD4oUyPN872pjtdxpkRgMrcAw==\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_stale",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 3,
+					"validWitnessCount": 1,
+					"witnessThreshold": 2,
+					"cosignatureTimestamp": 1789598494
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "log-invalid-first",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": null,
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQo=\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_unverified",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 3
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "log-invalid-last",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": null,
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQo=\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_unverified",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 3
+				}
+			},
+			"stored": null
+		},
+		{
+			"source": "web-proofs",
+			"name": "ok-log-repeated",
+			"nowUnix": 1789598554,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+5d02e7d9+AZukPNoUq2+O80AM7Q+LlGnyw9AKuUDSA2GtFyIzZL1t",
+				"vrfPublicKey": "OIyOxGfAMfTcs3BCdI34NMlddLXrgG1rZ1lCK/pHP2w=",
+				"witnessVerifierKeys": null,
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"abababababababababababababababababababab\",\"issuedAt\":\"2026-09-16T21:42:34Z\",\"label\":\"vlad@thelemail.com\",\"version\":2}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra HoZUVPQJnrMpB/7MdaZx/v3x284zm9xX9uN+yVy/3yU665EekW284QMeqWk6Nz2mBsofEbmeS0IXaKLz4L83Zc7x6aZ6Xlp0w6Dv4/cUrQU=\nindex 1\nk0kKGeSDaLgcEeS8sRjuSIZen1YavKX8lcTueG60agE=\nhad0iuzt4t4y25kU8MQP5SwsXec5lR55y7ri5rbv3GI=\n\ntest.thelemail.com/keys\n3\nWUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc=\n\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n— test.thelemail.com/keys XQLn2WpplkUzcZaFSkyOyopHTJWIkarkEy1wfvaM4Gwa0EP8iyvKu/KyCQIgwVqXbsiEhqIB1eO7FdF8a+sSf/BiCQs=\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 3,
+				"leafIndex": 1,
+				"validWitnessCount": 0,
+				"witnessThreshold": 0
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "WUGlHtLBfLpw0RvQi3eGATfP0I56cKEctbgU1UJOWuc="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "first-checkpoint",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\nWM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=\n\ntest.thelemail.com/keys\n4\nOXCFSwfmnGR7wBO65JqDaew6iSujML1cT6JegVIn1eM=\n\n— test.thelemail.com/keys DmUuolrRcu0jzxp2VJl0GeOQbrpqOsvCDnkFUbvLw+NJYf0B/lrt7+Rfbl6gX99S5qA60TDRADNWtHZYQsHpo1WvWwc=\n",
+			"previous": null,
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 4,
+				"leafIndex": 1,
+				"validWitnessCount": 0,
+				"witnessThreshold": 0
+			},
+			"stored": {
+				"treeSize": 4,
+				"rootHash": "OXCFSwfmnGR7wBO65JqDaew6iSujML1cT6JegVIn1eM="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "repeated-identical-checkpoint",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\nWM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=\n\ntest.thelemail.com/keys\n4\nOXCFSwfmnGR7wBO65JqDaew6iSujML1cT6JegVIn1eM=\n\n— test.thelemail.com/keys DmUuolrRcu0jzxp2VJl0GeOQbrpqOsvCDnkFUbvLw+NJYf0B/lrt7+Rfbl6gX99S5qA60TDRADNWtHZYQsHpo1WvWwc=\n",
+			"previous": {
+				"treeSize": 4,
+				"rootHash": "OXCFSwfmnGR7wBO65JqDaew6iSujML1cT6JegVIn1eM="
+			},
+			"consistency": null,
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 4,
+				"leafIndex": 1,
+				"validWitnessCount": 0,
+				"witnessThreshold": 0
+			},
+			"stored": {
+				"treeSize": 4,
+				"rootHash": "OXCFSwfmnGR7wBO65JqDaew6iSujML1cT6JegVIn1eM="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "conflicting-root-same-size",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\n77rjdOnj+EhBjnJZN7USQ2z7nT0TM2ueXXPZ1EAGm/0=\n\ntest.thelemail.com/keys\n4\nQ6MNMfQXc1uk5X2y0VMeQDiKjadpEn3SYXAPHZhkK1c=\n\n— test.thelemail.com/keys DmUuolMnZ0UDtAS5bMEO9rxJHgvfabz7vrUnMkSXxUANhlnylKwFKD/oXsYpaaYZrdZ3eYjOQcxQ7AmiqQIu80E5DwA=\n",
+			"previous": {
+				"treeSize": 4,
+				"rootHash": "OXCFSwfmnGR7wBO65JqDaew6iSujML1cT6JegVIn1eM="
+			},
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_conflict",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 4,
+					"previousTreeSize": 4
+				}
+			},
+			"stored": {
+				"treeSize": 4,
+				"rootHash": "OXCFSwfmnGR7wBO65JqDaew6iSujML1cT6JegVIn1eM="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "valid-growth",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\nWM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=\nkdDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc=\n\ntest.thelemail.com/keys\n6\nIyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs=\n\n— test.thelemail.com/keys DmUuorySyTfw0fnQs2cJkfsb0p1CFHfW1odg6F9tAaZ6ige03iMvWrF/Ww0mrn1T6deG/nQfocYXK6jPsDxGNe1S2Ac=\n",
+			"previous": {
+				"treeSize": 3,
+				"rootHash": "/7QTDlbJyra4lZSXeUGXeVB4nEUqMATLywZoUfQyUcg="
+			},
+			"consistency": {
+				"fromSize": 3,
+				"toSize": 6,
+				"hashes": [
+					"GJ3ZqQ4+FrwxRRS2NpyoqSwYxdg88AN1obOu3PR6ARo=",
+					"ZVZWCl6V9nN7HuEVZLiVCTao8Dl0KOL3BowY6LpEdUU=",
+					"gOfLGg9yvgxIp+aO27bmzBRJRpG9PVP1ImtVYuAVz/I=",
+					"kdDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc="
+				]
+			},
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 6,
+				"leafIndex": 1,
+				"validWitnessCount": 0,
+				"witnessThreshold": 0
+			},
+			"stored": {
+				"treeSize": 6,
+				"rootHash": "IyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "valid-growth-power-of-two",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\nWM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=\n\ntest.thelemail.com/keys\n4\nOXCFSwfmnGR7wBO65JqDaew6iSujML1cT6JegVIn1eM=\n\n— test.thelemail.com/keys DmUuolrRcu0jzxp2VJl0GeOQbrpqOsvCDnkFUbvLw+NJYf0B/lrt7+Rfbl6gX99S5qA60TDRADNWtHZYQsHpo1WvWwc=\n",
+			"previous": {
+				"treeSize": 2,
+				"rootHash": "gOfLGg9yvgxIp+aO27bmzBRJRpG9PVP1ImtVYuAVz/I="
+			},
+			"consistency": {
+				"fromSize": 2,
+				"toSize": 4,
+				"hashes": [
+					"WM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M="
+				]
+			},
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 4,
+				"leafIndex": 1,
+				"validWitnessCount": 0,
+				"witnessThreshold": 0
+			},
+			"stored": {
+				"treeSize": 4,
+				"rootHash": "OXCFSwfmnGR7wBO65JqDaew6iSujML1cT6JegVIn1eM="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "growth-without-proof",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\nWM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=\nkdDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc=\n\ntest.thelemail.com/keys\n6\nIyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs=\n\n— test.thelemail.com/keys DmUuorySyTfw0fnQs2cJkfsb0p1CFHfW1odg6F9tAaZ6ige03iMvWrF/Ww0mrn1T6deG/nQfocYXK6jPsDxGNe1S2Ac=\n",
+			"previous": {
+				"treeSize": 3,
+				"rootHash": "/7QTDlbJyra4lZSXeUGXeVB4nEUqMATLywZoUfQyUcg="
+			},
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_consistency_unavailable",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 6,
+					"previousTreeSize": 3
+				}
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "/7QTDlbJyra4lZSXeUGXeVB4nEUqMATLywZoUfQyUcg="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "growth-forged-proof-hash",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\nWM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=\nkdDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc=\n\ntest.thelemail.com/keys\n6\nIyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs=\n\n— test.thelemail.com/keys DmUuorySyTfw0fnQs2cJkfsb0p1CFHfW1odg6F9tAaZ6ige03iMvWrF/Ww0mrn1T6deG/nQfocYXK6jPsDxGNe1S2Ac=\n",
+			"previous": {
+				"treeSize": 3,
+				"rootHash": "/7QTDlbJyra4lZSXeUGXeVB4nEUqMATLywZoUfQyUcg="
+			},
+			"consistency": {
+				"fromSize": 3,
+				"toSize": 6,
+				"hashes": [
+					"GZ3ZqQ4+FrwxRRS2NpyoqSwYxdg88AN1obOu3PR6ARo=",
+					"ZVZWCl6V9nN7HuEVZLiVCTao8Dl0KOL3BowY6LpEdUU=",
+					"gOfLGg9yvgxIp+aO27bmzBRJRpG9PVP1ImtVYuAVz/I=",
+					"kdDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc="
+				]
+			},
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_consistency_invalid",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 6,
+					"previousTreeSize": 3
+				}
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "/7QTDlbJyra4lZSXeUGXeVB4nEUqMATLywZoUfQyUcg="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "growth-empty-proof",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\nWM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=\nkdDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc=\n\ntest.thelemail.com/keys\n6\nIyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs=\n\n— test.thelemail.com/keys DmUuorySyTfw0fnQs2cJkfsb0p1CFHfW1odg6F9tAaZ6ige03iMvWrF/Ww0mrn1T6deG/nQfocYXK6jPsDxGNe1S2Ac=\n",
+			"previous": {
+				"treeSize": 3,
+				"rootHash": "/7QTDlbJyra4lZSXeUGXeVB4nEUqMATLywZoUfQyUcg="
+			},
+			"consistency": {
+				"fromSize": 3,
+				"toSize": 6,
+				"hashes": []
+			},
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_consistency_invalid",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 6,
+					"previousTreeSize": 3
+				}
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "/7QTDlbJyra4lZSXeUGXeVB4nEUqMATLywZoUfQyUcg="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "growth-proof-for-other-size",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\nWM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=\nkdDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc=\n\ntest.thelemail.com/keys\n6\nIyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs=\n\n— test.thelemail.com/keys DmUuorySyTfw0fnQs2cJkfsb0p1CFHfW1odg6F9tAaZ6ige03iMvWrF/Ww0mrn1T6deG/nQfocYXK6jPsDxGNe1S2Ac=\n",
+			"previous": {
+				"treeSize": 3,
+				"rootHash": "/7QTDlbJyra4lZSXeUGXeVB4nEUqMATLywZoUfQyUcg="
+			},
+			"consistency": {
+				"fromSize": 2,
+				"toSize": 6,
+				"hashes": [
+					"WM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=",
+					"kdDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc="
+				]
+			},
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_consistency_unavailable",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 6,
+					"previousTreeSize": 3
+				}
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "/7QTDlbJyra4lZSXeUGXeVB4nEUqMATLywZoUfQyUcg="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "growth-proof-relabelled-size",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\nWM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=\nkdDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc=\n\ntest.thelemail.com/keys\n6\nIyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs=\n\n— test.thelemail.com/keys DmUuorySyTfw0fnQs2cJkfsb0p1CFHfW1odg6F9tAaZ6ige03iMvWrF/Ww0mrn1T6deG/nQfocYXK6jPsDxGNe1S2Ac=\n",
+			"previous": {
+				"treeSize": 3,
+				"rootHash": "/7QTDlbJyra4lZSXeUGXeVB4nEUqMATLywZoUfQyUcg="
+			},
+			"consistency": {
+				"fromSize": 3,
+				"toSize": 6,
+				"hashes": [
+					"WM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=",
+					"kdDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc="
+				]
+			},
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_consistency_invalid",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 6,
+					"previousTreeSize": 3
+				}
+			},
+			"stored": {
+				"treeSize": 3,
+				"rootHash": "/7QTDlbJyra4lZSXeUGXeVB4nEUqMATLywZoUfQyUcg="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "growth-from-four",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\nWM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=\nkdDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc=\n\ntest.thelemail.com/keys\n6\nIyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs=\n\n— test.thelemail.com/keys DmUuorySyTfw0fnQs2cJkfsb0p1CFHfW1odg6F9tAaZ6ige03iMvWrF/Ww0mrn1T6deG/nQfocYXK6jPsDxGNe1S2Ac=\n",
+			"previous": {
+				"treeSize": 4,
+				"rootHash": "OXCFSwfmnGR7wBO65JqDaew6iSujML1cT6JegVIn1eM="
+			},
+			"consistency": {
+				"fromSize": 4,
+				"toSize": 6,
+				"hashes": [
+					"kdDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc="
+				]
+			},
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 6,
+				"leafIndex": 1,
+				"validWitnessCount": 0,
+				"witnessThreshold": 0
+			},
+			"stored": {
+				"treeSize": 6,
+				"rootHash": "IyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "late-fork-growth-from-four",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\nWM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=\nYsgoqdonFb3sJEHj4BtRFzLxdfelKe06Kkl5PSsGjvg=\n\ntest.thelemail.com/keys\n6\nyYCx/Lu/wG7p/JY0Gyy4iQvRSsztiEVoZUxV1w0CsP8=\n\n— test.thelemail.com/keys DmUuorgXuBzyGTHAqHomrrgq06NMBDkbNbayCm1PqHASh0JODpElFVEMkiJsY6DSSTRq1LSEUPFib7GTD5BoRx6qbQI=\n",
+			"previous": {
+				"treeSize": 4,
+				"rootHash": "OXCFSwfmnGR7wBO65JqDaew6iSujML1cT6JegVIn1eM="
+			},
+			"consistency": {
+				"fromSize": 4,
+				"toSize": 6,
+				"hashes": [
+					"YsgoqdonFb3sJEHj4BtRFzLxdfelKe06Kkl5PSsGjvg="
+				]
+			},
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 6,
+				"leafIndex": 1,
+				"validWitnessCount": 0,
+				"witnessThreshold": 0
+			},
+			"stored": {
+				"treeSize": 6,
+				"rootHash": "yYCx/Lu/wG7p/JY0Gyy4iQvRSsztiEVoZUxV1w0CsP8="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "late-fork-after-honest-growth",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\nWM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=\nYsgoqdonFb3sJEHj4BtRFzLxdfelKe06Kkl5PSsGjvg=\n\ntest.thelemail.com/keys\n6\nyYCx/Lu/wG7p/JY0Gyy4iQvRSsztiEVoZUxV1w0CsP8=\n\n— test.thelemail.com/keys DmUuorgXuBzyGTHAqHomrrgq06NMBDkbNbayCm1PqHASh0JODpElFVEMkiJsY6DSSTRq1LSEUPFib7GTD5BoRx6qbQI=\n",
+			"previous": {
+				"treeSize": 6,
+				"rootHash": "IyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs="
+			},
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_checkpoint_conflict",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 6,
+					"previousTreeSize": 6
+				}
+			},
+			"stored": {
+				"treeSize": 6,
+				"rootHash": "IyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "fork-at-larger-size",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\n77rjdOnj+EhBjnJZN7USQ2z7nT0TM2ueXXPZ1EAGm/0=\nkdDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc=\n\ntest.thelemail.com/keys\n6\nZknASWWNZAc8jcHi/IvzS+yJxEJayjyTzqvWq/Jgk6o=\n\n— test.thelemail.com/keys DmUuom/S/fFx0xWP5o6216r/AOplS6HrC0yLdizPQaCzCQE6uWiDzvfOTr1nZmARnPzof6m9to1NuUDXXCM7pyH7MQg=\n",
+			"previous": {
+				"treeSize": 4,
+				"rootHash": "OXCFSwfmnGR7wBO65JqDaew6iSujML1cT6JegVIn1eM="
+			},
+			"consistency": {
+				"fromSize": 4,
+				"toSize": 6,
+				"hashes": [
+					"kdDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc="
+				]
+			},
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_consistency_invalid",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 6,
+					"previousTreeSize": 4
+				}
+			},
+			"stored": {
+				"treeSize": 4,
+				"rootHash": "OXCFSwfmnGR7wBO65JqDaew6iSujML1cT6JegVIn1eM="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "older-consistent-checkpoint",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\nWM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=\n\ntest.thelemail.com/keys\n4\nOXCFSwfmnGR7wBO65JqDaew6iSujML1cT6JegVIn1eM=\n\n— test.thelemail.com/keys DmUuolrRcu0jzxp2VJl0GeOQbrpqOsvCDnkFUbvLw+NJYf0B/lrt7+Rfbl6gX99S5qA60TDRADNWtHZYQsHpo1WvWwc=\n",
+			"previous": {
+				"treeSize": 6,
+				"rootHash": "IyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs="
+			},
+			"consistency": {
+				"fromSize": 4,
+				"toSize": 6,
+				"hashes": [
+					"kdDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc="
+				]
+			},
+			"outcome": {
+				"state": "verified",
+				"origin": "test.thelemail.com/keys",
+				"treeSize": 4,
+				"leafIndex": 1,
+				"validWitnessCount": 0,
+				"witnessThreshold": 0
+			},
+			"stored": {
+				"treeSize": 6,
+				"rootHash": "IyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "rollback-to-forked-tree",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\n77rjdOnj+EhBjnJZN7USQ2z7nT0TM2ueXXPZ1EAGm/0=\n\ntest.thelemail.com/keys\n4\nQ6MNMfQXc1uk5X2y0VMeQDiKjadpEn3SYXAPHZhkK1c=\n\n— test.thelemail.com/keys DmUuolMnZ0UDtAS5bMEO9rxJHgvfabz7vrUnMkSXxUANhlnylKwFKD/oXsYpaaYZrdZ3eYjOQcxQ7AmiqQIu80E5DwA=\n",
+			"previous": {
+				"treeSize": 6,
+				"rootHash": "IyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs="
+			},
+			"consistency": {
+				"fromSize": 4,
+				"toSize": 6,
+				"hashes": [
+					"kdDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc="
+				]
+			},
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_tree_rolled_back",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 4,
+					"previousTreeSize": 6
+				}
+			},
+			"stored": {
+				"treeSize": 6,
+				"rootHash": "IyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "rollback-forged-proof-hash",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\nWM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=\n\ntest.thelemail.com/keys\n4\nOXCFSwfmnGR7wBO65JqDaew6iSujML1cT6JegVIn1eM=\n\n— test.thelemail.com/keys DmUuolrRcu0jzxp2VJl0GeOQbrpqOsvCDnkFUbvLw+NJYf0B/lrt7+Rfbl6gX99S5qA60TDRADNWtHZYQsHpo1WvWwc=\n",
+			"previous": {
+				"treeSize": 6,
+				"rootHash": "IyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs="
+			},
+			"consistency": {
+				"fromSize": 4,
+				"toSize": 6,
+				"hashes": [
+					"kNDNoZAKodGn4QUxdls93WS3p+M2S2OqCnLtZ6awWtc="
+				]
+			},
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_tree_rolled_back",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 4,
+					"previousTreeSize": 6
+				}
+			},
+			"stored": {
+				"treeSize": 6,
+				"rootHash": "IyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs="
+			}
+		},
+		{
+			"source": "web-consistency",
+			"name": "rollback-without-proof",
+			"nowUnix": 1789575160,
+			"policy": {
+				"origin": "test.thelemail.com/keys",
+				"logVerifierKey": "test.thelemail.com/keys+0e652ea2+Adu4n52tEpaYJjgMbnUcmQszMiYTSO/uTvcENx1xcNkC",
+				"vrfPublicKey": "xnh/8c+69tSkIxWoIFC3aQB3JHS8cAa7xM7+mtW+5Qk=",
+				"witnessVerifierKeys": [],
+				"witnessThreshold": 0,
+				"maxCosignatureAgeSeconds": 86400
+			},
+			"label": "vlad@thelemail.com",
+			"statement": "{\"algorithm\":\"openpgp-curve25519-v6\",\"fingerprint\":\"ab\",\"issuedAt\":\"2026-09-16T15:12:40Z\",\"label\":\"vlad@thelemail.com\",\"version\":1}",
+			"proof": "c2sp.org/tlog-proof@v1\nextra tLy/tPXvs0etWwiCIa6H3kYGkCvmAbLKj7jZ15FfSVhpFaCVWAwj2LKDrUd/5v8u9GFcf+DThwVSuPLnpz+M++6TKjXwBnadr+xDPhQg3Qk=\nindex 1\nV9XWqmfdTK+22kCegLfxGvovdhtTe99DBKmWtgO2YTY=\nWM3fLbhZUJzDREYVDO2PvxEp4qxWYGwpSkZGukFWT+M=\n\ntest.thelemail.com/keys\n4\nOXCFSwfmnGR7wBO65JqDaew6iSujML1cT6JegVIn1eM=\n\n— test.thelemail.com/keys DmUuolrRcu0jzxp2VJl0GeOQbrpqOsvCDnkFUbvLw+NJYf0B/lrt7+Rfbl6gX99S5qA60TDRADNWtHZYQsHpo1WvWwc=\n",
+			"previous": {
+				"treeSize": 6,
+				"rootHash": "IyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs="
+			},
+			"consistency": null,
+			"outcome": {
+				"state": "failed",
+				"code": "tlog_consistency_unavailable",
+				"details": {
+					"logOrigin": "test.thelemail.com/keys",
+					"treeSize": 4,
+					"previousTreeSize": 6
+				}
+			},
+			"stored": {
+				"treeSize": 6,
+				"rootHash": "IyAEkFPTmag29BJH1Z7uQTqW3d+ekYRjJh3FqlasBYs="
+			}
+		}
+	]
+}
