@@ -69,7 +69,7 @@ pub(crate) fn place(core: &Arc<Core>, account_id: &str, epoch: u64, row: MailRow
 }
 
 pub(crate) fn place_in(book: &mut Book, row: MailRow, subtree: &dyn Fn(&str) -> Vec<String>) {
-    book.detached.remove(&row.id);
+    let was_detached = book.detached.remove(&row.id).is_some();
     let keys: Vec<String> = book.streams.keys().cloned().collect();
     for key in keys {
         let auto_flush = book.auto_flush.contains(&key);
@@ -133,6 +133,9 @@ pub(crate) fn place_in(book: &mut Book, row: MailRow, subtree: &dyn Fn(&str) -> 
         }
         buffered.retain(|b| b.key(threaded) != row_key);
         buffered.insert(0, row.clone());
+    }
+    if was_detached && book.find(&row.id).is_none() {
+        book.detached.insert(row.id.clone(), row.clone());
     }
     if let Some(pinned) = book.pinned.as_mut().filter(|p| p.id == row.id) {
         *pinned = row;

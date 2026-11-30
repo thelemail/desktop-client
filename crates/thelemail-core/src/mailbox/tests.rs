@@ -297,6 +297,34 @@ async fn an_opened_vault_does_not_refetch_streams_that_decrypted() {
 }
 
 #[tokio::test]
+async fn a_moved_row_stays_findable_for_undo_after_its_own_realtime_echo() {
+    let rig = Rig::new().await;
+    rig.script
+        .on("GET", "/v1/messages?", page(&[row("a")], None));
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    patch(
+        &rig.core,
+        ACCOUNT,
+        "a",
+        &Patch {
+            folder: Some(MailFolder::System(SystemFolder::Archive)),
+            ..Patch::default()
+        },
+    );
+    assert!(rig.ids(&sent()).is_empty());
+    let mut echoed = rig.core.mailbox().find_any(ACCOUNT, "a").expect("detached");
+    echoed.folder = MailFolder::System(SystemFolder::Archive);
+    let epoch = rig.core.mailbox().with_book(ACCOUNT, |b| b.epoch);
+    realtime::place(&rig.core, ACCOUNT, epoch, echoed);
+    let found = rig
+        .core
+        .mailbox()
+        .find_any(ACCOUNT, "a")
+        .expect("still known");
+    assert!(found.folder.is(SystemFolder::Archive));
+}
+
+#[tokio::test]
 async fn it_is_loading_then_loaded_and_empty_and_does_not_refetch_an_empty_folder() {
     let rig = Rig::new().await;
     let gate = rig.script.gate("GET", "/v1/messages?");
