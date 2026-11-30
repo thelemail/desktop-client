@@ -222,7 +222,7 @@ fn civil(timestamp: i64) -> (i64, u32, u32, u32, u32, u32) {
     )
 }
 
-fn iso_date(timestamp: i64) -> String {
+pub fn iso_date(timestamp: i64) -> String {
     let (y, mo, d, h, mi, s) = civil(timestamp);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}.000Z")
 }
