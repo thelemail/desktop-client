@@ -148,6 +148,10 @@ pub fn init(cx: &mut App) {
     .detach();
 }
 
+pub fn main_handle(cx: &App) -> Option<AnyWindowHandle> {
+    cx.global::<MainWindow>().0
+}
+
 pub fn show_main(cx: &mut App) {
     cx.activate(true);
     if let Some(handle) = cx.global::<MainWindow>().0 {

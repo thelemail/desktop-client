@@ -20,6 +20,7 @@ devroot = ["thelemail-core/devroot"]
 anyhow.workspace = true
 async-channel.workspace = true
 gpui-kit.workspace = true
+gpui-webview = "=0.11.0"
 interprocess = { version = "2.4.10", features = ["tokio"] }
 png = "0.18.1"
 serde.workspace = true
@@ -34,7 +35,14 @@ tokio = { workspace = true, features = ["io-util", "net"] }
 tracing.workspace = true
 tracing-appender.workspace = true
 tracing-subscriber.workspace = true
-tray-icon = "0.27.0"
+tray-icon = { version = "0.27.0", default-features = false }
+wry = { package = "lb-wry", version = "=0.53.3" }
+
+[target."cfg(target_os = \"macos\")".dependencies]
+block2 = "0.6.2"
+objc2 = "0.6.4"
+objc2-foundation = { version = "0.3.2", features = ["NSDate", "NSSet", "NSString"] }
+objc2-web-kit = { version = "0.3.2", default-features = false, features = ["std", "block2", "WKWebsiteDataStore"] }
 
 [target."cfg(windows)".dependencies]
 windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging"] }
