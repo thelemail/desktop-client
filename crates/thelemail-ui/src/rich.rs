@@ -36,11 +36,19 @@ impl Spans {
         }
     }
 
-    pub fn styled(&self, theme: &Theme) -> StyledText {
-        let highlights = self
-            .tagged
+    fn highlights(&self, theme: &Theme) -> Vec<(Range<usize>, HighlightStyle)> {
+        self.tagged
             .iter()
-            .filter_map(|(range, tag)| style(tag, theme).map(|style| (range.clone(), style)));
+            .filter_map(|(range, tag)| {
+                style(tag, theme)
+                    .or_else(|| MONO.contains(tag).then(HighlightStyle::default))
+                    .map(|style| (range.clone(), style))
+            })
+            .collect()
+    }
+
+    pub fn styled(&self, theme: &Theme) -> StyledText {
+        let highlights = self.highlights(theme);
         let families = self
             .tagged
             .iter()
@@ -87,5 +95,28 @@ fn style(tag: &str, theme: &Theme) -> Option<HighlightStyle> {
             ..Default::default()
         }),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::theme::{Appearance, ThemeChoice};
+
+    #[test]
+    fn a_mono_span_gets_its_own_run_so_the_font_override_applies() {
+        let theme = Theme {
+            choice: ThemeChoice::Light,
+            appearance: Appearance::Light,
+        };
+        let rich = thelemail_i18n::Rich::parse("Code for <addr>ada@thelemail.test</addr> now");
+        let spans = Spans::new(&rich);
+        let ranges: Vec<_> = spans
+            .highlights(&theme)
+            .into_iter()
+            .map(|(r, _)| r)
+            .collect();
+        assert_eq!(ranges, vec![9..27]);
+        assert_eq!(&spans.text[9..27], "ada@thelemail.test");
     }
 }
