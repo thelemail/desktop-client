@@ -23,7 +23,9 @@ impl Seen {
     }
 }
 
-pub type Route = dyn Fn(&Seen, usize) -> String + Send + Sync;
+pub type Reply = std::pin::Pin<Box<dyn std::future::Future<Output = String> + Send>>;
+
+pub type Route = dyn Fn(&Seen, usize) -> Reply + Send + Sync;
 
 pub struct Stub {
     pub base: String,
@@ -32,6 +34,16 @@ pub struct Stub {
 
 impl Stub {
     pub async fn start(route: impl Fn(&Seen, usize) -> String + Send + Sync + 'static) -> Self {
+        Self::start_async(move |seen, hits| {
+            let reply = route(seen, hits);
+            Box::pin(async move { reply })
+        })
+        .await
+    }
+
+    pub async fn start_async(
+        route: impl Fn(&Seen, usize) -> Reply + Send + Sync + 'static,
+    ) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
         let base = format!("http://{}/", listener.local_addr().expect("addr"));
         let seen: Arc<Mutex<Vec<Seen>>> = Arc::default();
@@ -53,7 +65,7 @@ impl Stub {
                         log.push(request.clone());
                         log.iter().filter(|s| s.path == request.path).count()
                     };
-                    let reply = route(&request, hits);
+                    let reply = route(&request, hits).await;
                     let _ = socket.write_all(reply.as_bytes()).await;
                     let _ = socket.shutdown().await;
                 });

@@ -2,6 +2,7 @@ pub mod account_settings;
 mod auth;
 pub mod billing;
 mod client;
+pub mod collections;
 pub mod directory;
 pub mod drafts;
 mod error;

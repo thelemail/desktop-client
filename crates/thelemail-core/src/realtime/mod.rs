@@ -116,6 +116,7 @@ fn state(core: &Core, account_id: &str, open: bool) {
 pub fn apply(core: &Arc<Core>, hint: Hint) {
     let wanted = effects(&hint.kind);
     let account_id = hint.account_id.clone();
+    crate::mailbox::apply_hint(core, &hint);
     core.emit(CoreEvent::Hint(hint));
     if wanted.poke_mirror {
         crate::mirror::poke(core, &account_id);
@@ -132,6 +133,12 @@ fn refresh(core: &Arc<Core>, account_id: &str, wanted: Effects) {
     }
     if wanted.scheduled {
         crate::scheduled::refresh(core, account_id);
+    }
+    if wanted.collections {
+        crate::collections::refresh(core, account_id);
+    }
+    if wanted.streams {
+        crate::mailbox::refresh_soon(core, account_id);
     }
     let account = core.account();
     let profile = wanted.profile;
@@ -171,6 +178,8 @@ fn resync(core: &Arc<Core>, account_id: &str, down: Duration) {
     crate::counts::refresh(core, account_id);
     crate::drafts::refresh(core, account_id);
     crate::scheduled::refresh(core, account_id);
+    crate::collections::refresh(core, account_id);
+    crate::mailbox::refresh_soon(core, account_id);
     let account = core.account();
     spawn_loads(
         core,

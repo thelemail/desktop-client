@@ -3,6 +3,7 @@ pub mod accounts;
 pub mod api;
 pub mod avatars;
 pub mod boot;
+pub mod collections;
 pub mod counts;
 pub mod directory;
 pub mod drafts;
@@ -10,6 +11,7 @@ pub mod guard;
 pub mod ids;
 pub mod keychain;
 pub mod keystore;
+pub mod mailbox;
 pub mod mirror;
 pub mod net;
 pub mod notify;
@@ -45,9 +47,11 @@ use crate::account::Account;
 use crate::accounts::Accounts;
 use crate::api::{Api, Auth};
 use crate::avatars::Avatars;
+use crate::collections::Collections;
 use crate::counts::Counts;
 use crate::drafts::Drafts;
 use crate::keystore::PersistentHalves;
+use crate::mailbox::Mailbox;
 use crate::mirror::Mirror;
 use crate::readiness::Tracker;
 use crate::realtime::Realtime;
@@ -109,6 +113,12 @@ pub enum CoreEvent {
     ScheduledChanged {
         account_id: String,
     },
+    CollectionsChanged {
+        account_id: String,
+    },
+    MailboxChanged {
+        account_id: String,
+    },
 }
 
 pub struct Core {
@@ -126,6 +136,8 @@ pub struct Core {
     counts: Counts,
     drafts: Drafts,
     scheduled: Scheduled,
+    collections: Collections,
+    mailbox: Mailbox,
     events: broadcast::Sender<CoreEvent>,
 }
 
@@ -151,6 +163,8 @@ impl Core {
             counts: Counts::default(),
             drafts: Drafts::default(),
             scheduled: Scheduled::default(),
+            collections: Collections::default(),
+            mailbox: Mailbox::default(),
             events,
         }
     }
@@ -209,6 +223,14 @@ impl Core {
 
     pub fn scheduled(&self) -> &Scheduled {
         &self.scheduled
+    }
+
+    pub fn collections(&self) -> &Collections {
+        &self.collections
+    }
+
+    pub fn mailbox(&self) -> &Mailbox {
+        &self.mailbox
     }
 
     pub fn shutdown(&self) {
@@ -281,6 +303,8 @@ impl Core {
                 self.counts.forget(account_id);
                 self.drafts.forget(account_id);
                 self.scheduled.forget(account_id);
+                self.collections.forget(account_id);
+                self.mailbox.forget(account_id);
             }
             Broadcast::ClearedAll => {
                 self.avatars.forget_all();
@@ -289,6 +313,8 @@ impl Core {
                 self.counts.forget_all();
                 self.drafts.forget_all();
                 self.scheduled.forget_all();
+                self.collections.forget_all();
+                self.mailbox.forget_all();
             }
             Broadcast::VaultChanged { account_id, .. } => {
                 let core = self.clone();

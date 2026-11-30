@@ -9,6 +9,8 @@ pub struct Effects {
     pub profile: bool,
     pub settings: bool,
     pub billing: bool,
+    pub collections: bool,
+    pub streams: bool,
 }
 
 pub fn effects(kind: &HintKind) -> Effects {
@@ -31,6 +33,8 @@ pub fn effects(kind: &HintKind) -> Effects {
         counts,
         drafts: kind.entity == Entity::Draft,
         scheduled: kind.entity == Entity::ScheduledSend,
+        collections: kind.entity == Entity::MailCollection,
+        streams: kind.entity == Entity::Mailbox,
         ..Effects::default()
     };
     match kind.entity {
@@ -57,13 +61,7 @@ mod tests {
 
     #[test]
     fn mail_changes_poke_the_mirror_and_reload_counts() {
-        for kind in [
-            "message.created",
-            "message.deleted",
-            "thread.updated",
-            "mailbox.invalidated",
-            "mail_collection.deleted",
-        ] {
+        for kind in ["message.created", "message.deleted", "thread.updated"] {
             assert_eq!(
                 of(kind),
                 Effects {
@@ -74,6 +72,32 @@ mod tests {
                 "{kind}"
             );
         }
+    }
+
+    #[test]
+    fn a_mailbox_change_also_reloads_the_open_lists() {
+        assert_eq!(
+            of("mailbox.invalidated"),
+            Effects {
+                poke_mirror: true,
+                counts: true,
+                streams: true,
+                ..Effects::default()
+            }
+        );
+    }
+
+    #[test]
+    fn a_collection_change_also_reloads_the_collections() {
+        assert_eq!(
+            of("mail_collection.deleted"),
+            Effects {
+                poke_mirror: true,
+                counts: true,
+                collections: true,
+                ..Effects::default()
+            }
+        );
     }
 
     #[test]
