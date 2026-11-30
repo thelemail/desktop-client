@@ -112,7 +112,9 @@ impl Chrome {
         match self.label {
             Some(label) => {
                 let hint = self.hint;
-                base.gap(px(LABEL_GAP))
+                base.flex_shrink(1.0)
+                    .min_w_0()
+                    .gap(px(LABEL_GAP))
                     .when(hint.is_some(), |el| el.items_start())
                     .aria_label(label.clone())
                     .child(control)
@@ -120,6 +122,8 @@ impl Chrome {
                         div()
                             .flex()
                             .flex_col()
+                            .flex_1()
+                            .min_w_0()
                             .gap(px(2.0))
                             .font_family(FONT_SANS.name)
                             .text_size(px(LABEL_FONT * FONT_SANS.size_adjust))
