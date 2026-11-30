@@ -274,7 +274,11 @@ async fn rows_that_could_not_open_while_locked_are_fetched_again_once_the_vault_
         j!({"encryptedPreview": "AAAA"}),
     );
     rig.script
-        .on("GET", "/v1/messages?", page(std::slice::from_ref(&sealed), None))
+        .on(
+            "GET",
+            "/v1/messages?",
+            page(std::slice::from_ref(&sealed), None),
+        )
         .on("GET", "/v1/messages?", page(&[sealed], None));
     ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
     assert!(rig.snap(&sent()).rows[0].is_locked());
