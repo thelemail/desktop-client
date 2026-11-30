@@ -349,3 +349,33 @@ async fn signing_in_again_wakes_whoever_waits_on_a_lost_session() {
         .expect("woken in time")
         .unwrap();
 }
+
+#[tokio::test]
+async fn the_server_half_is_fetched_without_a_bearer_but_with_csrf() {
+    let rig = Rig::new(|s, _| match s.path.as_str() {
+        "/v1/auth/refresh" => refreshed("t"),
+        _ => json("200 OK", r#"{"serverHalf":"aGFsZg=="}"#),
+    })
+    .await;
+    rig.auth.fresh(&rig.net, ACCOUNT).await.unwrap();
+    let half = session::persistent_half(rig.api(), ACCOUNT).await.unwrap();
+    assert_eq!(half.as_str(), "aGFsZg==");
+    let seen = rig.stub.requests();
+    assert_eq!(seen[1].path, "/v1/auth/session/persistent-half");
+    assert_eq!(seen[1].method, "POST");
+    assert_eq!(seen[1].header("authorization"), None);
+    assert_eq!(seen[1].header("x-csrf-token"), Some("csrf-t"));
+}
+
+#[tokio::test]
+async fn a_refused_server_half_does_not_lose_the_session() {
+    let rig = Rig::new(|_, _| error("401 Unauthorized", "invalid_credentials"))
+        .await
+        .signed_in("t");
+    let err = session::persistent_half(rig.api(), ACCOUNT)
+        .await
+        .unwrap_err();
+    assert!(matches!(err, ApiError::Unauthorized(_)), "{err:?}");
+    assert!(!rig.auth.is_lost(ACCOUNT));
+    assert_eq!(rig.stub.hits("/v1/auth/refresh"), 0);
+}
