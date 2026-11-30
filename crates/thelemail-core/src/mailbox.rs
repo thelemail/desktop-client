@@ -1,6 +1,7 @@
 mod actions;
 pub mod buckets;
 mod load;
+pub mod present;
 pub mod query;
 mod realtime;
 pub mod row;
