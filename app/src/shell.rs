@@ -23,6 +23,7 @@ use crate::gate::{Gate, Phase, gate};
 #[cfg(debug_assertions)]
 use crate::icon_gallery::IconGallery;
 use crate::login::{self, Login};
+use crate::mail::{self, MailShell};
 use crate::mirror_scope::ScopePrompt;
 #[cfg(debug_assertions)]
 use crate::motion_gallery::MotionGallery;
@@ -51,6 +52,7 @@ pub struct Shell {
     reauth: Entity<Reauth>,
     scope: Entity<ScopePrompt>,
     switcher: Option<Entity<AccountSwitcher>>,
+    mail: Option<Entity<MailShell>>,
     timed: Option<u64>,
     frame: FrameSaver,
     #[cfg(debug_assertions)]
@@ -101,6 +103,7 @@ impl Shell {
             reauth: reauth.clone(),
             scope,
             switcher: None,
+            mail: None,
             timed: None,
             frame: FrameSaver::default(),
             #[cfg(debug_assertions)]
@@ -307,17 +310,32 @@ impl Render for Shell {
                 }
             };
             chooser.into_any_element()
-        } else if screens::is_mail(&route) {
+        } else if let (true, Some(slot), Some(account_id)) = (
+            screens::is_mail(&route),
+            route.slot(),
+            self.gate.read(cx).active().map(str::to_string),
+        ) {
             self.chooser = None;
             let switcher = self
                 .switcher
                 .get_or_insert_with(|| switcher::new(cx))
                 .clone();
-            screens::mail(&route, switcher, theme)
+            let shell = match &self.mail {
+                Some(shell) if shell.read(cx).is_for(&account_id, slot) => shell.clone(),
+                _ => {
+                    let shell = mail::new(account_id, slot, switcher, window, cx);
+                    self.mail = Some(shell.clone());
+                    shell
+                }
+            };
+            shell.into_any_element()
         } else {
             self.chooser = None;
             screens::render(&route, cx)
         };
+        if !screens::is_mail(&route) || phase != Phase::Open {
+            self.mail = None;
+        }
         let prompt = prompt.map(|account_id| {
             self.scope
                 .read(cx)

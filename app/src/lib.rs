@@ -13,6 +13,7 @@ mod language;
 mod language_gallery;
 mod logging;
 mod login;
+mod mail;
 mod menus;
 mod mirror_scope;
 #[cfg(debug_assertions)]
