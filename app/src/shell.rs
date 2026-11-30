@@ -30,7 +30,9 @@ use crate::nav::{Navigator, navigator};
 #[cfg(debug_assertions)]
 use crate::overlay_gallery::OverlayGallery;
 use crate::reauth::Reauth;
-use crate::router::{AuthPage, Route};
+use crate::recover::{self, Recover};
+use crate::recovery_page::{self, RecoveryPage};
+use crate::router::{AccountPage, AuthPage, Route};
 #[cfg(debug_assertions)]
 use crate::router::{DebugPage, GalleryTab};
 use crate::screens;
@@ -43,6 +45,8 @@ pub struct Shell {
     gate: Entity<Gate>,
     chooser: Option<Entity<Chooser>>,
     login: Option<Entity<Login>>,
+    recover: Option<Entity<Recover>>,
+    recovery: Option<Entity<RecoveryPage>>,
     reauth: Entity<Reauth>,
     scope: Entity<ScopePrompt>,
     frame: FrameSaver,
@@ -86,6 +90,8 @@ impl Shell {
             gate,
             chooser: None,
             login: None,
+            recover: None,
+            recovery: None,
             reauth: reauth.clone(),
             scope,
             frame: FrameSaver::default(),
@@ -203,6 +209,19 @@ impl Render for Shell {
         if !matches!(&route, Route::Auth(AuthPage::Login(_))) || phase != Phase::Open {
             self.login = None;
         }
+        if !matches!(&route, Route::Auth(AuthPage::Recover { .. })) || phase != Phase::Open {
+            self.recover = None;
+        }
+        let on_recovery = matches!(
+            &route,
+            Route::Account {
+                page: AccountPage::Recovery { .. },
+                ..
+            }
+        );
+        if !on_recovery || phase != Phase::Open {
+            self.recovery = None;
+        }
         let body: AnyElement = if phase != Phase::Open {
             self.chooser = None;
             splash().into_any_element()
@@ -217,6 +236,32 @@ impl Render for Shell {
                 }
             };
             login.into_any_element()
+        } else if let Route::Auth(AuthPage::Recover { email }) = &route {
+            self.chooser = None;
+            let recover = match &self.recover {
+                Some(recover) if recover.read(cx).is_for(email, cx) => recover.clone(),
+                _ => {
+                    let recover = recover::new(email.clone(), window, cx);
+                    self.recover = Some(recover.clone());
+                    recover
+                }
+            };
+            recover.into_any_element()
+        } else if let Route::Account {
+            slot,
+            page: AccountPage::Recovery { redirect },
+        } = &route
+        {
+            self.chooser = None;
+            let page = match &self.recovery {
+                Some(page) if page.read(cx).is_for(*slot, redirect) => page.clone(),
+                _ => {
+                    let page = recovery_page::new(*slot, redirect.clone(), window, cx);
+                    self.recovery = Some(page.clone());
+                    page
+                }
+            };
+            page.into_any_element()
         } else if let Route::Auth(AuthPage::Chooser { redirect }) = &route {
             let chooser = match &self.chooser {
                 Some(chooser) => {

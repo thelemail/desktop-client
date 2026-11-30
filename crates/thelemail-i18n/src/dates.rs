@@ -183,6 +183,20 @@ pub fn format_date_long(epoch_ms: i64, style: &DateStyle) -> String {
     }
 }
 
+pub fn format_date_spelled(epoch_ms: i64, style: &DateStyle) -> String {
+    let Some(at) = style.civil(epoch_ms) else {
+        return String::new();
+    };
+    let tag = style.locale.language_tag();
+    let pattern = match style.locale {
+        Locale::En => "MMMM d, y",
+        Locale::De => "d. MMMM y",
+        Locale::Fr => "d MMMM y",
+        Locale::Pt => "d 'de' MMMM 'de' y",
+    };
+    format(tag, pattern, at)
+}
+
 pub fn format_day_utc(epoch_ms: i64) -> String {
     let Ok(at) = Timestamp::from_millisecond(epoch_ms) else {
         return String::new();

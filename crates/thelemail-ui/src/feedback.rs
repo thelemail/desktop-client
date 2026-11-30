@@ -395,12 +395,18 @@ impl RenderOnce for Note {
             .font_family(FONT_SANS.name)
             .text_size(px(NOTE_FONT * FONT_SANS.size_adjust))
             .line_height(relative(line))
-            .when(self.kind == NoteKind::Error, |el| {
-                el.child(div().flex_none().mt(px(2.0)).child(glyph(
-                    IconName::CircleExclamation,
-                    px(NOTE_ICON),
-                    fg,
-                )))
+            .when(self.kind != NoteKind::Plain, |el| {
+                let icon = if self.kind == NoteKind::Error {
+                    IconName::CircleExclamation
+                } else {
+                    IconName::CircleCheck
+                };
+                el.child(
+                    div()
+                        .flex_none()
+                        .mt(px(2.0))
+                        .child(glyph(icon, px(NOTE_ICON), fg)),
+                )
             })
             .child(div().flex_1().min_w_0().children(self.children))
     }

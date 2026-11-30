@@ -675,7 +675,10 @@ impl Login {
     }
 
     fn recover(&self, cx: &mut Context<Self>) {
-        navigator(cx).update(cx, |nav, cx| nav.push(Route::Auth(AuthPage::Recover), cx));
+        let email = Some(self.identifier(cx)).filter(|e| is_email(e));
+        navigator(cx).update(cx, |nav, cx| {
+            nav.push(Route::Auth(AuthPage::Recover { email }), cx)
+        });
     }
 }
 

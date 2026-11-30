@@ -43,7 +43,6 @@ fn the_registry_survives_a_restart() {
             stage: crate::guard::Stage::Active,
             entitled: Some(true),
             recovery_enabled: None,
-            mail_only: false,
         },
     );
     let again = Accounts::load(path);

@@ -6,6 +6,7 @@ pub mod directory;
 mod error;
 pub mod external_keys;
 pub mod me;
+pub mod recovery;
 pub mod session;
 pub(crate) mod wire;
 
