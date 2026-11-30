@@ -106,6 +106,14 @@ impl Auth {
             .contains_key(account_id)
     }
 
+    pub fn expires_in(&self, account_id: &str) -> Option<Duration> {
+        self.slots
+            .lock()
+            .expect("auth slots")
+            .get(account_id)
+            .map(|s| s.expires_at.saturating_duration_since(Instant::now()))
+    }
+
     pub fn revived(&self, account_id: &str) -> Arc<Notify> {
         self.revived
             .lock()

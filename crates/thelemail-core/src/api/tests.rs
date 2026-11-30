@@ -379,3 +379,12 @@ async fn a_refused_server_half_does_not_lose_the_session() {
     assert!(!rig.auth.is_lost(ACCOUNT));
     assert_eq!(rig.stub.hits("/v1/auth/refresh"), 0);
 }
+
+#[tokio::test]
+async fn expiry_is_reported_per_account() {
+    let rig = Rig::new(|_, _| json("200 OK", "{}")).await;
+    rig.auth.adopt(ACCOUNT, "t", Duration::from_secs(120), None);
+    let left = rig.auth.expires_in(ACCOUNT).unwrap();
+    assert!(left > Duration::from_secs(110) && left <= Duration::from_secs(120));
+    assert_eq!(rig.auth.expires_in("other"), None);
+}

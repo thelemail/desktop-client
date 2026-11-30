@@ -1,10 +1,11 @@
 use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::Duration;
 
 use sha2::{Digest, Sha256};
 use thelemail_api::Net;
 use thelemail_keystore::TryRestoreArgs;
 
-use crate::api::ApiError;
+use crate::api::{ApiError, REFRESH_SKEW};
 use crate::{Core, keychain};
 
 static SAVED_SESSION: Mutex<()> = Mutex::new(());
@@ -121,6 +122,25 @@ pub async fn sign_out(core: &Arc<Core>, account_id: &str) -> Result<(), String> 
     forgotten
 }
 
+const FRESH_RETRY: Duration = Duration::from_secs(30);
+
+pub async fn keep_fresh(core: Arc<Core>, account_id: String) {
+    loop {
+        if core.auth().is_lost(&account_id) {
+            core.auth().revived(&account_id).notified().await;
+            continue;
+        }
+        let wait = core
+            .auth()
+            .expires_in(&account_id)
+            .map_or(FRESH_RETRY, |left| left.saturating_sub(REFRESH_SKEW));
+        tokio::time::sleep(wait.max(Duration::from_secs(1))).await;
+        if core.auth().fresh(core.net(), &account_id).await.is_err() {
+            tokio::time::sleep(FRESH_RETRY).await;
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Unlock {
     Open,
@@ -191,6 +211,30 @@ pub async fn ensure_unlocked(core: &Arc<Core>, account_id: &str) -> Unlock {
 #[cfg(test)]
 mod tests {
     use super::{legacy_refresh_cookie_name, refresh_cookie_name};
+
+    #[tokio::test]
+    async fn a_held_token_is_renewed_a_minute_before_it_expires() {
+        use crate::stub::{ACCOUNT, Stub, json, refreshed};
+        let stub = Stub::start(|s, _| match s.path.as_str() {
+            "/v1/auth/refresh" => refreshed("next"),
+            _ => json("200 OK", "{}"),
+        })
+        .await;
+        let core = std::sync::Arc::new(crate::Core::with_net(
+            thelemail_api::Net::new(stub.config()).expect("net"),
+        ));
+        core.auth().adopt(
+            ACCOUNT,
+            "old",
+            super::REFRESH_SKEW + std::time::Duration::from_millis(300),
+            None,
+        );
+        let task = tokio::spawn(super::keep_fresh(core.clone(), ACCOUNT.to_owned()));
+        tokio::time::sleep(std::time::Duration::from_millis(1600)).await;
+        task.abort();
+        assert_eq!(stub.hits("/v1/auth/refresh"), 1);
+        assert!(core.auth().expires_in(ACCOUNT).unwrap() > super::REFRESH_SKEW);
+    }
 
     #[test]
     fn cookie_name_matches_the_backend_derivation() {
