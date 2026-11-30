@@ -20,6 +20,28 @@ fn tokens(text: &str) -> Vec<Zeroizing<String>> {
         .collect()
 }
 
+pub fn inserted<'a>(before: &str, after: &'a str) -> &'a str {
+    let prefix: usize = before
+        .chars()
+        .zip(after.chars())
+        .take_while(|(a, b)| a == b)
+        .map(|(_, b)| b.len_utf8())
+        .sum();
+    let room = before.len().min(after.len()) - prefix;
+    let suffix: usize = before[prefix..]
+        .chars()
+        .rev()
+        .zip(after[prefix..].chars().rev())
+        .take_while(|(a, b)| a == b)
+        .map(|(_, b)| b.len_utf8())
+        .scan(0, |total, len| {
+            *total += len;
+            (*total <= room).then_some(len)
+        })
+        .sum();
+    &after[prefix..after.len() - suffix]
+}
+
 pub fn spread(words: &mut [Zeroizing<String>; WORDS], at: usize, pasted: &str) -> Option<usize> {
     let tokens = tokens(pasted);
     if tokens.len() < 2 {
@@ -123,6 +145,15 @@ mod tests {
         assert_eq!(spread(&mut words, 10, "a b c d"), Some(11));
         assert_eq!(&plain(&words)[10..], ["a", "b"]);
         assert_eq!(spread(&mut words, 0, "single"), None);
+    }
+
+    #[test]
+    fn only_the_pasted_text_is_taken() {
+        assert_eq!(inserted("rent", "rentguard rent"), "guard rent");
+        assert_eq!(inserted("rent", "guard rentrent"), "guard rent");
+        assert_eq!(inserted("", "a b"), "a b");
+        assert_eq!(inserted("aa", "aaa"), "a");
+        assert_eq!(inserted("éa", "éb a"), "b ");
     }
 
     #[test]
