@@ -21,6 +21,7 @@ pub mod nav;
 mod reauth;
 pub mod router;
 mod screens;
+mod secure;
 pub mod services;
 mod shell;
 mod slot;
