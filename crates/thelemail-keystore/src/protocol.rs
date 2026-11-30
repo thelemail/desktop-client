@@ -24,7 +24,7 @@ pub struct StatusResponse {
     pub accounts: Vec<AccountStatus>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OpaqueStartAuthArgs {
     pub password: String,
@@ -32,6 +32,15 @@ pub struct OpaqueStartAuthArgs {
     pub email: Option<String>,
     #[serde(default)]
     pub recovery: bool,
+}
+
+impl std::fmt::Debug for OpaqueStartAuthArgs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("OpaqueStartAuthArgs")
+            .field("email", &self.email)
+            .field("recovery", &self.recovery)
+            .finish_non_exhaustive()
+    }
 }
 
 #[derive(Debug, Serialize)]
