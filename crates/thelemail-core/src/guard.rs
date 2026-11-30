@@ -25,7 +25,6 @@ pub struct Verdict {
     pub stage: Stage,
     pub entitled: Option<bool>,
     pub recovery_enabled: Option<bool>,
-    pub mail_only: bool,
 }
 
 impl Verdict {
@@ -35,7 +34,6 @@ impl Verdict {
             stage: derive_stage(me.lifecycle.as_ref()),
             entitled,
             recovery_enabled: me.recovery_enabled,
-            mail_only: me.product_keys_active,
         }
     }
 }
@@ -125,9 +123,6 @@ pub fn decide(verdict: &Verdict, slot: u8, pathname: &str, search: &str) -> Opti
     let in_downgrade = pathname.starts_with(&format!("{base}/lifecycle/downgrade"));
     if verdict.entitled == Some(false) && stage == Stage::Active && !in_billing && !in_downgrade {
         return Some(format!("{base}/billing/choose"));
-    }
-    if verdict.mail_only {
-        return None;
     }
     recovery_gate_target(pathname, search, slot, verdict.recovery_enabled)
 }

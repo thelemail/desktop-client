@@ -69,7 +69,6 @@ fn verdict() -> Verdict {
         stage: Stage::Active,
         entitled: Some(true),
         recovery_enabled: Some(true),
-        mail_only: false,
     }
 }
 
@@ -99,7 +98,6 @@ fn deletion_pending_wins_over_everything() {
         stage: Stage::Suspended,
         entitled: Some(false),
         recovery_enabled: Some(false),
-        ..verdict()
     };
     assert_eq!(
         at(&v, "/u/2/mail/inbox").as_deref(),
@@ -181,7 +179,7 @@ fn an_unknown_subscription_never_forces_billing() {
 }
 
 #[test]
-fn missing_recovery_gates_mail_but_not_mail_only_accounts() {
+fn missing_recovery_gates_every_account_with_native_custody() {
     let unset = Verdict {
         recovery_enabled: Some(false),
         ..verdict()
@@ -190,11 +188,16 @@ fn missing_recovery_gates_mail_but_not_mail_only_accounts() {
         at(&unset, "/u/2/mail/sent").as_deref(),
         Some("/u/2/recovery?redirect=%2Fu%2F2%2Fmail%2Fsent")
     );
-    let mail_only = Verdict {
-        mail_only: true,
-        ..unset
-    };
-    assert_eq!(at(&mail_only, "/u/2/mail/sent"), None);
+    let me: Me = serde_json::from_value(serde_json::json!({
+        "accountId": "a", "email": "nora@thelemail.test", "status": "active",
+        "createdAt": "t", "keyFingerprint": "ab", "keyVersion": 1,
+        "recoveryEnabled": false, "productKeysActive": true
+    }))
+    .unwrap();
+    assert_eq!(
+        at(&Verdict::of(&me, Some(true)), "/u/2/mail/sent").as_deref(),
+        Some("/u/2/recovery?redirect=%2Fu%2F2%2Fmail%2Fsent")
+    );
     let unknown = Verdict {
         recovery_enabled: None,
         ..verdict()

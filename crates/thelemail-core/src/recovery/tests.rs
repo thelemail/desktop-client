@@ -486,7 +486,6 @@ async fn committing_lifts_the_gate_before_any_refetch() {
             stage: Stage::Active,
             entitled: Some(true),
             recovery_enabled: Some(false),
-            mail_only: false,
         },
     );
     crate::account::load_profile(&f.owner, &f.account).await;
