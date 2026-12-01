@@ -1,5 +1,6 @@
 pub mod image;
 pub mod kind;
+pub mod pdf;
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
