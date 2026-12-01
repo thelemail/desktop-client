@@ -214,6 +214,35 @@ pub fn filter_entries<'a>(entries: &'a [CollectionEntry], query: &str) -> Vec<&'
         .collect()
 }
 
+pub fn without_sealed(entries: Vec<CollectionEntry>) -> Vec<CollectionEntry> {
+    let mut hidden_below = usize::MAX;
+    entries
+        .into_iter()
+        .filter(|e| {
+            if e.depth > hidden_below {
+                return false;
+            }
+            hidden_below = if e.node.sealed { e.depth } else { usize::MAX };
+            !e.node.sealed
+        })
+        .collect()
+}
+
+pub fn typeahead_target(names: &[&str], from: usize, typed: &str) -> Option<usize> {
+    if names.is_empty() || typed.is_empty() {
+        return None;
+    }
+    let q = typed.to_lowercase();
+    let start = if typed.chars().count() == 1 {
+        from + 1
+    } else {
+        from
+    };
+    (0..names.len())
+        .map(|k| (start + k) % names.len())
+        .find(|&ix| names[ix].to_lowercase().starts_with(&q))
+}
+
 #[cfg(test)]
 pub(crate) fn node(id: &str, parent: Option<&str>, position: f64, name: &str) -> CollectionNode {
     CollectionNode {
@@ -264,5 +293,36 @@ mod tests {
             node("b", Some("a"), 1.0, "B"),
         ]);
         assert!(entries.is_empty());
+    }
+
+    #[test]
+    fn a_sealed_node_hides_its_whole_subtree() {
+        let mut locked = node("b", None, 2.0, "");
+        locked.sealed = true;
+        let entries = order_tree(&[
+            node("a", None, 1.0, "A"),
+            locked,
+            node("c", Some("b"), 1.0, "C"),
+            node("d", Some("c"), 1.0, "D"),
+            node("e", None, 3.0, "E"),
+            node("f", Some("e"), 1.0, "F"),
+        ]);
+        let kept: Vec<_> = without_sealed(entries)
+            .into_iter()
+            .map(|e| e.node.id)
+            .collect();
+        assert_eq!(kept, ["a", "e", "f"]);
+    }
+
+    #[test]
+    fn typeahead_starts_after_the_row_for_one_key_and_at_it_for_more() {
+        let names = ["Alpha", "Archive", "beta", "Bills"];
+        assert_eq!(typeahead_target(&names, 0, "a"), Some(1));
+        assert_eq!(typeahead_target(&names, 1, "a"), Some(0));
+        assert_eq!(typeahead_target(&names, 0, "al"), Some(0));
+        assert_eq!(typeahead_target(&names, 1, "ar"), Some(1));
+        assert_eq!(typeahead_target(&names, 3, "B"), Some(2));
+        assert_eq!(typeahead_target(&names, 0, "z"), None);
+        assert_eq!(typeahead_target(&[], 0, "a"), None);
     }
 }

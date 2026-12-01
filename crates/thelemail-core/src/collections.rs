@@ -80,6 +80,28 @@ impl Collections {
         Some(tree::order_tree(&nodes))
     }
 
+    pub fn favorites(&self, account_id: &str) -> Option<Vec<tree::CollectionEntry>> {
+        let folders = self.entries(account_id, CollectionKind::Folder)?;
+        let labels = self.entries(account_id, CollectionKind::Label)?;
+        Some(
+            folders
+                .into_iter()
+                .chain(labels)
+                .filter(|e| e.node.favorite && !e.node.sealed)
+                .collect(),
+        )
+    }
+
+    pub fn names_pending(&self, account_id: &str) -> bool {
+        let opened = self.opened.lock().expect("opened");
+        let names = opened.get(account_id);
+        self.live(account_id).into_iter().any(|c| {
+            names
+                .and_then(|n| n.get(&c.id))
+                .is_none_or(|(sealed, _)| *sealed != c.sealed_meta)
+        })
+    }
+
     fn unopened(&self, account_id: &str) -> Vec<(String, String)> {
         let opened = self.opened.lock().expect("opened");
         let names = opened.get(account_id);
