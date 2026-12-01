@@ -2,11 +2,13 @@ mod a11y;
 mod blocks;
 mod element;
 mod input;
+mod toolbar;
 mod view;
 
 use gpui_kit::base::input::{Copy, Cut, Paste, Redo, SelectAll, Undo};
 use gpui_kit::{App, KeyBinding, actions};
 
+pub use toolbar::{EditorToolbar, SignatureToggle};
 pub use view::{EditorEvent, ImageResolver, RichClipboard, RichEditor, set_rich_clipboard};
 
 pub const CONTEXT: &str = "RichEditor";
@@ -43,6 +45,15 @@ actions!(
         SelectDocStart,
         SelectDocEnd,
         PastePlain,
+        ToggleBold,
+        ToggleItalic,
+        ToggleUnderline,
+        ToggleBulletList,
+        ToggleOrderedList,
+        ToggleQuote,
+        EditLink,
+        Indent,
+        Outdent,
     ]
 );
 
@@ -73,6 +84,8 @@ fn bindings() -> Vec<KeyBinding> {
         bind("end", MoveLineEnd),
         bind("shift-home", SelectLineStart),
         bind("shift-end", SelectLineEnd),
+        bind("tab", Indent),
+        bind("shift-tab", Outdent),
     ];
     if cfg!(target_os = "macos") {
         list.extend([
@@ -109,6 +122,13 @@ fn bindings() -> Vec<KeyBinding> {
             bind("cmd-z", Undo),
             bind("shift-cmd-z", Redo),
             bind("cmd-a", SelectAll),
+            bind("cmd-b", ToggleBold),
+            bind("cmd-i", ToggleItalic),
+            bind("cmd-u", ToggleUnderline),
+            bind("shift-cmd-8", ToggleBulletList),
+            bind("shift-cmd-7", ToggleOrderedList),
+            bind("shift-cmd-b", ToggleQuote),
+            bind("cmd-k", EditLink),
         ]);
     } else {
         list.extend([
@@ -133,6 +153,13 @@ fn bindings() -> Vec<KeyBinding> {
             bind("ctrl-y", Redo),
             bind("shift-ctrl-z", Redo),
             bind("ctrl-a", SelectAll),
+            bind("ctrl-b", ToggleBold),
+            bind("ctrl-i", ToggleItalic),
+            bind("ctrl-u", ToggleUnderline),
+            bind("shift-ctrl-8", ToggleBulletList),
+            bind("shift-ctrl-7", ToggleOrderedList),
+            bind("shift-ctrl-b", ToggleQuote),
+            bind("ctrl-k", EditLink),
         ]);
     }
     list
