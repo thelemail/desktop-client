@@ -8,7 +8,7 @@ wire_enum!(CollectionKind {
     Label => "label",
 });
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CollectionRecord {
     pub id: String,
@@ -16,10 +16,16 @@ pub struct CollectionRecord {
     #[serde(default)]
     pub parent_id: Option<String>,
     #[serde(default)]
+    pub position: f64,
+    #[serde(default)]
+    pub rev: i64,
+    #[serde(default)]
+    pub sealed_meta: String,
+    #[serde(default)]
     pub deleted: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Default, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Default, Deserialize)]
 pub struct CollectionList {
     pub collections: Vec<CollectionRecord>,
 }

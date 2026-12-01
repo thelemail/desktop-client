@@ -322,6 +322,7 @@ impl Core {
                 let id = account_id.clone();
                 tokio::task::spawn_blocking(move || keystore::save_key_history(&core, &id));
                 tokio::spawn(mailbox::reopen_locked(self.clone(), account_id.clone()));
+                collections::reopen(self, account_id);
             }
             _ => {}
         }
