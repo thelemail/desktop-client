@@ -48,7 +48,7 @@ pub struct BlitzBody {
     geometry: Rc<Cell<Geometry>>,
     pub hover: Option<String>,
     hover_seq: u64,
-    press: Option<(Point<Pixels>, Option<String>)>,
+    press: Option<(Point<Pixels>, usize)>,
     dragged: bool,
     pub selected: bool,
     pub matches: Vec<FindMatch>,
@@ -348,7 +348,7 @@ fn press(
         return;
     };
     let (x, y) = local(view, position);
-    view.press = Some((position, view.hover.clone()));
+    view.press = Some((position, clicks));
     view.dragged = false;
     let op = match clicks {
         2 => SelectOp::Word(x, y),
@@ -376,12 +376,26 @@ fn release(reader: &mut Reader, key: &SurfaceKey, cx: &mut Context<Reader>) {
     };
     let press = view.press.take();
     let dragged = std::mem::take(&mut view.dragged);
-    if let Some((_, Some(href))) = press
-        && !dragged
-        && !view.selected
-    {
-        reader.follow_link(&href, cx);
+    let Some((position, 1)) = press else {
+        return;
+    };
+    if dragged {
+        return;
     }
+    let Some(body) = view.body.clone() else {
+        return;
+    };
+    let (x, y) = local(view, position);
+    let probe = body.link_at(x, y);
+    let selection = body.selected_text();
+    cx.spawn(async move |this, cx| {
+        let href = probe.await;
+        let selected = selection.await.is_some();
+        if let Some(href) = href.filter(|_| !selected) {
+            let _ = this.update(cx, |reader, cx| reader.follow_link(&href, cx));
+        }
+    })
+    .detach();
 }
 
 pub fn element(
@@ -490,8 +504,10 @@ pub fn element(
                 .child(img(ImageSource::Render(image)).size_full())
         }))
         .children(highlights)
-        .on_mouse_down(MouseButton::Left, move |event, _, cx| {
+        .on_mouse_down(MouseButton::Left, move |event, window, cx| {
             let _ = down_this.update(cx, |reader, cx| {
+                window.focus(&reader.heading, cx);
+                cx.stop_propagation();
                 press(reader, &down_key, event.position, event.click_count, cx);
             });
         })

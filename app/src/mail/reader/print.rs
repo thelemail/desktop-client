@@ -50,7 +50,7 @@ impl Reader {
         Some((row, id))
     }
 
-    pub(super) fn print_message(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn print_message(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some((row, id)) = self.print_target() else {
             return;
         };

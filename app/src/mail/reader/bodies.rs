@@ -143,6 +143,18 @@ impl Reader {
         self.web_slot(key).map(|slot| slot.ready())
     }
 
+    pub(super) fn bodies_settled(&self) -> bool {
+        let Some(open) = &self.open else {
+            return true;
+        };
+        self.visible_bodies().iter().all(|id| {
+            matches!(
+                open.bodies.get(id),
+                Some(BodyState::Ready(_) | BodyState::Failed(_))
+            )
+        })
+    }
+
     pub(super) fn follow_link(&mut self, href: &str, cx: &mut Context<Self>) {
         match link_action(href, self.strip_tracking(cx)) {
             LinkAction::Open(url) => {

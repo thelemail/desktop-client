@@ -130,6 +130,22 @@ fn selection_copies_text() {
 }
 
 #[test]
+fn find_rects_do_not_depend_on_device_scale() {
+    let html = build_src_doc("<p>Find the garden here</p>", false);
+    let one = BodyDocument::new(&html, Theme::Light, 600.0, 1.0).find("garden");
+    let two = BodyDocument::new(&html, Theme::Light, 600.0, 2.0).find("garden");
+    let (a, b) = (one[0].rects[0], two[0].rects[0]);
+    assert!(
+        (a.x - b.x).abs() < 1.0 && (a.y - b.y).abs() < 1.0,
+        "{a:?} {b:?}"
+    );
+    assert!(
+        (a.width - b.width).abs() < 1.0 && (a.height - b.height).abs() < 1.0,
+        "{a:?} {b:?}"
+    );
+}
+
+#[test]
 fn find_returns_every_match_in_order() {
     let doc = plain("<p>Café and cafe</p><p>CAFÉ again</p>");
     let matches = doc.find("café");

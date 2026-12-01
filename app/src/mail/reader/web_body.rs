@@ -19,7 +19,7 @@ pub const SCHEME: &str = "thelemail-body";
 const ORIGIN: &str = "thelemail-body://message/";
 const MIN_HEIGHT: f32 = 60.0;
 pub const PILL_BAND: f32 = 30.0;
-const FIT_SCRIPT: &str = "(function(){var r=document.documentElement,b=document.body;r.style.zoom='';var a=window.innerWidth,n=r.scrollWidth,z=1;if(r.classList.contains('designed')&&n>a+1){z=a/n;r.style.zoom=String(z);}var h=Math.max(r.getBoundingClientRect().height,r.scrollHeight*z,(b?b.scrollHeight:0)*z);return Math.ceil(h)+'|'+z;})()";
+const FIT_SCRIPT: &str = "(function(){var r=document.documentElement,b=document.body;r.style.zoom='';var a=window.innerWidth,n=r.scrollWidth,z=1;if(b){var g=document.createRange();g.selectNodeContents(b);n=Math.max(n,Math.ceil(g.getBoundingClientRect().right));}if(r.classList.contains('designed')&&n>a+1){z=a/n;r.style.zoom=String(z);}var h=Math.max(r.getBoundingClientRect().height,b?b.getBoundingClientRect().bottom:0);return Math.ceil(h)+'|'+z;})()";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 struct Geometry {
@@ -277,6 +277,20 @@ impl WebHost {
         }
     }
 
+    fn unbind(&mut self) {
+        if self.bound.take().is_none() {
+            return;
+        }
+        self.loaded = false;
+        self.measuring = false;
+        if let Ok(mut served) = self.served.lock() {
+            served.docs.clear();
+            served.current.clear();
+        }
+        #[cfg(target_os = "macos")]
+        self.clip.hide();
+    }
+
     fn current_uri(&self) -> String {
         self.served
             .lock()
@@ -501,8 +515,18 @@ fn pick(reader: &mut Reader) -> Option<SurfaceKey> {
 }
 
 pub fn frame(reader: &mut Reader, theme: Theme, window: &mut Window, cx: &mut Context<Reader>) {
+    let mounted = reader
+        .web
+        .as_ref()
+        .and_then(|host| host.bound.clone())
+        .is_some_and(|key| reader.web_slots().any(|(k, _)| *k == key));
+    if !mounted && let Some(host) = reader.web.as_mut() {
+        host.unbind();
+    }
     if reader.web_slots().next().is_none() {
-        reader.web = None;
+        if reader.open.is_none() || reader.bodies_settled() {
+            reader.web = None;
+        }
         return;
     }
     let Some(target) = pick(reader) else {
@@ -630,7 +654,7 @@ fn place(reader: &mut Reader, key: &SurfaceKey, live: bool, geometry: Geometry) 
         if measuring {
             let parked = Bounds {
                 origin: gpui_kit::point(px(-20_000.0), px(0.0)),
-                size: gpui_kit::size(geometry.bounds.size.width, px(400.0)),
+                size: gpui_kit::size(geometry.bounds.size.width, px(1.0)),
             };
             host.clip.place(parked, parked);
             return;

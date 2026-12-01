@@ -106,6 +106,7 @@ impl Clip {
         webview.removeFromSuperview();
         parent.addSubview(&container);
         container.addSubview(&webview);
+        webview.setHidden(false);
         Some(Self {
             container,
             webview,

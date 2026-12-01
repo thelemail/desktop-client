@@ -397,12 +397,13 @@ impl BodyDocument {
                 continue;
             };
             let final_layout = node.final_layout();
-            let origin_x =
-                border_box.x + f64::from(final_layout.border.left + final_layout.padding.left);
+            let unit = f64::from(self.scale);
+            let origin_x = border_box.x
+                + f64::from(final_layout.border.left + final_layout.padding.left) / unit;
             let origin_y = border_box.y
                 + f64::from(
                     final_layout.border.top + final_layout.padding.top + layout.block_offset,
-                );
+                ) / unit;
             for (start, end) in match_ranges(&layout.text, &needle) {
                 let selection = Selection::new(
                     Cursor::from_byte_index(&layout.layout, start, Affinity::Downstream),
@@ -411,10 +412,10 @@ impl BodyDocument {
                 let mut rects = Vec::new();
                 selection.geometry_with(&layout.layout, |rect, _| {
                     rects.push(self.view_rect(
-                        origin_x + rect.x0,
-                        origin_y + rect.y0,
-                        rect.x1 - rect.x0,
-                        rect.y1 - rect.y0,
+                        origin_x + rect.x0 / unit,
+                        origin_y + rect.y0 / unit,
+                        (rect.x1 - rect.x0) / unit,
+                        (rect.y1 - rect.y0) / unit,
                     ));
                 });
                 if !rects.is_empty() {

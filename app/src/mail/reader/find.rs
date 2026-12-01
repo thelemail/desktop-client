@@ -33,7 +33,7 @@ pub struct FindBar {
 }
 
 impl Reader {
-    pub(super) fn open_find(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn open_find(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.open.is_none() {
             return;
         }
@@ -171,7 +171,7 @@ impl Reader {
         cx.notify();
     }
 
-    pub(super) fn step_find(&mut self, forward: bool, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn step_find(&mut self, forward: bool, window: &mut Window, cx: &mut Context<Self>) {
         let Some(bar) = self.find.as_mut() else {
             return;
         };

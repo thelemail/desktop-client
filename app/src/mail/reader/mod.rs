@@ -50,8 +50,7 @@ actions!(
         FindNext,
         FindPrevious,
         CloseFind,
-        PrintMessage,
-        CopyBody
+        PrintMessage
     ]
 );
 
@@ -751,22 +750,10 @@ impl Render for Reader {
             .flex()
             .flex_col()
             .bg(theme.color(ColorToken::Bg))
-            .on_action(cx.listener(|this, _: &FindInMessage, window, cx| {
-                this.open_find(window, cx);
-            }))
-            .on_action(cx.listener(|this, _: &FindNext, window, cx| {
-                this.step_find(true, window, cx);
-            }))
-            .on_action(cx.listener(|this, _: &FindPrevious, window, cx| {
-                this.step_find(false, window, cx);
-            }))
             .on_action(cx.listener(|this, _: &CloseFind, window, cx| {
                 this.close_find(window, cx);
             }))
-            .on_action(cx.listener(|this, _: &PrintMessage, window, cx| {
-                this.print_message(window, cx);
-            }))
-            .on_action(cx.listener(|this, _: &CopyBody, _, cx| {
+            .capture_action(cx.listener(|this, _: &gpui_kit::base::input::Copy, _, cx| {
                 if !this.copy_selection(cx) {
                     cx.propagate();
                 }
