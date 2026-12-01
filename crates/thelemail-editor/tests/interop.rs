@@ -1,6 +1,7 @@
 use serde::Deserialize;
 use thelemail_editor::{
-    Direction, Editor, ListKind, MarkKind, Point, Selection, Unit, utf8_offset, utf16_len,
+    Direction, Editor, ListKind, MarkKind, Point, Quote, Selection, Unit, compose_body,
+    utf8_offset, utf16_len,
 };
 
 const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/editor");
@@ -231,4 +232,36 @@ fn commands_match_web() {
         failures.len(),
         failures.join("\n")
     );
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Composed {
+    name: String,
+    input: String,
+    quote_html: Option<String>,
+    quote_text: Option<String>,
+    html: String,
+    text: String,
+    body: String,
+    body_html: Option<String>,
+    sendable: bool,
+}
+
+#[test]
+fn compose_body_matches_web() {
+    let cases: Vec<Composed> = load("compose.json");
+    for case in &cases {
+        let editor = Editor::from_html(&case.input);
+        assert_eq!(editor.html(), case.html, "{}", case.name);
+        assert_eq!(editor.text(), case.text, "{}", case.name);
+        let quote = match (&case.quote_html, &case.quote_text) {
+            (Some(html), Some(text)) => Some(Quote { html, text }),
+            _ => None,
+        };
+        let body = compose_body(&editor, quote);
+        assert_eq!(body.text, case.body, "{}", case.name);
+        assert_eq!(body.html, case.body_html, "{}", case.name);
+        assert_eq!(body.sendable, case.sendable, "{}", case.name);
+    }
 }

@@ -1,5 +1,6 @@
 mod boundary;
 pub mod clipboard;
+mod compose;
 mod editor;
 mod format;
 mod history;
@@ -14,6 +15,7 @@ mod tree;
 mod uri;
 
 pub use boundary::{hard_line_end, hard_line_start, word_at};
+pub use compose::{Body, Quote, compose_body};
 pub use editor::{Clock, Direction, Editor, Selection, Unit};
 pub use format::{Active, ListKind, MarkKind};
 pub use history::{EditKind, History};
