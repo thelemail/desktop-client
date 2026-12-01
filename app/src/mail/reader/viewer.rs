@@ -10,7 +10,8 @@ use gpui_kit::{
 use smallvec::SmallVec;
 use thelemail_core::attachments::image::{self as decoder, ImageError};
 use thelemail_core::attachments::kind::{self, PreviewKind};
-use thelemail_core::attachments::{self as att, AttError, Item};
+use thelemail_core::attachments::pdf::{self as pdf_preview, Event as PdfEvent};
+use thelemail_core::attachments::{self as att, AttError, Frame, Item};
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::icons::{Icon, IconName};
@@ -22,6 +23,7 @@ use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
 
 use super::Reader;
 use super::attachments::{self, Listing, RowState, kind_colors, kind_icon, size_text};
+use super::pdf_view::{self, PdfDoc, RAIL};
 
 const STEPS: [f32; 9] = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0];
 const WIDTH: f32 = 960.0;
@@ -45,6 +47,8 @@ pub enum Content {
         height: u32,
     },
     Text(Rc<Vec<SharedString>>, ListState),
+    Pdf(Box<PdfDoc>),
+    Password,
     Unsupported,
     TooLarge,
     Failed,
@@ -77,6 +81,7 @@ impl Viewer {
 enum Loaded {
     Image(decoder::Decoded),
     Text(String),
+    Pdf(Arc<Frame>),
     Unsupported,
     TooLarge,
     Failed,
@@ -168,12 +173,16 @@ impl Reader {
     }
 
     fn close_viewer_images(&mut self) {
-        if let Some(Viewer {
-            content: Content::Image { image, .. },
-            ..
-        }) = self.viewer.take()
-        {
-            self.retired.push(image);
+        if let Some(viewer) = self.viewer.take() {
+            self.retire_content(viewer.content);
+        }
+    }
+
+    fn retire_content(&mut self, content: Content) {
+        match content {
+            Content::Image { image, .. } => self.retired.push(image),
+            Content::Pdf(mut doc) => self.retired.extend(doc.take_images()),
+            _ => {}
         }
     }
 
@@ -181,9 +190,103 @@ impl Reader {
         let Some(viewer) = self.viewer.as_mut() else {
             return;
         };
-        if let Content::Image { image, .. } = std::mem::replace(&mut viewer.content, content) {
-            self.retired.push(image);
+        let old = std::mem::replace(&mut viewer.content, content);
+        self.retire_content(old);
+    }
+
+    fn start_pdf(
+        &mut self,
+        frame: Arc<Frame>,
+        attempt: u64,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let (session, events) = pdf_preview::open(frame);
+        self.set_content(Content::Pdf(Box::new(PdfDoc::new(session))));
+        cx.spawn_in(window, async move |this, cx| {
+            while let Ok(event) = events.recv().await {
+                let applied = this.update(cx, |r, cx| r.pdf_event(attempt, event, cx));
+                if applied.is_err() {
+                    break;
+                }
+            }
+        })
+        .detach();
+    }
+
+    fn pdf_doc(&mut self, attempt: Option<u64>) -> Option<&mut PdfDoc> {
+        let viewer = self.viewer.as_mut()?;
+        if attempt.is_some_and(|a| a != viewer.attempt) {
+            return None;
         }
+        match &mut viewer.content {
+            Content::Pdf(doc) => Some(doc),
+            _ => None,
+        }
+    }
+
+    fn pdf_event(&mut self, attempt: u64, event: PdfEvent, cx: &mut Context<Self>) {
+        let Some(doc) = self.pdf_doc(Some(attempt)) else {
+            return;
+        };
+        match event {
+            PdfEvent::Opened(sizes) => doc.opened(sizes),
+            PdfEvent::Page {
+                id,
+                width,
+                height,
+                bgra,
+            } => match doc.deliver(id, width, height, bgra) {
+                Some(Some(old)) => self.retired.push(old),
+                Some(None) => {}
+                None => return,
+            },
+            PdfEvent::PageFailed { id } => {
+                if !doc.fail(id) {
+                    return;
+                }
+            }
+            PdfEvent::Password => self.set_content(Content::Password),
+            PdfEvent::Failed => self.set_content(Content::Failed),
+        }
+        cx.notify();
+    }
+
+    pub(super) fn pdf_zoom(&mut self, inward: Option<bool>, cx: &mut Context<Self>) {
+        let Some(doc) = self.pdf_doc(None) else {
+            return;
+        };
+        let zoom = match inward {
+            Some(inward) => pdf_view::zoom_step(doc.zoom(), inward),
+            None => pdf_view::DEFAULT_ZOOM,
+        };
+        doc.set_zoom(zoom);
+        cx.notify();
+    }
+
+    pub(super) fn pdf_go_to(&mut self, page: usize, cx: &mut Context<Self>) {
+        if let Some(doc) = self.pdf_doc(None) {
+            doc.go_to(page);
+            cx.notify();
+        }
+    }
+
+    fn pdf_scroll(&mut self, key: &str, window: &Window, cx: &mut Context<Self>) -> bool {
+        let (_, height) = stage(window);
+        let Some(doc) = self.pdf_doc(None) else {
+            return false;
+        };
+        match key {
+            "pagedown" | "space" => doc.scroll_pages(height * 0.9),
+            "pageup" => doc.scroll_pages(-height * 0.9),
+            "down" => doc.scroll_pages(48.0),
+            "up" => doc.scroll_pages(-48.0),
+            "home" => doc.go_to(0),
+            "end" => doc.go_to(doc.count().saturating_sub(1)),
+            _ => return false,
+        }
+        cx.notify();
+        true
     }
 
     fn load_viewer(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -212,9 +315,6 @@ impl Reader {
                 if header.size > preview.max_bytes() {
                     return Loaded::TooLarge;
                 }
-                if preview == PreviewKind::Pdf {
-                    return Loaded::Unsupported;
-                }
                 let frame = match att::frame(&core, &account, &message, &item).await {
                     Ok(frame) => frame,
                     Err(err) => return Loaded::Error(err),
@@ -223,20 +323,24 @@ impl Reader {
                     return Loaded::TooLarge;
                 }
                 let format = kind::image_format(&header.content_type, &header.filename);
-                tokio::task::spawn_blocking(move || match preview {
-                    PreviewKind::Image => match decoder::decode(&frame.payload, &format) {
-                        Ok(decoded) => Loaded::Image(decoded),
-                        Err(ImageError::Unsupported) => Loaded::Unsupported,
-                        Err(ImageError::TooLarge) => Loaded::TooLarge,
-                        Err(ImageError::Invalid) => Loaded::Failed,
-                    },
-                    PreviewKind::Text => Loaded::Text(att::text(&frame.payload)),
-                    PreviewKind::Pdf => Loaded::Unsupported,
-                })
-                .await
-                .unwrap_or(Loaded::Failed)
+                let work =
+                    match preview {
+                        PreviewKind::Pdf => return Loaded::Pdf(frame),
+                        PreviewKind::Text => tokio::task::spawn_blocking(move || {
+                            Loaded::Text(att::text(&frame.payload))
+                        }),
+                        PreviewKind::Image => tokio::task::spawn_blocking(move || {
+                            match decoder::decode(&frame.payload, &format) {
+                                Ok(decoded) => Loaded::Image(decoded),
+                                Err(ImageError::Unsupported) => Loaded::Unsupported,
+                                Err(ImageError::TooLarge) => Loaded::TooLarge,
+                                Err(ImageError::Invalid) => Loaded::Failed,
+                            }
+                        }),
+                    };
+                work.await.unwrap_or(Loaded::Failed)
             },
-            move |this, loaded, _, cx| {
+            move |this, loaded, window, cx| {
                 let current = this
                     .viewer
                     .as_ref()
@@ -260,6 +364,11 @@ impl Reader {
                         let parts = chunks(&text);
                         let state = ListState::new(parts.len(), ListAlignment::Top, px(600.0));
                         Content::Text(Rc::new(parts), state)
+                    }
+                    Loaded::Pdf(frame) => {
+                        this.start_pdf(frame, attempt, window, cx);
+                        cx.notify();
+                        return;
                     }
                     Loaded::Unsupported => Content::Unsupported,
                     Loaded::TooLarge => Content::TooLarge,
@@ -305,6 +414,12 @@ impl Reader {
     }
 
     fn zoom_viewer(&mut self, zoom: Option<bool>, window: &mut Window, cx: &mut Context<Self>) {
+        if self.pdf_doc(None).is_some() {
+            if zoom.is_some() {
+                self.pdf_zoom(zoom, cx);
+            }
+            return;
+        }
         let fit = self.fit_of(window);
         let Some(viewer) = self.viewer.as_mut() else {
             return;
@@ -327,6 +442,10 @@ impl Reader {
     }
 
     fn set_zoom(&mut self, zoom: Zoom, cx: &mut Context<Self>) {
+        if self.pdf_doc(None).is_some() {
+            self.pdf_zoom(None, cx);
+            return;
+        }
         if let Some(viewer) = self.viewer.as_mut() {
             viewer.zoom = zoom;
             cx.notify();
@@ -341,6 +460,10 @@ impl Reader {
         }
         let secondary = stroke.modifiers.secondary(cx);
         let bare = !stroke.modifiers.alt && !stroke.modifiers.control && !stroke.modifiers.platform;
+        if bare && !stroke.modifiers.shift && self.pdf_scroll(key, window, cx) {
+            cx.stop_propagation();
+            return;
+        }
         match key {
             "left" if bare => self.step_viewer(-1, window, cx),
             "right" if bare => self.step_viewer(1, window, cx),
@@ -421,6 +544,19 @@ pub fn render(
 ) -> Option<AnyElement> {
     let saving = reader.viewer_saving();
     let fit = reader.fit_of(window);
+    let (stage_w, stage_h) = stage(window);
+    let dpr = window.scale_factor();
+    let mut retired = Vec::new();
+    if let Some(Viewer {
+        content: Content::Pdf(doc),
+        ..
+    }) = reader.viewer.as_mut()
+    {
+        let column = stage_w - if doc.has_rail() { RAIL } else { 0.0 };
+        doc.layout(column, dpr);
+        retired = doc.sync(stage_h, stage_h);
+    }
+    reader.retired.extend(retired);
     let viewer = reader.viewer.as_ref()?;
     let c = |t| theme.color(t);
     let this = cx.entity().downgrade();
@@ -647,6 +783,13 @@ pub fn render(
                 .size_full(),
             )
         }
+        Content::Pdf(doc) if doc.is_open() => pdf_view::render(doc, &key, theme, this.clone()),
+        Content::Pdf(_) => note(theme, m::mail_preview_loading(), false).child(Spinner::new(
+            eid("att-viewer-spin", &key),
+            18.0,
+            c(ColorToken::FgMuted),
+        )),
+        Content::Password => note(theme, m::mail_preview_pdf_password(), false),
         Content::Unsupported => note(theme, m::mail_preview_unsupported(), false),
         Content::TooLarge => note(theme, m::mail_preview_too_large(), false),
         Content::Failed => note(theme, m::mail_preview_failed(), false),
@@ -660,6 +803,7 @@ pub fn render(
     };
     let body = match &viewer.content {
         Content::Image { .. } | Content::Text(..) => body,
+        Content::Pdf(doc) if doc.is_open() => body,
         _ => div()
             .flex_1()
             .min_h_0()
