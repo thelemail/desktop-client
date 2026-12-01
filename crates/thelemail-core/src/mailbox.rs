@@ -1,8 +1,10 @@
 mod actions;
+pub mod body;
 pub mod buckets;
 mod load;
 pub mod present;
 pub mod query;
+pub mod reader;
 mod realtime;
 pub mod row;
 pub mod sticky;
@@ -16,8 +18,8 @@ use std::sync::{Arc, Mutex};
 use tokio::sync::watch;
 
 pub use actions::{
-    ActionError, LabelOutcome, MoveOutcome, MoveTarget, Undo, Verb, act, delete_forever, label,
-    move_many, undo,
+    ActionError, LabelOutcome, MoveOutcome, MoveTarget, Undo, Verb, act, delete_forever, home_of,
+    label, move_many, undo,
 };
 pub use load::{ensure_loaded, load_more, refresh, refresh_loaded, retry};
 pub use query::{MailFolder, PAGE_SIZE, SystemFolder, ViewQuery};

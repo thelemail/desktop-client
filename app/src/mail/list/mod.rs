@@ -5,6 +5,8 @@ mod items;
 pub mod keys;
 mod row;
 
+pub use row::when_long;
+
 use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;
@@ -47,6 +49,7 @@ use self::keys::Shortcut;
 use self::row::RowView;
 use crate::bridge::{self, Hub, HubEvent, Ticket};
 use crate::mail::folders;
+use crate::mail::names::Names;
 use crate::nav::navigator;
 use crate::router::{AccountPage, MailQuery, Route, SystemFolder, ViewQuery};
 use crate::services::Services;
@@ -82,6 +85,7 @@ pub struct MessageList {
     foot: Foot,
     stale: bool,
     cache: HashMap<SharedString, Rc<RowView>>,
+    names: Option<Rc<Names>>,
     scroll: VirtualListScrollHandle,
     saved: HashMap<u64, Saved>,
     entry: u64,
@@ -122,9 +126,15 @@ impl MessageList {
     fn new(account_id: String, slot: u8, cx: &mut Context<Self>) -> Self {
         let hub = cx.global::<Hub>().0.clone();
         let events = cx.subscribe(&hub, |this: &mut Self, _, event, cx| match event {
+            HubEvent::Core(CoreEvent::CollectionsChanged { account_id })
+                if *account_id == this.account_id =>
+            {
+                this.names = None;
+                this.cache.clear();
+                cx.notify();
+            }
             HubEvent::Core(
                 CoreEvent::MailboxChanged { account_id }
-                | CoreEvent::CollectionsChanged { account_id }
                 | CoreEvent::CountsChanged { account_id }
                 | CoreEvent::SettingsChanged { account_id },
             ) if *account_id == this.account_id => cx.notify(),
@@ -169,6 +179,7 @@ impl MessageList {
             foot: Foot::None,
             stale: true,
             cache: HashMap::new(),
+            names: None,
             scroll: VirtualListScrollHandle::new(),
             saved: HashMap::new(),
             entry: 0,
@@ -284,7 +295,7 @@ impl MessageList {
             .remove(&self.entry)
             .filter(|saved| saved.view_key == self.view_key);
         self.set_top(0.0);
-        self.ticket = Some(bridge::ticket(cx, &self.account_id));
+        self.ticket = Some(bridge::ticket(cx, &self.account_id, bridge::Scope::List));
         self.snapshot = StreamSnapshot::default();
         self.sticky = None;
         self.sticky_row = None;
@@ -521,7 +532,21 @@ impl MessageList {
             .map(|s| (*s).to_owned())
     }
 
-    fn advance_past(&mut self, id: &str, cx: &mut Context<Self>) {
+    pub fn neighbours(&self, id: &str) -> (Option<String>, Option<String>) {
+        let ids: Vec<&str> = self
+            .layout
+            .row_ids(&self.snapshot.rows, self.sticky_row.as_ref())
+            .collect();
+        let Some(at) = ids.iter().position(|x| *x == id) else {
+            return (None, None);
+        };
+        (
+            at.checked_sub(1).map(|p| ids[p].to_owned()),
+            ids.get(at + 1).map(|s| (*s).to_owned()),
+        )
+    }
+
+    pub fn advance_past(&mut self, id: &str, cx: &mut Context<Self>) {
         if self.open.as_deref() != Some(id) {
             return;
         }
@@ -788,8 +813,12 @@ impl MessageList {
         if let Some(view) = self.cache.get(row.id.as_str()) {
             return view.clone();
         }
-        let none_label = |_: &str| None;
-        let none_folder = |_: &str| None;
+        let names = self
+            .names
+            .get_or_insert_with(|| Rc::new(Names::of(&Self::core(cx), &self.account_id)))
+            .clone();
+        let label = |id: &str| names.label(id);
+        let folder = |id: &str| names.folder(id);
         let none_member = |_: &str, _: &str| None;
         let view = Rc::new(RowView::new(
             row,
@@ -799,12 +828,11 @@ impl MessageList {
                 account_id: &self.account_id,
                 now_ms: self.now_ms,
                 style: &self.style,
-                labels: &none_label,
-                folder_name: &none_folder,
+                labels: &label,
+                folder_name: &folder,
                 member: &none_member,
             },
         ));
-        let _ = cx;
         self.cache.insert(view.id.clone(), view.clone());
         view
     }

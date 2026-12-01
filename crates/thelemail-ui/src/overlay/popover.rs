@@ -22,6 +22,7 @@ const EDGE: f32 = 24.0;
 
 type Trigger = Box<dyn FnOnce(bool, Action, FocusHandle) -> AnyElement>;
 type Content = Box<dyn FnOnce(Action) -> AnyElement>;
+type Change = Rc<dyn Fn(bool, &mut Window, &mut App)>;
 
 #[derive(IntoElement)]
 pub struct Popover {
@@ -32,6 +33,7 @@ pub struct Popover {
     placement: Placement,
     align: Align,
     label: Option<SharedString>,
+    controlled: Option<(bool, Change)>,
     theme: Option<Theme>,
 }
 
@@ -45,8 +47,18 @@ impl Popover {
             placement: Placement::Bottom,
             align: Align::Center,
             label: None,
+            controlled: None,
             theme: None,
         }
+    }
+
+    pub fn open(
+        mut self,
+        open: bool,
+        on_change: impl Fn(bool, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.controlled = Some((open, Rc::new(on_change)));
+        self
     }
 
     pub fn trigger<E: IntoElement>(
@@ -105,21 +117,31 @@ pub(crate) fn surface_colors(theme: &Theme) -> (ColorToken, ColorToken) {
 impl RenderOnce for Popover {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
-        let state = window.use_keyed_state(self.child_id("open"), cx, |_, _| false);
-        let open = *state.read(cx);
-        let toggle: Action = {
-            let state = state.clone();
-            Rc::new(move |window, cx| {
-                state.update(cx, |open, _| *open = !*open);
-                window.refresh();
-            })
-        };
-        let close: Action = {
-            let state = state.clone();
-            Rc::new(move |window, cx| {
-                state.update(cx, |open, _| *open = false);
-                window.refresh();
-            })
+        let (open, toggle, close): (bool, Action, Action) = match self.controlled.take() {
+            Some((open, change)) => {
+                let flip = change.clone();
+                (
+                    open,
+                    Rc::new(move |window, cx| flip(!open, window, cx)),
+                    Rc::new(move |window, cx| change(false, window, cx)),
+                )
+            }
+            None => {
+                let state = window.use_keyed_state(self.child_id("open"), cx, |_, _| false);
+                let open = *state.read(cx);
+                let toggle: Action = {
+                    let state = state.clone();
+                    Rc::new(move |window, cx| {
+                        state.update(cx, |open, _| *open = !*open);
+                        window.refresh();
+                    })
+                };
+                let close: Action = Rc::new(move |window, cx| {
+                    state.update(cx, |open, _| *open = false);
+                    window.refresh();
+                });
+                (open, toggle, close)
+            }
         };
         let trigger_bounds = anchor::slot(&self.id, "trigger", window, cx);
         let container = focus::handle(&self.id, "panel", window, cx);

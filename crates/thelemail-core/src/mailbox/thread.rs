@@ -104,13 +104,54 @@ fn entry(detail: &MessageDetail, preview: &Preview, cached: bool) -> ThreadEntry
     }
 }
 
+fn sealed_entry(detail: &MessageDetail, code: &str) -> ThreadEntry {
+    tracing::warn!("thread: preview of {} not opened: {code}", detail.id);
+    ThreadEntry {
+        me: detail.direction == "sent",
+        row: MailRow::fallback(&detail.as_list_item(), code),
+        delivered_to: None,
+        external_message_id: detail.external_message_id.clone(),
+        in_reply_to: detail.in_reply_to.clone(),
+        cached: false,
+    }
+}
+
+pub async fn cached(core: &Arc<Core>, account_id: &str, message_id: &str) -> Option<ThreadView> {
+    let mirrored = {
+        let core = core.clone();
+        let (account, id) = (account_id.to_owned(), message_id.to_owned());
+        tokio::task::spawn_blocking(move || core.mirror().thread(&account, &id))
+            .await
+            .ok()?
+            .ok()?
+    };
+    if !mirrored.iter().any(|m| m.id == message_id) {
+        return None;
+    }
+    let details = mirrored.iter().map(detail_from_mirror).collect();
+    assemble(core, account_id, message_id, None, details, mirrored)
+        .await
+        .ok()
+        .flatten()
+}
+
 pub async fn hydrate(
     core: &Arc<Core>,
     account_id: &str,
     message_id: &str,
 ) -> Result<Option<ThreadView>, ApiError> {
-    let (root, details, cached) = match messages::thread(core.api(), account_id, message_id).await {
-        Ok(thread) => (Some(thread.thread_root_id), thread.items, Vec::new()),
+    match messages::thread(core.api(), account_id, message_id).await {
+        Ok(thread) => {
+            assemble(
+                core,
+                account_id,
+                message_id,
+                Some(thread.thread_root_id),
+                thread.items,
+                Vec::new(),
+            )
+            .await
+        }
         Err(err) => {
             let mirrored = core
                 .mirror()
@@ -120,9 +161,19 @@ pub async fn hydrate(
                 return Err(err);
             }
             let details = mirrored.iter().map(detail_from_mirror).collect();
-            (None, details, mirrored)
+            assemble(core, account_id, message_id, None, details, mirrored).await
         }
-    };
+    }
+}
+
+async fn assemble(
+    core: &Arc<Core>,
+    account_id: &str,
+    message_id: &str,
+    root: Option<String>,
+    details: Vec<MessageDetail>,
+    cached: Vec<MirrorMessage>,
+) -> Result<Option<ThreadView>, ApiError> {
     if details.is_empty() {
         return Ok(None);
     }
@@ -140,17 +191,16 @@ pub async fn hydrate(
         tokio::task::spawn_blocking(move || {
             details
                 .iter()
-                .filter_map(|detail| match cached.iter().find(|m| m.id == detail.id) {
-                    Some(m) => Some(entry(detail, &preview_from_mirror(m), true)),
-                    None => {
-                        let preview = row::decrypt(
-                            worker.keystore(),
-                            &account,
-                            detail.encrypted_preview.as_deref(),
-                        )
-                        .ok()?;
-                        Some(entry(detail, &preview, false))
-                    }
+                .map(|detail| match cached.iter().find(|m| m.id == detail.id) {
+                    Some(m) => entry(detail, &preview_from_mirror(m), true),
+                    None => match row::decrypt(
+                        worker.keystore(),
+                        &account,
+                        detail.encrypted_preview.as_deref(),
+                    ) {
+                        Ok(preview) => entry(detail, &preview, false),
+                        Err(code) => sealed_entry(detail, &code),
+                    },
                 })
                 .collect::<Vec<_>>()
         })

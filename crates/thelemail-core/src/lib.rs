@@ -33,6 +33,7 @@ pub mod shell;
 pub mod signin;
 #[cfg(test)]
 pub(crate) mod stub;
+pub mod time_presets;
 pub mod trust;
 pub mod updates;
 pub mod webview_import;
@@ -321,6 +322,7 @@ impl Core {
                 let id = account_id.clone();
                 tokio::task::spawn_blocking(move || keystore::save_key_history(&core, &id));
                 tokio::spawn(mailbox::reopen_locked(self.clone(), account_id.clone()));
+                collections::reopen(self, account_id);
             }
             _ => {}
         }
