@@ -32,7 +32,10 @@ use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
 
 use super::surface::SurfaceKey;
 use super::web_body::PILL_BAND;
-use super::{BodyState, Found, Reader, ThreadState, actions, blitz_body, find, toolbar, web_body};
+use super::{
+    BodyState, Found, Reader, ThreadState, actions, attachments, blitz_body, find, toolbar,
+    web_body,
+};
 use crate::avatars;
 use crate::mail::folders;
 use crate::mail::list::when_long;
@@ -1235,6 +1238,7 @@ fn open_message(
             )
         })
         .child(div().min_h(px(48.0)).child(body))
+        .children(attachments::list(reader, &row.id, theme, window, cx))
         .into_any_element()
 }
 

@@ -35,5 +35,9 @@
   "desktop_find_count": "{current} sur {total}",
   "desktop_find_next": "Résultat suivant",
   "desktop_find_previous": "Résultat précédent",
-  "desktop_print_date": "Date"
+  "desktop_print_date": "Date",
+  "desktop_attach_saved": "{name} enregistré",
+  "desktop_attach_save_failed": "Impossible d’enregistrer {name}",
+  "desktop_attach_show_in_finder": "Afficher dans le Finder",
+  "desktop_attach_show_in_folder": "Afficher dans le dossier"
 }

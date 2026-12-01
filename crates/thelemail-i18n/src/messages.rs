@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3900;
+pub const KEY_COUNT: usize = 3904;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10856,6 +10856,40 @@ pub fn common_something_went_wrong() -> &'static str {
         Locale::De => "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
         Locale::Fr => "Une erreur s’est produite. Réessayez.",
         Locale::Pt => "Ocorreu um erro. Tente novamente.",
+    }
+}
+pub fn desktop_attach_save_failed(name: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
+    match locale() {
+        Locale::En => fill("Couldn’t save {name}", args),
+        Locale::De => fill("{name} konnte nicht gespeichert werden", args),
+        Locale::Fr => fill("Impossible d’enregistrer {name}", args),
+        Locale::Pt => fill("Não foi possível guardar {name}", args),
+    }
+}
+pub fn desktop_attach_saved(name: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
+    match locale() {
+        Locale::En => fill("Saved {name}", args),
+        Locale::De => fill("{name} gespeichert", args),
+        Locale::Fr => fill("{name} enregistré", args),
+        Locale::Pt => fill("{name} guardado", args),
+    }
+}
+pub fn desktop_attach_show_in_finder() -> &'static str {
+    match locale() {
+        Locale::En => "Show in Finder",
+        Locale::De => "Im Finder zeigen",
+        Locale::Fr => "Afficher dans le Finder",
+        Locale::Pt => "Mostrar no Finder",
+    }
+}
+pub fn desktop_attach_show_in_folder() -> &'static str {
+    match locale() {
+        Locale::En => "Show in folder",
+        Locale::De => "Im Ordner zeigen",
+        Locale::Fr => "Afficher dans le dossier",
+        Locale::Pt => "Mostrar na pasta",
     }
 }
 pub fn desktop_find_count(

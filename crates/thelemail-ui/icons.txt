@@ -49,6 +49,7 @@ regular clock
 regular clock-rotate-left
 regular clone
 regular code
+regular compress
 regular copy
 regular credit-card
 regular database
@@ -61,6 +62,7 @@ regular ellipsis-vertical
 regular envelope
 regular envelope-circle-check
 regular envelope-open
+regular expand
 regular eye
 regular eye-slash
 regular face-viewfinder
@@ -104,6 +106,8 @@ regular lock
 regular lock-keyhole
 regular lock-open
 regular magnifying-glass
+regular magnifying-glass-minus
+regular magnifying-glass-plus
 regular messages
 regular minus
 regular mobile
