@@ -14,6 +14,7 @@ use thelemail_i18n::dates::{
 use thelemail_i18n::m;
 use thelemail_ui::avatar::{Avatar, Picture, Sender};
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::choice::Checkbox;
 use thelemail_ui::icons::{Gesture, Icon, IconName, StateIcon, Tint};
 use thelemail_ui::mail_chip::{CountPill, LabelChip, LocationChip, MoreChip, collection_color};
 use thelemail_ui::motion::{
@@ -33,6 +34,7 @@ const PAD_LEFT: f32 = 13.0;
 const PAD_RIGHT: f32 = 14.0;
 const LEAD: f32 = 22.0;
 const LEAD_GAP: f32 = 10.0;
+const CHECK_INSET: f32 = 2.0;
 const R1_GAP: f32 = 7.0;
 const R2_GAP: f32 = 8.0;
 const CHIP_GAP: f32 = 4.0;
@@ -257,6 +259,8 @@ pub struct State {
     pub caps: Caps,
     pub arrive: Option<Look>,
     pub acting: Option<QuickAction>,
+    pub checked: bool,
+    pub selecting: bool,
 }
 
 fn id(name: &'static str, key: u64) -> ElementId {
@@ -294,7 +298,7 @@ pub fn render(
 ) -> AnyElement {
     let key = view.key;
     let c = |t| theme.color(t);
-    let bg_target = if state.active {
+    let bg_target = if state.active || state.checked {
         c(ColorToken::Pine100)
     } else if state.hovered {
         c(ColorToken::BgRaised)
@@ -485,9 +489,10 @@ pub fn render(
                 .child(view.snippet.clone()),
         );
 
+    let quick = state.hovered && !state.selecting;
     let qa_value = animate(
         id("row-qa", key),
-        if state.hovered { 1.0 } else { 0.0 },
+        if quick { 1.0 } else { 0.0 },
         Spec::new(FAST, EASE),
         window,
         cx,
@@ -496,7 +501,7 @@ pub fn render(
     let qa = (qa_value > 0.001).then(|| {
         let shift = animate(
             id("row-qa-shift", key),
-            if state.hovered { 0.0 } else { QA_SHIFT },
+            if quick { 0.0 } else { QA_SHIFT },
             Spec::new(BASE, EASE_OUT),
             window,
             cx,
@@ -509,6 +514,43 @@ pub fn render(
             .opacity(qa_value)
     });
 
+    let boxed = state.hovered || state.selecting || state.checked;
+    let shown = animate(
+        id("row-check-shown", key),
+        if boxed { 1.0 } else { 0.0 },
+        Spec::new(FAST, EASE),
+        window,
+        cx,
+    )
+    .value;
+    let check_list = list.clone();
+    let check_id = view.id.clone();
+    let check = (shown > 0.001).then(|| {
+        div()
+            .absolute()
+            .top(px(CHECK_INSET))
+            .left(px(CHECK_INSET))
+            .opacity(shown)
+            .child(
+                Checkbox::new(id("row-check", key))
+                    .checked(state.checked)
+                    .accessibility_label(m::mail_row_select())
+                    .theme(theme)
+                    .on_change(move |_, window, cx| {
+                        cx.stop_propagation();
+                        let range = window.modifiers().shift;
+                        let id = check_id.clone();
+                        check_list.update(cx, |l, cx| l.check(&id, range, cx)).ok();
+                    }),
+            )
+    });
+    let lead = div()
+        .flex_none()
+        .relative()
+        .size(px(LEAD))
+        .mt(px(1.0))
+        .child(div().size_full().opacity(1.0 - shown).child(avatar))
+        .children(check);
     let open_list = list.clone();
     let open_id = view.id.clone();
     let hover_list = list.clone();
@@ -528,7 +570,7 @@ pub fn render(
         .cursor_pointer()
         .role(Role::Link)
         .aria_label(view.described.clone())
-        .aria_selected(state.active)
+        .aria_selected(state.active || state.checked)
         .on_hover(move |hovered, _, cx| {
             let id = hover_id.clone();
             let hovered = *hovered;
@@ -536,12 +578,22 @@ pub fn render(
                 .update(cx, |l, cx| l.set_hovered(&id, hovered, cx))
                 .ok();
         })
-        .on_click(move |_, window, cx| {
+        .on_click(move |event, window, cx| {
+            let mods = event.modifiers();
+            let toggle = mods.secondary(cx);
             open_list
-                .update(cx, |l, cx| l.open(&open_id, window, cx))
+                .update(cx, |l, cx| {
+                    if mods.shift {
+                        l.check(&open_id, true, cx);
+                    } else if toggle {
+                        l.check(&open_id, false, cx);
+                    } else {
+                        l.open(&open_id, window, cx);
+                    }
+                })
                 .ok();
         })
-        .child(div().flex_none().size(px(LEAD)).mt(px(1.0)).child(avatar))
+        .child(lead)
         .child(
             div()
                 .flex_1()

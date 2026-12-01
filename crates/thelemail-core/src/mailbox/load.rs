@@ -9,7 +9,7 @@ use super::stream::{self, Stream};
 use super::{changed, subtree_of};
 use crate::Core;
 use crate::api::ApiError;
-use crate::api::messages::{self, MessageListItem, ThreadListItem};
+use crate::api::messages::{self, MessageListItem, Sort, ThreadListItem};
 
 const MIRROR_SEED: usize = 200;
 
@@ -343,7 +343,13 @@ fn succeed(
         if !ticket.more
             && let Some(buffered) = b.pending_new.get(&ticket.key)
         {
-            let kept = stream::without_listed(buffered, &fresh, threaded);
+            let newest = (query.sort == Sort::Newest)
+                .then(|| fresh.first().map(|r| r.epoch))
+                .flatten();
+            let kept: Vec<MailRow> = stream::without_listed(buffered, &fresh, threaded)
+                .into_iter()
+                .filter(|r| newest.is_none_or(|top| r.epoch > top))
+                .collect();
             if kept.is_empty() {
                 b.pending_new.remove(&ticket.key);
             } else {

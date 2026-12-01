@@ -7,6 +7,11 @@ pub enum Shortcut {
     Compose,
     Move,
     Label,
+    Toggle,
+    ExtendNext,
+    ExtendPrev,
+    SelectAll,
+    ClearSelection,
 }
 
 pub const BLOCKING_CONTEXTS: [&str; 6] = [
@@ -24,21 +29,29 @@ pub struct Mods {
     pub platform: bool,
     pub alt: bool,
     pub shift: bool,
+    pub secondary: bool,
 }
 
 pub fn blocked<'a>(contexts: impl IntoIterator<Item = &'a str>) -> bool {
     contexts.into_iter().any(|c| BLOCKING_CONTEXTS.contains(&c))
 }
 
-pub fn shortcut(key: &str, mods: Mods, has_open: bool) -> Option<Shortcut> {
+pub fn shortcut(key: &str, mods: Mods, has_open: bool, selecting: bool) -> Option<Shortcut> {
+    if mods.secondary && !mods.alt && !mods.shift && key == "a" {
+        return Some(Shortcut::SelectAll);
+    }
     if mods.control || mods.platform || mods.alt {
         return None;
     }
     let letter = |s| (!mods.shift).then_some(s);
     match key {
+        "escape" if selecting => Some(Shortcut::ClearSelection),
         "escape" if has_open => Some(Shortcut::Close),
+        "down" if mods.shift => Some(Shortcut::ExtendNext),
+        "up" if mods.shift => Some(Shortcut::ExtendPrev),
         "down" => Some(Shortcut::Next),
         "up" => Some(Shortcut::Prev),
+        "x" => letter(Shortcut::Toggle),
         "enter" if !has_open => Some(Shortcut::First),
         "c" => letter(Shortcut::Compose),
         "v" => letter(Shortcut::Move),
@@ -95,16 +108,53 @@ mod tests {
     #[test]
     fn keys_map_like_the_web_list() {
         let none = Mods::default();
-        assert_eq!(shortcut("down", none, false), Some(Shortcut::Next));
-        assert_eq!(shortcut("up", none, true), Some(Shortcut::Prev));
-        assert_eq!(shortcut("enter", none, false), Some(Shortcut::First));
-        assert_eq!(shortcut("enter", none, true), None);
-        assert_eq!(shortcut("escape", none, true), Some(Shortcut::Close));
-        assert_eq!(shortcut("escape", none, false), None);
-        assert_eq!(shortcut("c", none, false), Some(Shortcut::Compose));
-        assert_eq!(shortcut("v", none, true), Some(Shortcut::Move));
-        assert_eq!(shortcut("l", none, true), Some(Shortcut::Label));
-        assert_eq!(shortcut("x", none, true), None);
+        assert_eq!(shortcut("down", none, false, false), Some(Shortcut::Next));
+        assert_eq!(shortcut("up", none, true, false), Some(Shortcut::Prev));
+        assert_eq!(shortcut("enter", none, false, false), Some(Shortcut::First));
+        assert_eq!(shortcut("enter", none, true, false), None);
+        assert_eq!(shortcut("escape", none, true, false), Some(Shortcut::Close));
+        assert_eq!(shortcut("escape", none, false, false), None);
+        assert_eq!(shortcut("c", none, false, false), Some(Shortcut::Compose));
+        assert_eq!(shortcut("v", none, true, false), Some(Shortcut::Move));
+        assert_eq!(shortcut("l", none, true, false), Some(Shortcut::Label));
+        assert_eq!(shortcut("q", none, true, false), None);
+    }
+
+    #[test]
+    fn selection_keys_toggle_extend_select_all_and_clear() {
+        let none = Mods::default();
+        let shift = Mods {
+            shift: true,
+            ..Mods::default()
+        };
+        let secondary = Mods {
+            platform: true,
+            secondary: true,
+            ..Mods::default()
+        };
+        assert_eq!(shortcut("x", none, true, false), Some(Shortcut::Toggle));
+        assert_eq!(shortcut("x", shift, true, false), None);
+        assert_eq!(
+            shortcut("down", shift, false, false),
+            Some(Shortcut::ExtendNext)
+        );
+        assert_eq!(
+            shortcut("up", shift, true, true),
+            Some(Shortcut::ExtendPrev)
+        );
+        assert_eq!(
+            shortcut("a", secondary, false, false),
+            Some(Shortcut::SelectAll)
+        );
+        assert_eq!(shortcut("a", none, false, false), None);
+        assert_eq!(
+            shortcut("escape", none, true, true),
+            Some(Shortcut::ClearSelection)
+        );
+        assert_eq!(
+            shortcut("escape", none, false, true),
+            Some(Shortcut::ClearSelection)
+        );
     }
 
     #[test]
@@ -123,15 +173,15 @@ mod tests {
                 ..Mods::default()
             },
         ] {
-            assert_eq!(shortcut("down", mods, true), None);
-            assert_eq!(shortcut("c", mods, true), None);
+            assert_eq!(shortcut("down", mods, true, false), None);
+            assert_eq!(shortcut("c", mods, true, false), None);
+            assert_eq!(shortcut("a", mods, true, false), None);
         }
         let shift = Mods {
             shift: true,
             ..Mods::default()
         };
-        assert_eq!(shortcut("c", shift, false), None);
-        assert_eq!(shortcut("down", shift, false), Some(Shortcut::Next));
+        assert_eq!(shortcut("c", shift, false, false), None);
     }
 
     #[test]

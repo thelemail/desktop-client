@@ -1,15 +1,17 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, Context, FontWeight, IntoElement, ParentElement, SharedString, Styled, div, px,
+    AnyElement, Context, ElementId, FontWeight, IntoElement, ParentElement, SharedString, Styled,
+    div, px,
 };
 use thelemail_core::api::messages::Sort;
 use thelemail_core::mailbox::MailFolder;
+use thelemail_core::mailbox::present::{BulkAction, bulk_actions, caps_for};
 use thelemail_i18n::m;
-use thelemail_ui::button::{Button, Size};
-use thelemail_ui::choice::{Chip, SegmentOption, Segmented, SegmentedSize};
+use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::choice::{Checkbox, Chip, Mark, SegmentOption, Segmented, SegmentedSize};
 use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName};
-use thelemail_ui::overlay::{Align, DropdownMenu, MenuEntry, MenuItem, Popover};
+use thelemail_ui::overlay::{Align, DropdownMenu, MenuEntry, MenuItem, Placement, Popover};
 use thelemail_ui::skeleton::Skeleton;
 use thelemail_ui::spinner::{BUTTON_PERIOD, Spinner};
 use thelemail_ui::text::tabular;
@@ -17,13 +19,158 @@ use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_PILL, RADIUS_XS};
 
 use super::MessageList;
+use crate::mail::picker::{self, Kind};
 
 const MIN_HEIGHT: f32 = 54.0;
 const NARROW: f32 = 400.0;
 const TIGHT: f32 = 340.0;
 const FILTER_WIDTH: f32 = 256.0;
 
+fn bulk_icon(action: BulkAction) -> (IconName, &'static str) {
+    match action {
+        BulkAction::Read => (IconName::EnvelopeOpen, m::mail_list_mark_read()),
+        BulkAction::Restore => (IconName::ArrowRotateLeft, m::mail_action_restore()),
+        BulkAction::Archive => (IconName::BoxArchive, m::mail_action_archive()),
+        BulkAction::Move => (IconName::FolderArrowDown, m::mail_reader_move_to()),
+        BulkAction::Labels => (IconName::Tag, m::mail_list_labels()),
+        BulkAction::Spam => (IconName::ShieldExclamation, m::mail_action_report_spam()),
+        BulkAction::Trash => (IconName::TrashCan, m::mail_action_trash()),
+        BulkAction::Delete => (IconName::TrashCan, m::mail_action_delete_forever()),
+    }
+}
+
+fn bulk_bar(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -> AnyElement {
+    let c = |t| theme.color(t);
+    let this = cx.entity().downgrade();
+    let ids = list
+        .layout
+        .row_ids(&list.snapshot.rows, list.sticky_row.as_ref());
+    let mark = list.selection.mark(ids);
+    let matching = list.selection.matching();
+    let count = match matching {
+        Some(found) => m::mail_list_selected_all_matching(found.count.units, list.view_name(cx)),
+        None => m::mail_list_selected(list.selection.len() as u64),
+    };
+    let toggle = {
+        let this = this.clone();
+        Checkbox::new("mail-bulk-all")
+            .mark(if mark == Mark::On {
+                Mark::On
+            } else {
+                Mark::Mixed
+            })
+            .accessibility_label(if mark == Mark::On {
+                m::mail_list_clear_selection()
+            } else {
+                m::mail_list_select_all()
+            })
+            .theme(theme)
+            .on_change(move |_, _, cx| {
+                this.update(cx, |l, cx| l.toggle_all(cx)).ok();
+            })
+    };
+    let open_kind = list.bulk_picker.as_ref().map(|p| p.kind);
+    let actions = bulk_actions(caps_for(&list.folder), matching.is_some()).map(|action| {
+        let (icon, label) = bulk_icon(action);
+        let danger = action == BulkAction::Delete;
+        let button = Button::new(ElementId::Name(format!("mail-bulk-{action:?}").into()))
+            .variant(if danger {
+                Variant::GhostDanger
+            } else {
+                Variant::Ghost
+            })
+            .size(Size::IconSm)
+            .tooltip(label)
+            .accessibility_label(label)
+            .theme(theme)
+            .content(Icon::hidden(icon).size(16.0).color(c(if danger {
+                ColorToken::Danger700
+            } else {
+                ColorToken::FgMuted
+            })));
+        let kind = match action {
+            BulkAction::Move => Some(Kind::Move),
+            BulkAction::Labels => Some(Kind::Label),
+            _ => None,
+        };
+        let this = this.clone();
+        match kind {
+            Some(kind) => {
+                let open = open_kind == Some(kind);
+                let body = open
+                    .then(|| list.bulk_picker.as_ref().map(|p| p.entity.clone()))
+                    .flatten();
+                let change = this.clone();
+                Popover::new(ElementId::Name(
+                    format!("mail-bulk-picker-{action:?}").into(),
+                ))
+                .open(open, move |want, window, cx| {
+                    change
+                        .update(cx, |l, cx| {
+                            if want {
+                                l.open_bulk_picker(kind, window, cx);
+                            } else {
+                                l.close_bulk_picker(window, cx);
+                            }
+                        })
+                        .ok();
+                })
+                .placement(Placement::Bottom)
+                .align(Align::End)
+                .width(picker::WIDTH)
+                .label(label)
+                .theme(theme)
+                .trigger(move |open, toggle, focus| {
+                    button
+                        .expanded(open)
+                        .track_focus(&focus)
+                        .on_click(move |_, window, cx| toggle(window, cx))
+                })
+                .content(move |_| match body {
+                    Some(entity) => entity.into_any_element(),
+                    None => div().into_any_element(),
+                })
+                .into_any_element()
+            }
+            None => button
+                .on_click(move |_, window, cx| {
+                    this.update(cx, |l, cx| l.bulk(action, window, cx)).ok();
+                })
+                .into_any_element(),
+        }
+    });
+    div()
+        .flex_none()
+        .min_h(px(MIN_HEIGHT))
+        .flex()
+        .items_center()
+        .gap(px(4.0))
+        .pl(px(16.0))
+        .pr(px(10.0))
+        .border_b_1()
+        .border_color(c(ColorToken::BorderSoft))
+        .bg(c(ColorToken::Pine100))
+        .child(div().flex_none().pr(px(6.0)).child(toggle))
+        .child(
+            div()
+                .flex_none()
+                .whitespace_nowrap()
+                .mr(px(6.0))
+                .font_family(FONT_SANS.name)
+                .text_size(px(13.0 * FONT_SANS.size_adjust))
+                .font_weight(FontWeight(600.0))
+                .text_color(c(ColorToken::AccentForeground))
+                .child(count),
+        )
+        .child(div().flex_1())
+        .children(actions)
+        .into_any_element()
+}
+
 pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -> AnyElement {
+    if !list.selection.is_empty() {
+        return bulk_bar(list, theme, cx);
+    }
     let c = |t| theme.color(t);
     let width = list.width;
     let this = cx.entity().downgrade();
@@ -117,6 +264,24 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
             let this = this.clone();
             move |_, window, cx| {
                 this.update(cx, |l, cx| l.refresh(window, cx)).ok();
+            }
+        });
+
+    let select_all = Button::new("mail-list-select-all")
+        .ghost()
+        .size(icon_size)
+        .tooltip(m::mail_list_select_all())
+        .accessibility_label(m::mail_list_select_all())
+        .theme(theme)
+        .content(
+            Icon::hidden(IconName::SquareCheck)
+                .size(16.0)
+                .color(c(ColorToken::FgMuted)),
+        )
+        .on_click({
+            let this = this.clone();
+            move |_, _, cx| {
+                this.update(cx, |l, cx| l.toggle_all(cx)).ok();
             }
         });
 
@@ -240,6 +405,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
                 .gap(px(4.0))
                 .pl(px(2.0))
                 .child(refresh)
+                .child(select_all)
                 .child(sort_menu)
                 .child(filter),
         )

@@ -2,6 +2,7 @@ mod collections;
 mod folders;
 mod list;
 mod names;
+mod picker;
 pub(crate) mod reader;
 mod sidebar;
 mod top_bar;
@@ -263,6 +264,7 @@ impl MailShell {
             platform: stroke.modifiers.platform,
             alt: stroke.modifiers.alt,
             shift: stroke.modifiers.shift,
+            secondary: stroke.modifiers.secondary(cx),
         };
         let route = navigator(cx).read(cx).current().clone();
         let has_open = matches!(
@@ -272,7 +274,8 @@ impl MailShell {
                 ..
             }
         );
-        let Some(shortcut) = list::keys::shortcut(&stroke.key, mods, has_open) else {
+        let selecting = self.list.read(cx).selecting();
+        let Some(shortcut) = list::keys::shortcut(&stroke.key, mods, has_open, selecting) else {
             return;
         };
         if single_pane(current_folder(&route).as_ref()) {

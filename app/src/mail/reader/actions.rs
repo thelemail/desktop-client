@@ -4,7 +4,7 @@ use gpui_kit::{App, Context, SharedString, Window};
 use thelemail_core::Core;
 use thelemail_core::mailbox::present::QuickAction;
 use thelemail_core::mailbox::{
-    self, ActionError, LabelOutcome, MailFolder, SystemFolder, Verb, home_of,
+    self, ActionError, LabelOutcome, MailFolder, MoveTarget, SystemFolder, Verb, home_of,
 };
 use thelemail_i18n::m;
 use thelemail_ui::overlay::{Toast, Toasts};
@@ -156,32 +156,26 @@ pub fn unsnooze(reader: &mut Reader, id: &str, window: &mut Window, cx: &mut Con
     );
 }
 
-pub enum MoveTo {
-    Inbox,
-    Archive,
-    Folder(String),
-}
-
 pub fn move_to(
     reader: &mut Reader,
     id: &str,
-    target: MoveTo,
+    target: MoveTarget,
     window: &mut Window,
     cx: &mut Context<Reader>,
 ) {
     let names = reader.names(cx);
     let (verb, failed, text) = match target {
-        MoveTo::Inbox => (
+        MoveTarget::Inbox => (
             Verb::Inbox,
             m::mail_err_move_inbox(),
             m::mail_toast_moved_inbox().to_owned(),
         ),
-        MoveTo::Archive => (
+        MoveTarget::Archive => (
             Verb::Archive,
             m::mail_err_archive(),
             m::mail_toast_archived().to_owned(),
         ),
-        MoveTo::Folder(folder) => {
+        MoveTarget::Folder(folder) => {
             let name = names
                 .folder(&folder)
                 .unwrap_or_else(|| folders::name(SystemFolder::Inbox).to_owned());
@@ -216,7 +210,7 @@ pub fn label(
         async move { mailbox::label(&core, &account, &ids, &add, &remove, conversation).await }
     });
     if archive && let Some(id) = &first {
-        move_to(reader, id, MoveTo::Archive, window, cx);
+        move_to(reader, id, MoveTarget::Archive, window, cx);
     }
     cx.spawn_in(window, async move |_, cx| {
         let result = job.await;

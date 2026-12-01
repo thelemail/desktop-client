@@ -990,6 +990,160 @@ async fn a_bulk_move_rolls_back_when_the_batch_fails() {
     assert_eq!(rig.ids(&inbox()), ["m1"]);
 }
 
+fn inbox_rows(ids: &[&str]) -> String {
+    let rows: Vec<(Value, u64, u64)> = ids
+        .iter()
+        .map(|id| {
+            (
+                item(id, "2026-08-20T12:00:00Z", j!({"direction": "received"})),
+                1,
+                0,
+            )
+        })
+        .collect();
+    threads(&rows, None)
+}
+
+fn batch(results: &[(&str, &str)]) -> String {
+    let results: Vec<Value> = results
+        .iter()
+        .map(|(id, mailbox)| {
+            j!({"messageId": id, "outcome": "ok", "state": {
+                "id": id, "mailboxState": mailbox, "returnsToArchive": false,
+                "starred": false, "read": true
+            }})
+        })
+        .collect();
+    json("200 OK", &j!({ "results": results }).to_string())
+}
+
+fn bodies(rig: &Rig, prefix: &str) -> Vec<Value> {
+    rig.stub
+        .requests()
+        .iter()
+        .filter(|s| s.path.starts_with(prefix))
+        .map(|s| serde_json::from_str(&s.body).expect("json body"))
+        .collect()
+}
+
+#[tokio::test]
+async fn a_bulk_archive_reaches_the_inbox_members_of_a_thread() {
+    let rig = Rig::new().await;
+    rig.script
+        .on(
+            "GET",
+            "/v1/threads?",
+            threads(
+                &[(
+                    item(
+                        "m2",
+                        "2026-08-20T12:00:00Z",
+                        j!({"direction": "received", "threadRootId": "m1", "threadCount": 2}),
+                    ),
+                    2,
+                    0,
+                )],
+                None,
+            ),
+        )
+        .on(
+            "GET",
+            "/v1/messages/m2/thread",
+            json(
+                "200 OK",
+                &j!({"threadRootId": "m1", "items": [
+                    item("m1", "2026-08-19T12:00:00Z", j!({"direction": "received"})),
+                    item("m2", "2026-08-20T12:00:00Z", j!({"direction": "received"})),
+                    item("m0", "2026-08-18T12:00:00Z", j!({"mailboxState": "trash"}))
+                ]})
+                .to_string(),
+            ),
+        )
+        .on(
+            "POST",
+            "/v1/mail/batch/move",
+            batch(&[("m1", "archive"), ("m2", "archive")]),
+        );
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    let outcome = move_many(
+        &rig.core,
+        ACCOUNT,
+        &["m2".into()],
+        MoveTarget::Archive,
+        true,
+    )
+    .await;
+    assert_eq!(outcome, MoveOutcome { ok: 1, failed: 0 });
+    let sent = bodies(&rig, "/v1/mail/batch/move");
+    assert_eq!(sent[0]["messageIds"], j!(["m1", "m2"]));
+    assert_eq!(sent[0]["destination"], "archive");
+}
+
+#[tokio::test]
+async fn undoing_a_bulk_move_sends_each_row_back_where_it_was() {
+    let rig = Rig::new().await;
+    rig.script
+        .on("GET", "/v1/threads?", inbox_rows(&["m1", "m2"]))
+        .on(
+            "POST",
+            "/v1/mail/batch/move",
+            batch(&[("m1", "archive"), ("m2", "archive")]),
+        )
+        .on(
+            "POST",
+            "/v1/mail/batch/move",
+            batch(&[("m1", "inbox"), ("m2", "inbox")]),
+        );
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    let ids: Vec<String> = vec!["m1".into(), "m2".into()];
+    let back = returns(&rig.core, ACCOUNT, &ids);
+    let outcome = move_many(&rig.core, ACCOUNT, &ids, MoveTarget::Archive, true).await;
+    assert_eq!(outcome, MoveOutcome { ok: 2, failed: 0 });
+    assert!(rig.ids(&inbox()).is_empty());
+    undo_many(&rig.core, ACCOUNT, back).await.expect("undone");
+    let sent = bodies(&rig, "/v1/mail/batch/move");
+    assert_eq!(sent.len(), 2);
+    assert_eq!(sent[1]["destination"], "inbox");
+    assert_eq!(sent[1]["messageIds"], j!(["m1", "m2"]));
+    let mut back_in = rig.ids(&inbox());
+    back_in.sort();
+    assert_eq!(back_in, ["m1", "m2"]);
+}
+
+#[tokio::test]
+async fn a_bulk_trash_counts_failures_and_undo_restores_the_rest() {
+    let rig = Rig::new().await;
+    rig.script
+        .on("GET", "/v1/threads?", inbox_rows(&["m1", "m2"]))
+        .on(
+            "POST",
+            "/v1/messages/m1/trash",
+            state("m1", "trash", j!({})),
+        )
+        .on(
+            "POST",
+            "/v1/messages/m2/trash",
+            error("500 Internal Server Error", "x"),
+        )
+        .on(
+            "POST",
+            "/v1/messages/m1/restore",
+            state("m1", "inbox", j!({})),
+        );
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    let outcome = act_many(&rig.core, ACCOUNT, &["m1".into(), "m2".into()], Verb::Trash).await;
+    assert_eq!((outcome.ok, outcome.failed), (1, 1));
+    assert_eq!(rig.ids(&inbox()), ["m2"]);
+    undo_many(&rig.core, ACCOUNT, outcome.undo)
+        .await
+        .expect("undone");
+    assert_eq!(rig.hits("/v1/messages/m1/restore"), 1);
+    assert_eq!(rig.hits("/v1/messages/m2/restore"), 0);
+    let mut back_in = rig.ids(&inbox());
+    back_in.sort();
+    assert_eq!(back_in, ["m1", "m2"]);
+}
+
 #[tokio::test]
 async fn labels_apply_at_once_and_take_the_server_answer() {
     let rig = Rig::new().await;
@@ -1194,6 +1348,50 @@ mod placement {
             &selfish,
         );
         assert_eq!(ids(&b, &q), ["n", "a"]);
+    }
+
+    #[test]
+    fn an_older_row_moved_into_the_list_takes_its_place_by_date() {
+        let q = inbox();
+        let mut b = book(
+            &q,
+            vec![
+                mail("a", 30, MailFolder::INBOX, Direction::Received),
+                mail("c", 10, MailFolder::INBOX, Direction::Received),
+            ],
+            true,
+        );
+        realtime::place_in(
+            &mut b,
+            mail("b", 20, MailFolder::INBOX, Direction::Received),
+            &selfish,
+        );
+        assert_eq!(ids(&b, &q), ["a", "b", "c"]);
+        assert!(b.pending_new.get(&q.key()).is_none_or(Vec::is_empty));
+    }
+
+    #[test]
+    fn an_older_row_past_the_loaded_page_waits_for_the_next_page() {
+        let q = inbox();
+        let mut b = book(
+            &q,
+            vec![mail("a", 30, MailFolder::INBOX, Direction::Received)],
+            false,
+        );
+        realtime::place_in(
+            &mut b,
+            mail("old", 5, MailFolder::INBOX, Direction::Received),
+            &selfish,
+        );
+        assert_eq!(ids(&b, &q), ["a"]);
+        assert!(b.pending_new.get(&q.key()).is_none_or(Vec::is_empty));
+        b.streams.get_mut(&q.key()).expect("stream").exhausted = true;
+        realtime::place_in(
+            &mut b,
+            mail("old", 5, MailFolder::INBOX, Direction::Received),
+            &selfish,
+        );
+        assert_eq!(ids(&b, &q), ["a", "old"]);
     }
 
     #[test]
@@ -1616,4 +1814,181 @@ async fn a_body_tells_a_deleted_message_from_a_failed_decrypt() {
         "{failed:?}"
     );
     assert_eq!(rig.hits("/blobs/bad"), 3);
+}
+
+mod matching {
+    use std::sync::atomic::AtomicBool;
+
+    use super::*;
+    use crate::mailbox::selection::{self, JobEnd, Step};
+
+    fn progress(units: u64, cursor: Option<&str>, failures: &[(&str, &str)]) -> String {
+        let failures: Vec<Value> = failures
+            .iter()
+            .map(|(id, outcome)| j!({"messageId": id, "outcome": outcome}))
+            .collect();
+        json(
+            "200 OK",
+            &j!({"units": units, "messages": units, "failures": failures, "nextCursor": cursor})
+                .to_string(),
+        )
+    }
+
+    fn selector() -> crate::api::messages::MailSelector {
+        let mut s = inbox().selector().expect("selector");
+        s.as_of = Some("2026-12-01T10:00:00Z".into());
+        s
+    }
+
+    #[tokio::test]
+    async fn a_job_pages_until_the_cursor_runs_out() {
+        let rig = Rig::new().await;
+        rig.script
+            .on(
+                "POST",
+                "/v1/mail/selection/move",
+                progress(100, Some("c1"), &[]),
+            )
+            .on("POST", "/v1/mail/selection/move", progress(30, None, &[]));
+        let seen = Mutex::new(Vec::new());
+        let report = selection::run(
+            &rig.core,
+            ACCOUNT,
+            &selector(),
+            &[Step::Move(MoveTarget::Archive)],
+            130,
+            &AtomicBool::new(false),
+            |_, done| seen.lock().expect("seen").push(done),
+        )
+        .await;
+        assert_eq!(report.end, JobEnd::Done);
+        assert_eq!(report.done, 130);
+        assert_eq!(*seen.lock().expect("seen"), [0, 100, 130]);
+        let sent = bodies(&rig, "/v1/mail/selection/move");
+        assert_eq!(sent[0]["selector"]["asOf"], "2026-12-01T10:00:00Z");
+        assert!(sent[0].get("cursor").is_none());
+        assert_eq!(sent[1]["cursor"], "c1");
+        assert_eq!(sent[1]["destination"], "archive");
+    }
+
+    #[tokio::test]
+    async fn stop_ends_the_job_after_the_page_in_flight() {
+        let rig = Rig::new().await;
+        rig.script.on(
+            "POST",
+            "/v1/mail/selection/move",
+            progress(100, Some("c1"), &[]),
+        );
+        let report = selection::run(
+            &rig.core,
+            ACCOUNT,
+            &selector(),
+            &[Step::Move(MoveTarget::Inbox)],
+            300,
+            &AtomicBool::new(true),
+            |_, _| {},
+        )
+        .await;
+        assert_eq!(report.end, JobEnd::Stopped);
+        assert_eq!(report.done, 100);
+        assert_eq!(rig.hits("/v1/mail/selection/move"), 1);
+    }
+
+    #[tokio::test]
+    async fn a_failed_page_ends_the_job_and_skips_later_steps() {
+        let rig = Rig::new().await;
+        rig.script
+            .on(
+                "POST",
+                "/v1/mail/selection/labels",
+                progress(100, Some("c1"), &[]),
+            )
+            .on(
+                "POST",
+                "/v1/mail/selection/labels",
+                error("500 Internal Server Error", "x"),
+            );
+        let report = selection::run(
+            &rig.core,
+            ACCOUNT,
+            &selector(),
+            &[
+                Step::Labels {
+                    add: vec!["l1".into()],
+                    remove: Vec::new(),
+                },
+                Step::Move(MoveTarget::Archive),
+            ],
+            200,
+            &AtomicBool::new(false),
+            |_, _| {},
+        )
+        .await;
+        assert_eq!(report.end, JobEnd::Failed);
+        assert_eq!((report.step, report.done), (0, 100));
+        assert_eq!(rig.hits("/v1/mail/selection/move"), 0);
+    }
+
+    #[tokio::test]
+    async fn label_limits_are_told_apart_from_retryable_failures() {
+        let rig = Rig::new().await;
+        rig.script.on(
+            "POST",
+            "/v1/mail/selection/labels",
+            progress(3, None, &[("m1", "too_many_labels"), ("m2", "not_found")]),
+        );
+        let report = selection::run(
+            &rig.core,
+            ACCOUNT,
+            &selector(),
+            &[Step::Labels {
+                add: vec!["l1".into()],
+                remove: Vec::new(),
+            }],
+            3,
+            &AtomicBool::new(false),
+            |_, _| {},
+        )
+        .await;
+        assert_eq!(report.end, JobEnd::Done);
+        assert_eq!(report.limited, 1);
+        assert_eq!(report.retry, ["m2"]);
+    }
+}
+
+#[tokio::test]
+async fn a_reloaded_first_page_drops_buffered_rows_older_than_it() {
+    let rig = Rig::new().await;
+    let listed = || {
+        threads(
+            &[(
+                item("a", "2026-08-20T12:00:00Z", j!({"direction": "received"})),
+                1,
+                0,
+            )],
+            Some("next"),
+        )
+    };
+    rig.script
+        .on("GET", "/v1/threads?", listed())
+        .on("GET", "/v1/threads?", listed());
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    let buffered = |id: &str, stored: &str| {
+        let item: crate::api::messages::MessageListItem =
+            serde_json::from_value(item(id, stored, j!({"direction": "received"}))).expect("item");
+        MailRow::fallback(&item, "x")
+    };
+    let old = buffered("old", "2026-08-01T12:00:00Z");
+    let new = buffered("new", "2026-09-01T12:00:00Z");
+    rig.core.mailbox().with_book(ACCOUNT, |b| {
+        b.pending_new.insert(inbox().key(), vec![new, old]);
+    });
+    refresh(&rig.core, ACCOUNT, &[inbox()]).await;
+    let kept: Vec<String> = rig.core.mailbox().with_book(ACCOUNT, |b| {
+        b.pending_new[&inbox().key()]
+            .iter()
+            .map(|r| r.id.clone())
+            .collect()
+    });
+    assert_eq!(kept, ["new"]);
 }

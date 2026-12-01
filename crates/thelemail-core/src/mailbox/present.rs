@@ -115,6 +115,34 @@ pub fn quick_actions(caps: Caps) -> impl Iterator<Item = QuickAction> {
     .filter_map(|(on, action)| on.then_some(action))
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BulkAction {
+    Read,
+    Restore,
+    Archive,
+    Move,
+    Labels,
+    Spam,
+    Trash,
+    Delete,
+}
+
+pub fn bulk_actions(caps: Caps, matching: bool) -> impl Iterator<Item = BulkAction> {
+    let page = !matching;
+    [
+        (caps.mark_read && page, BulkAction::Read),
+        (caps.restore && page, BulkAction::Restore),
+        (caps.archive, BulkAction::Archive),
+        (caps.moves, BulkAction::Move),
+        (caps.labels, BulkAction::Labels),
+        (caps.spam && page, BulkAction::Spam),
+        (caps.trash && page, BulkAction::Trash),
+        (caps.delete && page, BulkAction::Delete),
+    ]
+    .into_iter()
+    .filter_map(|(on, action)| on.then_some(action))
+}
+
 pub fn shows_location(row: &MailFolder, view: &MailFolder, searching: bool) -> bool {
     if searching {
         return true;
@@ -269,6 +297,51 @@ mod tests {
 
     fn actions(folder: MailFolder) -> Vec<QuickAction> {
         quick_actions(caps_for(&folder)).collect()
+    }
+
+    fn bulk(folder: MailFolder, matching: bool) -> Vec<BulkAction> {
+        bulk_actions(caps_for(&folder), matching).collect()
+    }
+
+    #[test]
+    fn each_view_offers_the_web_bulk_actions_in_order() {
+        use BulkAction::*;
+        let inbox = vec![Read, Archive, Move, Labels, Spam, Trash];
+        assert_eq!(bulk(sys(SystemFolder::Inbox), false), inbox);
+        assert_eq!(bulk(sys(SystemFolder::Starred), false), inbox);
+        assert_eq!(bulk(MailFolder::Folder("f".into()), false), inbox);
+        assert_eq!(bulk(MailFolder::Label("l".into()), false), inbox);
+        assert_eq!(
+            bulk(sys(SystemFolder::Archive), false),
+            vec![Read, Restore, Move, Labels, Spam, Trash]
+        );
+        assert_eq!(
+            bulk(sys(SystemFolder::Sent), false),
+            vec![Read, Archive, Move, Labels, Trash]
+        );
+        assert_eq!(
+            bulk(sys(SystemFolder::Spam), false),
+            vec![Read, Restore, Labels, Trash, Delete]
+        );
+        assert_eq!(
+            bulk(sys(SystemFolder::Trash), false),
+            vec![Read, Restore, Labels, Delete]
+        );
+        assert_eq!(
+            bulk(sys(SystemFolder::Snoozed), false),
+            vec![Read, Labels, Trash]
+        );
+        assert!(bulk(sys(SystemFolder::Drafts), false).is_empty());
+    }
+
+    #[test]
+    fn an_all_matching_selection_only_moves_and_labels() {
+        use BulkAction::*;
+        assert_eq!(
+            bulk(sys(SystemFolder::Inbox), true),
+            vec![Archive, Move, Labels]
+        );
+        assert_eq!(bulk(sys(SystemFolder::Archive), true), vec![Move, Labels]);
     }
 
     #[test]

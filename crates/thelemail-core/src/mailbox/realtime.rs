@@ -120,6 +120,17 @@ pub(crate) fn place_in(book: &mut Book, row: MailRow, subtree: &dyn Fn(&str) -> 
             }
             continue;
         }
+        if stream.rows.first().is_some_and(|top| row.epoch < top.epoch) {
+            let past_loaded = !stream.exhausted
+                && stream
+                    .rows
+                    .last()
+                    .is_some_and(|last| row.epoch < last.epoch);
+            if !past_loaded {
+                insert_by_epoch(stream.rows_mut(), row.clone(), query.sort);
+            }
+            continue;
+        }
         if auto_flush {
             stream.rows_mut().insert(0, row.clone());
             continue;
