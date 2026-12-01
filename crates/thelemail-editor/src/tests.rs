@@ -128,16 +128,16 @@ fn map_marks_splits_and_merges_runs() {
 }
 
 #[test]
-fn typing_does_not_extend_a_link_at_its_edges() {
+fn typing_continues_marks_on_the_left_like_tiptap() {
     let mut inline = Inline::from_text("go ", &Marks::default());
     inline.push_text("here", &link("https://e.test"));
     inline.push_text(" now", &Marks::default());
     assert!(inline.typing_marks(5).link.is_some());
-    assert!(inline.typing_marks(7).link.is_none());
+    assert!(inline.typing_marks(7).link.is_some());
     assert!(inline.typing_marks(3).link.is_none());
-    let mut end = Inline::from_text("x", &Marks::default());
-    end.push_text("link", &link("https://e.test"));
-    assert!(end.typing_marks(end.len()).link.is_none());
+    let mut start = Inline::from_text("link", &link("https://e.test"));
+    start.push_text("x", &Marks::default());
+    assert!(start.typing_marks(0).link.is_some());
     let bold_end = Inline::from_text("bold", &bold());
     assert!(bold_end.typing_marks(4).bold);
 }
@@ -308,7 +308,7 @@ fn backspace_into_previous_list_item_carries_nested_content() {
     ])]);
     caret(&mut e, 1, 0);
     e.delete(Direction::Backward, Unit::Grapheme);
-    assert_eq!(shape(&e), "ul[li[p(ab) ul[li[p(c)]]]]");
+    assert_eq!(shape(&e), "ul[li[p(ab) ul[li[p(c)]]]] p()");
     e.undo();
     assert_eq!(shape(&e), "ul[li[p(a)] li[p(b) ul[li[p(c)]]]]");
 }
@@ -332,12 +332,12 @@ fn enter_splits_paragraphs_and_list_items() {
     let mut e = editor(vec![p("hello"), ul(vec![li(vec![p("ab"), p("more")])])]);
     caret(&mut e, 0, 2);
     e.split_block();
-    assert_eq!(shape(&e), "p(he) p(llo) ul[li[p(ab) p(more)]]");
+    assert_eq!(shape(&e), "p(he) p(llo) ul[li[p(ab) p(more)]] p()");
     caret(&mut e, 2, 1);
     e.split_block();
-    assert_eq!(shape(&e), "p(he) p(llo) ul[li[p(a)] li[p(b) p(more)]]");
+    assert_eq!(shape(&e), "p(he) p(llo) ul[li[p(a)] li[p(b) p(more)]] p()");
     e.insert_text("X");
-    assert_eq!(shape(&e), "p(he) p(llo) ul[li[p(a)] li[p(Xb) p(more)]]");
+    assert_eq!(shape(&e), "p(he) p(llo) ul[li[p(a)] li[p(Xb) p(more)]] p()");
     e.undo();
     e.undo();
     e.undo();
@@ -485,7 +485,7 @@ fn paste_blocks_into_a_list_item() {
     let mut e = editor(vec![ul(vec![li(vec![p("ab")])])]);
     caret(&mut e, 0, 1);
     e.paste_nodes(&[p("x"), quote(vec![p("q")]), p("y")]);
-    assert_eq!(shape(&e), "ul[li[p(ax) quote[p(q)] p(yb)]]");
+    assert_eq!(shape(&e), "ul[li[p(ax) quote[p(q)] p(yb)]] p()");
 }
 
 #[test]
@@ -546,8 +546,8 @@ fn copy_serializes_html_and_text() {
     assert_eq!(
         to_html(&nodes),
         "<p>a &lt; b <strong>bold</strong><br>\
-         <a href=\"https://e.test/?a=1&amp;b=&quot;2&quot;\" target=\"_blank\" \
-         rel=\"noopener noreferrer nofollow\">site</a></p>\
+         <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" \
+         href=\"https://e.test/?a=1&amp;b=&quot;2&quot;\">site</a></p>\
          <ul><li><p>item</p></li></ul>\
          <ol start=\"3\"><li><p>n</p></li></ol>\
          <blockquote class=\"eb-quote\"><p>q</p></blockquote>"

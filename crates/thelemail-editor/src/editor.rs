@@ -6,9 +6,11 @@ use crate::boundary::{
     hard_line_start, next_grapheme, next_word_end, prev_grapheme, prev_word_start, word_at,
 };
 use crate::history::{EditKind, Entry, History};
-use crate::model::{Container, Doc, Inline, Kind, Marks, Node, Para};
+use crate::linkify::whole_word_links;
+use crate::model::{BREAK, Container, Doc, Inline, Kind, Marks, Node, OBJECT, Para, floor_char};
 use crate::outline::{Outline, Point, utf8_offset};
 use crate::step::Step;
+use crate::uri::{is_allowed_uri, is_space, should_auto_link};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Selection {
@@ -167,6 +169,68 @@ impl Change {
             nodes: rebuilt,
         });
         a
+    }
+
+    fn autolink(&mut self, key: u64, from: Option<usize>, to: usize) {
+        let Some(leaf) = self.outline.by_key(key) else {
+            return;
+        };
+        let path = leaf.path.clone();
+        let text: String = leaf
+            .text()
+            .chars()
+            .map(|c| match c {
+                BREAK => ' ',
+                OBJECT => '\u{2000}',
+                c => c,
+            })
+            .collect();
+        let to = floor_char(&text, to);
+        if let Some(from) = from {
+            let from = floor_char(&text, from.min(to));
+            if !text[from..to].chars().next_back().is_some_and(is_space) {
+                return;
+            }
+        }
+        let before = &text[..to];
+        let Some(word) = before.split(is_space).rfind(|w| !w.is_empty()) else {
+            return;
+        };
+        let Some(base) = before.rfind(word) else {
+            return;
+        };
+        for found in whole_word_links(word) {
+            if !is_allowed_uri(&found.value) || !should_auto_link(&found.value) {
+                continue;
+            }
+            let range = base + found.range.start..base + found.range.end;
+            let Some(content) = self
+                .doc
+                .node(&path)
+                .and_then(Node::as_para)
+                .map(|para| para.content.clone())
+            else {
+                return;
+            };
+            if content
+                .runs()
+                .any(|(r, m)| m.link.is_some() && r.start < range.end && range.start < r.end)
+            {
+                continue;
+            }
+            let href: Arc<str> = Arc::from(found.href.as_str());
+            let marked = content
+                .slice(range.clone())
+                .map_marks(0..range.len(), |m| Marks {
+                    link: Some(href.clone()),
+                    ..m.clone()
+                });
+            self.step(Step::Inline {
+                path: path.clone(),
+                range,
+                content: marked,
+            });
+        }
     }
 
     fn split(&mut self, at: Point) -> Point {
@@ -404,6 +468,12 @@ fn slice_walk(nodes: &[Node], a: Point, b: Point, state: &mut State) -> Vec<Node
     out
 }
 
+pub(crate) fn ensure_trailing(nodes: &mut Vec<Node>) {
+    if nodes.last().and_then(Node::as_para).is_none() {
+        nodes.push(Node::para(Inline::new()));
+    }
+}
+
 impl Default for Editor {
     fn default() -> Self {
         Self::new(Doc::default())
@@ -424,6 +494,33 @@ impl Editor {
             revision: 0,
             doc_revision: 0,
             clock: Arc::new(Instant::now),
+        }
+    }
+
+    pub fn from_html(html: &str) -> Self {
+        let mut editor = Self::default();
+        editor.set_html(html);
+        editor
+    }
+
+    pub fn set_html(&mut self, html: &str) {
+        let mut nodes = crate::html::parse_html(html);
+        ensure_trailing(&mut nodes);
+        self.set_doc(Doc::new(nodes));
+    }
+
+    pub fn html(&self) -> String {
+        crate::html::to_html(self.doc.children())
+    }
+
+    pub fn text(&self) -> String {
+        crate::html::to_text(self.doc.children())
+    }
+
+    pub fn is_empty(&self) -> bool {
+        match self.doc.children() {
+            [Node::Para(para)] => para.content.is_empty(),
+            _ => false,
         }
     }
 
@@ -518,7 +615,22 @@ impl Editor {
         slice_nodes(&self.doc, &self.outline, a, b)
     }
 
-    fn commit(&mut self, change: Change, after: Selection, kind: EditKind) {
+    fn commit(&mut self, mut change: Change, after: Selection, kind: EditKind) {
+        if !change.forward.is_empty()
+            && change
+                .doc
+                .children()
+                .last()
+                .and_then(Node::as_para)
+                .is_none()
+        {
+            let len = change.doc.children().len();
+            change.step(Step::Nodes {
+                path: Vec::new(),
+                range: len..len,
+                nodes: vec![Node::para(Inline::new())],
+            });
+        }
         if change.forward.is_empty() {
             self.set_selection(after);
             return;
@@ -559,6 +671,7 @@ impl Editor {
         let mut change = self.change();
         let at = self.delete_selection(&mut change);
         let caret = change.insert_inline(at, &content);
+        change.autolink(caret.key, Some(at.offset), caret.offset);
         self.commit(change, Selection::caret(caret), EditKind::Typing);
         self.stored_marks = None;
     }
@@ -569,6 +682,7 @@ impl Editor {
         let mut change = self.change();
         let at = self.delete_selection(&mut change);
         let caret = change.insert_inline(at, &Inline::from_text("\n", &marks));
+        change.autolink(caret.key, Some(at.offset), caret.offset);
         self.commit(change, Selection::caret(caret), EditKind::Other);
     }
 
@@ -578,6 +692,9 @@ impl Editor {
         let mut change = self.change();
         let at = self.delete_selection(&mut change);
         let caret = change.split(at);
+        if caret != at {
+            change.autolink(at.key, None, usize::MAX);
+        }
         self.commit(change, Selection::caret(caret), EditKind::Other);
         self.stored_marks = Some(marks.without_link());
     }
@@ -610,6 +727,11 @@ impl Editor {
         let mut change = self.change();
         let at = self.delete_selection(&mut change);
         let caret = change.paste(at, nodes);
+        if caret.key == at.key {
+            change.autolink(caret.key, Some(at.offset), caret.offset);
+        } else {
+            change.autolink(at.key, None, usize::MAX);
+        }
         self.commit(change, Selection::caret(caret), EditKind::Other);
     }
 

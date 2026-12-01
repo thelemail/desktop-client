@@ -9262,6 +9262,8 @@ dependencies = [
 name = "thelemail-editor"
 version = "0.24.0"
 dependencies = [
+ "serde",
+ "serde_json",
  "thelemail-render",
  "unicode-segmentation",
 ]

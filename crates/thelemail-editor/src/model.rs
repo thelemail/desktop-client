@@ -175,14 +175,7 @@ impl Inline {
     }
 
     pub fn typing_marks(&self, offset: usize) -> Marks {
-        let marks = self.marks_at(offset);
-        let Some(link) = &marks.link else {
-            return marks;
-        };
-        let inside = offset > 0
-            && offset < self.len()
-            && self.marks_after(offset).link.as_ref() == Some(link);
-        if inside { marks } else { marks.without_link() }
+        self.marks_at(offset)
     }
 
     fn marks_after(&self, offset: usize) -> Marks {
