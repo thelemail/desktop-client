@@ -2,6 +2,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
 
 use futures_util::future::join_all;
+use futures_util::{StreamExt, stream};
 use thelemail_store::view::StateUpdate;
 
 use super::query::{MailFolder, SystemFolder};
@@ -15,6 +16,7 @@ use crate::api::messages::{
 
 pub const MESSAGES_PER_BATCH: usize = 200;
 pub const LABELS_PER_BATCH: usize = 16;
+const BULK_PARALLEL: usize = 8;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Verb {
@@ -55,6 +57,13 @@ pub enum MoveTarget {
 pub struct MoveOutcome {
     pub ok: usize,
     pub failed: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct BulkOutcome {
+    pub ok: usize,
+    pub failed: usize,
+    pub undo: Vec<Undo>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -190,7 +199,7 @@ fn eligible(item: &MessageDetail, verb: ThreadVerb, folder_id: Option<&str>) -> 
         ThreadVerb::Inbox => state != "inbox",
         ThreadVerb::Move => {
             matches!(state, "inbox" | "archive" | "folder")
-                && item.folder_id.as_deref() != folder_id
+                && folder_id.is_none_or(|f| item.folder_id.as_deref() != Some(f))
         }
     }
 }
@@ -441,6 +450,106 @@ pub async fn undo(core: &Arc<Core>, account_id: &str, undo: Undo) -> Result<(), 
     }
 }
 
+pub async fn act_many(
+    core: &Arc<Core>,
+    account_id: &str,
+    ids: &[String],
+    verb: Verb,
+) -> BulkOutcome {
+    let results: Vec<_> = stream::iter(ids.iter().map(|id| {
+        let verb = verb.clone();
+        async move { act(core, account_id, id, verb).await }
+    }))
+    .buffered(BULK_PARALLEL)
+    .collect()
+    .await;
+    let mut out = BulkOutcome::default();
+    for result in results {
+        match result {
+            Ok(undo) => {
+                out.ok += 1;
+                out.undo.extend(undo);
+            }
+            Err(_) => out.failed += 1,
+        }
+    }
+    out
+}
+
+pub fn returns(core: &Core, account_id: &str, ids: &[String]) -> Vec<Undo> {
+    ids.iter()
+        .filter_map(|id| core.mailbox().find_any(account_id, id))
+        .map(|row| Undo::Return {
+            id: row.id,
+            previous: row.folder,
+        })
+        .collect()
+}
+
+pub async fn undo_many(
+    core: &Arc<Core>,
+    account_id: &str,
+    undos: Vec<Undo>,
+) -> Result<(), ActionError> {
+    let mut restore: Vec<String> = Vec::new();
+    let mut verbs: Vec<(String, Verb)> = Vec::new();
+    let mut moves: Vec<(MoveTarget, Vec<String>)> = Vec::new();
+    for undo in undos {
+        let (id, previous) = match undo {
+            Undo::Unsnooze { id } => {
+                verbs.push((id, Verb::Unsnooze));
+                continue;
+            }
+            Undo::Return { id, previous } => (id, previous),
+        };
+        let Some(current) = core.mailbox().find_any(account_id, &id) else {
+            continue;
+        };
+        if current.folder == previous {
+            continue;
+        }
+        if current.folder.is(SystemFolder::Trash) || current.folder.is(SystemFolder::Spam) {
+            restore.push(id);
+            continue;
+        }
+        let target = match previous {
+            MailFolder::System(SystemFolder::Inbox | SystemFolder::Sent) => MoveTarget::Inbox,
+            MailFolder::System(SystemFolder::Archive) => MoveTarget::Archive,
+            MailFolder::Folder(f) => MoveTarget::Folder(f),
+            MailFolder::System(SystemFolder::Trash) => {
+                verbs.push((id, Verb::Trash));
+                continue;
+            }
+            MailFolder::System(SystemFolder::Spam) => {
+                verbs.push((id, Verb::Spam));
+                continue;
+            }
+            _ => continue,
+        };
+        match moves.iter_mut().find(|(t, _)| *t == target) {
+            Some((_, ids)) => ids.push(id),
+            None => moves.push((target, vec![id])),
+        }
+    }
+    let mut total = restore.len() + verbs.len();
+    let mut failed = act_many(core, account_id, &restore, Verb::Restore)
+        .await
+        .failed;
+    for (target, ids) in moves {
+        total += ids.len();
+        failed += move_many(core, account_id, &ids, target, true).await.failed;
+    }
+    for (id, verb) in verbs {
+        if act(core, account_id, &id, verb).await.is_err() {
+            failed += 1;
+        }
+    }
+    match failed {
+        0 => Ok(()),
+        _ => Err(ActionError::Partial { failed, total }),
+    }
+}
+
 fn move_patch(row: &MailRow, target: &MoveTarget) -> Patch {
     match target {
         MoveTarget::Folder(id) => Patch {
@@ -477,10 +586,17 @@ pub async fn move_many(
     let mut plan = Vec::new();
     let mut snapshots: Vec<(String, Patch)> = Vec::new();
     for id in ids {
-        let row = core.mailbox().find(account_id, id);
+        let row = core.mailbox().find_any(account_id, id);
         let thread = conversation && core.mailbox().thread_size(account_id, id) > 1;
         let members = match &row {
-            Some(_) if thread => core.mailbox().thread_members(account_id, id),
+            Some(row) if thread => {
+                let members = core.mailbox().thread_members(account_id, id);
+                if members.is_empty() {
+                    vec![row.clone()]
+                } else {
+                    members
+                }
+            }
             Some(row) => vec![row.clone()],
             None => Vec::new(),
         };

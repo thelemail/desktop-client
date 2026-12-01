@@ -990,6 +990,160 @@ async fn a_bulk_move_rolls_back_when_the_batch_fails() {
     assert_eq!(rig.ids(&inbox()), ["m1"]);
 }
 
+fn inbox_rows(ids: &[&str]) -> String {
+    let rows: Vec<(Value, u64, u64)> = ids
+        .iter()
+        .map(|id| {
+            (
+                item(id, "2026-08-20T12:00:00Z", j!({"direction": "received"})),
+                1,
+                0,
+            )
+        })
+        .collect();
+    threads(&rows, None)
+}
+
+fn batch(results: &[(&str, &str)]) -> String {
+    let results: Vec<Value> = results
+        .iter()
+        .map(|(id, mailbox)| {
+            j!({"messageId": id, "outcome": "ok", "state": {
+                "id": id, "mailboxState": mailbox, "returnsToArchive": false,
+                "starred": false, "read": true
+            }})
+        })
+        .collect();
+    json("200 OK", &j!({ "results": results }).to_string())
+}
+
+fn bodies(rig: &Rig, prefix: &str) -> Vec<Value> {
+    rig.stub
+        .requests()
+        .iter()
+        .filter(|s| s.path.starts_with(prefix))
+        .map(|s| serde_json::from_str(&s.body).expect("json body"))
+        .collect()
+}
+
+#[tokio::test]
+async fn a_bulk_archive_reaches_the_inbox_members_of_a_thread() {
+    let rig = Rig::new().await;
+    rig.script
+        .on(
+            "GET",
+            "/v1/threads?",
+            threads(
+                &[(
+                    item(
+                        "m2",
+                        "2026-08-20T12:00:00Z",
+                        j!({"direction": "received", "threadRootId": "m1", "threadCount": 2}),
+                    ),
+                    2,
+                    0,
+                )],
+                None,
+            ),
+        )
+        .on(
+            "GET",
+            "/v1/messages/m2/thread",
+            json(
+                "200 OK",
+                &j!({"threadRootId": "m1", "items": [
+                    item("m1", "2026-08-19T12:00:00Z", j!({"direction": "received"})),
+                    item("m2", "2026-08-20T12:00:00Z", j!({"direction": "received"})),
+                    item("m0", "2026-08-18T12:00:00Z", j!({"mailboxState": "trash"}))
+                ]})
+                .to_string(),
+            ),
+        )
+        .on(
+            "POST",
+            "/v1/mail/batch/move",
+            batch(&[("m1", "archive"), ("m2", "archive")]),
+        );
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    let outcome = move_many(
+        &rig.core,
+        ACCOUNT,
+        &["m2".into()],
+        MoveTarget::Archive,
+        true,
+    )
+    .await;
+    assert_eq!(outcome, MoveOutcome { ok: 1, failed: 0 });
+    let sent = bodies(&rig, "/v1/mail/batch/move");
+    assert_eq!(sent[0]["messageIds"], j!(["m1", "m2"]));
+    assert_eq!(sent[0]["destination"], "archive");
+}
+
+#[tokio::test]
+async fn undoing_a_bulk_move_sends_each_row_back_where_it_was() {
+    let rig = Rig::new().await;
+    rig.script
+        .on("GET", "/v1/threads?", inbox_rows(&["m1", "m2"]))
+        .on(
+            "POST",
+            "/v1/mail/batch/move",
+            batch(&[("m1", "archive"), ("m2", "archive")]),
+        )
+        .on(
+            "POST",
+            "/v1/mail/batch/move",
+            batch(&[("m1", "inbox"), ("m2", "inbox")]),
+        );
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    let ids: Vec<String> = vec!["m1".into(), "m2".into()];
+    let back = returns(&rig.core, ACCOUNT, &ids);
+    let outcome = move_many(&rig.core, ACCOUNT, &ids, MoveTarget::Archive, true).await;
+    assert_eq!(outcome, MoveOutcome { ok: 2, failed: 0 });
+    assert!(rig.ids(&inbox()).is_empty());
+    undo_many(&rig.core, ACCOUNT, back).await.expect("undone");
+    let sent = bodies(&rig, "/v1/mail/batch/move");
+    assert_eq!(sent.len(), 2);
+    assert_eq!(sent[1]["destination"], "inbox");
+    assert_eq!(sent[1]["messageIds"], j!(["m1", "m2"]));
+    let mut back_in = rig.ids(&inbox());
+    back_in.sort();
+    assert_eq!(back_in, ["m1", "m2"]);
+}
+
+#[tokio::test]
+async fn a_bulk_trash_counts_failures_and_undo_restores_the_rest() {
+    let rig = Rig::new().await;
+    rig.script
+        .on("GET", "/v1/threads?", inbox_rows(&["m1", "m2"]))
+        .on(
+            "POST",
+            "/v1/messages/m1/trash",
+            state("m1", "trash", j!({})),
+        )
+        .on(
+            "POST",
+            "/v1/messages/m2/trash",
+            error("500 Internal Server Error", "x"),
+        )
+        .on(
+            "POST",
+            "/v1/messages/m1/restore",
+            state("m1", "inbox", j!({})),
+        );
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    let outcome = act_many(&rig.core, ACCOUNT, &["m1".into(), "m2".into()], Verb::Trash).await;
+    assert_eq!((outcome.ok, outcome.failed), (1, 1));
+    assert_eq!(rig.ids(&inbox()), ["m2"]);
+    undo_many(&rig.core, ACCOUNT, outcome.undo)
+        .await
+        .expect("undone");
+    assert_eq!(rig.hits("/v1/messages/m1/restore"), 1);
+    assert_eq!(rig.hits("/v1/messages/m2/restore"), 0);
+    let mut back_in = rig.ids(&inbox());
+    back_in.sort();
+    assert_eq!(back_in, ["m1", "m2"]);
+}
+
 #[tokio::test]
 async fn labels_apply_at_once_and_take_the_server_answer() {
     let rig = Rig::new().await;
