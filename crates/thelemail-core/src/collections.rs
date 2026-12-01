@@ -1,10 +1,15 @@
+#[cfg(test)]
+mod interop;
 pub mod picker;
+pub mod rules;
+pub mod seal;
 pub mod tree;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use thelemail_state::Resource;
+use thelemail_store::collections::{self as stored, CollectionRow};
 
 use crate::account::Store;
 use crate::account::store::Loaded;
@@ -12,7 +17,7 @@ use crate::api::ApiError;
 use crate::api::collections::{self, CollectionKind, CollectionList, CollectionRecord};
 use crate::{Core, CoreEvent};
 
-type Opened = HashMap<String, (String, Option<tree::Meta>)>;
+type Opened = HashMap<String, (String, Option<seal::Meta>)>;
 
 #[derive(Default)]
 pub struct Collections {
@@ -75,6 +80,28 @@ impl Collections {
         Some(tree::order_tree(&nodes))
     }
 
+    pub fn favorites(&self, account_id: &str) -> Option<Vec<tree::CollectionEntry>> {
+        let folders = self.entries(account_id, CollectionKind::Folder)?;
+        let labels = self.entries(account_id, CollectionKind::Label)?;
+        Some(
+            folders
+                .into_iter()
+                .chain(labels)
+                .filter(|e| e.node.favorite && !e.node.sealed)
+                .collect(),
+        )
+    }
+
+    pub fn names_pending(&self, account_id: &str) -> bool {
+        let opened = self.opened.lock().expect("opened");
+        let names = opened.get(account_id);
+        self.live(account_id).into_iter().any(|c| {
+            names
+                .and_then(|n| n.get(&c.id))
+                .is_none_or(|(sealed, _)| *sealed != c.sealed_meta)
+        })
+    }
+
     fn unopened(&self, account_id: &str) -> Vec<(String, String)> {
         let opened = self.opened.lock().expect("opened");
         let names = opened.get(account_id);
@@ -119,25 +146,12 @@ impl Collections {
 }
 
 pub fn subtree_ids(nodes: &[CollectionRecord], id: &str) -> Vec<String> {
-    let mut children: HashMap<&str, Vec<&str>> = HashMap::new();
-    for node in nodes {
-        if let Some(parent) = node.parent_id.as_deref() {
-            children.entry(parent).or_default().push(&node.id);
-        }
-    }
-    let mut out = vec![id.to_owned()];
-    let mut i = 0;
-    while i < out.len() {
-        if let Some(kids) = children.get(out[i].as_str()) {
-            for kid in kids {
-                if !out.iter().any(|seen| seen == kid) {
-                    out.push((*kid).to_owned());
-                }
-            }
-        }
-        i += 1;
-    }
-    out
+    tree::subtree_ids(
+        nodes
+            .iter()
+            .map(|c| (c.id.as_str(), c.parent_id.as_deref())),
+        id,
+    )
 }
 
 pub async fn load(core: &Arc<Core>, account_id: &str) {
@@ -146,11 +160,74 @@ pub async fn load(core: &Arc<Core>, account_id: &str) {
         .store
         .load(account_id, || collections::list(core.api(), account_id))
         .await;
+    if matches!(loaded, Some(Loaded::Changed)) {
+        let value = core.collections().get(account_id);
+        if value.error().is_none()
+            && let Some(list) = value.data().cloned()
+        {
+            let saving = core.clone();
+            let id = account_id.to_owned();
+            let _ = tokio::task::spawn_blocking(move || persist(&saving, &id, &list)).await;
+        }
+    }
     let opened = open_names(core, account_id).await;
     if opened || matches!(loaded, Some(Loaded::Changed)) {
         core.emit(CoreEvent::CollectionsChanged {
             account_id: account_id.to_owned(),
         });
+    }
+}
+
+fn persist(core: &Core, account_id: &str, list: &CollectionList) {
+    let rows: Vec<CollectionRow> = list
+        .collections
+        .iter()
+        .filter(|c| !c.deleted)
+        .map(|c| CollectionRow {
+            id: c.id.clone(),
+            kind: c.kind.as_str().to_owned(),
+            parent_id: c.parent_id.clone(),
+            position: c.position,
+            rev: c.rev,
+            sealed_meta: c.sealed_meta.clone(),
+        })
+        .collect();
+    let now = crate::mirror::now_iso();
+    if let Err(err) = core.mirror().with_conn(account_id, |conn| {
+        stored::replace(conn, &rows, &now).map_err(|e| e.to_string())
+    }) {
+        tracing::debug!("collections: snapshot not saved for {account_id}: {err}");
+    }
+}
+
+pub fn restore(core: &Arc<Core>, account_id: &str) {
+    let Ok(rows) = core.mirror().with_conn(account_id, |conn| {
+        stored::all(conn).map_err(|e| e.to_string())
+    }) else {
+        return;
+    };
+    if rows.is_empty() {
+        return;
+    }
+    let list = CollectionList {
+        collections: rows
+            .into_iter()
+            .map(|r| CollectionRecord {
+                id: r.id,
+                kind: r.kind.into(),
+                parent_id: r.parent_id,
+                position: r.position,
+                rev: r.rev,
+                sealed_meta: r.sealed_meta,
+                deleted: false,
+            })
+            .collect(),
+    };
+    if core.collections().store.seed(account_id, list) {
+        core.emit(CoreEvent::CollectionsChanged {
+            account_id: account_id.to_owned(),
+        });
+        reopen(core, account_id);
     }
 }
 
@@ -178,7 +255,7 @@ async fn open_names(core: &Arc<Core>, account_id: &str) -> bool {
         pending
             .into_iter()
             .map(|(id, sealed)| {
-                let meta = tree::open_meta(worker.keystore(), &account, &sealed);
+                let meta = seal::open_meta(worker.keystore(), &account, &sealed);
                 (id, (sealed, meta))
             })
             .collect::<Vec<_>>()
@@ -248,5 +325,39 @@ mod tests {
     fn a_parent_cycle_ends() {
         let nodes = [node("a", Some("b")), node("b", Some("a"))];
         assert_eq!(subtree_ids(&nodes, "a"), ["a", "b"]);
+    }
+
+    const BODY: &str = r#"{"collections":[{"id":"f1","kind":"folder","parentId":null,"position":1024,"rev":3,"sealedMeta":"AAAA","deleted":false},{"id":"f2","kind":"folder","parentId":"f1","position":2048,"rev":1,"sealedMeta":"BBBB","deleted":true}]}"#;
+
+    #[tokio::test]
+    async fn a_load_saves_the_live_records_and_a_cold_start_restores_them() {
+        use crate::stub::{ACCOUNT, Stub, json};
+        let stub = Stub::start(|_, _| json("200 OK", BODY)).await;
+        let core = Arc::new(Core::with_net(
+            thelemail_api::Net::new(stub.config()).expect("net"),
+        ));
+        core.auth()
+            .adopt(ACCOUNT, "held", std::time::Duration::from_secs(900), None);
+        let conn = rusqlite::Connection::open_in_memory().expect("db");
+        thelemail_store::migrations::migrate(&conn).expect("migrate");
+        core.mirror()
+            .adopt_connection(ACCOUNT, conn)
+            .expect("adopt");
+
+        load(&core, ACCOUNT).await;
+        core.collections().forget(ACCOUNT);
+        assert!(!core.collections().is_loaded(ACCOUNT));
+
+        let mut events = core.subscribe();
+        restore(&core, ACCOUNT);
+        let live = core.collections().live(ACCOUNT);
+        assert_eq!(live.len(), 1);
+        assert_eq!(live[0].id, "f1");
+        assert_eq!(live[0].rev, 3);
+        assert_eq!(live[0].kind, CollectionKind::Folder);
+        assert!(matches!(
+            events.try_recv(),
+            Ok(CoreEvent::CollectionsChanged { account_id }) if account_id == ACCOUNT
+        ));
     }
 }

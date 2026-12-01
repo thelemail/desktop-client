@@ -1,3 +1,4 @@
+mod collections;
 mod folders;
 mod list;
 mod names;
@@ -16,7 +17,7 @@ use gpui_kit::{
     px,
 };
 use thelemail_core::account::{self, AccountSettings};
-use thelemail_core::{CoreEvent, counts, drafts, scheduled};
+use thelemail_core::{CoreEvent, collections as core_collections, counts, drafts, scheduled};
 use thelemail_i18n::m;
 use thelemail_ui::layout::nav_is_drawer;
 use thelemail_ui::overlay::Drawer;
@@ -53,6 +54,7 @@ pub struct MailShell {
     account_id: String,
     slot: u8,
     switcher: Entity<AccountSwitcher>,
+    collections: Entity<collections::CollectionsPane>,
     search: Entity<InputState>,
     list: Entity<list::MessageList>,
     reader: Entity<reader::Reader>,
@@ -109,6 +111,7 @@ impl MailShell {
                 cx.notify();
             }
         });
+        let collections = collections::new(account_id.clone(), slot, cx.weak_entity(), window, cx);
         let list = list::new(account_id.clone(), slot, cx);
         let reader = reader::new(account_id.clone(), slot, list.clone(), cx);
         let focus = cx.focus_handle();
@@ -124,6 +127,7 @@ impl MailShell {
             account_id,
             slot,
             switcher,
+            collections,
             search,
             list,
             reader,
@@ -155,6 +159,7 @@ impl MailShell {
             let billing = matches!(account.subscription(&id), Resource::NotLoaded);
             tokio::join!(
                 counts::load(&core, &id),
+                core_collections::load(&core, &id),
                 drafts::load(&core, &id),
                 scheduled::load(&core, &id),
                 async {
@@ -208,6 +213,12 @@ impl MailShell {
     fn open_folder(&mut self, folder: MailFolder, cx: &mut Context<Self>) {
         self.drawer = false;
         let route = Route::mail(self.slot, folder);
+        navigator(cx).update(cx, |nav, cx| nav.push(route, cx));
+        cx.notify();
+    }
+
+    fn open_route(&mut self, route: Route, cx: &mut Context<Self>) {
+        self.drawer = false;
         navigator(cx).update(cx, |nav, cx| nav.push(route, cx));
         cx.notify();
     }
@@ -373,7 +384,14 @@ impl Render for MailShell {
             show_more: self.show_more(cx),
             touch: narrow,
         };
-        let rail = sidebar::render(data, self.switcher.clone(), theme, window, cx);
+        let rail = sidebar::render(
+            data,
+            self.switcher.clone(),
+            self.collections.clone(),
+            theme,
+            window,
+            cx,
+        );
 
         let top = top_bar::render(
             top_bar::Data {

@@ -1,11 +1,13 @@
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
+use std::sync::LazyLock;
 
-use icu_normalizer::DecomposingNormalizerBorrowed;
-use serde::Deserialize;
-use thelemail_keystore::Keystore;
+use icu_collator::options::{CollatorOptions, Strength};
+use icu_collator::{CollatorBorrowed, CollatorPreferences};
 
 use crate::api::collections::CollectionKind;
+
+pub const POSITION_STEP: f64 = 1024.0;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollectionNode {
@@ -26,57 +28,22 @@ pub struct CollectionEntry {
     pub path: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Meta {
-    pub name: String,
-    pub color: Option<String>,
-    pub favorite: bool,
+fn collator(strength: Option<Strength>) -> CollatorBorrowed<'static> {
+    let mut options = CollatorOptions::default();
+    options.strength = strength;
+    CollatorBorrowed::try_new(CollatorPreferences::default(), options).expect("root collation")
 }
 
-#[derive(Deserialize)]
-struct RawMeta {
-    n: Option<serde_json::Value>,
-    c: Option<serde_json::Value>,
-    f: Option<serde_json::Value>,
-}
-
-pub fn parse_meta(plain: &[u8]) -> Option<Meta> {
-    let raw: RawMeta = serde_json::from_slice(plain).ok()?;
-    let name = raw.n?.as_str()?.to_owned();
-    if name.trim().is_empty() {
-        return None;
-    }
-    Some(Meta {
-        name,
-        color: raw.c.and_then(|c| c.as_str().map(str::to_owned)),
-        favorite: raw.f.and_then(|f| f.as_bool()) == Some(true),
-    })
-}
-
-pub fn open_meta(ks: &Keystore, account_id: &str, sealed_meta: &str) -> Option<Meta> {
-    use base64::Engine as _;
-    let bytes = base64::engine::general_purpose::STANDARD
-        .decode(sealed_meta)
-        .ok()?;
-    let plain = ks.decrypt_bytes(account_id, &bytes, None).ok()?;
-    parse_meta(&plain)
-}
-
-fn base_key(s: &str) -> String {
-    DecomposingNormalizerBorrowed::new_nfd()
-        .normalize(s)
-        .chars()
-        .filter(|c| !matches!(*c as u32, 0x300..=0x36f))
-        .flat_map(char::to_lowercase)
-        .collect()
-}
+static BASE: LazyLock<CollatorBorrowed<'static>> =
+    LazyLock::new(|| collator(Some(Strength::Primary)));
+static FULL: LazyLock<CollatorBorrowed<'static>> = LazyLock::new(|| collator(None));
 
 fn sibling_order(a: &CollectionNode, b: &CollectionNode) -> Ordering {
     a.position
         .partial_cmp(&b.position)
         .unwrap_or(Ordering::Equal)
-        .then_with(|| base_key(&a.name).cmp(&base_key(&b.name)))
-        .then_with(|| a.id.cmp(&b.id))
+        .then_with(|| BASE.compare(&a.name, &b.name))
+        .then_with(|| FULL.compare(&a.id, &b.id))
 }
 
 pub fn order_tree(nodes: &[CollectionNode]) -> Vec<CollectionEntry> {
@@ -122,6 +89,158 @@ fn walk<'a>(
         });
         walk(by_parent, Some(n.id.as_str()), depth + 1, &path, seen, out);
     }
+}
+
+pub fn child_ids(nodes: &[CollectionNode], id: &str) -> Vec<String> {
+    let children: Vec<CollectionNode> = nodes
+        .iter()
+        .filter(|n| n.parent_id.as_deref() == Some(id))
+        .cloned()
+        .collect();
+    order_tree(&children)
+        .into_iter()
+        .map(|e| e.node.id)
+        .collect()
+}
+
+pub fn next_position(nodes: &[CollectionNode], parent_id: Option<&str>) -> f64 {
+    nodes
+        .iter()
+        .filter(|n| n.parent_id.as_deref() == parent_id)
+        .map(|n| n.position)
+        .fold(0.0, |max, p| if p > max { p } else { max })
+        + POSITION_STEP
+}
+
+pub fn subtree_ids<'a>(
+    links: impl IntoIterator<Item = (&'a str, Option<&'a str>)>,
+    id: &str,
+) -> Vec<String> {
+    let mut children: HashMap<&str, Vec<&str>> = HashMap::new();
+    for (node, parent) in links {
+        if let Some(parent) = parent.filter(|p| !p.is_empty()) {
+            children.entry(parent).or_default().push(node);
+        }
+    }
+    let mut out = vec![id.to_owned()];
+    let mut seen: HashSet<String> = HashSet::from([id.to_owned()]);
+    let mut i = 0;
+    while i < out.len() {
+        if let Some(kids) = children.get(out[i].as_str()) {
+            for kid in kids {
+                if seen.insert((*kid).to_owned()) {
+                    out.push((*kid).to_owned());
+                }
+            }
+        }
+        i += 1;
+    }
+    out
+}
+
+pub fn visible_entries<'a>(
+    entries: &'a [CollectionEntry],
+    expanded: &HashSet<String>,
+) -> Vec<&'a CollectionEntry> {
+    let mut out = Vec::new();
+    let mut hidden_below = usize::MAX;
+    for e in entries {
+        if e.depth > hidden_below {
+            continue;
+        }
+        hidden_below = if expanded.contains(&e.node.id) {
+            usize::MAX
+        } else {
+            e.depth
+        };
+        out.push(e);
+    }
+    out
+}
+
+pub fn sibling_ids(entries: &[CollectionEntry], id: &str) -> Vec<String> {
+    let Some(this) = entries.iter().find(|e| e.node.id == id) else {
+        return Vec::new();
+    };
+    entries
+        .iter()
+        .filter(|e| e.depth == this.depth && e.node.parent_id == this.node.parent_id)
+        .map(|e| e.node.id.clone())
+        .collect()
+}
+
+pub fn move_among_siblings(ids: &[String], id: &str, to_index: i64) -> Vec<String> {
+    if !ids.iter().any(|x| x == id) {
+        return ids.to_vec();
+    }
+    let mut next: Vec<String> = ids.iter().filter(|x| *x != id).cloned().collect();
+    let at = to_index.clamp(0, next.len() as i64) as usize;
+    next.insert(at, id.to_owned());
+    next
+}
+
+pub fn ancestor_ids(entries: &[CollectionEntry], id: &str) -> Vec<String> {
+    let by_id: HashMap<&str, &CollectionEntry> =
+        entries.iter().map(|e| (e.node.id.as_str(), e)).collect();
+    let mut out = Vec::new();
+    let mut seen: HashSet<&str> = HashSet::from([id]);
+    let mut cur = by_id.get(id).and_then(|e| e.node.parent_id.as_deref());
+    while let Some(parent) = cur {
+        if !by_id.contains_key(parent) || !seen.insert(parent) {
+            break;
+        }
+        out.push(parent.to_owned());
+        cur = by_id[parent].node.parent_id.as_deref();
+    }
+    out
+}
+
+pub fn filter_entries<'a>(entries: &'a [CollectionEntry], query: &str) -> Vec<&'a CollectionEntry> {
+    let q = super::rules::js_trim(query).to_lowercase();
+    if q.is_empty() {
+        return entries.iter().collect();
+    }
+    let mut keep = HashSet::new();
+    for e in entries {
+        if !e.node.name.to_lowercase().contains(&q) {
+            continue;
+        }
+        keep.insert(e.node.id.clone());
+        keep.extend(ancestor_ids(entries, &e.node.id));
+    }
+    entries
+        .iter()
+        .filter(|e| keep.contains(&e.node.id))
+        .collect()
+}
+
+pub fn without_sealed(entries: Vec<CollectionEntry>) -> Vec<CollectionEntry> {
+    let mut hidden_below = usize::MAX;
+    entries
+        .into_iter()
+        .filter(|e| {
+            if e.depth > hidden_below {
+                return false;
+            }
+            hidden_below = if e.node.sealed { e.depth } else { usize::MAX };
+            !e.node.sealed
+        })
+        .collect()
+}
+
+pub fn typeahead_target(names: &[&str], from: usize, typed: &str) -> Option<usize> {
+    if names.is_empty() || typed.is_empty() {
+        return None;
+    }
+    let q = typed.to_lowercase();
+    let start = if typed.chars().count() == 1 {
+        from + 1
+    } else {
+        from
+    };
+    (0..names.len())
+        .map(|k| (start + k) % names.len())
+        .find(|&ix| names[ix].to_lowercase().starts_with(&q))
 }
 
 #[cfg(test)]
@@ -177,17 +296,33 @@ mod tests {
     }
 
     #[test]
-    fn meta_needs_a_name() {
-        assert_eq!(
-            parse_meta(br##"{"n":"Clients","c":"#aa0000","f":true}"##),
-            Some(Meta {
-                name: "Clients".into(),
-                color: Some("#aa0000".into()),
-                favorite: true
-            })
-        );
-        assert_eq!(parse_meta(br#"{"n":"  "}"#), None);
-        assert_eq!(parse_meta(br#"{"c":"red"}"#), None);
-        assert_eq!(parse_meta(b"nope"), None);
+    fn a_sealed_node_hides_its_whole_subtree() {
+        let mut locked = node("b", None, 2.0, "");
+        locked.sealed = true;
+        let entries = order_tree(&[
+            node("a", None, 1.0, "A"),
+            locked,
+            node("c", Some("b"), 1.0, "C"),
+            node("d", Some("c"), 1.0, "D"),
+            node("e", None, 3.0, "E"),
+            node("f", Some("e"), 1.0, "F"),
+        ]);
+        let kept: Vec<_> = without_sealed(entries)
+            .into_iter()
+            .map(|e| e.node.id)
+            .collect();
+        assert_eq!(kept, ["a", "e", "f"]);
+    }
+
+    #[test]
+    fn typeahead_starts_after_the_row_for_one_key_and_at_it_for_more() {
+        let names = ["Alpha", "Archive", "beta", "Bills"];
+        assert_eq!(typeahead_target(&names, 0, "a"), Some(1));
+        assert_eq!(typeahead_target(&names, 1, "a"), Some(0));
+        assert_eq!(typeahead_target(&names, 0, "al"), Some(0));
+        assert_eq!(typeahead_target(&names, 1, "ar"), Some(1));
+        assert_eq!(typeahead_target(&names, 3, "B"), Some(2));
+        assert_eq!(typeahead_target(&names, 0, "z"), None);
+        assert_eq!(typeahead_target(&[], 0, "a"), None);
     }
 }

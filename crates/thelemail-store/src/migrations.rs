@@ -64,6 +64,11 @@ pub static MIGRATIONS: &[Migration] = &[
         name: "message_trust",
         up: m0011_message_trust,
     },
+    Migration {
+        version: 12,
+        name: "mail_collections",
+        up: m0012_mail_collections,
+    },
 ];
 
 pub fn migrate(conn: &Connection) -> Result<(), StoreError> {
@@ -163,6 +168,20 @@ fn m0011_message_trust(tx: &Transaction) -> rusqlite::Result<()> {
          ALTER TABLE messages ADD COLUMN trust_at INTEGER;
          CREATE INDEX ix_messages_sender_address ON messages(sender_address);
          UPDATE sync_state SET cursor = NULL;",
+    )
+}
+
+fn m0012_mail_collections(tx: &Transaction) -> rusqlite::Result<()> {
+    tx.execute_batch(
+        "CREATE TABLE mail_collections (
+           id          TEXT PRIMARY KEY,
+           kind        TEXT NOT NULL,
+           parent_id   TEXT,
+           position    REAL NOT NULL,
+           rev         INTEGER NOT NULL,
+           sealed_meta TEXT NOT NULL,
+           updated_at  TEXT NOT NULL
+         ) WITHOUT ROWID;",
     )
 }
 

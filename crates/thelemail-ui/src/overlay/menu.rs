@@ -168,6 +168,7 @@ pub enum MenuEntry {
     Item(MenuItem),
     Separator,
     Label(SharedString),
+    Title(SharedString),
 }
 
 impl From<MenuItem> for MenuEntry {
@@ -179,6 +180,10 @@ impl From<MenuItem> for MenuEntry {
 impl MenuEntry {
     pub fn label(text: impl Into<SharedString>) -> Self {
         Self::Label(text.into())
+    }
+
+    pub fn title(text: impl Into<SharedString>) -> Self {
+        Self::Title(text.into())
     }
 
     fn item(&self) -> Option<&MenuItem> {
@@ -674,6 +679,28 @@ fn level_panel(
                     .role(Role::Label)
                     .aria_label(text.clone())
                     .child(SharedString::from(text.to_uppercase()))
+                    .into_any_element(),
+            ),
+            MenuEntry::Title(text) => rows.push(
+                div()
+                    .id(ElementId::NamedChild(
+                        level_id(&ctx.id, level).into(),
+                        SharedString::from(format!("title-{ix}")),
+                    ))
+                    .px(px(ITEM_PAD))
+                    .pt(px(8.0))
+                    .pb(px(4.0))
+                    .min_w_0()
+                    .overflow_hidden()
+                    .text_ellipsis()
+                    .whitespace_nowrap()
+                    .text_size(px(12.0 * FONT_SANS.size_adjust))
+                    .font_weight(FontWeight::MEDIUM)
+                    .line_height(relative(1.0))
+                    .text_color(theme.color(ColorToken::FgFaint))
+                    .role(Role::Label)
+                    .aria_label(text.clone())
+                    .child(text.clone())
                     .into_any_element(),
             ),
             MenuEntry::Item(item) => {

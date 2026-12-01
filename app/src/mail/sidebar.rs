@@ -11,11 +11,11 @@ use thelemail_ui::button::Button;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::motion::{BASE, EASE, Spec, animate};
 use thelemail_ui::nav_row::{HEIGHT_TOUCH, NavRow};
-use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::storage_meter::StorageMeter;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_XS};
 
+use super::collections::CollectionsPane;
 use super::folders::{self, MORE, PRIMARY, Tally};
 use super::{MailShell, NewMessage};
 use crate::router::{MailFolder, SystemFolder};
@@ -46,6 +46,7 @@ pub struct Data {
 pub fn render(
     data: Data,
     switcher: Entity<AccountSwitcher>,
+    collections: Entity<CollectionsPane>,
     theme: Theme,
     window: &mut Window,
     cx: &mut Context<MailShell>,
@@ -115,12 +116,7 @@ pub fn render(
                         .children(rows)
                         .child(more_toggle(data.show_more, data.touch, theme, window, cx)),
                 )
-                .child(
-                    ScrollArea::vertical("mail-collections")
-                        .flex_1()
-                        .min_h_0()
-                        .theme(theme),
-                ),
+                .child(collections),
         )
         .children(storage)
         .child(div().flex_none().mt(px(SWITCHER_GAP)).child(switcher))

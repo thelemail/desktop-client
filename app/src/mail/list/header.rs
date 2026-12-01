@@ -27,7 +27,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
     let c = |t| theme.color(t);
     let width = list.width;
     let this = cx.entity().downgrade();
-    let title = match list.title() {
+    let title = match list.title(cx) {
         Some(name) => div()
             .min_w_0()
             .overflow_hidden()

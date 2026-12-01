@@ -1,0 +1,898 @@
+{
+	"maxName": 120,
+	"maxDepth": 16,
+	"nodes": [
+		{
+			"id": "work",
+			"kind": "folder",
+			"parentId": null,
+			"position": 1024,
+			"rev": 1,
+			"name": "Work",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "clients",
+			"kind": "folder",
+			"parentId": "work",
+			"position": 1024,
+			"rev": 1,
+			"name": "Clients",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "acme",
+			"kind": "folder",
+			"parentId": "clients",
+			"position": 1024,
+			"rev": 1,
+			"name": "Acme",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "globex",
+			"kind": "folder",
+			"parentId": "clients",
+			"position": 2048,
+			"rev": 1,
+			"name": "Globex",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "archive",
+			"kind": "folder",
+			"parentId": "work",
+			"position": 2048,
+			"rev": 1,
+			"name": "Archive",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "home",
+			"kind": "folder",
+			"parentId": null,
+			"position": 2048,
+			"rev": 1,
+			"name": "Home",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "family",
+			"kind": "folder",
+			"parentId": "home",
+			"position": 1024,
+			"rev": 1,
+			"name": "Family",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "trips",
+			"kind": "folder",
+			"parentId": "home",
+			"position": 1024,
+			"rev": 1,
+			"name": "Trips",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "orphan",
+			"kind": "folder",
+			"parentId": "gone",
+			"position": 512,
+			"rev": 1,
+			"name": "Orphan",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "emile-nfc",
+			"kind": "folder",
+			"parentId": "home",
+			"position": 4096,
+			"rev": 1,
+			"name": "Émile",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "locked",
+			"kind": "folder",
+			"parentId": "home",
+			"position": 5120,
+			"rev": 1,
+			"name": "",
+			"color": null,
+			"favorite": false,
+			"sealed": true
+		},
+		{
+			"id": "label-clients",
+			"kind": "label",
+			"parentId": "work",
+			"position": 1024,
+			"rev": 1,
+			"name": "Clients",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "label-root",
+			"kind": "label",
+			"parentId": null,
+			"position": 1024,
+			"rev": 1,
+			"name": "Root label",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "stack",
+			"kind": "folder",
+			"parentId": null,
+			"position": 8192,
+			"rev": 1,
+			"name": "Stack",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "stack-child",
+			"kind": "folder",
+			"parentId": "stack",
+			"position": 1024,
+			"rev": 1,
+			"name": "Stack child",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "stack-grandchild",
+			"kind": "folder",
+			"parentId": "stack-child",
+			"position": 1024,
+			"rev": 1,
+			"name": "Stack grandchild",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "root-clients",
+			"kind": "folder",
+			"parentId": null,
+			"position": 9216,
+			"rev": 1,
+			"name": "Clients",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "d1",
+			"kind": "folder",
+			"parentId": null,
+			"position": 1024,
+			"rev": 1,
+			"name": "Depth 1",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "d2",
+			"kind": "folder",
+			"parentId": "d1",
+			"position": 1024,
+			"rev": 1,
+			"name": "Depth 2",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "d3",
+			"kind": "folder",
+			"parentId": "d2",
+			"position": 1024,
+			"rev": 1,
+			"name": "Depth 3",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "d4",
+			"kind": "folder",
+			"parentId": "d3",
+			"position": 1024,
+			"rev": 1,
+			"name": "Depth 4",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "d5",
+			"kind": "folder",
+			"parentId": "d4",
+			"position": 1024,
+			"rev": 1,
+			"name": "Depth 5",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "d6",
+			"kind": "folder",
+			"parentId": "d5",
+			"position": 1024,
+			"rev": 1,
+			"name": "Depth 6",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "d7",
+			"kind": "folder",
+			"parentId": "d6",
+			"position": 1024,
+			"rev": 1,
+			"name": "Depth 7",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "d8",
+			"kind": "folder",
+			"parentId": "d7",
+			"position": 1024,
+			"rev": 1,
+			"name": "Depth 8",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "d9",
+			"kind": "folder",
+			"parentId": "d8",
+			"position": 1024,
+			"rev": 1,
+			"name": "Depth 9",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "d10",
+			"kind": "folder",
+			"parentId": "d9",
+			"position": 1024,
+			"rev": 1,
+			"name": "Depth 10",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "d11",
+			"kind": "folder",
+			"parentId": "d10",
+			"position": 1024,
+			"rev": 1,
+			"name": "Depth 11",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "d12",
+			"kind": "folder",
+			"parentId": "d11",
+			"position": 1024,
+			"rev": 1,
+			"name": "Depth 12",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "d13",
+			"kind": "folder",
+			"parentId": "d12",
+			"position": 1024,
+			"rev": 1,
+			"name": "Depth 13",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "d14",
+			"kind": "folder",
+			"parentId": "d13",
+			"position": 1024,
+			"rev": 1,
+			"name": "Depth 14",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "d15",
+			"kind": "folder",
+			"parentId": "d14",
+			"position": 1024,
+			"rev": 1,
+			"name": "Depth 15",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		},
+		{
+			"id": "d16",
+			"kind": "folder",
+			"parentId": "d15",
+			"position": 1024,
+			"rev": 1,
+			"name": "Depth 16",
+			"color": null,
+			"favorite": false,
+			"sealed": false
+		}
+	],
+	"fold": [
+		{
+			"name": "  Work  ",
+			"folded": "work"
+		},
+		{
+			"name": "Émile",
+			"folded": "émile"
+		},
+		{
+			"name": "ÉMILE",
+			"folded": "émile"
+		},
+		{
+			"name": "İstanbul",
+			"folded": "i̇stanbul"
+		},
+		{
+			"name": "ß",
+			"folded": "ß"
+		},
+		{
+			"name": "﻿x﻿",
+			"folded": "x"
+		},
+		{
+			"name": "x",
+			"folded": "x"
+		}
+	],
+	"names": [
+		{
+			"kind": "folder",
+			"parentId": "work",
+			"name": "",
+			"selfId": null,
+			"problem": "empty"
+		},
+		{
+			"kind": "folder",
+			"parentId": "work",
+			"name": "   ",
+			"selfId": null,
+			"problem": "empty"
+		},
+		{
+			"kind": "folder",
+			"parentId": "work",
+			"name": "﻿",
+			"selfId": null,
+			"problem": "empty"
+		},
+		{
+			"kind": "folder",
+			"parentId": "work",
+			"name": "",
+			"selfId": null,
+			"problem": null
+		},
+		{
+			"kind": "folder",
+			"parentId": "work",
+			"name": " Ok　",
+			"selfId": null,
+			"problem": null
+		},
+		{
+			"kind": "folder",
+			"parentId": "work",
+			"name": "  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ",
+			"selfId": null,
+			"problem": null
+		},
+		{
+			"kind": "folder",
+			"parentId": "work",
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"selfId": null,
+			"problem": "too_long"
+		},
+		{
+			"kind": "folder",
+			"parentId": "work",
+			"name": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+			"selfId": null,
+			"problem": null
+		},
+		{
+			"kind": "folder",
+			"parentId": "work",
+			"name": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+			"selfId": null,
+			"problem": "too_long"
+		},
+		{
+			"kind": "folder",
+			"parentId": "work",
+			"name": "a/b",
+			"selfId": null,
+			"problem": "slash"
+		},
+		{
+			"kind": "folder",
+			"parentId": "work",
+			"name": "Clients",
+			"selfId": null,
+			"problem": "duplicate"
+		},
+		{
+			"kind": "folder",
+			"parentId": "work",
+			"name": "clients",
+			"selfId": null,
+			"problem": "duplicate"
+		},
+		{
+			"kind": "folder",
+			"parentId": "work",
+			"name": " CLIENTS ",
+			"selfId": null,
+			"problem": "duplicate"
+		},
+		{
+			"kind": "folder",
+			"parentId": "work",
+			"name": "Clíents",
+			"selfId": null,
+			"problem": null
+		},
+		{
+			"kind": "folder",
+			"parentId": "work",
+			"name": "Clients",
+			"selfId": "clients",
+			"problem": null
+		},
+		{
+			"kind": "folder",
+			"parentId": "home",
+			"name": "Émile",
+			"selfId": null,
+			"problem": "duplicate"
+		},
+		{
+			"kind": "folder",
+			"parentId": "home",
+			"name": "émile",
+			"selfId": null,
+			"problem": "duplicate"
+		},
+		{
+			"kind": "folder",
+			"parentId": "home",
+			"name": "",
+			"selfId": null,
+			"problem": "empty"
+		},
+		{
+			"kind": "folder",
+			"parentId": "home",
+			"name": "Locked",
+			"selfId": null,
+			"problem": null
+		},
+		{
+			"kind": "folder",
+			"parentId": null,
+			"name": "clients",
+			"selfId": null,
+			"problem": "duplicate"
+		},
+		{
+			"kind": "folder",
+			"parentId": null,
+			"name": "Work",
+			"selfId": null,
+			"problem": "duplicate"
+		},
+		{
+			"kind": "folder",
+			"parentId": "clients",
+			"name": "Clients",
+			"selfId": null,
+			"problem": null
+		},
+		{
+			"kind": "label",
+			"parentId": "work",
+			"name": "Clients",
+			"selfId": null,
+			"problem": "duplicate"
+		},
+		{
+			"kind": "label",
+			"parentId": "work",
+			"name": "Other",
+			"selfId": null,
+			"problem": null
+		},
+		{
+			"kind": "label",
+			"parentId": null,
+			"name": "root label",
+			"selfId": null,
+			"problem": "duplicate"
+		},
+		{
+			"kind": "folder",
+			"parentId": null,
+			"name": "İstanbul",
+			"selfId": null,
+			"problem": null
+		},
+		{
+			"kind": "folder",
+			"parentId": null,
+			"name": "ß",
+			"selfId": null,
+			"problem": null
+		}
+	],
+	"levels": [
+		{
+			"id": "work",
+			"level": 1,
+			"height": 3
+		},
+		{
+			"id": "clients",
+			"level": 2,
+			"height": 2
+		},
+		{
+			"id": "acme",
+			"level": 3,
+			"height": 1
+		},
+		{
+			"id": "globex",
+			"level": 3,
+			"height": 1
+		},
+		{
+			"id": "archive",
+			"level": 2,
+			"height": 1
+		},
+		{
+			"id": "home",
+			"level": 1,
+			"height": 2
+		},
+		{
+			"id": "family",
+			"level": 2,
+			"height": 1
+		},
+		{
+			"id": "trips",
+			"level": 2,
+			"height": 1
+		},
+		{
+			"id": "orphan",
+			"level": 1,
+			"height": 1
+		},
+		{
+			"id": "emile-nfc",
+			"level": 2,
+			"height": 1
+		},
+		{
+			"id": "locked",
+			"level": 2,
+			"height": 1
+		},
+		{
+			"id": "label-clients",
+			"level": 2,
+			"height": 1
+		},
+		{
+			"id": "label-root",
+			"level": 1,
+			"height": 1
+		},
+		{
+			"id": "stack",
+			"level": 1,
+			"height": 3
+		},
+		{
+			"id": "stack-child",
+			"level": 2,
+			"height": 2
+		},
+		{
+			"id": "stack-grandchild",
+			"level": 3,
+			"height": 1
+		},
+		{
+			"id": "root-clients",
+			"level": 1,
+			"height": 1
+		},
+		{
+			"id": "d1",
+			"level": 1,
+			"height": 16
+		},
+		{
+			"id": "d2",
+			"level": 2,
+			"height": 15
+		},
+		{
+			"id": "d3",
+			"level": 3,
+			"height": 14
+		},
+		{
+			"id": "d4",
+			"level": 4,
+			"height": 13
+		},
+		{
+			"id": "d5",
+			"level": 5,
+			"height": 12
+		},
+		{
+			"id": "d6",
+			"level": 6,
+			"height": 11
+		},
+		{
+			"id": "d7",
+			"level": 7,
+			"height": 10
+		},
+		{
+			"id": "d8",
+			"level": 8,
+			"height": 9
+		},
+		{
+			"id": "d9",
+			"level": 9,
+			"height": 8
+		},
+		{
+			"id": "d10",
+			"level": 10,
+			"height": 7
+		},
+		{
+			"id": "d11",
+			"level": 11,
+			"height": 6
+		},
+		{
+			"id": "d12",
+			"level": 12,
+			"height": 5
+		},
+		{
+			"id": "d13",
+			"level": 13,
+			"height": 4
+		},
+		{
+			"id": "d14",
+			"level": 14,
+			"height": 3
+		},
+		{
+			"id": "d15",
+			"level": 15,
+			"height": 2
+		},
+		{
+			"id": "d16",
+			"level": 16,
+			"height": 1
+		}
+	],
+	"moves": [
+		{
+			"id": "missing",
+			"parentId": null,
+			"problem": "missing"
+		},
+		{
+			"id": "work",
+			"parentId": "work",
+			"problem": "inside"
+		},
+		{
+			"id": "work",
+			"parentId": "acme",
+			"problem": "inside"
+		},
+		{
+			"id": "clients",
+			"parentId": "acme",
+			"problem": "inside"
+		},
+		{
+			"id": "clients",
+			"parentId": "gone",
+			"problem": "missing"
+		},
+		{
+			"id": "clients",
+			"parentId": "label-root",
+			"problem": "missing"
+		},
+		{
+			"id": "clients",
+			"parentId": "home",
+			"problem": null
+		},
+		{
+			"id": "clients",
+			"parentId": null,
+			"problem": "duplicate"
+		},
+		{
+			"id": "root-clients",
+			"parentId": "work",
+			"problem": "duplicate"
+		},
+		{
+			"id": "acme",
+			"parentId": null,
+			"problem": null
+		},
+		{
+			"id": "stack",
+			"parentId": "d14",
+			"problem": "too_deep"
+		},
+		{
+			"id": "stack",
+			"parentId": "d13",
+			"problem": null
+		},
+		{
+			"id": "stack-child",
+			"parentId": "d14",
+			"problem": null
+		},
+		{
+			"id": "stack-grandchild",
+			"parentId": "d15",
+			"problem": null
+		},
+		{
+			"id": "stack-grandchild",
+			"parentId": "d16",
+			"problem": "too_deep"
+		},
+		{
+			"id": "label-clients",
+			"parentId": "label-root",
+			"problem": null
+		},
+		{
+			"id": "label-clients",
+			"parentId": null,
+			"problem": null
+		},
+		{
+			"id": "d2",
+			"parentId": "d16",
+			"problem": "inside"
+		}
+	],
+	"ambiguous": [
+		{
+			"names": [
+				"Work",
+				"work",
+				"Home"
+			],
+			"folded": [
+				"work"
+			]
+		},
+		{
+			"names": [
+				"Émile",
+				"Émile",
+				"émile"
+			],
+			"folded": [
+				"émile"
+			]
+		},
+		{
+			"names": [
+				" a",
+				"a ",
+				"A"
+			],
+			"folded": [
+				"a"
+			]
+		},
+		{
+			"names": [
+				"One",
+				"Two"
+			],
+			"folded": []
+		},
+		{
+			"names": [
+				"ß",
+				"ss",
+				"SS"
+			],
+			"folded": [
+				"ss"
+			]
+		}
+	]
+}
