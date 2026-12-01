@@ -269,6 +269,8 @@ pub struct Refusal {
     pub details: Details,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tlog: Option<TlogOutcome>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub shared: bool,
 }
 
 impl Refusal {
@@ -277,6 +279,7 @@ impl Refusal {
             code,
             details,
             tlog: None,
+            shared: false,
         }
     }
 }

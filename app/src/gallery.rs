@@ -84,6 +84,7 @@ fn tab_label(tab: GalleryTab) -> &'static str {
         GalleryTab::States => "States",
         GalleryTab::Avatars => "Avatars",
         GalleryTab::Brand => "Brand",
+        GalleryTab::Trust => "Trust",
     }
 }
 
@@ -215,7 +216,8 @@ fn tokens(theme: &Theme, tab: GalleryTab) -> AnyElement {
         | GalleryTab::Overlays
         | GalleryTab::States
         | GalleryTab::Avatars
-        | GalleryTab::Brand => body,
+        | GalleryTab::Brand
+        | GalleryTab::Trust => body,
     }
     .into_any_element()
 }

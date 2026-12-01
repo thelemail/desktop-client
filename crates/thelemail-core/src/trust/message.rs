@@ -111,7 +111,7 @@ fn now_millis() -> i64 {
         .unwrap_or(0)
 }
 
-fn b64_hex(value: &str) -> Option<String> {
+pub(crate) fn b64_hex(value: &str) -> Option<String> {
     let bytes = STANDARD.decode(value).ok()?;
     (!bytes.is_empty()).then(|| bytes.iter().map(|b| format!("{b:02x}")).collect())
 }
@@ -164,6 +164,11 @@ fn directory_trust(outcome: &Outcome<Sender>) -> Option<DirectoryTrust> {
     }
 }
 
+pub(crate) fn iso_seconds_millis(iso: &str) -> Option<i64> {
+    iso.get(..19)
+        .and_then(|s| timestamp_millis(&format!("{s}Z")))
+}
+
 fn external_state(trust: ExternalKeyTrust) -> Option<ExternalKeyState> {
     let status = match trust.status.as_str() {
         "pinned" => ExternalKeyStatus::Pinned,
@@ -171,10 +176,7 @@ fn external_state(trust: ExternalKeyTrust) -> Option<ExternalKeyState> {
         "unverified" => ExternalKeyStatus::Unverified,
         _ => return None,
     };
-    let millis = |iso: &str| {
-        iso.get(..19)
-            .and_then(|s| timestamp_millis(&format!("{s}Z")))
-    };
+    let millis = iso_seconds_millis;
     Some(ExternalKeyState {
         status,
         fingerprint_hex: b64_hex(&trust.fingerprint),

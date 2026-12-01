@@ -281,8 +281,16 @@ async fn resolve(
         .await
         .map_err(Outcome::from)?;
     let (c, id, addr) = (core.clone(), account_id.to_owned(), address.to_owned());
+    let shared = found.shared == Some(true);
     tokio::task::spawn_blocking(move || -> Result<_, Stop> {
-        let verified = verify_lookup(&c, &id, &found, stmt, &addr, &tlog, accept.as_deref())?;
+        let verified = verify_lookup(&c, &id, &found, stmt, &addr, &tlog, accept.as_deref())
+            .map_err(|stop| match stop {
+                Stop::Refused(mut refusal) => {
+                    refusal.shared = shared;
+                    Stop::Refused(refusal)
+                }
+                other => other,
+            })?;
         Ok((found, verified))
     })
     .await

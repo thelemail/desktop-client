@@ -27,6 +27,8 @@ use thelemail_core::api::ApiError;
 use thelemail_core::mailbox::body::{self, BodyError};
 use thelemail_core::mailbox::thread::{self, ThreadView};
 use thelemail_core::mailbox::{self, Lookup, MailFolder, MailRow, Verb};
+use thelemail_core::trust::MessageTrust;
+use thelemail_core::trust::message::{Lookups, derive_with};
 use thelemail_core::{Core, CoreEvent};
 use thelemail_i18n::dates::DateStyle;
 use thelemail_keystore::Broadcast;
@@ -73,6 +75,24 @@ enum ThreadState {
 }
 
 #[derive(Debug, Clone)]
+enum TrustState {
+    Wanted(Option<Rc<MessageTrust>>),
+    Loading(Option<Rc<MessageTrust>>),
+    Ready(Rc<MessageTrust>),
+    Absent,
+}
+
+impl TrustState {
+    fn shown(&self) -> Option<Rc<MessageTrust>> {
+        match self {
+            Self::Wanted(prev) | Self::Loading(prev) => prev.clone(),
+            Self::Ready(trust) => Some(trust.clone()),
+            Self::Absent => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
 pub enum BodyState {
     Loading,
     Ready(body::Body),
@@ -86,6 +106,7 @@ struct Open {
     thread: ThreadState,
     thread_tick: u64,
     bodies: HashMap<String, BodyState>,
+    trust: HashMap<String, TrustState>,
     expanded: HashSet<String>,
     seeded: bool,
     known: HashSet<String>,
@@ -111,6 +132,7 @@ impl Open {
             thread: ThreadState::Pending,
             thread_tick: 0,
             bodies: HashMap::new(),
+            trust: HashMap::new(),
             expanded: HashSet::new(),
             seeded: false,
             known: HashSet::new(),
@@ -201,9 +223,13 @@ impl Reader {
                 this.stale = true;
                 cx.notify();
             }
+            HubEvent::Core(CoreEvent::TrustChanged { account_id, ids })
+                if *account_id == this.account_id =>
+            {
+                this.trust_changed(ids, cx);
+            }
             HubEvent::Core(
                 CoreEvent::SettingsChanged { account_id }
-                | CoreEvent::TrustChanged { account_id, .. }
                 | CoreEvent::AvatarsChanged { account_id, .. },
             ) if *account_id == this.account_id => cx.notify(),
             _ => {}
@@ -501,6 +527,11 @@ impl Reader {
         if let Some(row) = core.mailbox().find_any(&self.account_id, &open.id) {
             open.row = Some(row);
         }
+        for state in open.trust.values_mut() {
+            if matches!(state, TrustState::Absent) {
+                *state = TrustState::Wanted(None);
+            }
+        }
         if let Some(view) = open.thread() {
             let root = view.root.clone().unwrap_or_else(|| view.seed.clone());
             let tick = core.mailbox().thread_tick(&self.account_id, &root);
@@ -598,6 +629,91 @@ impl Reader {
                 },
             );
         }
+    }
+
+    fn trust_ids(&self) -> Vec<String> {
+        let Some(open) = &self.open else {
+            return Vec::new();
+        };
+        match open.thread() {
+            Some(view) if view.entries.len() > 1 => view
+                .entries
+                .iter()
+                .filter(|e| !e.me && !e.row.is_fallback())
+                .map(|e| e.row.id.clone())
+                .collect(),
+            _ => vec![open.id.clone()],
+        }
+    }
+
+    fn ensure_trust(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        for id in self.trust_ids() {
+            let Some(open) = self.open.as_mut() else {
+                return;
+            };
+            let prev = match open.trust.get(&id) {
+                None => None,
+                Some(TrustState::Wanted(prev)) => prev.clone(),
+                Some(_) => continue,
+            };
+            open.trust.insert(id.clone(), TrustState::Loading(prev));
+            let core = Self::core(cx);
+            let account = self.account_id.clone();
+            let target = id.clone();
+            self.request(
+                window,
+                cx,
+                async move { derive_with(&core, &account, &target, &mut Lookups::default()).await },
+                move |this, derived, _, cx| {
+                    let Some(open) = this.open.as_mut() else {
+                        return;
+                    };
+                    let state = match derived {
+                        Ok(Some(d)) => TrustState::Ready(Rc::new(d.trust)),
+                        Ok(None) => TrustState::Absent,
+                        Err(err) => {
+                            tracing::warn!("reader: trust for a message failed: {err}");
+                            TrustState::Absent
+                        }
+                    };
+                    if !matches!(open.trust.get(&id), Some(TrustState::Wanted(_))) {
+                        open.trust.insert(id, state);
+                    }
+                    cx.notify();
+                },
+            );
+        }
+    }
+
+    fn trust_changed(&mut self, ids: &[String], cx: &mut Context<Self>) {
+        let Some(open) = self.open.as_mut() else {
+            return;
+        };
+        for id in ids {
+            if let Some(state) = open.trust.get_mut(id) {
+                *state = TrustState::Wanted(state.shown());
+            }
+        }
+        cx.notify();
+    }
+
+    fn accept_key(&mut self, address: String, pending: crate::mail::trust::Pending, cx: &mut App) {
+        let core = Self::core(cx);
+        let account = self.account_id.clone();
+        let (tx, rx) = async_channel::bounded(1);
+        cx.global::<Services>().runtime().spawn(async move {
+            let accepted =
+                thelemail_core::trust::accept_key_change(&core, &account, &address).await;
+            if let Err(stop) = &accepted {
+                tracing::warn!("reader: accepting a key change stopped: {stop:?}");
+            }
+            let _ = tx.send(accepted.is_ok()).await;
+        });
+        cx.spawn(async move |cx| {
+            let accepted = rx.recv().await.unwrap_or(false);
+            cx.update(|cx| pending.finish(accepted, cx));
+        })
+        .detach();
     }
 
     fn retry_body(&mut self, id: &str, cx: &mut Context<Self>) {
@@ -748,6 +864,7 @@ impl Render for Reader {
             self.reopen(window, cx);
         }
         self.ensure_bodies(window, cx);
+        self.ensure_trust(window, cx);
         if self.open.as_ref().is_some_and(|o| !o.marked) {
             self.schedule_mark(window, cx);
         }
