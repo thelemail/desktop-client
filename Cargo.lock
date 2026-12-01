@@ -9156,6 +9156,7 @@ dependencies = [
  "thelemail-api",
  "thelemail-body",
  "thelemail-core",
+ "thelemail-editor",
  "thelemail-i18n",
  "thelemail-keystore",
  "thelemail-render",
@@ -9397,9 +9398,11 @@ version = "0.24.0"
 dependencies = [
  "gpui-kit",
  "serde_json",
+ "thelemail-editor",
  "thelemail-i18n",
  "thelemail-state",
  "tracing",
+ "unicode-segmentation",
 ]
 
 [[package]]
