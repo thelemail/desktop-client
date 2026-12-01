@@ -1488,3 +1488,131 @@ fn an_open_row_that_left_the_list_stays_in_place() {
         2
     );
 }
+
+#[tokio::test]
+async fn a_thread_keeps_messages_whose_preview_cannot_be_opened() {
+    let rig = Rig::new().await;
+    rig.script.on(
+        "GET",
+        "/v1/messages/m2/thread",
+        json(
+            "200 OK",
+            &j!({
+                "threadRootId": "m1",
+                "items": [
+                    item("m1", "2026-08-20T12:00:00Z", j!({"threadRootId": "m1"})),
+                    item("m2", "2026-08-21T12:00:00Z", j!({"threadRootId": "m1", "encryptedPreview": "!!"})),
+                ],
+            })
+            .to_string(),
+        ),
+    );
+    let view = thread::hydrate(&rig.core, ACCOUNT, "m2")
+        .await
+        .expect("thread")
+        .expect("items");
+    let sealed: Vec<_> = view
+        .entries
+        .iter()
+        .map(|e| (e.row.id.as_str(), e.row.sealed.clone()))
+        .collect();
+    assert_eq!(
+        sealed,
+        [
+            (
+                "m1",
+                row::Sealed::Failed {
+                    code: "missing_preview".into()
+                }
+            ),
+            (
+                "m2",
+                row::Sealed::Failed {
+                    code: "invalid_ciphertext".into()
+                }
+            ),
+        ]
+    );
+    assert_eq!(view.seed, "m2");
+}
+
+#[tokio::test]
+async fn a_cached_thread_comes_from_the_mirror_without_a_request() {
+    let rig = Rig::new().await.with_mirror();
+    rig.mirror_row("a1", "inbox", "2026-08-20T12:00:00Z");
+    rig.mirror_row("a2", "inbox", "2026-08-21T12:00:00Z");
+    rig.mirror_sql("UPDATE messages SET thread_root_id = 'a1'");
+    let view = thread::cached(&rig.core, ACCOUNT, "a2")
+        .await
+        .expect("cached");
+    assert!(view.from_mirror);
+    assert_eq!(view.seed, "a2");
+    assert_eq!(
+        view.entries
+            .iter()
+            .map(|e| e.row.id.as_str())
+            .collect::<Vec<_>>(),
+        ["a1", "a2"]
+    );
+    assert!(
+        thread::cached(&rig.core, ACCOUNT, "elsewhere")
+            .await
+            .is_none()
+    );
+    assert!(rig.stub.requests().is_empty());
+}
+
+#[tokio::test]
+async fn a_mirrored_body_opens_without_a_request() {
+    let rig = Rig::new().await.with_mirror();
+    rig.mirror_row("b1", "inbox", "2026-08-20T12:00:00Z");
+    rig.mirror_sql(
+        "INSERT INTO bodies (rowid, mime, plain_text, size_bytes, last_access) \
+         SELECT rowid, CAST('Content-Type: text/plain; charset=utf-8\r\n\r\nSee you at noon.\r\n' AS BLOB), \
+         'See you at noon.', 60, '2026-08-31T10:00:00Z' FROM messages WHERE id = 'b1'",
+    );
+    let loaded = body::load(&rig.core, ACCOUNT, "b1", Default::default())
+        .await
+        .expect("body");
+    assert!(loaded.cached);
+    assert!(
+        loaded
+            .rendered
+            .content_text
+            .as_deref()
+            .is_some_and(|t| t.contains("See you at noon."))
+    );
+    assert!(rig.stub.requests().is_empty());
+}
+
+#[tokio::test]
+async fn a_body_tells_a_deleted_message_from_a_failed_decrypt() {
+    let rig = Rig::new().await;
+    rig.script.on(
+        "GET",
+        "/v1/messages/gone",
+        error("404 Not Found", "not_found"),
+    );
+    for _ in 0..3 {
+        rig.script
+            .on(
+                "GET",
+                "/v1/messages/bad",
+                json(
+                    "200 OK",
+                    r#"{"body":{"path":"/blobs/bad"},"attachments":[]}"#,
+                ),
+            )
+            .on("GET", "/blobs/bad", json("200 OK", "garbage"));
+    }
+    assert_eq!(
+        body::load(&rig.core, ACCOUNT, "gone", Default::default()).await,
+        Err(body::BodyError::Missing)
+    );
+    let failed = body::load(&rig.core, ACCOUNT, "bad", Default::default()).await;
+    assert!(
+        matches!(failed, Err(body::BodyError::Decrypt(_))),
+        "{failed:?}"
+    );
+    assert_eq!(rig.hits("/blobs/bad"), 3);
+}

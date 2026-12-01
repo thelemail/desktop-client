@@ -27,6 +27,7 @@ sha2.workspace = true
 thelemail-api = { path = "../thelemail-api" }
 thelemail-i18n = { path = "../thelemail-i18n" }
 thelemail-mime = { path = "../thelemail-mime" }
+thelemail-render = { path = "../thelemail-render" }
 thelemail-keystore = { path = "../thelemail-keystore" }
 thelemail-store = { path = "../thelemail-store" }
 thelemail-state = { path = "../thelemail-state" }

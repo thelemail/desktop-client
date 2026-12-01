@@ -2374,3 +2374,69 @@ async fn poll_changes(
 
     Ok(arrivals)
 }
+
+#[derive(Debug)]
+pub(crate) enum ReaderFault {
+    Api(ApiError),
+    Decrypt(String),
+}
+
+pub(crate) async fn reader_body(
+    core: &Arc<Core>,
+    account_id: &str,
+    message_id: &str,
+    store: bool,
+) -> Result<Vec<u8>, ReaderFault> {
+    let api = core.api();
+    let detail: MessageDetailResponse = api
+        .json(
+            account_id,
+            Call::get(format!("/v1/messages/{}", urlencode(message_id))),
+        )
+        .await
+        .map_err(ReaderFault::Api)?;
+    let url = api
+        .net()
+        .config()
+        .api_base
+        .join(&detail.body.path)
+        .map_err(|_| ReaderFault::Api(ApiError::Request))?;
+    let resp = api
+        .send(account_id, Call::blob(url.to_string()))
+        .await
+        .map_err(ReaderFault::Api)?;
+    let ks = core.keystore();
+    let plain = ks
+        .decrypt_bytes(account_id, &resp.body, None)
+        .map_err(|code| ReaderFault::Decrypt(code.to_owned()))?;
+    let mime = unwrap_pgp_layers(ks, account_id, plain).map_err(ReaderFault::Decrypt)?;
+    if store {
+        let attachment_ids = detail
+            .attachments
+            .into_iter()
+            .map(|a| (a.id, a.ordinal, a.is_inline))
+            .collect();
+        let stored = core.mirror().with_conn(account_id, |conn| {
+            let rowid: i64 = conn
+                .query_row(
+                    "SELECT rowid FROM messages WHERE id = ?1 AND deleted = 0 \
+                     AND signature_verdict IS NULL",
+                    [message_id],
+                    |row| row.get(0),
+                )
+                .map_err(|e| e.to_string())?;
+            let body = FetchedBody {
+                rowid,
+                verdict: None,
+                extracted: thelemail_mime::extract(&mime, thelemail_mime::DEFAULT_MAX_TEXT_BYTES),
+                mime: mime.clone(),
+                attachment_ids,
+            };
+            store_bodies(conn, std::slice::from_ref(&body))
+        });
+        if let Err(err) = stored {
+            tracing::debug!("reader: body for {message_id} not stored: {err}");
+        }
+    }
+    Ok(mime)
+}

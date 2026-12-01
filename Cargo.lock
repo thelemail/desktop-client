@@ -8324,6 +8324,7 @@ dependencies = [
  "thelemail-i18n",
  "thelemail-keystore",
  "thelemail-mime",
+ "thelemail-render",
  "thelemail-state",
  "thelemail-store",
  "thelemail-trust",
