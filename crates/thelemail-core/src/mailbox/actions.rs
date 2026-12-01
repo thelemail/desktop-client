@@ -456,13 +456,15 @@ pub async fn act_many(
     ids: &[String],
     verb: Verb,
 ) -> BulkOutcome {
-    let results: Vec<_> = stream::iter(ids.iter().map(|id| {
-        let verb = verb.clone();
-        async move { act(core, account_id, id, verb).await }
-    }))
-    .buffered(BULK_PARALLEL)
-    .collect()
-    .await;
+    let jobs: Vec<_> = ids
+        .iter()
+        .cloned()
+        .map(|id| {
+            let verb = verb.clone();
+            async move { act(core, account_id, &id, verb).await }
+        })
+        .collect();
+    let results: Vec<_> = stream::iter(jobs).buffered(BULK_PARALLEL).collect().await;
     let mut out = BulkOutcome::default();
     for result in results {
         match result {
