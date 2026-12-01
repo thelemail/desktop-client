@@ -20,7 +20,7 @@ use super::surface::{SurfaceKey, doc_theme};
 pub const TILE: f32 = 512.0;
 const MIN_HEIGHT: f32 = 60.0;
 const PREFETCH: u32 = 1;
-const KEEP: u32 = 3;
+const KEEP: u32 = 1;
 const CLICK_SLOP: f32 = 4.0;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -39,11 +39,13 @@ pub struct BlitzBody {
     body: Option<Body>,
     metrics: Option<Metrics>,
     opening: bool,
+    started: Option<std::time::Instant>,
     failed: bool,
     width: f32,
     theme: thelemail_render::Theme,
     tiles: HashMap<u32, Painted>,
     pending: HashSet<u32>,
+    retired: Vec<Arc<RenderImage>>,
     scale: f32,
     generation: u64,
     geometry: Rc<Cell<Geometry>>,
@@ -70,11 +72,13 @@ impl BlitzBody {
             body: None,
             metrics: None,
             opening: false,
+            started: None,
             failed: false,
             width: 0.0,
             theme,
             tiles: HashMap::new(),
             pending: HashSet::new(),
+            retired: Vec::new(),
             scale: 0.0,
             generation: 0,
             geometry: Rc::new(Cell::new(Geometry::default())),
@@ -120,8 +124,15 @@ impl BlitzBody {
 
     fn reset_tiles(&mut self) {
         self.generation += 1;
-        self.tiles.clear();
+        self.retired
+            .extend(self.tiles.drain().map(|(_, painted)| painted.image));
         self.pending.clear();
+    }
+
+    pub fn take_images(&mut self) -> Vec<Arc<RenderImage>> {
+        let mut images = std::mem::take(&mut self.retired);
+        images.extend(self.tiles.drain().map(|(_, painted)| painted.image));
+        images
     }
 }
 
@@ -160,6 +171,7 @@ pub fn sync(
             return;
         }
         view.opening = true;
+        view.started = Some(std::time::Instant::now());
         view.width = width;
         view.theme = wanted;
         let src = view.src.as_ref().clone();
@@ -229,8 +241,20 @@ pub fn sync(
     };
     let lo = first.saturating_sub(PREFETCH);
     let hi = (last + PREFETCH).min(((height / TILE).ceil() as u32).saturating_sub(1));
-    view.tiles
-        .retain(|index, _| *index + KEEP >= first && *index <= last + KEEP);
+    let evicted: Vec<u32> = view
+        .tiles
+        .keys()
+        .copied()
+        .filter(|index| *index + KEEP < first || *index > last + KEEP)
+        .collect();
+    for index in evicted {
+        if let Some(painted) = view.tiles.remove(&index) {
+            view.retired.push(painted.image);
+        }
+    }
+    for image in std::mem::take(&mut view.retired) {
+        cx.drop_image(image, Some(window));
+    }
     let generation = view.generation;
     for index in lo..=hi {
         let fresh = view
@@ -255,7 +279,15 @@ pub fn sync(
                 with(reader, &key, |view| {
                     view.pending.remove(&index);
                     if let Some(image) = image {
-                        view.tiles.insert(index, Painted { generation, image });
+                        if let Some(old) = view.tiles.insert(index, Painted { generation, image }) {
+                            view.retired.push(old.image);
+                        }
+                        if let Some(started) = view.started.take() {
+                            tracing::info!(
+                                "reader: plain body painted in {:.1} ms",
+                                started.elapsed().as_secs_f64() * 1000.0
+                            );
+                        }
                     }
                 });
                 cx.notify();

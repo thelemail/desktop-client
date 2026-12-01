@@ -89,6 +89,12 @@ impl Reader {
             rendered.src_doc.clone()
         };
         let designed = thelemail_render::is_designed_doc(&src);
+        if let Some(mut old) = open.surfaces.remove(key) {
+            self.retired.extend(old.surface.take_images());
+        }
+        let Some(open) = self.open.as_mut() else {
+            return false;
+        };
         open.surfaces.insert(
             key.clone(),
             Mounted {
@@ -118,7 +124,17 @@ impl Reader {
         let Some(open) = self.open.as_mut() else {
             return;
         };
-        open.surfaces.retain(|key, _| wanted.contains(key));
+        let gone: Vec<SurfaceKey> = open
+            .surfaces
+            .keys()
+            .filter(|key| !wanted.contains(key))
+            .cloned()
+            .collect();
+        for key in gone {
+            if let Some(mut old) = open.surfaces.remove(&key) {
+                self.retired.extend(old.surface.take_images());
+            }
+        }
     }
 
     pub(super) fn surface_sync(
@@ -141,6 +157,12 @@ impl Reader {
             return Some(view.ready() || view.failed());
         }
         self.web_slot(key).map(|slot| slot.ready())
+    }
+
+    pub(super) fn drop_retired(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        for image in std::mem::take(&mut self.retired) {
+            cx.drop_image(image, Some(window));
+        }
     }
 
     pub(super) fn bodies_settled(&self) -> bool {
@@ -230,7 +252,7 @@ impl Reader {
         };
         cx.spawn(async move |_, cx| {
             if let Some(text) = body.selected_text().await {
-                let _ = cx.update(|cx| cx.write_to_clipboard(ClipboardItem::new_string(text)));
+                cx.update(|cx| cx.write_to_clipboard(ClipboardItem::new_string(text)));
             }
         })
         .detach();

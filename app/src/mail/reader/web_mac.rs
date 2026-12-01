@@ -19,9 +19,11 @@ const RULES_ID: &str = "thelemail-body-v2";
 
 const RULES: &str = r#"[{"trigger":{"url-filter":".*","resource-type":["image","style-sheet","script","font","raw","svg-document","media","ping","fetch","websocket","other"]},"action":{"type":"block"}},{"trigger":{"url-filter":"^thelemail-body:"},"action":{"type":"ignore-previous-rules"}},{"trigger":{"url-filter":"^data:"},"action":{"type":"ignore-previous-rules"}}]"#;
 
+type Waiter = Box<dyn FnOnce(bool)>;
+
 thread_local! {
     static COMPILED: RefCell<Option<Retained<WKContentRuleList>>> = const { RefCell::new(None) };
-    static WAITING: RefCell<Vec<Box<dyn FnOnce(bool)>>> = RefCell::new(Vec::new());
+    static WAITING: RefCell<Vec<Waiter>> = RefCell::new(Vec::new());
     static COMPILING: Cell<bool> = const { Cell::new(false) };
 }
 
@@ -200,12 +202,12 @@ fn decode_png(bytes: &[u8]) -> Option<Pixels32> {
     let mut bgra = Vec::with_capacity((w * h * 4) as usize);
     match info.color_type {
         png::ColorType::Rgba => {
-            for px in buf[..info.buffer_size()].chunks_exact(4) {
+            for px in buf[..info.buffer_size()].as_chunks::<4>().0 {
                 bgra.extend_from_slice(&[px[2], px[1], px[0], px[3]]);
             }
         }
         png::ColorType::Rgb => {
-            for px in buf[..info.buffer_size()].chunks_exact(3) {
+            for px in buf[..info.buffer_size()].as_chunks::<3>().0 {
                 bgra.extend_from_slice(&[px[2], px[1], px[0], 255]);
             }
         }

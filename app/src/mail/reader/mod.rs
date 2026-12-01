@@ -157,6 +157,7 @@ pub struct Reader {
     link_pill: Option<String>,
     find: Option<find::FindBar>,
     printer: Option<print::Printer>,
+    retired: Vec<Arc<gpui_kit::RenderImage>>,
     _events: Subscription,
     _tick: Task<()>,
 }
@@ -249,6 +250,7 @@ impl Reader {
             link_pill: None,
             find: None,
             printer: None,
+            retired: Vec::new(),
             _events: events,
             _tick: tick,
         }
@@ -329,7 +331,11 @@ impl Reader {
         match id {
             Some(id) => self.start(id, window, cx),
             None => {
-                self.open = None;
+                if let Some(mut open) = self.open.take() {
+                    for (_, mut mounted) in open.surfaces.drain() {
+                        self.retired.extend(mounted.surface.take_images());
+                    }
+                }
                 self.ticket = None;
                 self.web = None;
             }
@@ -339,6 +345,11 @@ impl Reader {
     fn start(&mut self, id: String, window: &mut Window, cx: &mut Context<Self>) {
         let core = Self::core(cx);
         let row = core.mailbox().find_any(&self.account_id, &id);
+        if let Some(mut open) = self.open.take() {
+            for (_, mut mounted) in open.surfaces.drain() {
+                self.retired.extend(mounted.surface.take_images());
+            }
+        }
         self.open = Some(Open::new(id.clone(), row));
         self.ticket = Some(bridge::ticket(cx, &self.account_id, Scope::Reader));
         self.scroll
@@ -742,6 +753,7 @@ impl Render for Reader {
         }
         self.log_paint(window);
         self.unmount_hidden();
+        self.drop_retired(window, cx);
         let theme = *cx.tokens();
         let content = view::render(self, theme, window, cx);
         web_body::frame(self, theme, window, cx);

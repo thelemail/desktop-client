@@ -43,16 +43,23 @@ pub fn doc_theme(theme: Theme) -> thelemail_render::Theme {
 }
 
 pub enum Surface {
-    Blitz(BlitzBody),
+    Blitz(Box<BlitzBody>),
     Web(super::web_body::WebSlot),
 }
 
 impl Surface {
+    pub fn take_images(&mut self) -> Vec<Arc<gpui_kit::RenderImage>> {
+        match self {
+            Surface::Blitz(view) => view.take_images(),
+            Surface::Web(slot) => slot.take_images(),
+        }
+    }
+
     pub fn new(src: Arc<String>, designed: bool, theme: Theme) -> Self {
         if designed {
             Surface::Web(super::web_body::WebSlot::new(src))
         } else {
-            Surface::Blitz(BlitzBody::new(src, doc_theme(theme)))
+            Surface::Blitz(Box::new(BlitzBody::new(src, doc_theme(theme))))
         }
     }
 }

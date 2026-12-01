@@ -68,6 +68,14 @@ impl WebSlot {
         (geometry.bounds.size.width > px(0.0)).then_some(geometry.bounds.origin.y)
     }
 
+    pub fn take_images(&mut self) -> Vec<Arc<RenderImage>> {
+        self.snapshot
+            .take()
+            .map(|(image, _, _)| image)
+            .into_iter()
+            .collect()
+    }
+
     pub fn src(&self) -> &str {
         &self.src
     }
@@ -91,11 +99,14 @@ pub struct WebHost {
     served: Arc<Mutex<Served>>,
     bound: Option<SurfaceKey>,
     token: u64,
+    started: Option<std::time::Instant>,
     loaded: bool,
     measuring: bool,
     covered: bool,
     hover_busy: bool,
     snapshot_busy: bool,
+    settled: Option<(Bounds<Pixels>, std::time::Instant)>,
+    snapped: Option<Bounds<Pixels>>,
     #[cfg(target_os = "macos")]
     _monitor: super::web_mac::Monitor,
     _pump: Task<()>,
@@ -243,11 +254,14 @@ impl WebHost {
             served,
             bound: None,
             token: 0,
+            started: None,
             loaded: false,
             measuring: false,
             covered: false,
             hover_busy: false,
             snapshot_busy: false,
+            settled: None,
+            snapped: None,
             _monitor: monitor,
             _pump: pump,
             _pointer: pointer,
@@ -268,6 +282,9 @@ impl WebHost {
             served.current = uri.clone();
         }
         self.bound = Some(key.clone());
+        self.snapped = None;
+        self.settled = None;
+        self.started = Some(std::time::Instant::now());
         self.loaded = false;
         self.measuring = false;
         #[cfg(target_os = "macos")]
@@ -339,17 +356,22 @@ fn measure(reader: &mut Reader, window: &mut Window, cx: &mut Context<Reader>) {
     }
     cx.spawn_in(window, async move |this, cx| {
         let out = rx.recv().await.unwrap_or_default();
-        let _ = this.update_in(cx, |reader, window, cx| {
+        let _ = this.update(cx, |reader, cx| {
             let measured = parse_fit(&out);
             if let Some(host) = reader.web.as_mut() {
                 host.measuring = false;
+                if let Some(started) = host.started.take() {
+                    tracing::info!(
+                        "reader: designed body ready in {:.1} ms",
+                        started.elapsed().as_secs_f64() * 1000.0
+                    );
+                }
             }
             if let Some(slot) = reader.web_slot(&key)
                 && let Some(height) = measured
             {
                 slot.height = Some(height.max(MIN_HEIGHT));
             }
-            take_snapshot(reader, window, cx);
             cx.notify();
         });
     })
@@ -399,8 +421,10 @@ fn take_snapshot(reader: &mut Reader, window: &mut Window, cx: &mut Context<Read
                 if let Some(host) = reader.web.as_mut() {
                     host.snapshot_busy = false;
                 }
-                if let (Some(slot), Some(image)) = (reader.web_slot(&key), image) {
-                    slot.snapshot = Some((image, top, height));
+                if let (Some(slot), Some(image)) = (reader.web_slot(&key), image)
+                    && let Some((old, _, _)) = slot.snapshot.replace((image, top, height))
+                {
+                    reader.retired.push(old);
                 }
                 cx.notify();
             });
@@ -582,6 +606,49 @@ pub fn frame(reader: &mut Reader, theme: Theme, window: &mut Window, cx: &mut Co
     {
         host.covered = covered;
         cx.notify();
+    }
+    keep_snapshot(reader, window, cx);
+}
+
+const SETTLE: std::time::Duration = std::time::Duration::from_millis(200);
+
+fn keep_snapshot(reader: &mut Reader, window: &mut Window, cx: &mut Context<Reader>) {
+    let Some(key) = reader
+        .web
+        .as_ref()
+        .filter(|host| host.loaded && !host.covered && !host.snapshot_busy)
+        .and_then(|host| host.bound.clone())
+    else {
+        return;
+    };
+    let Some(visible) = reader
+        .web_slot(&key)
+        .filter(|slot| slot.height.is_some())
+        .map(|slot| slot.geometry.get().visible())
+        .filter(|visible| !visible.is_empty())
+    else {
+        return;
+    };
+    let Some(host) = reader.web.as_mut() else {
+        return;
+    };
+    if host.snapped == Some(visible) {
+        return;
+    }
+    match host.settled {
+        Some((at, since)) if at == visible && since.elapsed() >= SETTLE => {
+            host.snapped = Some(visible);
+            take_snapshot(reader, window, cx);
+        }
+        Some((at, _)) if at == visible => {}
+        _ => {
+            host.settled = Some((visible, std::time::Instant::now()));
+            cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(SETTLE).await;
+                let _ = this.update(cx, |_, cx| cx.notify());
+            })
+            .detach();
+        }
     }
 }
 
