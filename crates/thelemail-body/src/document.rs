@@ -70,6 +70,7 @@ pub struct BodyDocument {
     theme: Theme,
     width: f32,
     zoom: f32,
+    scale: f32,
     designed: bool,
     height: f32,
     natural_width: f32,
@@ -90,7 +91,7 @@ fn theme_value(theme: Theme) -> &'static str {
 }
 
 impl BodyDocument {
-    pub fn new(src_doc: &str, theme: Theme, width: f32) -> Self {
+    pub fn new(src_doc: &str, theme: Theme, width: f32, scale: f32) -> Self {
         let log = Arc::new(NetLog::default());
         let config = DocumentConfig {
             viewport: Some(Viewport::new(1, 1, 1.0, color_scheme(theme))),
@@ -106,6 +107,7 @@ impl BodyDocument {
             theme,
             width: 0.0,
             zoom: 1.0,
+            scale: scale.clamp(0.5, 4.0),
             designed: is_designed_doc(src_doc),
             height: 0.0,
             natural_width: 0.0,
@@ -146,10 +148,23 @@ impl BodyDocument {
         &self.doc
     }
 
+    pub fn scale(&self) -> f32 {
+        self.scale
+    }
+
+    pub fn set_scale(&mut self, scale: f32) {
+        let scale = scale.clamp(0.5, 4.0);
+        if (scale - self.scale).abs() > f32::EPSILON {
+            self.scale = scale;
+            let width = self.width;
+            self.set_width(width);
+        }
+    }
+
     fn lay_out(&mut self, layout_width: f32, layout_height: f32) {
-        let width = layout_width.ceil().max(1.0) as u32;
-        let height = layout_height.ceil().max(1.0) as u32;
-        let mut viewport = Viewport::new(width, height, 1.0, color_scheme(self.theme));
+        let width = (layout_width * self.scale).ceil().max(1.0) as u32;
+        let height = (layout_height * self.scale).ceil().max(1.0) as u32;
+        let mut viewport = Viewport::new(width, height, self.scale, color_scheme(self.theme));
         viewport.zoom = 1.0;
         self.doc.set_viewport(viewport);
         self.doc.handle_messages();
@@ -162,8 +177,8 @@ impl BodyDocument {
         };
         let layout = root.final_layout();
         let overflow = root.scrollable_overflow();
-        let width = layout.size.width.max(overflow.x1 as f32);
-        let height = layout.size.height.max(overflow.y1 as f32);
+        let width = layout.size.width.max(overflow.x1 as f32) / self.scale;
+        let height = layout.size.height.max(overflow.y1 as f32) / self.scale;
         (width, height)
     }
 
@@ -217,6 +232,8 @@ impl BodyDocument {
     }
 
     pub fn paint_tile(&mut self, top: f32, height: f32, scale: f32) -> Tile {
+        self.set_scale(scale);
+        let scale = self.scale;
         let device = f64::from(scale * self.zoom);
         let width_px = (self.width * scale).ceil().clamp(1.0, 16_384.0) as u32;
         let height_px = (height * scale).ceil().clamp(1.0, 16_384.0) as u32;

@@ -36,6 +36,7 @@ enum Job {
         src_doc: String,
         theme: Theme,
         width: f32,
+        scale: f32,
         reply: Reply<Metrics>,
     },
     Close(u64),
@@ -78,9 +79,10 @@ fn run(jobs: Receiver<Job>) {
                 src_doc,
                 theme,
                 width,
+                scale,
                 reply,
             } => {
-                let doc = BodyDocument::new(&src_doc, theme, width);
+                let doc = BodyDocument::new(&src_doc, theme, width, scale);
                 let _ = reply.try_send(metrics(&doc));
                 docs.insert(id, doc);
             }
@@ -222,6 +224,7 @@ impl Body {
         src_doc: String,
         theme: Theme,
         width: f32,
+        scale: f32,
     ) -> impl Future<Output = Option<(Body, Metrics)>> + 'static {
         let id = ENGINE.next.fetch_add(1, Ordering::Relaxed);
         let body = Body {
@@ -232,6 +235,7 @@ impl Body {
             src_doc,
             theme,
             width,
+            scale,
             reply,
         });
         async move { answer.await.map(|metrics| (body, metrics)) }
