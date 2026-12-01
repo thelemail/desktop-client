@@ -9,6 +9,7 @@ license.workspace = true
 devroot = ["thelemail-trust/devroot"]
 
 [dependencies]
+async-channel.workspace = true
 base64.workspace = true
 bip39 = { version = "3", default-features = false }
 futures-util = "0.3"
@@ -28,6 +29,7 @@ sha2.workspace = true
 thelemail-api = { path = "../thelemail-api" }
 thelemail-i18n = { path = "../thelemail-i18n" }
 thelemail-mime = { path = "../thelemail-mime" }
+thelemail-preview-host = { path = "../thelemail-preview-host" }
 thelemail-render = { path = "../thelemail-render" }
 thelemail-keystore = { path = "../thelemail-keystore" }
 thelemail-store = { path = "../thelemail-store" }
