@@ -527,6 +527,11 @@ impl Reader {
         if let Some(row) = core.mailbox().find_any(&self.account_id, &open.id) {
             open.row = Some(row);
         }
+        for state in open.trust.values_mut() {
+            if matches!(state, TrustState::Absent) {
+                *state = TrustState::Wanted(None);
+            }
+        }
         if let Some(view) = open.thread() {
             let root = view.root.clone().unwrap_or_else(|| view.seed.clone());
             let tick = core.mailbox().thread_tick(&self.account_id, &root);
