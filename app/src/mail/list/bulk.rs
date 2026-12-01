@@ -449,9 +449,12 @@ impl MessageList {
                 } else {
                     Default::default()
                 },
-                current_folder: None,
-                hide_inbox: false,
-                hide_archive: false,
+                current_folder: match &self.folder {
+                    MailFolder::Folder(id) => Some(id.clone()),
+                    _ => None,
+                },
+                hide_inbox: self.folder.is(SystemFolder::Inbox),
+                hide_archive: self.folder.is(SystemFolder::Archive),
                 scope: Some(m::mail_scope_query(matching.count.units, &view)),
                 future: true,
             },

@@ -153,10 +153,8 @@ fn bulk_bar(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -> 
         .child(div().flex_none().pr(px(6.0)).child(toggle))
         .child(
             div()
-                .min_w_0()
-                .overflow_hidden()
+                .flex_none()
                 .whitespace_nowrap()
-                .text_ellipsis()
                 .mr(px(6.0))
                 .font_family(FONT_SANS.name)
                 .text_size(px(13.0 * FONT_SANS.size_adjust))
