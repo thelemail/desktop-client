@@ -1,4 +1,5 @@
 pub mod avatars;
+pub mod collections;
 pub mod counts;
 pub mod db;
 pub mod directory;

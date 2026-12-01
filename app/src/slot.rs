@@ -1,5 +1,5 @@
 use gpui_kit::App;
-use thelemail_core::{counts, mirror, realtime, scheduled, session};
+use thelemail_core::{collections, counts, mirror, realtime, scheduled, session};
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
 
@@ -30,6 +30,7 @@ impl SlotServices {
                 let rows = counts::snapshot(&opening, &opened_id);
                 counts::restore(&opening, &opened_id, &rows);
                 scheduled::restore(&opening, &opened_id, &rows);
+                collections::restore(&opening, &opened_id);
                 Ok::<_, String>(())
             })
             .await;
