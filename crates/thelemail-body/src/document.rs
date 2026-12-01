@@ -39,7 +39,7 @@ pub struct Rect {
 pub struct Tile {
     pub width: u32,
     pub height: u32,
-    pub rgba: Vec<u8>,
+    pub bgra: Vec<u8>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -233,10 +233,11 @@ impl BodyDocument {
         );
         self.doc
             .set_viewport_scroll(blitz_dom::Point { x: 0.0, y: 0.0 });
+        to_straight_bgra(&mut rgba);
         Tile {
             width: width_px,
             height: height_px,
-            rgba,
+            bgra: rgba,
         }
     }
 
@@ -510,6 +511,18 @@ impl BodyDocument {
             });
         }
         out
+    }
+}
+
+pub(crate) fn to_straight_bgra(pixels: &mut [u8]) {
+    for pixel in pixels.chunks_exact_mut(4) {
+        let alpha = u16::from(pixel[3]);
+        if alpha != 0 && alpha != 255 {
+            for channel in &mut pixel[..3] {
+                *channel = ((u16::from(*channel) * 255 + alpha / 2) / alpha).min(255) as u8;
+            }
+        }
+        pixel.swap(0, 2);
     }
 }
 

@@ -1,7 +1,7 @@
 use serde::Deserialize;
 use thelemail_render::{BodySource, RenderOptions, Theme, build_src_doc, render_body};
 
-use crate::document::{match_ranges, word_bounds};
+use crate::document::{match_ranges, to_straight_bgra, word_bounds};
 use crate::{BodyDocument, OutlineRole};
 
 const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/render");
@@ -143,8 +143,15 @@ fn tiles_cover_the_requested_band() {
     let mut doc = plain(&"<p>Line</p>".repeat(40));
     let tile = doc.paint_tile(256.0, 256.0, 2.0);
     assert_eq!((tile.width, tile.height), (1200, 512));
-    assert_eq!(tile.rgba.len(), 1200 * 512 * 4);
-    assert!(tile.rgba.chunks(4).any(|px| px[3] != 0));
+    assert_eq!(tile.bgra.len(), 1200 * 512 * 4);
+    assert!(tile.bgra.chunks(4).any(|px| px[3] != 0));
+}
+
+#[test]
+fn tiles_are_straight_alpha_bgra() {
+    let mut px = [40, 80, 120, 128, 10, 20, 30, 255, 0, 0, 0, 0];
+    to_straight_bgra(&mut px);
+    assert_eq!(px, [239, 159, 80, 128, 30, 20, 10, 255, 0, 0, 0, 0]);
 }
 
 #[test]
