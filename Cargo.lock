@@ -9116,6 +9116,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "thelemail-preview-proto"
+version = "0.24.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "thelemail-release"
 version = "0.24.0"
 dependencies = [
