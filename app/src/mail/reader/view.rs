@@ -332,8 +332,15 @@ fn content(
     cx: &mut Context<Reader>,
 ) -> AnyElement {
     let open = reader.open.as_ref().expect("open");
-    let row = open.row.clone().expect("row");
     let thread = open.thread().cloned();
+    let row = open.row.clone().expect("row");
+    let row = match thread
+        .as_ref()
+        .and_then(|t| t.entries.iter().find(|e| e.row.id == row.id))
+    {
+        Some(entry) if row.is_fallback() && !entry.row.is_fallback() => entry.row.clone(),
+        _ => row,
+    };
     let conversation = thread.as_ref().filter(|t| t.entries.len() > 1).cloned();
     let failed = matches!(open.thread, ThreadState::Failed);
     let pending = matches!(open.thread, ThreadState::Pending);

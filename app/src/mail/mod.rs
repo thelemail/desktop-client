@@ -455,7 +455,7 @@ fn body(
     shell.list.update(cx, |list, _| list.set_width(width));
     shell
         .reader
-        .update(cx, |reader, _| reader.set_width(host - width));
+        .update(cx, |reader, cx| reader.set_width(host - width, cx));
     let this = cx.entity().downgrade();
     div()
         .id("mail-body")

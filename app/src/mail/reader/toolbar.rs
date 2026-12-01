@@ -15,9 +15,9 @@ use super::{Reader, actions, snooze};
 use crate::mail::{Forward, Reply, ReplyAll};
 
 pub const BAR_HEIGHT: f32 = 54.0;
-const NARROW_REPLY: f32 = 860.0;
-const NARROW_REPLIES: f32 = 780.0;
-const NARROW_TEXT: f32 = 650.0;
+const NARROW_REPLY: f32 = 920.0;
+const NARROW_REPLIES: f32 = 840.0;
+const NARROW_TEXT: f32 = 740.0;
 
 #[derive(Clone, Copy)]
 enum ReplyKind {
@@ -201,6 +201,7 @@ pub fn render(
         .items_center()
         .gap(px(4.0))
         .px(px(16.0))
+        .overflow_hidden()
         .bg(theme.color(ColorToken::Bg))
         .border_b_1()
         .border_color(theme.color(ColorToken::BorderSoft));

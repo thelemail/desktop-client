@@ -105,6 +105,7 @@ fn entry(detail: &MessageDetail, preview: &Preview, cached: bool) -> ThreadEntry
 }
 
 fn sealed_entry(detail: &MessageDetail, code: &str) -> ThreadEntry {
+    tracing::warn!("thread: preview of {} not opened: {code}", detail.id);
     ThreadEntry {
         me: detail.direction == "sent",
         row: MailRow::fallback(&detail.as_list_item(), code),

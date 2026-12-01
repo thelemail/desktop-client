@@ -21,6 +21,7 @@ use thelemail_core::mailbox::thread::{self, ThreadView};
 use thelemail_core::mailbox::{self, Lookup, MailFolder, MailRow, Verb};
 use thelemail_core::{Core, CoreEvent};
 use thelemail_i18n::dates::DateStyle;
+use thelemail_keystore::Broadcast;
 use thelemail_render::RenderOptions;
 use thelemail_ui::theme::ActiveTokens;
 use thelemail_ui::tokens::ColorToken;
@@ -125,6 +126,7 @@ pub struct Reader {
     style: DateStyle,
     names: Option<Rc<Names>>,
     width: f32,
+    stale: bool,
     now_ms: i64,
     scroll: ScrollHandle,
     heading: FocusHandle,
@@ -165,6 +167,12 @@ impl Reader {
                 this.names = None;
                 cx.notify();
             }
+            HubEvent::Core(CoreEvent::Keystore(Broadcast::VaultChanged { account_id, .. }))
+                if *account_id == this.account_id =>
+            {
+                this.stale = true;
+                cx.notify();
+            }
             HubEvent::Core(
                 CoreEvent::SettingsChanged { account_id }
                 | CoreEvent::TrustChanged { account_id, .. }
@@ -202,6 +210,7 @@ impl Reader {
             localization,
             names: None,
             width: 0.0,
+            stale: false,
             now_ms: now_ms(),
             scroll: ScrollHandle::new(),
             heading: cx.focus_handle(),
@@ -210,8 +219,11 @@ impl Reader {
         }
     }
 
-    pub fn set_width(&mut self, width: f32) {
-        self.width = width;
+    pub fn set_width(&mut self, width: f32, cx: &mut Context<Self>) {
+        if (self.width - width).abs() > 0.5 {
+            self.width = width;
+            cx.notify();
+        }
     }
 
     pub fn step(&mut self, forward: bool, window: &mut Window, cx: &mut Context<Self>) {
@@ -373,6 +385,21 @@ impl Reader {
                 this.thread_ready(cx);
             },
         );
+    }
+
+    fn reopen(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(open) = self.open.as_mut() else {
+            return;
+        };
+        let sealed = open.row.as_ref().is_some_and(MailRow::is_fallback)
+            || open
+                .thread()
+                .is_some_and(|t| t.entries.iter().any(|e| e.row.is_fallback()));
+        open.bodies
+            .retain(|_, state| !matches!(state, BodyState::Failed(BodyError::Decrypt(_))));
+        if sealed {
+            self.load(window, cx);
+        }
     }
 
     fn retry(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -667,6 +694,9 @@ impl Render for Reader {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.sync_localization(cx);
         self.sync_route(window, cx);
+        if std::mem::take(&mut self.stale) && self.open.is_some() {
+            self.reopen(window, cx);
+        }
         self.ensure_bodies(window, cx);
         if self.open.as_ref().is_some_and(|o| !o.marked) {
             self.schedule_mark(window, cx);
