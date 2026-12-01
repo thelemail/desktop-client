@@ -609,24 +609,24 @@ pub fn render(
                 .cursor_pointer()
                 .on_click(listen(|r, w, cx| r.zoom_viewer(None, w, cx)))
                 .child(img(ImageSource::Render(image.clone())).size_full());
-            div()
+            let (stage_w, stage_h) = stage(window);
+            let fits = w <= stage_w - PAD * 2.0 + 0.5 && h <= stage_h - PAD * 2.0 + 0.5;
+            let stage_el = div()
                 .flex_1()
                 .min_h_0()
-                .bg(c(ColorToken::BorderStrong))
-                .child(
+                .flex()
+                .bg(c(ColorToken::BorderStrong));
+            if fits {
+                stage_el.items_center().justify_center().child(picture)
+            } else {
+                stage_el.child(
                     ScrollArea::new(eid("att-viewer-scroll", &key), Axis::Both)
                         .size_full()
-                        .content(|el| {
-                            el.min_w_full()
-                                .min_h_full()
-                                .p(px(PAD))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                        })
+                        .content(|el| el.p(px(PAD)))
                         .theme(theme)
                         .child(picture),
                 )
+            }
         }
         Content::Text(parts, state) => {
             let parts = parts.clone();
