@@ -1351,6 +1351,50 @@ mod placement {
     }
 
     #[test]
+    fn an_older_row_moved_into_the_list_takes_its_place_by_date() {
+        let q = inbox();
+        let mut b = book(
+            &q,
+            vec![
+                mail("a", 30, MailFolder::INBOX, Direction::Received),
+                mail("c", 10, MailFolder::INBOX, Direction::Received),
+            ],
+            true,
+        );
+        realtime::place_in(
+            &mut b,
+            mail("b", 20, MailFolder::INBOX, Direction::Received),
+            &selfish,
+        );
+        assert_eq!(ids(&b, &q), ["a", "b", "c"]);
+        assert!(b.pending_new.get(&q.key()).is_none_or(Vec::is_empty));
+    }
+
+    #[test]
+    fn an_older_row_past_the_loaded_page_waits_for_the_next_page() {
+        let q = inbox();
+        let mut b = book(
+            &q,
+            vec![mail("a", 30, MailFolder::INBOX, Direction::Received)],
+            false,
+        );
+        realtime::place_in(
+            &mut b,
+            mail("old", 5, MailFolder::INBOX, Direction::Received),
+            &selfish,
+        );
+        assert_eq!(ids(&b, &q), ["a"]);
+        assert!(b.pending_new.get(&q.key()).is_none_or(Vec::is_empty));
+        b.streams.get_mut(&q.key()).expect("stream").exhausted = true;
+        realtime::place_in(
+            &mut b,
+            mail("old", 5, MailFolder::INBOX, Direction::Received),
+            &selfish,
+        );
+        assert_eq!(ids(&b, &q), ["a", "old"]);
+    }
+
+    #[test]
     fn a_sent_reply_does_not_open_a_new_inbox_row() {
         let q = inbox();
         let mut b = book(&q, vec![], true);
@@ -1910,4 +1954,41 @@ mod matching {
         assert_eq!(report.limited, 1);
         assert_eq!(report.retry, ["m2"]);
     }
+}
+
+#[tokio::test]
+async fn a_reloaded_first_page_drops_buffered_rows_older_than_it() {
+    let rig = Rig::new().await;
+    let listed = || {
+        threads(
+            &[(
+                item("a", "2026-08-20T12:00:00Z", j!({"direction": "received"})),
+                1,
+                0,
+            )],
+            Some("next"),
+        )
+    };
+    rig.script
+        .on("GET", "/v1/threads?", listed())
+        .on("GET", "/v1/threads?", listed());
+    ensure_loaded(&rig.core, ACCOUNT, &inbox()).await;
+    let buffered = |id: &str, stored: &str| {
+        let item: crate::api::messages::MessageListItem =
+            serde_json::from_value(item(id, stored, j!({"direction": "received"}))).expect("item");
+        MailRow::fallback(&item, "x")
+    };
+    let old = buffered("old", "2026-08-01T12:00:00Z");
+    let new = buffered("new", "2026-09-01T12:00:00Z");
+    rig.core.mailbox().with_book(ACCOUNT, |b| {
+        b.pending_new.insert(inbox().key(), vec![new, old]);
+    });
+    refresh(&rig.core, ACCOUNT, &[inbox()]).await;
+    let kept: Vec<String> = rig.core.mailbox().with_book(ACCOUNT, |b| {
+        b.pending_new[&inbox().key()]
+            .iter()
+            .map(|r| r.id.clone())
+            .collect()
+    });
+    assert_eq!(kept, ["new"]);
 }
