@@ -33,6 +33,7 @@ pub mod shell;
 pub mod signin;
 #[cfg(test)]
 pub(crate) mod stub;
+pub mod time_presets;
 pub mod trust;
 pub mod updates;
 pub mod webview_import;
