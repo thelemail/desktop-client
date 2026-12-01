@@ -21,7 +21,13 @@ fn main() -> ExitCode {
         ["tokens", "--check"] => run_tokens(true),
         ["i18n"] => run_i18n(false),
         ["i18n", "--check"] => run_i18n(true),
-        _ => Err("usage: cargo xtask <tokens|i18n> [--check]".to_string()),
+        ["preview"] => run_preview(false, None),
+        ["preview", "--release"] => run_preview(true, None),
+        ["preview", "--release", "--identity", identity] => run_preview(true, Some(identity)),
+        _ => Err(
+            "usage: cargo xtask <tokens|i18n> [--check] | preview [--release [--identity ID]]"
+                .to_string(),
+        ),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -159,5 +165,57 @@ fn run_i18n(check: bool) -> Result<(), String> {
             unused.join(", ")
         ));
     }
+    Ok(())
+}
+
+const PREVIEW_ENTITLEMENTS: &str = "app/macos/preview.entitlements";
+
+fn run_preview(release: bool, identity: Option<&str>) -> Result<(), String> {
+    let root = root();
+    let mut build = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into()));
+    build
+        .current_dir(&root)
+        .args(["build", "-p", "thelemail-preview"]);
+    if release {
+        build.arg("--release");
+    }
+    let status = build.status().map_err(|e| format!("running cargo: {e}"))?;
+    if !status.success() {
+        return Err("building thelemail-preview failed".into());
+    }
+    let target = std::env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("target"));
+    let binary = target
+        .join(if release { "release" } else { "debug" })
+        .join(format!("thelemail-preview{}", std::env::consts::EXE_SUFFIX));
+    if !cfg!(target_os = "macos") {
+        println!("{}", binary.display());
+        return Ok(());
+    }
+    let mut sign = Command::new("codesign");
+    sign.args(["--force", "--options", "runtime", "--entitlements"])
+        .arg(root.join(PREVIEW_ENTITLEMENTS))
+        .args(["--sign", identity.unwrap_or("-")]);
+    if identity.is_some() {
+        sign.arg("--timestamp");
+    }
+    let status = sign
+        .arg(&binary)
+        .status()
+        .map_err(|e| format!("running codesign: {e}"))?;
+    if !status.success() {
+        return Err("signing thelemail-preview failed".into());
+    }
+    let output = Command::new("codesign")
+        .args(["--display", "--entitlements", "-", "--xml"])
+        .arg(&binary)
+        .output()
+        .map_err(|e| format!("running codesign: {e}"))?;
+    let entitlements = String::from_utf8_lossy(&output.stdout);
+    if !entitlements.contains("com.apple.security.app-sandbox") {
+        return Err("thelemail-preview is signed without the app sandbox".into());
+    }
+    println!("{}", binary.display());
     Ok(())
 }
