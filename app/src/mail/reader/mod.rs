@@ -3,6 +3,7 @@ mod attachments;
 mod blitz_body;
 mod bodies;
 mod find;
+mod pdf_view;
 mod picker;
 mod print;
 mod snooze;
