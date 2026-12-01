@@ -1,7 +1,7 @@
 mod folders;
 mod list;
 mod names;
-mod reader;
+pub(crate) mod reader;
 mod sidebar;
 mod top_bar;
 
@@ -31,6 +31,10 @@ use crate::services::Services;
 use crate::switcher::AccountSwitcher;
 
 pub use sidebar::RAIL_WIDTH;
+
+#[derive(Debug, Clone, PartialEq, gpui_kit::Action)]
+#[action(namespace = thelemail_mail, no_json)]
+pub struct ComposeMailto(pub thelemail_render::Mailto);
 
 actions!(
     thelemail_mail,
