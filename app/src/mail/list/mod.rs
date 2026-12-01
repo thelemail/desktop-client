@@ -1,9 +1,11 @@
 #[cfg(feature = "list-bench")]
 mod bench;
+mod bulk;
 mod header;
 mod items;
 pub mod keys;
 mod row;
+mod selection;
 
 pub use row::when_long;
 
@@ -48,9 +50,11 @@ use thelemail_ui::tokens::{ColorToken, FONT_MONO};
 use self::items::{Foot, Input, Item, Layout, Source, arrivals, top_ids};
 use self::keys::Shortcut;
 use self::row::RowView;
+use self::selection::Selection;
 use crate::bridge::{self, Hub, HubEvent, Ticket};
 use crate::mail::folders;
 use crate::mail::names::Names;
+use crate::mail::picker::Kind;
 use crate::nav::navigator;
 use crate::router::{AccountPage, MailQuery, Route, SystemFolder, ViewQuery};
 use crate::services::Services;
@@ -98,6 +102,11 @@ pub struct MessageList {
     snooze_dismissed: bool,
     deleting: Option<String>,
     acting: Option<(SharedString, QuickAction)>,
+    selection: Selection,
+    count: Option<(String, bulk::Count)>,
+    job: Option<bulk::Job>,
+    bulk_picker: Option<bulk::BulkPicker>,
+    bulk_delete: Option<Vec<String>>,
     spin_until: Option<Instant>,
     auto_flush: Option<bool>,
     overlay: Option<DayBucket>,
@@ -192,6 +201,11 @@ impl MessageList {
             snooze_dismissed: false,
             deleting: None,
             acting: None,
+            selection: Selection::default(),
+            count: None,
+            job: None,
+            bulk_picker: None,
+            bulk_delete: None,
             spin_until: None,
             auto_flush: None,
             overlay: None,
@@ -306,6 +320,9 @@ impl MessageList {
         self.fresh.clear();
         self.previous_top.clear();
         self.hovered = None;
+        self.selection.clear();
+        self.count = None;
+        self.bulk_picker = None;
         self.overlay = None;
         self.asked_more = false;
         self.auto_flush = None;
@@ -395,6 +412,7 @@ impl MessageList {
                 self.previous_top = top_ids(&next.rows);
             }
         }
+        let prune = rows_changed && next.loaded;
         self.layout = Layout::build(Input {
             rows: &next.rows,
             sticky: sticky
@@ -411,6 +429,12 @@ impl MessageList {
         self.sticky_row = sticky_row;
         self.foot = foot;
         self.stale = false;
+        if prune {
+            let ids = self
+                .layout
+                .row_ids(&self.snapshot.rows, self.sticky_row.as_ref());
+            self.selection.prune(ids);
+        }
         if self.to_top {
             self.to_top = false;
             self.set_top(0.0);
@@ -461,6 +485,18 @@ impl MessageList {
             self.hovered = next;
             cx.notify();
         }
+    }
+
+    pub fn check(&mut self, id: &str, range: bool, cx: &mut Context<Self>) {
+        if range {
+            let ids = self
+                .layout
+                .row_ids(&self.snapshot.rows, self.sticky_row.as_ref());
+            self.selection.range(ids, id);
+        } else {
+            self.selection.toggle(id);
+        }
+        cx.notify();
     }
 
     fn route_with(&self, id: Option<String>, query: MailQuery) -> Route {
@@ -517,8 +553,54 @@ impl MessageList {
                 }
             }
             Shortcut::Compose => window.dispatch_action(Box::new(super::NewMessage), cx),
+            Shortcut::Move if !self.selection.is_empty() => {
+                self.open_bulk_picker(Kind::Move, window, cx)
+            }
+            Shortcut::Label if !self.selection.is_empty() => {
+                self.open_bulk_picker(Kind::Label, window, cx)
+            }
             Shortcut::Move => window.dispatch_action(Box::new(super::OpenMovePicker), cx),
             Shortcut::Label => window.dispatch_action(Box::new(super::OpenLabelPicker), cx),
+            Shortcut::ClearSelection => self.clear_selection(cx),
+            Shortcut::SelectAll => {
+                let ids = self
+                    .layout
+                    .row_ids(&self.snapshot.rows, self.sticky_row.as_ref());
+                self.selection.all(ids);
+                cx.notify();
+            }
+            Shortcut::Toggle => {
+                let ids = self
+                    .layout
+                    .row_ids(&self.snapshot.rows, self.sticky_row.as_ref());
+                if let Some(id) = self.selection.toggle_at(ids, self.open.as_deref()) {
+                    self.reveal(&id);
+                }
+                cx.notify();
+            }
+            Shortcut::ExtendNext | Shortcut::ExtendPrev => {
+                let ids = self
+                    .layout
+                    .row_ids(&self.snapshot.rows, self.sticky_row.as_ref());
+                let forward = shortcut == Shortcut::ExtendNext;
+                if let Some(id) = self.selection.extend(ids, forward, self.open.as_deref()) {
+                    self.reveal(&id);
+                }
+                cx.notify();
+            }
+        }
+    }
+
+    pub fn selecting(&self) -> bool {
+        !self.selection.is_empty()
+    }
+
+    fn reveal(&self, id: &str) {
+        if let Some(ix) = self
+            .layout
+            .position_of(id, &self.snapshot.rows, self.sticky_row.as_ref())
+        {
+            self.scroll.scroll_to_item(ix, ScrollStrategy::Nearest);
         }
     }
 
@@ -867,6 +949,8 @@ impl MessageList {
                 .as_ref()
                 .filter(|(id, _)| *id == view.id)
                 .map(|(_, a)| *a),
+            checked: self.selection.contains(&row.id),
+            selecting: !self.selection.is_empty(),
         };
         row::render(
             &view,
@@ -1261,6 +1345,7 @@ impl Render for MessageList {
             });
         }
         let header = header::render(self, theme, cx);
+        let selection_strip = self.selection_strip(theme, window, cx);
         let strips = self.strips(theme, cx);
         let body = self.body(theme, window, cx);
         let pill = self.new_pill(theme, cx);
@@ -1287,6 +1372,31 @@ impl Render for MessageList {
             })
             .ok();
         });
+        let many = self.bulk_delete.as_ref().map_or(0, Vec::len);
+        let list = cx.entity().downgrade();
+        let confirm_many = ConfirmDialog::new(
+            "mail-delete-forever-many",
+            m::mail_delete_title_many(many),
+            m::mail_delete_confirm(),
+        )
+        .danger()
+        .subtitle(m::mail_delete_body_many())
+        .open(self.bulk_delete.is_some())
+        .theme(theme)
+        .on_confirm({
+            let list = list.clone();
+            move |window, cx| {
+                list.update(cx, |l, cx| l.confirm_bulk_delete(window, cx))
+                    .ok();
+            }
+        })
+        .on_close(move |_, cx| {
+            list.update(cx, |l, cx| {
+                l.bulk_delete = None;
+                cx.notify();
+            })
+            .ok();
+        });
         div()
             .id("mail-list")
             .key_context("MailList")
@@ -1296,6 +1406,7 @@ impl Render for MessageList {
             .flex_col()
             .bg(theme.color(ColorToken::Bg))
             .child(header)
+            .children(selection_strip)
             .children(strips)
             .child(
                 div()
@@ -1308,5 +1419,6 @@ impl Render for MessageList {
                     .children(pill),
             )
             .child(confirm)
+            .child(confirm_many)
     }
 }
