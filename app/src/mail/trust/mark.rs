@@ -12,15 +12,16 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Popover, Tip, Tooltipped as _};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL_COMPACT, RADIUS_PILL};
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL_COMPACT};
 
 use super::check::CheckDialog;
-use super::{check_glyph, head_look, mark_look, mono, sans, tier_icon};
+use super::{check_glyph, mark_look, mono, sans, tier_icon};
 
-pub const MARK_HEIGHT: f32 = 25.0;
-const DOT: f32 = 18.0;
-const CHIP_ICON: f32 = 12.0;
-const DOT_ICON: f32 = 13.0;
+pub const MARK_HEIGHT: f32 = 24.0;
+const DOT: f32 = 20.0;
+const CHIP_ICON: f32 = 13.0;
+const DOT_ICON: f32 = 12.0;
+const CORNER: f32 = 0.22;
 const PANEL: f32 = 320.0;
 const HEAD: f32 = 24.0;
 
@@ -110,9 +111,7 @@ fn dot(icon: IconName, look: &super::Look) -> gpui_kit::Div {
     div()
         .flex_none()
         .size(px(DOT))
-        .rounded_full()
-        .border_1()
-        .border_color(look.border)
+        .rounded(px(DOT * CORNER))
         .when_some(look.bg, |el, bg| el.bg(bg))
         .flex()
         .items_center()
@@ -151,9 +150,8 @@ impl RenderOnce for TrustMark {
         let (open, busy, failed, detail, detail_open) =
             (s.open, s.busy, s.failed, s.detail, s.detail_open);
         let compact = self.compact;
-        let hover_border = look.fg.opacity(0.45);
         let ring = theme.color(ColorToken::FocusRing);
-        let trigger_look = (look.bg, look.fg, look.border);
+        let trigger_look = (look.bg, look.fg);
         let trigger_label = label.clone();
         let trigger_id = self.key("chip");
         let popover = Popover::new(self.key("popover"))
@@ -175,7 +173,7 @@ impl RenderOnce for TrustMark {
                 }
             })
             .trigger(move |open, toggle, focus| {
-                let (bg, fg, border) = trigger_look;
+                let (bg, fg) = trigger_look;
                 div()
                     .flex_none()
                     .h(px(MARK_HEIGHT))
@@ -198,19 +196,19 @@ impl RenderOnce for TrustMark {
                             .justify_center()
                             .gap(px(5.0))
                             .border_1()
-                            .border_color(border)
-                            .hover(move |s| s.border_color(hover_border))
+                            .border_color(gpui_kit::transparent_black())
+                            .hover(move |s| s.opacity(0.88))
                             .focus_visible(move |s| s.border_color(ring))
                             .when_some(bg, |el, bg| el.bg(bg))
                             .text_color(fg)
                             .map(|el| {
                                 if compact {
-                                    el.size(px(DOT)).rounded_full()
+                                    el.size(px(DOT)).rounded(px(DOT * CORNER))
                                 } else {
-                                    el.pl(px(7.0))
-                                        .pr(px(9.0))
-                                        .py(px(3.0))
-                                        .rounded(px(RADIUS_PILL))
+                                    el.h(px(MARK_HEIGHT))
+                                        .pl(px(7.0))
+                                        .pr(px(6.0))
+                                        .rounded(px(MARK_HEIGHT * CORNER))
                                 }
                             })
                             .child(
@@ -220,11 +218,17 @@ impl RenderOnce for TrustMark {
                             )
                             .when(!compact, |el| {
                                 el.child(
-                                    sans(11.0)
-                                        .font_weight(FontWeight(560.0))
+                                    sans(12.0)
+                                        .font_weight(FontWeight::SEMIBOLD)
                                         .whitespace_nowrap()
-                                        .line_height(relative(1.4))
                                         .child(trigger_label.clone()),
+                                )
+                                .child(
+                                    div().ml(px(-3.0)).child(
+                                        Icon::hidden(IconName::ChevronRight)
+                                            .size(12.0)
+                                            .color(fg.opacity(0.55)),
+                                    ),
                                 )
                             }),
                     )
@@ -269,7 +273,7 @@ fn panel(
     theme: Theme,
 ) -> AnyElement {
     let c = |t| theme.color(t);
-    let head = head_look(trust.tier, &theme);
+    let head = mark_look(trust.tier, &theme);
     let key = |name: &str, i: usize| SharedString::from(format!("{id}-{name}-{i}"));
     let rows = trust.checks.iter().enumerate().map(|(i, check)| {
         let state = state.clone();
@@ -296,6 +300,7 @@ fn panel(
             .text_color(c(tone))
             .on_click(move |_, window, cx| {
                 state.update(cx, |s, _| {
+                    s.open = false;
                     s.detail = Some(i);
                     s.detail_open = true;
                 });
@@ -386,9 +391,7 @@ fn panel(
                     div()
                         .flex_none()
                         .size(px(HEAD))
-                        .rounded_full()
-                        .border_1()
-                        .border_color(head.border)
+                        .rounded(px(HEAD * CORNER))
                         .when_some(head.bg, |el, bg| el.bg(bg))
                         .flex()
                         .items_center()

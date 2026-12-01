@@ -28,77 +28,30 @@ pub fn tier_icon(tier: TrustTier) -> IconName {
 pub struct Look {
     pub bg: Option<Hsla>,
     pub fg: Hsla,
-    pub border: Hsla,
 }
 
 pub fn mark_look(tier: TrustTier, theme: &Theme) -> Look {
     let c = |t| theme.color(t);
-    let edge = |t, a: f32| c(t).opacity(a);
+    let soft = |bg, fg| Look {
+        bg: Some(c(bg)),
+        fg: c(fg),
+    };
     match tier {
-        TrustTier::Official => Look {
-            bg: Some(c(ColorToken::Brass100)),
-            fg: c(ColorToken::Brass700),
-            border: edge(ColorToken::Brass600, 0.42),
-        },
-        TrustTier::Verified => Look {
-            bg: Some(c(ColorToken::Success700)),
-            fg: c(ColorToken::PrimaryFg),
-            border: c(ColorToken::Success700),
-        },
-        TrustTier::Encrypted => Look {
-            bg: Some(c(ColorToken::Success100)),
-            fg: c(ColorToken::Success700),
-            border: edge(ColorToken::Success500, 0.22),
-        },
-        TrustTier::Delegated => Look {
-            bg: Some(c(ColorToken::Success100)),
-            fg: c(ColorToken::Success700),
-            border: edge(ColorToken::Success500, 0.30),
-        },
+        TrustTier::Official => soft(ColorToken::Brass100, ColorToken::Brass700),
+        TrustTier::Verified | TrustTier::Delegated => {
+            soft(ColorToken::Success100, ColorToken::Success700)
+        }
+        TrustTier::Encrypted => soft(ColorToken::Success100, ColorToken::Success700),
         TrustTier::Authenticated => Look {
             bg: None,
             fg: c(ColorToken::Success700),
-            border: edge(ColorToken::Success500, 0.38),
         },
         TrustTier::None => Look {
             bg: None,
-            fg: c(ColorToken::FgFaint),
-            border: c(ColorToken::Border),
+            fg: c(ColorToken::FgMuted),
         },
-        TrustTier::Attention => Look {
-            bg: Some(c(ColorToken::Warning100)),
-            fg: c(ColorToken::Warning700),
-            border: edge(ColorToken::Warning500, 0.26),
-        },
-        TrustTier::Failed => Look {
-            bg: Some(c(ColorToken::Danger100)),
-            fg: c(ColorToken::Danger700),
-            border: edge(ColorToken::Danger500, 0.26),
-        },
-    }
-}
-
-pub fn head_look(tier: TrustTier, theme: &Theme) -> Look {
-    let c = |t| theme.color(t);
-    match tier {
-        TrustTier::Official => Look {
-            bg: Some(c(ColorToken::Brass700)),
-            fg: c(ColorToken::PrimaryFg),
-            border: c(ColorToken::Brass700),
-        },
-        TrustTier::Delegated => Look {
-            bg: None,
-            fg: c(ColorToken::Fg),
-            border: gpui_kit::transparent_black(),
-        },
-        TrustTier::Encrypted | TrustTier::Attention | TrustTier::Failed => {
-            let look = mark_look(tier, theme);
-            Look {
-                border: look.bg.unwrap_or(look.border),
-                ..look
-            }
-        }
-        _ => mark_look(tier, theme),
+        TrustTier::Attention => soft(ColorToken::Warning100, ColorToken::Warning700),
+        TrustTier::Failed => soft(ColorToken::Danger100, ColorToken::Danger700),
     }
 }
 
