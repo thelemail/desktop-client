@@ -1771,3 +1771,143 @@ async fn a_body_tells_a_deleted_message_from_a_failed_decrypt() {
     );
     assert_eq!(rig.hits("/blobs/bad"), 3);
 }
+
+mod matching {
+    use std::sync::atomic::AtomicBool;
+
+    use super::*;
+    use crate::mailbox::selection::{self, JobEnd, Step};
+
+    fn progress(units: u64, cursor: Option<&str>, failures: &[(&str, &str)]) -> String {
+        let failures: Vec<Value> = failures
+            .iter()
+            .map(|(id, outcome)| j!({"messageId": id, "outcome": outcome}))
+            .collect();
+        json(
+            "200 OK",
+            &j!({"units": units, "messages": units, "failures": failures, "nextCursor": cursor})
+                .to_string(),
+        )
+    }
+
+    fn selector() -> crate::api::messages::MailSelector {
+        let mut s = inbox().selector().expect("selector");
+        s.as_of = Some("2026-12-01T10:00:00Z".into());
+        s
+    }
+
+    #[tokio::test]
+    async fn a_job_pages_until_the_cursor_runs_out() {
+        let rig = Rig::new().await;
+        rig.script
+            .on(
+                "POST",
+                "/v1/mail/selection/move",
+                progress(100, Some("c1"), &[]),
+            )
+            .on("POST", "/v1/mail/selection/move", progress(30, None, &[]));
+        let seen = Mutex::new(Vec::new());
+        let report = selection::run(
+            &rig.core,
+            ACCOUNT,
+            &selector(),
+            &[Step::Move(MoveTarget::Archive)],
+            130,
+            &AtomicBool::new(false),
+            |_, done| seen.lock().expect("seen").push(done),
+        )
+        .await;
+        assert_eq!(report.end, JobEnd::Done);
+        assert_eq!(report.done, 130);
+        assert_eq!(*seen.lock().expect("seen"), [0, 100, 130]);
+        let sent = bodies(&rig, "/v1/mail/selection/move");
+        assert_eq!(sent[0]["selector"]["asOf"], "2026-12-01T10:00:00Z");
+        assert!(sent[0].get("cursor").is_none());
+        assert_eq!(sent[1]["cursor"], "c1");
+        assert_eq!(sent[1]["destination"], "archive");
+    }
+
+    #[tokio::test]
+    async fn stop_ends_the_job_after_the_page_in_flight() {
+        let rig = Rig::new().await;
+        rig.script.on(
+            "POST",
+            "/v1/mail/selection/move",
+            progress(100, Some("c1"), &[]),
+        );
+        let report = selection::run(
+            &rig.core,
+            ACCOUNT,
+            &selector(),
+            &[Step::Move(MoveTarget::Inbox)],
+            300,
+            &AtomicBool::new(true),
+            |_, _| {},
+        )
+        .await;
+        assert_eq!(report.end, JobEnd::Stopped);
+        assert_eq!(report.done, 100);
+        assert_eq!(rig.hits("/v1/mail/selection/move"), 1);
+    }
+
+    #[tokio::test]
+    async fn a_failed_page_ends_the_job_and_skips_later_steps() {
+        let rig = Rig::new().await;
+        rig.script
+            .on(
+                "POST",
+                "/v1/mail/selection/labels",
+                progress(100, Some("c1"), &[]),
+            )
+            .on(
+                "POST",
+                "/v1/mail/selection/labels",
+                error("500 Internal Server Error", "x"),
+            );
+        let report = selection::run(
+            &rig.core,
+            ACCOUNT,
+            &selector(),
+            &[
+                Step::Labels {
+                    add: vec!["l1".into()],
+                    remove: Vec::new(),
+                },
+                Step::Move(MoveTarget::Archive),
+            ],
+            200,
+            &AtomicBool::new(false),
+            |_, _| {},
+        )
+        .await;
+        assert_eq!(report.end, JobEnd::Failed);
+        assert_eq!((report.step, report.done), (0, 100));
+        assert_eq!(rig.hits("/v1/mail/selection/move"), 0);
+    }
+
+    #[tokio::test]
+    async fn label_limits_are_told_apart_from_retryable_failures() {
+        let rig = Rig::new().await;
+        rig.script.on(
+            "POST",
+            "/v1/mail/selection/labels",
+            progress(3, None, &[("m1", "too_many_labels"), ("m2", "not_found")]),
+        );
+        let report = selection::run(
+            &rig.core,
+            ACCOUNT,
+            &selector(),
+            &[Step::Labels {
+                add: vec!["l1".into()],
+                remove: Vec::new(),
+            }],
+            3,
+            &AtomicBool::new(false),
+            |_, _| {},
+        )
+        .await;
+        assert_eq!(report.end, JobEnd::Done);
+        assert_eq!(report.limited, 1);
+        assert_eq!(report.retry, ["m2"]);
+    }
+}

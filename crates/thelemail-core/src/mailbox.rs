@@ -7,6 +7,7 @@ pub mod query;
 pub mod reader;
 mod realtime;
 pub mod row;
+pub mod selection;
 pub mod sticky;
 mod stream;
 pub mod thread;
