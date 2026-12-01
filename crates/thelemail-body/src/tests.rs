@@ -18,13 +18,13 @@ fn hostile() -> Vec<Hostile> {
 }
 
 fn plain(html: &str) -> BodyDocument {
-    BodyDocument::new(&build_src_doc(html, false), Theme::Light, 600.0)
+    BodyDocument::new(&build_src_doc(html, false), Theme::Light, 600.0, 1.0)
 }
 
 #[test]
 fn raw_hostile_html_never_reaches_beyond_memory() {
     for case in hostile() {
-        let doc = BodyDocument::new(&case.html, Theme::Dark, 600.0);
+        let doc = BodyDocument::new(&case.html, Theme::Dark, 600.0, 1.0);
         for request in doc.net().requests() {
             assert!(
                 !request.served || request.url.starts_with("data:"),
@@ -38,7 +38,7 @@ fn raw_hostile_html_never_reaches_beyond_memory() {
 #[test]
 fn remote_references_are_refused_and_counted() {
     let html = r#"<!doctype html><html><head><link rel="stylesheet" href="http://127.0.0.1:9/a.css"><style>@import url(http://127.0.0.1:9/b.css); body{background:url(http://127.0.0.1:9/c.png)}</style></head><body><img src="http://127.0.0.1:9/d.png"><img src="file:///etc/hosts"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></body></html>"#;
-    let doc = BodyDocument::new(html, Theme::Light, 600.0);
+    let doc = BodyDocument::new(html, Theme::Light, 600.0, 1.0);
     assert_eq!(doc.net().served(), 1);
     assert!(doc.net().refused() >= 3, "{}", doc.net().refused());
 }
@@ -53,7 +53,7 @@ fn sanitized_hostile_bodies_make_no_requests_at_all() {
             },
             RenderOptions::default(),
         );
-        let doc = BodyDocument::new(&rendered.src_doc, Theme::Light, 600.0);
+        let doc = BodyDocument::new(&rendered.src_doc, Theme::Light, 600.0, 1.0);
         for request in doc.net().requests() {
             assert!(
                 request.url.starts_with("data:") || request.url == "about:blank",
@@ -91,7 +91,7 @@ fn narrower_width_wraps_taller() {
 #[test]
 fn designed_bodies_fit_the_width_by_zooming_out() {
     let html = r##"<table width="1200" bgcolor="#eeeeee"><tr><td>wide</td></tr></table>"##;
-    let doc = BodyDocument::new(&build_src_doc(html, false), Theme::Light, 600.0);
+    let doc = BodyDocument::new(&build_src_doc(html, false), Theme::Light, 600.0, 1.0);
     assert!(doc.designed());
     assert!((doc.zoom() - 0.5).abs() < 0.05, "{}", doc.zoom());
     let plain = plain(r#"<table width="1200"><tr><td>wide</td></tr></table>"#);
@@ -141,7 +141,11 @@ fn find_returns_every_match_in_order() {
 #[test]
 fn tiles_cover_the_requested_band() {
     let mut doc = plain(&"<p>Line</p>".repeat(40));
+    let before = doc.height();
     let tile = doc.paint_tile(256.0, 256.0, 2.0);
+    assert_eq!(doc.scale(), 2.0);
+    assert!((doc.height() - before).abs() < 1.0);
+    assert_eq!(doc.natural_width(), 600.0);
     assert_eq!((tile.width, tile.height), (1200, 512));
     assert_eq!(tile.bgra.len(), 1200 * 512 * 4);
     assert!(tile.bgra.chunks(4).any(|px| px[3] != 0));
@@ -171,6 +175,7 @@ fn the_engine_thread_owns_documents() {
         build_src_doc("<p>Hello Ada</p>", false),
         Theme::Light,
         400.0,
+        1.0,
     ))
     .expect("opened");
     assert!(metrics.height > 0.0 && !metrics.designed);
@@ -200,5 +205,42 @@ fn futures_lite_block<F: std::future::Future>(future: F) -> F::Output {
             return out;
         }
         std::thread::park();
+    }
+}
+
+#[test]
+fn the_corpus_renders_in_both_themes_without_leaving_memory() {
+    let dir = format!("{FIXTURES}/corpus");
+    let mut names: Vec<_> = std::fs::read_dir(&dir)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .collect();
+    names.sort();
+    assert!(names.len() >= 30, "{}", names.len());
+    for path in names {
+        let name = path.file_stem().unwrap().to_string_lossy().into_owned();
+        let raw = std::fs::read(&path).unwrap();
+        let rendered = render_body(
+            BodySource::Mime(&raw),
+            RenderOptions {
+                strip_tracking: true,
+                utc_offset_seconds: 0,
+            },
+        );
+        if name.starts_with('d') {
+            assert!(rendered.designed, "{name} should be designed");
+        } else if name.starts_with('n') {
+            assert!(!rendered.designed, "{name} should not be designed");
+        }
+        for theme in [Theme::Light, Theme::Dark] {
+            let doc = BodyDocument::new(&rendered.src_doc, theme, 680.0, 1.0);
+            assert!(name.starts_with('h') || doc.height() > 0.0, "{name}");
+            for request in doc.net().requests() {
+                assert!(
+                    request.url.starts_with("data:") || request.url == "about:blank",
+                    "{name}: {request:?}"
+                );
+            }
+        }
     }
 }
