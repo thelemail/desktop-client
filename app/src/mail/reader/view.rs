@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Context, Div, ElementId, FontWeight, InteractiveElement, IntoElement,
@@ -9,6 +11,7 @@ use thelemail_core::mailbox::reader::conversation_labels;
 use thelemail_core::mailbox::row::{Party, Recipient, RecipientKind};
 use thelemail_core::mailbox::thread::{ThreadEntry, ThreadView};
 use thelemail_core::mailbox::{MailFolder, MailRow, SystemFolder};
+use thelemail_core::trust::MessageTrust;
 use thelemail_i18n::dates::format_clock;
 use thelemail_i18n::m;
 use thelemail_render::{FoldEntry, FoldRow, fold_rows};
@@ -33,6 +36,7 @@ use super::{BodyState, Found, Reader, ThreadState, actions, blitz_body, find, to
 use crate::avatars;
 use crate::mail::folders;
 use crate::mail::list::when_long;
+use crate::mail::trust::{MARK_HEIGHT, TrustMark};
 
 const MEASURE: f32 = 760.0;
 const PAD_X: f32 = 28.0;
@@ -42,7 +46,8 @@ const EXPAND_ROOM: f32 = 120.0;
 const LETTER_AVATAR: f32 = 34.0;
 const OPEN_AVATAR: f32 = 42.0;
 const ROW_AVATAR: f32 = 26.0;
-const TRUST_SLOT: (f32, f32) = (1.0, 25.0);
+const TRUST_SLOT: (f32, f32) = (1.0, MARK_HEIGHT);
+const COMPACT_HEADER: f32 = 470.0;
 const BODY_MIN: f32 = 220.0;
 const SKELETON_LINES: usize = 12;
 const QUOTE_INSET: f32 = 14.0;
@@ -777,23 +782,56 @@ fn avatar(
     cx: &mut App,
 ) -> AnyElement {
     let bimi = row.bimi_domain.clone().unwrap_or_default();
-    avatars::sender_avatar(
-        cx,
-        eid(key, &row.id),
-        &avatars::Message {
-            account_id: &reader.account_id,
-            display: &row.from,
-            address: &row.from_addr,
-            attested: None,
-            bimi_domain: &bimi,
-        },
-    )
-    .size(size)
-    .into_any_element()
+    let who = thelemail_ui::avatar::sender(
+        &row.from,
+        &row.from_addr,
+        row.sender_mismatch.then_some(row.from_addr.as_str()),
+    );
+    let message = avatars::Message {
+        account_id: &reader.account_id,
+        display: &row.from,
+        address: &row.from_addr,
+        attested: None,
+        bimi_domain: &bimi,
+    };
+    let picture = avatars::picture(cx, &message, &who);
+    thelemail_ui::avatar::Avatar::of(eid(key, &row.id), &who)
+        .picture(picture)
+        .label(who.from.clone())
+        .size(size)
+        .into_any_element()
 }
 
 fn trust_slot() -> Div {
     div().w(px(TRUST_SLOT.0)).h(px(TRUST_SLOT.1)).flex_none()
+}
+
+fn trust_of(reader: &Reader, id: &str) -> Option<Rc<MessageTrust>> {
+    reader.open.as_ref()?.trust.get(id)?.shown()
+}
+
+fn trust_chip(
+    reader: &Reader,
+    id: &str,
+    header_width: f32,
+    theme: Theme,
+    cx: &mut Context<Reader>,
+) -> AnyElement {
+    let Some(trust) = trust_of(reader, id) else {
+        return trust_slot().into_any_element();
+    };
+    let address = trust.address.clone();
+    let this = cx.entity().downgrade();
+    TrustMark::chip(format!("reader-trust-{id}"), trust)
+        .compact(header_width < COMPACT_HEADER)
+        .theme(theme)
+        .on_confirm(move |pending, _, cx| {
+            let address = address.clone();
+            if let Some(reader) = this.upgrade() {
+                reader.update(cx, |r, cx| r.accept_key(address, pending, cx));
+            }
+        })
+        .into_any_element()
 }
 
 fn letterhead(
@@ -836,7 +874,7 @@ fn letterhead(
                 .items_end()
                 .gap(px(6.0))
                 .child(mono(11.5).text_color(c(ColorToken::FgMuted)).child(date))
-                .child(trust_slot()),
+                .child(trust_chip(reader, &row.id, letter_width(reader), theme, cx)),
         )
         .into_any_element()
 }
@@ -999,6 +1037,12 @@ fn collapsed(
                                 .text_color(c(ColorToken::FgStrong))
                                 .child(name),
                         )
+                        .when_some(trust_of(reader, &row.id), |el, trust| {
+                            el.child(
+                                TrustMark::fixed(format!("reader-trust-{}", row.id), trust)
+                                    .theme(theme),
+                            )
+                        })
                         .child(div().flex_1())
                         .when(row.attachment_count > 0, |el| {
                             el.child(
@@ -1132,7 +1176,13 @@ fn open_message(
                         })
                         .child(mono(11.5).text_color(c(ColorToken::FgMuted)).child(date)),
                 )
-                .child(trust_slot()),
+                .child(trust_chip(
+                    reader,
+                    &row.id,
+                    letter_width(reader) - CARD_INSET,
+                    theme,
+                    cx,
+                )),
         );
     let has_chips = location.is_some() || !chips.is_empty();
     let body = if row.is_fallback() {
