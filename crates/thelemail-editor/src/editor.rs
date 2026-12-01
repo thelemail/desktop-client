@@ -60,20 +60,20 @@ struct Composition {
 pub type Clock = Arc<dyn Fn() -> Instant + Send + Sync>;
 
 pub struct Editor {
-    doc: Doc,
-    outline: Outline,
-    selection: Selection,
+    pub(crate) doc: Doc,
+    pub(crate) outline: Outline,
+    pub(crate) selection: Selection,
     history: History,
     composition: Option<Composition>,
-    stored_marks: Option<Marks>,
-    revision: u64,
+    pub(crate) stored_marks: Option<Marks>,
+    pub(crate) revision: u64,
     doc_revision: u64,
     clock: Clock,
 }
 
-struct Change {
-    doc: Doc,
-    outline: Outline,
+pub(crate) struct Change {
+    pub(crate) doc: Doc,
+    pub(crate) outline: Outline,
     forward: Vec<Step>,
     inverse: Vec<Step>,
 }
@@ -88,7 +88,7 @@ impl Change {
         }
     }
 
-    fn step(&mut self, step: Step) -> bool {
+    pub(crate) fn step(&mut self, step: Step) -> bool {
         let Ok((doc, inverse)) = step.apply(&self.doc) else {
             return false;
         };
@@ -233,7 +233,7 @@ impl Change {
         }
     }
 
-    fn split(&mut self, at: Point) -> Point {
+    fn split(&mut self, at: Point, items: bool) -> Point {
         let Some(leaf) = self.outline.by_key(at.key) else {
             return at;
         };
@@ -247,7 +247,7 @@ impl Change {
         let right = Para::new(content.slice(at.offset..content.len()));
         let caret = Point::new(right.key, 0);
         let right = Node::Para(Arc::new(right));
-        let item = (index == 0)
+        let item = items
             .then(|| self.doc.node(&parent))
             .flatten()
             .and_then(Node::as_container)
@@ -255,8 +255,10 @@ impl Change {
             .cloned();
         let ok = match (item, parent.split_last()) {
             (Some(item), Some((item_index, list))) => {
+                let mut head = item.children[..index].to_vec();
+                head.push(left);
                 let mut rest = vec![right];
-                rest.extend(item.children[1..].iter().cloned());
+                rest.extend(item.children[index + 1..].iter().cloned());
                 self.step(Step::Nodes {
                     path: list.to_vec(),
                     range: *item_index..*item_index + 1,
@@ -264,7 +266,7 @@ impl Change {
                         Node::Container(Arc::new(Container {
                             key: item.key,
                             kind: Kind::Item,
-                            children: vec![left],
+                            children: head,
                         })),
                         Node::container(Kind::Item, rest),
                     ],
@@ -615,7 +617,7 @@ impl Editor {
         slice_nodes(&self.doc, &self.outline, a, b)
     }
 
-    fn commit(&mut self, mut change: Change, after: Selection, kind: EditKind) {
+    pub(crate) fn commit(&mut self, mut change: Change, after: Selection, kind: EditKind) {
         if !change.forward.is_empty()
             && change
                 .doc
@@ -651,7 +653,7 @@ impl Editor {
         });
     }
 
-    fn change(&self) -> Change {
+    pub(crate) fn change(&self) -> Change {
         Change::new(&self.doc, &self.outline)
     }
 
@@ -687,20 +689,34 @@ impl Editor {
     }
 
     pub fn split_block(&mut self) {
-        self.finish_composition();
-        let marks = self.typing_marks();
+        self.enter();
+    }
+
+    pub(crate) fn split_at(&mut self, items: bool) {
+        let (_, end) = self.ordered();
+        let marks = self
+            .stored_marks
+            .clone()
+            .or_else(|| (end.offset > 0).then(|| self.typing_marks()));
         let mut change = self.change();
         let at = self.delete_selection(&mut change);
-        let caret = change.split(at);
+        let caret = change.split(at, items);
         if caret != at {
             change.autolink(at.key, None, usize::MAX);
         }
         self.commit(change, Selection::caret(caret), EditKind::Other);
-        self.stored_marks = Some(marks.without_link());
+        self.stored_marks = marks.map(|m| m.without_link());
     }
 
     pub fn delete(&mut self, direction: Direction, unit: Unit) {
         self.finish_composition();
+        let structural = match direction {
+            Direction::Backward => self.join_backward(),
+            Direction::Forward => self.join_forward(),
+        };
+        if structural {
+            return;
+        }
         if !self.selection.is_caret() {
             let mut change = self.change();
             let caret = self.delete_selection(&mut change);
@@ -972,7 +988,7 @@ impl Editor {
         });
     }
 
-    fn finish_composition(&mut self) {
+    pub(crate) fn finish_composition(&mut self) {
         let Some(composition) = self.composition.take() else {
             return;
         };

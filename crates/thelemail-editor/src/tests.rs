@@ -3,6 +3,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use crate::clipboard::{nodes_from_html, nodes_from_text, to_html, to_text};
+use crate::format::{ListKind, MarkKind};
 use crate::{
     Direction, Doc, Editor, Image, Inline, Kind, Marks, Node, Point, Selection, Step, Unit,
     model::describe_nodes,
@@ -301,14 +302,14 @@ fn delete_across_containers_keeps_the_end_side() {
 }
 
 #[test]
-fn backspace_into_previous_list_item_carries_nested_content() {
+fn backspace_at_item_start_lifts_it_with_its_sublist() {
     let mut e = editor(vec![ul(vec![
         li(vec![p("a")]),
         li(vec![p("b"), ul(vec![li(vec![p("c")])])]),
     ])]);
     caret(&mut e, 1, 0);
     e.delete(Direction::Backward, Unit::Grapheme);
-    assert_eq!(shape(&e), "ul[li[p(ab) ul[li[p(c)]]]] p()");
+    assert_eq!(shape(&e), "ul[li[p(a)]] p(b) ul[li[p(c)]] p()");
     e.undo();
     assert_eq!(shape(&e), "ul[li[p(a)] li[p(b) ul[li[p(c)]]]]");
 }
@@ -788,7 +789,7 @@ fn random_edits_keep_the_schema_and_undo_to_the_start() {
             let a = random_point(&e, &rng);
             let b = random_point(&e, &rng);
             e.set_selection(Selection::new(a, b));
-            match rng.next(9) {
+            match rng.next(18) {
                 0 => e.insert_text("xy"),
                 1 => e.delete(Direction::Backward, Unit::Grapheme),
                 2 => e.delete(Direction::Forward, Unit::Word),
@@ -806,9 +807,32 @@ fn random_edits_keep_the_schema_and_undo_to_the_start() {
                     e.replace_and_mark16(None, "か", None);
                     e.replace_text16(None, "火");
                 }
-                _ => {
+                8 => {
                     let html = to_html(&e.selected_nodes());
                     e.paste_nodes(&nodes_from_html(&html));
+                }
+                9 => e.toggle_mark(MarkKind::Bold),
+                10 => {
+                    e.toggle_list(ListKind::Bullet);
+                }
+                11 => {
+                    e.toggle_list(ListKind::Ordered);
+                }
+                12 => {
+                    e.sink_item();
+                }
+                13 => {
+                    e.lift_item();
+                }
+                14 => {
+                    e.toggle_quote();
+                }
+                15 => e.apply_link(if rng.next(2) == 0 { "" } else { "e.test" }),
+                16 => {
+                    e.insert_signature("<p>Ada <b>C</b></p>");
+                }
+                _ => {
+                    e.remove_signature();
                 }
             }
             let now = shape(&e);

@@ -1,6 +1,7 @@
 mod boundary;
 pub mod clipboard;
 mod editor;
+mod format;
 mod history;
 pub mod html;
 mod linkify;
@@ -9,10 +10,12 @@ mod outline;
 mod step;
 #[cfg(test)]
 mod tests;
+mod tree;
 mod uri;
 
 pub use boundary::{hard_line_end, hard_line_start, word_at};
 pub use editor::{Clock, Direction, Editor, Selection, Unit};
+pub use format::{Active, ListKind, MarkKind};
 pub use history::{EditKind, History};
 pub use model::{
     BREAK, Container, Doc, Image, Inline, Kind, Marks, Node, OBJECT, Para, floor_char, next_key,
