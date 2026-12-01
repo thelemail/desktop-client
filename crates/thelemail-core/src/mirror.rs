@@ -757,7 +757,7 @@ impl crate::keystore::AttachmentCache for Mirror {
     fn get(&self, account_id: &str, attachment_id: &str) -> Option<Vec<u8>> {
         let now = now_iso();
         self.with_conn(account_id, |conn| {
-            thelemail_store::list::cached_attachment(conn, attachment_id, &now)
+            thelemail_store::attachments::cached_bytes(conn, attachment_id, &now)
                 .map_err(|e| e.to_string())
         })
         .ok()
@@ -767,8 +767,14 @@ impl crate::keystore::AttachmentCache for Mirror {
     fn put(&self, account_id: &str, attachment_id: &str, plain: &[u8]) {
         let now = now_iso();
         let _ = self.with_conn(account_id, |conn| {
-            thelemail_store::list::store_attachment(conn, attachment_id, plain, &now)
-                .map_err(|e| e.to_string())
+            thelemail_store::attachments::store_bytes(
+                conn,
+                attachment_id,
+                plain,
+                &now,
+                thelemail_store::attachments::BLOB_CACHE_BYTES,
+            )
+            .map_err(|e| e.to_string())
         });
     }
 }
