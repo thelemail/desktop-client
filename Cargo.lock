@@ -9258,6 +9258,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "thelemail-editor"
+version = "0.24.0"
+dependencies = [
+ "thelemail-render",
+ "unicode-segmentation",
+]
+
+[[package]]
 name = "thelemail-i18n"
 version = "0.24.0"
 dependencies = [
