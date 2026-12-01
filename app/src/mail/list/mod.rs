@@ -21,6 +21,7 @@ use gpui_kit::{
     WeakEntity, Window, div, linear_color_stop, linear_gradient, point, px,
 };
 use thelemail_core::account::settings::Localization;
+use thelemail_core::api::collections::CollectionKind;
 use thelemail_core::api::messages::Sort;
 use thelemail_core::mailbox::buckets::{DayBounds, DayBucket, day_bounds};
 use thelemail_core::mailbox::present::{self, QuickAction, caps_for};
@@ -943,23 +944,35 @@ impl MessageList {
         base.into_any_element()
     }
 
-    fn title(&self) -> Option<SharedString> {
-        match &self.folder {
-            MailFolder::System(f) => Some(folders::name(*f).into()),
-            _ => None,
-        }
+    fn title(&self, cx: &App) -> Option<SharedString> {
+        let (kind, id) = match &self.folder {
+            MailFolder::System(f) => return Some(folders::name(*f).into()),
+            MailFolder::Folder(id) => (CollectionKind::Folder, id),
+            MailFolder::Label(id) => (CollectionKind::Label, id),
+        };
+        let entries = Self::core(cx)
+            .collections()
+            .entries(&self.account_id, kind)?;
+        let entry = entries.into_iter().find(|e| e.node.id == *id)?;
+        Some(if entry.node.sealed {
+            m::mail_collection_locked_name().into()
+        } else {
+            entry.node.name.into()
+        })
     }
 
     fn unread_count(&self, cx: &App) -> Option<u64> {
-        let MailFolder::System(folder) = self.folder else {
-            return None;
-        };
         let core = Self::core(cx);
         let counts = core.counts().data(&self.account_id);
-        match folders::count(folder, counts.as_ref(), None) {
-            Some((n, folders::Tally::Unread)) => Some(n),
-            _ => None,
+        match &self.folder {
+            MailFolder::System(folder) => match folders::count(*folder, counts.as_ref(), None) {
+                Some((n, folders::Tally::Unread)) => Some(n),
+                _ => None,
+            },
+            MailFolder::Folder(id) => counts?.folders.get(id).map(|c| c.subtree),
+            MailFolder::Label(id) => counts?.labels.get(id).map(|c| c.subtree),
         }
+        .filter(|n| *n > 0)
     }
 
     fn body(&mut self, theme: Theme, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
@@ -1019,7 +1032,7 @@ impl MessageList {
                             }),
                     )
             } else {
-                let name = self.title().map(|t| t.to_string()).unwrap_or_default();
+                let name = self.title(cx).map(|t| t.to_string()).unwrap_or_default();
                 EmptyState::new("mail-list-empty", m::mail_list_folder_empty(name))
                     .description(m::mail_list_empty_detail())
             };
