@@ -284,7 +284,7 @@ impl MessageList {
             .remove(&self.entry)
             .filter(|saved| saved.view_key == self.view_key);
         self.set_top(0.0);
-        self.ticket = Some(bridge::ticket(cx, &self.account_id));
+        self.ticket = Some(bridge::ticket(cx, &self.account_id, bridge::Scope::List));
         self.snapshot = StreamSnapshot::default();
         self.sticky = None;
         self.sticky_row = None;

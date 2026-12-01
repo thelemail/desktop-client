@@ -12,37 +12,46 @@ use crate::services::Services;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ticket {
     account_id: String,
+    scope: Scope,
     token: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Scope {
+    List,
+    Reader,
 }
 
 #[derive(Debug, Default)]
 pub struct Generations {
-    accounts: HashMap<String, Latest>,
+    accounts: HashMap<(String, Scope), Latest>,
 }
 
 impl Generations {
-    pub fn ticket(&mut self, account_id: &str) -> Ticket {
+    pub fn ticket(&mut self, account_id: &str, scope: Scope) -> Ticket {
         let token = self
             .accounts
-            .entry(account_id.to_string())
+            .entry((account_id.to_string(), scope))
             .or_default()
             .begin();
         Ticket {
             account_id: account_id.to_string(),
+            scope,
             token,
         }
     }
 
     pub fn is_current(&self, ticket: &Ticket) -> bool {
         self.accounts
-            .get(&ticket.account_id)
+            .get(&(ticket.account_id.clone(), ticket.scope))
             .is_some_and(|latest| latest.is_current(ticket.token))
     }
 
     pub fn invalidate(&mut self, account_id: &str) {
-        if let Some(latest) = self.accounts.get_mut(account_id) {
-            latest.invalidate();
-        }
+        self.accounts
+            .iter_mut()
+            .filter(|((account, _), _)| account == account_id)
+            .for_each(|(_, latest)| latest.invalidate());
     }
 
     pub fn invalidate_all(&mut self) {
@@ -123,9 +132,9 @@ pub fn start(cx: &mut App) -> Entity<CoreHub> {
     hub
 }
 
-pub fn ticket(cx: &mut App, account_id: &str) -> Ticket {
+pub fn ticket(cx: &mut App, account_id: &str, scope: Scope) -> Ticket {
     let hub = cx.global::<Hub>().0.clone();
-    hub.update(cx, |hub, _| hub.generations.ticket(account_id))
+    hub.update(cx, |hub, _| hub.generations.ticket(account_id, scope))
 }
 
 pub fn invalidate(cx: &mut App, account_id: &str) {
@@ -175,9 +184,9 @@ mod tests {
     #[test]
     fn a_newer_ticket_retires_the_older_one_for_that_account_only() {
         let mut g = Generations::default();
-        let a1 = g.ticket(A);
-        let b1 = g.ticket(B);
-        let a2 = g.ticket(A);
+        let a1 = g.ticket(A, Scope::List);
+        let b1 = g.ticket(B, Scope::List);
+        let a2 = g.ticket(A, Scope::List);
         assert!(!g.is_current(&a1));
         assert!(g.is_current(&a2));
         assert!(g.is_current(&b1));
@@ -186,11 +195,25 @@ mod tests {
     #[test]
     fn invalidating_an_account_drops_its_running_work() {
         let mut g = Generations::default();
-        let a = g.ticket(A);
-        let b = g.ticket(B);
+        let a = g.ticket(A, Scope::List);
+        let b = g.ticket(B, Scope::List);
         g.invalidate(A);
         assert!(!g.is_current(&a));
         assert!(g.is_current(&b));
+    }
+
+    #[test]
+    fn the_reader_and_the_list_keep_their_own_generations() {
+        let mut g = Generations::default();
+        let list = g.ticket(A, Scope::List);
+        let reader = g.ticket(A, Scope::Reader);
+        let newer = g.ticket(A, Scope::Reader);
+        assert!(g.is_current(&list));
+        assert!(!g.is_current(&reader));
+        assert!(g.is_current(&newer));
+        g.invalidate(A);
+        assert!(!g.is_current(&list));
+        assert!(!g.is_current(&newer));
     }
 
     #[test]
@@ -198,6 +221,7 @@ mod tests {
         let g = Generations::default();
         let ticket = Ticket {
             account_id: A.into(),
+            scope: Scope::List,
             token: 1,
         };
         assert!(!g.is_current(&ticket));
@@ -217,8 +241,8 @@ mod tests {
             }),
         ] {
             let mut g = Generations::default();
-            let a = g.ticket(A);
-            let b = g.ticket(B);
+            let a = g.ticket(A, Scope::List);
+            let b = g.ticket(B, Scope::List);
             g.observe(&event);
             assert!(!g.is_current(&a));
             assert!(g.is_current(&b));
@@ -228,8 +252,8 @@ mod tests {
     #[test]
     fn clearing_every_account_invalidates_all_of_them() {
         let mut g = Generations::default();
-        let a = g.ticket(A);
-        let b = g.ticket(B);
+        let a = g.ticket(A, Scope::List);
+        let b = g.ticket(B, Scope::List);
         g.observe(&CoreEvent::Keystore(Broadcast::ClearedAll));
         assert!(!g.is_current(&a));
         assert!(!g.is_current(&b));
@@ -238,7 +262,7 @@ mod tests {
     #[test]
     fn mirror_traffic_leaves_tickets_alone() {
         let mut g = Generations::default();
-        let a = g.ticket(A);
+        let a = g.ticket(A, Scope::List);
         g.observe(&CoreEvent::MirrorChanged {
             account_id: A.into(),
             arrived: 3,
