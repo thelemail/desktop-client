@@ -136,7 +136,7 @@ impl RenderOnce for DirectoryFailDialog {
                         .color(c(ColorToken::Pine700)),
                 ),
             )
-            .child(div().flex_1().child(m::mail_dirfail_assure()));
+            .child(div().flex_1().min_w_0().child(m::mail_dirfail_assure()));
         let table = div()
             .mt(px(8.0))
             .rounded(px(RADIUS_CONTROL))

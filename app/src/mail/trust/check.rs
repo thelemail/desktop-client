@@ -77,7 +77,7 @@ impl RenderOnce for CheckDialog {
                 .children(check.rows.iter().map(|row| {
                     div()
                         .flex()
-                        .items_baseline()
+                        .items_start()
                         .gap(px(10.0))
                         .child(
                             sans(11.5)

@@ -114,7 +114,7 @@ impl RenderOnce for TofuDialog {
         let row = |label: &'static str, value: String, fixed: bool, now: bool| {
             div()
                 .flex()
-                .items_baseline()
+                .items_start()
                 .gap(px(12.0))
                 .px(px(13.0))
                 .py(px(9.0))
