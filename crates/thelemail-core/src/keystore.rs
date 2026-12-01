@@ -3,124 +3,13 @@ use std::sync::{Arc, Mutex};
 
 use base64::Engine as _;
 use serde::{Deserialize, Serialize};
-use thelemail_keystore::attframe::{self, DecryptedAttachmentHeader};
 use thelemail_keystore::*;
 use zeroize::Zeroizing;
 
 use crate::Core;
-use crate::api::Call;
 
 fn b64() -> base64::engine::GeneralPurpose {
     base64::engine::general_purpose::STANDARD
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AttachmentArgs {
-    pub account_id: String,
-    pub url: String,
-    #[serde(default)]
-    pub attachment_id: Option<String>,
-    #[serde(default)]
-    pub key_fingerprint_hex: Option<String>,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(untagged)]
-pub enum AttachmentHeaderResponse {
-    Ok {
-        ok: bool,
-        header: DecryptedAttachmentHeader,
-    },
-    Err {
-        ok: bool,
-        code: &'static str,
-    },
-}
-
-#[derive(Debug, Serialize)]
-#[serde(untagged)]
-pub enum AttachmentBytesResponse {
-    Ok {
-        ok: bool,
-        header: DecryptedAttachmentHeader,
-        payload: Vec<u8>,
-    },
-    Err {
-        ok: bool,
-        code: &'static str,
-    },
-}
-
-pub trait AttachmentCache {
-    fn get(&self, account_id: &str, attachment_id: &str) -> Option<Vec<u8>>;
-    fn put(&self, account_id: &str, attachment_id: &str, plain: &[u8]);
-}
-
-async fn fetch_and_decrypt(core: &Core, args: &AttachmentArgs) -> Result<Vec<u8>, &'static str> {
-    let resp = core
-        .api()
-        .send(&args.account_id, Call::blob(args.url.clone()))
-        .await
-        .map_err(|_| "network")?;
-    core.keystore().decrypt_bytes(
-        &args.account_id,
-        &resp.body,
-        args.key_fingerprint_hex.as_deref(),
-    )
-}
-
-pub async fn attachment_header(core: &Core, args: AttachmentArgs) -> AttachmentHeaderResponse {
-    let plain = match fetch_and_decrypt(core, &args).await {
-        Ok(p) => p,
-        Err(code) => return AttachmentHeaderResponse::Err { ok: false, code },
-    };
-    match attframe::parse_header(&plain) {
-        Ok((header, _)) => AttachmentHeaderResponse::Ok { ok: true, header },
-        Err(_) => AttachmentHeaderResponse::Err {
-            ok: false,
-            code: "invalid_ciphertext",
-        },
-    }
-}
-
-pub async fn attachment_bytes(
-    core: &Core,
-    args: AttachmentArgs,
-    cache: Option<&dyn AttachmentCache>,
-) -> AttachmentBytesResponse {
-    if let (Some(cache), Some(id)) = (cache, &args.attachment_id)
-        && let Some(bytes) = cache.get(&args.account_id, id)
-        && let Ok((header, payload)) = attframe::parse(&bytes)
-    {
-        return AttachmentBytesResponse::Ok {
-            ok: true,
-            header,
-            payload,
-        };
-    }
-
-    let plain = match fetch_and_decrypt(core, &args).await {
-        Ok(p) => p,
-        Err(code) => return AttachmentBytesResponse::Err { ok: false, code },
-    };
-
-    match attframe::parse(&plain) {
-        Ok((header, payload)) => {
-            if let (Some(cache), Some(id)) = (cache, &args.attachment_id) {
-                cache.put(&args.account_id, id, &plain);
-            }
-            AttachmentBytesResponse::Ok {
-                ok: true,
-                header,
-                payload,
-            }
-        }
-        Err(_) => AttachmentBytesResponse::Err {
-            ok: false,
-            code: "invalid_ciphertext",
-        },
-    }
 }
 
 pub fn status(core: &Core) -> StatusResponse {
