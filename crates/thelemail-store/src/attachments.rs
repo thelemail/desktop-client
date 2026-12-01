@@ -99,10 +99,9 @@ pub fn put_refs(
     message_rowid: i64,
     refs: &[AttachmentRef],
 ) -> Result<(), StoreError> {
-    let tx = conn.unchecked_transaction()?;
     let keep: Vec<&str> = refs.iter().map(|r| r.id.as_str()).collect();
     let stale: Vec<String> = {
-        let mut stmt = tx.prepare("SELECT id FROM attachments WHERE message_rowid = ?1")?;
+        let mut stmt = conn.prepare("SELECT id FROM attachments WHERE message_rowid = ?1")?;
         let ids = stmt.query_map([message_rowid], |row| row.get::<_, String>(0))?;
         let mut out = Vec::new();
         for id in ids {
@@ -114,10 +113,10 @@ pub fn put_refs(
         out
     };
     for id in stale {
-        tx.execute("DELETE FROM attachments WHERE id = ?1", [id])?;
+        conn.execute("DELETE FROM attachments WHERE id = ?1", [id])?;
     }
     for r in refs {
-        tx.execute(
+        conn.execute(
             "INSERT INTO attachments (id, message_rowid, ordinal, is_inline, pointer_path, \
                pointer_size, pointer_sha256, key_fingerprint) \
              VALUES (?1,?2,?3,?4,?5,?6,?7,?8) \
@@ -137,7 +136,6 @@ pub fn put_refs(
             ],
         )?;
     }
-    tx.commit()?;
     Ok(())
 }
 
@@ -147,7 +145,12 @@ pub fn put_refs_for_message(
     refs: &[AttachmentRef],
 ) -> Result<bool, StoreError> {
     match message_rowid(conn, message_id)? {
-        Some(rowid) => put_refs(conn, rowid, refs).map(|()| true),
+        Some(rowid) => {
+            let tx = conn.unchecked_transaction()?;
+            put_refs(&tx, rowid, refs)?;
+            tx.commit()?;
+            Ok(true)
+        }
         None => Ok(false),
     }
 }

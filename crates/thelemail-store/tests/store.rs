@@ -775,7 +775,8 @@ fn attachment_blobs_evict_least_recently_used_past_the_cap() {
 #[test]
 fn attachment_refs_keep_loaded_headers_and_drop_vanished_parts() {
     use thelemail_store::attachments::{
-        AttachmentHeader, for_message, put_refs_for_message, set_header,
+        AttachmentHeader, BLOB_CACHE_BYTES, cached_bytes, for_message, put_refs_for_message,
+        set_header, store_bytes,
     };
 
     let (_dir, path) = temp_db();
@@ -807,6 +808,8 @@ fn attachment_refs_keep_loaded_headers_and_drop_vanished_parts() {
     )
     .expect("header");
 
+    store_bytes(&conn, "a", b"frame", "1", BLOB_CACHE_BYTES).expect("bytes");
+
     let mut moved = attachment_ref("a", 0);
     moved.pointer_path = "/v1/attachments/a2".into();
     put_refs_for_message(&conn, "m1", &[moved]).expect("refs again");
@@ -818,6 +821,10 @@ fn attachment_refs_keep_loaded_headers_and_drop_vanished_parts() {
     assert_eq!(got[0].plaintext_size, 42);
     assert!(got[0].header_loaded);
     assert_eq!(got[0].pointer_path, "/v1/attachments/a2");
+    assert!(
+        cached_bytes(&conn, "a", "2").expect("bytes").is_some(),
+        "re-storing a body must not drop cached attachment frames"
+    );
 }
 
 #[test]

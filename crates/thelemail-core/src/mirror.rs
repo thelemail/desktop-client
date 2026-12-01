@@ -1899,7 +1899,7 @@ struct MessageDetailResponse {
     #[serde(default)]
     encrypted_preview: Option<String>,
     #[serde(default)]
-    attachments: Vec<AttachmentDetailResponse>,
+    attachments: Vec<crate::api::messages::AttachmentDetail>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -1908,22 +1908,29 @@ struct BlobPointer {
     path: String,
 }
 
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct AttachmentDetailResponse {
-    id: String,
-    #[serde(default)]
-    ordinal: i64,
-    #[serde(default)]
-    is_inline: bool,
-}
-
 struct FetchedBody {
     rowid: i64,
     verdict: Option<StoredVerdict>,
     mime: Vec<u8>,
     extracted: thelemail_mime::Extracted,
-    attachment_ids: Vec<(String, i64, bool)>,
+    attachments: Vec<thelemail_store::attachments::AttachmentRef>,
+}
+
+pub(crate) fn attachment_refs(
+    details: &[crate::api::messages::AttachmentDetail],
+) -> Vec<thelemail_store::attachments::AttachmentRef> {
+    details
+        .iter()
+        .map(|a| thelemail_store::attachments::AttachmentRef {
+            id: a.id.clone(),
+            ordinal: a.ordinal,
+            pointer_path: a.pointer.path.clone(),
+            pointer_size: a.pointer.size_bytes,
+            pointer_sha256: a.pointer.sha256.clone(),
+            key_fingerprint: a.pointer.key_fingerprint.clone(),
+            is_inline: a.is_inline,
+        })
+        .collect()
 }
 
 fn now_unix() -> i64 {
@@ -2149,11 +2156,7 @@ async fn fetch_one_body(
         verdict,
         mime,
         extracted,
-        attachment_ids: detail
-            .attachments
-            .into_iter()
-            .map(|a| (a.id, a.ordinal, a.is_inline))
-            .collect(),
+        attachments: attachment_refs(&detail.attachments),
     })
 }
 
@@ -2238,43 +2241,8 @@ fn store_bodies(conn: &Connection, bodies: &[FetchedBody]) -> Result<(), String>
         )
         .map_err(|e| e.to_string())?;
 
-        tx.execute(
-            "DELETE FROM attachments WHERE message_rowid = ?1",
-            params![body.rowid],
-        )
-        .map_err(|e| e.to_string())?;
-
-        for (index, meta) in body.extracted.attachments.iter().enumerate() {
-            let (id, ordinal, is_inline) = match body.attachment_ids.get(index) {
-                Some((id, ordinal, inline)) => (id.clone(), *ordinal, *inline || meta.is_inline),
-                None => (
-                    format!("{}:{}", body.rowid, meta.ordinal),
-                    meta.ordinal as i64,
-                    meta.is_inline,
-                ),
-            };
-            tx.execute(
-                "INSERT INTO attachments (id, message_rowid, ordinal, filename, content_type, \
-                  disposition, content_id, plaintext_size, is_inline) \
-                 VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9) \
-                 ON CONFLICT(id) DO UPDATE SET filename=excluded.filename, \
-                   content_type=excluded.content_type, disposition=excluded.disposition, \
-                   content_id=excluded.content_id, plaintext_size=excluded.plaintext_size, \
-                   is_inline=excluded.is_inline",
-                params![
-                    id,
-                    body.rowid,
-                    ordinal,
-                    meta.filename,
-                    meta.content_type,
-                    meta.disposition,
-                    meta.content_id,
-                    meta.plaintext_size as i64,
-                    is_inline as i64,
-                ],
-            )
+        thelemail_store::attachments::put_refs(&tx, body.rowid, &body.attachments)
             .map_err(|e| e.to_string())?;
-        }
     }
 
     tx.commit().map_err(|e| e.to_string())
@@ -2417,11 +2385,7 @@ pub(crate) async fn reader_body(
         .map_err(|code| ReaderFault::Decrypt(code.to_owned()))?;
     let mime = unwrap_pgp_layers(ks, account_id, plain).map_err(ReaderFault::Decrypt)?;
     if store {
-        let attachment_ids = detail
-            .attachments
-            .into_iter()
-            .map(|a| (a.id, a.ordinal, a.is_inline))
-            .collect();
+        let attachments = attachment_refs(&detail.attachments);
         let stored = core.mirror().with_conn(account_id, |conn| {
             let rowid: i64 = conn
                 .query_row(
@@ -2436,7 +2400,7 @@ pub(crate) async fn reader_body(
                 verdict: None,
                 extracted: thelemail_mime::extract(&mime, thelemail_mime::DEFAULT_MAX_TEXT_BYTES),
                 mime: mime.clone(),
-                attachment_ids,
+                attachments,
             };
             store_bodies(conn, std::slice::from_ref(&body))
         });
