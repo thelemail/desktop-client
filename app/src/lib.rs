@@ -46,6 +46,9 @@ mod brand_gallery;
 mod button_gallery;
 #[cfg(debug_assertions)]
 mod choice_gallery;
+mod clipboard_html;
+#[cfg(debug_assertions)]
+mod editor_gallery;
 #[cfg(debug_assertions)]
 mod field_gallery;
 #[cfg(debug_assertions)]

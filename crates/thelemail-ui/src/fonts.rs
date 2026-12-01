@@ -2,7 +2,7 @@ use std::borrow::Cow;
 
 use gpui_kit::App;
 
-const FONTS: [&[u8]; 14] = [
+const FONTS: [&[u8]; 16] = [
     include_bytes!("../assets/fonts/HankenGrotesk-Thin.ttf"),
     include_bytes!("../assets/fonts/HankenGrotesk-ExtraLight.ttf"),
     include_bytes!("../assets/fonts/HankenGrotesk-Light.ttf"),
@@ -12,6 +12,8 @@ const FONTS: [&[u8]; 14] = [
     include_bytes!("../assets/fonts/HankenGrotesk-Bold.ttf"),
     include_bytes!("../assets/fonts/HankenGrotesk-ExtraBold.ttf"),
     include_bytes!("../assets/fonts/HankenGrotesk-Black.ttf"),
+    include_bytes!("../assets/fonts/HankenGrotesk-Italic.ttf"),
+    include_bytes!("../assets/fonts/HankenGrotesk-BoldItalic.ttf"),
     include_bytes!("../assets/fonts/RedHatMono-Light.ttf"),
     include_bytes!("../assets/fonts/RedHatMono-Regular.ttf"),
     include_bytes!("../assets/fonts/RedHatMono-Medium.ttf"),

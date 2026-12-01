@@ -70,6 +70,8 @@ pub fn run() {
     app.run(move |cx| {
         gpui_kit::init(cx);
         thelemail_ui::overlay::init(cx);
+        thelemail_ui::editor::init(cx);
+        crate::clipboard_html::init(cx);
         thelemail_ui::fonts::register(cx);
         let handle = runtime.handle().clone();
         cx.set_global(Services::new(core.clone(), runtime, log));

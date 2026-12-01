@@ -18,6 +18,8 @@ use crate::button_gallery::ButtonGallery;
 use crate::choice_gallery::ChoiceGallery;
 use crate::chooser::{self, Chooser};
 #[cfg(debug_assertions)]
+use crate::editor_gallery::EditorGallery;
+#[cfg(debug_assertions)]
 use crate::field_gallery::FieldGallery;
 use crate::gate::{Gate, Phase, gate};
 #[cfg(debug_assertions)]
@@ -79,6 +81,8 @@ pub struct Shell {
     #[cfg(debug_assertions)]
     brand: Option<Entity<BrandGallery>>,
     #[cfg(debug_assertions)]
+    editor: Option<Entity<EditorGallery>>,
+    #[cfg(debug_assertions)]
     trust: Option<Entity<TrustGallery>>,
     _subscriptions: Vec<Subscription>,
 }
@@ -135,6 +139,8 @@ impl Shell {
             avatars: None,
             #[cfg(debug_assertions)]
             brand: None,
+            #[cfg(debug_assertions)]
+            editor: None,
             #[cfg(debug_assertions)]
             trust: None,
             _subscriptions: subscriptions,
@@ -244,6 +250,14 @@ impl Render for Shell {
                 .get_or_insert_with(|| cx.new(|_| TrustGallery::new()))
                 .clone();
             return root.child(trust);
+        }
+        #[cfg(debug_assertions)]
+        if route == Route::Debug(DebugPage::Tokens(GalleryTab::Editor)) {
+            let editor = self
+                .editor
+                .get_or_insert_with(|| cx.new(|cx| EditorGallery::new(window, cx)))
+                .clone();
+            return root.child(editor);
         }
         #[cfg(debug_assertions)]
         if route == Route::Debug(DebugPage::Tokens(GalleryTab::Brand)) {

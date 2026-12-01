@@ -5,6 +5,7 @@ mod css;
 mod designed;
 mod document;
 mod dom;
+mod fragment;
 #[cfg(test)]
 mod hostile_tests;
 #[cfg(test)]
@@ -35,6 +36,7 @@ pub use document::{
     BodySource, CSP, RenderOptions, RenderedBody, Theme, base_style, build_src_doc, fit_zoom,
     render_body, with_theme,
 };
+pub use fragment::{Fragment, FragmentNode, sanitize_fragment};
 pub use link::{LinkAction, link_action, link_preview};
 pub use mailto::{Mailto, parse_mailto};
 pub use plain::plain_to_html;

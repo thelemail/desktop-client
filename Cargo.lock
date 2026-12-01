@@ -9156,6 +9156,7 @@ dependencies = [
  "thelemail-api",
  "thelemail-body",
  "thelemail-core",
+ "thelemail-editor",
  "thelemail-i18n",
  "thelemail-keystore",
  "thelemail-render",
@@ -9255,6 +9256,14 @@ dependencies = [
  "windows 0.61.3",
  "windows-sys 0.61.2",
  "zeroize",
+]
+
+[[package]]
+name = "thelemail-editor"
+version = "0.24.0"
+dependencies = [
+ "thelemail-render",
+ "unicode-segmentation",
 ]
 
 [[package]]
@@ -9389,9 +9398,11 @@ version = "0.24.0"
 dependencies = [
  "gpui-kit",
  "serde_json",
+ "thelemail-editor",
  "thelemail-i18n",
  "thelemail-state",
  "tracing",
+ "unicode-segmentation",
 ]
 
 [[package]]
