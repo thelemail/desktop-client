@@ -1,3 +1,4 @@
+pub mod image;
 pub mod kind;
 
 use std::collections::{HashMap, VecDeque};
