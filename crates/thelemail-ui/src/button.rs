@@ -11,7 +11,7 @@ use gpui_kit::{
 };
 
 use crate::a11y::A11yStateExt as _;
-use crate::icons::{IconName, glyph};
+use crate::icons::{IconName, StateIcon, Tint, glyph};
 use crate::motion::{BASE, EASE, FAST, Spec, animate, ease_color};
 use crate::overlay::Tip;
 use crate::overlay::tooltip_attach;
@@ -133,6 +133,7 @@ pub struct Button {
     size: Size,
     label: Option<SharedString>,
     icon: Option<IconName>,
+    active_icon: Option<IconName>,
     trailing: Option<IconName>,
     content: Option<AnyElement>,
     block: bool,
@@ -161,6 +162,7 @@ impl Button {
             size: Size::default(),
             label: None,
             icon: None,
+            active_icon: None,
             trailing: None,
             content: None,
             block: false,
@@ -211,6 +213,11 @@ impl Button {
 
     pub fn icon(mut self, icon: IconName) -> Self {
         self.icon = Some(icon);
+        self
+    }
+
+    pub fn active_icon(mut self, icon: IconName) -> Self {
+        self.active_icon = Some(icon);
         self
     }
 
@@ -321,8 +328,15 @@ impl Button {
             .items_center()
             .justify_center()
             .gap(px(metrics.gap))
-            .when_some(self.icon, |row, icon_name| {
-                row.child(glyph(icon_name, icon, color))
+            .when_some(self.icon, |row, icon_name| match self.active_icon {
+                Some(active) => row.child(
+                    StateIcon::new(self.child_id("icon"), icon_name)
+                        .active_icon(active)
+                        .active(self.pressed == Some(true))
+                        .size(metrics.icon)
+                        .color(Tint::Exact(color)),
+                ),
+                None => row.child(glyph(icon_name, icon, color)),
             })
             .when_some(self.label.clone(), |row, label| {
                 row.child(div().whitespace_nowrap().child(label))
