@@ -93,6 +93,7 @@ pub struct CollectionPicker {
     staged: Vec<(String, CheckState)>,
     cancelled: bool,
     done: bool,
+    focused: bool,
     names: Rc<Names>,
     _events: Subscription,
 }
@@ -146,7 +147,6 @@ impl CollectionPicker {
                 _ => {}
             },
         );
-        search.update(cx, |s, cx| s.focus(window, cx));
         let names = Rc::new(Names::of(&core(cx), &account_id));
         Self {
             kind,
@@ -157,6 +157,7 @@ impl CollectionPicker {
             cursor: 0,
             cancelled: false,
             done: false,
+            focused: false,
             names,
             _events: events,
         }
@@ -467,7 +468,14 @@ impl CollectionPicker {
 }
 
 impl Render for CollectionPicker {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if !self.focused {
+            self.focused = true;
+            let search = self.search.clone();
+            window.defer(cx, move |window, cx| {
+                search.update(cx, |s, cx| s.focus(window, cx));
+            });
+        }
         let theme: Theme = *cx.tokens();
         let kind = self.kind;
         let search = self.search.clone();
