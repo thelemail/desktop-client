@@ -221,6 +221,8 @@ impl Reader {
                 }
             }
         });
+        #[cfg(target_os = "macos")]
+        web_mac::with_rules(|_| {});
         let localization = Localization::default();
         Self {
             account_id,

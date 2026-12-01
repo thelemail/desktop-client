@@ -156,7 +156,16 @@ impl Reader {
     }
 
     pub(super) fn follow_link(&mut self, href: &str, cx: &mut Context<Self>) {
-        match link_action(href, self.strip_tracking(cx)) {
+        let action = link_action(href, self.strip_tracking(cx));
+        tracing::debug!(
+            "reader: link {}",
+            match &action {
+                LinkAction::Open(_) => "opens externally",
+                LinkAction::Compose(_) => "composes",
+                LinkAction::Refuse => "refused",
+            }
+        );
+        match action {
             LinkAction::Open(url) => {
                 if let Err(err) = thelemail_core::shell::open_external(url.as_str()) {
                     tracing::warn!("reader: a link did not open: {err}");

@@ -88,6 +88,7 @@ fn bindings() -> Vec<KeyBinding> {
         KeyBinding::new(secondary!("g"), FindNext, Some("MailApp")),
         KeyBinding::new(secondary!("shift-g"), FindPrevious, Some("MailApp")),
         KeyBinding::new("escape", CloseFind, Some("BodyFind")),
+        KeyBinding::new("escape", CloseFind, Some("BodyFind > Input")),
         KeyBinding::new(secondary!("p"), PrintMessage, Some("MailApp")),
         KeyBinding::new(secondary!("c"), Copy, Some("MailReader")),
         #[cfg(target_os = "macos")]

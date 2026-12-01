@@ -3,13 +3,14 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
+use gpui_kit::accesskit;
 use gpui_kit::{
     AnyElement, Bounds, Context, CursorStyle, ElementId, ImageSource, InteractiveElement,
-    IntoElement, MouseButton, ParentElement, Pixels, Point, RenderImage, Styled, Window, canvas,
-    div, img, px,
+    IntoElement, MouseButton, ParentElement, Pixels, Point, RenderImage,
+    StatefulInteractiveElement, Styled, Window, canvas, div, img, px,
 };
 use smallvec::SmallVec;
-use thelemail_body::{Body, FindMatch, Metrics, SelectOp, Tile};
+use thelemail_body::{Body, FindMatch, Metrics, OutlineNode, OutlineRole, SelectOp, Tile};
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::ColorToken;
 
@@ -52,6 +53,7 @@ pub struct BlitzBody {
     dragged: bool,
     pub selected: bool,
     pub matches: Vec<FindMatch>,
+    outline: Rc<Vec<OutlineNode>>,
     pub current: Option<usize>,
 }
 
@@ -82,6 +84,7 @@ impl BlitzBody {
             dragged: false,
             selected: false,
             matches: Vec::new(),
+            outline: Rc::new(Vec::new()),
             current: None,
         }
     }
@@ -172,6 +175,7 @@ pub fn sync(
                             view.body = Some(body);
                             view.metrics = Some(metrics);
                             view.reset_tiles();
+                            fetch_outline(view, &key, cx);
                         }
                         None => view.failed = true,
                     }
@@ -204,6 +208,7 @@ pub fn sync(
                     if let Some(metrics) = metrics {
                         view.metrics = Some(metrics);
                         view.generation += 1;
+                        fetch_outline(view, &key, cx);
                     }
                 });
                 cx.notify();
@@ -258,6 +263,48 @@ pub fn sync(
         })
         .detach();
     }
+}
+
+fn fetch_outline(view: &BlitzBody, key: &SurfaceKey, cx: &mut Context<Reader>) {
+    let Some(body) = view.body.clone() else {
+        return;
+    };
+    let key = key.clone();
+    let outline = body.outline();
+    cx.spawn(async move |this, cx| {
+        let outline = outline.await;
+        let _ = this.update(cx, |reader, _| {
+            with(reader, &key, |view| view.outline = Rc::new(outline));
+        });
+    })
+    .detach();
+}
+
+fn a11y_node(node: &OutlineNode, origin: Point<Pixels>, scale: f32) -> accesskit::Node {
+    let role = match &node.role {
+        OutlineRole::Paragraph => accesskit::Role::Paragraph,
+        OutlineRole::Heading(_) => accesskit::Role::Heading,
+        OutlineRole::ListItem => accesskit::Role::ListItem,
+        OutlineRole::Link(_) => accesskit::Role::Link,
+        OutlineRole::Image => accesskit::Role::Image,
+    };
+    let mut out = accesskit::Node::new(role);
+    out.set_label(node.text.clone());
+    if let OutlineRole::Heading(level) = node.role {
+        out.set_level(usize::from(level));
+    }
+    if let OutlineRole::Link(href) = &node.role {
+        out.set_url(href.clone());
+    }
+    let x = (f32::from(origin.x) + node.rect.x) * scale;
+    let y = (f32::from(origin.y) + node.rect.y) * scale;
+    out.set_bounds(accesskit::Rect {
+        x0: f64::from(x),
+        y0: f64::from(y),
+        x1: f64::from(x + node.rect.width * scale),
+        y1: f64::from(y + node.rect.height * scale),
+    });
+    out
 }
 
 fn visible_tiles(geometry: Geometry, height: f32) -> Option<(u32, u32)> {
@@ -464,8 +511,26 @@ pub fn element(
     let (down_key, move_key, up_key) = (key.clone(), key.clone(), key.clone());
     let (down_this, move_this, up_this) = (entity.clone(), entity.clone(), entity.clone());
     let element_id = ElementId::Name(format!("blitz-{}", key.element_name()).into());
+    let outline = view.outline.clone();
+    let a11y_geometry = view.geometry.clone();
+    let a11y_scale = view.scale.max(1.0);
     div()
         .id(element_id)
+        .role(accesskit::Role::Document)
+        .a11y_synthetic_children(move |builder| {
+            let origin = a11y_geometry.get().bounds.origin;
+            let mut index = 0usize;
+            for node in outline.iter() {
+                let id = builder.synthetic_node_id(index);
+                builder.push_child(id, a11y_node(node, origin, a11y_scale));
+                index += 1;
+                for child in &node.children {
+                    let id = builder.synthetic_node_id(index);
+                    builder.push_child(id, a11y_node(child, origin, a11y_scale));
+                    index += 1;
+                }
+            }
+        })
         .relative()
         .w_full()
         .h(px(height))

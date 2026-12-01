@@ -76,6 +76,22 @@ impl Reader {
             date: m::desktop_print_date(),
         };
         let html = print_document(&headers, labels, &body.rendered);
+        #[cfg(target_os = "macos")]
+        if !super::web_mac::rules_ready() {
+            let (tx, rx) = async_channel::bounded::<bool>(1);
+            super::web_mac::with_rules(move |ok| {
+                let _ = tx.try_send(ok);
+            });
+            cx.spawn_in(window, async move |this, cx| {
+                if rx.recv().await.unwrap_or(false) {
+                    let _ = this.update_in(cx, |reader, window, cx| {
+                        reader.printer = reader.build_printer(html, window, cx);
+                    });
+                }
+            })
+            .detach();
+            return;
+        }
         self.printer = self.build_printer(html, window, cx);
     }
 

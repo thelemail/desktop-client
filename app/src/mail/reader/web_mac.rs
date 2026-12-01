@@ -15,9 +15,9 @@ use objc2_web_kit::{
     WKContentRuleList, WKContentRuleListStore, WKFindConfiguration, WKFindResult, WKWebView,
 };
 
-const RULES_ID: &str = "thelemail-body-v1";
+const RULES_ID: &str = "thelemail-body-v2";
 
-const RULES: &str = r#"[{"trigger":{"url-filter":".*"},"action":{"type":"block"}},{"trigger":{"url-filter":"^thelemail-body:"},"action":{"type":"ignore-previous-rules"}},{"trigger":{"url-filter":"^data:"},"action":{"type":"ignore-previous-rules"}}]"#;
+const RULES: &str = r#"[{"trigger":{"url-filter":".*","resource-type":["image","style-sheet","script","font","raw","svg-document","media","ping","fetch","websocket","other"]},"action":{"type":"block"}},{"trigger":{"url-filter":"^thelemail-body:"},"action":{"type":"ignore-previous-rules"}},{"trigger":{"url-filter":"^data:"},"action":{"type":"ignore-previous-rules"}}]"#;
 
 thread_local! {
     static COMPILED: RefCell<Option<Retained<WKContentRuleList>>> = const { RefCell::new(None) };
