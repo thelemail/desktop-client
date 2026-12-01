@@ -1,0 +1,362 @@
+[
+	{
+		"name": "empty",
+		"input": "",
+		"html": "<p></p>",
+		"text": ""
+	},
+	{
+		"name": "empty paragraph",
+		"input": "<p></p>",
+		"html": "<p></p>",
+		"text": ""
+	},
+	{
+		"name": "plain",
+		"input": "<p>hello</p>",
+		"html": "<p>hello</p>",
+		"text": "hello"
+	},
+	{
+		"name": "empty paragraphs kept",
+		"input": "<p>a</p><p></p><p></p><p>b</p>",
+		"html": "<p>a</p><p></p><p></p><p>b</p>",
+		"text": "a\n\n\n\n\n\nb"
+	},
+	{
+		"name": "adjacent marks",
+		"input": "<p><strong>a</strong><strong><em>b</em></strong>c</p>",
+		"html": "<p><strong>a<em>b</em></strong>c</p>",
+		"text": "abc"
+	},
+	{
+		"name": "mark order",
+		"input": "<p><u><em><strong>x</strong></em></u></p>",
+		"html": "<p><strong><em><u>x</u></em></strong></p>",
+		"text": "x"
+	},
+	{
+		"name": "b i u tags",
+		"input": "<p><b>bold</b> <i>it</i> <u>un</u></p>",
+		"html": "<p><strong>bold</strong> <em>it</em> <u>un</u></p>",
+		"text": "bold it un"
+	},
+	{
+		"name": "merged runs",
+		"input": "<p><strong>a</strong><strong>b</strong></p>",
+		"html": "<p><strong>ab</strong></p>",
+		"text": "ab"
+	},
+	{
+		"name": "nested shared marks",
+		"input": "<p><strong>a<em>b</em>c</strong></p>",
+		"html": "<p><strong>a<em>b</em>c</strong></p>",
+		"text": "abc"
+	},
+	{
+		"name": "overlap",
+		"input": "<p><strong>ab<em>cd</em></strong><em>ef</em></p>",
+		"html": "<p><strong>ab<em>cd</em></strong><em>ef</em></p>",
+		"text": "abcdef"
+	},
+	{
+		"name": "underline inside link",
+		"input": "<p><a href=\"https://calloway.test\">a<u>b</u></a></p>",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://calloway.test\">a<u>b</u></a></p>",
+		"text": "ab"
+	},
+	{
+		"name": "link",
+		"input": "<p><a href=\"https://calloway.test/x?a=1&amp;b=2\">site</a></p>",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://calloway.test/x?a=1&amp;b=2\">site</a></p>",
+		"text": "site"
+	},
+	{
+		"name": "link attrs",
+		"input": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://calloway.test\">site</a></p>",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://calloway.test\">site</a></p>",
+		"text": "site"
+	},
+	{
+		"name": "link bold partial",
+		"input": "<p><a href=\"https://calloway.test\">li<strong>nk</strong></a> after</p>",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://calloway.test\">li<strong>nk</strong></a> after</p>",
+		"text": "link after"
+	},
+	{
+		"name": "bold around link",
+		"input": "<p><strong>x <a href=\"https://calloway.test\">y</a> z</strong></p>",
+		"html": "<p><strong>x </strong><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://calloway.test\"><strong>y</strong></a><strong> z</strong></p>",
+		"text": "x y z"
+	},
+	{
+		"name": "adjacent links",
+		"input": "<p><a href=\"https://a.test\">a</a><a href=\"https://b.test\">b</a></p>",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://a.test\">a</a><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://b.test\">b</a></p>",
+		"text": "ab"
+	},
+	{
+		"name": "mailto",
+		"input": "<p><a href=\"mailto:ada@calloway.test\">Ada</a></p>",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"mailto:ada@calloway.test\">Ada</a></p>",
+		"text": "Ada"
+	},
+	{
+		"name": "javascript link",
+		"input": "<p><a href=\"javascript:alert(1)\">x</a></p>",
+		"html": "<p>x</p>",
+		"text": "x"
+	},
+	{
+		"name": "hash link",
+		"input": "<p><a href=\"#top\">top</a></p>",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"#top\">top</a></p>",
+		"text": "top"
+	},
+	{
+		"name": "break",
+		"input": "<p>a<br>b</p>",
+		"html": "<p>a<br>b</p>",
+		"text": "a\nb"
+	},
+	{
+		"name": "trailing break",
+		"input": "<p>a<br><br></p>",
+		"html": "<p>a<br><br></p>",
+		"text": "a\n\n"
+	},
+	{
+		"name": "only break",
+		"input": "<p><br></p>",
+		"html": "<p><br></p>",
+		"text": "\n"
+	},
+	{
+		"name": "collapsed spaces",
+		"input": "<p>  a   b  </p>",
+		"html": "<p>a b</p>",
+		"text": "a b"
+	},
+	{
+		"name": "newline space",
+		"input": "<p>a\n b</p>",
+		"html": "<p>a b</p>",
+		"text": "a b"
+	},
+	{
+		"name": "nbsp",
+		"input": "<p>&nbsp;a&nbsp;&nbsp;b&nbsp;</p>",
+		"html": "<p>&nbsp;a&nbsp;&nbsp;b&nbsp;</p>",
+		"text": " a  b "
+	},
+	{
+		"name": "escapes",
+		"input": "<p>a &amp; b &lt;c&gt; \"q\" 's'</p>",
+		"html": "<p>a &amp; b &lt;c&gt; \"q\" 's'</p>",
+		"text": "a & b <c> \"q\" 's'"
+	},
+	{
+		"name": "unicode",
+		"input": "<p>Ãda — ✓ 𝒜 😀</p>",
+		"html": "<p>Ãda — ✓ 𝒜 😀</p>",
+		"text": "Ãda — ✓ 𝒜 😀"
+	},
+	{
+		"name": "bullet list",
+		"input": "<ul><li><p>a</p></li><li><p>b</p></li></ul>",
+		"html": "<ul><li><p>a</p></li><li><p>b</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\nb\n\n"
+	},
+	{
+		"name": "bare items",
+		"input": "<ul><li>a</li><li>b</li></ul>",
+		"html": "<ul><li><p>a</p></li><li><p>b</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\nb\n\n"
+	},
+	{
+		"name": "ordered start",
+		"input": "<ol start=\"3\"><li><p>c</p></li></ol>",
+		"html": "<ol start=\"3\"><li><p>c</p></li></ol><p></p>",
+		"text": "\n\n\n\nc\n\n"
+	},
+	{
+		"name": "ordered start one",
+		"input": "<ol start=\"1\"><li><p>a</p></li></ol>",
+		"html": "<ol><li><p>a</p></li></ol><p></p>",
+		"text": "\n\n\n\na\n\n"
+	},
+	{
+		"name": "nested list",
+		"input": "<ul><li><p>a</p><ul><li><p>b</p></li></ul></li><li><p>c</p></li></ul>",
+		"html": "<ul><li><p>a</p><ul><li><p>b</p></li></ul></li><li><p>c</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\n\n\nb\n\n\n\nc\n\n"
+	},
+	{
+		"name": "mixed nested",
+		"input": "<ol><li><p>a</p><ul><li><p>b</p><ol><li><p>c</p></li></ol></li></ul></li></ol>",
+		"html": "<ol><li><p>a</p><ul><li><p>b</p><ol><li><p>c</p></li></ol></li></ul></li></ol><p></p>",
+		"text": "\n\n\n\na\n\n\n\n\n\nb\n\n\n\n\n\nc\n\n"
+	},
+	{
+		"name": "item paragraphs",
+		"input": "<ol><li><p>a</p><p>b</p></li></ol>",
+		"html": "<ol><li><p>a</p><p>b</p></li></ol><p></p>",
+		"text": "\n\n\n\na\n\nb\n\n"
+	},
+	{
+		"name": "item with quote",
+		"input": "<ul><li><p>a</p><blockquote><p>q</p></blockquote></li></ul>",
+		"html": "<ul><li><p>a</p><blockquote class=\"eb-quote\"><p>q</p></blockquote></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\nq\n\n"
+	},
+	{
+		"name": "empty item",
+		"input": "<ul><li><p></p></li></ul>",
+		"html": "<ul><li><p></p></li></ul><p></p>",
+		"text": "\n\n\n\n\n\n"
+	},
+	{
+		"name": "quote",
+		"input": "<blockquote><p>q</p></blockquote>",
+		"html": "<blockquote class=\"eb-quote\"><p>q</p></blockquote><p></p>",
+		"text": "\n\nq\n\n"
+	},
+	{
+		"name": "quote bare text",
+		"input": "<blockquote>bare</blockquote>",
+		"html": "<blockquote class=\"eb-quote\"><p>bare</p></blockquote><p></p>",
+		"text": "\n\nbare\n\n"
+	},
+	{
+		"name": "nested quote",
+		"input": "<blockquote><p>a</p><blockquote><p>b</p></blockquote></blockquote>",
+		"html": "<blockquote class=\"eb-quote\"><p>a</p><blockquote class=\"eb-quote\"><p>b</p></blockquote></blockquote><p></p>",
+		"text": "\n\na\n\n\n\nb\n\n"
+	},
+	{
+		"name": "quote with list",
+		"input": "<blockquote><ul><li><p>a</p></li></ul></blockquote>",
+		"html": "<blockquote class=\"eb-quote\"><ul><li><p>a</p></li></ul></blockquote><p></p>",
+		"text": "\n\n\n\n\n\na\n\n"
+	},
+	{
+		"name": "gmail quote",
+		"input": "<p>Thanks</p><div class=\"gmail_quote\"><div class=\"gmail_attr\">On Wed, 3 Jun 2026 at 14:05, Ada &lt;ada@calloway.test&gt; wrote:</div><blockquote class=\"gmail_quote\" style=\"margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex\"><p>Original</p></blockquote></div>",
+		"html": "<p>Thanks</p><p>On Wed, 3 Jun 2026 at 14:05, Ada &lt;ada@calloway.test&gt; wrote:</p><blockquote class=\"eb-quote\"><p>Original</p></blockquote><p></p>",
+		"text": "Thanks\n\nOn Wed, 3 Jun 2026 at 14:05, Ada <ada@calloway.test> wrote:\n\n\n\nOriginal\n\n"
+	},
+	{
+		"name": "seeded signature",
+		"input": "<p></p><p></p><div data-thelemail-signature=\"1\"><p>Ada <strong>Calloway</strong></p><p><img data-thelemail-sig-image=\"k1\" alt=\"logo\" width=\"80\" src=\"\" class=\"sig-img\"></p></div>",
+		"html": "<p></p><p></p><div data-thelemail-signature=\"1\"><p>Ada <strong>Calloway</strong></p><p><img data-thelemail-sig-image=\"k1\" alt=\"logo\" width=\"80\" src=\"\" class=\"sig-img\"></p></div><p></p>",
+		"text": "\n\n\n\n\n\nAda Calloway\n\n\n\n"
+	},
+	{
+		"name": "signature after text",
+		"input": "<p>hello</p><div data-thelemail-signature=\"1\"><p>Ada <strong>Calloway</strong></p><p><img data-thelemail-sig-image=\"k1\" alt=\"logo\" width=\"80\" src=\"\" class=\"sig-img\"></p></div><p></p>",
+		"html": "<p>hello</p><div data-thelemail-signature=\"1\"><p>Ada <strong>Calloway</strong></p><p><img data-thelemail-sig-image=\"k1\" alt=\"logo\" width=\"80\" src=\"\" class=\"sig-img\"></p></div><p></p>",
+		"text": "hello\n\n\n\nAda Calloway\n\n\n\n"
+	},
+	{
+		"name": "signature image no width",
+		"input": "<div data-thelemail-signature=\"1\"><p><img data-thelemail-sig-image=\"k2\" alt=\"a &quot;q&quot; &amp; b\" src=\"\"></p></div>",
+		"html": "<div data-thelemail-signature=\"1\"><p><img data-thelemail-sig-image=\"k2\" alt=\"a &quot;q&quot; &amp; b\" src=\"\" class=\"sig-img\"></p></div><p></p>",
+		"text": "\n\n\n\n"
+	},
+	{
+		"name": "signature break text",
+		"input": "<div data-thelemail-signature=\"1\"><p>Bo Calloway<br>Calloway &amp; Co</p></div>",
+		"html": "<div data-thelemail-signature=\"1\"><p>Bo Calloway<br>Calloway &amp; Co</p></div><p></p>",
+		"text": "\n\nBo Calloway\nCalloway & Co\n\n"
+	},
+	{
+		"name": "signature bare text",
+		"input": "<div data-thelemail-signature=\"1\">Ada</div>",
+		"html": "<div data-thelemail-signature=\"1\"><p>Ada</p></div><p></p>",
+		"text": "\n\nAda\n\n"
+	},
+	{
+		"name": "inline image text",
+		"input": "<p>Hi <img data-thelemail-sig-image=\"k3\" alt=\"\" src=\"\"> there</p>",
+		"html": "<p>Hi <img data-thelemail-sig-image=\"k3\" alt=\"\" src=\"\" class=\"sig-img\"> there</p>",
+		"text": "Hi  there"
+	},
+	{
+		"name": "foreign image",
+		"input": "<p>a<img src=\"https://calloway.test/x.png\">b</p>",
+		"html": "<p>ab</p>",
+		"text": "ab"
+	},
+	{
+		"name": "heading",
+		"input": "<h1>Title</h1><p>x</p>",
+		"html": "<p>Title</p><p>x</p>",
+		"text": "Title\n\nx"
+	},
+	{
+		"name": "divs",
+		"input": "<div>a</div><div>b</div>",
+		"html": "<p>a</p><p>b</p>",
+		"text": "a\n\nb"
+	},
+	{
+		"name": "div text mix",
+		"input": "<div>a<p>b</p>c</div>",
+		"html": "<p>a</p><p>b</p><p>c</p>",
+		"text": "a\n\nb\n\nc"
+	},
+	{
+		"name": "bare text",
+		"input": "just text",
+		"html": "<p>just text</p>",
+		"text": "just text"
+	},
+	{
+		"name": "bare inline",
+		"input": "<strong>bold</strong> text",
+		"html": "<p><strong>bold</strong> text</p>",
+		"text": "bold text"
+	},
+	{
+		"name": "table",
+		"input": "<table><tr><td>a</td><td>b</td></tr></table>",
+		"html": "<p>ab</p>",
+		"text": "ab"
+	},
+	{
+		"name": "pre",
+		"input": "<pre>code\n  x</pre>",
+		"html": "<p>code<br>  x</p>",
+		"text": "code\n  x"
+	},
+	{
+		"name": "strike",
+		"input": "<p><s>gone</s> <del>del</del></p>",
+		"html": "<p>gone del</p>",
+		"text": "gone del"
+	},
+	{
+		"name": "span styles",
+		"input": "<p><span style=\"font-weight:bold\">b</span> <span style=\"font-style:italic\">i</span> <span style=\"text-decoration:underline\">u</span></p>",
+		"html": "<p><strong>b</strong> <em>i</em> <u>u</u></p>",
+		"text": "b i u"
+	},
+	{
+		"name": "hr",
+		"input": "<p>a</p><hr><p>b</p>",
+		"html": "<p>a</p><p>b</p>",
+		"text": "a\n\nb"
+	},
+	{
+		"name": "ends in list",
+		"input": "<p>a</p><ul><li><p>b</p></li></ul>",
+		"html": "<p>a</p><ul><li><p>b</p></li></ul><p></p>",
+		"text": "a\n\n\n\n\n\nb\n\n"
+	},
+	{
+		"name": "ends in quote",
+		"input": "<p>a</p><blockquote><p>b</p></blockquote>",
+		"html": "<p>a</p><blockquote class=\"eb-quote\"><p>b</p></blockquote><p></p>",
+		"text": "a\n\n\n\nb\n\n"
+	}
+]

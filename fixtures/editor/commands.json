@@ -1,0 +1,3967 @@
+[
+	{
+		"name": "bold selection",
+		"input": "<p>one two three</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					4
+				],
+				"head": [
+					0,
+					7
+				]
+			},
+			{
+				"op": "toggleBold"
+			}
+		],
+		"html": "<p>one <strong>two</strong> three</p>",
+		"text": "one two three",
+		"selection": {
+			"anchor": [
+				0,
+				4
+			],
+			"head": [
+				0,
+				7
+			]
+		},
+		"active": {
+			"bold": true,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "bold shortcut",
+		"input": "<p>one two three</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					4
+				],
+				"head": [
+					0,
+					7
+				]
+			},
+			{
+				"op": "key",
+				"name": "Mod-b"
+			}
+		],
+		"html": "<p>one <strong>two</strong> three</p>",
+		"text": "one two three",
+		"selection": {
+			"anchor": [
+				0,
+				4
+			],
+			"head": [
+				0,
+				7
+			]
+		},
+		"active": {
+			"bold": true,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "italic shortcut",
+		"input": "<p>one two three</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					0,
+					7
+				]
+			},
+			{
+				"op": "key",
+				"name": "Mod-i"
+			}
+		],
+		"html": "<p><em>one two</em> three</p>",
+		"text": "one two three",
+		"selection": {
+			"anchor": [
+				0,
+				0
+			],
+			"head": [
+				0,
+				7
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": true,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "underline shortcut",
+		"input": "<p>one two three</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					4
+				],
+				"head": [
+					0,
+					13
+				]
+			},
+			{
+				"op": "key",
+				"name": "Mod-u"
+			}
+		],
+		"html": "<p>one <u>two three</u></p>",
+		"text": "one two three",
+		"selection": {
+			"anchor": [
+				0,
+				4
+			],
+			"head": [
+				0,
+				13
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": true,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "unbold fully bold",
+		"input": "<p>a <strong>bold</strong> b</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					2
+				],
+				"head": [
+					0,
+					6
+				]
+			},
+			{
+				"op": "toggleBold"
+			}
+		],
+		"html": "<p>a bold b</p>",
+		"text": "a bold b",
+		"selection": {
+			"anchor": [
+				0,
+				2
+			],
+			"head": [
+				0,
+				6
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "bold partly bold",
+		"input": "<p>a <strong>bo</strong>ld b</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					2
+				],
+				"head": [
+					0,
+					6
+				]
+			},
+			{
+				"op": "toggleBold"
+			}
+		],
+		"html": "<p>a <strong>bold</strong> b</p>",
+		"text": "a bold b",
+		"selection": {
+			"anchor": [
+				0,
+				2
+			],
+			"head": [
+				0,
+				6
+			]
+		},
+		"active": {
+			"bold": true,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "bold across paragraphs",
+		"input": "<p>first</p><p>second</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					2
+				],
+				"head": [
+					1,
+					3
+				]
+			},
+			{
+				"op": "toggleBold"
+			}
+		],
+		"html": "<p>fi<strong>rst</strong></p><p><strong>sec</strong>ond</p>",
+		"text": "first\n\nsecond",
+		"selection": {
+			"anchor": [
+				0,
+				2
+			],
+			"head": [
+				1,
+				3
+			]
+		},
+		"active": {
+			"bold": true,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "caret bold then type",
+		"input": "<p>ab</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "toggleBold"
+			},
+			{
+				"op": "type",
+				"text": "X"
+			}
+		],
+		"html": "<p>a<strong>X</strong>b</p>",
+		"text": "aXb",
+		"selection": {
+			"anchor": [
+				0,
+				2
+			],
+			"head": [
+				0,
+				2
+			]
+		},
+		"active": {
+			"bold": true,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "caret toggle twice then type",
+		"input": "<p>ab</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "toggleBold"
+			},
+			{
+				"op": "toggleBold"
+			},
+			{
+				"op": "type",
+				"text": "X"
+			}
+		],
+		"html": "<p>aXb</p>",
+		"text": "aXb",
+		"selection": {
+			"anchor": [
+				0,
+				2
+			],
+			"head": [
+				0,
+				2
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "caret unbold inside bold",
+		"input": "<p><strong>ab</strong></p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "toggleBold"
+			},
+			{
+				"op": "type",
+				"text": "X"
+			}
+		],
+		"html": "<p><strong>a</strong>X<strong>b</strong></p>",
+		"text": "aXb",
+		"selection": {
+			"anchor": [
+				0,
+				2
+			],
+			"head": [
+				0,
+				2
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "type continues bold",
+		"input": "<p><strong>ab</strong>c</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					2
+				],
+				"head": [
+					0,
+					2
+				]
+			},
+			{
+				"op": "type",
+				"text": "X"
+			}
+		],
+		"html": "<p><strong>abX</strong>c</p>",
+		"text": "abXc",
+		"selection": {
+			"anchor": [
+				0,
+				3
+			],
+			"head": [
+				0,
+				3
+			]
+		},
+		"active": {
+			"bold": true,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "type after link extends link",
+		"input": "<p><a href=\"https://calloway.test\">site</a></p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					4
+				],
+				"head": [
+					0,
+					4
+				]
+			},
+			{
+				"op": "type",
+				"text": "X"
+			}
+		],
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://calloway.test\">siteX</a></p>",
+		"text": "siteX",
+		"selection": {
+			"anchor": [
+				0,
+				5
+			],
+			"head": [
+				0,
+				5
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": "https://calloway.test",
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "type before link at start",
+		"input": "<p><a href=\"https://calloway.test\">site</a></p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					0,
+					0
+				]
+			},
+			{
+				"op": "type",
+				"text": "X"
+			}
+		],
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://calloway.test\">Xsite</a></p>",
+		"text": "Xsite",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": "https://calloway.test",
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "bullet list on paragraph",
+		"input": "<p>a</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "toggleBulletList"
+			}
+		],
+		"html": "<ul><li><p>a</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "bullet list shortcut",
+		"input": "<p>a</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Mod-Shift-8"
+			}
+		],
+		"html": "<ul><li><p>a</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "ordered list shortcut",
+		"input": "<p>a</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Mod-Shift-7"
+			}
+		],
+		"html": "<ol><li><p>a</p></li></ol><p></p>",
+		"text": "\n\n\n\na\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": true,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "bullet list over two paragraphs",
+		"input": "<p>a</p><p>b</p><p>c</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					1,
+					1
+				]
+			},
+			{
+				"op": "toggleBulletList"
+			}
+		],
+		"html": "<ul><li><p>a</p></li><li><p>b</p></li></ul><p>c</p>",
+		"text": "\n\n\n\na\n\n\n\nb\n\nc",
+		"selection": {
+			"anchor": [
+				0,
+				0
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "bullet list off",
+		"input": "<ul><li><p>a</p></li><li><p>b</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					1
+				],
+				"head": [
+					1,
+					1
+				]
+			},
+			{
+				"op": "toggleBulletList"
+			}
+		],
+		"html": "<ul><li><p>a</p></li></ul><p>b</p><p></p>",
+		"text": "\n\n\n\na\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				1
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "bullet list off middle",
+		"input": "<ul><li><p>a</p></li><li><p>b</p></li><li><p>c</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					1
+				],
+				"head": [
+					1,
+					1
+				]
+			},
+			{
+				"op": "toggleBulletList"
+			}
+		],
+		"html": "<ul><li><p>a</p></li></ul><p>b</p><ul><li><p>c</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\nb\n\n\n\n\n\nc\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				1
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "bullet to ordered",
+		"input": "<ul><li><p>a</p></li><li><p>b</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "toggleOrderedList"
+			}
+		],
+		"html": "<ol><li><p>a</p></li><li><p>b</p></li></ol><p></p>",
+		"text": "\n\n\n\na\n\n\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": true,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "ordered to bullet nested",
+		"input": "<ol><li><p>a</p><ol><li><p>b</p></li></ol></li></ol>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					1
+				],
+				"head": [
+					1,
+					1
+				]
+			},
+			{
+				"op": "toggleBulletList"
+			}
+		],
+		"html": "<ol><li><p>a</p><ul><li><p>b</p></li></ul></li></ol><p></p>",
+		"text": "\n\n\n\na\n\n\n\n\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				1
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": true,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "list in quote",
+		"input": "<blockquote><p>a</p></blockquote>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "toggleBulletList"
+			}
+		],
+		"html": "<blockquote class=\"eb-quote\"><ul><li><p>a</p></li></ul></blockquote><p></p>",
+		"text": "\n\n\n\n\n\na\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": true,
+			"signature": false
+		}
+	},
+	{
+		"name": "list over list and paragraph",
+		"input": "<ul><li><p>a</p></li></ul><p>b</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					1,
+					1
+				]
+			},
+			{
+				"op": "toggleBulletList"
+			}
+		],
+		"html": "<ul><li><p>a</p></li><li><p>b</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				0
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "enter splits item",
+		"input": "<ul><li><p>abc</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Enter"
+			}
+		],
+		"html": "<ul><li><p>a</p></li><li><p>bc</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\nbc\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				0
+			],
+			"head": [
+				1,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "enter at item end",
+		"input": "<ul><li><p>abc</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					3
+				],
+				"head": [
+					0,
+					3
+				]
+			},
+			{
+				"op": "key",
+				"name": "Enter"
+			},
+			{
+				"op": "type",
+				"text": "d"
+			}
+		],
+		"html": "<ul><li><p>abc</p></li><li><p>d</p></li></ul><p></p>",
+		"text": "\n\n\n\nabc\n\n\n\nd\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				1
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "enter twice exits list",
+		"input": "<ul><li><p>a</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Enter"
+			},
+			{
+				"op": "key",
+				"name": "Enter"
+			},
+			{
+				"op": "type",
+				"text": "b"
+			}
+		],
+		"html": "<ul><li><p>a</p></li></ul><p>b</p><p></p>",
+		"text": "\n\n\n\na\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				1
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "enter on empty middle item",
+		"input": "<ul><li><p>a</p></li><li><p></p></li><li><p>c</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					0
+				],
+				"head": [
+					1,
+					0
+				]
+			},
+			{
+				"op": "key",
+				"name": "Enter"
+			}
+		],
+		"html": "<ul><li><p>a</p></li></ul><p></p><ul><li><p>c</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\n\n\n\n\nc\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				0
+			],
+			"head": [
+				1,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "enter on empty nested item",
+		"input": "<ul><li><p>a</p><ul><li><p>b</p></li><li><p></p></li></ul></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					2,
+					0
+				],
+				"head": [
+					2,
+					0
+				]
+			},
+			{
+				"op": "key",
+				"name": "Enter"
+			},
+			{
+				"op": "type",
+				"text": "x"
+			}
+		],
+		"html": "<ul><li><p>a</p><ul><li><p>b</p></li></ul></li><li><p>x</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\n\n\nb\n\n\n\nx\n\n",
+		"selection": {
+			"anchor": [
+				2,
+				1
+			],
+			"head": [
+				2,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "enter in second item paragraph",
+		"input": "<ul><li><p>a</p><p>bc</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					1
+				],
+				"head": [
+					1,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Enter"
+			}
+		],
+		"html": "<ul><li><p>a</p><p>b</p></li><li><p>c</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\nb\n\n\n\nc\n\n",
+		"selection": {
+			"anchor": [
+				2,
+				0
+			],
+			"head": [
+				2,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "enter empty ordered item exits",
+		"input": "<ol><li><p>a</p></li><li><p></p></li></ol>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					0
+				],
+				"head": [
+					1,
+					0
+				]
+			},
+			{
+				"op": "key",
+				"name": "Enter"
+			}
+		],
+		"html": "<ol><li><p>a</p></li></ol><p></p><p></p>",
+		"text": "\n\n\n\na\n\n\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				0
+			],
+			"head": [
+				1,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "tab nests item",
+		"input": "<ul><li><p>a</p></li><li><p>b</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					1
+				],
+				"head": [
+					1,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Tab"
+			}
+		],
+		"html": "<ul><li><p>a</p><ul><li><p>b</p></li></ul></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\n\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				1
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "tab nests into existing sublist",
+		"input": "<ul><li><p>a</p><ul><li><p>b</p></li></ul></li><li><p>c</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					2,
+					1
+				],
+				"head": [
+					2,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Tab"
+			}
+		],
+		"html": "<ul><li><p>a</p><ul><li><p>b</p></li><li><p>c</p></li></ul></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\n\n\nb\n\n\n\nc\n\n",
+		"selection": {
+			"anchor": [
+				2,
+				1
+			],
+			"head": [
+				2,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "tab nests item with children",
+		"input": "<ul><li><p>a</p></li><li><p>b</p><ul><li><p>c</p></li></ul></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					1
+				],
+				"head": [
+					1,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Tab"
+			}
+		],
+		"html": "<ul><li><p>a</p><ul><li><p>b</p><ul><li><p>c</p></li></ul></li></ul></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\n\n\nb\n\n\n\n\n\nc\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				1
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "tab on first item",
+		"input": "<ul><li><p>a</p></li><li><p>b</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Tab"
+			}
+		],
+		"html": "<ul><li><p>a</p></li><li><p>b</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "tab outside list",
+		"input": "<p>a</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Tab"
+			}
+		],
+		"html": "<p>a</p>",
+		"text": "a",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "tab twice",
+		"input": "<ol><li><p>a</p></li><li><p>b</p></li><li><p>c</p></li></ol>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					2,
+					1
+				],
+				"head": [
+					2,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Tab"
+			},
+			{
+				"op": "key",
+				"name": "Tab"
+			}
+		],
+		"html": "<ol><li><p>a</p></li><li><p>b</p><ol><li><p>c</p></li></ol></li></ol><p></p>",
+		"text": "\n\n\n\na\n\n\n\nb\n\n\n\n\n\nc\n\n",
+		"selection": {
+			"anchor": [
+				2,
+				1
+			],
+			"head": [
+				2,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": true,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "shift tab lifts nested",
+		"input": "<ul><li><p>a</p><ul><li><p>b</p></li><li><p>c</p></li></ul></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					1
+				],
+				"head": [
+					1,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Shift-Tab"
+			}
+		],
+		"html": "<ul><li><p>a</p></li><li><p>b</p><ul><li><p>c</p></li></ul></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\nb\n\n\n\n\n\nc\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				1
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "shift tab lifts last nested",
+		"input": "<ul><li><p>a</p><ul><li><p>b</p></li></ul></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					1
+				],
+				"head": [
+					1,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Shift-Tab"
+			}
+		],
+		"html": "<ul><li><p>a</p></li><li><p>b</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				1
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "shift tab top level",
+		"input": "<ul><li><p>a</p></li><li><p>b</p></li><li><p>c</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					1
+				],
+				"head": [
+					1,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Shift-Tab"
+			}
+		],
+		"html": "<ul><li><p>a</p></li></ul><p>b</p><ul><li><p>c</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\nb\n\n\n\n\n\nc\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				1
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "shift tab top level first",
+		"input": "<ul><li><p>a</p></li><li><p>b</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Shift-Tab"
+			}
+		],
+		"html": "<p>a</p><ul><li><p>b</p></li></ul><p></p>",
+		"text": "a\n\n\n\n\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "sink selection of items",
+		"input": "<ul><li><p>a</p></li><li><p>b</p></li><li><p>c</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					0
+				],
+				"head": [
+					2,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Tab"
+			}
+		],
+		"html": "<ul><li><p>a</p><ul><li><p>b</p></li><li><p>c</p></li></ul></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\n\n\nb\n\n\n\nc\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				0
+			],
+			"head": [
+				2,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "backspace at item start",
+		"input": "<ul><li><p>a</p></li><li><p>b</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					0
+				],
+				"head": [
+					1,
+					0
+				]
+			},
+			{
+				"op": "key",
+				"name": "Backspace"
+			}
+		],
+		"html": "<ul><li><p>a</p></li></ul><p>b</p><p></p>",
+		"text": "\n\n\n\na\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				0
+			],
+			"head": [
+				1,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "backspace at first item start",
+		"input": "<ul><li><p>a</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					0,
+					0
+				]
+			},
+			{
+				"op": "key",
+				"name": "Backspace"
+			}
+		],
+		"html": "<p>a</p><p></p>",
+		"text": "a\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				0
+			],
+			"head": [
+				0,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "backspace at paragraph after list",
+		"input": "<ul><li><p>a</p></li></ul><p>b</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					0
+				],
+				"head": [
+					1,
+					0
+				]
+			},
+			{
+				"op": "key",
+				"name": "Backspace"
+			}
+		],
+		"html": "<ul><li><p>ab</p></li></ul><p></p>",
+		"text": "\n\n\n\nab\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "backspace nested item start",
+		"input": "<ul><li><p>a</p><ul><li><p>b</p></li></ul></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					0
+				],
+				"head": [
+					1,
+					0
+				]
+			},
+			{
+				"op": "key",
+				"name": "Backspace"
+			}
+		],
+		"html": "<ul><li><p>a</p></li><li><p>b</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				0
+			],
+			"head": [
+				1,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "backspace item after sublist",
+		"input": "<ul><li><p>a</p><ul><li><p>b</p></li></ul></li><li><p>c</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					2,
+					0
+				],
+				"head": [
+					2,
+					0
+				]
+			},
+			{
+				"op": "key",
+				"name": "Backspace"
+			}
+		],
+		"html": "<ul><li><p>a</p><ul><li><p>b</p></li></ul></li></ul><p>c</p><p></p>",
+		"text": "\n\n\n\na\n\n\n\n\n\nb\n\nc\n\n",
+		"selection": {
+			"anchor": [
+				2,
+				0
+			],
+			"head": [
+				2,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "backspace second item paragraph",
+		"input": "<ul><li><p>a</p><p>b</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					0
+				],
+				"head": [
+					1,
+					0
+				]
+			},
+			{
+				"op": "key",
+				"name": "Backspace"
+			}
+		],
+		"html": "<ul><li><p>ab</p></li></ul><p></p>",
+		"text": "\n\n\n\nab\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "backspace empty item",
+		"input": "<ul><li><p>a</p></li><li><p></p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					0
+				],
+				"head": [
+					1,
+					0
+				]
+			},
+			{
+				"op": "key",
+				"name": "Backspace"
+			}
+		],
+		"html": "<ul><li><p>a</p></li></ul><p></p><p></p>",
+		"text": "\n\n\n\na\n\n\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				0
+			],
+			"head": [
+				1,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "backspace paragraph after quote",
+		"input": "<blockquote><p>a</p></blockquote><p>b</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					0
+				],
+				"head": [
+					1,
+					0
+				]
+			},
+			{
+				"op": "key",
+				"name": "Backspace"
+			}
+		],
+		"html": "<blockquote class=\"eb-quote\"><p>ab</p></blockquote><p></p>",
+		"text": "\n\nab\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				2
+			],
+			"head": [
+				0,
+				2
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": true,
+			"signature": false
+		}
+	},
+	{
+		"name": "backspace second quote paragraph",
+		"input": "<blockquote><p>a</p><p>b</p></blockquote>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					0
+				],
+				"head": [
+					1,
+					0
+				]
+			},
+			{
+				"op": "key",
+				"name": "Backspace"
+			}
+		],
+		"html": "<blockquote class=\"eb-quote\"><p>a</p></blockquote><p>b</p><p></p>",
+		"text": "\n\na\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				0
+			],
+			"head": [
+				1,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "backspace into signature",
+		"input": "<p>a</p><div data-thelemail-signature=\"1\"><p>b</p></div>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					0
+				],
+				"head": [
+					1,
+					0
+				]
+			},
+			{
+				"op": "key",
+				"name": "Backspace"
+			}
+		],
+		"html": "<p>a</p><p>b</p><p></p>",
+		"text": "a\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				0
+			],
+			"head": [
+				1,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "delete at item end",
+		"input": "<ul><li><p>a</p></li><li><p>b</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Delete"
+			}
+		],
+		"html": "<ul><li><p>ab</p></li></ul><p></p>",
+		"text": "\n\n\n\nab\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "delete at paragraph end before list",
+		"input": "<p>a</p><ul><li><p>b</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Delete"
+			}
+		],
+		"html": "<p>a</p><p>b</p><p></p>",
+		"text": "a\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "quote shortcut",
+		"input": "<p>a</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Mod-Shift-b"
+			}
+		],
+		"html": "<blockquote class=\"eb-quote\"><p>a</p></blockquote><p></p>",
+		"text": "\n\na\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": true,
+			"signature": false
+		}
+	},
+	{
+		"name": "quote toggle",
+		"input": "<p>a</p><p>b</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					1,
+					1
+				]
+			},
+			{
+				"op": "toggleBlockquote"
+			}
+		],
+		"html": "<blockquote class=\"eb-quote\"><p>a</p><p>b</p></blockquote><p></p>",
+		"text": "\n\na\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				0
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": true,
+			"signature": false
+		}
+	},
+	{
+		"name": "quote off",
+		"input": "<blockquote><p>a</p><p>b</p></blockquote>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "toggleBlockquote"
+			}
+		],
+		"html": "<p>a</p><blockquote class=\"eb-quote\"><p>b</p></blockquote><p></p>",
+		"text": "a\n\n\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "quote off last",
+		"input": "<blockquote><p>a</p><p>b</p></blockquote>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					1
+				],
+				"head": [
+					1,
+					1
+				]
+			},
+			{
+				"op": "toggleBlockquote"
+			}
+		],
+		"html": "<blockquote class=\"eb-quote\"><p>a</p></blockquote><p>b</p><p></p>",
+		"text": "\n\na\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				1
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "quote around list",
+		"input": "<ul><li><p>a</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "toggleBlockquote"
+			}
+		],
+		"html": "<ul><li><p>a</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "quote in item",
+		"input": "<ul><li><p>a</p></li><li><p>b</p></li></ul>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					1,
+					1
+				]
+			},
+			{
+				"op": "toggleBlockquote"
+			}
+		],
+		"html": "<ul><li><p>a</p></li><li><p>b</p></li></ul><p></p>",
+		"text": "\n\n\n\na\n\n\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				0
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "backspace lifts quote",
+		"input": "<blockquote><p>a</p></blockquote>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					0,
+					0
+				]
+			},
+			{
+				"op": "key",
+				"name": "Backspace"
+			}
+		],
+		"html": "<p>a</p><p></p>",
+		"text": "a\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				0
+			],
+			"head": [
+				0,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "enter in quote",
+		"input": "<blockquote><p>ab</p></blockquote>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Enter"
+			}
+		],
+		"html": "<blockquote class=\"eb-quote\"><p>a</p><p>b</p></blockquote><p></p>",
+		"text": "\n\na\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				0
+			],
+			"head": [
+				1,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": true,
+			"signature": false
+		}
+	},
+	{
+		"name": "enter on empty quote paragraph",
+		"input": "<blockquote><p>a</p><p></p></blockquote>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					0
+				],
+				"head": [
+					1,
+					0
+				]
+			},
+			{
+				"op": "key",
+				"name": "Enter"
+			}
+		],
+		"html": "<blockquote class=\"eb-quote\"><p>a</p></blockquote><p></p><p></p>",
+		"text": "\n\na\n\n\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				0
+			],
+			"head": [
+				1,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "link selection",
+		"input": "<p>see calloway.test now</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					4
+				],
+				"head": [
+					0,
+					17
+				]
+			},
+			{
+				"op": "applyLink",
+				"arg": "calloway.test"
+			}
+		],
+		"html": "<p>see <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://calloway.test\">calloway.test</a> now</p>",
+		"text": "see calloway.test now",
+		"selection": {
+			"anchor": [
+				0,
+				4
+			],
+			"head": [
+				0,
+				17
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": "https://calloway.test",
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "link with scheme",
+		"input": "<p>mail Ada</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					5
+				],
+				"head": [
+					0,
+					8
+				]
+			},
+			{
+				"op": "applyLink",
+				"arg": "mailto:ada@calloway.test"
+			}
+		],
+		"html": "<p>mail <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"mailto:ada@calloway.test\">Ada</a></p>",
+		"text": "mail Ada",
+		"selection": {
+			"anchor": [
+				0,
+				5
+			],
+			"head": [
+				0,
+				8
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": "mailto:ada@calloway.test",
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "link replace at caret",
+		"input": "<p>x <a href=\"https://a.test\">site</a> y</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					4
+				],
+				"head": [
+					0,
+					4
+				]
+			},
+			{
+				"op": "applyLink",
+				"arg": "b.test"
+			}
+		],
+		"html": "<p>x <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://b.test\">site</a> y</p>",
+		"text": "x site y",
+		"selection": {
+			"anchor": [
+				0,
+				2
+			],
+			"head": [
+				0,
+				6
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": "https://b.test",
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "link remove at caret",
+		"input": "<p>x <a href=\"https://a.test\">site</a> y</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					4
+				],
+				"head": [
+					0,
+					4
+				]
+			},
+			{
+				"op": "applyLink",
+				"arg": ""
+			}
+		],
+		"html": "<p>x site y</p>",
+		"text": "x site y",
+		"selection": {
+			"anchor": [
+				0,
+				2
+			],
+			"head": [
+				0,
+				6
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "link remove partial selection",
+		"input": "<p>x <a href=\"https://a.test\">site</a> y</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					3
+				],
+				"head": [
+					0,
+					5
+				]
+			},
+			{
+				"op": "applyLink",
+				"arg": ""
+			}
+		],
+		"html": "<p>x site y</p>",
+		"text": "x site y",
+		"selection": {
+			"anchor": [
+				0,
+				2
+			],
+			"head": [
+				0,
+				6
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "link over bold",
+		"input": "<p>a <strong>b</strong> c</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					0,
+					5
+				]
+			},
+			{
+				"op": "applyLink",
+				"arg": "calloway.test"
+			}
+		],
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://calloway.test\">a <strong>b</strong> c</a></p>",
+		"text": "a b c",
+		"selection": {
+			"anchor": [
+				0,
+				0
+			],
+			"head": [
+				0,
+				5
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": "https://calloway.test",
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "link javascript refused",
+		"input": "<p>abc</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					0,
+					3
+				]
+			},
+			{
+				"op": "applyLink",
+				"arg": "javascript:alert(1)"
+			}
+		],
+		"html": "<p>abc</p>",
+		"text": "abc",
+		"selection": {
+			"anchor": [
+				0,
+				0
+			],
+			"head": [
+				0,
+				3
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "link at caret outside link",
+		"input": "<p>abc</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					2
+				],
+				"head": [
+					0,
+					2
+				]
+			},
+			{
+				"op": "applyLink",
+				"arg": "calloway.test"
+			},
+			{
+				"op": "type",
+				"text": "X"
+			}
+		],
+		"html": "<p>ab<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://calloway.test\">X</a>c</p>",
+		"text": "abXc",
+		"selection": {
+			"anchor": [
+				0,
+				3
+			],
+			"head": [
+				0,
+				3
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": "https://calloway.test",
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "autolink domain",
+		"input": "<p></p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					0,
+					0
+				]
+			},
+			{
+				"op": "type",
+				"text": "Visit example.com "
+			}
+		],
+		"html": "<p>Visit <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://example.com\">example.com</a> </p>",
+		"text": "Visit example.com ",
+		"selection": {
+			"anchor": [
+				0,
+				18
+			],
+			"head": [
+				0,
+				18
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "autolink https",
+		"input": "<p></p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					0,
+					0
+				]
+			},
+			{
+				"op": "type",
+				"text": "https://thelemail.com/a?b=1 ok"
+			}
+		],
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://thelemail.com/a?b=1\">https://thelemail.com/a?b=1</a> ok</p>",
+		"text": "https://thelemail.com/a?b=1 ok",
+		"selection": {
+			"anchor": [
+				0,
+				30
+			],
+			"head": [
+				0,
+				30
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "autolink email",
+		"input": "<p></p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					0,
+					0
+				]
+			},
+			{
+				"op": "type",
+				"text": "ada@example.com "
+			}
+		],
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"mailto:ada@example.com\">ada@example.com</a> </p>",
+		"text": "ada@example.com ",
+		"selection": {
+			"anchor": [
+				0,
+				16
+			],
+			"head": [
+				0,
+				16
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "autolink enter",
+		"input": "<p></p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					0,
+					0
+				]
+			},
+			{
+				"op": "type",
+				"text": "example.com"
+			},
+			{
+				"op": "key",
+				"name": "Enter"
+			},
+			{
+				"op": "type",
+				"text": "x"
+			}
+		],
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://example.com\">example.com</a></p><p>x</p>",
+		"text": "example.com\n\nx",
+		"selection": {
+			"anchor": [
+				1,
+				1
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "autolink file name",
+		"input": "<p></p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					0,
+					0
+				]
+			},
+			{
+				"op": "type",
+				"text": "notes.txt "
+			}
+		],
+		"html": "<p>notes.txt </p>",
+		"text": "notes.txt ",
+		"selection": {
+			"anchor": [
+				0,
+				10
+			],
+			"head": [
+				0,
+				10
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "autolink ip",
+		"input": "<p></p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					0,
+					0
+				]
+			},
+			{
+				"op": "type",
+				"text": "192.168.0.1 "
+			}
+		],
+		"html": "<p>192.168.0.1 </p>",
+		"text": "192.168.0.1 ",
+		"selection": {
+			"anchor": [
+				0,
+				12
+			],
+			"head": [
+				0,
+				12
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "autolink trailing dot",
+		"input": "<p></p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					0,
+					0
+				]
+			},
+			{
+				"op": "type",
+				"text": "example.com. "
+			}
+		],
+		"html": "<p>example.com. </p>",
+		"text": "example.com. ",
+		"selection": {
+			"anchor": [
+				0,
+				13
+			],
+			"head": [
+				0,
+				13
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "autolink parens",
+		"input": "<p></p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					0
+				],
+				"head": [
+					0,
+					0
+				]
+			},
+			{
+				"op": "type",
+				"text": "(example.com) "
+			}
+		],
+		"html": "<p>(<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://example.com\">example.com</a>) </p>",
+		"text": "(example.com) ",
+		"selection": {
+			"anchor": [
+				0,
+				14
+			],
+			"head": [
+				0,
+				14
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "autolink inside bold",
+		"input": "<p><strong>x</strong></p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "type",
+				"text": " example.com "
+			}
+		],
+		"html": "<p><strong>x </strong><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://example.com\"><strong>example.com</strong></a><strong> </strong></p>",
+		"text": "x example.com ",
+		"selection": {
+			"anchor": [
+				0,
+				14
+			],
+			"head": [
+				0,
+				14
+			]
+		},
+		"active": {
+			"bold": true,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "autolink after existing word",
+		"input": "<p>example.com</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					11
+				],
+				"head": [
+					0,
+					11
+				]
+			},
+			{
+				"op": "type",
+				"text": " "
+			}
+		],
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://example.com\">example.com</a> </p>",
+		"text": "example.com ",
+		"selection": {
+			"anchor": [
+				0,
+				12
+			],
+			"head": [
+				0,
+				12
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "autolink mid text",
+		"input": "<p>a  b</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					2
+				],
+				"head": [
+					0,
+					2
+				]
+			},
+			{
+				"op": "type",
+				"text": "example.com"
+			}
+		],
+		"html": "<p>a example.comb</p>",
+		"text": "a example.comb",
+		"selection": {
+			"anchor": [
+				0,
+				13
+			],
+			"head": [
+				0,
+				13
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "seed signature",
+		"input": "<p></p>",
+		"ops": [
+			{
+				"op": "seedSignature",
+				"arg": "<p>Ada <strong>Calloway</strong></p><p><img data-thelemail-sig-image=\"k1\" alt=\"logo\" width=\"80\" src=\"\" class=\"sig-img\"></p>"
+			}
+		],
+		"html": "<p></p><p></p><div data-thelemail-signature=\"1\"><p>Ada <strong>Calloway</strong></p><p><img data-thelemail-sig-image=\"k1\" alt=\"logo\" width=\"80\" src=\"\" class=\"sig-img\"></p></div><p></p>",
+		"text": "\n\n\n\n\n\nAda Calloway\n\n\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				0
+			],
+			"head": [
+				0,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": true
+		}
+	},
+	{
+		"name": "seed signature then type",
+		"input": "<p></p>",
+		"ops": [
+			{
+				"op": "seedSignature",
+				"arg": "<p>Ada <strong>Calloway</strong></p><p><img data-thelemail-sig-image=\"k1\" alt=\"logo\" width=\"80\" src=\"\" class=\"sig-img\"></p>"
+			},
+			{
+				"op": "type",
+				"text": "Hi"
+			}
+		],
+		"html": "<p>Hi</p><p></p><div data-thelemail-signature=\"1\"><p>Ada <strong>Calloway</strong></p><p><img data-thelemail-sig-image=\"k1\" alt=\"logo\" width=\"80\" src=\"\" class=\"sig-img\"></p></div><p></p>",
+		"text": "Hi\n\n\n\n\n\nAda Calloway\n\n\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				2
+			],
+			"head": [
+				0,
+				2
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": true
+		}
+	},
+	{
+		"name": "seed on content does nothing",
+		"input": "<p>hi</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "seedSignature",
+				"arg": "<p>Ada <strong>Calloway</strong></p><p><img data-thelemail-sig-image=\"k1\" alt=\"logo\" width=\"80\" src=\"\" class=\"sig-img\"></p>"
+			}
+		],
+		"html": "<p>hi</p>",
+		"text": "hi",
+		"selection": {
+			"anchor": [
+				0,
+				1
+			],
+			"head": [
+				0,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "insert signature",
+		"input": "<p>hello</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					2
+				],
+				"head": [
+					0,
+					2
+				]
+			},
+			{
+				"op": "insertSignature",
+				"arg": "<p>Bo Calloway<br>Calloway &amp; Co</p>"
+			}
+		],
+		"html": "<p>hello</p><div data-thelemail-signature=\"1\"><p>Bo Calloway<br>Calloway &amp; Co</p></div><p></p>",
+		"text": "hello\n\n\n\nBo Calloway\nCalloway & Co\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				2
+			],
+			"head": [
+				0,
+				2
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": true
+		}
+	},
+	{
+		"name": "insert signature replaces",
+		"input": "<p>hello</p><div data-thelemail-signature=\"1\"><p>Ada <strong>Calloway</strong></p><p><img data-thelemail-sig-image=\"k1\" alt=\"logo\" width=\"80\" src=\"\" class=\"sig-img\"></p></div><p></p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					2
+				],
+				"head": [
+					0,
+					2
+				]
+			},
+			{
+				"op": "insertSignature",
+				"arg": "<p>Bo Calloway<br>Calloway &amp; Co</p>"
+			}
+		],
+		"html": "<p>hello</p><div data-thelemail-signature=\"1\"><p>Bo Calloway<br>Calloway &amp; Co</p></div><p></p>",
+		"text": "hello\n\n\n\nBo Calloway\nCalloway & Co\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				2
+			],
+			"head": [
+				0,
+				2
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": true
+		}
+	},
+	{
+		"name": "remove signature",
+		"input": "<p>hello</p><div data-thelemail-signature=\"1\"><p>Ada <strong>Calloway</strong></p><p><img data-thelemail-sig-image=\"k1\" alt=\"logo\" width=\"80\" src=\"\" class=\"sig-img\"></p></div><p></p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					5
+				],
+				"head": [
+					0,
+					5
+				]
+			},
+			{
+				"op": "removeSignature"
+			}
+		],
+		"html": "<p>hello</p><p></p>",
+		"text": "hello\n\n",
+		"selection": {
+			"anchor": [
+				0,
+				5
+			],
+			"head": [
+				0,
+				5
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "remove signature caret inside",
+		"input": "<p>hello</p><div data-thelemail-signature=\"1\"><p>Bo Calloway<br>Calloway &amp; Co</p></div>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					25
+				],
+				"head": [
+					1,
+					25
+				]
+			},
+			{
+				"op": "removeSignature"
+			}
+		],
+		"html": "<p>hello</p><p></p>",
+		"text": "hello\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				0
+			],
+			"head": [
+				1,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "remove seeded signature",
+		"input": "<p></p><p></p><div data-thelemail-signature=\"1\"><p>Ada <strong>Calloway</strong></p><p><img data-thelemail-sig-image=\"k1\" alt=\"logo\" width=\"80\" src=\"\" class=\"sig-img\"></p></div>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					4,
+					0
+				],
+				"head": [
+					4,
+					0
+				]
+			},
+			{
+				"op": "removeSignature"
+			}
+		],
+		"html": "<p></p><p></p><p></p>",
+		"text": "\n\n\n\n",
+		"selection": {
+			"anchor": [
+				2,
+				0
+			],
+			"head": [
+				2,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	},
+	{
+		"name": "enter in signature",
+		"input": "<div data-thelemail-signature=\"1\"><p>Bo Calloway<br>Calloway &amp; Co</p></div>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					2
+				],
+				"head": [
+					0,
+					2
+				]
+			},
+			{
+				"op": "key",
+				"name": "Enter"
+			}
+		],
+		"html": "<div data-thelemail-signature=\"1\"><p>Bo</p><p> Calloway<br>Calloway &amp; Co</p></div><p></p>",
+		"text": "\n\nBo\n\n Calloway\nCalloway & Co\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				0
+			],
+			"head": [
+				1,
+				0
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": true
+		}
+	},
+	{
+		"name": "list in signature",
+		"input": "<p>a</p><div data-thelemail-signature=\"1\"><p>b</p></div>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					1,
+					1
+				],
+				"head": [
+					1,
+					1
+				]
+			},
+			{
+				"op": "toggleBulletList"
+			}
+		],
+		"html": "<p>a</p><div data-thelemail-signature=\"1\"><ul><li><p>b</p></li></ul></div><p></p>",
+		"text": "a\n\n\n\n\n\n\n\nb\n\n",
+		"selection": {
+			"anchor": [
+				1,
+				1
+			],
+			"head": [
+				1,
+				1
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": true,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": true
+		}
+	},
+	{
+		"name": "shift enter break",
+		"input": "<p>ab</p>",
+		"ops": [
+			{
+				"op": "select",
+				"anchor": [
+					0,
+					1
+				],
+				"head": [
+					0,
+					1
+				]
+			},
+			{
+				"op": "key",
+				"name": "Shift-Enter"
+			},
+			{
+				"op": "type",
+				"text": "x"
+			}
+		],
+		"html": "<p>a<br>xb</p>",
+		"text": "a\nxb",
+		"selection": {
+			"anchor": [
+				0,
+				3
+			],
+			"head": [
+				0,
+				3
+			]
+		},
+		"active": {
+			"bold": false,
+			"italic": false,
+			"underline": false,
+			"link": null,
+			"bulletList": false,
+			"orderedList": false,
+			"blockquote": false,
+			"signature": false
+		}
+	}
+]
