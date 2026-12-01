@@ -1,7 +1,9 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use thelemail_render::{BodySource, RenderOptions, RenderedBody, render_body};
+use thelemail_render::{
+    BodySource, QuoteSplit, RenderOptions, RenderedBody, render_body, split_quoted_text,
+};
 
 use crate::Core;
 use crate::api::ApiError;
@@ -12,6 +14,7 @@ const RETRY_DELAYS: [Duration; 2] = [Duration::from_millis(800), Duration::from_
 #[derive(Debug, Clone, PartialEq)]
 pub struct Body {
     pub rendered: Arc<RenderedBody>,
+    pub text: Arc<QuoteSplit>,
     pub cached: bool,
 }
 
@@ -40,10 +43,19 @@ impl BodyError {
     }
 }
 
-async fn render(mime: Vec<u8>, options: RenderOptions) -> Result<RenderedBody, BodyError> {
-    tokio::task::spawn_blocking(move || render_body(BodySource::Mime(&mime), options))
-        .await
-        .map_err(|e| BodyError::Failed(e.to_string()))
+async fn render(mime: Vec<u8>, options: RenderOptions, cached: bool) -> Result<Body, BodyError> {
+    tokio::task::spawn_blocking(move || {
+        let rendered = render_body(BodySource::Mime(&mime), options);
+        let text =
+            thelemail_mime::extract(&mime, thelemail_mime::DEFAULT_MAX_TEXT_BYTES).plain_text;
+        Body {
+            rendered: Arc::new(rendered),
+            text: Arc::new(split_quoted_text(&text)),
+            cached,
+        }
+    })
+    .await
+    .map_err(|e| BodyError::Failed(e.to_string()))
 }
 
 pub async fn load(
@@ -63,22 +75,12 @@ pub async fn load(
     };
     let in_mirror = mirrored.is_some();
     if let Some(mime) = mirrored.and_then(|m| m.mime) {
-        let rendered = render(mime.into_bytes(), options).await?;
-        return Ok(Body {
-            rendered: Arc::new(rendered),
-            cached: true,
-        });
+        return render(mime.into_bytes(), options, true).await;
     }
     let mut delays = RETRY_DELAYS.iter();
     loop {
         match reader_body(core, account_id, message_id, in_mirror).await {
-            Ok(mime) => {
-                let rendered = render(mime, options).await?;
-                return Ok(Body {
-                    rendered: Arc::new(rendered),
-                    cached: false,
-                });
-            }
+            Ok(mime) => return render(mime, options, false).await,
             Err(fault) => {
                 let err = BodyError::from_fault(fault);
                 match delays.next() {

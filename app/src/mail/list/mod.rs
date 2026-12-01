@@ -5,6 +5,8 @@ mod items;
 pub mod keys;
 mod row;
 
+pub use row::when_long;
+
 use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;
@@ -530,7 +532,21 @@ impl MessageList {
             .map(|s| (*s).to_owned())
     }
 
-    fn advance_past(&mut self, id: &str, cx: &mut Context<Self>) {
+    pub fn neighbours(&self, id: &str) -> (Option<String>, Option<String>) {
+        let ids: Vec<&str> = self
+            .layout
+            .row_ids(&self.snapshot.rows, self.sticky_row.as_ref())
+            .collect();
+        let Some(at) = ids.iter().position(|x| *x == id) else {
+            return (None, None);
+        };
+        (
+            at.checked_sub(1).map(|p| ids[p].to_owned()),
+            ids.get(at + 1).map(|s| (*s).to_owned()),
+        )
+    }
+
+    pub fn advance_past(&mut self, id: &str, cx: &mut Context<Self>) {
         if self.open.as_deref() != Some(id) {
             return;
         }

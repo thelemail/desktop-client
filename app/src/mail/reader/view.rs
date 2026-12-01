@@ -1,0 +1,1287 @@
+use gpui_kit::base::text::TextView;
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::{
+    AnyElement, App, Context, Div, ElementId, FontWeight, InteractiveElement, IntoElement,
+    ParentElement, SharedString, StatefulInteractiveElement, Styled, Window, div, px, relative,
+};
+use thelemail_core::mailbox::body::BodyError;
+use thelemail_core::mailbox::present::{self, LabelEntry};
+use thelemail_core::mailbox::reader::conversation_labels;
+use thelemail_core::mailbox::row::{Party, Recipient, RecipientKind};
+use thelemail_core::mailbox::thread::{ThreadEntry, ThreadView};
+use thelemail_core::mailbox::{MailFolder, MailRow, SystemFolder};
+use thelemail_i18n::dates::format_clock;
+use thelemail_i18n::m;
+use thelemail_render::{FoldEntry, FoldRow, SplitKind, fold_rows};
+use thelemail_ui::button::{Button, Size};
+use thelemail_ui::empty_state::EmptyState;
+use thelemail_ui::icons::{Gesture, Icon, IconName, StateIcon, Tint};
+use thelemail_ui::load_state::{LoadState, indicator};
+use thelemail_ui::mail_chip::{CountPill, LabelChip, LocationChip, collection_color};
+use thelemail_ui::motion::{Moving as _, READER_CONTENT_IN};
+use thelemail_ui::overlay::{Tip, Tooltipped as _};
+use thelemail_ui::scroll_area::ScrollArea;
+use thelemail_ui::skeleton::{BodyPending, Skeleton};
+use thelemail_ui::state::INDICATOR_MIN;
+use thelemail_ui::strip::{Strip, StripTone};
+use thelemail_ui::text::tabular;
+use thelemail_ui::theme::Theme;
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
+
+use super::{BodyState, Found, Reader, ThreadState, actions, toolbar};
+use crate::avatars;
+use crate::mail::folders;
+use crate::mail::list::when_long;
+
+const MEASURE: f32 = 760.0;
+const PAD_X: f32 = 28.0;
+const PAD_TOP: f32 = 26.0;
+const SUBJECT: f32 = 23.0;
+const EXPAND_ROOM: f32 = 120.0;
+const LETTER_AVATAR: f32 = 34.0;
+const OPEN_AVATAR: f32 = 42.0;
+const ROW_AVATAR: f32 = 26.0;
+const TRUST_SLOT: (f32, f32) = (1.0, 25.0);
+const BODY_MIN: f32 = 220.0;
+const SKELETON_LINES: usize = 12;
+
+pub fn fold_entries(view: &ThreadView) -> Vec<FoldEntry> {
+    view.entries
+        .iter()
+        .map(|e| FoldEntry {
+            id: Some(e.row.id.clone()),
+            unread: e.row.unread,
+            me: e.me,
+        })
+        .collect()
+}
+
+fn sans(size: f32) -> Div {
+    div()
+        .font_family(FONT_SANS.name)
+        .text_size(px(size * FONT_SANS.size_adjust))
+}
+
+fn mono(size: f32) -> Div {
+    div()
+        .font_family(FONT_MONO.name)
+        .font_features(tabular())
+        .text_size(px(size * FONT_MONO.size_adjust))
+}
+
+fn ellipsis(el: Div) -> Div {
+    el.min_w_0()
+        .overflow_hidden()
+        .whitespace_nowrap()
+        .text_ellipsis()
+}
+
+fn eid(name: &'static str, key: &str) -> ElementId {
+    ElementId::NamedChild(
+        ElementId::Name(name.into()).into(),
+        SharedString::from(key.to_owned()),
+    )
+}
+
+fn short_when(epoch: i64, now: i64, reader: &Reader) -> String {
+    let long = when_long(epoch, now, &reader.style);
+    let today = when_long(now, now, &reader.style);
+    if long.split_whitespace().next() == today.split_whitespace().next() {
+        format_clock(epoch, &reader.style)
+    } else {
+        long
+    }
+}
+
+fn folder_label(folder: &MailFolder, reader: &mut Reader, cx: &App) -> Option<String> {
+    match folder {
+        MailFolder::System(f) => Some(folders::name(*f).to_owned()),
+        MailFolder::Folder(id) => reader.names(cx).folder(id),
+        MailFolder::Label(_) => None,
+    }
+}
+
+fn location_icon(folder: &MailFolder) -> IconName {
+    match folder {
+        MailFolder::System(SystemFolder::Inbox) => IconName::Inbox,
+        MailFolder::System(SystemFolder::Archive) => IconName::BoxArchive,
+        MailFolder::System(SystemFolder::Sent) => IconName::PaperPlane,
+        MailFolder::System(SystemFolder::Snoozed) => IconName::AlarmClock,
+        MailFolder::System(SystemFolder::Spam) => IconName::ShieldExclamation,
+        MailFolder::System(SystemFolder::Trash) => IconName::TrashCan,
+        _ => IconName::Folder,
+    }
+}
+
+pub fn render(
+    reader: &mut Reader,
+    theme: Theme,
+    window: &mut Window,
+    cx: &mut Context<Reader>,
+) -> AnyElement {
+    let Some(open) = &reader.open else {
+        return empty(theme);
+    };
+    let key = open.id.clone();
+    match (&open.found, open.row.is_some()) {
+        (Found::Missing, _) => return missing(reader, theme, cx),
+        (Found::Failed, false) => {
+            let this = cx.entity().downgrade();
+            return centered(
+                LoadState::error("reader-open-failed", m::mail_reader_open_failed())
+                    .on_retry(move |_, window, cx| {
+                        this.update(cx, |r, cx| r.retry(window, cx)).ok();
+                    })
+                    .theme(theme),
+            );
+        }
+        (_, false) => {
+            let shown = indicator(
+                "reader-opening".into(),
+                true,
+                key.clone(),
+                INDICATOR_MIN,
+                window,
+                cx,
+            );
+            return if shown {
+                skeleton(theme)
+            } else {
+                div().size_full().into_any_element()
+            };
+        }
+        _ => {}
+    }
+    let look = READER_CONTENT_IN.sample(eid("reader-in", &key), true, window, cx);
+    let bar = toolbar::render(reader, theme, window, cx);
+    let content = content(reader, theme, window, cx);
+    div()
+        .size_full()
+        .flex()
+        .flex_col()
+        .child(bar)
+        .child(
+            ScrollArea::vertical(eid("reader-scroll", &key))
+                .track(&reader.scroll)
+                .flex_1()
+                .min_h_0()
+                .theme(theme)
+                .child(
+                    div()
+                        .w_full()
+                        .max_w(px(MEASURE + PAD_X * 2.0))
+                        .mx_auto()
+                        .px(px(PAD_X))
+                        .pt(px(PAD_TOP))
+                        .pb(px(48.0))
+                        .look(&look)
+                        .child(content),
+                ),
+        )
+        .into_any_element()
+}
+
+fn centered(child: impl IntoElement) -> AnyElement {
+    div()
+        .size_full()
+        .flex()
+        .items_center()
+        .justify_center()
+        .p(px(24.0))
+        .child(div().w_full().max_w(px(440.0)).child(child))
+        .into_any_element()
+}
+
+fn empty(theme: Theme) -> AnyElement {
+    let hint = |keys: &'static str, text: &'static str| {
+        div()
+            .flex()
+            .items_center()
+            .gap(px(8.0))
+            .child(
+                mono(11.0)
+                    .px(px(6.0))
+                    .py(px(1.0))
+                    .rounded(px(4.0))
+                    .border_1()
+                    .border_color(theme.color(ColorToken::BorderSoft))
+                    .text_color(theme.color(ColorToken::FgMuted))
+                    .child(keys),
+            )
+            .child(
+                sans(12.5)
+                    .text_color(theme.color(ColorToken::FgMuted))
+                    .child(text),
+            )
+    };
+    centered(
+        div()
+            .flex()
+            .flex_col()
+            .items_center()
+            .gap(px(18.0))
+            .child(
+                EmptyState::new("reader-empty", m::mail_reader_empty_title())
+                    .icon(IconName::EnvelopeOpen)
+                    .description(m::mail_reader_empty_detail())
+                    .theme(theme),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(6.0))
+                    .child(hint("↑ ↓", m::mail_reader_hint_move()))
+                    .child(hint("↵", m::mail_reader_hint_open()))
+                    .child(hint("C", m::mail_reader_hint_compose())),
+            ),
+    )
+}
+
+fn missing(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> AnyElement {
+    let name = folder_label(&reader.folder.clone(), reader, cx)
+        .unwrap_or_else(|| folders::name(SystemFolder::Inbox).to_owned());
+    let this = cx.entity().downgrade();
+    centered(
+        EmptyState::new("reader-missing", m::mail_not_found())
+            .icon(IconName::EnvelopeOpen)
+            .description(m::mail_not_found_detail())
+            .action(
+                Button::new("reader-missing-back")
+                    .tonal()
+                    .icon(IconName::ArrowLeft)
+                    .label(m::mail_back_to_folder(name))
+                    .theme(theme)
+                    .on_click(move |_, _, cx| {
+                        this.update(cx, |r, cx| r.back_to_folder(cx)).ok();
+                    }),
+            )
+            .theme(theme),
+    )
+}
+
+fn skeleton(theme: Theme) -> AnyElement {
+    let line = |i: usize, w: f32| {
+        Skeleton::new(ElementId::NamedInteger("reader-sk-line".into(), i as u64))
+            .w(relative(w))
+            .h(13.0)
+            .theme(theme)
+    };
+    div()
+        .size_full()
+        .flex()
+        .flex_col()
+        .child(
+            div()
+                .h(px(toolbar::BAR_HEIGHT))
+                .flex_none()
+                .flex()
+                .items_center()
+                .gap(px(8.0))
+                .px(px(16.0))
+                .border_b_1()
+                .border_color(theme.color(ColorToken::BorderSoft))
+                .children((0..4).map(|i| {
+                    Skeleton::new(ElementId::NamedInteger("reader-sk-pill".into(), i))
+                        .w(px(if i == 0 { 84.0 } else { 32.0 }))
+                        .h(30.0)
+                        .radius(15.0)
+                        .theme(theme)
+                })),
+        )
+        .child(
+            div()
+                .w_full()
+                .max_w(px(MEASURE + PAD_X * 2.0))
+                .mx_auto()
+                .px(px(PAD_X))
+                .pt(px(PAD_TOP))
+                .flex()
+                .flex_col()
+                .gap(px(13.0))
+                .child(
+                    mono(11.5)
+                        .text_color(theme.color(ColorToken::FgMuted))
+                        .child(m::mail_skeleton_decrypting()),
+                )
+                .child(
+                    Skeleton::new("reader-sk-title")
+                        .w(relative(0.62))
+                        .h(24.0)
+                        .theme(theme),
+                )
+                .child(
+                    Skeleton::new("reader-sk-meta")
+                        .w(relative(0.38))
+                        .h(12.0)
+                        .theme(theme),
+                )
+                .child(div().h(px(14.0)))
+                .children((0..SKELETON_LINES).map(|i| {
+                    let widths = [0.96, 0.88, 0.93, 0.71, 1.0, 0.82, 0.58, 0.9];
+                    line(i, widths[i % widths.len()])
+                })),
+        )
+        .into_any_element()
+}
+
+fn content(
+    reader: &mut Reader,
+    theme: Theme,
+    window: &mut Window,
+    cx: &mut Context<Reader>,
+) -> AnyElement {
+    let open = reader.open.as_ref().expect("open");
+    let row = open.row.clone().expect("row");
+    let thread = open.thread().cloned();
+    let conversation = thread.as_ref().filter(|t| t.entries.len() > 1).cloned();
+    let failed = matches!(open.thread, ThreadState::Failed);
+    let pending = matches!(open.thread, ThreadState::Pending);
+    let offline = open.offline;
+    let mut column = div().flex().flex_col().w_full();
+    column = column.child(header(
+        reader,
+        &row,
+        thread.as_ref(),
+        conversation.is_some(),
+        theme,
+        cx,
+    ));
+    if offline {
+        column = column.child(
+            div().mt(px(14.0)).child(
+                Strip::new(
+                    "reader-offline",
+                    StripTone::Muted,
+                    IconName::WifiSlash,
+                    m::mail_list_offline(),
+                )
+                .theme(theme),
+            ),
+        );
+    }
+    if failed {
+        let this = cx.entity().downgrade();
+        column = column.child(
+            div().mt(px(14.0)).child(
+                Strip::new(
+                    "reader-thread-failed",
+                    StripTone::Warn,
+                    IconName::TriangleExclamation,
+                    m::mail_reader_thread_failed(),
+                )
+                .action(m::common_retry(), move |_, window, cx| {
+                    this.update(cx, |r, cx| r.retry(window, cx)).ok();
+                })
+                .theme(theme),
+            ),
+        );
+    }
+    column = match conversation {
+        Some(view) => column.child(conversation_view(reader, &view, theme, window, cx)),
+        None => {
+            let entry = thread
+                .as_ref()
+                .and_then(|t| t.entries.iter().find(|e| e.row.id == row.id))
+                .cloned();
+            column
+                .child(letterhead(reader, &row, entry.as_ref(), theme, window, cx))
+                .child(
+                    div()
+                        .mt(px(22.0))
+                        .min_h(px(BODY_MIN))
+                        .child(body_slot(reader, &row.id, theme, window, cx)),
+                )
+        }
+    };
+    if present::caps_for(&reader.folder).reply && !pending {
+        column = column.child(toolbar::reply_row(reader, theme, cx));
+    }
+    column.into_any_element()
+}
+
+fn header(
+    reader: &mut Reader,
+    row: &MailRow,
+    thread: Option<&ThreadView>,
+    conversation: bool,
+    theme: Theme,
+    cx: &mut Context<Reader>,
+) -> AnyElement {
+    let c = |t| theme.color(t);
+    let caps = present::caps_for(&reader.folder);
+    let count = thread.map(|t| t.entries.len()).unwrap_or(0) as u64;
+    let this = cx.entity().downgrade();
+    let star = caps.star.then(|| {
+        let this = this.clone();
+        let id = row.id.clone();
+        div()
+            .id("reader-star")
+            .flex_none()
+            .ml(px(10.0))
+            .cursor_pointer()
+            .on_click(move |_, window, cx| {
+                this.update(cx, |r, cx| actions::star(r, &id, window, cx))
+                    .ok();
+            })
+            .child(
+                StateIcon::new("reader-star-icon", IconName::Star)
+                    .active_icon(IconName::StarSolid)
+                    .active(row.starred)
+                    .gesture(Gesture::Spin)
+                    .size(20.0)
+                    .color(Tint::Token(if row.starred {
+                        ColorToken::Brass500
+                    } else {
+                        ColorToken::FgFaint
+                    })),
+            )
+    });
+    let subject = present::plain_subject(&row.subject);
+    let title = div()
+        .relative()
+        .flex()
+        .items_start()
+        .when(conversation, |el| el.pr(px(EXPAND_ROOM)))
+        .child(
+            sans(SUBJECT)
+                .id("reader-heading")
+                .track_focus(&reader.heading)
+                .min_w_0()
+                .font_weight(FontWeight::BOLD)
+                .line_height(relative(1.2))
+                .text_color(c(ColorToken::FgStrong))
+                .child(subject),
+        )
+        .when(count > 1, |el| {
+            el.child(
+                div().flex_none().ml(px(12.0)).mt(px(6.0)).child(
+                    CountPill::new(
+                        "reader-thread-pill",
+                        count.to_string(),
+                        m::mail_thread_pill(count),
+                    )
+                    .theme(theme),
+                ),
+            )
+        })
+        .children(star)
+        .when(conversation, |el| {
+            let expanded_all = reader
+                .open
+                .as_ref()
+                .zip(thread)
+                .is_some_and(|(o, t)| t.entries.iter().all(|e| o.expanded.contains(&e.row.id)));
+            let this = this.clone();
+            el.child(
+                div().absolute().top(px(4.0)).right(px(0.0)).child(
+                    Button::new("reader-expand-all")
+                        .ghost()
+                        .size(Size::Sm)
+                        .label(if expanded_all {
+                            m::mail_thread_collapse_all()
+                        } else {
+                            m::mail_thread_expand_all()
+                        })
+                        .theme(theme)
+                        .on_click(move |_, _, cx| {
+                            this.update(cx, |r, cx| r.expand_all(!expanded_all, cx))
+                                .ok();
+                        }),
+                ),
+            )
+        });
+
+    let names = reader.names(cx);
+    let location = present::shows_location(&row.folder, &reader.folder, false)
+        .then(|| folder_label(&row.folder, reader, cx))
+        .flatten()
+        .map(|name| {
+            LocationChip::new(
+                "reader-location",
+                location_icon(&row.folder),
+                name.clone(),
+                m::mail_location_in(&name),
+            )
+            .theme(theme)
+        });
+    let mut labels: Vec<(LabelEntry, bool)> =
+        conversation_labels(row, thread.map(|t| t.entries.as_slice()))
+            .into_iter()
+            .filter_map(|chip| names.label(&chip.id).map(|e| (e, chip.partial)))
+            .collect();
+    labels.sort_by_key(|a| a.0.path.to_lowercase());
+    let chips = labels.into_iter().map(|(entry, partial)| {
+        let described = if partial {
+            m::mail_label_chip_partial(&entry.path)
+        } else {
+            entry.path.clone()
+        };
+        LabelChip::new(
+            eid("reader-label", &entry.id),
+            entry.name.clone(),
+            described,
+        )
+        .color(collection_color(entry.color.as_deref()))
+        .partial(partial)
+        .theme(theme)
+    });
+    let has_chips = location.is_some() || !names.labels.is_empty();
+    let chip_row = div()
+        .flex()
+        .flex_wrap()
+        .items_center()
+        .gap(px(5.0))
+        .mt(px(10.0))
+        .children(location)
+        .children(chips);
+
+    let note = snooze_note(reader, row, theme, cx);
+    div()
+        .flex()
+        .flex_col()
+        .child(title)
+        .when(has_chips, |el| el.child(chip_row))
+        .children(note)
+        .into_any_element()
+}
+
+fn snooze_note(
+    reader: &mut Reader,
+    row: &MailRow,
+    theme: Theme,
+    cx: &mut Context<Reader>,
+) -> Option<AnyElement> {
+    let until = row
+        .snoozed_until
+        .as_deref()
+        .and_then(thelemail_core::mailbox::row::parse_epoch)?;
+    let c = |t| theme.color(t);
+    let snoozed = row.folder.is(SystemFolder::Snoozed);
+    let text = if snoozed {
+        m::mail_reader_snoozed_until(when_long(until, reader.now_ms, &reader.style))
+    } else if row.returned_from_snooze(reader.now_ms) {
+        m::mail_reader_came_back(when_long(until, reader.now_ms, &reader.style).to_lowercase())
+    } else {
+        return None;
+    };
+    let this = cx.entity().downgrade();
+    let id = row.id.clone();
+    Some(
+        div()
+            .mt(px(12.0))
+            .flex()
+            .items_center()
+            .gap(px(8.0))
+            .child(
+                Icon::hidden(IconName::AlarmClock)
+                    .size(13.0)
+                    .color(c(ColorToken::Brass600)),
+            )
+            .child(sans(13.0).text_color(c(ColorToken::FgMuted)).child(text))
+            .when(snoozed, |el| {
+                el.child(
+                    Button::new("reader-note-unsnooze")
+                        .ghost()
+                        .size(Size::Sm)
+                        .label(m::mail_reader_unsnooze())
+                        .theme(theme)
+                        .on_click(move |_, window, cx| {
+                            this.update(cx, |r, cx| actions::unsnooze(r, &id, window, cx))
+                                .ok();
+                        }),
+                )
+            })
+            .into_any_element(),
+    )
+}
+
+fn joined(recipients: &[Recipient], kind: RecipientKind) -> String {
+    recipients
+        .iter()
+        .filter(|r| r.kind == kind)
+        .map(|r| {
+            if r.display.is_empty() {
+                r.address.clone()
+            } else {
+                format!("{} <{}>", r.display, r.address)
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn parties(list: &[Party]) -> String {
+    list.iter()
+        .map(|p| p.address.clone())
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn detail_lines(
+    row: &MailRow,
+    entry: Option<&ThreadEntry>,
+    theme: Theme,
+    window: &mut Window,
+    cx: &mut App,
+) -> Div {
+    let c = |t| theme.color(t);
+    let line = |text: String| {
+        ellipsis(sans(12.5))
+            .text_color(c(ColorToken::FgMuted))
+            .child(text)
+    };
+    let to = joined(&row.recipients, RecipientKind::To);
+    let cc = joined(&row.recipients, RecipientKind::Cc);
+    let to = if to.is_empty() { row.to.clone() } else { to };
+    let delivered = entry.and_then(|e| e.delivered_to.clone()).filter(|d| {
+        let d = d.trim().to_lowercase();
+        !row.recipients
+            .iter()
+            .any(|r| r.address.trim().to_lowercase() == d)
+    });
+    let reply_to = row.reply_to.as_ref().filter(|l| !l.is_empty());
+    let offsite = reply_to.is_some_and(|l| l.iter().any(|p| p.offsite));
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(2.0))
+        .child(line(m::mail_thread_to(if to.is_empty() {
+            "—".to_owned()
+        } else {
+            to
+        })))
+        .when(!cc.is_empty(), |el| el.child(line(m::mail_thread_cc(cc))))
+        .when_some(delivered, |el, d| {
+            el.child(line(m::mail_thread_delivered_to(d)))
+        })
+        .when_some(reply_to, |el, list| {
+            let text = m::mail_thread_reply_to(parties(list));
+            el.child(
+                div()
+                    .id(eid("reader-reply-to", &row.id))
+                    .child(
+                        ellipsis(sans(12.5))
+                            .text_color(c(if offsite {
+                                ColorToken::Warning700
+                            } else {
+                                ColorToken::FgMuted
+                            }))
+                            .child(text),
+                    )
+                    .when(offsite, |el| {
+                        el.tip(
+                            Tip::new(
+                                eid("reader-reply-to-tip", &row.id),
+                                m::mail_thread_reply_to_offsite(),
+                            )
+                            .theme(theme),
+                            None,
+                            window,
+                            cx,
+                        )
+                    }),
+            )
+        })
+}
+
+fn sender_line(row: &MailRow, size: f32, theme: Theme) -> Div {
+    let c = |t| theme.color(t);
+    let from = if row.from.is_empty() {
+        row.from_addr.clone()
+    } else {
+        row.from.clone()
+    };
+    div()
+        .flex()
+        .items_baseline()
+        .gap(px(8.0))
+        .min_w_0()
+        .child(
+            ellipsis(sans(size))
+                .font_weight(FontWeight(580.0))
+                .text_color(c(ColorToken::FgStrong))
+                .child(from),
+        )
+        .when(
+            !row.from_addr.is_empty() && row.from != row.from_addr,
+            |el| {
+                el.child(
+                    ellipsis(mono(11.5))
+                        .text_color(c(ColorToken::FgMuted))
+                        .child(row.from_addr.clone()),
+                )
+            },
+        )
+}
+
+fn avatar(
+    reader: &Reader,
+    row: &MailRow,
+    key: &'static str,
+    size: f32,
+    cx: &mut App,
+) -> AnyElement {
+    let bimi = row.bimi_domain.clone().unwrap_or_default();
+    avatars::sender_avatar(
+        cx,
+        eid(key, &row.id),
+        &avatars::Message {
+            account_id: &reader.account_id,
+            display: &row.from,
+            address: &row.from_addr,
+            attested: None,
+            bimi_domain: &bimi,
+        },
+    )
+    .size(size)
+    .into_any_element()
+}
+
+fn trust_slot() -> Div {
+    div().w(px(TRUST_SLOT.0)).h(px(TRUST_SLOT.1)).flex_none()
+}
+
+fn letterhead(
+    reader: &mut Reader,
+    row: &MailRow,
+    entry: Option<&ThreadEntry>,
+    theme: Theme,
+    window: &mut Window,
+    cx: &mut Context<Reader>,
+) -> AnyElement {
+    let c = |t| theme.color(t);
+    let date = when_long(row.epoch, reader.now_ms, &reader.style);
+    div()
+        .mt(px(22.0))
+        .flex()
+        .items_start()
+        .gap(px(12.0))
+        .child(avatar(
+            reader,
+            row,
+            "reader-letter-avatar",
+            LETTER_AVATAR,
+            cx,
+        ))
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_col()
+                .gap(px(3.0))
+                .child(sender_line(row, 14.5, theme))
+                .child(detail_lines(row, entry, theme, window, cx)),
+        )
+        .child(
+            div()
+                .flex_none()
+                .flex()
+                .flex_col()
+                .items_end()
+                .gap(px(6.0))
+                .child(mono(11.5).text_color(c(ColorToken::FgMuted)).child(date))
+                .child(trust_slot()),
+        )
+        .into_any_element()
+}
+
+fn conversation_view(
+    reader: &mut Reader,
+    view: &ThreadView,
+    theme: Theme,
+    window: &mut Window,
+    cx: &mut Context<Reader>,
+) -> AnyElement {
+    let open = reader.open.as_ref().expect("open");
+    let entries = fold_entries(view);
+    let rows = fold_rows(&entries, &open.expanded, open.revealed);
+    let expanded = open.expanded.clone();
+    let mut list = div().mt(px(22.0)).flex().flex_col().gap(px(8.0));
+    for row in rows {
+        match row {
+            FoldRow::Entry(i) => {
+                let entry = &view.entries[i];
+                let el = if expanded.contains(&entry.row.id) {
+                    open_message(reader, entry, theme, window, cx)
+                } else {
+                    collapsed(reader, entry, theme, cx)
+                };
+                list = list.child(el);
+            }
+            FoldRow::Fold { start, count } => {
+                list = list.child(fold_row(view, start, count as u64, theme, cx));
+            }
+        }
+    }
+    list.into_any_element()
+}
+
+fn fold_row(
+    view: &ThreadView,
+    start: usize,
+    count: u64,
+    theme: Theme,
+    cx: &mut Context<Reader>,
+) -> AnyElement {
+    let c = |t| theme.color(t);
+    let mut senders: Vec<String> = Vec::new();
+    for e in view.entries.iter().skip(start).take(count as usize) {
+        let name = if e.me {
+            m::mail_thread_you().to_owned()
+        } else if e.row.from.is_empty() {
+            e.row.from_addr.clone()
+        } else {
+            e.row.from.clone()
+        };
+        if !senders.contains(&name) {
+            senders.push(name);
+        }
+    }
+    let this = cx.entity().downgrade();
+    div()
+        .id(ElementId::NamedInteger("reader-fold".into(), start as u64))
+        .flex()
+        .items_center()
+        .gap(px(12.0))
+        .px(px(14.0))
+        .py(px(10.0))
+        .rounded(px(RADIUS_MD))
+        .cursor_pointer()
+        .hover(|s| s.bg(c(ColorToken::GhostHover)))
+        .on_click(move |_, _, cx| {
+            this.update(cx, |r, cx| r.reveal(cx)).ok();
+        })
+        .child(
+            mono(11.0)
+                .flex_none()
+                .size(px(ROW_AVATAR))
+                .rounded_full()
+                .border_1()
+                .border_dashed()
+                .border_color(c(ColorToken::BorderStrong))
+                .flex()
+                .items_center()
+                .justify_center()
+                .text_color(c(ColorToken::FgMuted))
+                .child(count.to_string()),
+        )
+        .child(
+            sans(13.0)
+                .flex_none()
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(c(ColorToken::Fg))
+                .child(m::mail_thread_older(count)),
+        )
+        .child(
+            ellipsis(sans(13.0))
+                .text_color(c(ColorToken::FgMuted))
+                .child(senders.join(", ")),
+        )
+        .into_any_element()
+}
+
+fn collapsed(
+    reader: &mut Reader,
+    entry: &ThreadEntry,
+    theme: Theme,
+    cx: &mut Context<Reader>,
+) -> AnyElement {
+    let c = |t| theme.color(t);
+    let row = &entry.row;
+    let id = row.id.clone();
+    let this = cx.entity().downgrade();
+    let name = if entry.me {
+        m::mail_thread_you().to_owned()
+    } else if row.is_fallback() {
+        m::mailbox_fallback_encrypted_message().to_owned()
+    } else if row.from.is_empty() {
+        row.from_addr.clone()
+    } else {
+        row.from.clone()
+    };
+    let snippet = if row.is_fallback() {
+        m::mail_reader_entry_failed().to_owned()
+    } else {
+        row.snippet.lines().next().unwrap_or_default().to_owned()
+    };
+    let time = short_when(row.epoch, reader.now_ms, reader);
+    div()
+        .id(eid("reader-collapsed", &row.id))
+        .flex()
+        .items_start()
+        .gap(px(12.0))
+        .px(px(14.0))
+        .py(px(10.0))
+        .rounded(px(RADIUS_MD))
+        .border_1()
+        .border_color(c(ColorToken::BorderSoft))
+        .cursor_pointer()
+        .hover(|s| s.bg(c(ColorToken::GhostHover)))
+        .on_click(move |_, _, cx| {
+            this.update(cx, |r, cx| r.set_expanded(&id, true, cx)).ok();
+        })
+        .child(avatar(reader, row, "reader-row-avatar", ROW_AVATAR, cx))
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_col()
+                .gap(px(2.0))
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(px(8.0))
+                        .child(
+                            ellipsis(sans(13.0))
+                                .font_weight(if row.unread {
+                                    FontWeight(600.0)
+                                } else {
+                                    FontWeight(500.0)
+                                })
+                                .text_color(c(ColorToken::FgStrong))
+                                .child(name),
+                        )
+                        .child(div().flex_1())
+                        .when(row.attachment_count > 0, |el| {
+                            el.child(
+                                Icon::hidden(IconName::Paperclip)
+                                    .size(12.0)
+                                    .color(c(ColorToken::FgFaint)),
+                            )
+                        })
+                        .child(
+                            mono(11.0)
+                                .flex_none()
+                                .text_color(c(ColorToken::FgFaint))
+                                .child(time),
+                        ),
+                )
+                .child(
+                    ellipsis(sans(12.5))
+                        .text_color(c(if row.is_fallback() {
+                            ColorToken::Danger700
+                        } else {
+                            ColorToken::FgMuted
+                        }))
+                        .child(snippet),
+                ),
+        )
+        .into_any_element()
+}
+
+fn open_message(
+    reader: &mut Reader,
+    entry: &ThreadEntry,
+    theme: Theme,
+    window: &mut Window,
+    cx: &mut Context<Reader>,
+) -> AnyElement {
+    let c = |t| theme.color(t);
+    let row = &entry.row;
+    let id = row.id.clone();
+    let this = cx.entity().downgrade();
+    let date = when_long(row.epoch, reader.now_ms, &reader.style);
+    let caps = present::caps_for(&reader.folder);
+    let names = reader.names(cx);
+    let location = present::shows_location(&row.folder, &reader.folder, false)
+        .then(|| folder_label(&row.folder, reader, cx))
+        .flatten();
+    let chips: Vec<_> = row
+        .labels
+        .iter()
+        .filter_map(|l| names.label(l))
+        .map(|entry| {
+            LabelChip::new(
+                eid("reader-entry-label", &format!("{}-{}", id, entry.id)),
+                entry.name.clone(),
+                entry.path.clone(),
+            )
+            .color(collection_color(entry.color.as_deref()))
+            .theme(theme)
+        })
+        .collect();
+    let head = div()
+        .id(eid("reader-open-head", &row.id))
+        .flex()
+        .items_start()
+        .gap(px(12.0))
+        .cursor_pointer()
+        .on_click({
+            let this = this.clone();
+            let id = id.clone();
+            move |_, _, cx| {
+                this.update(cx, |r, cx| r.set_expanded(&id, false, cx)).ok();
+            }
+        })
+        .child(avatar(reader, row, "reader-open-avatar", OPEN_AVATAR, cx))
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_col()
+                .gap(px(3.0))
+                .child(sender_line(row, 14.0, theme))
+                .child(detail_lines(row, Some(entry), theme, window, cx)),
+        )
+        .child(
+            div()
+                .flex_none()
+                .flex()
+                .flex_col()
+                .items_end()
+                .gap(px(6.0))
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(px(2.0))
+                        .when(caps.moves && !row.is_fallback(), |el| {
+                            let trigger = Button::new(eid("reader-entry-move", &row.id))
+                                .ghost()
+                                .size(Size::IconXs)
+                                .icon(IconName::FolderArrowDown)
+                                .tooltip(m::mail_reader_move_to())
+                                .accessibility_label(m::mail_reader_move_to())
+                                .theme(theme);
+                            el.child(toolbar::picker_popover(
+                                reader,
+                                super::PickerKind::Move,
+                                eid("reader-entry-move-popover", &row.id),
+                                Some(id.clone()),
+                                trigger,
+                                theme,
+                                cx,
+                            ))
+                        })
+                        .when(caps.labels && !row.is_fallback(), |el| {
+                            let trigger = Button::new(eid("reader-entry-label-btn", &row.id))
+                                .ghost()
+                                .size(Size::IconXs)
+                                .icon(IconName::Tag)
+                                .tooltip(m::mail_list_labels())
+                                .accessibility_label(m::mail_list_labels())
+                                .theme(theme);
+                            el.child(toolbar::picker_popover(
+                                reader,
+                                super::PickerKind::Label,
+                                eid("reader-entry-label-popover", &row.id),
+                                Some(id.clone()),
+                                trigger,
+                                theme,
+                                cx,
+                            ))
+                        })
+                        .child(mono(11.5).text_color(c(ColorToken::FgMuted)).child(date)),
+                )
+                .child(trust_slot()),
+        );
+    let has_chips = location.is_some() || !chips.is_empty();
+    let body = if row.is_fallback() {
+        failed_block(
+            eid("reader-entry-failed", &row.id),
+            m::mail_reader_entry_failed().into(),
+            None,
+            theme,
+            cx,
+        )
+    } else {
+        body_slot(reader, &row.id, theme, window, cx)
+    };
+    div()
+        .id(eid("reader-open", &row.id))
+        .flex()
+        .flex_col()
+        .gap(px(12.0))
+        .px(px(16.0))
+        .py(px(14.0))
+        .rounded(px(RADIUS_MD))
+        .border_1()
+        .border_color(c(ColorToken::BorderSoft))
+        .bg(c(ColorToken::Bg))
+        .child(head)
+        .when(has_chips, |el| {
+            el.child(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .gap(px(5.0))
+                    .pl(px(OPEN_AVATAR + 12.0))
+                    .children(location.map(|name| {
+                        LocationChip::new(
+                            eid("reader-entry-loc", &row.id),
+                            location_icon(&row.folder),
+                            name.clone(),
+                            m::mail_location_in(&name),
+                        )
+                        .theme(theme)
+                    }))
+                    .children(chips),
+            )
+        })
+        .child(div().min_h(px(48.0)).child(body))
+        .into_any_element()
+}
+
+fn failed_block(
+    id: ElementId,
+    text: SharedString,
+    retry: Option<String>,
+    theme: Theme,
+    cx: &mut Context<Reader>,
+) -> AnyElement {
+    let mut state = LoadState::error(id, text).theme(theme);
+    if let Some(target) = retry {
+        let this = cx.entity().downgrade();
+        state = state.on_retry(move |_, _, cx| {
+            this.update(cx, |r, cx| r.retry_body(&target, cx)).ok();
+        });
+    }
+    state.into_any_element()
+}
+
+fn body_error_text(err: &BodyError) -> SharedString {
+    let detail = match err {
+        BodyError::NotSavedOffline => m::mailbox_offline_not_saved().to_owned(),
+        BodyError::Missing => m::mail_not_found().to_owned(),
+        BodyError::SessionLost => m::mail_send_err_signed_out_title().to_owned(),
+        BodyError::Decrypt(code) => code.clone(),
+        BodyError::Failed(message) => message.clone(),
+    };
+    m::mail_reader_decrypt_failed(detail).into()
+}
+
+fn body_slot(
+    reader: &mut Reader,
+    id: &str,
+    theme: Theme,
+    window: &mut Window,
+    cx: &mut Context<Reader>,
+) -> AnyElement {
+    let c = |t| theme.color(t);
+    let state = reader
+        .open
+        .as_ref()
+        .and_then(|o| o.bodies.get(id))
+        .cloned()
+        .unwrap_or(BodyState::Loading);
+    let pending = matches!(state, BodyState::Loading);
+    let shown = indicator(
+        eid("reader-body-pending", id),
+        pending,
+        id.to_owned(),
+        INDICATOR_MIN,
+        window,
+        cx,
+    );
+    match state {
+        BodyState::Loading if shown => BodyPending::new(eid("reader-body-skeleton", id))
+            .theme(theme)
+            .into_any_element(),
+        BodyState::Loading => div().into_any_element(),
+        BodyState::Failed(err) => {
+            let retry = (!matches!(err, BodyError::Missing)).then(|| id.to_owned());
+            failed_block(
+                eid("reader-body-failed", id),
+                body_error_text(&err),
+                retry,
+                theme,
+                cx,
+            )
+        }
+        BodyState::Ready(body) => {
+            let quoted_open = reader.open.as_ref().is_some_and(|o| o.quoted.contains(id));
+            let split = body.text.clone();
+            let quoted = split.quoted.clone().filter(|q| !q.trim().is_empty());
+            let forwarded = split.kind == SplitKind::Forwarded;
+            let this = cx.entity().downgrade();
+            let target = id.to_owned();
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(10.0))
+                .when(forwarded, |el| {
+                    el.child(
+                        div().flex().child(
+                            sans(11.5)
+                                .px(px(8.0))
+                                .py(px(2.0))
+                                .rounded(px(10.0))
+                                .bg(c(ColorToken::SurfaceMuted))
+                                .text_color(c(ColorToken::FgMuted))
+                                .child(m::mail_forwarded_chip()),
+                        ),
+                    )
+                })
+                .child(text_block(
+                    eid("reader-body-text", id),
+                    split.main.clone(),
+                    theme,
+                ))
+                .when_some(quoted, |el, quoted| {
+                    el.child(
+                        div().flex().child(
+                            Button::new(eid("reader-quoted-toggle", id))
+                                .ghost()
+                                .size(Size::Sm)
+                                .icon(IconName::Ellipsis)
+                                .tooltip(if quoted_open {
+                                    m::mail_quoted_hide()
+                                } else {
+                                    m::mail_quoted_show()
+                                })
+                                .accessibility_label(if quoted_open {
+                                    m::mail_quoted_hide()
+                                } else {
+                                    m::mail_quoted_show()
+                                })
+                                .pressed(quoted_open)
+                                .theme(theme)
+                                .on_click(move |_, _, cx| {
+                                    this.update(cx, |r, cx| r.toggle_quoted(&target, cx)).ok();
+                                }),
+                        ),
+                    )
+                    .when(quoted_open, |el| {
+                        el.child(
+                            div()
+                                .pl(px(12.0))
+                                .border_l_2()
+                                .border_color(c(ColorToken::BorderSoft))
+                                .child(text_block(eid("reader-body-quoted", id), quoted, theme)),
+                        )
+                    })
+                })
+                .into_any_element()
+        }
+    }
+}
+
+fn escaped(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 16);
+    for ch in text.trim_end().chars() {
+        match ch {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\n' => out.push_str("<br>"),
+            '\r' => {}
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+fn text_block(id: ElementId, text: String, theme: Theme) -> AnyElement {
+    sans(15.0)
+        .w_full()
+        .line_height(relative(1.6))
+        .text_color(theme.color(ColorToken::Fg))
+        .child(TextView::html(id, format!("<p>{}</p>", escaped(&text))).selectable(true))
+        .into_any_element()
+}

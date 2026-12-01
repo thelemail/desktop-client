@@ -1582,6 +1582,7 @@ async fn a_mirrored_body_opens_without_a_request() {
             .as_deref()
             .is_some_and(|t| t.contains("See you at noon."))
     );
+    assert!(loaded.text.main.contains("See you at noon."));
     assert!(rig.stub.requests().is_empty());
 }
 

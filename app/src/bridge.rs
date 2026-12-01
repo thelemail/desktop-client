@@ -137,6 +137,11 @@ pub fn ticket(cx: &mut App, account_id: &str, scope: Scope) -> Ticket {
     hub.update(cx, |hub, _| hub.generations.ticket(account_id, scope))
 }
 
+pub fn is_current(hub: &gpui_kit::WeakEntity<CoreHub>, ticket: &Ticket, cx: &App) -> bool {
+    hub.upgrade()
+        .is_some_and(|hub| hub.read(cx).generations.is_current(ticket))
+}
+
 pub fn invalidate(cx: &mut App, account_id: &str) {
     let hub = cx.global::<Hub>().0.clone();
     hub.update(cx, |hub, _| hub.generations.invalidate(account_id));

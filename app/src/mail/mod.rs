@@ -1,6 +1,7 @@
 mod folders;
 mod list;
 mod names;
+mod reader;
 mod sidebar;
 mod top_bar;
 
@@ -33,7 +34,14 @@ pub use sidebar::RAIL_WIDTH;
 
 actions!(
     thelemail_mail,
-    [NewMessage, OpenMovePicker, OpenLabelPicker]
+    [
+        NewMessage,
+        OpenMovePicker,
+        OpenLabelPicker,
+        Reply,
+        ReplyAll,
+        Forward
+    ]
 );
 
 pub struct MailShell {
@@ -42,6 +50,7 @@ pub struct MailShell {
     switcher: Entity<AccountSwitcher>,
     search: Entity<InputState>,
     list: Entity<list::MessageList>,
+    reader: Entity<reader::Reader>,
     focus: FocusHandle,
     placeholder: SharedString,
     drawer: bool,
@@ -96,6 +105,7 @@ impl MailShell {
             }
         });
         let list = list::new(account_id.clone(), slot, cx);
+        let reader = reader::new(account_id.clone(), slot, list.clone(), cx);
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
         let list_width = stored_width(
@@ -111,6 +121,7 @@ impl MailShell {
             switcher,
             search,
             list,
+            reader,
             focus,
             placeholder,
             drawer: false,
@@ -384,6 +395,16 @@ impl Render for MailShell {
             .key_context("MailApp")
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::key_down))
+            .on_action(cx.listener(|this, _: &OpenMovePicker, window, cx| {
+                this.reader.update(cx, |r, cx| {
+                    r.open_picker(reader::PickerKind::Move, None, window, cx)
+                });
+            }))
+            .on_action(cx.listener(|this, _: &OpenLabelPicker, window, cx| {
+                this.reader.update(cx, |r, cx| {
+                    r.open_picker(reader::PickerKind::Label, None, window, cx)
+                });
+            }))
             .size_full()
             .flex()
             .bg(theme.color(ColorToken::Bg))
@@ -432,6 +453,9 @@ fn body(
         .dragging
         .unwrap_or_else(|| list_width(shell.list_width, host));
     shell.list.update(cx, |list, _| list.set_width(width));
+    shell
+        .reader
+        .update(cx, |reader, _| reader.set_width(host - width));
     let this = cx.entity().downgrade();
     div()
         .id("mail-body")
@@ -447,7 +471,7 @@ fn body(
                 .border_color(theme.color(ColorToken::BorderSoft))
                 .child(shell.list.clone()),
         )
-        .child(pane().flex_1().min_w_0())
+        .child(pane().flex_1().min_w_0().child(shell.reader.clone()))
         .child(
             PaneDivider::new("mail-pane-divider", width, host)
                 .label(m::mail_pane_resize())

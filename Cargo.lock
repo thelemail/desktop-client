@@ -8261,6 +8261,7 @@ dependencies = [
  "thelemail-core",
  "thelemail-i18n",
  "thelemail-keystore",
+ "thelemail-render",
  "thelemail-ui",
  "tokio",
  "tracing",
