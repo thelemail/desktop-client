@@ -462,3 +462,46 @@ impl Style {
         style
     }
 }
+
+const CF_HTML_HEADER: &str = "Version:0.9\r\nStartHTML:0000000000\r\nEndHTML:0000000000\r\nStartFragment:0000000000\r\nEndFragment:0000000000\r\n";
+const CF_HTML_OPEN: &str = "<html><body>\r\n<!--StartFragment-->";
+const CF_HTML_CLOSE: &str = "<!--EndFragment-->\r\n</body></html>";
+
+pub fn cf_html(fragment: &str) -> String {
+    let start_html = CF_HTML_HEADER.len();
+    let start_fragment = start_html + CF_HTML_OPEN.len();
+    let end_fragment = start_fragment + fragment.len();
+    let end_html = end_fragment + CF_HTML_CLOSE.len();
+    format!(
+        "Version:0.9\r\nStartHTML:{start_html:010}\r\nEndHTML:{end_html:010}\r\nStartFragment:{start_fragment:010}\r\nEndFragment:{end_fragment:010}\r\n{CF_HTML_OPEN}{fragment}{CF_HTML_CLOSE}"
+    )
+}
+
+pub fn cf_html_fragment(raw: &[u8]) -> Option<String> {
+    let raw = match raw.iter().position(|b| *b == 0) {
+        Some(end) => &raw[..end],
+        None => raw,
+    };
+    let header_end = raw.iter().position(|b| *b == b'<').unwrap_or(raw.len());
+    let header = String::from_utf8_lossy(&raw[..header_end]);
+    let offset = |name: &str| -> Option<usize> {
+        header.lines().find_map(|line| {
+            let value = line.strip_prefix(name)?.strip_prefix(':')?;
+            value
+                .trim()
+                .parse::<i64>()
+                .ok()
+                .filter(|v| *v >= 0)
+                .map(|v| v as usize)
+        })
+    };
+    let range = match (offset("StartFragment"), offset("EndFragment")) {
+        (Some(start), Some(end)) if start <= end && end <= raw.len() => start..end,
+        _ => match (offset("StartHTML"), offset("EndHTML")) {
+            (Some(start), Some(end)) if start <= end && end <= raw.len() => start..end,
+            _ => header_end..raw.len(),
+        },
+    };
+    let fragment = String::from_utf8_lossy(&raw[range]).into_owned();
+    (!fragment.trim().is_empty()).then_some(fragment)
+}

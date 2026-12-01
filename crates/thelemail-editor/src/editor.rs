@@ -65,6 +65,7 @@ pub struct Editor {
     composition: Option<Composition>,
     stored_marks: Option<Marks>,
     revision: u64,
+    doc_revision: u64,
     clock: Clock,
 }
 
@@ -421,6 +422,7 @@ impl Editor {
             composition: None,
             stored_marks: None,
             revision: 0,
+            doc_revision: 0,
             clock: Arc::new(Instant::now),
         }
     }
@@ -445,18 +447,27 @@ impl Editor {
         self.revision
     }
 
+    pub fn doc_revision(&self) -> u64 {
+        self.doc_revision
+    }
+
+    fn replace_doc(&mut self, doc: Doc) {
+        self.doc = doc;
+        self.outline = Outline::new(&self.doc);
+        self.revision += 1;
+        self.doc_revision += 1;
+    }
+
     pub fn history(&self) -> &History {
         &self.history
     }
 
     pub fn set_doc(&mut self, doc: Doc) {
-        self.doc = doc;
-        self.outline = Outline::new(&self.doc);
+        self.replace_doc(doc);
         self.selection = Selection::caret(self.outline.start());
         self.history = History::default();
         self.composition = None;
         self.stored_marks = None;
-        self.revision += 1;
     }
 
     pub fn set_selection(&mut self, selection: Selection) {
@@ -517,6 +528,7 @@ impl Editor {
         self.outline = change.outline;
         self.selection = after;
         self.revision += 1;
+        self.doc_revision += 1;
         self.history.record(Entry {
             forward: change.forward,
             inverse: change.inverse,
@@ -630,10 +642,8 @@ impl Editor {
                 }
             }
         }
-        self.doc = doc;
-        self.outline = Outline::new(&self.doc);
+        self.replace_doc(doc);
         self.selection = entry.before;
-        self.revision += 1;
         self.history.push_redo(entry);
         true
     }
@@ -653,10 +663,8 @@ impl Editor {
                 }
             }
         }
-        self.doc = doc;
-        self.outline = Outline::new(&self.doc);
+        self.replace_doc(doc);
         self.selection = entry.after;
-        self.revision += 1;
         self.history.push_undo(entry);
         true
     }
@@ -823,6 +831,7 @@ impl Editor {
         self.doc = change.doc;
         self.outline = change.outline;
         self.revision += 1;
+        self.doc_revision += 1;
         let local = |offset16: usize| at.offset + utf8_offset(&text, offset16);
         self.selection = match selected {
             Some(range) => Selection::new(

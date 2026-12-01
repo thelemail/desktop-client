@@ -846,3 +846,48 @@ fn large_draft_edits_stay_cheap() {
     };
     assert!(per_key < budget, "{per_key:?} per keystroke");
 }
+
+#[test]
+fn cf_html_offsets_point_at_the_fragment() {
+    use crate::clipboard::{cf_html, cf_html_fragment};
+    let fragment = "<p>caf\u{e9} <strong>日本</strong></p>";
+    let encoded = cf_html(fragment);
+    let field = |name: &str| -> usize {
+        let line = encoded.lines().find(|l| l.starts_with(name)).unwrap();
+        line[name.len() + 1..].parse().unwrap()
+    };
+    let start = field("StartFragment");
+    let end = field("EndFragment");
+    assert_eq!(&encoded[start..end], fragment);
+    assert_eq!(
+        &encoded[field("StartHTML")..field("EndHTML")],
+        &encoded[encoded.find("<html>").unwrap()..]
+    );
+    let mut bytes = encoded.into_bytes();
+    bytes.push(0);
+    bytes.extend_from_slice(b"garbage");
+    assert_eq!(cf_html_fragment(&bytes).as_deref(), Some(fragment));
+}
+
+#[test]
+fn cf_html_from_other_apps_and_bad_headers() {
+    use crate::clipboard::cf_html_fragment;
+    let html = "<html><body><!--StartFragment--><b>x</b><!--EndFragment--></body></html>";
+    let header = "Version:1.0\r\nStartHTML:-1\r\nEndHTML:-1\r\nStartFragment:";
+    let header_len = header.len() + 10 + "\r\nEndFragment:".len() + 10 + 2;
+    let start = header_len + "<html><body><!--StartFragment-->".len();
+    let raw = format!(
+        "{header}{start:010}\r\nEndFragment:{:010}\r\n{html}",
+        start + "<b>x</b>".len()
+    );
+    assert_eq!(
+        cf_html_fragment(raw.as_bytes()).as_deref(),
+        Some("<b>x</b>")
+    );
+    let broken = "Version:0.9\r\nStartFragment:99999\r\nEndFragment:5\r\n<p>whole</p>";
+    assert_eq!(
+        cf_html_fragment(broken.as_bytes()).as_deref(),
+        Some("<p>whole</p>")
+    );
+    assert_eq!(cf_html_fragment(b"Version:0.9\r\n"), None);
+}
