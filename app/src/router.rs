@@ -416,12 +416,13 @@ pub enum GalleryTab {
     States,
     Avatars,
     Brand,
+    Trust,
     Language,
 }
 
 #[cfg(debug_assertions)]
 impl GalleryTab {
-    pub const ALL: [(&'static str, Self); 14] = [
+    pub const ALL: [(&'static str, Self); 15] = [
         ("colours", Self::Colours),
         ("shadows", Self::Shadows),
         ("shapes", Self::Shapes),
@@ -435,6 +436,7 @@ impl GalleryTab {
         ("states", Self::States),
         ("avatars", Self::Avatars),
         ("brand", Self::Brand),
+        ("trust", Self::Trust),
         ("language", Self::Language),
     ];
 

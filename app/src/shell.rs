@@ -41,6 +41,8 @@ use crate::screens;
 #[cfg(debug_assertions)]
 use crate::states_gallery::StatesGallery;
 use crate::switcher::{self, AccountSwitcher};
+#[cfg(debug_assertions)]
+use crate::trust_gallery::TrustGallery;
 use crate::window::FrameSaver;
 
 pub struct Shell {
@@ -76,6 +78,8 @@ pub struct Shell {
     avatars: Option<Entity<AvatarGallery>>,
     #[cfg(debug_assertions)]
     brand: Option<Entity<BrandGallery>>,
+    #[cfg(debug_assertions)]
+    trust: Option<Entity<TrustGallery>>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -131,6 +135,8 @@ impl Shell {
             avatars: None,
             #[cfg(debug_assertions)]
             brand: None,
+            #[cfg(debug_assertions)]
+            trust: None,
             _subscriptions: subscriptions,
         }
     }
@@ -230,6 +236,14 @@ impl Render for Shell {
                 .get_or_insert_with(|| cx.new(|cx| AvatarGallery::new(window, cx)))
                 .clone();
             return root.child(avatars);
+        }
+        #[cfg(debug_assertions)]
+        if route == Route::Debug(DebugPage::Tokens(GalleryTab::Trust)) {
+            let trust = self
+                .trust
+                .get_or_insert_with(|| cx.new(|_| TrustGallery::new()))
+                .clone();
+            return root.child(trust);
         }
         #[cfg(debug_assertions)]
         if route == Route::Debug(DebugPage::Tokens(GalleryTab::Brand)) {
