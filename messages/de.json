@@ -30,5 +30,10 @@
 	"desktop_login_sub": "Ihre E-Mails werden auf diesem Gerät entschlüsselt. Ihr Passwort sehen wir nie.",
 	"desktop_reauth_no_method": "Sicherheitsschlüssel gehen in dieser App noch nicht. Richten Sie im Web eine Authentifizierungs-App oder Ersatzcodes ein.",
 	"desktop_leave_anyway": "Trotzdem verlassen",
-	"desktop_leave_stay": "Bleiben"
+	"desktop_leave_stay": "Bleiben",
+	"desktop_find_placeholder": "In Nachricht suchen",
+	"desktop_find_count": "{current} von {total}",
+	"desktop_find_next": "Nächster Treffer",
+	"desktop_find_previous": "Vorheriger Treffer",
+	"desktop_print_date": "Datum"
 }

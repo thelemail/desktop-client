@@ -1,8 +1,16 @@
 mod actions;
+mod blitz_body;
+mod bodies;
+mod find;
 mod picker;
+mod print;
 mod snooze;
+mod surface;
 mod toolbar;
 mod view;
+mod web_body;
+#[cfg(target_os = "macos")]
+mod web_mac;
 
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -11,7 +19,7 @@ use std::time::{Duration, Instant};
 
 use gpui_kit::{
     App, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement, ParentElement,
-    Render, ScrollHandle, Styled, Subscription, Task, Window, div,
+    Render, ScrollHandle, Styled, Subscription, Task, Window, actions, div,
 };
 use thelemail_core::account::AccountSettings;
 use thelemail_core::account::settings::{Localization, ReplyDefault};
@@ -34,6 +42,17 @@ use crate::router::{AccountPage, MailQuery, Route};
 use crate::services::Services;
 
 pub use picker::PickerKind;
+
+actions!(
+    thelemail_reader,
+    [
+        FindInMessage,
+        FindNext,
+        FindPrevious,
+        CloseFind,
+        PrintMessage
+    ]
+);
 
 const THREAD_SETTLE: Duration = Duration::from_millis(250);
 const TICK: Duration = Duration::from_secs(30);
@@ -76,6 +95,7 @@ struct Open {
     offline: bool,
     started: Instant,
     painted: bool,
+    surfaces: HashMap<surface::SurfaceKey, bodies::Mounted>,
 }
 
 impl Open {
@@ -100,6 +120,7 @@ impl Open {
             offline: false,
             started: Instant::now(),
             painted: false,
+            surfaces: HashMap::new(),
         }
     }
 
@@ -130,6 +151,13 @@ pub struct Reader {
     now_ms: i64,
     scroll: ScrollHandle,
     heading: FocusHandle,
+    web: Option<web_body::WebHost>,
+    web_waiting: bool,
+    web_hover: Option<String>,
+    link_pill: Option<String>,
+    find: Option<find::FindBar>,
+    printer: Option<print::Printer>,
+    retired: Vec<Arc<gpui_kit::RenderImage>>,
     _events: Subscription,
     _tick: Task<()>,
 }
@@ -194,6 +222,8 @@ impl Reader {
                 }
             }
         });
+        #[cfg(target_os = "macos")]
+        web_mac::with_rules(|_| {});
         let localization = Localization::default();
         Self {
             account_id,
@@ -214,6 +244,13 @@ impl Reader {
             now_ms: now_ms(),
             scroll: ScrollHandle::new(),
             heading: cx.focus_handle(),
+            web: None,
+            web_waiting: false,
+            web_hover: None,
+            link_pill: None,
+            find: None,
+            printer: None,
+            retired: Vec::new(),
             _events: events,
             _tick: tick,
         }
@@ -288,11 +325,19 @@ impl Reader {
         self.mark = None;
         self.refresh = None;
         self.picker = None;
+        self.find = None;
+        self.link_pill = None;
+        self.web_hover = None;
         match id {
             Some(id) => self.start(id, window, cx),
             None => {
-                self.open = None;
+                if let Some(mut open) = self.open.take() {
+                    for (_, mut mounted) in open.surfaces.drain() {
+                        self.retired.extend(mounted.surface.take_images());
+                    }
+                }
                 self.ticket = None;
+                self.web = None;
             }
         }
     }
@@ -300,6 +345,11 @@ impl Reader {
     fn start(&mut self, id: String, window: &mut Window, cx: &mut Context<Self>) {
         let core = Self::core(cx);
         let row = core.mailbox().find_any(&self.account_id, &id);
+        if let Some(mut open) = self.open.take() {
+            for (_, mut mounted) in open.surfaces.drain() {
+                self.retired.extend(mounted.surface.take_images());
+            }
+        }
         self.open = Some(Open::new(id.clone(), row));
         self.ticket = Some(bridge::ticket(cx, &self.account_id, Scope::Reader));
         self.scroll
@@ -702,7 +752,11 @@ impl Render for Reader {
             self.schedule_mark(window, cx);
         }
         self.log_paint(window);
+        self.unmount_hidden();
+        self.drop_retired(window, cx);
         let theme = *cx.tokens();
+        let content = view::render(self, theme, window, cx);
+        web_body::frame(self, theme, window, cx);
         div()
             .id("mail-reader")
             .key_context("MailReader")
@@ -710,6 +764,14 @@ impl Render for Reader {
             .flex()
             .flex_col()
             .bg(theme.color(ColorToken::Bg))
-            .child(view::render(self, theme, window, cx))
+            .on_action(cx.listener(|this, _: &CloseFind, window, cx| {
+                this.close_find(window, cx);
+            }))
+            .capture_action(cx.listener(|this, _: &gpui_kit::base::input::Copy, _, cx| {
+                if !this.copy_selection(cx) {
+                    cx.propagate();
+                }
+            }))
+            .child(content)
     }
 }

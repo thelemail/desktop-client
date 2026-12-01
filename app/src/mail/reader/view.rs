@@ -1,4 +1,3 @@
-use gpui_kit::base::text::TextView;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Context, Div, ElementId, FontWeight, InteractiveElement, IntoElement,
@@ -12,7 +11,7 @@ use thelemail_core::mailbox::thread::{ThreadEntry, ThreadView};
 use thelemail_core::mailbox::{MailFolder, MailRow, SystemFolder};
 use thelemail_i18n::dates::format_clock;
 use thelemail_i18n::m;
-use thelemail_render::{FoldEntry, FoldRow, SplitKind, fold_rows};
+use thelemail_render::{FoldEntry, FoldRow, fold_rows};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::empty_state::EmptyState;
 use thelemail_ui::icons::{Gesture, Icon, IconName, StateIcon, Tint};
@@ -28,7 +27,9 @@ use thelemail_ui::text::tabular;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
 
-use super::{BodyState, Found, Reader, ThreadState, actions, toolbar};
+use super::surface::SurfaceKey;
+use super::web_body::PILL_BAND;
+use super::{BodyState, Found, Reader, ThreadState, actions, blitz_body, find, toolbar, web_body};
 use crate::avatars;
 use crate::mail::folders;
 use crate::mail::list::when_long;
@@ -44,6 +45,12 @@ const ROW_AVATAR: f32 = 26.0;
 const TRUST_SLOT: (f32, f32) = (1.0, 25.0);
 const BODY_MIN: f32 = 220.0;
 const SKELETON_LINES: usize = 12;
+const QUOTE_INSET: f32 = 14.0;
+const CARD_INSET: f32 = 34.0;
+
+fn letter_width(reader: &Reader) -> f32 {
+    reader.width.min(MEASURE + PAD_X * 2.0) - PAD_X * 2.0
+}
 
 pub fn fold_entries(view: &ThreadView) -> Vec<FoldEntry> {
     view.entries
@@ -154,29 +161,67 @@ pub fn render(
     }
     let look = READER_CONTENT_IN.sample(eid("reader-in", &key), true, window, cx);
     let bar = toolbar::render(reader, theme, window, cx);
+    let finder = find::bar(reader, theme, cx);
     let content = content(reader, theme, window, cx);
+    let pill = reader.link_pill.clone().map(|url| link_pill(url, theme));
     div()
         .size_full()
         .flex()
         .flex_col()
         .child(bar)
+        .children(finder)
         .child(
-            ScrollArea::vertical(eid("reader-scroll", &key))
-                .track(&reader.scroll)
+            div()
+                .relative()
                 .flex_1()
                 .min_h_0()
-                .theme(theme)
+                .flex()
+                .flex_col()
                 .child(
-                    div()
-                        .w_full()
-                        .max_w(px(MEASURE + PAD_X * 2.0))
-                        .mx_auto()
-                        .px(px(PAD_X))
-                        .pt(px(PAD_TOP))
-                        .pb(px(48.0))
-                        .look(&look)
-                        .child(content),
-                ),
+                    ScrollArea::vertical(eid("reader-scroll", &key))
+                        .track(&reader.scroll)
+                        .flex_1()
+                        .min_h_0()
+                        .theme(theme)
+                        .child(
+                            div()
+                                .w_full()
+                                .max_w(px(MEASURE + PAD_X * 2.0))
+                                .mx_auto()
+                                .px(px(PAD_X))
+                                .pt(px(PAD_TOP))
+                                .pb(px(48.0))
+                                .look(&look)
+                                .child(content),
+                        ),
+                )
+                .children(pill),
+        )
+        .into_any_element()
+}
+
+fn link_pill(url: String, theme: Theme) -> AnyElement {
+    let c = |t| theme.color(t);
+    div()
+        .absolute()
+        .left(px(8.0))
+        .bottom(px(4.0))
+        .max_w(relative(0.7))
+        .h(px(PILL_BAND - 8.0))
+        .flex()
+        .items_center()
+        .px(px(8.0))
+        .rounded(px(6.0))
+        .border_1()
+        .border_color(c(ColorToken::BorderSoft))
+        .bg(c(ColorToken::BgRaised))
+        .child(
+            sans(11.5)
+                .text_color(c(ColorToken::FgMuted))
+                .overflow_hidden()
+                .text_ellipsis()
+                .whitespace_nowrap()
+                .child(url),
         )
         .into_any_element()
 }
@@ -393,12 +438,14 @@ fn content(
                 .cloned();
             column
                 .child(letterhead(reader, &row, entry.as_ref(), theme, window, cx))
-                .child(
-                    div()
-                        .mt(px(22.0))
-                        .min_h(px(BODY_MIN))
-                        .child(body_slot(reader, &row.id, theme, window, cx)),
-                )
+                .child(div().mt(px(22.0)).min_h(px(BODY_MIN)).child(body_slot(
+                    reader,
+                    &row.id,
+                    letter_width(reader),
+                    theme,
+                    window,
+                    cx,
+                )))
         }
     };
     if present::caps_for(&reader.folder).reply && !pending {
@@ -1097,7 +1144,14 @@ fn open_message(
             cx,
         )
     } else {
-        body_slot(reader, &row.id, theme, window, cx)
+        body_slot(
+            reader,
+            &row.id,
+            letter_width(reader) - CARD_INSET,
+            theme,
+            window,
+            cx,
+        )
     };
     div()
         .id(eid("reader-open", &row.id))
@@ -1165,6 +1219,7 @@ fn body_error_text(err: &BodyError) -> SharedString {
 fn body_slot(
     reader: &mut Reader,
     id: &str,
+    width: f32,
     theme: Theme,
     window: &mut Window,
     cx: &mut Context<Reader>,
@@ -1202,9 +1257,20 @@ fn body_slot(
         }
         BodyState::Ready(body) => {
             let quoted_open = reader.open.as_ref().is_some_and(|o| o.quoted.contains(id));
-            let split = body.text.clone();
-            let quoted = split.quoted.clone().filter(|q| !q.trim().is_empty());
-            let forwarded = split.kind == SplitKind::Forwarded;
+            let has_quoted = body.rendered.quoted_src_doc.is_some();
+            let forwarded = body.rendered.forwarded;
+            let main_key = SurfaceKey::main(id);
+            let main = surface(reader, &main_key, width, theme, window, cx);
+            let quoted = (has_quoted && quoted_open).then(|| {
+                surface(
+                    reader,
+                    &SurfaceKey::quoted(id),
+                    width - QUOTE_INSET,
+                    theme,
+                    window,
+                    cx,
+                )
+            });
             let this = cx.entity().downgrade();
             let target = id.to_owned();
             div()
@@ -1224,12 +1290,8 @@ fn body_slot(
                         ),
                     )
                 })
-                .child(text_block(
-                    eid("reader-body-text", id),
-                    split.main.clone(),
-                    theme,
-                ))
-                .when_some(quoted, |el, quoted| {
+                .child(main)
+                .when(has_quoted, |el| {
                     el.child(
                         div().flex().child(
                             Button::new(eid("reader-quoted-toggle", id))
@@ -1253,42 +1315,54 @@ fn body_slot(
                                 }),
                         ),
                     )
-                    .when(quoted_open, |el| {
-                        el.child(
-                            div()
-                                .pl(px(12.0))
-                                .border_l_2()
-                                .border_color(c(ColorToken::BorderSoft))
-                                .child(text_block(eid("reader-body-quoted", id), quoted, theme)),
-                        )
-                    })
+                })
+                .when_some(quoted, |el, quoted| {
+                    el.child(
+                        div()
+                            .pl(px(QUOTE_INSET - 2.0))
+                            .border_l_2()
+                            .border_color(c(ColorToken::BorderSoft))
+                            .child(quoted),
+                    )
                 })
                 .into_any_element()
         }
     }
 }
 
-fn escaped(text: &str) -> String {
-    let mut out = String::with_capacity(text.len() + 16);
-    for ch in text.trim_end().chars() {
-        match ch {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            '"' => out.push_str("&quot;"),
-            '\n' => out.push_str("<br>"),
-            '\r' => {}
-            _ => out.push(ch),
-        }
+fn surface(
+    reader: &mut Reader,
+    key: &SurfaceKey,
+    width: f32,
+    theme: Theme,
+    window: &mut Window,
+    cx: &mut Context<Reader>,
+) -> AnyElement {
+    if !reader.mount(key, theme) {
+        return div().into_any_element();
     }
-    out
-}
-
-fn text_block(id: ElementId, text: String, theme: Theme) -> AnyElement {
-    sans(15.0)
+    reader.surface_sync(key, width, theme, window, cx);
+    let ready = reader.surface_ready(key).unwrap_or(false);
+    let shown = indicator(
+        eid("reader-surface-pending", &key.element_name()),
+        !ready,
+        key.element_name().to_string(),
+        INDICATOR_MIN,
+        window,
+        cx,
+    );
+    let body = if reader.blitz(key).is_some() {
+        blitz_body::element(reader, key, theme, cx)
+    } else {
+        web_body::element(reader, key, window, cx)
+    };
+    div()
         .w_full()
-        .line_height(relative(1.6))
-        .text_color(theme.color(ColorToken::Fg))
-        .child(TextView::html(id, format!("<p>{}</p>", escaped(&text))).selectable(true))
+        .child(body)
+        .when(!ready && shown, |el| {
+            el.child(
+                BodyPending::new(eid("reader-surface-skeleton", &key.element_name())).theme(theme),
+            )
+        })
         .into_any_element()
 }

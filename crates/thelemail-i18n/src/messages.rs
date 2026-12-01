@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3895;
+pub const KEY_COUNT: usize = 3900;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10858,6 +10858,42 @@ pub fn common_something_went_wrong() -> &'static str {
         Locale::Pt => "Ocorreu um erro. Tente novamente.",
     }
 }
+pub fn desktop_find_count(
+    current: impl std::fmt::Display,
+    total: impl std::fmt::Display,
+) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("current", &current), ("total", &total)];
+    match locale() {
+        Locale::En => fill("{current} of {total}", args),
+        Locale::De => fill("{current} von {total}", args),
+        Locale::Fr => fill("{current} sur {total}", args),
+        Locale::Pt => fill("{current} de {total}", args),
+    }
+}
+pub fn desktop_find_next() -> &'static str {
+    match locale() {
+        Locale::En => "Next match",
+        Locale::De => "Nächster Treffer",
+        Locale::Fr => "Résultat suivant",
+        Locale::Pt => "Resultado seguinte",
+    }
+}
+pub fn desktop_find_placeholder() -> &'static str {
+    match locale() {
+        Locale::En => "Find in message",
+        Locale::De => "In Nachricht suchen",
+        Locale::Fr => "Rechercher dans le message",
+        Locale::Pt => "Procurar na mensagem",
+    }
+}
+pub fn desktop_find_previous() -> &'static str {
+    match locale() {
+        Locale::En => "Previous match",
+        Locale::De => "Vorheriger Treffer",
+        Locale::Fr => "Résultat précédent",
+        Locale::Pt => "Resultado anterior",
+    }
+}
 pub fn desktop_leave_anyway() -> &'static str {
     match locale() {
         Locale::En => "Leave anyway",
@@ -11094,6 +11130,14 @@ pub fn desktop_notify_new_message() -> &'static str {
         Locale::De => "Neue Nachricht",
         Locale::Fr => "Nouveau message",
         Locale::Pt => "Nova mensagem",
+    }
+}
+pub fn desktop_print_date() -> &'static str {
+    match locale() {
+        Locale::En => "Date",
+        Locale::De => "Datum",
+        Locale::Fr => "Date",
+        Locale::Pt => "Data",
     }
 }
 pub fn desktop_reauth_no_method() -> &'static str {

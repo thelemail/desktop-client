@@ -1,7 +1,7 @@
 mod folders;
 mod list;
 mod names;
-mod reader;
+pub(crate) mod reader;
 mod sidebar;
 mod top_bar;
 
@@ -31,6 +31,10 @@ use crate::services::Services;
 use crate::switcher::AccountSwitcher;
 
 pub use sidebar::RAIL_WIDTH;
+
+#[derive(Debug, Clone, PartialEq, gpui_kit::Action)]
+#[action(namespace = thelemail_mail, no_json)]
+pub struct ComposeMailto(pub thelemail_render::Mailto);
 
 actions!(
     thelemail_mail,
@@ -395,6 +399,20 @@ impl Render for MailShell {
             .key_context("MailApp")
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::key_down))
+            .on_action(cx.listener(|this, _: &reader::FindInMessage, window, cx| {
+                this.reader.update(cx, |r, cx| r.open_find(window, cx));
+            }))
+            .on_action(cx.listener(|this, _: &reader::FindNext, window, cx| {
+                this.reader
+                    .update(cx, |r, cx| r.step_find(true, window, cx));
+            }))
+            .on_action(cx.listener(|this, _: &reader::FindPrevious, window, cx| {
+                this.reader
+                    .update(cx, |r, cx| r.step_find(false, window, cx));
+            }))
+            .on_action(cx.listener(|this, _: &reader::PrintMessage, window, cx| {
+                this.reader.update(cx, |r, cx| r.print_message(window, cx));
+            }))
             .on_action(cx.listener(|this, _: &OpenMovePicker, window, cx| {
                 this.reader.update(cx, |r, cx| {
                     r.open_picker(reader::PickerKind::Move, None, window, cx)

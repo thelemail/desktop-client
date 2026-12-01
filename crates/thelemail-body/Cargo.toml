@@ -1,0 +1,22 @@
+[package]
+name = "thelemail-body"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.92"
+license.workspace = true
+
+[dependencies]
+anyrender = "=0.15.1"
+anyrender_vello_cpu = "=0.19.0"
+async-channel.workspace = true
+blitz-dom = { version = "=0.3.0-beta.6", default-features = false, features = ["complex-scripts", "floats", "svg", "system-fonts", "text-transform-icu"] }
+blitz-html = "=0.3.0-beta.6"
+blitz-paint = { version = "=0.3.0-beta.6", default-features = false, features = ["svg"] }
+blitz-traits = "=0.3.0-beta.6"
+image.workspace = true
+parley = { version = "=0.13.0", default-features = false, features = ["std"] }
+thelemail-render = { path = "../thelemail-render" }
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true

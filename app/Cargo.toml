@@ -22,14 +22,17 @@ anyhow.workspace = true
 async-channel.workspace = true
 gpui-kit.workspace = true
 gpui-webview = "=0.11.0"
+image.workspace = true
 jiff.workspace = true
 interprocess = { version = "2.4.10", features = ["tokio"] }
 png = "0.18.1"
 raw-window-handle = "0.6.2"
 serde.workspace = true
 serde_json.workspace = true
+smallvec = "1.16"
 sys-locale = "0.3.2"
 thelemail-api = { path = "../crates/thelemail-api" }
+thelemail-body = { path = "../crates/thelemail-body" }
 thelemail-core = { path = "../crates/thelemail-core" }
 thelemail-i18n = { path = "../crates/thelemail-i18n" }
 thelemail-render = { path = "../crates/thelemail-render" }
@@ -46,10 +49,10 @@ wry = { package = "lb-wry", version = "=0.53.3" }
 [target."cfg(target_os = \"macos\")".dependencies]
 block2 = "0.6.2"
 objc2 = "0.6.4"
-objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSPasteboard", "NSPrintInfo", "NSPrintOperation", "NSResponder", "NSView", "NSWindow"] }
-objc2-foundation = { version = "0.3.2", features = ["NSArray", "NSData", "NSDate", "NSSet", "NSString"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "block2", "objc2-core-foundation", "NSBitmapImageRep", "NSEvent", "NSGraphics", "NSImage", "NSImageRep", "NSPasteboard", "NSPrintInfo", "NSPrintOperation", "NSResponder", "NSView", "NSWindow"] }
+objc2-foundation = { version = "0.3.2", features = ["NSArray", "NSData", "NSDate", "NSDictionary", "NSError", "NSGeometry", "NSSet", "NSString"] }
 objc2-pdf-kit = { version = "0.3.2", default-features = false, features = ["std", "objc2-app-kit", "PDFDocument"] }
-objc2-web-kit = { version = "0.3.2", default-features = false, features = ["std", "block2", "WKWebsiteDataStore"] }
+objc2-web-kit = { version = "0.3.2", default-features = false, features = ["std", "block2", "objc2-app-kit", "WKContentRuleList", "WKContentRuleListStore", "WKFindConfiguration", "WKFindResult", "WKSnapshotConfiguration", "WKUserContentController", "WKWebView", "WKWebViewConfiguration", "WKWebsiteDataStore"] }
 
 [target."cfg(windows)".dependencies]
 windows-sys = { version = "0.61", features = [
