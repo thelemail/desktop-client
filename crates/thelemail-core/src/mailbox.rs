@@ -4,6 +4,7 @@ pub mod buckets;
 mod load;
 pub mod present;
 pub mod query;
+pub mod reader;
 mod realtime;
 pub mod row;
 pub mod sticky;
