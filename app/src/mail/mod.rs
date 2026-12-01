@@ -1,5 +1,6 @@
 mod folders;
 mod list;
+mod names;
 mod sidebar;
 mod top_bar;
 

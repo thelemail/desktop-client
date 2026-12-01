@@ -50,19 +50,6 @@ pub fn conversation_labels(opened: &MailRow, thread: Option<&[ThreadEntry]>) -> 
         .collect()
 }
 
-fn same_home(route: &MailFolder, view: &MailFolder) -> bool {
-    route == view
-        || (*view == MailFolder::INBOX && *route == MailFolder::System(SystemFolder::Sent))
-}
-
-pub fn location_for(route: &MailFolder, view: &MailFolder, searching: bool) -> Option<MailFolder> {
-    if !searching && same_home(route, view) {
-        None
-    } else {
-        Some(route.clone())
-    }
-}
-
 pub fn mark_read_targets(opened: &str, thread: &[ThreadEntry]) -> Vec<String> {
     thread
         .iter()
@@ -161,29 +148,6 @@ mod tests {
         assert_eq!(
             chips(conversation_labels(&opened, None)),
             [("paid".to_owned(), true), ("x".to_owned(), false)]
-        );
-    }
-
-    #[test]
-    fn sent_mail_is_at_home_in_the_inbox_unless_searching() {
-        let sent = MailFolder::System(SystemFolder::Sent);
-        let archive = MailFolder::System(SystemFolder::Archive);
-        assert_eq!(location_for(&sent, &MailFolder::INBOX, false), None);
-        assert_eq!(
-            location_for(&MailFolder::INBOX, &MailFolder::INBOX, false),
-            None
-        );
-        assert_eq!(
-            location_for(&MailFolder::INBOX, &MailFolder::INBOX, true),
-            Some(MailFolder::INBOX)
-        );
-        assert_eq!(
-            location_for(&archive, &MailFolder::INBOX, false),
-            Some(archive.clone())
-        );
-        assert_eq!(
-            location_for(&MailFolder::INBOX, &sent, false),
-            Some(MailFolder::INBOX)
         );
     }
 
