@@ -697,7 +697,7 @@ pub fn element(
         .left_0()
         .size_full(),
     )
-    .when_live(!live, snapshot)
+    .children(snapshot_layer(snapshot.filter(|_| !live)))
     .child(tracker)
     .into_any_element()
 }
@@ -746,25 +746,17 @@ fn place(reader: &mut Reader, key: &SurfaceKey, live: bool, geometry: Geometry) 
     let _ = (reader, key, live, geometry);
 }
 
-trait WhenLive {
-    fn when_live(self, show: bool, snapshot: Option<(Arc<RenderImage>, f32, f32)>) -> Self;
-}
-
-impl WhenLive for gpui_kit::Div {
-    fn when_live(self, show: bool, snapshot: Option<(Arc<RenderImage>, f32, f32)>) -> Self {
-        match snapshot {
-            Some((image, top, height)) if show => self.child(
-                div()
-                    .absolute()
-                    .left_0()
-                    .top(px(top))
-                    .w_full()
-                    .h(px(height))
-                    .child(img(ImageSource::Render(image)).size_full()),
-            ),
-            _ => self,
-        }
-    }
+fn snapshot_layer(snapshot: Option<(Arc<RenderImage>, f32, f32)>) -> Option<gpui_kit::Div> {
+    let (image, top, height) = snapshot?;
+    Some(
+        div()
+            .absolute()
+            .left_0()
+            .top(px(top))
+            .w_full()
+            .h(px(height))
+            .child(img(ImageSource::Render(image)).size_full()),
+    )
 }
 
 pub fn find(
