@@ -16,6 +16,7 @@ path = "src/main.rs"
 [features]
 devroot = ["thelemail-core/devroot"]
 list-bench = []
+editor-bench = []
 
 [dependencies]
 anyhow.workspace = true
@@ -34,6 +35,7 @@ sys-locale = "0.3.2"
 thelemail-api = { path = "../crates/thelemail-api" }
 thelemail-body = { path = "../crates/thelemail-body" }
 thelemail-core = { path = "../crates/thelemail-core" }
+thelemail-editor = { path = "../crates/thelemail-editor" }
 thelemail-i18n = { path = "../crates/thelemail-i18n" }
 thelemail-render = { path = "../crates/thelemail-render" }
 thelemail-keystore = { path = "../crates/thelemail-keystore" }

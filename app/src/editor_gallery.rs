@@ -1,0 +1,350 @@
+#[cfg(feature = "editor-bench")]
+use std::time::{Duration, Instant};
+
+use gpui_kit::{
+    AnyElement, AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled,
+    Subscription, Window, div, px,
+};
+use thelemail_editor::{Doc, Image, Inline, Kind, Marks, Node};
+use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::editor::{EditorEvent, RichEditor};
+use thelemail_ui::theme::{ActiveTokens, Theme};
+use thelemail_ui::tokens::{ColorToken, RADIUS_MD};
+
+use crate::gallery::{caption, frame_in, section};
+use crate::language::Language;
+use crate::router::GalleryTab;
+
+const LARGE_CHARS: usize = 100_000;
+
+pub struct EditorGallery {
+    editor: Entity<RichEditor>,
+    _changed: Subscription,
+    #[cfg(feature = "editor-bench")]
+    bench: Option<Bench>,
+}
+
+fn marks(bold: bool, italic: bool, underline: bool, link: Option<&str>) -> Marks {
+    Marks {
+        bold,
+        italic,
+        underline,
+        link: link.map(Into::into),
+    }
+}
+
+fn sample() -> Doc {
+    let mut intro = Inline::from_text("Hi Nora, ", &Marks::default());
+    intro.push_text("bold", &marks(true, false, false, None));
+    intro.push_text(", ", &Marks::default());
+    intro.push_text("italic", &marks(false, true, false, None));
+    intro.push_text(", ", &Marks::default());
+    intro.push_text("underlined", &marks(false, false, true, None));
+    intro.push_text(" and a ", &Marks::default());
+    intro.push_text(
+        "link",
+        &marks(false, false, false, Some("https://thelemail.test")),
+    );
+    intro.push_text(".\nThis line follows a hard break.", &Marks::default());
+    let mut signature = Inline::from_text("Ines Calloway ", &Marks::default());
+    signature.push_image(
+        Image {
+            object_key: "gallery".into(),
+            alt: "Calloway".into(),
+            width: None,
+        },
+        &Marks::default(),
+    );
+    Doc::new(vec![
+        Node::para(intro),
+        Node::text("日本語の入力、拼音输入 and café with dead keys."),
+        Node::container(
+            Kind::BulletList,
+            vec![
+                Node::container(Kind::Item, vec![Node::text("First item")]),
+                Node::container(
+                    Kind::Item,
+                    vec![
+                        Node::text("Second item"),
+                        Node::container(
+                            Kind::OrderedList { start: 1 },
+                            vec![Node::container(Kind::Item, vec![Node::text("Nested")])],
+                        ),
+                    ],
+                ),
+            ],
+        ),
+        Node::container(Kind::Quote, vec![Node::text("A quoted paragraph.")]),
+        Node::text(""),
+        Node::container(Kind::Signature, vec![Node::para(signature)]),
+    ])
+}
+
+fn large() -> Doc {
+    const WORDS: [&str; 12] = [
+        "the",
+        "quarterly",
+        "numbers",
+        "look",
+        "fine",
+        "but",
+        "the",
+        "board",
+        "wants",
+        "a",
+        "second",
+        "draft",
+    ];
+    let mut paragraphs = Vec::new();
+    let mut total = 0;
+    let mut index = 0;
+    while total < LARGE_CHARS {
+        let mut text = String::new();
+        for _ in 0..(8 + index % 40) {
+            text.push_str(WORDS[index % WORDS.len()]);
+            text.push(' ');
+            index += 1;
+        }
+        text.push_str(&format!("({}).", paragraphs.len() + 1));
+        total += text.chars().count();
+        paragraphs.push(Node::text(&text));
+    }
+    Doc::new(paragraphs)
+}
+
+impl EditorGallery {
+    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let editor = cx.new(|cx| {
+            let mut editor = RichEditor::new(sample(), cx);
+            editor.set_label("Message");
+            editor
+        });
+        editor.update(cx, |editor, cx| editor.focus(window, cx));
+        let changed = cx.subscribe(&editor, |_, _, _: &EditorEvent, cx| cx.notify());
+        #[cfg(feature = "editor-bench")]
+        {
+            let this = cx.entity().downgrade();
+            window.on_next_frame(move |window, cx| {
+                this.update(cx, |this, cx| this.start_bench(window, cx))
+                    .ok();
+            });
+        }
+        Self {
+            editor,
+            _changed: changed,
+            #[cfg(feature = "editor-bench")]
+            bench: None,
+        }
+    }
+
+    fn load(&self, doc: Doc, cx: &mut gpui_kit::App) {
+        self.editor.update(cx, |editor, cx| editor.set_doc(doc, cx));
+    }
+
+    fn column(&self, theme: &Theme, cx: &Context<Self>) -> AnyElement {
+        let editor = self.editor.read(cx).editor();
+        let doc = editor.doc();
+        let mut paragraphs = 0;
+        doc.each_para(|_| paragraphs += 1);
+        let stats = format!(
+            "{} characters, {} paragraphs, undo {}",
+            doc.len_chars(),
+            paragraphs,
+            if editor.history().can_undo() {
+                "yes"
+            } else {
+                "no"
+            },
+        );
+        let this = cx.entity().downgrade();
+        let reset = this.clone();
+        let buttons = div()
+            .flex()
+            .gap(px(8.))
+            .child(
+                Button::new("editor-gallery-sample")
+                    .size(Size::Sm)
+                    .variant(Variant::Neutral)
+                    .label("Sample")
+                    .theme(*theme)
+                    .on_click(move |_, _, cx| {
+                        reset
+                            .update(cx, |this, cx| {
+                                this.load(sample(), cx);
+                                cx.notify();
+                            })
+                            .ok();
+                    }),
+            )
+            .child(
+                Button::new("editor-gallery-large")
+                    .size(Size::Sm)
+                    .variant(Variant::Neutral)
+                    .label("100k draft")
+                    .theme(*theme)
+                    .on_click(move |_, _, cx| {
+                        this.update(cx, |this, cx| {
+                            this.load(large(), cx);
+                            cx.notify();
+                        })
+                        .ok();
+                    }),
+            );
+        #[cfg(feature = "editor-bench")]
+        let buttons = {
+            let bench = cx.entity().downgrade();
+            buttons.child(
+                Button::new("editor-gallery-bench")
+                    .size(Size::Sm)
+                    .variant(Variant::Neutral)
+                    .label("Typing bench")
+                    .theme(*theme)
+                    .on_click(move |_, window, cx| {
+                        bench
+                            .update(cx, |this, cx| this.start_bench(window, cx))
+                            .ok();
+                    }),
+            )
+        };
+        let body = div()
+            .flex()
+            .flex_col()
+            .gap(px(12.))
+            .child(buttons)
+            .child(
+                div()
+                    .w(px(720.))
+                    .h(px(560.))
+                    .rounded(px(RADIUS_MD))
+                    .border_1()
+                    .border_color(theme.color(ColorToken::BorderSoft))
+                    .bg(theme.color(ColorToken::BgRaised))
+                    .overflow_hidden()
+                    .child(self.editor.clone()),
+            )
+            .child(caption(stats, theme));
+        section("Rich text editor", body.into_any_element(), theme).into_any_element()
+    }
+}
+
+impl Render for EditorGallery {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let current = *cx.tokens();
+        let language = *cx.global::<Language>();
+        let body = self.column(&current, cx);
+        let mut body = Some(body);
+        frame_in(
+            GalleryTab::Editor,
+            &current,
+            language,
+            &[current.appearance],
+            move |_| body.take().unwrap_or_else(|| div().into_any_element()),
+        )
+    }
+}
+
+#[cfg(feature = "editor-bench")]
+struct Bench {
+    started: Instant,
+    last: Option<Instant>,
+    typed: usize,
+    frames: Vec<f32>,
+    edits: Vec<f32>,
+    work: Vec<f32>,
+}
+
+#[cfg(feature = "editor-bench")]
+const BENCH_FOR: Duration = Duration::from_secs(8);
+
+#[cfg(feature = "editor-bench")]
+impl EditorGallery {
+    fn start_bench(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.load(large(), cx);
+        self.editor.update(cx, |editor, cx| {
+            editor.focus(window, cx);
+            editor.edit(cx, |e| {
+                let leaf = e.outline().leaf(e.outline().leaves().len() / 2);
+                let point = thelemail_editor::Point::new(leaf.key(), 0);
+                e.set_selection(thelemail_editor::Selection::caret(point));
+            });
+        });
+        self.bench = Some(Bench {
+            started: Instant::now(),
+            last: None,
+            typed: 0,
+            frames: Vec::with_capacity(2048),
+            edits: Vec::with_capacity(2048),
+            work: Vec::with_capacity(2048),
+        });
+        self.bench_tick(window, cx);
+    }
+
+    fn bench_tick(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let work = self.editor.read(cx).frame_work();
+        let Some(bench) = self.bench.as_mut() else {
+            return;
+        };
+        let now = Instant::now();
+        if let Some(last) = bench.last {
+            bench.work.push(work.as_secs_f32() * 1000.0);
+            bench
+                .frames
+                .push(now.duration_since(last).as_secs_f32() * 1000.0);
+        }
+        bench.last = Some(now);
+        if now.duration_since(bench.started) >= BENCH_FOR {
+            report(bench);
+            self.bench = None;
+            return;
+        }
+        let typed = bench.typed;
+        bench.typed += 1;
+        let edit = Instant::now();
+        self.editor.update(cx, |editor, cx| {
+            editor.edit(cx, |e| {
+                if typed % 60 == 59 {
+                    e.split_block();
+                } else {
+                    e.insert_text(if typed % 6 == 5 { " " } else { "a" });
+                }
+            })
+        });
+        if let Some(bench) = self.bench.as_mut() {
+            bench.edits.push(edit.elapsed().as_secs_f32() * 1000.0);
+        }
+        let this = cx.entity().downgrade();
+        window.on_next_frame(move |window, cx| {
+            this.update(cx, |this, cx| this.bench_tick(window, cx)).ok();
+        });
+    }
+}
+
+#[cfg(feature = "editor-bench")]
+fn report(bench: &Bench) {
+    fn pct(values: &[f32], p: f32) -> f32 {
+        let mut sorted = values.to_vec();
+        sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        sorted
+            .get(((sorted.len().max(1) - 1) as f32 * p) as usize)
+            .copied()
+            .unwrap_or_default()
+    }
+    let budget = 1000.0 / 120.0;
+    let over = bench.frames.iter().filter(|f| **f > budget * 1.5).count();
+    tracing::info!(
+        "editor bench: {} keystrokes into a {} character draft, frame interval p50 {:.2} ms p99 {:.2} ms max {:.2} ms, {} of {} frames over {:.1} ms, edit p50 {:.3} ms p99 {:.3} ms, editor layout and paint p50 {:.2} ms p99 {:.2} ms max {:.2} ms",
+        bench.typed,
+        LARGE_CHARS,
+        pct(&bench.frames, 0.5),
+        pct(&bench.frames, 0.99),
+        pct(&bench.frames, 1.0),
+        over,
+        bench.frames.len(),
+        budget * 1.5,
+        pct(&bench.edits, 0.5),
+        pct(&bench.edits, 0.99),
+        pct(&bench.work, 0.5),
+        pct(&bench.work, 0.99),
+        pct(&bench.work, 1.0),
+    );
+}
