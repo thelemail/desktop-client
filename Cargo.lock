@@ -9307,6 +9307,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "thelemail-preview-host"
+version = "0.24.0"
+dependencies = [
+ "async-channel",
+ "thelemail-preview-proto",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "thelemail-preview-proto"
 version = "0.24.0"
 dependencies = [
