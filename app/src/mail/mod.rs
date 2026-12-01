@@ -4,6 +4,7 @@ mod names;
 pub(crate) mod reader;
 mod sidebar;
 mod top_bar;
+pub(crate) mod trust;
 
 use std::time::Instant;
 
