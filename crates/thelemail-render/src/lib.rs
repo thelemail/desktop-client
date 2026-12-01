@@ -12,6 +12,8 @@ mod interop_tests;
 #[cfg(any(test, feature = "fuzzing"))]
 mod invariants;
 mod js;
+mod link;
+mod mailto;
 mod plain;
 mod policy;
 mod quote;
@@ -31,6 +33,8 @@ pub use document::{
     BodySource, CSP, RenderOptions, RenderedBody, Theme, base_style, build_src_doc, fit_zoom,
     render_body, with_theme,
 };
+pub use link::{LinkAction, link_action, link_preview};
+pub use mailto::{Mailto, parse_mailto};
 pub use plain::plain_to_html;
 pub use policy::{Resource, opens_externally, resolve_resource};
 pub use quote::{
