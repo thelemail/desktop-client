@@ -55,8 +55,7 @@ mod tests {
 
     #[test]
     fn mailto_composes_in_app() {
-        let LinkAction::Compose(mailto) =
-            link_action("mailto:ada@calloway.test?subject=Hi", true)
+        let LinkAction::Compose(mailto) = link_action("mailto:ada@calloway.test?subject=Hi", true)
         else {
             panic!("expected compose");
         };
