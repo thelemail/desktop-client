@@ -3,6 +3,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use crate::clipboard::{nodes_from_html, nodes_from_text, to_html, to_text};
+use crate::format::{ListKind, MarkKind};
 use crate::{
     Direction, Doc, Editor, Image, Inline, Kind, Marks, Node, Point, Selection, Step, Unit,
     model::describe_nodes,
@@ -128,16 +129,16 @@ fn map_marks_splits_and_merges_runs() {
 }
 
 #[test]
-fn typing_does_not_extend_a_link_at_its_edges() {
+fn typing_continues_marks_on_the_left_like_tiptap() {
     let mut inline = Inline::from_text("go ", &Marks::default());
     inline.push_text("here", &link("https://e.test"));
     inline.push_text(" now", &Marks::default());
     assert!(inline.typing_marks(5).link.is_some());
-    assert!(inline.typing_marks(7).link.is_none());
+    assert!(inline.typing_marks(7).link.is_some());
     assert!(inline.typing_marks(3).link.is_none());
-    let mut end = Inline::from_text("x", &Marks::default());
-    end.push_text("link", &link("https://e.test"));
-    assert!(end.typing_marks(end.len()).link.is_none());
+    let mut start = Inline::from_text("link", &link("https://e.test"));
+    start.push_text("x", &Marks::default());
+    assert!(start.typing_marks(0).link.is_some());
     let bold_end = Inline::from_text("bold", &bold());
     assert!(bold_end.typing_marks(4).bold);
 }
@@ -301,14 +302,14 @@ fn delete_across_containers_keeps_the_end_side() {
 }
 
 #[test]
-fn backspace_into_previous_list_item_carries_nested_content() {
+fn backspace_at_item_start_lifts_it_with_its_sublist() {
     let mut e = editor(vec![ul(vec![
         li(vec![p("a")]),
         li(vec![p("b"), ul(vec![li(vec![p("c")])])]),
     ])]);
     caret(&mut e, 1, 0);
     e.delete(Direction::Backward, Unit::Grapheme);
-    assert_eq!(shape(&e), "ul[li[p(ab) ul[li[p(c)]]]]");
+    assert_eq!(shape(&e), "ul[li[p(a)]] p(b) ul[li[p(c)]] p()");
     e.undo();
     assert_eq!(shape(&e), "ul[li[p(a)] li[p(b) ul[li[p(c)]]]]");
 }
@@ -332,12 +333,12 @@ fn enter_splits_paragraphs_and_list_items() {
     let mut e = editor(vec![p("hello"), ul(vec![li(vec![p("ab"), p("more")])])]);
     caret(&mut e, 0, 2);
     e.split_block();
-    assert_eq!(shape(&e), "p(he) p(llo) ul[li[p(ab) p(more)]]");
+    assert_eq!(shape(&e), "p(he) p(llo) ul[li[p(ab) p(more)]] p()");
     caret(&mut e, 2, 1);
     e.split_block();
-    assert_eq!(shape(&e), "p(he) p(llo) ul[li[p(a)] li[p(b) p(more)]]");
+    assert_eq!(shape(&e), "p(he) p(llo) ul[li[p(a)] li[p(b) p(more)]] p()");
     e.insert_text("X");
-    assert_eq!(shape(&e), "p(he) p(llo) ul[li[p(a)] li[p(Xb) p(more)]]");
+    assert_eq!(shape(&e), "p(he) p(llo) ul[li[p(a)] li[p(Xb) p(more)]] p()");
     e.undo();
     e.undo();
     e.undo();
@@ -485,7 +486,7 @@ fn paste_blocks_into_a_list_item() {
     let mut e = editor(vec![ul(vec![li(vec![p("ab")])])]);
     caret(&mut e, 0, 1);
     e.paste_nodes(&[p("x"), quote(vec![p("q")]), p("y")]);
-    assert_eq!(shape(&e), "ul[li[p(ax) quote[p(q)] p(yb)]]");
+    assert_eq!(shape(&e), "ul[li[p(ax) quote[p(q)] p(yb)]] p()");
 }
 
 #[test]
@@ -546,8 +547,8 @@ fn copy_serializes_html_and_text() {
     assert_eq!(
         to_html(&nodes),
         "<p>a &lt; b <strong>bold</strong><br>\
-         <a href=\"https://e.test/?a=1&amp;b=&quot;2&quot;\" target=\"_blank\" \
-         rel=\"noopener noreferrer nofollow\">site</a></p>\
+         <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" \
+         href=\"https://e.test/?a=1&amp;b=&quot;2&quot;\">site</a></p>\
          <ul><li><p>item</p></li></ul>\
          <ol start=\"3\"><li><p>n</p></li></ol>\
          <blockquote class=\"eb-quote\"><p>q</p></blockquote>"
@@ -788,7 +789,7 @@ fn random_edits_keep_the_schema_and_undo_to_the_start() {
             let a = random_point(&e, &rng);
             let b = random_point(&e, &rng);
             e.set_selection(Selection::new(a, b));
-            match rng.next(9) {
+            match rng.next(18) {
                 0 => e.insert_text("xy"),
                 1 => e.delete(Direction::Backward, Unit::Grapheme),
                 2 => e.delete(Direction::Forward, Unit::Word),
@@ -806,9 +807,32 @@ fn random_edits_keep_the_schema_and_undo_to_the_start() {
                     e.replace_and_mark16(None, "か", None);
                     e.replace_text16(None, "火");
                 }
-                _ => {
+                8 => {
                     let html = to_html(&e.selected_nodes());
                     e.paste_nodes(&nodes_from_html(&html));
+                }
+                9 => e.toggle_mark(MarkKind::Bold),
+                10 => {
+                    e.toggle_list(ListKind::Bullet);
+                }
+                11 => {
+                    e.toggle_list(ListKind::Ordered);
+                }
+                12 => {
+                    e.sink_item();
+                }
+                13 => {
+                    e.lift_item();
+                }
+                14 => {
+                    e.toggle_quote();
+                }
+                15 => e.apply_link(if rng.next(2) == 0 { "" } else { "e.test" }),
+                16 => {
+                    e.insert_signature("<p>Ada <b>C</b></p>");
+                }
+                _ => {
+                    e.remove_signature();
                 }
             }
             let now = shape(&e);

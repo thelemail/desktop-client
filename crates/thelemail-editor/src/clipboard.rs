@@ -3,6 +3,7 @@ use std::sync::Arc;
 use thelemail_render::{Fragment, FragmentNode, InlineParts, SanitizeOptions, sanitize_fragment};
 
 use crate::model::{BREAK, Image, Inline, Kind, Marks, Node, OBJECT};
+use crate::uri::is_allowed_uri;
 
 pub const SIGNATURE_ATTR: &str = "data-thelemail-signature";
 pub const SIGNATURE_IMAGE_ATTR: &str = "data-thelemail-sig-image";
@@ -30,118 +31,7 @@ fn collect_text(nodes: &[Node], out: &mut Vec<String>) {
 }
 
 pub fn to_html(nodes: &[Node]) -> String {
-    let mut out = String::new();
-    write_nodes(nodes, &mut out);
-    out
-}
-
-fn write_nodes(nodes: &[Node], out: &mut String) {
-    for node in nodes {
-        match node {
-            Node::Para(para) => {
-                out.push_str("<p>");
-                write_inline(&para.content, out);
-                out.push_str("</p>");
-            }
-            Node::Container(container) => {
-                let (open, close) = match container.kind {
-                    Kind::BulletList => ("<ul>".to_owned(), "</ul>"),
-                    Kind::OrderedList { start: 1 } => ("<ol>".to_owned(), "</ol>"),
-                    Kind::OrderedList { start } => (format!("<ol start=\"{start}\">"), "</ol>"),
-                    Kind::Item => ("<li>".to_owned(), "</li>"),
-                    Kind::Quote => (
-                        "<blockquote class=\"eb-quote\">".to_owned(),
-                        "</blockquote>",
-                    ),
-                    Kind::Signature => (format!("<div {SIGNATURE_ATTR}=\"1\">"), "</div>"),
-                };
-                out.push_str(&open);
-                write_nodes(&container.children, out);
-                out.push_str(close);
-            }
-        }
-    }
-}
-
-fn write_inline(content: &Inline, out: &mut String) {
-    let text = content.text();
-    let mut images = content.images().iter();
-    for (range, marks) in content.runs() {
-        if let Some(link) = &marks.link {
-            out.push_str("<a href=\"");
-            escape(link, true, out);
-            out.push_str("\" target=\"_blank\" rel=\"noopener noreferrer nofollow\">");
-        }
-        if marks.bold {
-            out.push_str("<strong>");
-        }
-        if marks.italic {
-            out.push_str("<em>");
-        }
-        if marks.underline {
-            out.push_str("<u>");
-        }
-        let mut plain = String::new();
-        for c in text[range].chars() {
-            match c {
-                BREAK => {
-                    escape(&plain, false, out);
-                    plain.clear();
-                    out.push_str("<br>");
-                }
-                OBJECT => {
-                    escape(&plain, false, out);
-                    plain.clear();
-                    if let Some(image) = images.next() {
-                        write_image(image, out);
-                    }
-                }
-                c => plain.push(c),
-            }
-        }
-        escape(&plain, false, out);
-        if marks.underline {
-            out.push_str("</u>");
-        }
-        if marks.italic {
-            out.push_str("</em>");
-        }
-        if marks.bold {
-            out.push_str("</strong>");
-        }
-        if marks.link.is_some() {
-            out.push_str("</a>");
-        }
-    }
-}
-
-fn write_image(image: &Image, out: &mut String) {
-    out.push_str("<img ");
-    out.push_str(SIGNATURE_IMAGE_ATTR);
-    out.push_str("=\"");
-    escape(&image.object_key, true, out);
-    out.push_str("\" alt=\"");
-    escape(&image.alt, true, out);
-    out.push('"');
-    if let Some(width) = &image.width {
-        out.push_str(" width=\"");
-        escape(width, true, out);
-        out.push('"');
-    }
-    out.push_str(" src=\"\" class=\"sig-img\">");
-}
-
-fn escape(text: &str, attribute: bool, out: &mut String) {
-    for c in text.chars() {
-        match c {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            '"' if attribute => out.push_str("&quot;"),
-            '\u{a0}' => out.push_str("&nbsp;"),
-            c => out.push(c),
-        }
-    }
+    crate::html::to_html(nodes)
 }
 
 pub fn nodes_from_html(raw: &str) -> Vec<Node> {
@@ -157,7 +47,18 @@ pub fn nodes_from_html(raw: &str) -> Vec<Node> {
 }
 
 pub fn nodes_from_fragment(fragment: &Fragment) -> Vec<Node> {
+    map_fragment(fragment, Mode::Paste)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Mode {
+    Paste,
+    Document,
+}
+
+pub(crate) fn map_fragment(fragment: &Fragment, mode: Mode) -> Vec<Node> {
     let mut mapper = Mapper {
+        mode,
         stack: vec![Frame {
             kind: None,
             children: Vec::new(),
@@ -165,6 +66,7 @@ pub fn nodes_from_fragment(fragment: &Fragment) -> Vec<Node> {
         inline: Inline::new(),
         marks: Marks::default(),
         space: false,
+        space_marks: Marks::default(),
         pre: 0,
     };
     mapper.nodes(&fragment.nodes);
@@ -216,10 +118,12 @@ struct Frame {
 }
 
 struct Mapper {
+    mode: Mode,
     stack: Vec<Frame>,
     inline: Inline,
     marks: Marks,
     space: bool,
+    space_marks: Marks,
     pre: usize,
 }
 
@@ -279,10 +183,15 @@ impl Mapper {
                 });
             }
             "a" => {
-                let href = node
-                    .attr("href")
-                    .map(str::trim)
-                    .filter(|href| !href.is_empty() && !href.starts_with('#'));
+                let href = match self.mode {
+                    Mode::Paste => node
+                        .attr("href")
+                        .map(str::trim)
+                        .filter(|href| !href.is_empty() && !href.starts_with('#')),
+                    Mode::Document => node
+                        .attr("href")
+                        .filter(|href| !href.is_empty() && is_allowed_uri(href)),
+                };
                 match href {
                     Some(href) => {
                         let link: Arc<str> = Arc::from(href);
@@ -310,6 +219,17 @@ impl Mapper {
                 self.nodes(children);
                 self.pre -= 1;
                 self.flush();
+            }
+            "td" | "th" if self.mode == Mode::Document => self.nodes(children),
+            "p" if self.mode == Mode::Document => {
+                self.flush();
+                self.nodes(children);
+                if self.inline.is_empty() {
+                    self.space = false;
+                    self.push(Node::para(Inline::new()));
+                } else {
+                    self.flush();
+                }
             }
             "td" | "th" => {
                 self.space = true;
@@ -340,6 +260,9 @@ impl Mapper {
         }
         for (index, word) in text.split(is_collapsible).enumerate() {
             if index > 0 {
+                if !self.space {
+                    self.space_marks = self.marks.clone();
+                }
                 self.space = true;
             }
             if word.is_empty() {
@@ -352,7 +275,10 @@ impl Mapper {
 
     fn emit_space(&mut self) {
         if self.space && !self.inline.is_empty() && !self.inline.text().ends_with(BREAK) {
-            let marks = self.inline.marks_at(self.inline.len()).without_link();
+            let marks = match self.mode {
+                Mode::Paste => self.inline.marks_at(self.inline.len()).without_link(),
+                Mode::Document => self.space_marks.clone(),
+            };
             self.inline.push_text(" ", &marks);
         }
         self.space = false;

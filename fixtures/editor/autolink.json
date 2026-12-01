@@ -1,0 +1,362 @@
+[
+	{
+		"word": "example.com",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://example.com\">example.com</a> </p>"
+	},
+	{
+		"word": "www.example.com",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://www.example.com\">www.example.com</a> </p>"
+	},
+	{
+		"word": "calloway.test",
+		"html": "<p>calloway.test </p>"
+	},
+	{
+		"word": "thelemail.com",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://thelemail.com\">thelemail.com</a> </p>"
+	},
+	{
+		"word": "sub.domain.co.uk",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://sub.domain.co.uk\">sub.domain.co.uk</a> </p>"
+	},
+	{
+		"word": "example.com/path",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://example.com/path\">example.com/path</a> </p>"
+	},
+	{
+		"word": "example.com/a?b=1&c=2#frag",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://example.com/a?b=1&amp;c=2#frag\">example.com/a?b=1&amp;c=2#frag</a> </p>"
+	},
+	{
+		"word": "http://example.com",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://example.com\">http://example.com</a> </p>"
+	},
+	{
+		"word": "https://example.com/",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://example.com/\">https://example.com/</a> </p>"
+	},
+	{
+		"word": "https://example.com/a_(b)",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://example.com/a_(b)\">https://example.com/a_(b)</a> </p>"
+	},
+	{
+		"word": "HTTPS://CALLOWAY.TEST",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"HTTPS://CALLOWAY.TEST\">HTTPS://CALLOWAY.TEST</a> </p>"
+	},
+	{
+		"word": "ftp://files.example.com",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"ftp://files.example.com\">ftp://files.example.com</a> </p>"
+	},
+	{
+		"word": "mailto:ada@example.com",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"mailto:ada@example.com\">mailto:ada@example.com</a> </p>"
+	},
+	{
+		"word": "tel:+15550100",
+		"html": "<p>tel:+15550100 </p>"
+	},
+	{
+		"word": "ada@example.com",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"mailto:ada@example.com\">ada@example.com</a> </p>"
+	},
+	{
+		"word": "ada.lovelace+tag@mail.calloway.com",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"mailto:ada.lovelace+tag@mail.calloway.com\">ada.lovelace+tag@mail.calloway.com</a> </p>"
+	},
+	{
+		"word": "example.com:8080",
+		"html": "<p>example.com:8080 </p>"
+	},
+	{
+		"word": "example.com:8080/x",
+		"html": "<p>example.com:8080/x </p>"
+	},
+	{
+		"word": "localhost",
+		"html": "<p>localhost </p>"
+	},
+	{
+		"word": "localhost:3000",
+		"html": "<p>localhost:3000 </p>"
+	},
+	{
+		"word": "http://localhost:3000",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://localhost:3000\">http://localhost:3000</a> </p>"
+	},
+	{
+		"word": "192.168.0.1",
+		"html": "<p>192.168.0.1 </p>"
+	},
+	{
+		"word": "http://192.168.0.1",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://192.168.0.1\">http://192.168.0.1</a> </p>"
+	},
+	{
+		"word": "10.0.0.1:80",
+		"html": "<p>10.0.0.1:80 </p>"
+	},
+	{
+		"word": "notes.txt",
+		"html": "<p>notes.txt </p>"
+	},
+	{
+		"word": "file.pdf",
+		"html": "<p>file.pdf </p>"
+	},
+	{
+		"word": "image.png",
+		"html": "<p>image.png </p>"
+	},
+	{
+		"word": "script.js",
+		"html": "<p>script.js </p>"
+	},
+	{
+		"word": "index.html",
+		"html": "<p>index.html </p>"
+	},
+	{
+		"word": "a.b",
+		"html": "<p>a.b </p>"
+	},
+	{
+		"word": "example.c",
+		"html": "<p>example.c </p>"
+	},
+	{
+		"word": "example.co",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://example.co\">example.co</a> </p>"
+	},
+	{
+		"word": "example.museum",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://example.museum\">example.museum</a> </p>"
+	},
+	{
+		"word": "example.xn--p1ai",
+		"html": "<p>example.xn--p1ai </p>"
+	},
+	{
+		"word": "example.com.",
+		"html": "<p>example.com. </p>"
+	},
+	{
+		"word": "example.com,",
+		"html": "<p>example.com, </p>"
+	},
+	{
+		"word": "example.com!",
+		"html": "<p>example.com! </p>"
+	},
+	{
+		"word": "example.com?",
+		"html": "<p>example.com? </p>"
+	},
+	{
+		"word": "example.com:",
+		"html": "<p>example.com: </p>"
+	},
+	{
+		"word": "example.com;",
+		"html": "<p>example.com; </p>"
+	},
+	{
+		"word": "\"example.com\"",
+		"html": "<p>\"example.com\" </p>"
+	},
+	{
+		"word": "'example.com'",
+		"html": "<p>'example.com' </p>"
+	},
+	{
+		"word": "(example.com)",
+		"html": "<p>(<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://example.com\">example.com</a>) </p>"
+	},
+	{
+		"word": "[example.com]",
+		"html": "<p>[<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://example.com\">example.com</a>] </p>"
+	},
+	{
+		"word": "{example.com}",
+		"html": "<p>{example.com} </p>"
+	},
+	{
+		"word": "<example.com>",
+		"html": "<p>&lt;example.com&gt; </p>"
+	},
+	{
+		"word": "(example.com",
+		"html": "<p>(example.com </p>"
+	},
+	{
+		"word": "example.com)",
+		"html": "<p>example.com) </p>"
+	},
+	{
+		"word": "example.com/x)",
+		"html": "<p>example.com/x) </p>"
+	},
+	{
+		"word": "https://example.com/x).",
+		"html": "<p>https://example.com/x). </p>"
+	},
+	{
+		"word": "example.com1",
+		"html": "<p>example.com1 </p>"
+	},
+	{
+		"word": "calloway.com1",
+		"html": "<p>calloway.com1 </p>"
+	},
+	{
+		"word": "x.calloway.com/über",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://x.calloway.com/über\">x.calloway.com/über</a> </p>"
+	},
+	{
+		"word": "bücher.de",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://bücher.de\">bücher.de</a> </p>"
+	},
+	{
+		"word": "пример.рф",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://пример.рф\">пример.рф</a> </p>"
+	},
+	{
+		"word": "example.com/…",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://example.com/\">example.com/</a>… </p>"
+	},
+	{
+		"word": "e.g.",
+		"html": "<p>e.g. </p>"
+	},
+	{
+		"word": "i.e.",
+		"html": "<p>i.e. </p>"
+	},
+	{
+		"word": "U.S.A.",
+		"html": "<p>U.S.A. </p>"
+	},
+	{
+		"word": "v1.2.3",
+		"html": "<p>v1.2.3 </p>"
+	},
+	{
+		"word": "3.14",
+		"html": "<p>3.14 </p>"
+	},
+	{
+		"word": "1.5x",
+		"html": "<p>1.5x </p>"
+	},
+	{
+		"word": "Mr.Calloway",
+		"html": "<p>Mr.Calloway </p>"
+	},
+	{
+		"word": "end.Next",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://end.Next\">end.Next</a> </p>"
+	},
+	{
+		"word": "foo..com",
+		"html": "<p>foo..com </p>"
+	},
+	{
+		"word": ".com",
+		"html": "<p>.com </p>"
+	},
+	{
+		"word": "com.",
+		"html": "<p>com. </p>"
+	},
+	{
+		"word": "-calloway.com",
+		"html": "<p>-calloway.com </p>"
+	},
+	{
+		"word": "calloway-.com",
+		"html": "<p>calloway-.com </p>"
+	},
+	{
+		"word": "cal_loway.com",
+		"html": "<p>cal_loway.com </p>"
+	},
+	{
+		"word": "calloway.com/a b",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://calloway.com/a\">calloway.com/a</a> b </p>"
+	},
+	{
+		"word": "javascript:alert(1)",
+		"html": "<p>javascript:alert(1) </p>"
+	},
+	{
+		"word": "data:text/html,x",
+		"html": "<p>data:text/html,x </p>"
+	},
+	{
+		"word": "about:blank",
+		"html": "<p>about:blank </p>"
+	},
+	{
+		"word": "custom:thing",
+		"html": "<p>custom:thing </p>"
+	},
+	{
+		"word": "skype:calloway",
+		"html": "<p>skype:calloway </p>"
+	},
+	{
+		"word": "ada@calloway",
+		"html": "<p>ada@calloway </p>"
+	},
+	{
+		"word": "@calloway.com",
+		"html": "<p>@calloway.com </p>"
+	},
+	{
+		"word": "ada@",
+		"html": "<p>ada@ </p>"
+	},
+	{
+		"word": "ada@@calloway.com",
+		"html": "<p>ada@@calloway.com </p>"
+	},
+	{
+		"word": "https://",
+		"html": "<p>https:// </p>"
+	},
+	{
+		"word": "http://x",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://x\">http://x</a> </p>"
+	},
+	{
+		"word": "www.",
+		"html": "<p>www. </p>"
+	},
+	{
+		"word": "www.calloway",
+		"html": "<p>www.calloway </p>"
+	},
+	{
+		"word": "calloway.COM",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://calloway.COM\">calloway.COM</a> </p>"
+	},
+	{
+		"word": "CALLOWAY.TEST",
+		"html": "<p>CALLOWAY.TEST </p>"
+	},
+	{
+		"word": "example.com#",
+		"html": "<p>example.com# </p>"
+	},
+	{
+		"word": "example.com/#/a",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://example.com/#/a\">example.com/#/a</a> </p>"
+	},
+	{
+		"word": "example.com?q",
+		"html": "<p>example.com?q </p>"
+	},
+	{
+		"word": "example.com/a.b.c",
+		"html": "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://example.com/a.b.c\">example.com/a.b.c</a> </p>"
+	}
+]

@@ -17,7 +17,9 @@ use gpui_kit::{
     Styled as _, Task, Window, div, list, point, px, rems,
 };
 use thelemail_editor::clipboard::{nodes_from_html, to_html, to_text};
-use thelemail_editor::{Direction, Doc, Editor, Node, Point as TextPoint, Selection, Unit};
+use thelemail_editor::{
+    Direction, Doc, Editor, ListKind, MarkKind, Node, Point as TextPoint, Selection, Unit,
+};
 
 use super::a11y::TextRuns;
 use super::blocks::{IMAGE_SCHEME, block};
@@ -48,9 +50,10 @@ pub fn set_rich_clipboard(cx: &mut App, clipboard: impl RichClipboard) {
     cx.set_global(ClipboardGlobal(Rc::new(clipboard)));
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum EditorEvent {
     Changed,
+    LinkRequested(Option<SharedString>),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -82,6 +85,7 @@ pub struct RichEditor {
     blink: Option<Task<()>>,
     image_source: Option<ImageResolver>,
     label: SharedString,
+    placeholder: SharedString,
     context: Option<RenderContext>,
     seen_doc: u64,
     pub(super) frame_work: Duration,
@@ -125,6 +129,7 @@ impl RichEditor {
             blink: None,
             image_source: None,
             label: SharedString::default(),
+            placeholder: SharedString::default(),
             context: None,
             seen_doc: 0,
             frame_work: Duration::ZERO,
@@ -146,6 +151,23 @@ impl RichEditor {
 
     pub fn set_label(&mut self, label: impl Into<SharedString>) {
         self.label = label.into();
+    }
+
+    pub fn set_placeholder(&mut self, placeholder: impl Into<SharedString>) {
+        self.placeholder = placeholder.into();
+    }
+
+    pub fn set_html(&mut self, html: &str, cx: &mut Context<Self>) {
+        self.editor.set_html(html);
+        self.changed(cx);
+    }
+
+    pub fn request_link(&mut self, cx: &mut Context<Self>) {
+        let current = self
+            .editor
+            .current_link()
+            .map(|link| SharedString::from(link.to_string()));
+        cx.emit(EditorEvent::LinkRequested(current));
     }
 
     pub fn set_image_source(&mut self, resolver: ImageResolver) {
@@ -766,6 +788,45 @@ impl RichEditor {
         }))
         .on_action(cx.listener(|this, _: &Paste, _, cx| this.paste_rich(cx)))
         .on_action(cx.listener(|this, _: &PastePlain, _, cx| this.paste_plain(cx)))
+        .on_action(cx.listener(|this, _: &ToggleBold, _, cx| {
+            this.edit(cx, |e| e.toggle_mark(MarkKind::Bold))
+        }))
+        .on_action(cx.listener(|this, _: &ToggleItalic, _, cx| {
+            this.edit(cx, |e| e.toggle_mark(MarkKind::Italic))
+        }))
+        .on_action(cx.listener(|this, _: &ToggleUnderline, _, cx| {
+            this.edit(cx, |e| e.toggle_mark(MarkKind::Underline))
+        }))
+        .on_action(cx.listener(|this, _: &ToggleBulletList, _, cx| {
+            this.edit(cx, |e| {
+                e.toggle_list(ListKind::Bullet);
+            })
+        }))
+        .on_action(cx.listener(|this, _: &ToggleOrderedList, _, cx| {
+            this.edit(cx, |e| {
+                e.toggle_list(ListKind::Ordered);
+            })
+        }))
+        .on_action(cx.listener(|this, _: &ToggleQuote, _, cx| {
+            this.edit(cx, |e| {
+                e.toggle_quote();
+            })
+        }))
+        .on_action(cx.listener(|this, _: &EditLink, _, cx| this.request_link(cx)))
+        .on_action(cx.listener(|this, _: &Indent, _, cx| {
+            if this.editor.sink_item() {
+                this.changed(cx);
+            } else {
+                cx.propagate();
+            }
+        }))
+        .on_action(cx.listener(|this, _: &Outdent, _, cx| {
+            if this.editor.lift_item() {
+                this.changed(cx);
+            } else {
+                cx.propagate();
+            }
+        }))
         .on_action(cx.listener(|this, _: &Undo, _, cx| {
             this.edit(cx, |e| {
                 e.undo();
@@ -858,6 +919,9 @@ impl Render for RichEditor {
             .text_size(px(TEXT_SIZE * FONT_SANS.size_adjust))
             .line_height(px(LINE_HEIGHT))
             .text_color(theme.color(ColorToken::Fg));
+        let placeholder =
+            (!self.placeholder.is_empty() && self.editor.is_empty() && !self.editor.is_composing())
+                .then(|| self.placeholder.clone());
         self.actions(root, cx)
             .child(
                 div()
@@ -866,6 +930,20 @@ impl Render for RichEditor {
                     .py(px(16.))
                     .child(EditorElement::new(cx.entity(), items.into_any_element())),
             )
+            .when_some(placeholder, |el, text| {
+                el.child(
+                    div()
+                        .absolute()
+                        .top(px(16.))
+                        .left(px(17.))
+                        .right(px(17.))
+                        .text_color(theme.color(ColorToken::FgFaint))
+                        .whitespace_nowrap()
+                        .overflow_hidden()
+                        .text_ellipsis()
+                        .child(text),
+                )
+            })
             .child(div().absolute().inset_0().child(bar))
     }
 }

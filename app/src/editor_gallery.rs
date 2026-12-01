@@ -1,13 +1,17 @@
 #[cfg(feature = "editor-bench")]
 use std::time::{Duration, Instant};
 
+use std::rc::Rc;
+
 use gpui_kit::{
     AnyElement, AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled,
     Subscription, Window, div, px,
 };
 use thelemail_editor::{Doc, Image, Inline, Kind, Marks, Node};
+use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size, Variant};
-use thelemail_ui::editor::{EditorEvent, RichEditor};
+use thelemail_ui::editor::{EditorEvent, EditorToolbar, RichEditor, SignatureToggle};
+use thelemail_ui::overlay::{LinkDialog, LinkDialogEvent};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, RADIUS_MD};
 
@@ -17,9 +21,15 @@ use crate::router::GalleryTab;
 
 const LARGE_CHARS: usize = 100_000;
 
+const SIGNATURE: &str = "<p>Ines <strong>Calloway</strong><br>Calloway &amp; Co</p>";
+
+const DRAFT: &str = "<p>Hi Nora,</p><p>Notes from <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://thelemail.com\">the call</a>:</p><ol><li><p>Budget <strong>approved</strong></p><ul><li><p>travel stays as it is</p></li></ul></li><li><p>Launch moves to <em>March</em></p></li></ol><blockquote class=\"eb-quote\"><p>Keep the scope small.</p></blockquote><p></p><div data-thelemail-signature=\"1\"><p>Ines <strong>Calloway</strong><br>Calloway &amp; Co</p></div><p></p>";
+
 pub struct EditorGallery {
     editor: Entity<RichEditor>,
+    link: Entity<LinkDialog>,
     _changed: Subscription,
+    _link: Subscription,
     #[cfg(feature = "editor-bench")]
     bench: Option<Bench>,
 }
@@ -116,11 +126,37 @@ impl EditorGallery {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let editor = cx.new(|cx| {
             let mut editor = RichEditor::new(sample(), cx);
-            editor.set_label("Message");
+            editor.set_label(m::mail_editor_aria());
+            editor.set_placeholder(m::mail_editor_placeholder());
             editor
         });
         editor.update(cx, |editor, cx| editor.focus(window, cx));
-        let changed = cx.subscribe(&editor, |_, _, _: &EditorEvent, cx| cx.notify());
+        let link = cx.new(|cx| LinkDialog::new("editor-gallery-link", window, cx));
+        let changed = cx.subscribe_in(
+            &editor,
+            window,
+            |this, _, event: &EditorEvent, window, cx| {
+                if let EditorEvent::LinkRequested(current) = event {
+                    let current = current.clone();
+                    this.link
+                        .update(cx, |link, cx| link.show(current, window, cx));
+                }
+                cx.notify();
+            },
+        );
+        let link_events = cx.subscribe_in(
+            &link,
+            window,
+            |this, _, event: &LinkDialogEvent, window, cx| {
+                this.editor.update(cx, |editor, cx| {
+                    if let LinkDialogEvent::Apply(value) = event {
+                        editor.edit(cx, |e| e.apply_link(value));
+                    }
+                    editor.focus(window, cx);
+                });
+                cx.notify();
+            },
+        );
         #[cfg(feature = "editor-bench")]
         {
             let this = cx.entity().downgrade();
@@ -131,7 +167,9 @@ impl EditorGallery {
         }
         Self {
             editor,
+            link,
             _changed: changed,
+            _link: link_events,
             #[cfg(feature = "editor-bench")]
             bench: None,
         }
@@ -139,6 +177,40 @@ impl EditorGallery {
 
     fn load(&self, doc: Doc, cx: &mut gpui_kit::App) {
         self.editor.update(cx, |editor, cx| editor.set_doc(doc, cx));
+    }
+
+    fn load_html(&self, html: &'static str, seed: bool, cx: &mut gpui_kit::App) {
+        self.editor.update(cx, |editor, cx| {
+            editor.set_html(html, cx);
+            if seed {
+                editor.edit(cx, |e| {
+                    e.seed_signature(SIGNATURE);
+                });
+            }
+        });
+    }
+
+    fn action(
+        &self,
+        id: &'static str,
+        label: &'static str,
+        theme: &Theme,
+        cx: &Context<Self>,
+        run: impl Fn(&Self, &mut gpui_kit::App) + 'static,
+    ) -> Button {
+        let this = cx.entity().downgrade();
+        Button::new(id)
+            .size(Size::Sm)
+            .variant(Variant::Neutral)
+            .label(label)
+            .theme(*theme)
+            .on_click(move |_, _, cx| {
+                this.update(cx, |this, cx| {
+                    run(this, cx);
+                    cx.notify();
+                })
+                .ok();
+            })
     }
 
     fn column(&self, theme: &Theme, cx: &Context<Self>) -> AnyElement {
@@ -156,40 +228,35 @@ impl EditorGallery {
                 "no"
             },
         );
-        let this = cx.entity().downgrade();
-        let reset = this.clone();
         let buttons = div()
             .flex()
             .gap(px(8.))
             .child(
-                Button::new("editor-gallery-sample")
-                    .size(Size::Sm)
-                    .variant(Variant::Neutral)
-                    .label("Sample")
-                    .theme(*theme)
-                    .on_click(move |_, _, cx| {
-                        reset
-                            .update(cx, |this, cx| {
-                                this.load(sample(), cx);
-                                cx.notify();
-                            })
-                            .ok();
-                    }),
+                self.action("editor-gallery-sample", "Sample", theme, cx, |this, cx| {
+                    this.load(sample(), cx)
+                }),
             )
-            .child(
-                Button::new("editor-gallery-large")
-                    .size(Size::Sm)
-                    .variant(Variant::Neutral)
-                    .label("100k draft")
-                    .theme(*theme)
-                    .on_click(move |_, _, cx| {
-                        this.update(cx, |this, cx| {
-                            this.load(large(), cx);
-                            cx.notify();
-                        })
-                        .ok();
-                    }),
-            );
+            .child(self.action(
+                "editor-gallery-new",
+                "New message",
+                theme,
+                cx,
+                |this, cx| this.load_html("", true, cx),
+            ))
+            .child(self.action(
+                "editor-gallery-draft",
+                "Reopen draft",
+                theme,
+                cx,
+                |this, cx| this.load_html(DRAFT, false, cx),
+            ))
+            .child(self.action(
+                "editor-gallery-large",
+                "100k draft",
+                theme,
+                cx,
+                |this, cx| this.load(large(), cx),
+            ));
         #[cfg(feature = "editor-bench")]
         let buttons = {
             let bench = cx.entity().downgrade();
@@ -206,6 +273,28 @@ impl EditorGallery {
                     }),
             )
         };
+        let signature_on = editor.has_signature();
+        let target = self.editor.clone();
+        let toolbar = EditorToolbar::new("editor-gallery-toolbar", self.editor.clone()).signature(
+            SignatureToggle {
+                on: signature_on,
+                disabled: false,
+                on_toggle: Rc::new(move |on, window, cx| {
+                    target.update(cx, |editor, cx| {
+                        editor.focus(window, cx);
+                        editor.edit(cx, |e| {
+                            if on {
+                                e.insert_signature(SIGNATURE);
+                            } else {
+                                e.remove_signature();
+                            }
+                        });
+                    });
+                }),
+            },
+        );
+        let html = editor.html();
+        let text = editor.text();
         let body = div()
             .flex()
             .flex_col()
@@ -215,15 +304,29 @@ impl EditorGallery {
                 div()
                     .w(px(720.))
                     .h(px(560.))
+                    .flex()
+                    .flex_col()
                     .rounded(px(RADIUS_MD))
                     .border_1()
                     .border_color(theme.color(ColorToken::BorderSoft))
                     .bg(theme.color(ColorToken::BgRaised))
                     .overflow_hidden()
-                    .child(self.editor.clone()),
+                    .child(div().flex_1().min_h_0().child(self.editor.clone()))
+                    .child(toolbar),
             )
-            .child(caption(stats, theme));
+            .child(caption(stats, theme))
+            .child(caption(format!("html {}", clip(&html)), theme))
+            .child(caption(format!("text {:?}", clip(&text)), theme))
+            .child(self.link.clone());
         section("Rich text editor", body.into_any_element(), theme).into_any_element()
+    }
+}
+
+fn clip(value: &str) -> String {
+    const MAX: usize = 400;
+    match value.char_indices().nth(MAX) {
+        Some((end, _)) => format!("{}…", &value[..end]),
+        None => value.to_owned(),
     }
 }
 
