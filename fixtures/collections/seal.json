@@ -1,0 +1,244 @@
+{
+	"version": 2,
+	"sealed": [
+		{
+			"meta": {
+				"name": "Clients",
+				"color": "pine"
+			},
+			"plaintext": "{\"n\":\"Clients\",\"c\":\"pine\"}",
+			"sealedMeta": "eyJuIjoiQ2xpZW50cyIsImMiOiJwaW5lIn0=",
+			"metaKeyFingerprint": "AQIDBA==",
+			"metaSchemaVersion": 2
+		},
+		{
+			"meta": {
+				"name": "Clients",
+				"color": "pine",
+				"favorite": false
+			},
+			"plaintext": "{\"n\":\"Clients\",\"c\":\"pine\"}",
+			"sealedMeta": "eyJuIjoiQ2xpZW50cyIsImMiOiJwaW5lIn0=",
+			"metaKeyFingerprint": "AQIDBA==",
+			"metaSchemaVersion": 2
+		},
+		{
+			"meta": {
+				"name": "Clients",
+				"color": "pine",
+				"favorite": true
+			},
+			"plaintext": "{\"n\":\"Clients\",\"c\":\"pine\",\"f\":true}",
+			"sealedMeta": "eyJuIjoiQ2xpZW50cyIsImMiOiJwaW5lIiwiZiI6dHJ1ZX0=",
+			"metaKeyFingerprint": "AQIDBA==",
+			"metaSchemaVersion": 2
+		},
+		{
+			"meta": {
+				"name": "Receipts",
+				"color": null
+			},
+			"plaintext": "{\"n\":\"Receipts\",\"c\":null}",
+			"sealedMeta": "eyJuIjoiUmVjZWlwdHMiLCJjIjpudWxsfQ==",
+			"metaKeyFingerprint": "AQIDBA==",
+			"metaSchemaVersion": 2
+		},
+		{
+			"meta": {
+				"name": "Receipts",
+				"color": null,
+				"favorite": true
+			},
+			"plaintext": "{\"n\":\"Receipts\",\"c\":null,\"f\":true}",
+			"sealedMeta": "eyJuIjoiUmVjZWlwdHMiLCJjIjpudWxsLCJmIjp0cnVlfQ==",
+			"metaKeyFingerprint": "AQIDBA==",
+			"metaSchemaVersion": 2
+		},
+		{
+			"meta": {
+				"name": "Ünïcødé \"quoted\" \\ /slash 🙂  ",
+				"color": "brass"
+			},
+			"plaintext": "{\"n\":\"Ünïcødé \\\"quoted\\\" \\\\ /slash 🙂  \",\"c\":\"brass\"}",
+			"sealedMeta": "eyJuIjoiw5xuw69jw7hkw6kgXCJxdW90ZWRcIiBcXCAvc2xhc2gg8J+ZgiDigKgiLCJjIjoiYnJhc3MifQ==",
+			"metaKeyFingerprint": "AQIDBA==",
+			"metaSchemaVersion": 2
+		}
+	],
+	"opened": [
+		{
+			"plaintext": "{\"n\":\"Clients\",\"c\":\"pine\"}",
+			"meta": {
+				"name": "Clients",
+				"color": "pine",
+				"favorite": false
+			}
+		},
+		{
+			"plaintext": "{\"n\":\"Clients\",\"c\":\"pine\",\"f\":true}",
+			"meta": {
+				"name": "Clients",
+				"color": "pine",
+				"favorite": true
+			}
+		},
+		{
+			"plaintext": "{\"n\":\"Clients\",\"c\":\"pine\",\"f\":false}",
+			"meta": {
+				"name": "Clients",
+				"color": "pine",
+				"favorite": false
+			}
+		},
+		{
+			"plaintext": "{\"n\":\"Clients\",\"c\":\"pine\",\"f\":\"true\"}",
+			"meta": {
+				"name": "Clients",
+				"color": "pine",
+				"favorite": false
+			}
+		},
+		{
+			"plaintext": "{\"n\":\"Clients\",\"c\":\"pine\",\"f\":1}",
+			"meta": {
+				"name": "Clients",
+				"color": "pine",
+				"favorite": false
+			}
+		},
+		{
+			"plaintext": "{\"n\":\"Clients\"}",
+			"meta": {
+				"name": "Clients",
+				"color": null,
+				"favorite": false
+			}
+		},
+		{
+			"plaintext": "{\"n\":\"Clients\",\"c\":null}",
+			"meta": {
+				"name": "Clients",
+				"color": null,
+				"favorite": false
+			}
+		},
+		{
+			"plaintext": "{\"n\":\"Clients\",\"c\":7}",
+			"meta": {
+				"name": "Clients",
+				"color": null,
+				"favorite": false
+			}
+		},
+		{
+			"plaintext": "{\"n\":\"Clients\",\"c\":{\"x\":1}}",
+			"meta": {
+				"name": "Clients",
+				"color": null,
+				"favorite": false
+			}
+		},
+		{
+			"plaintext": "{\"n\":\"  Clients  \",\"c\":\"pine\"}",
+			"meta": {
+				"name": "  Clients  ",
+				"color": "pine",
+				"favorite": false
+			}
+		},
+		{
+			"plaintext": "{\"n\":\"  \",\"c\":\"pine\"}",
+			"meta": null
+		},
+		{
+			"plaintext": "{\"n\":\"\",\"c\":\"pine\"}",
+			"meta": null
+		},
+		{
+			"plaintext": "{\"n\":\"\\uFEFF\",\"c\":\"pine\"}",
+			"meta": null
+		},
+		{
+			"plaintext": "{\"n\":\"\\u0085\",\"c\":\"pine\"}",
+			"meta": {
+				"name": "",
+				"color": "pine",
+				"favorite": false
+			}
+		},
+		{
+			"plaintext": "{\"n\":7,\"c\":\"pine\"}",
+			"meta": null
+		},
+		{
+			"plaintext": "{\"n\":null}",
+			"meta": null
+		},
+		{
+			"plaintext": "{\"c\":\"pine\"}",
+			"meta": null
+		},
+		{
+			"plaintext": "{}",
+			"meta": null
+		},
+		{
+			"plaintext": "[]",
+			"meta": null
+		},
+		{
+			"plaintext": "\"Clients\"",
+			"meta": null
+		},
+		{
+			"plaintext": "null",
+			"meta": null
+		},
+		{
+			"plaintext": "nope",
+			"meta": null
+		},
+		{
+			"plaintext": "{\"n\":\"Clients\",\"n\":\"Other\"}",
+			"meta": {
+				"name": "Other",
+				"color": null,
+				"favorite": false
+			}
+		},
+		{
+			"plaintext": "{\"n\":\"Clients\",\"extra\":true}",
+			"meta": {
+				"name": "Clients",
+				"color": null,
+				"favorite": false
+			}
+		},
+		{
+			"plaintext": " {\"n\":\"Spaced\"} ",
+			"meta": {
+				"name": "Spaced",
+				"color": null,
+				"favorite": false
+			}
+		}
+	],
+	"base64": [
+		{
+			"sealedMeta": "not base64!",
+			"meta": null
+		},
+		{
+			"sealedMeta": "",
+			"meta": null
+		},
+		{
+			"sealedMeta": "e30",
+			"meta": null
+		},
+		{
+			"sealedMeta": "e30=",
+			"meta": null
+		}
+	]
+}

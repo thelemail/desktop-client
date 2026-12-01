@@ -1,4 +1,8 @@
+#[cfg(test)]
+mod interop;
 pub mod picker;
+pub mod rules;
+pub mod seal;
 pub mod tree;
 
 use std::collections::HashMap;
@@ -12,7 +16,7 @@ use crate::api::ApiError;
 use crate::api::collections::{self, CollectionKind, CollectionList, CollectionRecord};
 use crate::{Core, CoreEvent};
 
-type Opened = HashMap<String, (String, Option<tree::Meta>)>;
+type Opened = HashMap<String, (String, Option<seal::Meta>)>;
 
 #[derive(Default)]
 pub struct Collections {
@@ -119,25 +123,12 @@ impl Collections {
 }
 
 pub fn subtree_ids(nodes: &[CollectionRecord], id: &str) -> Vec<String> {
-    let mut children: HashMap<&str, Vec<&str>> = HashMap::new();
-    for node in nodes {
-        if let Some(parent) = node.parent_id.as_deref() {
-            children.entry(parent).or_default().push(&node.id);
-        }
-    }
-    let mut out = vec![id.to_owned()];
-    let mut i = 0;
-    while i < out.len() {
-        if let Some(kids) = children.get(out[i].as_str()) {
-            for kid in kids {
-                if !out.iter().any(|seen| seen == kid) {
-                    out.push((*kid).to_owned());
-                }
-            }
-        }
-        i += 1;
-    }
-    out
+    tree::subtree_ids(
+        nodes
+            .iter()
+            .map(|c| (c.id.as_str(), c.parent_id.as_deref())),
+        id,
+    )
 }
 
 pub async fn load(core: &Arc<Core>, account_id: &str) {
@@ -178,7 +169,7 @@ async fn open_names(core: &Arc<Core>, account_id: &str) -> bool {
         pending
             .into_iter()
             .map(|(id, sealed)| {
-                let meta = tree::open_meta(worker.keystore(), &account, &sealed);
+                let meta = seal::open_meta(worker.keystore(), &account, &sealed);
                 (id, (sealed, meta))
             })
             .collect::<Vec<_>>()
