@@ -687,7 +687,7 @@ fn a_tombstone_removes_a_message_from_the_list_and_the_index() {
 
 #[test]
 fn a_cached_attachment_round_trips_and_is_ignored_when_unknown() {
-    use thelemail_store::list::{cached_attachment, store_attachment};
+    use thelemail_store::attachments::{BLOB_CACHE_BYTES, cached_bytes, store_bytes};
 
     let (_dir, path) = temp_db();
     let key = generate_db_key();
@@ -700,9 +700,9 @@ fn a_cached_attachment_round_trips_and_is_ignored_when_unknown() {
         })
         .expect("rowid");
 
-    store_attachment(&conn, "unknown-id", b"nope", "t").expect("store unknown");
+    store_bytes(&conn, "unknown-id", b"nope", "t", BLOB_CACHE_BYTES).expect("store unknown");
     assert!(
-        cached_attachment(&conn, "unknown-id", "t")
+        cached_bytes(&conn, "unknown-id", "t")
             .expect("read")
             .is_none(),
         "bytes must not be stored for an attachment we have no metadata for"
@@ -715,8 +715,8 @@ fn a_cached_attachment_round_trips_and_is_ignored_when_unknown() {
     )
     .expect("metadata");
 
-    store_attachment(&conn, "att-1", b"payload bytes", "t").expect("store");
-    let got = cached_attachment(&conn, "att-1", "t").expect("read");
+    store_bytes(&conn, "att-1", b"payload bytes", "t", BLOB_CACHE_BYTES).expect("store");
+    let got = cached_bytes(&conn, "att-1", "t").expect("read");
     assert_eq!(got.as_deref(), Some(&b"payload bytes"[..]));
 
     conn.execute("DELETE FROM messages WHERE id = 'm1'", [])
@@ -727,6 +727,103 @@ fn a_cached_attachment_round_trips_and_is_ignored_when_unknown() {
     assert_eq!(
         blobs, 0,
         "attachment bytes must cascade away with the message"
+    );
+}
+
+fn attachment_ref(id: &str, ordinal: i64) -> thelemail_store::attachments::AttachmentRef {
+    thelemail_store::attachments::AttachmentRef {
+        id: id.to_owned(),
+        ordinal,
+        pointer_path: format!("/v1/attachments/{id}"),
+        pointer_size: 100,
+        pointer_sha256: None,
+        key_fingerprint: Some("ab".repeat(20)),
+        is_inline: false,
+    }
+}
+
+#[test]
+fn attachment_blobs_evict_least_recently_used_past_the_cap() {
+    use thelemail_store::attachments::{cached_bytes, put_refs_for_message, store_bytes};
+
+    let (_dir, path) = temp_db();
+    let conn = open_account_db(&path, &generate_db_key(), ACCOUNT).expect("open");
+    seed(&conn, "m1", "Files", "a@example.com", "");
+    let refs: Vec<_> = ["a", "b", "c"]
+        .iter()
+        .enumerate()
+        .map(|(i, id)| attachment_ref(id, i as i64))
+        .collect();
+    assert!(put_refs_for_message(&conn, "m1", &refs).expect("refs"));
+
+    store_bytes(&conn, "a", &[1; 40], "100", 100).expect("a");
+    store_bytes(&conn, "b", &[2; 40], "200", 100).expect("b");
+    cached_bytes(&conn, "a", "300").expect("touch a");
+    store_bytes(&conn, "c", &[3; 40], "400", 100).expect("c");
+
+    assert!(cached_bytes(&conn, "b", "500").expect("b").is_none());
+    assert!(cached_bytes(&conn, "a", "500").expect("a").is_some());
+    assert!(cached_bytes(&conn, "c", "500").expect("c").is_some());
+
+    store_bytes(&conn, "b", &[2; 101], "600", 100).expect("oversize");
+    assert!(
+        cached_bytes(&conn, "b", "700").expect("b").is_none(),
+        "a frame larger than the whole cap is never stored"
+    );
+}
+
+#[test]
+fn attachment_refs_keep_loaded_headers_and_drop_vanished_parts() {
+    use thelemail_store::attachments::{
+        AttachmentHeader, BLOB_CACHE_BYTES, cached_bytes, for_message, put_refs_for_message,
+        set_header, store_bytes,
+    };
+
+    let (_dir, path) = temp_db();
+    let conn = open_account_db(&path, &generate_db_key(), ACCOUNT).expect("open");
+    seed(&conn, "m1", "Files", "a@example.com", "");
+
+    assert!(
+        !put_refs_for_message(&conn, "missing", &[attachment_ref("x", 0)]).expect("missing"),
+        "refs for a message outside the mirror are not stored"
+    );
+    assert!(for_message(&conn, "missing").expect("missing").is_none());
+
+    put_refs_for_message(
+        &conn,
+        "m1",
+        &[attachment_ref("a", 0), attachment_ref("b", 1)],
+    )
+    .expect("refs");
+    set_header(
+        &conn,
+        "a",
+        &AttachmentHeader {
+            filename: "plan.png".into(),
+            content_type: "image/png".into(),
+            disposition: "attachment".into(),
+            content_id: None,
+            plaintext_size: 42,
+        },
+    )
+    .expect("header");
+
+    store_bytes(&conn, "a", b"frame", "1", BLOB_CACHE_BYTES).expect("bytes");
+
+    let mut moved = attachment_ref("a", 0);
+    moved.pointer_path = "/v1/attachments/a2".into();
+    put_refs_for_message(&conn, "m1", &[moved]).expect("refs again");
+
+    let got = for_message(&conn, "m1").expect("load").expect("message");
+    assert_eq!(got.len(), 1);
+    assert_eq!(got[0].id, "a");
+    assert_eq!(got[0].filename, "plan.png");
+    assert_eq!(got[0].plaintext_size, 42);
+    assert!(got[0].header_loaded);
+    assert_eq!(got[0].pointer_path, "/v1/attachments/a2");
+    assert!(
+        cached_bytes(&conn, "a", "2").expect("bytes").is_some(),
+        "re-storing a body must not drop cached attachment frames"
     );
 }
 

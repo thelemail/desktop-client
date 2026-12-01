@@ -69,6 +69,11 @@ pub static MIGRATIONS: &[Migration] = &[
         name: "mail_collections",
         up: m0012_mail_collections,
     },
+    Migration {
+        version: 13,
+        name: "attachment_pointers",
+        up: m0013_attachment_pointers,
+    },
 ];
 
 pub fn migrate(conn: &Connection) -> Result<(), StoreError> {
@@ -182,6 +187,18 @@ fn m0012_mail_collections(tx: &Transaction) -> rusqlite::Result<()> {
            sealed_meta TEXT NOT NULL,
            updated_at  TEXT NOT NULL
          ) WITHOUT ROWID;",
+    )
+}
+
+fn m0013_attachment_pointers(tx: &Transaction) -> rusqlite::Result<()> {
+    tx.execute_batch(
+        "DELETE FROM attachment_blobs;
+         DELETE FROM attachments;
+         ALTER TABLE attachments ADD COLUMN pointer_path TEXT NOT NULL DEFAULT '';
+         ALTER TABLE attachments ADD COLUMN pointer_size INTEGER NOT NULL DEFAULT 0;
+         ALTER TABLE attachments ADD COLUMN pointer_sha256 TEXT;
+         ALTER TABLE attachments ADD COLUMN key_fingerprint TEXT;
+         ALTER TABLE attachments ADD COLUMN header_loaded INTEGER NOT NULL DEFAULT 0;",
     )
 }
 

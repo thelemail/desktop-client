@@ -4,6 +4,7 @@ mod dialog;
 mod drawer;
 mod focus;
 pub mod layer;
+mod lightbox;
 mod link;
 mod menu;
 mod popover;
@@ -18,6 +19,7 @@ pub use dialog::{Dialog, DialogField, DialogSize, NARROW, Presentation, Sheet, T
 pub use drawer::Drawer;
 pub use gpui_kit::base::{Align, Placement};
 pub use layer::{Layer, Z_TRANSITION, covered, native_surface};
+pub use lightbox::Lightbox;
 pub use link::{LinkDialog, LinkDialogEvent};
 pub use menu::{Check, ContextMenu, DropdownMenu, MenuEntry, MenuItem};
 pub use popover::Popover;

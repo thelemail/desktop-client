@@ -1,4 +1,5 @@
 mod actions;
+mod attachments;
 mod blitz_body;
 mod bodies;
 mod find;
@@ -8,6 +9,7 @@ mod snooze;
 mod surface;
 mod toolbar;
 mod view;
+mod viewer;
 mod web_body;
 #[cfg(target_os = "macos")]
 mod web_mac;
@@ -117,6 +119,7 @@ struct Open {
     started: Instant,
     painted: bool,
     surfaces: HashMap<surface::SurfaceKey, bodies::Mounted>,
+    attachments: HashMap<String, attachments::Listing>,
 }
 
 impl Open {
@@ -143,6 +146,7 @@ impl Open {
             started: Instant::now(),
             painted: false,
             surfaces: HashMap::new(),
+            attachments: HashMap::new(),
         }
     }
 
@@ -179,6 +183,7 @@ pub struct Reader {
     link_pill: Option<String>,
     find: Option<find::FindBar>,
     printer: Option<print::Printer>,
+    viewer: Option<viewer::Viewer>,
     retired: Vec<Arc<gpui_kit::RenderImage>>,
     _events: Subscription,
     _tick: Task<()>,
@@ -276,6 +281,7 @@ impl Reader {
             link_pill: None,
             find: None,
             printer: None,
+            viewer: None,
             retired: Vec::new(),
             _events: events,
             _tick: tick,
@@ -352,6 +358,7 @@ impl Reader {
         self.refresh = None;
         self.picker = None;
         self.find = None;
+        self.close_viewer(cx);
         self.link_pill = None;
         self.web_hover = None;
         match id {
@@ -864,6 +871,7 @@ impl Render for Reader {
             self.reopen(window, cx);
         }
         self.ensure_bodies(window, cx);
+        self.ensure_attachments(window, cx);
         self.ensure_trust(window, cx);
         if self.open.as_ref().is_some_and(|o| !o.marked) {
             self.schedule_mark(window, cx);
@@ -873,6 +881,7 @@ impl Render for Reader {
         self.drop_retired(window, cx);
         let theme = *cx.tokens();
         let content = view::render(self, theme, window, cx);
+        let viewer = viewer::render(self, theme, window, cx);
         web_body::frame(self, theme, window, cx);
         div()
             .id("mail-reader")
@@ -890,5 +899,6 @@ impl Render for Reader {
                 }
             }))
             .child(content)
+            .children(viewer)
     }
 }

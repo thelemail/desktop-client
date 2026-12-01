@@ -1,6 +1,7 @@
 pub mod account;
 pub mod accounts;
 pub mod api;
+pub mod attachments;
 pub mod avatars;
 pub mod boot;
 pub mod collections;
@@ -47,6 +48,7 @@ use tokio::sync::broadcast;
 use crate::account::Account;
 use crate::accounts::Accounts;
 use crate::api::{Api, Auth};
+use crate::attachments::Attachments;
 use crate::avatars::Avatars;
 use crate::collections::Collections;
 use crate::counts::Counts;
@@ -133,6 +135,7 @@ pub struct Core {
     realtime: Realtime,
     settings: Settings,
     avatars: Avatars,
+    attachments: Attachments,
     readiness: Tracker,
     counts: Counts,
     drafts: Drafts,
@@ -160,6 +163,7 @@ impl Core {
             realtime: Realtime::default(),
             settings: Settings::load(paths::data_root().join("settings.json")),
             avatars: Avatars::default(),
+            attachments: Attachments::default(),
             readiness: Tracker::default(),
             counts: Counts::default(),
             drafts: Drafts::default(),
@@ -208,6 +212,10 @@ impl Core {
 
     pub fn avatars(&self) -> &Avatars {
         &self.avatars
+    }
+
+    pub fn attachments(&self) -> &Attachments {
+        &self.attachments
     }
 
     pub fn readiness(&self) -> &Tracker {
@@ -296,9 +304,13 @@ impl Core {
                     account_id.clone(),
                 ));
             }
-            Broadcast::Locked { account_id, .. } => self.avatars.forget(account_id),
+            Broadcast::Locked { account_id, .. } => {
+                self.avatars.forget(account_id);
+                self.attachments.forget(account_id);
+            }
             Broadcast::Cleared { account_id } => {
                 self.avatars.forget(account_id);
+                self.attachments.forget(account_id);
                 self.account.forget(account_id);
                 self.readiness.forget(account_id);
                 self.counts.forget(account_id);
@@ -309,6 +321,7 @@ impl Core {
             }
             Broadcast::ClearedAll => {
                 self.avatars.forget_all();
+                self.attachments.forget_all();
                 self.account.forget_all();
                 self.readiness.forget_all();
                 self.counts.forget_all();

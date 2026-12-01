@@ -5,7 +5,7 @@ use thelemail_store::list::MirrorMessage;
 use super::row::{self, MailRow, Preview, PreviewRecipient, PreviewSender};
 use crate::Core;
 use crate::api::ApiError;
-use crate::api::messages::{self, AttestedSender, MessageDetail};
+use crate::api::messages::{self, AttachmentDetail, AttestedSender, BlobPointer, MessageDetail};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ThreadEntry {
@@ -49,7 +49,17 @@ fn detail_from_mirror(m: &MirrorMessage) -> MessageDetail {
         attachments: m
             .attachments
             .iter()
-            .map(|_| serde_json::Value::Null)
+            .map(|a| AttachmentDetail {
+                id: a.id.clone(),
+                ordinal: a.ordinal,
+                pointer: BlobPointer {
+                    path: a.pointer_path.clone(),
+                    size_bytes: a.pointer_size,
+                    sha256: a.pointer_sha256.clone(),
+                    key_fingerprint: a.key_fingerprint.clone(),
+                },
+                is_inline: a.is_inline,
+            })
             .collect(),
         encrypted: m.encrypted,
         signature_status: m.signature_status.clone(),

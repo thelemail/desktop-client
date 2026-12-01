@@ -78,15 +78,50 @@ mod platform {
     }
 }
 
+const MAX_NAME_BYTES: usize = 255;
+const MAX_EXTENSION_BYTES: usize = 16;
+const RESERVED: &[&str] = &[
+    "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8",
+    "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+];
+
+fn invisible(c: char) -> bool {
+    matches!(
+        c,
+        '\u{00AD}'
+            | '\u{061C}'
+            | '\u{180E}'
+            | '\u{200B}'..='\u{200F}'
+            | '\u{202A}'..='\u{202E}'
+            | '\u{2060}'..='\u{2069}'
+            | '\u{FEFF}'
+    )
+}
+
+fn refused(c: char) -> bool {
+    matches!(c, '/' | '\\' | '\0')
+        || c.is_control()
+        || invisible(c)
+        || (cfg!(windows) && matches!(c, ':' | '*' | '?' | '"' | '<' | '>' | '|'))
+}
+
+fn truncated(name: &str) -> String {
+    if name.len() <= MAX_NAME_BYTES {
+        return name.to_owned();
+    }
+    let ext = match name.rfind('.') {
+        Some(dot) if dot > 0 && name.len() - dot <= MAX_EXTENSION_BYTES + 1 => &name[dot..],
+        _ => "",
+    };
+    let mut stem_end = MAX_NAME_BYTES - ext.len();
+    while !name.is_char_boundary(stem_end) {
+        stem_end -= 1;
+    }
+    format!("{}{ext}", name[..stem_end].trim_end())
+}
+
 pub fn safe_filename(raw: &str) -> String {
-    let cleaned: String = raw
-        .chars()
-        .filter(|c| !matches!(c, '/' | '\\' | '\0'))
-        .filter(|c| {
-            !cfg!(windows)
-                || !(c.is_control() || matches!(c, ':' | '*' | '?' | '"' | '<' | '>' | '|'))
-        })
-        .collect();
+    let cleaned: String = raw.chars().filter(|c| !refused(*c)).collect();
     let trimmed = cleaned.trim().trim_start_matches('.');
     let trimmed = if cfg!(windows) {
         trimmed.trim_end_matches(['.', ' '])
@@ -94,15 +129,22 @@ pub fn safe_filename(raw: &str) -> String {
         trimmed
     };
     if trimmed.is_empty() {
-        "attachment".to_owned()
+        return "attachment".to_owned();
+    }
+    let stem = trimmed.split('.').next().unwrap_or_default().trim_end();
+    let name = if cfg!(windows) && RESERVED.iter().any(|r| r.eq_ignore_ascii_case(stem)) {
+        format!("_{trimmed}")
     } else {
         trimmed.to_owned()
-    }
+    };
+    truncated(&name)
 }
 
-pub fn save_bytes(path: &std::path::Path, bytes: &[u8]) -> Result<(), String> {
-    std::fs::write(path, bytes).map_err(|e| e.to_string())
+pub fn save_marked(target: &std::path::Path, payload: &[u8]) -> Result<(), String> {
+    mark::save(target, payload).map_err(|e| e.to_string())
 }
+
+mod mark;
 
 #[cfg(test)]
 mod tests {
@@ -127,6 +169,36 @@ mod tests {
                 "{refused} must not open"
             );
         }
+    }
+
+    #[test]
+    fn invisible_and_control_characters_never_reach_a_filename() {
+        assert_eq!(safe_filename("invoice\u{202E}fdp.exe"), "invoicefdp.exe");
+        assert_eq!(safe_filename("a\u{200B}b\u{2066}c\u{FEFF}.txt"), "abc.txt");
+        assert_eq!(safe_filename("line\nbreak\t.txt"), "linebreak.txt");
+        assert_eq!(safe_filename("\u{202E}"), "attachment");
+    }
+
+    #[test]
+    fn long_names_are_cut_to_255_bytes_keeping_the_extension() {
+        let long = format!("{}.pdf", "é".repeat(200));
+        let got = safe_filename(&long);
+        assert!(got.len() <= 255, "{}", got.len());
+        assert!(got.ends_with("é.pdf"));
+
+        let odd = format!("{}.{}", "a".repeat(300), "b".repeat(40));
+        let got = safe_filename(&odd);
+        assert_eq!(got.len(), 255);
+        assert!(got.starts_with("aaa"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn device_names_are_never_saved_as_is() {
+        assert_eq!(safe_filename("CON"), "_CON");
+        assert_eq!(safe_filename("nul.txt"), "_nul.txt");
+        assert_eq!(safe_filename("com1.tar.gz"), "_com1.tar.gz");
+        assert_eq!(safe_filename("console.txt"), "console.txt");
     }
 
     #[cfg(windows)]

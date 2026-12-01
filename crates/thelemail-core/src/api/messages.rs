@@ -4,6 +4,30 @@ use serde::{Deserialize, Serialize};
 
 use super::{Api, ApiError, Call};
 
+#[derive(Debug, Clone, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BlobPointer {
+    pub path: String,
+    #[serde(default)]
+    pub size_bytes: i64,
+    #[serde(default)]
+    pub sha256: Option<String>,
+    #[serde(default)]
+    pub key_fingerprint: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AttachmentDetail {
+    pub id: String,
+    #[serde(default)]
+    pub ordinal: i64,
+    #[serde(default)]
+    pub pointer: BlobPointer,
+    #[serde(default)]
+    pub is_inline: bool,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
 pub struct CollectionUnread {
     pub direct: u64,
@@ -135,7 +159,7 @@ pub struct MessageDetail {
     #[serde(default)]
     pub label_ids: Vec<String>,
     #[serde(default)]
-    pub attachments: Vec<serde_json::Value>,
+    pub attachments: Vec<AttachmentDetail>,
     #[serde(default)]
     pub encrypted: bool,
     #[serde(default)]
@@ -173,7 +197,7 @@ impl MessageDetail {
             read: self.read,
             stored_at: self.stored_at.clone(),
             body_size_bytes: 0,
-            attachment_count: self.attachments.len() as i64,
+            attachment_count: self.attachments.iter().filter(|a| !a.is_inline).count() as i64,
             thread_root_id: self.thread_root_id.clone(),
             thread_count: self.thread_count,
             folder_id: self.folder_id.clone(),
