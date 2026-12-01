@@ -1,0 +1,17 @@
+[package]
+name = "thelemail-preview"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "thelemail-preview"
+path = "src/main.rs"
+
+[dependencies]
+hayro = "0.9"
+thelemail-preview-proto = { path = "../thelemail-preview-proto" }
+
+[target."cfg(unix)".dependencies]
+libc = "0.2"
