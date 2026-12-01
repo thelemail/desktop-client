@@ -611,7 +611,7 @@ impl CollectionsPane {
         let entry = row.entry.clone();
         let has_kids = model.parents.contains(&entry.node.id);
         let this = cx.entity().downgrade();
-        let mut out = vec![MenuEntry::label(entry.path.clone())];
+        let mut out = vec![MenuEntry::title(entry.path.clone())];
         if has_kids {
             let open = entry.clone();
             let weak = this.clone();
