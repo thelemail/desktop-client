@@ -454,6 +454,10 @@ fn content(
                     window,
                     cx,
                 )))
+                .children(
+                    attachments::list(reader, &row.id, theme, window, cx)
+                        .map(|list| div().mt(px(18.0)).child(list)),
+                )
         }
     };
     if present::caps_for(&reader.folder).reply && !pending {
