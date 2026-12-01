@@ -112,7 +112,12 @@ pub fn picker_popover(
     let open = reader.picker_open(kind, &key);
     let body = open.then(|| match kind {
         PickerKind::Snooze => snooze::content(reader, theme, cx),
-        _ => picker::content(reader, theme, cx),
+        _ => reader
+            .picker
+            .as_ref()
+            .and_then(|p| p.collection.clone())
+            .map(|entity| entity.into_any_element())
+            .unwrap_or_else(|| div().into_any_element()),
     });
     let this = cx.entity().downgrade();
     Popover::new(id)
@@ -121,7 +126,7 @@ pub fn picker_popover(
                 if want {
                     r.open_picker(kind, target.clone(), window, cx);
                 } else {
-                    r.close_picker(cx);
+                    r.close_picker(window, cx);
                 }
             })
             .ok();

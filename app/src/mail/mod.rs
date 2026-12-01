@@ -2,6 +2,7 @@ mod collections;
 mod folders;
 mod list;
 mod names;
+mod picker;
 pub(crate) mod reader;
 mod sidebar;
 mod top_bar;
