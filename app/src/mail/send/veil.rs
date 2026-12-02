@@ -1,0 +1,61 @@
+use gpui_kit::{App, IntoElement, ParentElement, RenderOnce, Styled, Window, div, px};
+use thelemail_i18n::m;
+use thelemail_ui::spinner::Spinner;
+use thelemail_ui::theme::{ActiveTokens, Theme};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
+
+#[derive(IntoElement, Default)]
+pub struct SendingVeil {
+    theme: Option<Theme>,
+}
+
+impl SendingVeil {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn theme(mut self, theme: Theme) -> Self {
+        self.theme = Some(theme);
+        self
+    }
+}
+
+impl RenderOnce for SendingVeil {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = self.theme.unwrap_or(*cx.tokens());
+        let c = |t| theme.color(t);
+        let sans = |size: f32| {
+            div()
+                .font_family(FONT_SANS.name)
+                .text_size(px(size * FONT_SANS.size_adjust))
+        };
+        div()
+            .absolute()
+            .inset_0()
+            .flex()
+            .flex_col()
+            .items_center()
+            .justify_center()
+            .gap(px(13.0))
+            .p(px(32.0))
+            .bg(c(ColorToken::Surface).opacity(0.88))
+            .child(
+                Spinner::new("sending-veil", 34.0, c(ColorToken::Primary))
+                    .ring(c(ColorToken::Pine100)),
+            )
+            .child(
+                sans(16.0)
+                    .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+                    .text_color(c(ColorToken::FgStrong))
+                    .child(m::mail_sending_title()),
+            )
+            .child(
+                sans(12.5)
+                    .max_w(px(12.5 * 0.5 * 40.0))
+                    .text_center()
+                    .line_height(px(12.5 * 1.55))
+                    .text_color(c(ColorToken::FgMuted))
+                    .child(m::mail_sending_detail()),
+            )
+    }
+}

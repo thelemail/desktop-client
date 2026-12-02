@@ -54,6 +54,8 @@ mod field_gallery;
 #[cfg(debug_assertions)]
 mod overlay_gallery;
 #[cfg(debug_assertions)]
+mod send_gallery;
+#[cfg(debug_assertions)]
 mod states_gallery;
 #[cfg(debug_assertions)]
 mod trust_gallery;

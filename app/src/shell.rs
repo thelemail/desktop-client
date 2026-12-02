@@ -41,6 +41,8 @@ use crate::router::{AccountPage, AuthPage, Route};
 use crate::router::{DebugPage, GalleryTab};
 use crate::screens;
 #[cfg(debug_assertions)]
+use crate::send_gallery::SendGallery;
+#[cfg(debug_assertions)]
 use crate::states_gallery::StatesGallery;
 use crate::switcher::{self, AccountSwitcher};
 #[cfg(debug_assertions)]
@@ -84,6 +86,8 @@ pub struct Shell {
     editor: Option<Entity<EditorGallery>>,
     #[cfg(debug_assertions)]
     trust: Option<Entity<TrustGallery>>,
+    #[cfg(debug_assertions)]
+    send: Option<Entity<SendGallery>>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -143,6 +147,8 @@ impl Shell {
             editor: None,
             #[cfg(debug_assertions)]
             trust: None,
+            #[cfg(debug_assertions)]
+            send: None,
             _subscriptions: subscriptions,
         }
     }
@@ -250,6 +256,14 @@ impl Render for Shell {
                 .get_or_insert_with(|| cx.new(|_| TrustGallery::new()))
                 .clone();
             return root.child(trust);
+        }
+        #[cfg(debug_assertions)]
+        if route == Route::Debug(DebugPage::Tokens(GalleryTab::Send)) {
+            let send = self
+                .send
+                .get_or_insert_with(|| cx.new(|_| SendGallery::new()))
+                .clone();
+            return root.child(send);
         }
         #[cfg(debug_assertions)]
         if route == Route::Debug(DebugPage::Tokens(GalleryTab::Editor)) {
