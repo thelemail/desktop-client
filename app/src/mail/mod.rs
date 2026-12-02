@@ -4,6 +4,7 @@ mod list;
 mod names;
 mod picker;
 pub(crate) mod reader;
+pub(crate) mod send;
 mod sidebar;
 mod top_bar;
 pub(crate) mod trust;

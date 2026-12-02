@@ -461,3 +461,58 @@ fn a_rotation_keeps_old_mail_readable_and_survives_stay_unlocked() {
     assert_eq!(signed["keyFingerprintHex"], new_fp.as_str());
     ks.clear(&account_id);
 }
+
+fn external_key(name: &str) -> String {
+    std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures/send/keys")
+            .join(name),
+    )
+    .expect("external key fixture")
+}
+
+fn encrypt_external(ks: &Keystore, account_id: &str, keys: Vec<String>) -> Value {
+    json_of(ks.encrypt_to_keys(EncryptToKeysArgs {
+        account_id: account_id.to_owned(),
+        scope: MailScope::External,
+        recipient_public_keys_armored: keys,
+        plaintext: b"Content-Type: text/plain\r\n\r\nhello\r\n".to_vec(),
+        sign_with_vault_key: true,
+        alias_id: None,
+    }))
+}
+
+#[test]
+fn an_external_send_names_the_key_without_the_modern_profile() {
+    let server = OpaqueServer::start();
+    let ks = Keystore::new();
+    let account_id = new_account_id();
+    register(&ks, &server, &account_id);
+
+    let v6 = external_key("v6.asc");
+    let v4 = external_key("v4-seipdv1.asc");
+
+    let sealed = encrypt_external(&ks, &account_id, vec![v6.clone()]);
+    assert_eq!(sealed["ok"], true, "{sealed}");
+    assert!(
+        sealed["armored"]
+            .as_str()
+            .unwrap()
+            .starts_with("-----BEGIN PGP MESSAGE-----")
+    );
+
+    let refused = encrypt_external(&ks, &account_id, vec![v6, v4]);
+    assert_eq!(refused["ok"], false);
+    assert_eq!(refused["code"], "external_profile_required");
+    assert_eq!(refused["recipientIndex"], 1);
+
+    let storage = json_of(ks.encrypt_to_keys(EncryptToKeysArgs {
+        account_id: account_id.clone(),
+        scope: MailScope::Storage,
+        recipient_public_keys_armored: vec![external_key("v4-seipdv1.asc")],
+        plaintext: b"x".to_vec(),
+        sign_with_vault_key: true,
+        alias_id: None,
+    }));
+    assert!(storage.get("recipientIndex").is_none(), "{storage}");
+}

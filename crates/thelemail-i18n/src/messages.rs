@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3904;
+pub const KEY_COUNT: usize = 3906;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -21055,6 +21055,35 @@ pub fn mail_send_err_unlock() -> &'static str {
         Locale::De => "Tresor entsperren",
         Locale::Fr => "Déverrouiller le coffre-fort",
         Locale::Pt => "Desbloquear cofre",
+    }
+}
+pub fn mail_send_err_unsupported_text(email: impl std::fmt::Display) -> Rich {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
+    match locale() {
+        Locale::En => Rich::template(
+            "<code>{email}</code> uses an older type of encryption key that Thelemail doesn't send to yet, so nothing was sent. Remove the recipient or send to another address.",
+            args,
+        ),
+        Locale::De => Rich::template(
+            "<code>{email}</code> verwendet einen älteren Schlüsseltyp, an den Thelemail noch nicht verschlüsselt sendet. Es wurde nichts gesendet. Entfernen Sie den Empfänger oder senden Sie an eine andere Adresse.",
+            args,
+        ),
+        Locale::Fr => Rich::template(
+            "<code>{email}</code> utilise un type de clé de chiffrement plus ancien vers lequel Thelemail n’envoie pas encore, rien n’a donc été envoyé. Retirez le destinataire ou écrivez à une autre adresse.",
+            args,
+        ),
+        Locale::Pt => Rich::template(
+            "<code>{email}</code> usa um tipo de chave de cifragem mais antigo para o qual o Thelemail ainda não envia, por isso nada foi enviado. Remova o destinatário ou envie para outro endereço.",
+            args,
+        ),
+    }
+}
+pub fn mail_send_err_unsupported_title() -> &'static str {
+    match locale() {
+        Locale::En => "This recipient's key is too old to encrypt to",
+        Locale::De => "Der Schlüssel dieses Empfängers ist zu alt",
+        Locale::Fr => "La clé de ce destinataire est trop ancienne",
+        Locale::Pt => "A chave deste destinatário é demasiado antiga",
     }
 }
 pub fn mail_send_err_wait_hours(count: u64) -> String {

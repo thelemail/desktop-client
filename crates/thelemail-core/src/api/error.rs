@@ -55,6 +55,7 @@ error_codes! {
     StaleRevision => "stale_revision",
     SharedAliasKeyStale => "shared_alias_key_stale",
     AccountKeyStale => "account_key_stale",
+    ExternalKeyUnusable => "external_key_unusable",
     KeyRotationUnavailable => "key_rotation_unavailable",
     KeyTransitionInvalid => "key_transition_invalid",
     InviteeNotFound => "invitee_not_found",

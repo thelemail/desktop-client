@@ -1,10 +1,13 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
+use futures_util::future::join_all;
 use thelemail_keystore::{AccountKeyList, LoadAccountKeysArgs};
+use thelemail_mime::Party;
 
 use super::error::SendError;
+use super::external::{ExternalSendOptions, resolve_external_keys, send_external};
 use super::internal::{
     ComposeInput, InternalSendOptions, SendingAccount, normalise_email, send_internal,
 };
@@ -13,6 +16,7 @@ use super::resolve::AcceptedKeys;
 use crate::Core;
 use crate::CoreEvent;
 use crate::api::send::InternalSendResponse;
+use crate::api::submission::SubmitMessageResponse;
 use crate::api::{ApiError, Call};
 use crate::recipient::canonical;
 use crate::trust::enc::Approved;
@@ -28,7 +32,7 @@ pub enum RecipientClass {
 #[derive(Debug, Clone, Default)]
 pub struct DispatchOptions {
     pub accepted_keys: AcceptedKeys,
-    pub approved: HashMap<String, Approved>,
+    pub approved: Option<HashMap<String, Approved>>,
 }
 
 type ClassCache = Mutex<HashMap<(String, String), (RecipientClass, Instant)>>;
@@ -78,12 +82,97 @@ async fn reload_account_keys(core: &Arc<Core>, account_id: &str) -> Result<(), S
         .map_err(|_| SendError::Locked { alias: false })
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Sent {
+    pub message_id: String,
+    pub scheduled_at: Option<String>,
+    pub scheduled_send_id: Option<String>,
+}
+
+impl From<InternalSendResponse> for Sent {
+    fn from(r: InternalSendResponse) -> Self {
+        Self {
+            message_id: r.message_id,
+            scheduled_at: r.scheduled_at,
+            scheduled_send_id: r.scheduled_send_id,
+        }
+    }
+}
+
+impl From<SubmitMessageResponse> for Sent {
+    fn from(r: SubmitMessageResponse) -> Self {
+        Self {
+            message_id: r.message_id,
+            scheduled_at: r.scheduled_at,
+            scheduled_send_id: r.scheduled_send_id,
+        }
+    }
+}
+
+async fn send_mixed(
+    core: &Arc<Core>,
+    account: &SendingAccount,
+    input: &ComposeInput,
+    opts: &DispatchOptions,
+    classes: &HashMap<String, RecipientClass>,
+) -> Result<Sent, SendError> {
+    if input.scheduled_at.as_deref().is_some_and(|s| !s.is_empty()) {
+        return Err(SendError::ScheduleUnsupported);
+    }
+    let internal: HashSet<String> = classes
+        .iter()
+        .filter(|(_, c)| **c == RecipientClass::Internal)
+        .map(|(a, _)| a.clone())
+        .collect();
+    let external_only = |list: &[Party]| -> Vec<Party> {
+        list.iter()
+            .filter(|p| {
+                classes.get(&normalise_email(&p.address)) == Some(&RecipientClass::External)
+            })
+            .cloned()
+            .collect()
+    };
+    let to = external_only(&input.to);
+    let cc = external_only(&input.cc);
+    let bcc = external_only(&input.bcc);
+    let everyone: Vec<Party> = to.iter().chain(&cc).chain(&bcc).cloned().collect();
+    let resolved =
+        resolve_external_keys(core, &account.account_id, &everyone, opts.approved.as_ref()).await?;
+    let sent = send_internal(
+        core,
+        account,
+        input,
+        &InternalSendOptions {
+            accepted_keys: opts.accepted_keys.clone(),
+            deliver_only: Some(internal),
+        },
+    )
+    .await?;
+    send_external(
+        core,
+        account,
+        &ComposeInput {
+            to,
+            cc,
+            bcc,
+            ..input.clone()
+        },
+        &ExternalSendOptions {
+            approved: None,
+            resolved: Some(resolved),
+            sent_message_id: Some(sent.message_id.clone()),
+        },
+    )
+    .await?;
+    Ok(sent.into())
+}
+
 async fn dispatch_once(
     core: &Arc<Core>,
     account: &SendingAccount,
     input: &ComposeInput,
     opts: &DispatchOptions,
-) -> Result<InternalSendResponse, SendError> {
+) -> Result<Sent, SendError> {
     let all: Vec<String> = input
         .to
         .iter()
@@ -100,24 +189,42 @@ async fn dispatch_once(
             unique.push(a);
         }
     }
-    let mut external: Vec<String> = Vec::new();
-    for address in &unique {
-        if classify_address(core, &account.account_id, address).await? == RecipientClass::External {
-            external.push(address.clone());
-        }
+    let found = join_all(
+        unique
+            .iter()
+            .map(|address| classify_address(core, &account.account_id, address)),
+    )
+    .await;
+    let mut classes: HashMap<String, RecipientClass> = HashMap::new();
+    for (address, class) in unique.iter().zip(found) {
+        classes.insert(address.clone(), class?);
     }
-    if let Some(address) = external
-        .iter()
-        .find(|a| opts.approved.get(*a) == Some(&Approved::Internal))
-    {
+    if let Some(address) = unique.iter().find(|a| {
+        classes.get(*a) == Some(&RecipientClass::External)
+            && opts.approved.as_ref().and_then(|m| m.get(*a)) == Some(&Approved::Internal)
+    }) {
         return Err(SendError::EncryptionDowngrade {
             address: address.clone(),
         });
     }
-    if !external.is_empty() {
-        return Err(SendError::ExternalUnsupported {
-            addresses: external,
-        });
+    let has_internal = classes.values().any(|c| *c == RecipientClass::Internal);
+    let has_external = classes.values().any(|c| *c == RecipientClass::External);
+    if has_internal && has_external {
+        return send_mixed(core, account, input, opts, &classes).await;
+    }
+    if has_external {
+        return send_external(
+            core,
+            account,
+            input,
+            &ExternalSendOptions {
+                approved: opts.approved.clone(),
+                resolved: None,
+                sent_message_id: None,
+            },
+        )
+        .await
+        .map(Sent::from);
     }
     send_internal(
         core,
@@ -129,6 +236,7 @@ async fn dispatch_once(
         },
     )
     .await
+    .map(Sent::from)
 }
 
 pub async fn dispatch_send(
@@ -136,7 +244,7 @@ pub async fn dispatch_send(
     account: &SendingAccount,
     input: &ComposeInput,
     opts: &DispatchOptions,
-) -> Result<InternalSendResponse, SendError> {
+) -> Result<Sent, SendError> {
     let sent = match dispatch_once(core, account, input, opts).await {
         Err(SendError::AliasKeyStale) if input.from_alias_id.is_some() => {
             load_alias_keys(core, &account.account_id).await?;

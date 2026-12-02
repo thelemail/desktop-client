@@ -9,8 +9,11 @@ use super::preview::{PreviewInput, build_preview, encode};
 use crate::api::ApiError;
 use crate::compose::signature::{ImageSource, OpenedImage, pack_body_for_send};
 
+mod external;
 mod flow;
 mod submission;
+mod vectors;
+mod view;
 
 const VECTORS: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),

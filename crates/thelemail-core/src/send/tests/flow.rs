@@ -18,17 +18,17 @@ use crate::stub::{error, json as reply};
 
 const RECIPIENT_ACCOUNT: &str = "4b1f2c3d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
 
-fn decode(v: &Value) -> Vec<u8> {
+pub(super) fn decode(v: &Value) -> Vec<u8> {
     STANDARD.decode(v.as_str().expect("b64")).expect("b64")
 }
 
-fn header<'a>(mime: &'a str, name: &str) -> Option<&'a str> {
+pub(super) fn header<'a>(mime: &'a str, name: &str) -> Option<&'a str> {
     let head = mime.split("\r\n\r\n").next()?;
     head.split("\r\n")
         .find_map(|l| l.strip_prefix(&format!("{name}: ")))
 }
 
-fn confirm(core: &crate::Core, account: &str) {
+pub(super) fn confirm(core: &crate::Core, account: &str) {
     let GetPublicKeyResponse::Ok { fingerprint, .. } = core.keystore().get_public_key(account)
     else {
         panic!("locked")
@@ -224,7 +224,7 @@ async fn an_internal_send_seals_every_copy_and_posts_one_request() {
 }
 
 #[tokio::test]
-async fn a_missing_account_is_external_and_is_not_sent_yet() {
+async fn a_missing_account_is_external_and_an_internal_approval_is_a_downgrade() {
     let (stub, core, account) = rig(|seen, _| match seen.path.as_str() {
         "/v1/accounts/lookup" => error("404 Not Found", "not_found"),
         _ => error("500 Internal Server Error", "internal_error"),
@@ -250,18 +250,11 @@ async fn a_missing_account_is_external_and_is_not_sent_yet() {
         subject: "x".into(),
         ..ComposeInput::default()
     };
-    let refused = dispatch_send(&core, &sending, &input, &DispatchOptions::default()).await;
-    assert_eq!(
-        refused,
-        Err(SendError::ExternalUnsupported {
-            addresses: vec!["someone@example.org".into()]
-        })
-    );
     let approved = DispatchOptions {
-        approved: HashMap::from([(
+        approved: Some(HashMap::from([(
             "someone@example.org".to_owned(),
             crate::trust::enc::Approved::Internal,
-        )]),
+        )])),
         ..DispatchOptions::default()
     };
     assert_eq!(
@@ -271,6 +264,7 @@ async fn a_missing_account_is_external_and_is_not_sent_yet() {
         })
     );
     assert_eq!(stub.hits("/v1/messages"), 0);
+    assert_eq!(stub.hits("/v1/external-keys/lookup"), 0);
 }
 
 #[tokio::test]
