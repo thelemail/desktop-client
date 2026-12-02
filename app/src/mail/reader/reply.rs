@@ -31,6 +31,7 @@ pub enum ForwardOpen {
 
 pub(super) struct ReplyBox {
     id: String,
+    thread: String,
     compose: Entity<Compose>,
     view: Entity<ReplyView>,
     expanded: bool,
@@ -180,7 +181,10 @@ impl Reader {
         let Some(start) = self.reply_start(mode, draft_id, focus, cx) else {
             return;
         };
-        let Some(id) = self.open.as_ref().map(|o| o.id.clone()) else {
+        let Some((id, thread)) = self.open.as_ref().map(|o| {
+            let thread = o.row.as_ref().map_or(o.id.as_str(), |r| r.thread_key());
+            (o.id.clone(), thread.to_owned())
+        }) else {
             return;
         };
         let account = self.account_id.clone();
@@ -191,6 +195,7 @@ impl Reader {
         });
         self.reply = Some(ReplyBox {
             id,
+            thread,
             compose,
             view,
             expanded: false,
@@ -287,15 +292,24 @@ impl Reader {
             }
             ComposeEvent::Pane(next) => save_pane(*next, cx),
             ComposeEvent::Sent { archive, .. } => {
-                let id = self.reply.take().map(|b| b.id);
+                let sent = self.reply.take();
                 window.focus(&self.heading, cx);
                 let core = Self::core(cx);
+                let ids = sent.map(|b| {
+                    let conversation = core
+                        .mailbox()
+                        .find_thread(&self.account_id, &b.thread)
+                        .map_or_else(|| b.id.clone(), |row| row.id);
+                    (b.id, conversation)
+                });
                 {
                     let _guard = cx.global::<Services>().runtime().enter();
                     mailbox::refresh_soon(&core, &self.account_id);
                 }
-                match id {
-                    Some(id) if *archive => actions::archive_replied(self, &id, window, cx),
+                match ids {
+                    Some((open, conversation)) if *archive => {
+                        actions::archive_replied(self, &open, &conversation, window, cx)
+                    }
                     _ => {
                         Toasts::push(window, cx, Toast::success(m::mail_toast_reply_sent()));
                         self.refresh_thread(cx);

@@ -251,6 +251,18 @@ impl Mailbox {
         .flatten()
     }
 
+    pub fn find_thread(&self, account_id: &str, key: &str) -> Option<MailRow> {
+        self.read(account_id, |b| {
+            b.streams
+                .values()
+                .flat_map(|s| s.rows.iter())
+                .chain(b.pinned.iter())
+                .find(|r| r.thread_key() == key)
+                .cloned()
+        })
+        .flatten()
+    }
+
     pub fn pinned(&self, account_id: &str) -> Option<MailRow> {
         self.read(account_id, |b| b.pinned.clone()).flatten()
     }
@@ -329,17 +341,23 @@ impl Mailbox {
 }
 
 pub async fn reopen_locked(core: Arc<Core>, account_id: String) {
-    reopen_where(&core, &account_id, MailRow::is_locked).await;
+    reopen_where(&core, &account_id, |s| {
+        s.rows.iter().any(MailRow::is_locked)
+    })
+    .await;
 }
 
 pub async fn reopen_sealed(core: Arc<Core>, account_id: String) {
-    reopen_where(&core, &account_id, MailRow::waits_for_key).await;
+    reopen_where(&core, &account_id, |s| {
+        s.loading || s.rows.iter().any(MailRow::waits_for_key)
+    })
+    .await;
 }
 
-async fn reopen_where(core: &Arc<Core>, account_id: &str, sealed: fn(&MailRow) -> bool) {
-    let found = core.mailbox().with_book(account_id, |b| {
-        b.streams.values().any(|s| s.rows.iter().any(sealed))
-    });
+async fn reopen_where(core: &Arc<Core>, account_id: &str, stale: fn(&Stream) -> bool) {
+    let found = core
+        .mailbox()
+        .with_book(account_id, |b| b.streams.values().any(stale));
     if found {
         refresh_loaded(core, account_id).await;
     }

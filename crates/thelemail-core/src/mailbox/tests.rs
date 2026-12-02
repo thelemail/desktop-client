@@ -328,6 +328,20 @@ async fn rows_without_a_preview_are_not_refetched_after_the_account_keys_change(
 }
 
 #[tokio::test]
+async fn a_conversation_is_found_by_its_thread_key_whichever_row_stands_for_it() {
+    let rig = Rig::new().await;
+    rig.script
+        .on("GET", "/v1/messages?", page(&[row("a"), row("b")], None));
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    let mailbox = rig.core.mailbox();
+    assert_eq!(
+        mailbox.find_thread(ACCOUNT, "b").map(|r| r.id),
+        Some("b".into())
+    );
+    assert_eq!(mailbox.find_thread(ACCOUNT, "gone"), None);
+}
+
+#[tokio::test]
 async fn a_moved_row_stays_findable_for_undo_after_its_own_realtime_echo() {
     let rig = Rig::new().await;
     rig.script

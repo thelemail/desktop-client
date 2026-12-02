@@ -212,15 +212,16 @@ pub fn move_to(
 
 pub fn archive_replied(
     reader: &mut Reader,
-    id: &str,
+    open: &str,
+    conversation: &str,
     window: &mut Window,
     cx: &mut Context<Reader>,
 ) {
-    advance(reader, id, cx);
+    advance(reader, open, cx);
     run(
         reader,
         Verb::Archive,
-        id,
+        conversation,
         m::mail_err_archive(),
         Some(m::mail_toast_reply_sent_archived().to_owned()),
         window,
