@@ -727,8 +727,14 @@ fn place(reader: &mut Reader, key: &SurfaceKey, live: bool, geometry: Geometry) 
             return;
         }
         let mut visible = visible;
-        if reader.link_pill.is_some() {
-            let floor = geometry.clip.bottom() - px(PILL_BAND);
+        let pill = if reader.link_pill.is_some() {
+            PILL_BAND
+        } else {
+            0.0
+        };
+        let band = pill.max(reader.dock_band);
+        if band > 0.0 {
+            let floor = geometry.clip.bottom() - px(band);
             if visible.bottom() > floor {
                 visible.size.height = (floor - visible.origin.y).max(px(0.0));
             }
