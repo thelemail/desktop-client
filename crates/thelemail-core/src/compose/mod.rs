@@ -1,3 +1,4 @@
+pub mod contacts;
 pub mod forward;
 pub mod identities;
 pub mod reply_recipients;

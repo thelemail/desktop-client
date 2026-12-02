@@ -245,3 +245,38 @@ pub fn get_thread(
     }
     Ok(out.into_iter().map(|(_, m)| m).collect())
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Correspondence {
+    pub sender_display: String,
+    pub sender_address: String,
+    pub recipients_json: String,
+    pub stored_at: String,
+}
+
+pub fn recent_correspondence(
+    conn: &Connection,
+    direction: &str,
+    limit: usize,
+) -> Result<Vec<Correspondence>, StoreError> {
+    let mut stmt = conn.prepare(
+        "SELECT sender_display, sender_address, recipients_json, stored_at \
+         FROM messages \
+         WHERE deleted = 0 AND direction = ?1 AND preview_state = 'ok' \
+         ORDER BY stored_at DESC, id DESC \
+         LIMIT ?2",
+    )?;
+    let rows = stmt.query_map(rusqlite::params![direction, limit as i64], |row| {
+        Ok(Correspondence {
+            sender_display: row.get(0)?,
+            sender_address: row.get(1)?,
+            recipients_json: row.get(2)?,
+            stored_at: row.get(3)?,
+        })
+    })?;
+    let mut out = Vec::new();
+    for row in rows {
+        out.push(row?);
+    }
+    Ok(out)
+}

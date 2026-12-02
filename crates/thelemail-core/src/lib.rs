@@ -55,6 +55,7 @@ use crate::api::{Api, Auth};
 use crate::attachments::Attachments;
 use crate::avatars::Avatars;
 use crate::collections::Collections;
+use crate::compose::contacts::Contacts;
 use crate::counts::Counts;
 use crate::drafts::Drafts;
 use crate::keystore::PersistentHalves;
@@ -120,6 +121,9 @@ pub enum CoreEvent {
     AddressesChanged {
         account_id: String,
     },
+    ContactsChanged {
+        account_id: String,
+    },
     ScheduledChanged {
         account_id: String,
     },
@@ -147,6 +151,7 @@ pub struct Core {
     counts: Counts,
     drafts: Drafts,
     addresses: Addresses,
+    contacts: Contacts,
     scheduled: Scheduled,
     collections: Collections,
     mailbox: Mailbox,
@@ -176,6 +181,7 @@ impl Core {
             counts: Counts::default(),
             drafts: Drafts::default(),
             addresses: Addresses::default(),
+            contacts: Contacts::default(),
             scheduled: Scheduled::default(),
             collections: Collections::default(),
             mailbox: Mailbox::default(),
@@ -241,6 +247,10 @@ impl Core {
 
     pub fn addresses(&self) -> &Addresses {
         &self.addresses
+    }
+
+    pub fn contacts(&self) -> &Contacts {
+        &self.contacts
     }
 
     pub fn scheduled(&self) -> &Scheduled {
@@ -329,6 +339,7 @@ impl Core {
                 self.counts.forget(account_id);
                 self.drafts.forget(account_id);
                 self.addresses.forget(account_id);
+                self.contacts.forget(account_id);
                 self.scheduled.forget(account_id);
                 self.collections.forget(account_id);
                 self.mailbox.forget(account_id);
@@ -341,6 +352,7 @@ impl Core {
                 self.counts.forget_all();
                 self.drafts.forget_all();
                 self.addresses.forget_all();
+                self.contacts.forget_all();
                 self.scheduled.forget_all();
                 self.collections.forget_all();
                 self.mailbox.forget_all();

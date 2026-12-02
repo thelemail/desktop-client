@@ -1,0 +1,280 @@
+{
+	"contacts": [
+		{
+			"name": "Ada Calloway",
+			"email": "ada@thelemail.test"
+		},
+		{
+			"name": "bram@calloway.test",
+			"email": "Bram@Calloway.test"
+		}
+	],
+	"chips": [
+		{
+			"input": "",
+			"chips": []
+		},
+		{
+			"input": "   ",
+			"chips": []
+		},
+		{
+			"input": "ada@thelemail.test",
+			"chips": [
+				{
+					"name": "Ada Calloway",
+					"email": "ada@thelemail.test",
+					"valid": true,
+					"known": true
+				}
+			]
+		},
+		{
+			"input": "ADA@thelemail.test",
+			"chips": [
+				{
+					"name": "Ada Calloway",
+					"email": "ada@thelemail.test",
+					"valid": true,
+					"known": true
+				}
+			]
+		},
+		{
+			"input": "bram@calloway.test, cleo@calloway.test",
+			"chips": [
+				{
+					"name": "bram@calloway.test",
+					"email": "Bram@Calloway.test",
+					"valid": true,
+					"known": true
+				},
+				{
+					"name": "cleo@calloway.test",
+					"email": "cleo@calloway.test",
+					"valid": true,
+					"known": false
+				}
+			]
+		},
+		{
+			"input": "\"Calloway, Dora\" <dora@calloway.test>; eli@calloway.test",
+			"chips": [
+				{
+					"name": "Calloway, Dora",
+					"email": "dora@calloway.test",
+					"valid": true,
+					"known": false
+				},
+				{
+					"name": "eli@calloway.test",
+					"email": "eli@calloway.test",
+					"valid": true,
+					"known": false
+				}
+			]
+		},
+		{
+			"input": "Finn <finn@calloway.test>",
+			"chips": [
+				{
+					"name": "Finn",
+					"email": "finn@calloway.test",
+					"valid": true,
+					"known": false
+				}
+			]
+		},
+		{
+			"input": "not an address",
+			"chips": [
+				{
+					"name": "not an address",
+					"email": "not an address",
+					"valid": false,
+					"known": false
+				}
+			]
+		},
+		{
+			"input": "gwen@",
+			"chips": [
+				{
+					"name": "gwen@",
+					"email": "gwen@",
+					"valid": false,
+					"known": false
+				}
+			]
+		},
+		{
+			"input": "hal@calloway",
+			"chips": [
+				{
+					"name": "hal@calloway",
+					"email": "hal@calloway",
+					"valid": false,
+					"known": false
+				}
+			]
+		},
+		{
+			"input": "ivy@calloway.test\njon@calloway.test",
+			"chips": [
+				{
+					"name": "ivy@calloway.test",
+					"email": "ivy@calloway.test",
+					"valid": true,
+					"known": false
+				},
+				{
+					"name": "jon@calloway.test",
+					"email": "jon@calloway.test",
+					"valid": true,
+					"known": false
+				}
+			]
+		},
+		{
+			"input": "<kit@calloway.test>",
+			"chips": [
+				{
+					"name": "kit@calloway.test",
+					"email": "kit@calloway.test",
+					"valid": true,
+					"known": false
+				}
+			]
+		},
+		{
+			"input": "\"Lee \\\"Q\\\" Calloway\" <lee@calloway.test>",
+			"chips": [
+				{
+					"name": "Lee \"Q\" Calloway",
+					"email": "lee@calloway.test",
+					"valid": true,
+					"known": false
+				}
+			]
+		},
+		{
+			"input": "mo@calloway.test,,  ,nia@calloway.test",
+			"chips": [
+				{
+					"name": "mo@calloway.test",
+					"email": "mo@calloway.test",
+					"valid": true,
+					"known": false
+				},
+				{
+					"name": "nia@calloway.test",
+					"email": "nia@calloway.test",
+					"valid": true,
+					"known": false
+				}
+			]
+		},
+		{
+			"input": "  ola@calloway.test  ",
+			"chips": [
+				{
+					"name": "ola@calloway.test",
+					"email": "ola@calloway.test",
+					"valid": true,
+					"known": false
+				}
+			]
+		},
+		{
+			"input": "pat@calloway.test\r\n rest",
+			"chips": [
+				{
+					"name": "pat@calloway.test rest",
+					"email": "pat@calloway.test rest",
+					"valid": false,
+					"known": false
+				}
+			]
+		}
+	],
+	"mailbox": [
+		{
+			"value": "",
+			"inside": false
+		},
+		{
+			"value": "a",
+			"inside": false
+		},
+		{
+			"value": "\"Calloway",
+			"inside": true
+		},
+		{
+			"value": "\"Calloway, D\"",
+			"inside": false
+		},
+		{
+			"value": "Dora <dora",
+			"inside": true
+		},
+		{
+			"value": "Dora <dora@x>",
+			"inside": false
+		},
+		{
+			"value": "\"a\\\"b",
+			"inside": true
+		},
+		{
+			"value": "\"a\\\"b\"",
+			"inside": false
+		}
+	],
+	"emails": [
+		{
+			"value": "a@b.c",
+			"valid": true
+		},
+		{
+			"value": " a@b.c ",
+			"valid": true
+		},
+		{
+			"value": "a@b",
+			"valid": false
+		},
+		{
+			"value": "a@.b.c",
+			"valid": true
+		},
+		{
+			"value": "a@b.",
+			"valid": false
+		},
+		{
+			"value": "@b.c",
+			"valid": false
+		},
+		{
+			"value": "a b@c.d",
+			"valid": false
+		},
+		{
+			"value": "a@b@c.d",
+			"valid": false
+		},
+		{
+			"value": "a@b.c.d",
+			"valid": true
+		},
+		{
+			"value": "ä@ü.de",
+			"valid": true
+		},
+		{
+			"value": "a@b.c ",
+			"valid": true
+		}
+	]
+}
