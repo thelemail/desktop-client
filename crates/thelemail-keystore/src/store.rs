@@ -231,6 +231,10 @@ struct Verdict {
     state: String,
     fingerprint: Option<String>,
     signed_at_millis: Option<i64>,
+    #[serde(default)]
+    reason: Option<String>,
+    #[serde(default)]
+    post_quantum: bool,
 }
 
 #[derive(Deserialize)]
@@ -636,6 +640,8 @@ fn verdict(
             .filter(|_| unknown)
             .map(|f| f.to_lowercase()),
         issuer_key_id_hex: issuer_key_id.filter(|_| unknown).map(|k| k.to_lowercase()),
+        reason: v.reason,
+        post_quantum: v.post_quantum,
     }
 }
 
@@ -1596,15 +1602,18 @@ impl Keystore {
         ciphertext: &[u8],
         verification_keys: &[String],
         scope: MailScope,
+        post_quantum_since_ms: Option<i64>,
     ) -> Result<(Vec<u8>, Option<SignatureVerdict>), &'static str> {
         if !self.unlocked(account_id) {
             return Err("locked");
         }
-        let item = if verification_keys.is_empty() {
-            json!({"ciphertext": b64().encode(ciphertext)})
-        } else {
-            json!({"ciphertext": b64().encode(ciphertext), "senderKeys": verification_keys})
-        };
+        let mut item = json!({"ciphertext": b64().encode(ciphertext)});
+        if !verification_keys.is_empty() {
+            item["senderKeys"] = json!(verification_keys);
+        }
+        if let Some(since) = post_quantum_since_ms {
+            item["senderPostQuantumSinceMs"] = json!(since);
+        }
         let decrypted = trust::<Decrypted>(
             Family::Mail,
             &json!({"op": "decrypt", "scope": scope.as_str(), "accountId": account_id, "items": [item]}),
@@ -1639,6 +1648,7 @@ impl Keystore {
             &ciphertext,
             &verification_keys,
             args.scope,
+            None,
         ) {
             Ok((plain, signature)) => {
                 if args.binary {
@@ -1735,7 +1745,7 @@ impl Keystore {
         ciphertext: &[u8],
         _key_fingerprint_hex: Option<&str>,
     ) -> Result<Vec<u8>, &'static str> {
-        self.decrypt_one(account_id, ciphertext, &[], MailScope::Storage)
+        self.decrypt_one(account_id, ciphertext, &[], MailScope::Storage, None)
             .map(|(plain, _)| plain)
     }
 
@@ -1744,7 +1754,7 @@ impl Keystore {
         account_id: &str,
         ciphertext: &[u8],
     ) -> Result<Vec<u8>, &'static str> {
-        self.decrypt_one(account_id, ciphertext, &[], MailScope::External)
+        self.decrypt_one(account_id, ciphertext, &[], MailScope::External, None)
             .map(|(plain, _)| plain)
     }
 
@@ -1754,8 +1764,15 @@ impl Keystore {
         ciphertext: &[u8],
         verification_keys: &[String],
         scope: MailScope,
+        post_quantum_since_ms: Option<i64>,
     ) -> Result<(Vec<u8>, Option<SignatureVerdict>), &'static str> {
-        self.decrypt_one(account_id, ciphertext, verification_keys, scope)
+        self.decrypt_one(
+            account_id,
+            ciphertext,
+            verification_keys,
+            scope,
+            post_quantum_since_ms,
+        )
     }
 
     fn signer_for(

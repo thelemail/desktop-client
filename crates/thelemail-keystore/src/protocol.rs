@@ -171,6 +171,10 @@ pub struct SignatureVerdict {
     pub issuer_fingerprint_hex: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub issuer_key_id_hex: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub post_quantum: bool,
 }
 
 #[derive(Debug, Serialize)]
