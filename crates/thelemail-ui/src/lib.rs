@@ -18,6 +18,7 @@ pub mod mail_chip;
 pub mod motion;
 pub mod nav_row;
 pub mod overlay;
+pub mod progress;
 pub mod rich;
 pub mod scroll_area;
 pub mod separator;
