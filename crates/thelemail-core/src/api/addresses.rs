@@ -29,6 +29,18 @@ pub struct SharedAlias {
     pub name: String,
     #[serde(default)]
     pub suspended: bool,
+    #[serde(default)]
+    pub members: Vec<AliasMember>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AliasMember {
+    pub account_id: String,
+    #[serde(default)]
+    pub email: String,
+    #[serde(default)]
+    pub full_name: String,
 }
 
 #[derive(Deserialize)]

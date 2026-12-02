@@ -165,7 +165,8 @@ pub fn render(
     let id = open.id.clone();
     let row = open.row.clone();
     let caps = present::caps_for(&reader.folder);
-    let width = reader.width;
+    let width = reader.column_width();
+    let workspace = reader.reply_workspace();
     let compact_text = width > 0.0 && width <= NARROW_TEXT;
     let compact_replies = width > 0.0 && width <= NARROW_REPLIES;
     let compact_other = width > 0.0 && width <= NARROW_REPLY;
@@ -376,6 +377,9 @@ pub fn render(
             this.update(cx, |r, cx| r.step(forward, window, cx)).ok();
         }
     };
+    if workspace {
+        return bar.into_any_element();
+    }
     bar.child(div().flex_1())
         .child(
             icon_button(

@@ -6,8 +6,9 @@ use serde::{Deserialize, Serialize};
 use thelemail_mime::Disposition;
 use thelemail_store::pending_drafts::{self as stored, PendingDraft};
 
-use super::doc::{Bundle, DraftDoc, DraftError, Saved, parse_doc, save};
+use super::doc::{Bundle, DraftDoc, DraftError, Opened, Saved, parse_doc, save};
 use crate::Core;
+use crate::api::messages::BlobPointer;
 use crate::compose::attachments::{content_type_for, read};
 use crate::compose::upload::Source;
 
@@ -251,7 +252,6 @@ pub async fn reopen(
             unsaved: false,
         });
     };
-    let pointer = server.ok().and_then(|o| o.bundle);
     let fresh = match (&draft.files, draft.changed) {
         (Some(files), true) => {
             let files = files.clone();
@@ -262,13 +262,26 @@ pub async fn reopen(
         }
         _ => None,
     };
+    let mut doc = draft.doc;
     let files = match fresh {
         Some((files, sources)) => Files::Unsaved { files, sources },
-        None => server_files(core, account_id, pointer.as_ref(), &draft.doc.attachments).await,
+        None => {
+            let pointer = adopt_server_files(&mut doc, server.ok());
+            server_files(core, account_id, pointer.as_ref(), &doc.attachments).await
+        }
     };
     Ok(Reopened {
-        doc: draft.doc,
+        doc,
         files,
         unsaved: true,
     })
+}
+
+pub(crate) fn adopt_server_files(
+    doc: &mut DraftDoc,
+    server: Option<Opened>,
+) -> Option<BlobPointer> {
+    let opened = server?;
+    doc.attachments = opened.doc.attachments;
+    opened.bundle
 }

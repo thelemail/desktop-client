@@ -38,6 +38,19 @@ impl Drafts {
         self.store.is_started(account_id)
     }
 
+    pub fn for_source(
+        &self,
+        account_id: &str,
+        message_id: &str,
+        forward: bool,
+    ) -> Option<DraftRow> {
+        self.store
+            .data(account_id)?
+            .rows
+            .into_iter()
+            .find(|r| r.replies_to(message_id, forward))
+    }
+
     pub fn loading_more(&self, account_id: &str) -> bool {
         self.more.lock().expect("drafts more").contains(account_id)
     }
@@ -179,6 +192,16 @@ pub fn refresh(core: &Arc<Core>, account_id: &str) {
     let core = core.clone();
     let account_id = account_id.to_owned();
     tokio::spawn(async move { load(&core, &account_id).await });
+}
+
+pub fn reopen(core: &Arc<Core>, account_id: &str) {
+    let store = &core.drafts().store;
+    let unreadable = store
+        .data(account_id)
+        .is_some_and(|list| list.rows.iter().any(|r| r.unreadable));
+    if unreadable || store.is_running(account_id) {
+        refresh(core, account_id);
+    }
 }
 
 pub async fn load_more(core: &Arc<Core>, account_id: &str) -> Result<(), ApiError> {

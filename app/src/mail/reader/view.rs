@@ -57,7 +57,7 @@ const QUOTE_INSET: f32 = 14.0;
 const CARD_INSET: f32 = 34.0;
 
 fn letter_width(reader: &Reader) -> f32 {
-    reader.width.min(MEASURE + PAD_X * 2.0) - PAD_X * 2.0
+    reader.column_width().min(MEASURE + PAD_X * 2.0) - PAD_X * 2.0
 }
 
 pub fn fold_entries(view: &ThreadView) -> Vec<FoldEntry> {
@@ -460,7 +460,9 @@ fn content(
                 )
         }
     };
-    if present::caps_for(&reader.folder).reply && !pending {
+    if let Some(inline) = reader.inline_reply() {
+        column = column.child(inline);
+    } else if present::caps_for(&reader.folder).reply && !pending && !reader.reply_workspace() {
         column = column.child(toolbar::reply_row(reader, theme, cx));
     }
     column.into_any_element()
@@ -603,12 +605,18 @@ fn header(
         .children(chips);
 
     let note = snooze_note(reader, row, theme, cx);
+    let replying = reader.presence_line().map(|line| {
+        div().mt(px(12.0)).child(
+            Strip::new("reader-presence", StripTone::Muted, IconName::Users, line).theme(theme),
+        )
+    });
     div()
         .flex()
         .flex_col()
         .child(title)
         .when(has_chips, |el| el.child(chip_row))
         .children(note)
+        .children(replying)
         .into_any_element()
 }
 

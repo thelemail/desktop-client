@@ -115,6 +115,10 @@ impl MailRow {
         matches!(self.sealed, Sealed::Failed { .. })
     }
 
+    pub fn waits_for_key(&self) -> bool {
+        matches!(&self.sealed, Sealed::Failed { code } if !matches!(code.as_str(), "missing_preview" | "invalid_ciphertext" | "invalid_preview"))
+    }
+
     pub fn is_locked(&self) -> bool {
         matches!(&self.sealed, Sealed::Failed { code } if code == "locked")
     }
@@ -428,6 +432,13 @@ pub struct PreviewFlags {
     pub calendar: Option<String>,
     pub imported: bool,
     pub unsubscribe: serde_json::Value,
+    pub reply: Option<ReplyRef>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReplyRef {
+    pub source: String,
+    pub mode: String,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -459,6 +470,12 @@ fn flags<'de, D: serde::Deserializer<'de>>(de: D) -> Result<PreviewFlags, D::Err
             .get("unsubscribe")
             .cloned()
             .unwrap_or(serde_json::Value::Null),
+        reply: value.get("reply").and_then(|r| {
+            Some(ReplyRef {
+                source: r.get("source")?.as_str()?.to_owned(),
+                mode: r.get("mode")?.as_str()?.to_owned(),
+            })
+        }),
     })
 }
 

@@ -1,17 +1,19 @@
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 
 use thelemail_state::Resource;
 
 use crate::account::Store;
 use crate::account::store::Loaded;
 use crate::api::ApiError;
-use crate::api::addresses::{self, SharedAlias, WireAddress};
+use crate::api::addresses::{self, AliasMember, SharedAlias, WireAddress};
 use crate::compose::identities::AccountAddress;
 use crate::{Core, CoreEvent};
 
 #[derive(Default)]
 pub struct Addresses {
     store: Store<Vec<AccountAddress>>,
+    members: Mutex<HashMap<String, HashMap<String, Vec<AliasMember>>>>,
 }
 
 impl Addresses {
@@ -19,12 +21,44 @@ impl Addresses {
         self.store.get(account_id)
     }
 
+    pub fn alias_member(
+        &self,
+        account_id: &str,
+        alias_id: &str,
+        member_account_id: &str,
+    ) -> Option<AliasMember> {
+        self.members
+            .lock()
+            .expect("alias members")
+            .get(account_id)?
+            .get(alias_id)?
+            .iter()
+            .find(|m| m.account_id == member_account_id)
+            .cloned()
+    }
+
+    fn keep_members(&self, account_id: &str, shared: &[SharedAlias]) {
+        let members = shared
+            .iter()
+            .map(|a| (a.id.clone(), a.members.clone()))
+            .collect();
+        self.members
+            .lock()
+            .expect("alias members")
+            .insert(account_id.to_owned(), members);
+    }
+
     pub fn forget(&self, account_id: &str) {
         self.store.forget(account_id);
+        self.members
+            .lock()
+            .expect("alias members")
+            .remove(account_id);
     }
 
     pub fn forget_all(&self) {
         self.store.forget_all();
+        self.members.lock().expect("alias members").clear();
     }
 }
 
@@ -60,7 +94,9 @@ pub async fn load(core: &Arc<Core>, account_id: &str) {
                 addresses::list(core.api(), account_id),
                 addresses::list_shared(core.api(), account_id),
             );
-            Ok(merge(own?, shared.unwrap_or_default()))
+            let shared = shared.unwrap_or_default();
+            core.addresses().keep_members(account_id, &shared);
+            Ok(merge(own?, shared))
         })
         .await;
     if matches!(loaded, Some(Loaded::Changed)) {

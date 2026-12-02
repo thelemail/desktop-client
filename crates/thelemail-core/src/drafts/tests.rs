@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use super::*;
 use crate::api::drafts as draft_api;
+use crate::mailbox::row::ReplyRef;
 use crate::stub::{ACCOUNT, Stub, json};
 
 async fn core_with(stub: &Stub) -> Arc<Core> {
@@ -101,7 +102,26 @@ fn row(id: &str, local: bool) -> DraftRow {
         attachment_count: 0,
         unreadable: false,
         local,
+        reply: None,
     }
+}
+
+#[test]
+fn a_reply_draft_is_found_by_its_message_and_kind() {
+    let reply = |mode: &str| ReplyRef {
+        source: "m1".into(),
+        mode: mode.into(),
+    };
+    let mut answer = row("a", false);
+    answer.reply = Some(reply("all"));
+    let mut onward = row("f", false);
+    onward.reply = Some(reply("forward"));
+    assert!(answer.replies_to("m1", false));
+    assert!(!answer.replies_to("m1", true));
+    assert!(!answer.replies_to("m2", false));
+    assert!(onward.replies_to("m1", true));
+    assert!(!onward.replies_to("m1", false));
+    assert!(!row("plain", false).replies_to("m1", false));
 }
 
 #[test]
@@ -330,6 +350,44 @@ async fn reopening_prefers_the_newer_local_copy_even_when_the_server_never_saw_i
     assert_eq!(back.files, pending::Files::None);
 }
 
+#[test]
+fn files_not_kept_on_disk_come_back_from_the_server_save_with_its_own_list() {
+    let meta = |name: &str| doc::DraftAttachmentMeta {
+        filename: name.into(),
+        mime: "application/octet-stream".into(),
+        size: 3,
+        disposition: "attachment".into(),
+        content_id: None,
+        offset: 0,
+        length: 3,
+    };
+    let pointer = crate::api::messages::BlobPointer {
+        path: "/v1/drafts/d-1/attachments".into(),
+        size_bytes: 3,
+        sha256: None,
+        key_fingerprint: None,
+    };
+    let mut server = doc("Forwarded");
+    server.attachments = vec![meta("survey.bin"), meta("notes.pdf")];
+    let mut mine = doc("Forwarded");
+    assert_eq!(
+        pending::adopt_server_files(
+            &mut mine,
+            Some(doc::Opened {
+                doc: server.clone(),
+                bundle: Some(pointer.clone()),
+            }),
+        ),
+        Some(pointer)
+    );
+    assert_eq!(mine.attachments, server.attachments);
+
+    let mut offline = doc("Forwarded");
+    offline.attachments = vec![meta("plan.txt")];
+    assert_eq!(pending::adopt_server_files(&mut offline, None), None);
+    assert_eq!(offline.attachments, vec![meta("plan.txt")]);
+}
+
 #[tokio::test]
 async fn changed_files_that_are_still_on_disk_come_back_unsaved() {
     use crate::directory::tests::{rig, unlock};
@@ -361,4 +419,36 @@ async fn changed_files_that_are_still_on_disk_come_back_unsaved() {
         pending::bundle_for(&draft).await,
         doc::Bundle::Keep(_)
     ));
+}
+
+const SEALED: &str = r#"{"items":[{"id":"d1","updatedAt":"2026-11-30T10:00:00Z","encryptedPreview":"AAAA","attachmentCount":0,"schemaVersion":1}]}"#;
+const LIST_PATH: &str = "/v1/drafts?limit=50";
+
+async fn hits_reach(stub: &Stub, path: &str, n: usize) -> usize {
+    for _ in 0..200 {
+        if stub.hits(path) >= n {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+    stub.hits(path)
+}
+
+#[tokio::test]
+async fn drafts_that_could_not_open_load_again_after_the_account_keys_change() {
+    let stub = Stub::start(|_, _| json("200 OK", SEALED)).await;
+    let core = core_with(&stub).await;
+    load(&core, ACCOUNT).await;
+    assert!(core.drafts().get(ACCOUNT).data().expect("list").rows[0].unreadable);
+    reopen(&core, ACCOUNT);
+    assert_eq!(hits_reach(&stub, LIST_PATH, 2).await, 2);
+}
+
+#[tokio::test]
+async fn readable_drafts_do_not_load_again_after_the_account_keys_change() {
+    let stub = Stub::start(|_, _| json("200 OK", EMPTY)).await;
+    let core = core_with(&stub).await;
+    load(&core, ACCOUNT).await;
+    reopen(&core, ACCOUNT);
+    assert_eq!(hits_reach(&stub, LIST_PATH, 2).await, 1);
 }

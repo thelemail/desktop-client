@@ -6,6 +6,8 @@ use gpui_kit::{
     ParentElement, SharedString, StatefulInteractiveElement, Styled, Window, div, px, relative,
 };
 use thelemail_core::compose::identities::IdentityKind;
+use thelemail_core::compose::reply::{mode_name, parse_mode};
+use thelemail_core::compose::reply_recipients::ReplyMode;
 use thelemail_core::drafts::doc::{DraftLoad, DraftSaveStatus};
 use thelemail_core::send::block::{attachment_status_text, has_failed_attachment};
 use thelemail_core::send::view::{InlineAction, SendErrorView, send_error_view};
@@ -13,6 +15,7 @@ use thelemail_core::trust::enc::EncTone;
 use thelemail_i18n::m;
 use thelemail_ui::avatar::{Avatar, initials, palette_slot};
 use thelemail_ui::button::{Button, Size, SplitButton, Variant};
+use thelemail_ui::choice::{SegmentOption, Segmented};
 use thelemail_ui::drop::drop_overlay;
 use thelemail_ui::editor::{EditorToolbar, SignatureToggle};
 use thelemail_ui::field::{FieldSize, TextField};
@@ -24,9 +27,11 @@ use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{
     ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT, RADIUS_PILL,
+    RADIUS_SURFACE,
 };
 
 use super::session::{Compose, ComposeEvent, Field};
+use super::{CloseCompose, SendMessage};
 use crate::mail::send::{InlineSendError, SendGuardDialog, SendingVeil};
 use crate::mail::trust::{DirectoryFailDialog, TofuDialog};
 
@@ -35,6 +40,14 @@ const LABEL_W: f32 = 50.0;
 const ROW_PAD: f32 = 16.0;
 const ROW_MIN: f32 = 42.0;
 const FROM_FILTER_AT: usize = 7;
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct InlineChrome {
+    pub expanded: bool,
+    pub pane: bool,
+    pub pane_toggle: bool,
+    pub presence: Option<String>,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum View {
@@ -104,7 +117,7 @@ impl Compose {
         }
     }
 
-    fn header(&self, view: View, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
+    fn save_line(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let c = |t| theme.color(t);
         let status = self.save_status(cx);
         let (icon, text) = match status {
@@ -136,6 +149,32 @@ impl Compose {
         } else {
             ColorToken::FgFaint
         };
+        div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(px(4.0))
+            .font_family(FONT_SANS.name)
+            .text_size(px(12.0))
+            .text_color(c(tone))
+            .when_some(icon, |el, icon| {
+                el.child(glyph(
+                    icon,
+                    px(13.0),
+                    c(if att_failed {
+                        tone
+                    } else {
+                        ColorToken::FgFaint
+                    }),
+                ))
+            })
+            .child(text)
+            .into_any_element()
+    }
+
+    fn header(&self, view: View, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
+        let c = |t| theme.color(t);
+        let saved = self.save_line(theme, cx);
         let expanded = view == View::Expanded;
         let minimize = self.listen(cx, |_, _, cx| cx.emit(ComposeEvent::Minimize));
         let toggle = self.listen(cx, move |_, _, cx| cx.emit(ComposeEvent::Expand(!expanded)));
@@ -169,7 +208,11 @@ impl Compose {
                     .text_size(px(14.0))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(c(ColorToken::FgStrong))
-                    .child(m::mail_compose_new_message()),
+                    .child(if self.forward.is_some() {
+                        m::mail_reader_forward()
+                    } else {
+                        m::mail_compose_new_message()
+                    }),
             )
             .when(!self.account_email.is_empty(), |el| {
                 el.child(
@@ -184,28 +227,7 @@ impl Compose {
                         .child(m::mail_compose_in_account(&self.account_email)),
                 )
             })
-            .child(
-                div()
-                    .flex()
-                    .flex_none()
-                    .items_center()
-                    .gap(px(4.0))
-                    .font_family(FONT_SANS.name)
-                    .text_size(px(12.0))
-                    .text_color(c(tone))
-                    .when_some(icon, |el, icon| {
-                        el.child(glyph(
-                            icon,
-                            px(13.0),
-                            c(if att_failed {
-                                tone
-                            } else {
-                                ColorToken::FgFaint
-                            }),
-                        ))
-                    })
-                    .child(text),
-            )
+            .child(saved)
             .child(div().flex_1())
             .child(
                 Button::new("compose-minimize")
@@ -987,6 +1009,7 @@ impl Compose {
             .show_bcc
             .then(|| self.recipient_row(Field::Bcc, theme, cx));
         let enc = self.enc_row(theme, cx);
+        let quote = self.reply_quote(theme, cx);
         let attachments = self.attachments_row(cx);
         let (inline_err, modal) = self.error_parts(theme, cx);
         let warning = self.warning(cx);
@@ -1057,6 +1080,7 @@ impl Compose {
                     .min_h(px(if view == View::Expanded { 320.0 } else { 160.0 }))
                     .child(self.editor.clone()),
             )
+            .children(quote)
             .children(attachments);
         let guards = (!self.guards.is_empty()).then(|| {
             let confirm = self.listen(cx, |c, window, cx| c.confirm_guards(window, cx));
@@ -1139,6 +1163,583 @@ impl Compose {
             .children(self.schedule.clone())
             .child(self.link.clone())
             .child(overlay_cover("compose-cover", window, cx))
+            .into_any_element()
+    }
+
+    fn reply_header(
+        &self,
+        chrome: &InlineChrome,
+        theme: Theme,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let c = |t| theme.color(t);
+        let Some(reply) = &self.reply else {
+            return div().into_any_element();
+        };
+        let expanded = chrome.expanded;
+        let pane = chrome.pane;
+        let mode = reply.mode;
+        let title: AnyElement = if expanded {
+            let this = cx.entity().downgrade();
+            Segmented::new(
+                "reply-mode",
+                vec![
+                    SegmentOption::new("reply", m::mail_reader_reply()).icon(IconName::Reply),
+                    SegmentOption::new("all", m::mail_reader_reply_all()).icon(IconName::ReplyAll),
+                ],
+            )
+            .value(Some(mode_name(mode)))
+            .label(m::mail_compose_reply_mode())
+            .disabled(self.sending)
+            .theme(theme)
+            .on_change(move |value, _, cx| {
+                if let Some(next) = parse_mode(&value) {
+                    this.update(cx, |c, cx| c.set_mode(next, cx)).ok();
+                }
+            })
+            .into_any_element()
+        } else {
+            div()
+                .flex_none()
+                .font_family(FONT_SANS.name)
+                .text_size(px(15.0))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(c(ColorToken::FgStrong))
+                .child(match mode {
+                    ReplyMode::Reply => m::mail_reader_reply(),
+                    ReplyMode::All => m::mail_reader_reply_all(),
+                })
+                .into_any_element()
+        };
+        let saved = self.save_line(theme, cx);
+        let toggle_pane = self.listen(cx, move |_, _, cx| cx.emit(ComposeEvent::Pane(!pane)));
+        let toggle_size = self.listen(cx, move |_, _, cx| cx.emit(ComposeEvent::Expand(!expanded)));
+        let close = self.listen(cx, |c, window, cx| c.close_keeping_draft(window, cx));
+        div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(px(if expanded { 10.0 } else { 6.0 }))
+            .h(px(if expanded { 54.0 } else { 46.0 }))
+            .pl(px(if expanded { 20.0 } else { ROW_PAD }))
+            .pr(px(if expanded { 12.0 } else { 10.0 }))
+            .border_b_1()
+            .border_color(c(ColorToken::Border))
+            .child(title)
+            .when(!self.account_email.is_empty(), |el| {
+                el.child(
+                    div()
+                        .min_w_0()
+                        .overflow_hidden()
+                        .text_ellipsis()
+                        .whitespace_nowrap()
+                        .font_family(FONT_MONO.name)
+                        .text_size(px(12.0))
+                        .text_color(c(ColorToken::FgMuted))
+                        .child(m::mail_compose_in_account(&self.account_email)),
+                )
+            })
+            .child(div().flex_1())
+            .child(saved)
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(2.0))
+                    .ml(px(4.0))
+                    .when(expanded && chrome.pane_toggle, |el| {
+                        el.child(
+                            Button::new("reply-pane")
+                                .ghost()
+                                .size(Size::IconSm)
+                                .icon(IconName::Sidebar)
+                                .pressed(pane)
+                                .tooltip(if pane {
+                                    m::mail_compose_hide_conversation()
+                                } else {
+                                    m::mail_compose_show_conversation()
+                                })
+                                .theme(theme)
+                                .on_click(move |_, window, cx| toggle_pane(window, cx)),
+                        )
+                    })
+                    .child(
+                        Button::new("reply-size")
+                            .ghost()
+                            .size(Size::IconSm)
+                            .icon(if expanded {
+                                IconName::DownLeftAndUpRightToCenter
+                            } else {
+                                IconName::UpRightAndDownLeftFromCenter
+                            })
+                            .pressed(expanded)
+                            .tooltip(if expanded {
+                                m::mail_compose_collapse()
+                            } else {
+                                m::mail_compose_expand()
+                            })
+                            .theme(theme)
+                            .on_click(move |_, window, cx| toggle_size(window, cx)),
+                    ),
+            )
+            .child(
+                div()
+                    .w(px(1.0))
+                    .h(px(20.0))
+                    .mx(px(4.0))
+                    .bg(c(ColorToken::Border)),
+            )
+            .child(
+                Button::new("reply-close")
+                    .ghost()
+                    .size(Size::IconSm)
+                    .icon(IconName::Xmark)
+                    .busy(self.closing)
+                    .disabled(self.sending)
+                    .tooltip(m::common_close())
+                    .theme(theme)
+                    .on_click(move |_, window, cx| close(window, cx)),
+            )
+            .into_any_element()
+    }
+
+    fn reply_notes(
+        &self,
+        presence: Option<String>,
+        theme: Theme,
+        cx: &mut Context<Self>,
+    ) -> Vec<AnyElement> {
+        let mut notes = Vec::new();
+        let note = |icon: IconName, text: String, warn: bool| {
+            let tone = if warn {
+                ColorToken::Warning700
+            } else {
+                ColorToken::FgMuted
+            };
+            div()
+                .flex()
+                .items_center()
+                .gap(px(8.0))
+                .mx(px(ROW_PAD))
+                .my(px(6.0))
+                .px(px(12.0))
+                .py(px(8.0))
+                .rounded(px(RADIUS_CONTROL))
+                .bg(theme.color(if warn {
+                    ColorToken::Warning100
+                } else {
+                    ColorToken::BgSunken
+                }))
+                .text_color(theme.color(tone))
+                .font_family(FONT_SANS.name)
+                .text_size(px(13.0))
+                .child(glyph(icon, px(14.0), theme.color(tone)))
+                .child(div().flex_1().min_w_0().child(text))
+        };
+        if let Some(line) = presence {
+            notes.push(note(IconName::Users, line, false).into_any_element());
+        }
+        if let Some(reply) = self.reply.as_ref().filter(|r| !r.notice.is_empty()) {
+            let list = reply
+                .notice
+                .iter()
+                .map(|p| p.address.as_str())
+                .collect::<Vec<_>>()
+                .join(", ");
+            let offsite = reply.notice.iter().any(|p| p.offsite);
+            let text = if offsite {
+                let domain = reply
+                    .origin
+                    .seed
+                    .sender
+                    .address
+                    .rsplit('@')
+                    .next()
+                    .unwrap_or_default()
+                    .to_owned();
+                m::mail_compose_reply_to_offsite(list, domain)
+            } else {
+                m::mail_compose_reply_to_note(list)
+            };
+            let instead = self.listen(cx, |c, _, cx| c.reply_to_sender(cx));
+            notes.push(
+                note(IconName::CircleExclamation, text, offsite)
+                    .child(
+                        Button::new("reply-to-sender")
+                            .variant(Variant::Neutral)
+                            .size(Size::Sm)
+                            .label(m::mail_compose_reply_to_sender_instead())
+                            .theme(theme)
+                            .on_click(move |_, window, cx| instead(window, cx)),
+                    )
+                    .into_any_element(),
+            );
+        }
+        notes
+    }
+
+    fn reply_quote(&self, theme: Theme, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let c = |t| theme.color(t);
+        let (quote, shown) = self.quote_shown()?;
+        let forward = self.forward.is_some();
+        let toggle = self.listen(cx, |c, _, cx| c.toggle_quote(cx));
+        let remove = self.listen(cx, |c, _, cx| c.remove_quote(cx));
+        Some(
+            div()
+                .flex()
+                .flex_col()
+                .px(px(ROW_PAD))
+                .pb(px(8.0))
+                .gap(px(8.0))
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(px(8.0))
+                        .child(
+                            Button::new("reply-quote-toggle")
+                                .variant(Variant::Neutral)
+                                .size(Size::IconSm)
+                                .icon(IconName::Ellipsis)
+                                .pressed(shown)
+                                .expanded(shown)
+                                .tooltip(match (forward, shown) {
+                                    (true, true) => m::mail_compose_hide_forwarded(),
+                                    (true, false) => m::mail_compose_show_forwarded(),
+                                    (false, true) => m::mail_compose_hide_quoted(),
+                                    (false, false) => m::mail_compose_show_quoted(),
+                                })
+                                .theme(theme)
+                                .on_click(move |_, window, cx| toggle(window, cx)),
+                        )
+                        .child(
+                            div()
+                                .font_family(FONT_SANS.name)
+                                .text_size(px(12.5))
+                                .text_color(c(ColorToken::FgFaint))
+                                .child(if forward {
+                                    m::mail_forwarded_chip()
+                                } else {
+                                    m::mail_compose_quoted_text()
+                                }),
+                        )
+                        .child(
+                            Button::new("reply-quote-remove")
+                                .ghost()
+                                .size(Size::IconSm)
+                                .icon(IconName::Xmark)
+                                .tooltip(m::mail_compose_remove_quoted())
+                                .theme(theme)
+                                .on_click(move |_, window, cx| remove(window, cx)),
+                        ),
+                )
+                .when(shown, |el| {
+                    el.child(
+                        div()
+                            .pl(px(14.0))
+                            .border_l_2()
+                            .border_color(c(ColorToken::BorderStrong))
+                            .font_family(FONT_SANS.name)
+                            .text_size(px(13.5))
+                            .line_height(relative(1.5))
+                            .text_color(c(ColorToken::FgMuted))
+                            .whitespace_normal()
+                            .child(quote.text.clone()),
+                    )
+                })
+                .into_any_element(),
+        )
+    }
+
+    fn reply_footer(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
+        let can = self.can_send(cx);
+        let sending = self.sending;
+        let can_archive = self.reply.as_ref().is_some_and(|r| r.can_archive);
+        let send = self.listen(cx, |c, window, cx| c.send_reply(false, window, cx));
+        let send_menu = self.listen(cx, |c, window, cx| c.send_reply(false, window, cx));
+        let archive = self.listen(cx, |c, window, cx| c.send_reply(true, window, cx));
+        let blocked = self.listen(cx, |c, _, cx| c.show_block(cx));
+        let discard = self.listen(cx, |c, _, cx| c.discard(cx));
+        let main = Button::new("reply-send")
+            .primary()
+            .size(Size::Sm)
+            .icon(IconName::PaperPlane)
+            .label(m::mail_compose_send())
+            .shortcut("⌘↵")
+            .busy(sending)
+            .busy_label(m::mail_compose_sending())
+            .on_click(move |_, window, cx| {
+                if can {
+                    send(window, cx)
+                } else {
+                    blocked(window, cx)
+                }
+            });
+        let send_control: AnyElement = if can_archive {
+            let this = cx.entity().downgrade();
+            let menu = DropdownMenu::new("reply-send-menu")
+                .placement(Placement::Top)
+                .align(Align::Start)
+                .on_toggle(move |open, _, cx| {
+                    this.update(cx, |c, cx| {
+                        if open && !c.can_send(cx) {
+                            c.show_block(cx);
+                            return;
+                        }
+                        c.send_menu = open;
+                        cx.notify();
+                    })
+                    .ok();
+                })
+                .entry(
+                    MenuItem::new(m::mail_compose_send())
+                        .icon(IconName::PaperPlane)
+                        .on_select(move |window, cx| send_menu(window, cx)),
+                )
+                .entry(
+                    MenuItem::new(m::mail_compose_send_archive())
+                        .icon(IconName::BoxArchive)
+                        .on_select(move |window, cx| archive(window, cx)),
+                );
+            let chevron = Button::new("reply-send-options")
+                .primary()
+                .size(Size::IconSm)
+                .icon(IconName::ChevronDown)
+                .tooltip(m::mail_compose_send_options())
+                .disabled(sending);
+            SplitButton::new("reply-send-split", main, chevron)
+                .dropdown(menu)
+                .theme(theme)
+                .into_any_element()
+        } else {
+            main.theme(theme).into_any_element()
+        };
+        div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(px(10.0))
+            .px(px(ROW_PAD))
+            .pt(px(10.0))
+            .pb(px(12.0))
+            .child(send_control)
+            .child(div().flex_1())
+            .child(
+                Button::new("reply-discard")
+                    .variant(Variant::GhostDanger)
+                    .size(Size::Sm)
+                    .icon(IconName::TrashCan)
+                    .label(m::mail_compose_discard_draft())
+                    .theme(theme)
+                    .on_click(move |_, window, cx| discard(window, cx)),
+            )
+            .into_any_element()
+    }
+
+    pub fn render_inline(
+        &mut self,
+        chrome: InlineChrome,
+        theme: Theme,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let c = |t| theme.color(t);
+        let expanded = chrome.expanded;
+        let header = self.reply_header(&chrome, theme, cx);
+        let failed_load = (self.load == DraftLoad::Failed).then(|| {
+            let retry = self.listen(cx, |c, window, cx| c.retry_load(window, cx));
+            banner(
+                theme,
+                ColorToken::Danger700,
+                format!(
+                    "{} {}",
+                    m::mail_compose_open_draft_failed(),
+                    m::mail_compose_draft_untouched()
+                ),
+            )
+            .child(
+                Button::new("reply-retry-load")
+                    .size(Size::Sm)
+                    .label(m::common_retry())
+                    .theme(theme)
+                    .on_click(move |_, window, cx| retry(window, cx)),
+            )
+        });
+        let from = self.sender_row(theme, cx);
+        let notes = self.reply_notes(chrome.presence.clone(), theme, cx);
+        let to = self.recipient_row(Field::To, theme, cx);
+        let cc = self
+            .show_cc
+            .then(|| self.recipient_row(Field::Cc, theme, cx));
+        let bcc = self
+            .show_bcc
+            .then(|| self.recipient_row(Field::Bcc, theme, cx));
+        let enc = self.enc_row(theme, cx);
+        let subject_text = self.subject_text(cx);
+        let subject = row(theme)
+            .child(label(m::mail_compose_subject(), theme))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .overflow_hidden()
+                    .text_ellipsis()
+                    .whitespace_nowrap()
+                    .font_family(FONT_SANS.name)
+                    .text_size(px(14.0))
+                    .text_color(c(ColorToken::Fg))
+                    .child(subject_text),
+            );
+        let editor = div()
+            .px(px(ROW_PAD))
+            .py(px(12.0))
+            .min_h(px(if expanded { 320.0 } else { 96.0 }))
+            .when(expanded, |el| el.flex_grow(1.0))
+            .child(self.editor.clone());
+        let quote = self.reply_quote(theme, cx);
+        let attachments = self.attachments_row(cx);
+        let signature_body = self.signature_body(cx);
+        let toggle = {
+            let this = cx.entity().downgrade();
+            Rc::new(
+                move |on: bool, window: &mut Window, cx: &mut gpui_kit::App| {
+                    this.update(cx, |c, cx| c.toggle_signature(on, window, cx))
+                        .ok();
+                },
+            )
+        };
+        let attach = self.listen(cx, |c, window, cx| c.pick_files(window, cx));
+        let toolbar = EditorToolbar::new("reply-toolbar", self.editor.clone())
+            .signature(SignatureToggle {
+                on: self.signature_on,
+                disabled: signature_body.trim().is_empty(),
+                on_toggle: toggle,
+            })
+            .extra(
+                Button::new("reply-attach")
+                    .ghost()
+                    .size(Size::IconSm)
+                    .icon(IconName::Paperclip)
+                    .tooltip(m::mail_compose_attach_files())
+                    .accessibility_label(m::mail_compose_attach_files())
+                    .theme(theme)
+                    .on_click(move |_, window, cx| attach(window, cx)),
+            );
+        let (inline_err, modal) = self.error_parts(theme, cx);
+        let warning = self.warning(cx);
+        let save_failed = (self.save_status(cx) == DraftSaveStatus::Failed).then(|| {
+            let retry = self.listen(cx, |c, _, cx| c.retry_save(cx));
+            banner(theme, ColorToken::Danger700, m::mail_compose_save_failed()).child(
+                Button::new("reply-retry-save")
+                    .size(Size::Sm)
+                    .label(m::common_retry())
+                    .theme(theme)
+                    .on_click(move |_, window, cx| retry(window, cx)),
+            )
+        });
+        let guards = (!self.guards.is_empty()).then(|| {
+            let confirm = self.listen(cx, |c, window, cx| c.confirm_guards(window, cx));
+            let cancel = self.listen(cx, |c, _, cx| c.cancel_guards(cx));
+            SendGuardDialog::new("reply-guards", self.guards.clone())
+                .theme(theme)
+                .on_confirm(move |window, cx| confirm(window, cx))
+                .on_cancel(move |window, cx| cancel(window, cx))
+                .into_any_element()
+        });
+        let footer = self.reply_footer(theme, cx);
+        let middle = div()
+            .flex()
+            .flex_col()
+            .child(from)
+            .children(notes)
+            .child(to)
+            .children(cc)
+            .children(bcc)
+            .child(enc)
+            .child(subject)
+            .child(editor)
+            .children(quote)
+            .children(attachments);
+        let middle: AnyElement = if expanded {
+            ScrollArea::vertical("reply-scroll")
+                .flex_1()
+                .min_h_0()
+                .theme(theme)
+                .content(|d| d.flex().flex_col().min_h_full())
+                .child(middle.flex_grow(1.0))
+                .into_any_element()
+        } else {
+            middle.into_any_element()
+        };
+        let drop = cx.entity().downgrade();
+        let send = cx.entity().downgrade();
+        let escape = cx.entity().downgrade();
+        let keys = cx.entity().downgrade();
+        let _ = window;
+        div()
+            .id("reply-box")
+            .key_context("Compose")
+            .track_focus(&self.focus)
+            .on_action(move |_: &SendMessage, window, cx| {
+                send.update(cx, |c, cx| c.send_reply(false, window, cx))
+                    .ok();
+            })
+            .on_action(move |_: &CloseCompose, _, cx| {
+                escape
+                    .update(cx, |c, cx| {
+                        if c.from_open || c.send_menu {
+                            c.from_open = false;
+                            c.send_menu = false;
+                            cx.notify();
+                        } else {
+                            cx.propagate();
+                        }
+                    })
+                    .ok();
+            })
+            .on_key_down(move |event, window, cx| {
+                keys.update(cx, |c, cx| c.sender_key(event, window, cx))
+                    .ok();
+            })
+            .relative()
+            .group(DROP_GROUP)
+            .flex()
+            .flex_col()
+            .when(expanded, |el| el.size_full().bg(c(ColorToken::Bg)))
+            .when(!expanded, |el| {
+                el.mt(px(28.0))
+                    .border_1()
+                    .border_color(c(ColorToken::BorderStrong))
+                    .rounded(px(RADIUS_SURFACE))
+                    .bg(c(ColorToken::Surface))
+                    .overflow_hidden()
+            })
+            .on_drop::<ExternalPaths>(move |paths, _, cx| {
+                drop.update(cx, |c, cx| c.add_paths(paths, cx)).ok();
+            })
+            .child(header)
+            .children(failed_load)
+            .child(middle)
+            .child(
+                div()
+                    .flex_none()
+                    .px(px(8.0))
+                    .py(px(4.0))
+                    .border_t_1()
+                    .border_color(c(ColorToken::BorderSoft))
+                    .child(toolbar),
+            )
+            .when_some(warning, |el, text| {
+                el.child(banner(theme, ColorToken::Warning700, text))
+            })
+            .children(inline_err)
+            .children(save_failed)
+            .child(footer)
+            .when(self.sending, |el| el.child(SendingVeil::new().theme(theme)))
+            .child(drop_overlay(DROP_GROUP, m::mail_compose_drop(), theme))
+            .children(guards)
+            .children(modal)
+            .child(self.link.clone())
             .into_any_element()
     }
 

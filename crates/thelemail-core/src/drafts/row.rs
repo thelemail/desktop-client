@@ -3,7 +3,7 @@ use thelemail_keystore::Keystore;
 use super::doc::DraftDoc;
 use crate::api::drafts::DraftListItem;
 use crate::api::scheduled::{ScheduledKind, ScheduledSend, ScheduledStatus};
-use crate::mailbox::row::{Preview, decrypt};
+use crate::mailbox::row::{Preview, ReplyRef, decrypt};
 
 const SNIPPET_CHARS: usize = 280;
 
@@ -18,6 +18,15 @@ pub struct DraftRow {
     pub attachment_count: u32,
     pub unreadable: bool,
     pub local: bool,
+    pub reply: Option<ReplyRef>,
+}
+
+impl DraftRow {
+    pub fn replies_to(&self, message_id: &str, forward: bool) -> bool {
+        self.reply
+            .as_ref()
+            .is_some_and(|r| r.source == message_id && (r.mode == "forward") == forward)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -71,10 +80,12 @@ pub fn draft_row(ks: &Keystore, account_id: &str, item: &DraftListItem) -> Draft
         attachment_count: item.attachment_count,
         unreadable: true,
         local: false,
+        reply: None,
     };
     match decrypt(ks, account_id, Some(&item.encrypted_preview)) {
         Ok(preview) => DraftRow {
             to: preview_to(&preview),
+            reply: preview.flags.reply.clone(),
             subject: preview.subject,
             snippet: preview.snippet,
             unreadable: false,
@@ -101,6 +112,10 @@ pub fn draft_row_from_doc(id: &str, doc: &DraftDoc, now_ms: i64, local: bool) ->
         attachment_count: doc.attachments.len() as u32,
         unreadable: false,
         local,
+        reply: doc.reply.as_ref().map(|r| ReplyRef {
+            source: r.source.clone(),
+            mode: r.mode.clone(),
+        }),
     }
 }
 

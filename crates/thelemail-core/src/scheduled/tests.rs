@@ -113,3 +113,33 @@ async fn a_send_the_server_already_released_comes_back_in_place() {
     assert_eq!(err.status(), Some(409));
     assert_eq!(ids(&core), ["a", "b", "c"]);
 }
+
+async fn list_hits(stub: &Stub, n: usize) -> usize {
+    for _ in 0..200 {
+        if stub.hits("/v1/scheduled-sends") >= n {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+    stub.hits("/v1/scheduled-sends")
+}
+
+#[tokio::test]
+async fn sends_that_could_not_open_load_again_after_the_account_keys_change() {
+    let stub = Stub::start(|_, _| json("200 OK", LIST)).await;
+    let core = core_with(&stub).await;
+    open_mirror(&core);
+    load(&core, ACCOUNT).await;
+    reopen(&core, ACCOUNT);
+    assert_eq!(list_hits(&stub, 2).await, 2);
+}
+
+#[tokio::test]
+async fn an_empty_list_does_not_load_again_after_the_account_keys_change() {
+    let stub = Stub::start(|_, _| json("200 OK", r#"{"items":[]}"#)).await;
+    let core = core_with(&stub).await;
+    open_mirror(&core);
+    load(&core, ACCOUNT).await;
+    reopen(&core, ACCOUNT);
+    assert_eq!(list_hits(&stub, 2).await, 1);
+}

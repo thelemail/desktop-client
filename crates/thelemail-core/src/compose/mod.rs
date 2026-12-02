@@ -2,6 +2,7 @@ pub mod attachments;
 pub mod contacts;
 pub mod forward;
 pub mod identities;
+pub mod reply;
 pub mod reply_recipients;
 pub mod signature;
 pub mod signatures;

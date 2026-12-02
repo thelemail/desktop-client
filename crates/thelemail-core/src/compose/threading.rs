@@ -34,3 +34,19 @@ pub fn reply_thread_headers(ids: &ReplyThreadIds) -> ReplyThreadHeaders {
         references: merge_references(&ids.references, ids.external_message_id.as_deref()),
     }
 }
+
+pub fn saved_thread_ids(
+    in_reply_to_message_id: Option<&str>,
+    in_reply_to_header: Option<&str>,
+    references: &[String],
+) -> Option<ReplyThreadIds> {
+    let seed_id = in_reply_to_message_id.filter(|id| !id.is_empty())?;
+    if in_reply_to_header.is_none() && references.is_empty() {
+        return None;
+    }
+    Some(ReplyThreadIds {
+        seed_id: seed_id.to_owned(),
+        external_message_id: in_reply_to_header.map(str::to_owned),
+        references: references.to_vec(),
+    })
+}

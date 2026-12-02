@@ -210,6 +210,25 @@ pub fn move_to(
     run(reader, verb, id, failed, Some(text), window, cx);
 }
 
+pub fn archive_replied(
+    reader: &mut Reader,
+    open: &str,
+    conversation: &str,
+    window: &mut Window,
+    cx: &mut Context<Reader>,
+) {
+    advance(reader, open, cx);
+    run(
+        reader,
+        Verb::Archive,
+        conversation,
+        m::mail_err_archive(),
+        Some(m::mail_toast_reply_sent_archived().to_owned()),
+        window,
+        cx,
+    );
+}
+
 pub fn label(
     reader: &mut Reader,
     ids: Vec<String>,

@@ -12,7 +12,7 @@ use super::reply_recipients::{
     reply_targets, reply_to_summary, switch_reply_mode,
 };
 use super::subjects::{forward_subject, reply_subject, stripped_subject};
-use super::threading::{ReplyThreadIds, merge_references, reply_thread_headers};
+use super::threading::{ReplyThreadIds, merge_references, reply_thread_headers, saved_thread_ids};
 use crate::mailbox::query::{MailFolder, SystemFolder};
 use crate::mailbox::row::{Direction, MailRow, Recipient, RecipientKind, Sealed};
 
@@ -360,6 +360,24 @@ fn threading_matches_the_web() {
         assert_eq!(headers.in_reply_to_header, c.headers.in_reply_to_header);
         assert_eq!(headers.references, c.headers.references.unwrap_or_default());
     }
+}
+
+#[test]
+fn thread_headers_saved_in_a_draft_come_back_unchanged() {
+    let headers = reply_thread_headers(&ReplyThreadIds {
+        seed_id: "m-1".into(),
+        external_message_id: Some("<b@x>".into()),
+        references: vec!["<a@x>".into()],
+    });
+    let back = saved_thread_ids(
+        Some(&headers.in_reply_to_message_id),
+        headers.in_reply_to_header.as_deref(),
+        &headers.references,
+    )
+    .expect("ids");
+    assert_eq!(reply_thread_headers(&back), headers);
+    assert_eq!(saved_thread_ids(Some("m-1"), None, &[]), None);
+    assert_eq!(saved_thread_ids(None, Some("<b@x>"), &[]), None);
 }
 
 #[test]

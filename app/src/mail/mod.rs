@@ -23,6 +23,7 @@ use gpui_kit::{
     px,
 };
 use thelemail_core::account::{self, AccountSettings};
+use thelemail_core::compose::reply_recipients::ReplyMode;
 use thelemail_core::{CoreEvent, collections as core_collections, counts, drafts, scheduled};
 use thelemail_i18n::m;
 use thelemail_ui::icons::IconName;
@@ -269,6 +270,9 @@ impl MailShell {
     }
 
     fn key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if self.reader.read(cx).reply_workspace() {
+            return;
+        }
         let contexts = window.context_stack();
         if list::keys::blocked(
             contexts
@@ -481,6 +485,25 @@ impl Render for MailShell {
                 this.compose
                     .update(cx, |host, cx| host.open_new(Some(prefill), window, cx));
             }))
+            .on_action(cx.listener(|this, _: &Reply, window, cx| {
+                this.reader
+                    .update(cx, |r, cx| r.reply(ReplyMode::Reply, window, cx));
+            }))
+            .on_action(cx.listener(|this, _: &ReplyAll, window, cx| {
+                this.reader
+                    .update(cx, |r, cx| r.reply(ReplyMode::All, window, cx));
+            }))
+            .on_action(cx.listener(|this, _: &Forward, window, cx| {
+                match this.reader.read(cx).forward_target(cx) {
+                    Some(reader::ForwardOpen::Draft(id)) => this
+                        .compose
+                        .update(cx, |host, cx| host.open_draft(id, window, cx)),
+                    Some(reader::ForwardOpen::Fresh(start)) => this
+                        .compose
+                        .update(cx, |host, cx| host.open_forward(*start, window, cx)),
+                    None => {}
+                }
+            }))
             .on_action(cx.listener(|this, _: &OpenMovePicker, window, cx| {
                 this.reader.update(cx, |r, cx| {
                     r.open_picker(reader::PickerKind::Move, None, window, cx)
@@ -566,6 +589,21 @@ fn body(
                 theme,
             ),
         ),
+        _ if shell.reader.read(cx).reply_workspace() => {
+            let band = shell.compose.read(cx).dock_band();
+            shell.reader.update(cx, |reader, cx| {
+                reader.set_width(host, cx);
+                reader.set_dock_band(band, cx);
+            });
+            return div()
+                .id("mail-body")
+                .relative()
+                .flex_1()
+                .min_h_0()
+                .flex()
+                .child(pane().flex_1().min_w_0().child(shell.reader.clone()))
+                .into_any_element();
+        }
         _ => {
             shell.list.update(cx, |list, _| list.set_width(width));
             let band = shell.compose.read(cx).dock_band();
