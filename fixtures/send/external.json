@@ -1,0 +1,3889 @@
+{
+	"groups": [
+		{
+			"keyed": [
+				{
+					"address": "a@x.org",
+					"display": "",
+					"armoredKey": "key-a@x.org",
+					"fingerprint": ""
+				},
+				{
+					"address": "B@x.org",
+					"display": "",
+					"armoredKey": "key-B@x.org",
+					"fingerprint": ""
+				}
+			],
+			"visible": [
+				{
+					"display": "",
+					"address": "a@x.org"
+				},
+				{
+					"display": "",
+					"address": "b@x.org"
+				}
+			],
+			"groups": [
+				{
+					"addresses": [
+						"a@x.org",
+						"B@x.org"
+					],
+					"armoredKeys": [
+						"key-a@x.org",
+						"key-B@x.org"
+					]
+				}
+			]
+		},
+		{
+			"keyed": [
+				{
+					"address": "a@x.org",
+					"display": "",
+					"armoredKey": "key-a@x.org",
+					"fingerprint": ""
+				},
+				{
+					"address": "c@x.org",
+					"display": "",
+					"armoredKey": "key-c@x.org",
+					"fingerprint": ""
+				}
+			],
+			"visible": [
+				{
+					"display": "",
+					"address": "A@X.org "
+				}
+			],
+			"groups": [
+				{
+					"addresses": [
+						"a@x.org"
+					],
+					"armoredKeys": [
+						"key-a@x.org"
+					]
+				},
+				{
+					"addresses": [
+						"c@x.org"
+					],
+					"armoredKeys": [
+						"key-c@x.org"
+					]
+				}
+			]
+		},
+		{
+			"keyed": [
+				{
+					"address": "c@x.org",
+					"display": "",
+					"armoredKey": "key-c@x.org",
+					"fingerprint": ""
+				},
+				{
+					"address": "d@x.org",
+					"display": "",
+					"armoredKey": "key-d@x.org",
+					"fingerprint": ""
+				},
+				{
+					"address": "c@x.org",
+					"display": "",
+					"armoredKey": "key-c@x.org",
+					"fingerprint": ""
+				}
+			],
+			"visible": [],
+			"groups": [
+				{
+					"addresses": [
+						"c@x.org"
+					],
+					"armoredKeys": [
+						"key-c@x.org"
+					]
+				},
+				{
+					"addresses": [
+						"d@x.org"
+					],
+					"armoredKeys": [
+						"key-d@x.org"
+					]
+				}
+			]
+		},
+		{
+			"keyed": [
+				{
+					"address": "h@x.org",
+					"display": "",
+					"armoredKey": "key-h@x.org",
+					"fingerprint": ""
+				},
+				{
+					"address": "a@x.org",
+					"display": "",
+					"armoredKey": "key-a@x.org",
+					"fingerprint": ""
+				}
+			],
+			"visible": [
+				{
+					"display": "",
+					"address": "a@x.org"
+				}
+			],
+			"groups": [
+				{
+					"addresses": [
+						"a@x.org"
+					],
+					"armoredKeys": [
+						"key-a@x.org"
+					]
+				},
+				{
+					"addresses": [
+						"h@x.org"
+					],
+					"armoredKeys": [
+						"key-h@x.org"
+					]
+				}
+			]
+		},
+		{
+			"keyed": [],
+			"visible": [
+				{
+					"display": "",
+					"address": "a@x.org"
+				}
+			],
+			"groups": []
+		}
+	],
+	"answers": {
+		"pinned@x.org": {
+			"status": 200,
+			"body": {
+				"address": "pinned@x.org",
+				"fingerprint": "q83vASNFZ4mrze8BI0VniavN7wE=",
+				"algorithm": "ed25519",
+				"armoredKey": "KEY-P",
+				"source": "wkd",
+				"status": "pinned",
+				"firstSeenAt": "2026-10-01T09:00:00Z"
+			}
+		},
+		"unverified@x.org": {
+			"status": 200,
+			"body": {
+				"address": "unverified@x.org",
+				"fingerprint": "q83vASNFZ4mrze8BI0VniavN7wE=",
+				"algorithm": "ed25519",
+				"armoredKey": "KEY-U",
+				"source": "wkd",
+				"status": "unverified",
+				"firstSeenAt": "2026-10-01T09:00:00Z"
+			}
+		},
+		"nokey@x.org": {
+			"status": 200,
+			"body": {
+				"address": "nokey@x.org",
+				"fingerprint": "q83vASNFZ4mrze8BI0VniavN7wE=",
+				"algorithm": "ed25519",
+				"armoredKey": "",
+				"source": "wkd",
+				"status": "pinned",
+				"firstSeenAt": "2026-10-01T09:00:00Z"
+			}
+		},
+		"gone@x.org": {
+			"status": 404,
+			"body": {
+				"error": {
+					"code": "not_found",
+					"message": "not_found"
+				}
+			}
+		},
+		"changed@x.org": {
+			"status": 200,
+			"body": {
+				"address": "changed@x.org",
+				"fingerprint": "q83vASNFZ4mrze8BI0VniavN7wE=",
+				"algorithm": "ed25519",
+				"armoredKey": "KEY-C",
+				"source": "wkd",
+				"status": "changed",
+				"firstSeenAt": "2026-10-01T09:00:00Z",
+				"previousFingerprint": "ASNFZ4mrze8BI0VniavN7wEjRWc=",
+				"previousFirstSeenAt": "2026-03-04T10:00:00Z"
+			}
+		},
+		"broken@x.org": {
+			"status": 500,
+			"body": {
+				"error": {
+					"code": "internal_error",
+					"message": "internal_error"
+				}
+			}
+		},
+		"limited@x.org": {
+			"status": 429,
+			"body": {
+				"error": {
+					"code": "rate_limited",
+					"message": "rate_limited"
+				}
+			}
+		},
+		"bad@x.org": {
+			"status": 400,
+			"body": {
+				"error": {
+					"code": "invalid_request",
+					"message": "invalid_request"
+				}
+			}
+		}
+	},
+	"resolved": [
+		{
+			"recipients": [
+				"pinned@x.org",
+				"unverified@x.org"
+			],
+			"approved": null,
+			"keyed": [
+				"pinned@x.org",
+				"unverified@x.org"
+			],
+			"keyless": []
+		},
+		{
+			"recipients": [
+				"pinned@x.org",
+				"Pinned@x.org",
+				"nokey@x.org",
+				"gone@x.org"
+			],
+			"approved": null,
+			"keyed": [
+				"pinned@x.org"
+			],
+			"keyless": [
+				"nokey@x.org",
+				"gone@x.org"
+			]
+		},
+		{
+			"recipients": [
+				"nokey@x.org"
+			],
+			"approved": {},
+			"error": "encryption_downgrade",
+			"address": "nokey@x.org"
+		},
+		{
+			"recipients": [
+				"nokey@x.org"
+			],
+			"approved": {
+				"nokey@x.org": "cleartext"
+			},
+			"keyed": [],
+			"keyless": [
+				"nokey@x.org"
+			]
+		},
+		{
+			"recipients": [
+				"gone@x.org"
+			],
+			"approved": {
+				"gone@x.org": "encrypted"
+			},
+			"error": "encryption_downgrade",
+			"address": "gone@x.org"
+		},
+		{
+			"recipients": [
+				"gone@x.org"
+			],
+			"approved": {
+				"gone@x.org": "internal"
+			},
+			"error": "encryption_downgrade",
+			"address": "gone@x.org"
+		},
+		{
+			"recipients": [
+				"pinned@x.org"
+			],
+			"approved": {
+				"pinned@x.org": "cleartext"
+			},
+			"keyed": [
+				"pinned@x.org"
+			],
+			"keyless": []
+		},
+		{
+			"recipients": [
+				"pinned@x.org",
+				"changed@x.org",
+				"gone@x.org"
+			],
+			"approved": null,
+			"error": "external_key_change",
+			"address": "changed@x.org"
+		},
+		{
+			"recipients": [
+				"gone@x.org",
+				"changed@x.org"
+			],
+			"approved": {},
+			"error": "encryption_downgrade",
+			"address": "gone@x.org"
+		},
+		{
+			"recipients": [
+				"broken@x.org"
+			],
+			"approved": null,
+			"error": "server_error",
+			"address": null
+		},
+		{
+			"recipients": [
+				"limited@x.org"
+			],
+			"approved": null,
+			"error": "rate_limited",
+			"address": null
+		},
+		{
+			"recipients": [
+				"bad@x.org"
+			],
+			"approved": null,
+			"error": "rejected",
+			"address": null
+		}
+	],
+	"guards": [
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": null,
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "",
+			"guards": [
+				"external",
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "   \t",
+			"guards": [
+				"external",
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "Hello",
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": null,
+			"guards": [
+				"unencrypted",
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "",
+			"guards": [
+				"unencrypted",
+				"external",
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "   \t",
+			"guards": [
+				"unencrypted",
+				"external",
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "Hello",
+			"guards": [
+				"unencrypted",
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": null,
+			"guards": [
+				"unencrypted",
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "",
+			"guards": [
+				"unencrypted",
+				"external",
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "   \t",
+			"guards": [
+				"unencrypted",
+				"external",
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "Hello",
+			"guards": [
+				"unencrypted",
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": null,
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "",
+			"guards": [
+				"external",
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "   \t",
+			"guards": [
+				"external",
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "Hello",
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": null,
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "",
+			"guards": [
+				"external",
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "   \t",
+			"guards": [
+				"external",
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "Hello",
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": null,
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "",
+			"guards": [
+				"external",
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "   \t",
+			"guards": [
+				"external",
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "Hello",
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": null,
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "",
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "   \t",
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "Hello",
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": null,
+			"guards": [
+				"unencrypted",
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "",
+			"guards": [
+				"unencrypted",
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "   \t",
+			"guards": [
+				"unencrypted",
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "Hello",
+			"guards": [
+				"unencrypted",
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": null,
+			"guards": [
+				"unencrypted",
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "",
+			"guards": [
+				"unencrypted",
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "   \t",
+			"guards": [
+				"unencrypted",
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "Hello",
+			"guards": [
+				"unencrypted",
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": null,
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "",
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "   \t",
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "Hello",
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": null,
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "",
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "   \t",
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "Hello",
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": null,
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "",
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "   \t",
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "Hello",
+			"guards": [
+				"external"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": true,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": null,
+			"guards": [
+				"unencrypted"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "",
+			"guards": [
+				"unencrypted",
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "   \t",
+			"guards": [
+				"unencrypted",
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "Hello",
+			"guards": [
+				"unencrypted"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": null,
+			"guards": [
+				"unencrypted"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "",
+			"guards": [
+				"unencrypted",
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "   \t",
+			"guards": [
+				"unencrypted",
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "Hello",
+			"guards": [
+				"unencrypted"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "   \t",
+			"guards": [
+				"subject"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": true,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": null,
+			"guards": [
+				"unencrypted"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "",
+			"guards": [
+				"unencrypted"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "   \t",
+			"guards": [
+				"unencrypted"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "Hello",
+			"guards": [
+				"unencrypted"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": null,
+			"guards": [
+				"unencrypted"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "",
+			"guards": [
+				"unencrypted"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "   \t",
+			"guards": [
+				"unencrypted"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "Hello",
+			"guards": [
+				"unencrypted"
+			]
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": true
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"encrypted"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"internal",
+				"cleartext"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"encrypted",
+				"cleartext"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"checking"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				"failed"
+			],
+			"subject": "Hello",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": null,
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "   \t",
+			"guards": []
+		},
+		{
+			"settings": {
+				"confirmExternal": false,
+				"confirmSubject": false,
+				"confirmUnencrypted": false
+			},
+			"statuses": [
+				null,
+				"internal"
+			],
+			"subject": "Hello",
+			"guards": []
+		}
+	],
+	"blocks": [
+		{
+			"noSender": true,
+			"revokedFrom": "old@x.org",
+			"attachments": [
+				{
+					"id": "1",
+					"name": "a.pdf",
+					"status": "error"
+				}
+			],
+			"block": {
+				"kind": "no-sender"
+			},
+			"dock": "mail_compose_dock_from",
+			"statusText": "mail_compose_status_att_failed",
+			"failed": true
+		},
+		{
+			"noSender": false,
+			"revokedFrom": "old@x.org",
+			"attachments": [
+				{
+					"id": "1",
+					"name": "a.pdf",
+					"status": "error"
+				}
+			],
+			"block": {
+				"kind": "from",
+				"address": "old@x.org"
+			},
+			"dock": "mail_compose_dock_from",
+			"statusText": "mail_compose_status_att_failed",
+			"failed": true
+		},
+		{
+			"noSender": false,
+			"revokedFrom": "",
+			"attachments": [
+				{
+					"id": "1",
+					"name": "a.pdf",
+					"status": "uploading"
+				},
+				{
+					"id": "2",
+					"name": "b.pdf",
+					"status": "cancelled"
+				}
+			],
+			"block": {
+				"kind": "attachment-failed",
+				"id": "2",
+				"name": "b.pdf"
+			},
+			"dock": "mail_compose_dock_att_failed",
+			"statusText": "mail_compose_status_att_failed",
+			"failed": true
+		},
+		{
+			"noSender": false,
+			"revokedFrom": null,
+			"attachments": [
+				{
+					"id": "1",
+					"name": "a.pdf",
+					"status": "queued"
+				},
+				{
+					"id": "2",
+					"name": "b.pdf",
+					"status": "encrypting"
+				}
+			],
+			"block": {
+				"kind": "attachment-pending",
+				"id": "1",
+				"name": "a.pdf"
+			},
+			"dock": null,
+			"statusText": "mail_compose_status_att_pending",
+			"failed": false
+		},
+		{
+			"noSender": false,
+			"revokedFrom": null,
+			"attachments": [
+				{
+					"id": "1",
+					"name": "a.pdf",
+					"status": "ready"
+				}
+			],
+			"block": null,
+			"dock": null,
+			"statusText": null,
+			"failed": false
+		},
+		{
+			"noSender": false,
+			"revokedFrom": null,
+			"attachments": [],
+			"block": null,
+			"dock": null,
+			"statusText": null,
+			"failed": false
+		}
+	]
+}

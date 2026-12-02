@@ -12,6 +12,7 @@ use crate::compose::signature::{ImageSource, OpenedImage, pack_body_for_send};
 mod external;
 mod flow;
 mod submission;
+mod vectors;
 
 const VECTORS: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),

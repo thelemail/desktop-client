@@ -101,7 +101,8 @@ pub fn summarize(statuses: &[Option<EncStatus>]) -> EncSummary {
     )
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Approved {
     Internal,
     Encrypted,
