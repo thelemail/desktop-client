@@ -7,6 +7,7 @@ use super::{
     Button,
     look::{Flags, Phase, look},
 };
+use crate::overlay::DropdownMenu;
 use crate::theme::{ActiveTokens, Theme};
 
 const DIVIDER: f32 = 0.22;
@@ -16,6 +17,7 @@ pub struct SplitButton {
     id: ElementId,
     main: Button,
     menu: Button,
+    dropdown: Option<DropdownMenu>,
     theme: Option<Theme>,
 }
 
@@ -25,8 +27,14 @@ impl SplitButton {
             id: id.into(),
             main,
             menu,
+            dropdown: None,
             theme: None,
         }
+    }
+
+    pub fn dropdown(mut self, dropdown: DropdownMenu) -> Self {
+        self.dropdown = Some(dropdown);
+        self
     }
 
     pub fn theme(mut self, theme: Theme) -> Self {
@@ -72,6 +80,16 @@ impl RenderOnce for SplitButton {
                     .h(height)
                     .bg(divider.alpha(divider.a * DIVIDER)),
             )
-            .child(menu)
+            .child(match self.dropdown {
+                Some(dropdown) => dropdown
+                    .theme(theme)
+                    .trigger(move |open, toggle, focus| {
+                        menu.expanded(open)
+                            .track_focus(&focus)
+                            .on_click(move |_, window, cx| toggle(window, cx))
+                    })
+                    .into_any_element(),
+                None => menu.into_any_element(),
+            })
     }
 }
