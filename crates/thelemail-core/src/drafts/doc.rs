@@ -346,7 +346,6 @@ pub async fn save(
         }
         other => other,
     }?;
-    super::refresh(core, account_id);
     Ok(saved)
 }
 
@@ -390,9 +389,7 @@ pub async fn open(
 }
 
 pub async fn delete(core: &Arc<Core>, account_id: &str, draft_id: &str) -> Result<(), DraftError> {
-    api::delete(core.api(), account_id, draft_id).await?;
-    super::refresh(core, account_id);
-    Ok(())
+    super::discard(core, account_id, draft_id).await
 }
 
 pub fn new_draft_id() -> String {
