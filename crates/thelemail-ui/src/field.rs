@@ -199,6 +199,7 @@ pub struct TextField {
     leading_room: f32,
     role: Option<Role>,
     search: bool,
+    bare: bool,
     theme: Option<Theme>,
 }
 
@@ -221,6 +222,7 @@ impl TextField {
             leading_room: 0.0,
             role: None,
             search: false,
+            bare: false,
             theme: None,
         }
     }
@@ -242,6 +244,11 @@ impl TextField {
 
     pub fn read_only(mut self, read_only: bool) -> Self {
         self.read_only = read_only;
+        self
+    }
+
+    pub fn bare(mut self) -> Self {
+        self.bare = true;
         self
     }
 
@@ -324,6 +331,17 @@ impl RenderOnce for TextField {
             .font_family(family.name)
             .text_size(px(metrics.font * family.size_adjust))
             .line_height(relative(LINE_HEIGHT));
+        if self.bare {
+            return div()
+                .id(self.id)
+                .flex()
+                .items_center()
+                .w_full()
+                .h(px(metrics.control.height))
+                .text_color(theme.color(ColorToken::FgStrong))
+                .child(input.pl(px(0.0)).pr(px(0.0)))
+                .into_any_element();
+        }
         Frame {
             id: self.id.clone(),
             radius,
@@ -382,6 +400,7 @@ impl RenderOnce for TextField {
                     .child(suffix),
             )
         })
+        .into_any_element()
     }
 }
 
