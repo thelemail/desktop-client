@@ -32,6 +32,12 @@ pub struct ScheduledSend {
     pub preview_key_fingerprint: Option<String>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CancelResponse {
+    pub scheduled_send: ScheduledSend,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default, Deserialize)]
 pub struct ScheduledList {
     pub items: Vec<ScheduledSend>,
@@ -39,4 +45,13 @@ pub struct ScheduledList {
 
 pub async fn list(api: Api<'_>, account_id: &str) -> Result<ScheduledList, ApiError> {
     api.json(account_id, Call::get("/v1/scheduled-sends")).await
+}
+
+pub async fn cancel(api: Api<'_>, account_id: &str, id: &str) -> Result<CancelResponse, ApiError> {
+    let id: String = url::form_urlencoded::byte_serialize(id.as_bytes()).collect();
+    api.json(
+        account_id,
+        Call::delete(format!("/v1/scheduled-sends/{id}")),
+    )
+    .await
 }
