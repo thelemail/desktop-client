@@ -201,11 +201,15 @@ impl Reader {
         cx: &App,
     ) -> Option<ReplyStart> {
         let open = self.open.as_ref()?;
-        let row = open.row.clone()?;
         let entries = open
             .thread()
             .map(|t| t.entries.as_slice())
             .unwrap_or_default();
+        let row = open.row.clone()?;
+        let row = match entries.iter().find(|e| e.row.id == row.id) {
+            Some(entry) if row.is_fallback() && !entry.row.is_fallback() => entry.row.clone(),
+            _ => row,
+        };
         let last = entries.last();
         let own_name = Self::core(cx)
             .account()
