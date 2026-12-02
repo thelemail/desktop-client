@@ -297,6 +297,37 @@ async fn an_opened_vault_does_not_refetch_streams_that_decrypted() {
 }
 
 #[tokio::test]
+async fn rows_that_could_not_open_are_fetched_again_after_the_account_keys_change() {
+    let rig = Rig::new().await;
+    let sealed = item(
+        "a",
+        "2026-08-20T12:00:00Z",
+        j!({"encryptedPreview": "AAAA"}),
+    );
+    rig.script
+        .on(
+            "GET",
+            "/v1/messages?",
+            page(std::slice::from_ref(&sealed), None),
+        )
+        .on("GET", "/v1/messages?", page(&[sealed], None));
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    assert!(rig.snap(&sent()).rows[0].waits_for_key());
+    reopen_sealed(rig.core.clone(), ACCOUNT.to_owned()).await;
+    assert_eq!(rig.hits("/v1/messages?"), 2);
+}
+
+#[tokio::test]
+async fn rows_without_a_preview_are_not_refetched_after_the_account_keys_change() {
+    let rig = Rig::new().await;
+    rig.script
+        .on("GET", "/v1/messages?", page(&[row("a")], None));
+    ensure_loaded(&rig.core, ACCOUNT, &sent()).await;
+    reopen_sealed(rig.core.clone(), ACCOUNT.to_owned()).await;
+    assert_eq!(rig.hits("/v1/messages?"), 1);
+}
+
+#[tokio::test]
 async fn a_moved_row_stays_findable_for_undo_after_its_own_realtime_echo() {
     let rig = Rig::new().await;
     rig.script

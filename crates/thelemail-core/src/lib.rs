@@ -335,6 +335,7 @@ impl Core {
                     self.clone(),
                     account_id.clone(),
                 ));
+                tokio::spawn(mailbox::reopen_sealed(self.clone(), account_id.clone()));
             }
             Broadcast::Locked { account_id, .. } => {
                 self.avatars.forget(account_id);

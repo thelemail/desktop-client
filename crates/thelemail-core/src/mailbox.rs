@@ -329,13 +329,19 @@ impl Mailbox {
 }
 
 pub async fn reopen_locked(core: Arc<Core>, account_id: String) {
-    let locked = core.mailbox().with_book(&account_id, |b| {
-        b.streams
-            .values()
-            .any(|s| s.rows.iter().any(MailRow::is_locked))
+    reopen_where(&core, &account_id, MailRow::is_locked).await;
+}
+
+pub async fn reopen_sealed(core: Arc<Core>, account_id: String) {
+    reopen_where(&core, &account_id, MailRow::waits_for_key).await;
+}
+
+async fn reopen_where(core: &Arc<Core>, account_id: &str, sealed: fn(&MailRow) -> bool) {
+    let found = core.mailbox().with_book(account_id, |b| {
+        b.streams.values().any(|s| s.rows.iter().any(sealed))
     });
-    if locked {
-        refresh_loaded(&core, &account_id).await;
+    if found {
+        refresh_loaded(core, account_id).await;
     }
 }
 

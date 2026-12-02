@@ -115,6 +115,10 @@ impl MailRow {
         matches!(self.sealed, Sealed::Failed { .. })
     }
 
+    pub fn waits_for_key(&self) -> bool {
+        matches!(&self.sealed, Sealed::Failed { code } if !matches!(code.as_str(), "missing_preview" | "invalid_ciphertext" | "invalid_preview"))
+    }
+
     pub fn is_locked(&self) -> bool {
         matches!(&self.sealed, Sealed::Failed { code } if code == "locked")
     }
