@@ -7,7 +7,7 @@ use thelemail_core::directory::delegation::{
 use thelemail_core::directory::roots::Root;
 use thelemail_core::directory::verify::{Served, Statement, check_statement};
 use thelemail_core::directory::{Stop, verify::timestamp_millis};
-use thelemail_trust::verify::{Transition, Verdict, key_transition};
+use thelemail_trust::verify::{SCOPE_EXTERNAL, Transition, Verdict, key_transition};
 
 const STATEMENTS: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -18,7 +18,7 @@ const ROTATION: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../fixtures/directory/rotation-vectors.json"
 );
-const ROTATION_DIGEST: &str = "5002f37242f89fb703a85ded6aa13e9f57228514c4378771b0abcf166e627d45";
+const ROTATION_DIGEST: &str = "841179160f6804d345ce368d5f9f6032dd1ecf3d09526ae91e6ee9022470a210";
 
 fn load(path: &str, digest: &str) -> Value {
     let raw = std::fs::read(path).expect("vectors");
@@ -55,6 +55,7 @@ fn directory(case: &Value, root: &Root) -> Result<Statement, Stop> {
             statement_raw: case["raw"].as_str(),
             signature: s(case, "signature"),
             previous_key: None,
+            ..Served::default()
         },
         s(case, "address"),
         root,
@@ -171,6 +172,7 @@ fn rotation_statements_parse_as_the_web_parses_them() {
                 statement_raw: case["raw"].as_str(),
                 signature: s(case, "signature"),
                 previous_key: None,
+                ..Served::default()
             },
             if expected.is_null() {
                 "nora@thelemail.test"
@@ -230,6 +232,7 @@ fn rotation_transitions_get_the_web_verdict() {
     for case in file["transitions"].as_array().expect("transitions") {
         let name = s(case, "name");
         let out = key_transition(Transition {
+            scope: SCOPE_EXTERNAL,
             account_id: s(case, "accountId"),
             new_key_fingerprint: s(case, "newKeyFingerprint"),
             previous_key_fingerprint: s(case, "previousKeyFingerprint"),

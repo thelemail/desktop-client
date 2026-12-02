@@ -357,6 +357,12 @@ fn blocking_directory(code: DirectoryCode) -> bool {
             | TlogInclusionInvalid
             | TlogCheckpointUnverified
             | TlogVrfInvalid
+            | PqKeyUnbound
+            | PqKeyRemoved
+            | PqKeyChanged
+            | KeyMaterialMismatch
+            | MailIdentityInvalid
+            | MailIdentityRolledBack
     )
 }
 
@@ -383,7 +389,13 @@ fn failure_headline(code: DirectoryCode) -> String {
         TlogCheckpointConflict => m::trust_failure_tlog_checkpoint_conflict(),
         TlogConsistencyInvalid => m::trust_failure_tlog_consistency_invalid(),
         TlogConsistencyUnavailable => m::trust_failure_tlog_consistency_unavailable(),
-        SignatureInvalid | FingerprintChanged => m::trust_failure_signature_invalid(),
+        SignatureInvalid | FingerprintChanged | PqKeyRemoved | PqKeyChanged
+        | MailIdentityInvalid => m::trust_failure_signature_invalid(),
+        ScopeMismatch | ScopeProfile | PqKeyUnbound | KeyMaterialMismatch => {
+            m::trust_failure_fingerprint_mismatch()
+        }
+        TransitionsBroken => m::trust_failure_statement_malformed(),
+        MailIdentityRolledBack => m::trust_failure_version_rolled_back(),
     }
     .to_owned()
 }

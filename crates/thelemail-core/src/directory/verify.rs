@@ -2,8 +2,10 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
-use thelemail_store::directory::{Pins, SeenRecord, seen, upsert_seen};
-use thelemail_trust::verify::{self as trust, Transition, Verdict};
+use thelemail_store::directory::{IdentityMark, Pins, SeenRecord, seen, upsert_seen};
+use thelemail_trust::verify::{
+    self as trust, SCOPE_EXTERNAL, SCOPE_INTERNAL_PQ, ServedKeys, Transition, Verdict,
+};
 
 use super::codes::{
     Details, DirectoryCode, PENDING_TLOG_CODES, Refusal, TlogCheck, TlogOutcome, TransitionState,
@@ -22,6 +24,15 @@ pub struct KeyTransition {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct ScopedKey {
+    pub key_algorithm: String,
+    pub key_fingerprint: String,
+    #[serde(default)]
+    pub key_transitions: Vec<KeyTransition>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Statement {
     pub account_id: String,
     pub address: String,
@@ -30,6 +41,8 @@ pub struct Statement {
     pub key_fingerprint: String,
     #[serde(default)]
     pub key_transitions: Vec<KeyTransition>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pq_key: Option<ScopedKey>,
     pub signing_key_fingerprint: String,
     pub version: u64,
 }
@@ -40,12 +53,23 @@ pub struct PreviousKey {
     pub public_key_armored: String,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Default)]
 pub struct Served<'a> {
     pub public_key_armored: &'a str,
     pub statement_raw: Option<&'a str>,
     pub signature: &'a str,
     pub previous_key: Option<&'a PreviousKey>,
+    pub transition_pages: &'a [String],
+    pub pq_public_key_armored: Option<&'a str>,
+    pub pq_previous_key: Option<&'a PreviousKey>,
+    pub pq_transition_pages: &'a [String],
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IdentityCheck {
+    Absent,
+    Pending,
+    Verified(IdentityMark),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -61,6 +85,8 @@ pub struct TransitionResult {
 pub struct Verification {
     pub statement: Statement,
     pub public_key_armored: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pq_public_key_armored: Option<String>,
     pub verified_at_millis: i64,
     pub first_contact: bool,
     pub tlog: TlogOutcome,
@@ -131,10 +157,8 @@ pub fn timestamp_millis(value: &str) -> Option<i64> {
     secs.checked_mul(1_000)
 }
 
-fn statement_of(raw: trust::Statement) -> Result<Statement, Stop> {
-    let key_transitions = raw
-        .key_transitions
-        .into_iter()
+fn transitions_of(raw: Vec<trust::KeyTransition>) -> Result<Vec<KeyTransition>, Stop> {
+    raw.into_iter()
         .map(|t| {
             Some(KeyTransition {
                 retired_at_millis: timestamp_millis(&t.retired_at)?,
@@ -144,14 +168,72 @@ fn statement_of(raw: trust::Statement) -> Result<Statement, Stop> {
             })
         })
         .collect::<Option<Vec<_>>>()
+        .ok_or(Stop::Unreachable(Unreachable::Verifier))
+}
+
+fn paged(
+    raw: &str,
+    scope: &str,
+    pages: &[String],
+    inline: Vec<trust::KeyTransition>,
+    requested: &str,
+) -> Result<Vec<KeyTransition>, Stop> {
+    if pages.is_empty() {
+        return transitions_of(inline);
+    }
+    match trust::transitions(raw, scope, pages)
+        .map_err(|_| Stop::Unreachable(Unreachable::Verifier))?
+    {
+        Verdict::Accepted(all) => transitions_of(all),
+        Verdict::Refused(failure) => Err(Stop::Refused(Box::new(Refusal::new(
+            DirectoryCode::TransitionsBroken,
+            Details {
+                requested_address: Some(requested.to_owned()),
+                statement_error: failure.detail,
+                statement_field: Some(scope.to_owned()),
+                ..Details::default()
+            },
+        )))),
+    }
+}
+
+fn statement_of(
+    raw: trust::Statement,
+    statement_raw: &str,
+    served: &Served<'_>,
+    requested: &str,
+) -> Result<Statement, Stop> {
+    let external = raw
+        .key(SCOPE_EXTERNAL)
         .ok_or(Stop::Unreachable(Unreachable::Verifier))?;
+    let pq_key = match raw.key(SCOPE_INTERNAL_PQ) {
+        Some(k) => Some(ScopedKey {
+            key_transitions: paged(
+                statement_raw,
+                SCOPE_INTERNAL_PQ,
+                served.pq_transition_pages,
+                k.key_transitions,
+                requested,
+            )?,
+            key_algorithm: k.key_algorithm,
+            key_fingerprint: k.key_fingerprint,
+        }),
+        None => None,
+    };
     Ok(Statement {
+        key_transitions: paged(
+            statement_raw,
+            SCOPE_EXTERNAL,
+            served.transition_pages,
+            external.key_transitions,
+            requested,
+        )?,
         account_id: raw.account_id,
         address: raw.address,
         issued_at: raw.issued_at,
-        key_algorithm: raw.key_algorithm,
-        key_fingerprint: raw.key_fingerprint,
-        key_transitions,
+        key_algorithm: external.key_algorithm,
+        key_fingerprint: external.key_fingerprint,
+        pq_key,
         signing_key_fingerprint: raw.signing_key_fingerprint,
         version: raw.version,
     })
@@ -226,16 +308,14 @@ pub fn check_statement(
             },
         ))));
     };
-    let verdict = trust::directory(
-        raw,
-        served.signature,
-        served.public_key_armored,
-        requested,
-        &root.armored,
-    )
-    .map_err(|_| Stop::Unreachable(Unreachable::Verifier))?;
+    let keys = ServedKeys {
+        external: served.public_key_armored,
+        internal_pq: served.pq_public_key_armored,
+    };
+    let verdict = trust::directory(raw, served.signature, keys, requested, &root.armored)
+        .map_err(|_| Stop::Unreachable(Unreachable::Verifier))?;
     match verdict {
-        Verdict::Accepted(directory) => statement_of(directory.statement),
+        Verdict::Accepted(directory) => statement_of(directory.statement, raw, served, requested),
         Verdict::Refused(failure) => {
             let code = DirectoryCode::from_trust(&failure.code)
                 .ok_or(Stop::Unreachable(Unreachable::Verifier))?;
@@ -249,8 +329,15 @@ pub fn transition_from<'a>(
     stmt: &'a Statement,
     previous_fingerprint: &str,
 ) -> Option<&'a KeyTransition> {
+    transition_in(&stmt.key_transitions, previous_fingerprint)
+}
+
+fn transition_in<'a>(
+    transitions: &'a [KeyTransition],
+    previous_fingerprint: &str,
+) -> Option<&'a KeyTransition> {
     let want = previous_fingerprint.to_lowercase();
-    stmt.key_transitions
+    transitions
         .iter()
         .find(|t| t.previous_key_fingerprint == want)
 }
@@ -267,9 +354,28 @@ fn endorsement(
     signature: &str,
     previous_armored: &str,
 ) -> Result<Verdict<()>, Stop> {
+    scoped_endorsement(
+        SCOPE_EXTERNAL,
+        stmt,
+        &stmt.key_fingerprint,
+        previous_fingerprint,
+        signature,
+        previous_armored,
+    )
+}
+
+fn scoped_endorsement(
+    scope: &str,
+    stmt: &Statement,
+    new_fingerprint: &str,
+    previous_fingerprint: &str,
+    signature: &str,
+    previous_armored: &str,
+) -> Result<Verdict<()>, Stop> {
     trust::key_transition(Transition {
+        scope,
         account_id: &stmt.account_id,
-        new_key_fingerprint: &stmt.key_fingerprint,
+        new_key_fingerprint: new_fingerprint,
         previous_key_fingerprint: previous_fingerprint,
         signature,
         previous_public_key: previous_armored,
@@ -320,18 +426,23 @@ fn with_tlog(stop: Stop, tlog: &TlogOutcome) -> Stop {
     }
 }
 
+pub struct Checked<'a> {
+    pub tlog: &'a TlogCheck,
+    pub identity: IdentityCheck,
+    pub accept: Option<&'a str>,
+}
+
 pub fn settle(
     conn: &Connection,
     served: &Served<'_>,
     stmt: Statement,
     requested: &str,
-    tlog: &TlogCheck,
-    accept: Option<&str>,
+    checked: &Checked<'_>,
     now_ms: i64,
 ) -> Result<Verification, Stop> {
     let tx = conn.unchecked_transaction().map_err(|e| store(e.into()))?;
-    let out = settle_in(&tx, served, stmt, requested, tlog, accept, now_ms)
-        .map_err(|stop| with_tlog(stop, &tlog.outcome))?;
+    let out = settle_in(&tx, served, stmt, requested, checked, now_ms)
+        .map_err(|stop| with_tlog(stop, &checked.tlog.outcome))?;
     tx.commit().map_err(|e| store(e.into()))?;
     Ok(out)
 }
@@ -341,10 +452,10 @@ fn settle_in(
     served: &Served<'_>,
     stmt: Statement,
     requested: &str,
-    tlog: &TlogCheck,
-    accept: Option<&str>,
+    checked: &Checked<'_>,
     now_ms: i64,
 ) -> Result<Verification, Stop> {
+    let (tlog, accept) = (checked.tlog, checked.accept);
     let address = stmt.address.to_lowercase();
     let previous = seen(conn, Pins::Contacts, &address).map_err(store)?;
     if let Some(s) = previous.as_ref().filter(|s| rolled_back(Some(s), &stmt)) {
@@ -381,10 +492,45 @@ fn settle_in(
         }
     }
 
+    let same_account = previous
+        .as_ref()
+        .filter(|s| s.account_id.as_deref() == Some(stmt.account_id.as_str()));
+    if let Some(s) = same_account {
+        require_pq_continuity(served, &stmt, s, requested)?;
+    }
+    let pinned_identity = same_account.and_then(|s| s.identity);
+    if let Some(pinned) = pinned_identity {
+        let rolled_back = match checked.identity {
+            IdentityCheck::Absent => true,
+            IdentityCheck::Verified(mark) => mark < pinned,
+            IdentityCheck::Pending => false,
+        };
+        if rolled_back {
+            let current = match checked.identity {
+                IdentityCheck::Verified(mark) => u64::try_from(mark.revision).ok(),
+                _ => None,
+            };
+            return Err(Stop::Refused(Box::new(Refusal::new(
+                DirectoryCode::MailIdentityRolledBack,
+                Details {
+                    requested_address: Some(requested.to_owned()),
+                    previous_version: u64::try_from(pinned.revision).ok(),
+                    current_version: current,
+                    current_fingerprint: Some(stmt.key_fingerprint.clone()),
+                    ..Details::default()
+                },
+            ))));
+        }
+    }
+
     if let Some(enforced) = &tlog.enforced {
         return Err(Stop::Refused(Box::new(enforced.clone())));
     }
 
+    let identity = match checked.identity {
+        IdentityCheck::Verified(mark) => Some(pinned_identity.map_or(mark, |p| p.max(mark))),
+        _ => pinned_identity,
+    };
     upsert_seen(
         conn,
         Pins::Contacts,
@@ -395,11 +541,18 @@ fn settle_in(
             account_id: Some(stmt.account_id.clone()),
             first_seen_at: previous.as_ref().map_or(now_ms, |s| s.first_seen_at),
             last_seen_at: now_ms,
+            pq_key_fingerprint: stmt.pq_key.as_ref().map(|k| k.key_fingerprint.clone()),
+            identity,
         },
     )
     .map_err(store)?;
 
     Ok(Verification {
+        pq_public_key_armored: stmt
+            .pq_key
+            .as_ref()
+            .and(served.pq_public_key_armored)
+            .map(str::to_owned),
         statement: stmt,
         public_key_armored: served.public_key_armored.to_owned(),
         verified_at_millis: now_ms,
@@ -407,6 +560,64 @@ fn settle_in(
         tlog: tlog.outcome.clone(),
         transition,
     })
+}
+
+fn require_pq_continuity(
+    served: &Served<'_>,
+    stmt: &Statement,
+    seen: &SeenRecord,
+    requested: &str,
+) -> Result<(), Stop> {
+    let Some(pinned) = seen
+        .pq_key_fingerprint
+        .as_deref()
+        .filter(|f| !f.is_empty())
+        .map(str::to_lowercase)
+    else {
+        return Ok(());
+    };
+    let refuse = |code: DirectoryCode, current: Option<String>, error: Option<String>| {
+        Stop::Refused(Box::new(Refusal::new(
+            code,
+            Details {
+                requested_address: Some(requested.to_owned()),
+                previous_fingerprint: Some(pinned.clone()),
+                current_fingerprint: current,
+                transition_error: error,
+                ..Details::default()
+            },
+        )))
+    };
+    let Some(current) = stmt.pq_key.as_ref() else {
+        return Err(refuse(DirectoryCode::PqKeyRemoved, None, None));
+    };
+    if current.key_fingerprint == pinned {
+        return Ok(());
+    }
+    let changed = || {
+        refuse(
+            DirectoryCode::PqKeyChanged,
+            Some(current.key_fingerprint.clone()),
+            None,
+        )
+    };
+    let entry = transition_in(&current.key_transitions, &pinned).ok_or_else(changed)?;
+    let previous = previous_key_matching(served.pq_previous_key, &pinned).ok_or_else(changed)?;
+    match scoped_endorsement(
+        SCOPE_INTERNAL_PQ,
+        stmt,
+        &current.key_fingerprint,
+        &pinned,
+        &entry.signature,
+        &previous,
+    )? {
+        Verdict::Accepted(()) => Ok(()),
+        Verdict::Refused(failure) => Err(refuse(
+            DirectoryCode::KeyTransitionInvalid,
+            Some(current.key_fingerprint.clone()),
+            Some(failure.code),
+        )),
+    }
 }
 
 fn resolve_change(
@@ -524,6 +735,8 @@ pub fn settle_own(
             account_id: Some(stmt.account_id.clone()),
             first_seen_at: baseline.as_ref().map_or(now_ms, |b| b.first_seen_at),
             last_seen_at: now_ms,
+            pq_key_fingerprint: stmt.pq_key.as_ref().map(|k| k.key_fingerprint.clone()),
+            identity: baseline.as_ref().and_then(|b| b.identity),
         },
     )
     .map_err(store)?;

@@ -179,6 +179,7 @@ fn statement(fingerprint: &str) -> Box<Statement> {
         key_algorithm: "openpgp-curve25519-v6".into(),
         key_fingerprint: fingerprint.into(),
         key_transitions: Vec::new(),
+        pq_key: None,
         signing_key_fingerprint: "bb".repeat(20),
         version: 1,
     })

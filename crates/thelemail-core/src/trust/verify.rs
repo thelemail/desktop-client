@@ -223,6 +223,7 @@ mod tests {
                 retired_at_millis: RETIRED,
                 signature: "s".into(),
             }],
+            pq_key: None,
             signing_key_fingerprint: "bb".repeat(20),
             version: 4,
         }

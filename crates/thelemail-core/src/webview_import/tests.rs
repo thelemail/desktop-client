@@ -24,6 +24,8 @@ fn record(address: &str, version: u64, fp: &str, first: i64, last: i64) -> SeenR
         account_id: None,
         first_seen_at: first,
         last_seen_at: last,
+        pq_key_fingerprint: None,
+        identity: None,
     }
 }
 

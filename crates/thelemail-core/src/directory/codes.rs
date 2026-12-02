@@ -49,6 +49,15 @@ codes!(DirectoryCode {
     TlogCheckpointConflict => "tlog_checkpoint_conflict",
     TlogConsistencyUnavailable => "tlog_consistency_unavailable",
     TlogConsistencyInvalid => "tlog_consistency_invalid",
+    ScopeMismatch => "scope_mismatch",
+    ScopeProfile => "scope_profile",
+    PqKeyUnbound => "pq_key_unbound",
+    PqKeyRemoved => "pq_key_removed",
+    PqKeyChanged => "pq_key_changed",
+    TransitionsBroken => "transitions_broken",
+    KeyMaterialMismatch => "key_material_mismatch",
+    MailIdentityInvalid => "mail_identity_invalid",
+    MailIdentityRolledBack => "mail_identity_rolled_back",
 });
 
 codes!(TransitionState {
@@ -81,8 +90,20 @@ impl DirectoryCode {
             "addressMismatch" => Self::AddressMismatch,
             "fingerprintMismatch" => Self::FingerprintMismatch,
             "signatureInvalid" => Self::SignatureInvalid,
+            "scopeMismatch" => Self::ScopeMismatch,
+            "scopeProfile" => Self::ScopeProfile,
+            "pqKeyUnbound" => Self::PqKeyUnbound,
+            "transitionsBroken" => Self::TransitionsBroken,
             _ => return None,
         })
+    }
+
+    pub fn from_identity(code: &str) -> Self {
+        match code {
+            "keyMaterialMismatch" => Self::KeyMaterialMismatch,
+            "fingerprintMismatch" => Self::FingerprintMismatch,
+            _ => Self::MailIdentityInvalid,
+        }
     }
 }
 
