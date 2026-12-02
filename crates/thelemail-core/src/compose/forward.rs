@@ -5,12 +5,12 @@ use crate::collections::rules::js_trim;
 use crate::mailbox::row::{Direction, MailRow, Recipient, RecipientKind};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ForwardQuote {
+pub struct QuoteParts {
     pub html: String,
     pub text: String,
 }
 
-fn party_line<'a>(list: impl Iterator<Item = &'a Recipient>) -> String {
+pub(crate) fn party_line<'a>(list: impl Iterator<Item = &'a Recipient>) -> String {
     list.map(|r| {
         if !r.display.is_empty() && r.display != r.address {
             format!("{} <{}>", r.display, r.address)
@@ -74,9 +74,9 @@ pub fn forward_quote(
     text: Option<String>,
     now_ms: i64,
     style: &DateStyle,
-) -> ForwardQuote {
+) -> QuoteParts {
     let src = forward_source(msg, own_name, html, text, now_ms);
-    ForwardQuote {
+    QuoteParts {
         html: forward_quote_html(&src, style),
         text: forward_quote_text(&src, style),
     }
