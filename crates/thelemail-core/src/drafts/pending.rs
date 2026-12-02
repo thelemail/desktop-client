@@ -161,8 +161,16 @@ pub async fn recover(core: &Arc<Core>, account_id: &str) -> usize {
     let waiting = tokio::task::spawn_blocking(move || all(&worker, &account))
         .await
         .unwrap_or_default();
+    let removed = core.drafts().removed(account_id);
     let mut saved = 0;
     for draft in waiting {
+        if removed.contains(&draft.draft_id) {
+            let worker = core.clone();
+            let account = account_id.to_owned();
+            let id = draft.draft_id.clone();
+            let _ = tokio::task::spawn_blocking(move || forget(&worker, &account, &id)).await;
+            continue;
+        }
         if core.drafts().is_open(account_id, &draft.draft_id) {
             continue;
         }
@@ -179,7 +187,10 @@ pub async fn recover(core: &Arc<Core>, account_id: &str) -> usize {
 pub enum Files {
     None,
     Saved(Vec<Source>),
-    Unsaved(Vec<Source>),
+    Unsaved {
+        files: Vec<LocalFile>,
+        sources: Vec<Source>,
+    },
     Unrestored(Vec<String>),
 }
 
@@ -244,7 +255,7 @@ pub async fn reopen(
     let fresh = match (&draft.files, draft.changed) {
         (Some(files), true) => {
             let files = files.clone();
-            tokio::task::spawn_blocking(move || reread(&files))
+            tokio::task::spawn_blocking(move || reread(&files).map(|s| (files, s)))
                 .await
                 .ok()
                 .flatten()
@@ -252,7 +263,7 @@ pub async fn reopen(
         _ => None,
     };
     let files = match fresh {
-        Some(sources) => Files::Unsaved(sources),
+        Some((files, sources)) => Files::Unsaved { files, sources },
         None => server_files(core, account_id, pointer.as_ref(), &draft.doc.attachments).await,
     };
     Ok(Reopened {

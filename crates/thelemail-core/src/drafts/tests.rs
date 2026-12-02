@@ -212,6 +212,29 @@ async fn a_draft_open_in_compose_is_left_to_its_window() {
 }
 
 #[tokio::test]
+async fn a_write_that_lands_after_a_discard_is_not_brought_back() {
+    use crate::directory::tests::{rig, unlock};
+    use crate::send::tests::flow::confirm;
+    use crate::stub::{error, json as reply};
+
+    let (stub, core, account) = rig(|seen, _| match seen.method.as_str() {
+        "GET" => reply("200 OK", EMPTY),
+        "DELETE" => crate::stub::no_content(),
+        _ => error("500 Internal Server Error", "boom"),
+    })
+    .await;
+    unlock(&core, &account);
+    confirm(&core, &account);
+    discard(&core, &account, "d-1").await.expect("discarded");
+    pending::keep(&core, &account, &local("d-1", "Late write", 5)).unwrap();
+
+    load(&core, &account).await;
+
+    assert!(pending::all(&core, &account).is_empty());
+    assert!(stub.requests().iter().all(|s| s.method != "PUT"));
+}
+
+#[tokio::test]
 async fn an_older_save_never_clears_newer_local_text() {
     use crate::directory::tests::{rig, unlock};
     use crate::send::tests::flow::confirm;
@@ -327,11 +350,12 @@ async fn changed_files_that_are_still_on_disk_come_back_unsaved() {
     let back = pending::reopen(&core, &account, "d-1")
         .await
         .expect("reopened");
-    let pending::Files::Unsaved(files) = back.files else {
+    let pending::Files::Unsaved { files, sources } = back.files else {
         panic!("files not reread")
     };
-    assert_eq!(files[0].bytes.as_slice(), b"plan");
-    assert_eq!(files[0].content_type, "text/plain");
+    assert_eq!(files[0].path, path);
+    assert_eq!(sources[0].bytes.as_slice(), b"plan");
+    assert_eq!(sources[0].content_type, "text/plain");
     std::fs::remove_file(&path).expect("remove");
     assert!(matches!(
         pending::bundle_for(&draft).await,
