@@ -137,6 +137,40 @@ pub fn content_type_for(name: &str) -> &'static str {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PastedImage {
+    pub bytes: Vec<u8>,
+    pub content_type: &'static str,
+    pub extension: &'static str,
+}
+
+pub fn pasted_image(content_type: &str, bytes: Vec<u8>) -> Option<PastedImage> {
+    let kept = |content_type, extension| {
+        Some(PastedImage {
+            bytes: bytes.clone(),
+            content_type,
+            extension,
+        })
+    };
+    let reencode = match content_type {
+        "image/png" => return kept("image/png", "png"),
+        "image/jpeg" => return kept("image/jpeg", "jpg"),
+        "image/gif" => return kept("image/gif", "gif"),
+        "image/webp" => return kept("image/webp", "webp"),
+        "image/bmp" => image::ImageFormat::Bmp,
+        "image/tiff" => image::ImageFormat::Tiff,
+        _ => return None,
+    };
+    let decoded = image::load_from_memory_with_format(&bytes, reencode).ok()?;
+    let mut png = std::io::Cursor::new(Vec::new());
+    decoded.write_to(&mut png, image::ImageFormat::Png).ok()?;
+    Some(PastedImage {
+        bytes: png.into_inner(),
+        content_type: "image/png",
+        extension: "png",
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -200,5 +234,27 @@ mod tests {
         assert_eq!(got.unreadable, [folder, "gone.txt".to_owned()]);
         assert_eq!(read(&file).unwrap(), b"hello");
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn pasted_raster_images_keep_their_bytes_and_others_become_png() {
+        let jpeg = pasted_image("image/jpeg", vec![1, 2, 3]).unwrap();
+        assert_eq!(
+            (jpeg.bytes, jpeg.content_type, jpeg.extension),
+            (vec![1, 2, 3], "image/jpeg", "jpg")
+        );
+
+        let mut tiff = std::io::Cursor::new(Vec::new());
+        image::DynamicImage::new_rgb8(3, 2)
+            .write_to(&mut tiff, image::ImageFormat::Tiff)
+            .unwrap();
+        let png = pasted_image("image/tiff", tiff.into_inner()).unwrap();
+        assert_eq!((png.content_type, png.extension), ("image/png", "png"));
+        let back =
+            image::load_from_memory_with_format(&png.bytes, image::ImageFormat::Png).unwrap();
+        assert_eq!((back.width(), back.height()), (3, 2));
+
+        assert_eq!(pasted_image("image/tiff", vec![0; 8]), None);
+        assert_eq!(pasted_image("image/svg+xml", b"<svg/>".to_vec()), None);
     }
 }
