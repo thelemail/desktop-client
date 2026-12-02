@@ -248,6 +248,7 @@ impl Reader {
             }
             HubEvent::Core(
                 CoreEvent::SettingsChanged { account_id }
+                | CoreEvent::DraftsChanged { account_id }
                 | CoreEvent::AvatarsChanged { account_id, .. },
             ) if *account_id == this.account_id => cx.notify(),
             HubEvent::Core(CoreEvent::Hint(hint)) => this.presence_hint(hint, cx),

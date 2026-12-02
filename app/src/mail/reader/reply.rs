@@ -9,6 +9,7 @@ use thelemail_core::presence;
 use thelemail_core::realtime::Hint;
 use thelemail_i18n::m;
 use thelemail_ui::overlay::{Toast, Toasts};
+use thelemail_ui::state::Resource;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::ColorToken;
 
@@ -145,14 +146,19 @@ impl Reader {
             self.reply(mode, window, cx);
             return;
         }
+        let core = Self::core(cx);
+        let drafts = core.drafts();
+        if matches!(
+            drafts.get(&self.account_id),
+            Resource::NotLoaded | Resource::Loading
+        ) {
+            return;
+        }
         open.reply_checked = true;
         if self.reply.is_some() || !present::caps_for(&self.folder).reply {
             return;
         }
-        let Some(draft) = Self::core(cx)
-            .drafts()
-            .for_source(&self.account_id, &open.id, false)
-        else {
+        let Some(draft) = drafts.for_source(&self.account_id, &open.id, false) else {
             return;
         };
         let mode = draft
