@@ -74,6 +74,7 @@ pub struct RecipientInput {
     id: ElementId,
     label: SharedString,
     empty_hint: SharedString,
+    hinted: SharedString,
     input: Entity<InputState>,
     tokens: Vec<RecipientToken>,
     suggestions: Vec<RecipientSuggestion>,
@@ -124,6 +125,7 @@ impl RecipientInput {
         Self {
             id: id.into(),
             label: label.into(),
+            hinted: empty_hint.clone(),
             empty_hint,
             input,
             tokens: Vec::new(),
@@ -145,23 +147,22 @@ impl RecipientInput {
         &self.tokens
     }
 
-    pub fn set_tokens(
-        &mut self,
-        tokens: Vec<RecipientToken>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        if tokens.is_empty() != self.tokens.is_empty() {
-            let hint = if tokens.is_empty() {
-                self.empty_hint.clone()
-            } else {
-                SharedString::default()
-            };
-            self.input
-                .update(cx, |s, cx| s.set_placeholder(hint, window, cx));
-        }
+    pub fn set_tokens(&mut self, tokens: Vec<RecipientToken>, cx: &mut Context<Self>) {
         self.tokens = tokens;
         cx.notify();
+    }
+
+    fn sync_hint(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let wanted = if self.tokens.is_empty() {
+            self.empty_hint.clone()
+        } else {
+            SharedString::default()
+        };
+        if self.hinted != wanted {
+            self.hinted = wanted.clone();
+            self.input
+                .update(cx, |s, cx| s.set_placeholder(wanted, window, cx));
+        }
     }
 
     pub fn set_suggestions(
@@ -515,6 +516,7 @@ impl RecipientInput {
 
 impl Render for RecipientInput {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.sync_hint(window, cx);
         let theme = *cx.tokens();
         let chips: Vec<_> = self
             .tokens
