@@ -29,6 +29,8 @@ pub enum TransportError {
     ResponseTooLarge,
     #[error("network error")]
     Network,
+    #[error("too many uploads")]
+    Busy,
 }
 
 impl Serialize for TransportError {

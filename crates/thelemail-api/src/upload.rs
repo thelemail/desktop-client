@@ -20,7 +20,7 @@ use crate::transport::{
 pub const MAX_UPLOAD_BYTES: u64 = 96 * 1024 * 1024;
 const MAX_CHUNK_BYTES: usize = 4 * 1024 * 1024;
 const CHANNEL_DEPTH: usize = 4;
-const MAX_OPEN_UPLOADS: usize = 8;
+pub const MAX_OPEN_UPLOADS: usize = 8;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -98,7 +98,7 @@ impl Uploads {
 
         let mut sessions = self.sessions.lock().expect("upload sessions");
         if sessions.len() >= MAX_OPEN_UPLOADS {
-            return Err(TransportError::InvalidRequest);
+            return Err(TransportError::Busy);
         }
 
         let (tx, rx) = mpsc::channel::<Result<Bytes, io::Error>>(CHANNEL_DEPTH);
