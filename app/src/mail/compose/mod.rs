@@ -1,5 +1,7 @@
 mod attachments;
+mod forward;
 mod from;
+mod reply;
 mod schedule;
 mod session;
 mod view;
@@ -19,8 +21,10 @@ use thelemail_ui::shape::CornerRadii as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, ShadowToken};
 
+pub use forward::ForwardStart;
+pub use reply::{ReplyStart, ReplyView};
 pub use session::{Compose, ComposeEvent};
-pub use view::View;
+pub use view::{InlineChrome, View};
 
 use crate::mail::list::when_long;
 use crate::services::Services;
@@ -130,6 +134,34 @@ impl ComposeHost {
         }
     }
 
+    pub fn open_forward(
+        &mut self,
+        start: ForwardStart,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let open = self
+            .sessions
+            .iter()
+            .find(|s| {
+                s.compose
+                    .read(cx)
+                    .forwards(&start.source_id, &start.seed_id)
+            })
+            .map(|s| (s.key, s.compose.read(cx).focus.clone()));
+        if let Some((key, focus)) = open {
+            self.focused = Some(key);
+            window.focus(&focus, cx);
+            cx.notify();
+            return;
+        }
+        self.insert(
+            move |account, window, cx| Compose::new_forward(account, start, window, cx),
+            window,
+            cx,
+        );
+    }
+
     fn add(
         &mut self,
         draft_id: Option<String>,
@@ -137,11 +169,24 @@ impl ComposeHost {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.insert(
+            move |account, window, cx| Compose::new(account, draft_id, prefill, window, cx),
+            window,
+            cx,
+        );
+    }
+
+    fn insert(
+        &mut self,
+        make: impl FnOnce(String, &mut Window, &mut Context<Compose>) -> Compose,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         self.next += 1;
         let key = self.next;
         let return_focus = window.focused(cx);
         let account = self.account_id.clone();
-        let compose = cx.new(|cx| Compose::new(account, draft_id, prefill, window, cx));
+        let compose = cx.new(|cx| make(account, window, cx));
         let events = cx.subscribe_in(&compose, window, move |this, _, event, window, cx| {
             this.on_event(key, event, window, cx)
         });
@@ -184,7 +229,8 @@ impl ComposeHost {
                 }
             }
             ComposeEvent::Close => self.remove(key, window, cx),
-            ComposeEvent::Sent { scheduled_at } => {
+            ComposeEvent::Pane(_) => {}
+            ComposeEvent::Sent { scheduled_at, .. } => {
                 self.remove(key, window, cx);
                 let core = cx.global::<Services>().core().clone();
                 let text = match scheduled_at {

@@ -9,19 +9,23 @@ use gpui_kit::{
     ImageSource, Subscription, Task, Window,
 };
 use thelemail_core::account::AccountSettings;
+use thelemail_core::api::messages;
 use thelemail_core::compose::contacts::{
     self, Contact, RecipientChip, add_chips, chips_from_input, suggest,
 };
+use thelemail_core::compose::forward::QuoteParts;
 use thelemail_core::compose::identities::{
     AccountAddress, FromChoice, SendIdentity, address_by_email, choose_from, from_needs_choice,
     identity_options, send_identity_of,
 };
+use thelemail_core::compose::reply::{FORWARD_MODE, mode_name};
 use thelemail_core::compose::signatures::{self, ComposeSignatures};
+use thelemail_core::compose::threading::{ReplyThreadIds, reply_thread_headers};
 use thelemail_core::compose::upload;
 use thelemail_core::drafts::doc::{
     self as draft, Bundle, DRAFT_DOC_VERSION, DraftAttachmentMeta, DraftDoc, DraftFrom, DraftLoad,
-    DraftSaveFacts, DraftSaveStatus, draft_save_status, is_worth_saving, may_close, new_draft_id,
-    recipients,
+    DraftReply, DraftSaveFacts, DraftSaveStatus, draft_save_status, is_worth_saving, may_close,
+    new_draft_id, recipients,
 };
 use thelemail_core::drafts::pending::{self, Files, Local, Reopened};
 use thelemail_core::drafts::{self as drafts_core};
@@ -32,7 +36,7 @@ use thelemail_core::send::{ComposeInput, SendError, SendingAccount, dispatch_sen
 use thelemail_core::trust::RecipientBlock;
 use thelemail_core::trust::enc::{EncStatus, EncStatusTracker, EncSummary, summarize};
 use thelemail_core::{Core, addresses};
-use thelemail_editor::compose_body;
+use thelemail_editor::{Quote, compose_body};
 use thelemail_i18n::m;
 use thelemail_mime::{Party, inside_mailbox};
 use thelemail_render::Mailto;
@@ -45,6 +49,8 @@ use tokio::sync::oneshot;
 use tokio_util::sync::CancellationToken;
 
 use super::attachments::{Attachments, AttachmentsEvent};
+use super::forward::ForwardState;
+use super::reply::ReplyState;
 use crate::leave::{self, Guard, Reason};
 use crate::services::Services;
 
@@ -64,7 +70,11 @@ pub enum ComposeEvent {
     Minimize,
     Expand(bool),
     Close,
-    Sent { scheduled_at: Option<String> },
+    Pane(bool),
+    Sent {
+        scheduled_at: Option<String>,
+        archive: bool,
+    },
 }
 
 pub struct Compose {
@@ -119,9 +129,12 @@ pub struct Compose {
     pub(super) enc_open: bool,
     pub(super) attachments: Entity<Attachments>,
     editor_images: Arc<Mutex<HashMap<String, Arc<Image>>>>,
+    pub(super) reply: Option<ReplyState>,
+    pub(super) forward: Option<ForwardState>,
+    pub(super) forward_from: Vec<String>,
     pub(super) focus: FocusHandle,
     _subscriptions: Vec<Subscription>,
-    _tasks: Vec<Task<()>>,
+    pub(super) _tasks: Vec<Task<()>>,
 }
 
 impl EventEmitter<ComposeEvent> for Compose {}
@@ -156,6 +169,26 @@ impl Compose {
         account_id: String,
         draft_id: Option<String>,
         prefill: Option<Mailto>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let mut this = Self::build(account_id, draft_id, None, window, cx);
+        this.load_sources(cx);
+        if let Some(prefill) = prefill {
+            this.apply_mailto(prefill, window, cx);
+        }
+        if let Some(id) = this.draft_id.clone() {
+            core(cx).drafts().claim(&this.account_id, &id);
+            this.hydrate(id, window, cx);
+        }
+        this.to_input.update(cx, |i, cx| i.focus(window, cx));
+        this
+    }
+
+    pub(super) fn build(
+        account_id: String,
+        draft_id: Option<String>,
+        reply: Option<ReplyState>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -338,6 +371,7 @@ impl Compose {
                     move |cx| match weak.upgrade() {
                         Some(c) if c.read(cx).sending => Reason::Sending,
                         Some(c) if c.read(cx).uploading(cx) => Reason::Uploading,
+                        Some(c) if c.read(cx).reply.is_some() => Reason::ReplyUnsaved,
                         _ => Reason::DraftUnsaved,
                     }
                 }),
@@ -353,7 +387,7 @@ impl Compose {
             .detach();
         let focus = cx.focus_handle();
         let opened = draft_id.is_some();
-        let mut this = Self {
+        Self {
             account_id,
             account_email,
             full_name,
@@ -409,27 +443,20 @@ impl Compose {
             enc_open: false,
             attachments,
             editor_images,
+            reply,
+            forward: None,
+            forward_from: Vec::new(),
             focus,
             _subscriptions: subscriptions,
             _tasks: vec![enc_task],
-        };
-        this.load_sources(cx);
-        if let Some(prefill) = prefill {
-            this.apply_mailto(prefill, window, cx);
         }
-        if let Some(id) = this.draft_id.clone() {
-            core.drafts().claim(&this.account_id, &id);
-            this.hydrate(id, window, cx);
-        }
-        this.to_input.update(cx, |i, cx| i.focus(window, cx));
-        this
     }
 
-    fn runtime(cx: &App) -> tokio::runtime::Handle {
+    pub(super) fn runtime(cx: &App) -> tokio::runtime::Handle {
         cx.global::<Services>().runtime().clone()
     }
 
-    fn load_sources(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn load_sources(&mut self, cx: &mut Context<Self>) {
         let core = core(cx);
         let runtime = Self::runtime(cx);
         let id = self.account_id.clone();
@@ -451,6 +478,8 @@ impl Compose {
                 return;
             };
             this.update(cx, |this, cx| {
+                this.init_reply_from(cx);
+                this.init_forward_from(cx);
                 if let Some(sigs) = sigs {
                     this.install_signatures(sigs, cx);
                 }
@@ -482,7 +511,7 @@ impl Compose {
     }
 
     fn reply_kind(&self) -> bool {
-        false
+        self.reply.is_some() || self.forward.is_some()
     }
 
     fn current_address_id(&self, cx: &App) -> Option<String> {
@@ -566,7 +595,7 @@ impl Compose {
         self.sync_tokens(cx);
     }
 
-    fn hydrate(&mut self, id: String, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn hydrate(&mut self, id: String, window: &mut Window, cx: &mut Context<Self>) {
         self.load = DraftLoad::Loading;
         let core = core(cx);
         let account = self.account_id.clone();
@@ -604,6 +633,29 @@ impl Compose {
         self.show_bcc = !self.bcc.is_empty();
         self.from_email = Some(doc.from.email.clone());
         self.pinned = Some((doc.from.email.clone(), doc.from.name.clone()));
+        if let Some(reply) = self.reply.as_mut() {
+            reply.ident_init = true;
+            reply.quote_removed = doc
+                .reply
+                .as_ref()
+                .and_then(|r| r.quote_removed)
+                .unwrap_or(false);
+            self.signature_chosen = true;
+        }
+        if let Some(link) = doc
+            .reply
+            .as_ref()
+            .filter(|r| r.mode == FORWARD_MODE && self.reply.is_none())
+        {
+            self.signature_chosen = true;
+            self.reopen_forward(
+                link.source.clone(),
+                link.seed.clone(),
+                link.quote_removed.unwrap_or(false),
+                window,
+                cx,
+            );
+        }
         self.bundle_metas = doc.attachments.clone();
         match files {
             Files::None => {}
@@ -632,6 +684,10 @@ impl Compose {
         self.load = DraftLoad::Ready;
         self.last_key = if unsaved { String::new() } else { self.key(cx) };
         self.sync_tokens(cx);
+        self.sync_presence(cx);
+        if self.reply.as_ref().is_some_and(|r| r.focus) {
+            self.editor.update(cx, |e, cx| e.focus(window, cx));
+        }
         if unsaved {
             self.schedule_save(cx);
         }
@@ -755,6 +811,7 @@ impl Compose {
         if self.draft_id.is_none() || self.load == DraftLoad::Ready {
             self.swap_signature(email, cx);
         }
+        self.sync_presence(cx);
         self.touched(cx);
     }
 
@@ -967,7 +1024,7 @@ impl Compose {
         self.to_input.update(cx, |i, cx| i.focus(window, cx));
     }
 
-    fn touched(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn touched(&mut self, cx: &mut Context<Self>) {
         if !self.sending && self.session.error().is_some() {
             self.session.dismiss();
         }
@@ -1061,7 +1118,49 @@ impl Compose {
     }
 
     pub(super) fn body_sendable(&self, cx: &App) -> bool {
-        compose_body(self.editor.read(cx).editor(), None).sendable
+        self.forward.is_some() || compose_body(self.editor.read(cx).editor(), None).sendable
+    }
+
+    fn link_quote(&self) -> Option<&QuoteParts> {
+        match (&self.reply, &self.forward) {
+            (Some(r), _) if !r.quote_removed => r.quote.as_ref(),
+            (None, Some(f)) if !f.quote_removed => f.quote.as_ref(),
+            _ => None,
+        }
+    }
+
+    fn link_ids(&self) -> Option<&ReplyThreadIds> {
+        match (&self.reply, &self.forward) {
+            (Some(r), _) => r.ids.as_ref(),
+            (None, Some(f)) => f.ids.as_ref(),
+            _ => None,
+        }
+    }
+
+    fn link_seed(&self) -> Option<&str> {
+        match (&self.reply, &self.forward) {
+            (Some(r), _) => Some(&r.origin.seed_id),
+            (None, Some(f)) => Some(&f.seed),
+            _ => None,
+        }
+    }
+
+    fn link_ref(&self) -> Option<DraftReply> {
+        match (&self.reply, &self.forward) {
+            (Some(r), _) => Some(DraftReply {
+                source: r.origin.source_id.clone(),
+                seed: r.origin.seed_id.clone(),
+                mode: mode_name(r.mode).to_owned(),
+                quote_removed: Some(r.quote_removed),
+            }),
+            (None, Some(f)) => Some(DraftReply {
+                source: f.source.clone(),
+                seed: f.seed.clone(),
+                mode: FORWARD_MODE.to_owned(),
+                quote_removed: Some(f.quote_removed),
+            }),
+            _ => None,
+        }
     }
 
     pub(super) fn warning(&self, cx: &App) -> Option<String> {
@@ -1084,7 +1183,7 @@ impl Compose {
         cx.notify();
     }
 
-    fn settings(&self, cx: &App) -> AccountSettings {
+    pub(super) fn settings(&self, cx: &App) -> AccountSettings {
         core(cx)
             .account()
             .settings(&self.account_id)
@@ -1183,8 +1282,13 @@ impl Compose {
     fn input_now(&self, cx: &App) -> ComposeInput {
         let party = |c: &RecipientChip| Party::new(c.name.clone(), c.email.clone());
         let valid = |list: &[RecipientChip]| list.iter().filter(|c| c.valid).map(party).collect();
-        let body = compose_body(self.editor.read(cx).editor(), None);
+        let quote = self.link_quote().map(|q| Quote {
+            html: &q.html,
+            text: &q.text,
+        });
+        let body = compose_body(self.editor.read(cx).editor(), quote);
         let ident = self.ident(cx);
+        let headers = self.link_ids().map(reply_thread_headers);
         ComposeInput {
             to: valid(&self.to),
             cc: valid(&self.cc),
@@ -1195,6 +1299,9 @@ impl Compose {
             from_email: Some(ident.email.clone()),
             from_name: Some(ident.name.clone()),
             from_alias_id: ident.alias_id.clone(),
+            in_reply_to_message_id: headers.as_ref().map(|h| h.in_reply_to_message_id.clone()),
+            in_reply_to_header: headers.as_ref().and_then(|h| h.in_reply_to_header.clone()),
+            references: headers.map(|h| h.references).unwrap_or_default(),
             ..ComposeInput::default()
         }
     }
@@ -1227,7 +1334,35 @@ impl Compose {
         let core = core(cx);
         let uploads = self.attachments.read(cx).ready();
         let addresses = self.valid_emails();
+        let link = self
+            .link_ids()
+            .is_none()
+            .then(|| self.link_seed().map(str::to_owned))
+            .flatten();
         let work = Self::runtime(cx).spawn(async move {
+            let mut input = input;
+            if let Some(seed) = link {
+                match messages::get(core.api(), &account.account_id, &seed).await {
+                    Ok(detail) => {
+                        let headers = reply_thread_headers(&ReplyThreadIds {
+                            seed_id: seed,
+                            external_message_id: detail.external_message_id,
+                            references: detail.references,
+                        });
+                        input.in_reply_to_message_id = Some(headers.in_reply_to_message_id);
+                        input.in_reply_to_header = headers.in_reply_to_header;
+                        input.references = headers.references;
+                    }
+                    Err(_) => {
+                        return (
+                            Err(SendError::Unknown {
+                                message: Some(m::mail_compose_link_failed().to_owned()),
+                            }),
+                            Vec::new(),
+                        );
+                    }
+                }
+            }
             let (ids, mut items): (Vec<String>, Vec<upload::Uploaded>) =
                 uploads.into_iter().unzip();
             if let Err(err) = upload::ensure_recipient_copies(
@@ -1284,7 +1419,11 @@ impl Compose {
             Ok(_) => {
                 self.forget_draft(cx);
                 self.last_key = self.key(cx);
-                cx.emit(ComposeEvent::Sent { scheduled_at: when });
+                let archive = self.reply.as_ref().is_some_and(|r| r.archive_after);
+                cx.emit(ComposeEvent::Sent {
+                    scheduled_at: when,
+                    archive,
+                });
             }
             Err(_) => {
                 if self.session.wants_recheck() {
@@ -1429,6 +1568,8 @@ impl Compose {
             }
         };
         let editor = self.editor.read(cx).editor();
+        let headers = self.link_ids().map(reply_thread_headers);
+        let seed = self.link_seed().map(str::to_owned);
         DraftDoc {
             v: DRAFT_DOC_VERSION,
             from,
@@ -1438,10 +1579,14 @@ impl Compose {
             subject: self.subject_text(cx),
             body_html: editor.html(),
             body_text: editor.text(),
-            in_reply_to_message_id: None,
-            in_reply_to_header: None,
-            references: None,
-            reply: None,
+            in_reply_to_message_id: seed.map(|seed| {
+                headers
+                    .as_ref()
+                    .map_or(seed, |h| h.in_reply_to_message_id.clone())
+            }),
+            in_reply_to_header: headers.as_ref().and_then(|h| h.in_reply_to_header.clone()),
+            references: headers.map(|h| h.references).filter(|r| !r.is_empty()),
+            reply: self.link_ref(),
             attachments: Vec::new(),
         }
     }
@@ -1556,7 +1701,11 @@ impl Compose {
     }
 
     fn worth(&self, cx: &App) -> bool {
-        is_worth_saving(&self.doc(cx), false)
+        if self.reply.is_some() {
+            return !self.editor.read(cx).editor().text().trim().is_empty()
+                || !self.attachments.read(cx).is_empty();
+        }
+        is_worth_saving(&self.doc(cx), self.forward.is_some())
     }
 
     pub(super) fn dirty(&self, cx: &App) -> bool {
@@ -1679,7 +1828,7 @@ impl Compose {
         self.persist(cx);
     }
 
-    pub(super) fn close_keeping_draft(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn close_keeping_draft(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.closing {
             return;
         }
