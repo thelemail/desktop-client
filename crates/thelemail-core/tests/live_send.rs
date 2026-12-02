@@ -217,8 +217,13 @@ fn a_mixed_send_reaches_the_inside_and_hands_the_outside_to_submission() {
 
     let got = arrived(&rt, &bo, &subject);
     assert_eq!(
-        header(&got.mime, "Cc"),
+        header(&got.mime, "To"),
         Some(format!("\"Nobody\" <{outside}>").as_str())
+    );
+    assert!(
+        header(&got.mime, "Cc").is_some_and(|cc| cc.contains(&bo.account.email)),
+        "{:?}",
+        header(&got.mime, "Cc")
     );
     assert!(got.mime.contains("One copy inside"));
 
