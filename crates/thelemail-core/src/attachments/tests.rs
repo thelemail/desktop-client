@@ -119,3 +119,39 @@ fn text_drops_a_bom_and_replaces_invalid_bytes() {
     assert_eq!(text(b"\xEF\xBB\xBFhi"), "hi");
     assert_eq!(text(b"a\xFFb"), "a\u{FFFD}b");
 }
+
+#[test]
+fn only_inline_images_with_a_content_id_feed_the_body() {
+    let header = |disposition: &str, content_type: &str, cid: Option<&str>| Header {
+        filename: "a.png".into(),
+        content_type: content_type.into(),
+        disposition: disposition.into(),
+        content_id: cid.map(str::to_owned),
+        size: 1,
+    };
+    assert_eq!(
+        inline_cid(&header(
+            "inline",
+            "image/png",
+            Some("<img-1@thelemail.local>")
+        )),
+        Some("img-1@thelemail.local".into())
+    );
+    assert_eq!(
+        inline_cid(&header("Inline", "IMAGE/JPEG", Some("x"))),
+        Some("x".into())
+    );
+    assert_eq!(
+        inline_cid(&header("attachment", "image/png", Some("x"))),
+        None
+    );
+    assert_eq!(
+        inline_cid(&header("inline", "application/pdf", Some("x"))),
+        None
+    );
+    assert_eq!(inline_cid(&header("inline", "image/png", None)), None);
+    assert_eq!(
+        inline_cid(&header("inline", "image/png", Some(" <> "))),
+        None
+    );
+}

@@ -116,6 +116,14 @@ fn is_blank(s: Option<&str>) -> bool {
 }
 
 pub fn render_body(source: BodySource<'_>, options: RenderOptions) -> RenderedBody {
+    render_body_with(source, options, &InlineParts::new())
+}
+
+pub fn render_body_with(
+    source: BodySource<'_>,
+    options: RenderOptions,
+    extra: &InlineParts,
+) -> RenderedBody {
     let mut inline = InlineParts::new();
     let (html, text) = match source {
         BodySource::Mime(raw) => {
@@ -139,6 +147,9 @@ pub fn render_body(source: BodySource<'_>, options: RenderOptions) -> RenderedBo
         }
         BodySource::Parts { html, text } => (html.map(str::to_owned), text.map(str::to_owned)),
     };
+    for (cid, part) in extra {
+        inline.entry(cid.clone()).or_insert_with(|| part.clone());
+    }
     let has_html = !is_blank(html.as_deref());
     let has_text = !is_blank(text.as_deref());
     let mut quoted_src_doc = None;
@@ -214,6 +225,31 @@ mod tests {
         assert_eq!(fit_zoom(800.0, 600.0), Some(0.75));
         assert_eq!(fit_zoom(600.5, 600.0), None);
         assert_eq!(fit_zoom(800.0, 0.0), None);
+    }
+
+    #[test]
+    fn inline_images_carried_outside_the_mime_resolve_without_overriding_parts() {
+        let raw = b"Content-Type: multipart/related; boundary=\"r\"\r\n\r\n--r\r\nContent-Type: text/html\r\n\r\n<p><img src=\"cid:pasted@thelemail.local\"><img src=\"cid:a\"></p>\r\n--r\r\nContent-Type: image/gif\r\nContent-ID: <a>\r\nContent-Transfer-Encoding: base64\r\n\r\nR0lGODlh\r\n--r--\r\n";
+        let part = |data: &[u8]| crate::InlinePart {
+            mime_type: "image/png".into(),
+            data: data.to_vec(),
+        };
+        let extra = InlineParts::from([
+            ("pasted@thelemail.local".to_owned(), part(b"PNG")),
+            ("a".to_owned(), part(b"ignored")),
+        ]);
+        let rendered = render_body_with(BodySource::Mime(raw), RenderOptions::default(), &extra);
+        let html = rendered.content_html.unwrap();
+        assert!(
+            html.contains("src=\"data:image/png;base64,UE5H\""),
+            "{html}"
+        );
+        assert!(
+            html.contains("src=\"data:image/gif;base64,R0lGODlh\""),
+            "{html}"
+        );
+        let bare = render_body(BodySource::Mime(raw), RenderOptions::default());
+        assert!(!bare.content_html.unwrap().contains("UE5H"));
     }
 
     #[test]
