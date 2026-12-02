@@ -2,7 +2,10 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui_kit::base::{Align, Placement};
-use gpui_kit::component::input::{Input, InputEvent, InputState};
+use gpui_kit::component::input::{
+    Backspace, Enter, Escape, IndentInline, Input, InputEvent, InputState, MoveDown, MoveUp,
+    OutdentInline,
+};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AppContext as _, Bounds, Context, ElementId, Entity, EventEmitter, FocusHandle, Focusable,
@@ -239,55 +242,60 @@ impl RecipientInput {
         cx.emit(RecipientEvent::Commit { text, pick });
     }
 
-    fn key(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+    fn separator(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let keystroke = &event.keystroke;
         let mods = keystroke.modifiers;
         if mods.platform || mods.control || mods.alt || mods.function {
             return;
         }
-        let text = self.text(cx);
-        let filled = !text.trim().is_empty();
-        let offering = self.menu_open();
-        match (keystroke.key.as_str(), keystroke.key_char.as_deref()) {
-            (_, Some(",") | Some(";")) => {
-                if offering || (filled && !(self.holds_open)(&text)) {
-                    self.commit(window, cx);
-                }
-            }
-            ("enter", _) => {
-                if filled || offering {
-                    self.commit(window, cx);
-                }
-            }
-            ("tab", _) => {
-                if filled || offering {
-                    self.commit(window, cx);
-                }
-            }
-            ("backspace", _) => {
-                if text.is_empty() && !self.tokens.is_empty() {
-                    cx.stop_propagation();
-                    cx.emit(RecipientEvent::RemoveLast);
-                }
-            }
-            ("down" | "up", _) if offering => {
-                cx.stop_propagation();
-                window.prevent_default();
-                self.highlight = step_highlight(
-                    self.highlight,
-                    self.suggestions.len(),
-                    keystroke.key == "down",
-                );
-                cx.notify();
-            }
-            ("escape", _) if offering => {
-                cx.stop_propagation();
-                window.prevent_default();
-                self.dismissed = true;
-                cx.notify();
-            }
-            _ => {}
+        if !matches!(keystroke.key_char.as_deref(), Some(",") | Some(";")) {
+            return;
         }
+        let text = self.text(cx);
+        if self.menu_open() || (!text.trim().is_empty() && !(self.holds_open)(&text)) {
+            self.commit(window, cx);
+        }
+    }
+
+    fn filled_or_offering(&self, cx: &gpui_kit::App) -> bool {
+        self.menu_open() || !self.text(cx).trim().is_empty()
+    }
+
+    fn on_enter(&mut self, action: &Enter, window: &mut Window, cx: &mut Context<Self>) {
+        if !action.secondary && self.filled_or_offering(cx) {
+            self.commit(window, cx);
+        }
+    }
+
+    fn on_tab(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.filled_or_offering(cx) {
+            self.commit(window, cx);
+        }
+    }
+
+    fn on_backspace(&mut self, cx: &mut Context<Self>) {
+        if self.text(cx).is_empty() && !self.tokens.is_empty() {
+            cx.stop_propagation();
+            cx.emit(RecipientEvent::RemoveLast);
+        }
+    }
+
+    fn on_step(&mut self, down: bool, cx: &mut Context<Self>) {
+        if !self.menu_open() {
+            return;
+        }
+        cx.stop_propagation();
+        self.highlight = step_highlight(self.highlight, self.suggestions.len(), down);
+        cx.notify();
+    }
+
+    fn on_escape(&mut self, cx: &mut Context<Self>) {
+        if !self.menu_open() {
+            return;
+        }
+        cx.stop_propagation();
+        self.dismissed = true;
+        cx.notify();
     }
 
     fn paste(&mut self, pasted: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
@@ -553,8 +561,22 @@ impl Render for RecipientInput {
             .min_h(px(24.0))
             .text_color(theme.color(ColorToken::FgStrong))
             .capture_key_down(move |event, window, cx| {
-                keys.update(cx, |this, cx| this.key(event, window, cx)).ok();
+                keys.update(cx, |this, cx| this.separator(event, window, cx))
+                    .ok();
             })
+            .capture_action(
+                cx.listener(|this, action: &Enter, window, cx| this.on_enter(action, window, cx)),
+            )
+            .capture_action(
+                cx.listener(|this, _: &IndentInline, window, cx| this.on_tab(window, cx)),
+            )
+            .capture_action(
+                cx.listener(|this, _: &OutdentInline, window, cx| this.on_tab(window, cx)),
+            )
+            .capture_action(cx.listener(|this, _: &Backspace, _, cx| this.on_backspace(cx)))
+            .capture_action(cx.listener(|this, _: &MoveUp, _, cx| this.on_step(false, cx)))
+            .capture_action(cx.listener(|this, _: &MoveDown, _, cx| this.on_step(true, cx)))
+            .capture_action(cx.listener(|this, _: &Escape, _, cx| this.on_escape(cx)))
             .on_click(move |_, window, cx| focus.focus(window, cx))
             .children(chips)
             .child(input)
