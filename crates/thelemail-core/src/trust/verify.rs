@@ -15,15 +15,31 @@ pub enum SenderKeys {
     Official(Vec<String>),
     Directory {
         armored: String,
+        pq_armored: Option<String>,
         statement: Box<Statement>,
     },
 }
 
 impl SenderKeys {
+    pub fn directory(verification: &directory::verify::Verification) -> Self {
+        Self::Directory {
+            armored: verification.public_key_armored.clone(),
+            pq_armored: verification.pq_public_key_armored.clone(),
+            statement: Box::new(verification.statement.clone()),
+        }
+    }
+
     fn armored(&self) -> Vec<String> {
         match self {
             Self::Official(keys) => keys.clone(),
-            Self::Directory { armored, .. } => vec![armored.clone()],
+            Self::Directory {
+                armored,
+                pq_armored,
+                ..
+            } => std::iter::once(armored)
+                .chain(pq_armored)
+                .cloned()
+                .collect(),
         }
     }
 }
@@ -62,10 +78,7 @@ pub async fn sender_keys(
 
 pub fn from_directory(outcome: Outcome<directory::Sender>) -> KeyLookup {
     match outcome {
-        Outcome::Verified(found) => KeyLookup::Keys(SenderKeys::Directory {
-            armored: found.verification.public_key_armored,
-            statement: Box::new(found.verification.statement),
-        }),
+        Outcome::Verified(found) => KeyLookup::Keys(SenderKeys::directory(&found.verification)),
         Outcome::Refused(_) | Outcome::NotFound => KeyLookup::NoKeys,
         Outcome::Unreachable(_) => KeyLookup::Unreachable,
     }
@@ -177,7 +190,7 @@ pub async fn verify(
     let ks = core.keystore();
     let (mime, verdict) = open(ks, account_id, ciphertext, &keys.armored())?;
     let mut result = verdict.as_ref().map(stored);
-    if let (SenderKeys::Directory { armored, statement }, Some(verdict)) = (keys, &verdict)
+    if let (SenderKeys::Directory { statement, .. }, Some(verdict)) = (keys, &verdict)
         && let Some(fingerprint) = previous_signer(verdict, statement)
         && let Outcome::Verified(Some(previous)) =
             directory::previous_key(core, account_id, sender, statement, &fingerprint).await
@@ -185,7 +198,7 @@ pub async fn verify(
             ks,
             account_id,
             ciphertext,
-            &[armored.clone(), previous.public_key_armored.clone()],
+            &[keys.armored(), vec![previous.public_key_armored.clone()]].concat(),
         )
         && let Some(settled) = settle_previous(
             &retry,

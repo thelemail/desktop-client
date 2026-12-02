@@ -204,10 +204,7 @@ fn sender_keys(sender: &str, directory: &Outcome<Sender>) -> Option<SenderKeys> 
         return (!keys.is_empty()).then(|| SenderKeys::Official(keys.to_vec()));
     }
     match directory {
-        Outcome::Verified(found) => Some(SenderKeys::Directory {
-            armored: found.verification.public_key_armored.clone(),
-            statement: Box::new(found.verification.statement.clone()),
-        }),
+        Outcome::Verified(found) => Some(SenderKeys::directory(&found.verification)),
         _ => None,
     }
 }
