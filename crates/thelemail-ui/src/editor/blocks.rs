@@ -58,7 +58,7 @@ fn paragraph(para: &Para) -> Paragraph {
         }
         if let Some(image) = images.next() {
             let mut node = ImageNode::default();
-            node.url = SharedUri::from(format!("{IMAGE_SCHEME}{}", image.object_key));
+            node.url = SharedUri::from(format!("{IMAGE_SCHEME}{}", image.resource_key()));
             node.alt = Some(image.alt.clone().into());
             out.push(InlineNode::image(node));
         }

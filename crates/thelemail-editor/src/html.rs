@@ -2,7 +2,9 @@ use std::sync::Arc;
 
 use thelemail_render::{InlineParts, SanitizeOptions, sanitize_fragment, sanitize_signature_html};
 
-use crate::clipboard::{Mode, SIGNATURE_ATTR, SIGNATURE_IMAGE_ATTR, map_fragment};
+use crate::clipboard::{
+    INLINE_IMAGE_ATTR, Mode, SIGNATURE_ATTR, SIGNATURE_IMAGE_ATTR, map_fragment,
+};
 use crate::model::{BREAK, Image, Inline, Kind, Node, OBJECT};
 use crate::uri::is_allowed_uri;
 
@@ -144,6 +146,24 @@ fn write_inline(content: &Inline, out: &mut String) {
 }
 
 fn write_image(image: &Image, out: &mut String) {
+    if let Some(cid) = &image.content_id {
+        out.push_str("<img ");
+        out.push_str(INLINE_IMAGE_ATTR);
+        out.push_str("=\"");
+        escape(cid, true, out);
+        out.push_str("\" alt=\"");
+        escape(&image.alt, true, out);
+        out.push('"');
+        if let Some(width) = image.width.as_deref().filter(|w| !w.is_empty()) {
+            out.push_str(" width=\"");
+            escape(width, true, out);
+            out.push('"');
+        }
+        out.push_str(" src=\"cid:");
+        escape(cid, true, out);
+        out.push_str("\">");
+        return;
+    }
     out.push_str("<img");
     if !image.object_key.is_empty() {
         out.push(' ');

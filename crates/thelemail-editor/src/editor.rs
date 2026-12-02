@@ -7,7 +7,9 @@ use crate::boundary::{
 };
 use crate::history::{EditKind, Entry, History};
 use crate::linkify::whole_word_links;
-use crate::model::{BREAK, Container, Doc, Inline, Kind, Marks, Node, OBJECT, Para, floor_char};
+use crate::model::{
+    BREAK, Container, Doc, Image, Inline, Kind, Marks, Node, OBJECT, Para, floor_char,
+};
 use crate::outline::{Outline, Point, utf8_offset};
 use crate::step::Step;
 use crate::uri::{is_allowed_uri, is_space, should_auto_link};
@@ -749,6 +751,13 @@ impl Editor {
             change.autolink(at.key, None, usize::MAX);
         }
         self.commit(change, Selection::caret(caret), EditKind::Other);
+    }
+
+    pub fn insert_image(&mut self, image: Image) {
+        let marks = self.typing_marks().without_link();
+        let mut inline = Inline::new();
+        inline.push_image(image, &marks);
+        self.paste_nodes(&[Node::para(inline)]);
     }
 
     pub fn paste_text(&mut self, text: &str) {
