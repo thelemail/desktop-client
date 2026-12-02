@@ -1,12 +1,12 @@
 mod actions;
-mod attachments;
+pub(crate) mod attachments;
 mod blitz_body;
 mod bodies;
 mod find;
 mod pdf_view;
 mod picker;
 mod print;
-mod snooze;
+pub(crate) mod snooze;
 mod surface;
 mod toolbar;
 mod view;
@@ -182,6 +182,7 @@ pub struct Reader {
     web_waiting: bool,
     web_hover: Option<String>,
     link_pill: Option<String>,
+    dock_band: f32,
     find: Option<find::FindBar>,
     printer: Option<print::Printer>,
     viewer: Option<viewer::Viewer>,
@@ -280,12 +281,20 @@ impl Reader {
             web_waiting: false,
             web_hover: None,
             link_pill: None,
+            dock_band: 0.0,
             find: None,
             printer: None,
             viewer: None,
             retired: Vec::new(),
             _events: events,
             _tick: tick,
+        }
+    }
+
+    pub fn set_dock_band(&mut self, band: f32, cx: &mut Context<Self>) {
+        if (self.dock_band - band).abs() > 0.5 {
+            self.dock_band = band;
+            cx.notify();
         }
     }
 

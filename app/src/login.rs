@@ -9,6 +9,7 @@ use gpui_kit::{
 use thelemail_core::api::session::{CodeKind, TwoFactorMethod};
 use thelemail_core::signin::{self, Credentials, Outcome, Pending, SignInError, SignedIn};
 use thelemail_i18n::m;
+use thelemail_mime::is_email;
 use thelemail_ui::auth::{AuthCard, AuthOption, CodeCells, CodeEvent, CodeState};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::choice::Checkbox;
@@ -67,18 +68,6 @@ fn available(methods: &[TwoFactorMethod]) -> Vec<Method> {
         out.push(Method::Backup);
     }
     out
-}
-
-fn is_email(value: &str) -> bool {
-    let value = value.trim();
-    let Some((local, domain)) = value.split_once('@') else {
-        return false;
-    };
-    let clean = |s: &str| !s.is_empty() && !s.chars().any(|c| c.is_whitespace() || c == '@');
-    let Some((name, tld)) = domain.rsplit_once('.') else {
-        return false;
-    };
-    clean(local) && clean(name) && clean(tld)
 }
 
 fn backup_ready(code: &str) -> bool {

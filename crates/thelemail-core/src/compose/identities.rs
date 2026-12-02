@@ -15,6 +15,7 @@ pub struct AccountAddress {
     pub shared: bool,
     pub is_primary: bool,
     pub shared_alias_id: Option<String>,
+    pub suspended: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -87,4 +88,33 @@ pub fn from_needs_choice(
     pinned
         .filter(|p| !p.is_empty())
         .is_some_and(|p| js_trim(p).to_lowercase() == js_trim(gone).to_lowercase())
+}
+
+pub fn identity_options(
+    addresses: &[AccountAddress],
+    full_name: Option<&str>,
+    email: &str,
+) -> Vec<SendIdentity> {
+    if addresses.is_empty() {
+        return vec![SendIdentity {
+            name: full_name.unwrap_or(email).to_owned(),
+            email: email.to_owned(),
+            kind: IdentityKind::Default,
+            address_id: String::new(),
+            alias_id: None,
+        }];
+    }
+    addresses
+        .iter()
+        .filter(|a| !a.suspended)
+        .map(|a| send_identity_of(a, full_name))
+        .collect()
+}
+
+pub fn address_by_email<'a>(
+    addresses: &'a [AccountAddress],
+    email: &str,
+) -> Option<&'a AccountAddress> {
+    let key = js_trim(email).to_lowercase();
+    addresses.iter().find(|a| a.email.to_lowercase() == key)
 }

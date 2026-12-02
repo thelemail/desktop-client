@@ -69,7 +69,10 @@ pub async fn classify_address(
     Ok(class)
 }
 
-async fn reload_account_keys(core: &Arc<Core>, account_id: &str) -> Result<(), SendError> {
+pub(crate) async fn reload_account_keys(
+    core: &Arc<Core>,
+    account_id: &str,
+) -> Result<(), SendError> {
     let list: AccountKeyList = core
         .api()
         .json(account_id, Call::get("/v1/me/keys"))

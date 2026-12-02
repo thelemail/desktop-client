@@ -1,4 +1,5 @@
 pub mod account_settings;
+pub mod addresses;
 pub mod aliases;
 mod auth;
 pub mod billing;

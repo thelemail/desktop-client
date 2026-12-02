@@ -1,0 +1,468 @@
+{
+	"facts": [
+		{
+			"load": "loading",
+			"saving": false,
+			"failed": false,
+			"dirty": false,
+			"persisted": false,
+			"status": "loading",
+			"mayClose": true
+		},
+		{
+			"load": "loading",
+			"saving": false,
+			"failed": false,
+			"dirty": false,
+			"persisted": true,
+			"status": "loading",
+			"mayClose": true
+		},
+		{
+			"load": "loading",
+			"saving": false,
+			"failed": false,
+			"dirty": true,
+			"persisted": false,
+			"status": "loading",
+			"mayClose": true
+		},
+		{
+			"load": "loading",
+			"saving": false,
+			"failed": false,
+			"dirty": true,
+			"persisted": true,
+			"status": "loading",
+			"mayClose": true
+		},
+		{
+			"load": "loading",
+			"saving": false,
+			"failed": true,
+			"dirty": false,
+			"persisted": false,
+			"status": "loading",
+			"mayClose": true
+		},
+		{
+			"load": "loading",
+			"saving": false,
+			"failed": true,
+			"dirty": false,
+			"persisted": true,
+			"status": "loading",
+			"mayClose": true
+		},
+		{
+			"load": "loading",
+			"saving": false,
+			"failed": true,
+			"dirty": true,
+			"persisted": false,
+			"status": "loading",
+			"mayClose": true
+		},
+		{
+			"load": "loading",
+			"saving": false,
+			"failed": true,
+			"dirty": true,
+			"persisted": true,
+			"status": "loading",
+			"mayClose": true
+		},
+		{
+			"load": "loading",
+			"saving": true,
+			"failed": false,
+			"dirty": false,
+			"persisted": false,
+			"status": "loading",
+			"mayClose": true
+		},
+		{
+			"load": "loading",
+			"saving": true,
+			"failed": false,
+			"dirty": false,
+			"persisted": true,
+			"status": "loading",
+			"mayClose": true
+		},
+		{
+			"load": "loading",
+			"saving": true,
+			"failed": false,
+			"dirty": true,
+			"persisted": false,
+			"status": "loading",
+			"mayClose": true
+		},
+		{
+			"load": "loading",
+			"saving": true,
+			"failed": false,
+			"dirty": true,
+			"persisted": true,
+			"status": "loading",
+			"mayClose": true
+		},
+		{
+			"load": "loading",
+			"saving": true,
+			"failed": true,
+			"dirty": false,
+			"persisted": false,
+			"status": "loading",
+			"mayClose": true
+		},
+		{
+			"load": "loading",
+			"saving": true,
+			"failed": true,
+			"dirty": false,
+			"persisted": true,
+			"status": "loading",
+			"mayClose": true
+		},
+		{
+			"load": "loading",
+			"saving": true,
+			"failed": true,
+			"dirty": true,
+			"persisted": false,
+			"status": "loading",
+			"mayClose": true
+		},
+		{
+			"load": "loading",
+			"saving": true,
+			"failed": true,
+			"dirty": true,
+			"persisted": true,
+			"status": "loading",
+			"mayClose": true
+		},
+		{
+			"load": "failed",
+			"saving": false,
+			"failed": false,
+			"dirty": false,
+			"persisted": false,
+			"status": "load-failed",
+			"mayClose": true
+		},
+		{
+			"load": "failed",
+			"saving": false,
+			"failed": false,
+			"dirty": false,
+			"persisted": true,
+			"status": "load-failed",
+			"mayClose": true
+		},
+		{
+			"load": "failed",
+			"saving": false,
+			"failed": false,
+			"dirty": true,
+			"persisted": false,
+			"status": "load-failed",
+			"mayClose": true
+		},
+		{
+			"load": "failed",
+			"saving": false,
+			"failed": false,
+			"dirty": true,
+			"persisted": true,
+			"status": "load-failed",
+			"mayClose": true
+		},
+		{
+			"load": "failed",
+			"saving": false,
+			"failed": true,
+			"dirty": false,
+			"persisted": false,
+			"status": "load-failed",
+			"mayClose": true
+		},
+		{
+			"load": "failed",
+			"saving": false,
+			"failed": true,
+			"dirty": false,
+			"persisted": true,
+			"status": "load-failed",
+			"mayClose": true
+		},
+		{
+			"load": "failed",
+			"saving": false,
+			"failed": true,
+			"dirty": true,
+			"persisted": false,
+			"status": "load-failed",
+			"mayClose": true
+		},
+		{
+			"load": "failed",
+			"saving": false,
+			"failed": true,
+			"dirty": true,
+			"persisted": true,
+			"status": "load-failed",
+			"mayClose": true
+		},
+		{
+			"load": "failed",
+			"saving": true,
+			"failed": false,
+			"dirty": false,
+			"persisted": false,
+			"status": "load-failed",
+			"mayClose": true
+		},
+		{
+			"load": "failed",
+			"saving": true,
+			"failed": false,
+			"dirty": false,
+			"persisted": true,
+			"status": "load-failed",
+			"mayClose": true
+		},
+		{
+			"load": "failed",
+			"saving": true,
+			"failed": false,
+			"dirty": true,
+			"persisted": false,
+			"status": "load-failed",
+			"mayClose": true
+		},
+		{
+			"load": "failed",
+			"saving": true,
+			"failed": false,
+			"dirty": true,
+			"persisted": true,
+			"status": "load-failed",
+			"mayClose": true
+		},
+		{
+			"load": "failed",
+			"saving": true,
+			"failed": true,
+			"dirty": false,
+			"persisted": false,
+			"status": "load-failed",
+			"mayClose": true
+		},
+		{
+			"load": "failed",
+			"saving": true,
+			"failed": true,
+			"dirty": false,
+			"persisted": true,
+			"status": "load-failed",
+			"mayClose": true
+		},
+		{
+			"load": "failed",
+			"saving": true,
+			"failed": true,
+			"dirty": true,
+			"persisted": false,
+			"status": "load-failed",
+			"mayClose": true
+		},
+		{
+			"load": "failed",
+			"saving": true,
+			"failed": true,
+			"dirty": true,
+			"persisted": true,
+			"status": "load-failed",
+			"mayClose": true
+		},
+		{
+			"load": "ready",
+			"saving": false,
+			"failed": false,
+			"dirty": false,
+			"persisted": false,
+			"status": "idle",
+			"mayClose": true
+		},
+		{
+			"load": "ready",
+			"saving": false,
+			"failed": false,
+			"dirty": false,
+			"persisted": true,
+			"status": "saved",
+			"mayClose": true
+		},
+		{
+			"load": "ready",
+			"saving": false,
+			"failed": false,
+			"dirty": true,
+			"persisted": false,
+			"status": "unsaved",
+			"mayClose": false
+		},
+		{
+			"load": "ready",
+			"saving": false,
+			"failed": false,
+			"dirty": true,
+			"persisted": true,
+			"status": "unsaved",
+			"mayClose": false
+		},
+		{
+			"load": "ready",
+			"saving": false,
+			"failed": true,
+			"dirty": false,
+			"persisted": false,
+			"status": "failed",
+			"mayClose": false
+		},
+		{
+			"load": "ready",
+			"saving": false,
+			"failed": true,
+			"dirty": false,
+			"persisted": true,
+			"status": "failed",
+			"mayClose": false
+		},
+		{
+			"load": "ready",
+			"saving": false,
+			"failed": true,
+			"dirty": true,
+			"persisted": false,
+			"status": "failed",
+			"mayClose": false
+		},
+		{
+			"load": "ready",
+			"saving": false,
+			"failed": true,
+			"dirty": true,
+			"persisted": true,
+			"status": "failed",
+			"mayClose": false
+		},
+		{
+			"load": "ready",
+			"saving": true,
+			"failed": false,
+			"dirty": false,
+			"persisted": false,
+			"status": "saving",
+			"mayClose": false
+		},
+		{
+			"load": "ready",
+			"saving": true,
+			"failed": false,
+			"dirty": false,
+			"persisted": true,
+			"status": "saving",
+			"mayClose": false
+		},
+		{
+			"load": "ready",
+			"saving": true,
+			"failed": false,
+			"dirty": true,
+			"persisted": false,
+			"status": "saving",
+			"mayClose": false
+		},
+		{
+			"load": "ready",
+			"saving": true,
+			"failed": false,
+			"dirty": true,
+			"persisted": true,
+			"status": "saving",
+			"mayClose": false
+		},
+		{
+			"load": "ready",
+			"saving": true,
+			"failed": true,
+			"dirty": false,
+			"persisted": false,
+			"status": "saving",
+			"mayClose": false
+		},
+		{
+			"load": "ready",
+			"saving": true,
+			"failed": true,
+			"dirty": false,
+			"persisted": true,
+			"status": "saving",
+			"mayClose": false
+		},
+		{
+			"load": "ready",
+			"saving": true,
+			"failed": true,
+			"dirty": true,
+			"persisted": false,
+			"status": "saving",
+			"mayClose": false
+		},
+		{
+			"load": "ready",
+			"saving": true,
+			"failed": true,
+			"dirty": true,
+			"persisted": true,
+			"status": "saving",
+			"mayClose": false
+		}
+	],
+	"autosave": [
+		{
+			"load": "loading",
+			"sending": false,
+			"allowed": false
+		},
+		{
+			"load": "loading",
+			"sending": true,
+			"allowed": false
+		},
+		{
+			"load": "failed",
+			"sending": false,
+			"allowed": false
+		},
+		{
+			"load": "failed",
+			"sending": true,
+			"allowed": false
+		},
+		{
+			"load": "ready",
+			"sending": false,
+			"allowed": true
+		},
+		{
+			"load": "ready",
+			"sending": true,
+			"allowed": false
+		}
+	]
+}

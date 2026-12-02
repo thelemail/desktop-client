@@ -15,7 +15,7 @@ use crate::icons::{IconName, glyph};
 use crate::motion::{BASE, EASE, Spec, ease_color};
 use crate::overlay::{Tip, tooltip_attach};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_PILL};
+use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_PILL};
 
 const COLOR: Spec = Spec::new(BASE, EASE);
 const GAP: f32 = 6.0;
@@ -74,6 +74,9 @@ pub struct Chip {
     size: ChipSize,
     leading: Option<AnyElement>,
     remove: Option<(SharedString, Handler<()>)>,
+    trailing: Option<AnyElement>,
+    danger: bool,
+    max_label: Option<f32>,
     disabled: bool,
     theme: Option<Theme>,
 }
@@ -87,6 +90,9 @@ impl Chip {
             size: ChipSize::default(),
             leading: None,
             remove: None,
+            trailing: None,
+            danger: false,
+            max_label: None,
             disabled: false,
             theme: None,
         }
@@ -128,6 +134,21 @@ impl Chip {
         self
     }
 
+    pub fn trailing(mut self, element: impl IntoElement) -> Self {
+        self.trailing = Some(element.into_any_element());
+        self
+    }
+
+    pub fn danger(mut self, danger: bool) -> Self {
+        self.danger = danger;
+        self
+    }
+
+    pub fn max_label(mut self, width: f32) -> Self {
+        self.max_label = Some(width);
+        self
+    }
+
     pub fn size(mut self, size: ChipSize) -> Self {
         self.size = size;
         self
@@ -158,27 +179,22 @@ impl RenderOnce for Chip {
             Phase::Rest
         };
         let paint = look::chip(on, interactive, phase);
-        let bg = ease_color(
-            child(&self.id, "bg"),
-            paint.bg.resolve(&theme),
-            COLOR,
-            window,
-            cx,
-        );
-        let border = ease_color(
-            child(&self.id, "border"),
-            paint.border.resolve(&theme),
-            COLOR,
-            window,
-            cx,
-        );
-        let fg = ease_color(
-            child(&self.id, "fg"),
-            paint.fg.resolve(&theme),
-            COLOR,
-            window,
-            cx,
-        );
+        let (bg_to, border_to, fg_to) = if self.danger {
+            (
+                theme.color(ColorToken::Danger100),
+                theme.color(ColorToken::Danger500),
+                theme.color(ColorToken::Danger700),
+            )
+        } else {
+            (
+                paint.bg.resolve(&theme),
+                paint.border.resolve(&theme),
+                paint.fg.resolve(&theme),
+            )
+        };
+        let bg = ease_color(child(&self.id, "bg"), bg_to, COLOR, window, cx);
+        let border = ease_color(child(&self.id, "border"), border_to, COLOR, window, cx);
+        let fg = ease_color(child(&self.id, "fg"), fg_to, COLOR, window, cx);
         let ring_color = theme.color(ColorToken::FocusRing);
         let height = self.size.height();
         let pad = self.size.pad();
@@ -265,8 +281,16 @@ impl RenderOnce for Chip {
                     .min_w_0()
                     .overflow_hidden()
                     .text_ellipsis()
+                    .when_some(self.max_label, |el, w| el.max_w(px(w)))
+                    .when(self.danger, |el| {
+                        el.font_family(FONT_MONO.name)
+                            .text_size(px(12.0 * FONT_MONO.size_adjust))
+                    })
                     .child(label.clone()),
             )
+            .when_some(self.trailing, |el, trailing| {
+                el.child(div().flex().flex_none().items_center().child(trailing))
+            })
             .children(remove);
 
         if !pressable {

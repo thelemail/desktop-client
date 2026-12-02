@@ -197,3 +197,15 @@ pub fn parse_address_list(input: &str) -> Vec<ParsedMailbox> {
         .map(|p| parse_mailbox(p))
         .collect()
 }
+
+pub fn is_email(value: &str) -> bool {
+    let value = js_trim(value);
+    let Some((local, domain)) = value.split_once('@') else {
+        return false;
+    };
+    let clean = |s: &str| !s.is_empty() && !s.chars().any(|c| js_space(c) || c == '@');
+    let Some((name, tld)) = domain.rsplit_once('.') else {
+        return false;
+    };
+    clean(local) && clean(name) && clean(tld)
+}

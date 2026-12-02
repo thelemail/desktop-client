@@ -3,6 +3,7 @@ use gpui_kit::{App, KeyBinding, Menu, MenuItem, OsAction, SystemMenuType, Window
 
 use thelemail_i18n::m;
 
+use crate::mail::compose::{CloseCompose, SendMessage};
 use crate::mail::reader::{CloseFind, FindInMessage, FindNext, FindPrevious, PrintMessage};
 use crate::nav::navigator;
 use crate::router::{AccountPage, SettingsSection};
@@ -90,6 +91,8 @@ fn bindings() -> Vec<KeyBinding> {
         KeyBinding::new("escape", CloseFind, Some("BodyFind")),
         KeyBinding::new("escape", CloseFind, Some("BodyFind > Input")),
         KeyBinding::new(secondary!("p"), PrintMessage, Some("MailApp")),
+        KeyBinding::new(secondary!("enter"), SendMessage, Some("Compose")),
+        KeyBinding::new("escape", CloseCompose, Some("Compose")),
         KeyBinding::new(secondary!("c"), Copy, Some("MailReader")),
         #[cfg(target_os = "macos")]
         KeyBinding::new("cmd-h", Hide, None),

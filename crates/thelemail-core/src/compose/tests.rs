@@ -302,6 +302,7 @@ fn address(a: &WireAddress) -> AccountAddress {
         shared: a.shared,
         is_primary: a.is_primary,
         shared_alias_id: a.shared_alias_id.clone(),
+        suspended: false,
     }
 }
 
@@ -567,4 +568,40 @@ fn forward_helpers_match_the_web() {
             c.name
         );
     }
+}
+
+#[test]
+fn identity_options_fall_back_to_the_account_and_hide_suspended_addresses() {
+    let fallback =
+        super::identities::identity_options(&[], Some("Orla Finch"), "orla@thelemail.test");
+    assert_eq!(fallback.len(), 1);
+    assert_eq!(fallback[0].name, "Orla Finch");
+    assert_eq!(fallback[0].kind, IdentityKind::Default);
+    let list = [
+        AccountAddress {
+            id: "a1".into(),
+            email: "orla@thelemail.test".into(),
+            name: None,
+            shared: false,
+            is_primary: true,
+            shared_alias_id: None,
+            suspended: false,
+        },
+        AccountAddress {
+            id: "a2".into(),
+            email: "old@thelemail.test".into(),
+            name: None,
+            shared: false,
+            is_primary: false,
+            shared_alias_id: None,
+            suspended: true,
+        },
+    ];
+    let options = super::identities::identity_options(&list, None, "orla@thelemail.test");
+    let emails: Vec<_> = options.iter().map(|o| o.email.as_str()).collect();
+    assert_eq!(emails, ["orla@thelemail.test"]);
+    assert_eq!(
+        super::identities::address_by_email(&list, " OLD@thelemail.test ").map(|a| a.id.as_str()),
+        Some("a2")
+    );
 }

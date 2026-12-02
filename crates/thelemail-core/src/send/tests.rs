@@ -10,7 +10,7 @@ use crate::api::ApiError;
 use crate::compose::signature::{ImageSource, OpenedImage, pack_body_for_send};
 
 mod external;
-mod flow;
+pub(crate) mod flow;
 mod submission;
 mod vectors;
 mod view;

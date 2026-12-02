@@ -1,4 +1,4 @@
-mod anchor;
+pub(crate) mod anchor;
 mod confirm;
 mod dialog;
 mod drawer;
@@ -18,7 +18,7 @@ pub use confirm::{ConfirmDialog, ConfirmTone};
 pub use dialog::{Dialog, DialogField, DialogSize, NARROW, Presentation, Sheet, Tone};
 pub use drawer::Drawer;
 pub use gpui_kit::base::{Align, Placement};
-pub use layer::{Layer, Z_TRANSITION, covered, native_surface};
+pub use layer::{Layer, Z_TRANSITION, covered, native_surface, overlay_cover};
 pub use lightbox::Lightbox;
 pub use link::{LinkDialog, LinkDialogEvent};
 pub use menu::{Check, ContextMenu, DropdownMenu, MenuEntry, MenuItem};

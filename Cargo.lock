@@ -9159,6 +9159,7 @@ dependencies = [
  "thelemail-editor",
  "thelemail-i18n",
  "thelemail-keystore",
+ "thelemail-mime",
  "thelemail-render",
  "thelemail-ui",
  "tokio",

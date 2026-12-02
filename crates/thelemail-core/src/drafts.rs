@@ -1,3 +1,5 @@
+pub mod doc;
+
 use std::sync::Arc;
 
 use thelemail_state::Resource;

@@ -1,4 +1,5 @@
 mod collections;
+pub(crate) mod compose;
 mod folders;
 mod list;
 mod names;
@@ -60,6 +61,7 @@ pub struct MailShell {
     search: Entity<InputState>,
     list: Entity<list::MessageList>,
     reader: Entity<reader::Reader>,
+    compose: Entity<compose::ComposeHost>,
     focus: FocusHandle,
     placeholder: SharedString,
     drawer: bool,
@@ -117,6 +119,7 @@ impl MailShell {
         let list = list::new(account_id.clone(), slot, cx);
         let reader = reader::new(account_id.clone(), slot, list.clone(), cx);
         let focus = cx.focus_handle();
+        let compose = compose::new(account_id.clone(), focus.clone(), cx);
         window.focus(&focus, cx);
         let list_width = stored_width(
             cx.global::<Services>()
@@ -133,6 +136,7 @@ impl MailShell {
             search,
             list,
             reader,
+            compose,
             focus,
             placeholder,
             drawer: false,
@@ -436,6 +440,15 @@ impl Render for MailShell {
             .on_action(cx.listener(|this, _: &reader::PrintMessage, window, cx| {
                 this.reader.update(cx, |r, cx| r.print_message(window, cx));
             }))
+            .on_action(cx.listener(|this, _: &NewMessage, window, cx| {
+                this.compose
+                    .update(cx, |host, cx| host.open_new(None, window, cx));
+            }))
+            .on_action(cx.listener(|this, action: &ComposeMailto, window, cx| {
+                let prefill = action.0.clone();
+                this.compose
+                    .update(cx, |host, cx| host.open_new(Some(prefill), window, cx));
+            }))
             .on_action(cx.listener(|this, _: &OpenMovePicker, window, cx| {
                 this.reader.update(cx, |r, cx| {
                     r.open_picker(reader::PickerKind::Move, None, window, cx)
@@ -458,7 +471,15 @@ impl Render for MailShell {
                     .flex()
                     .flex_col()
                     .child(top)
-                    .child(body),
+                    .child(
+                        div()
+                            .relative()
+                            .flex_1()
+                            .min_h_0()
+                            .flex()
+                            .child(body)
+                            .child(self.compose.clone()),
+                    ),
             )
             .when_some(drawn, move |el, rail| {
                 el.child(
@@ -494,9 +515,11 @@ fn body(
         .dragging
         .unwrap_or_else(|| list_width(shell.list_width, host));
     shell.list.update(cx, |list, _| list.set_width(width));
-    shell
-        .reader
-        .update(cx, |reader, cx| reader.set_width(host - width, cx));
+    let band = shell.compose.read(cx).dock_band();
+    shell.reader.update(cx, |reader, cx| {
+        reader.set_width(host - width, cx);
+        reader.set_dock_band(band, cx);
+    });
     let this = cx.entity().downgrade();
     div()
         .id("mail-body")

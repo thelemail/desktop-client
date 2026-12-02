@@ -31,7 +31,7 @@ struct Custom {
     _events: Vec<Subscription>,
 }
 
-fn preset_label(id: PresetId) -> &'static str {
+pub(crate) fn preset_label(id: PresetId) -> &'static str {
     match id {
         PresetId::LaterToday => m::mailbox_preset_later_today(),
         PresetId::Tomorrow => m::mailbox_preset_tomorrow(),
@@ -43,11 +43,11 @@ fn preset_label(id: PresetId) -> &'static str {
     }
 }
 
-fn now() -> ZonedDateTime {
+pub(crate) fn now() -> ZonedDateTime {
     Timestamp::now().to_zoned_datetime(TimeZone::system())
 }
 
-fn parse(date: &str, time: &str) -> Option<ZonedDateTime> {
+pub(crate) fn parse(date: &str, time: &str) -> Option<ZonedDateTime> {
     let date: Date = date.trim().parse().ok()?;
     let time: Time = time.trim().parse().ok()?;
     date.to_datetime(time)
