@@ -12,6 +12,8 @@ use super::error::{ApiError, ErrorCode};
 
 pub const CLIENT_HEADER: &str = "X-Client";
 pub const CLIENT: &str = "desktop";
+pub const CLIENT_VERSION_HEADER: &str = "X-Client-Version";
+pub const CLIENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 const STEP_UP_GRANT: &str = "X-Step-Up-Grant";
 const UPLOAD_CHUNK_BYTES: usize = 4 * 1024 * 1024;
 pub const ATTACHMENT_CHUNK_BYTES: usize = 1024 * 1024;
@@ -409,6 +411,7 @@ impl<'a> Api<'a> {
             let token = self.auth.fresh(self.net, account_id).await?;
             let headers = HashMap::from([
                 (CLIENT_HEADER.to_owned(), CLIENT.to_owned()),
+                (CLIENT_VERSION_HEADER.to_owned(), CLIENT_VERSION.to_owned()),
                 ("X-Device-Id".to_owned(), self.auth.device(account_id)),
                 ("X-Account-Id".to_owned(), account_id.to_owned()),
                 (
@@ -513,6 +516,7 @@ impl<'a> Api<'a> {
         };
         let mut headers: HashMap<String, String> = call.headers.iter().cloned().collect();
         headers.insert(CLIENT_HEADER.to_owned(), CLIENT.to_owned());
+        headers.insert(CLIENT_VERSION_HEADER.to_owned(), CLIENT_VERSION.to_owned());
         headers.insert(
             "X-Device-Id".to_owned(),
             self.auth.device(account_id.unwrap_or_default()),
