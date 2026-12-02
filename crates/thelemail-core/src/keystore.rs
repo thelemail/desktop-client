@@ -7,6 +7,7 @@ use thelemail_keystore::*;
 use zeroize::Zeroizing;
 
 use crate::Core;
+use crate::directory::{self, verify::OwnStatement};
 
 fn b64() -> base64::engine::GeneralPurpose {
     base64::engine::general_purpose::STANDARD
@@ -847,6 +848,61 @@ mod tests {
                 halves.restore(&ks, &store, &path, ACCOUNT, &wrong),
                 Err("unwrap_failed")
             );
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OwnKeyBlock {
+    Unverified,
+    Unreachable,
+}
+
+fn confirmed_keys() -> &'static Mutex<std::collections::HashSet<(String, String)>> {
+    static CONFIRMED: std::sync::OnceLock<Mutex<std::collections::HashSet<(String, String)>>> =
+        std::sync::OnceLock::new();
+    CONFIRMED.get_or_init(Default::default)
+}
+
+pub(crate) fn remember_own_key(account_id: &str, fingerprint_hex: &str) {
+    confirmed_keys()
+        .lock()
+        .expect("confirmed keys")
+        .insert((account_id.to_owned(), fingerprint_hex.to_lowercase()));
+}
+
+pub(crate) async fn confirm_own_key(core: &Arc<Core>, account_id: &str) -> Result<(), OwnKeyBlock> {
+    let Some(email) = status(core)
+        .accounts
+        .into_iter()
+        .find(|a| a.account_id == account_id && a.unlocked && a.auth_scheme == AuthScheme::OpaqueV1)
+        .map(|a| a.email)
+    else {
+        return Ok(());
+    };
+    let GetPublicKeyResponse::Ok { fingerprint, .. } = core.keystore().get_public_key(account_id)
+    else {
+        return Ok(());
+    };
+    let fingerprint = hex::encode(fingerprint);
+    if confirmed_keys()
+        .lock()
+        .expect("confirmed keys")
+        .contains(&(account_id.to_owned(), fingerprint.clone()))
+    {
+        return Ok(());
+    }
+    match directory::own(core, account_id, &email, &fingerprint).await {
+        directory::Outcome::Verified(OwnStatement::Unverified { .. }) => {
+            Err(OwnKeyBlock::Unverified)
+        }
+        directory::Outcome::Verified(_) => {
+            remember_own_key(account_id, &fingerprint);
+            Ok(())
+        }
+        directory::Outcome::Refused(_) => Err(OwnKeyBlock::Unverified),
+        directory::Outcome::NotFound | directory::Outcome::Unreachable(_) => {
+            Err(OwnKeyBlock::Unreachable)
         }
     }
 }

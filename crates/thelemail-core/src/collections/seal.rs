@@ -3,13 +3,12 @@ use std::sync::Arc;
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 use serde::Serialize;
-use thelemail_keystore::{
-    AuthScheme, EncryptArgs, EncryptResponse, GetPublicKeyResponse, Keystore,
-};
+use thelemail_keystore::{EncryptArgs, EncryptResponse, GetPublicKeyResponse, Keystore};
 
 use super::rules::js_trim;
 use crate::Core;
-use crate::directory::{self, Outcome};
+pub use crate::keystore::OwnKeyBlock;
+use crate::keystore::confirm_own_key;
 
 pub const META_SCHEMA_VERSION: i64 = 2;
 
@@ -25,12 +24,6 @@ pub struct SealedMeta {
     pub sealed_meta: String,
     pub fingerprint: String,
     pub schema_version: i64,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum OwnKeyBlock {
-    Unverified,
-    Unreachable,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
@@ -103,26 +96,6 @@ pub fn seal_with(ks: &Keystore, account_id: &str, meta: &Meta) -> Result<SealedM
         }),
         EncryptResponse::Err { code: "locked", .. } => Err(SealError::Locked),
         EncryptResponse::Err { .. } => Err(SealError::Failed),
-    }
-}
-
-async fn confirm_own_key(core: &Arc<Core>, account_id: &str) -> Result<(), OwnKeyBlock> {
-    let Some(email) = crate::keystore::status(core)
-        .accounts
-        .into_iter()
-        .find(|a| a.account_id == account_id && a.unlocked && a.auth_scheme == AuthScheme::OpaqueV1)
-        .map(|a| a.email)
-    else {
-        return Ok(());
-    };
-    let GetPublicKeyResponse::Ok { fingerprint, .. } = core.keystore().get_public_key(account_id)
-    else {
-        return Ok(());
-    };
-    match directory::own(core, account_id, &email, &hex::encode(fingerprint)).await {
-        Outcome::Verified(_) => Ok(()),
-        Outcome::Refused(_) => Err(OwnKeyBlock::Unverified),
-        Outcome::NotFound | Outcome::Unreachable(_) => Err(OwnKeyBlock::Unreachable),
     }
 }
 
