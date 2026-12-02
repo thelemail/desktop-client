@@ -114,7 +114,9 @@ impl SendError {
         let message = body.map(|b| b.message.clone()).filter(|m| !m.is_empty());
         match code {
             Some(ErrorCode::SharedAliasKeyStale) => return Self::AliasKeyStale,
-            Some(ErrorCode::AccountKeyStale) => return Self::AccountKeyStale,
+            Some(ErrorCode::AccountKeyStale | ErrorCode::CryptoGenerationStale) => {
+                return Self::AccountKeyStale;
+            }
             _ => {}
         }
         let refusal = match code {

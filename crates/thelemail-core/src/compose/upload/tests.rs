@@ -253,6 +253,55 @@ async fn a_dropped_upload_is_retried_once_with_fresh_slots_then_fails() {
 }
 
 #[tokio::test]
+async fn a_stale_generation_reloads_keys_and_seals_the_file_again() {
+    let (lookup, address, _) = recipient();
+    let keys_body = Arc::new(Mutex::new(String::new()));
+    let served = keys_body.clone();
+    let (stub, core, account) = rig(move |seen, hits| match seen.path.as_str() {
+        LOOKUP => reply("200 OK", &lookup),
+        "/v1/me/keys" => reply("200 OK", &served.lock().unwrap()),
+        SLOTS if hits == 1 => error("409 Conflict", "crypto_generation_stale"),
+        SLOTS => grants(seen),
+        p if p.starts_with("/blob/") => reply("200 OK", "{}"),
+        _ => error("404 Not Found", "not_found"),
+    })
+    .await;
+    let key = unlock(&core, &account);
+    confirm(&core, &account);
+    *keys_body.lock().unwrap() = json!({
+        "currentVersion": 1,
+        "keys": [{
+            "keyVersion": 1,
+            "keyFingerprint": key["fingerprint"],
+            "publicKeyArmored": key["publicKey"],
+            "encryptedPrivateKey": key["encryptedPrivateKey"],
+            "privateState": "available",
+            "isCurrent": true
+        }]
+    })
+    .to_string();
+    let (updates, report) = recorder();
+    let outcome = upload(
+        &core,
+        &account,
+        &source(10),
+        &[address],
+        0,
+        Policy {
+            auto_retries: 0,
+            retry_delay: Duration::from_millis(5),
+        },
+        &CancellationToken::new(),
+        &report,
+    )
+    .await;
+    assert!(matches!(outcome, Outcome::Ready(_)), "{outcome:?}");
+    assert_eq!(stub.hits("/v1/me/keys"), 1);
+    assert_eq!(stub.hits(SLOTS), 2);
+    assert!(!updates.lock().unwrap().contains(&Update::Retrying));
+}
+
+#[tokio::test]
 async fn a_second_attempt_that_lands_makes_the_file_ready() {
     let puts = std::sync::atomic::AtomicUsize::new(0);
     let (stub, core, account, address, _) = ready_rig(move |_| {

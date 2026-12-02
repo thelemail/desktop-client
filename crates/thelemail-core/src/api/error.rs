@@ -99,6 +99,8 @@ error_codes! {
     SearchArtifactSize => "search_artifact_size",
     SearchArtifactMismatch => "search_artifact_mismatch",
     ClientNotAllowed => "client_not_allowed",
+    CryptoGenerationStale => "crypto_generation_stale",
+    ClientUpdateRequired => "client_update_required",
 }
 
 impl<'de> Deserialize<'de> for ErrorCode {

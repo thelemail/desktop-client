@@ -12,6 +12,7 @@ use crate::api::attachments::{SlotGrant, SlotRequest, SlotRole, request_upload_s
 use crate::api::send::AttachmentDescriptor;
 use crate::api::{ApiError, PutError};
 use crate::send::ComposeAttachment;
+use crate::send::dispatch::reload_account_keys;
 use crate::send::error::{EncryptStage, SendError};
 use crate::send::keys::{KeyMaterial, encrypt_to, sender_key, sha256_b64};
 use crate::send::resolve::{AcceptedKeys, resolve_recipient};
@@ -321,10 +322,17 @@ pub async fn upload(
     report: &(dyn Fn(Update) + Send + Sync),
 ) -> Outcome {
     let mut attempt = 0;
+    let mut reloaded = false;
     loop {
         match upload_once(core, account_id, source, addresses, ordinal, cancel, report).await {
             Ok(copies) => return Outcome::Ready(copies),
             Err(Fault::Cancelled) => return Outcome::Cancelled,
+            Err(fault) if !reloaded && stale(&fault) => {
+                reloaded = true;
+                if reload_account_keys(core, account_id).await.is_err() {
+                    return Outcome::Failed(fault_failure(&fault));
+                }
+            }
             Err(fault) => {
                 let failure = fault_failure(&fault);
                 if cancel.is_cancelled() {
@@ -349,6 +357,14 @@ pub async fn upload(
 pub struct Uploaded {
     pub source: Source,
     pub copies: Copies,
+}
+
+fn stale(fault: &Fault) -> bool {
+    match fault {
+        Fault::Send(err) => matches!(err, SendError::AccountKeyStale),
+        Fault::Api(err) => matches!(SendError::from_api(err), SendError::AccountKeyStale),
+        Fault::Cancelled => false,
+    }
 }
 
 fn send_fault(fault: Fault) -> SendError {
