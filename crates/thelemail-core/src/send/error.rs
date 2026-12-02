@@ -46,8 +46,6 @@ pub enum SendError {
     EncryptionDowngrade { address: String },
     #[error("encryption unsupported for {address}")]
     EncryptionUnsupported { address: String },
-    #[error("external recipients are not supported yet")]
-    ExternalUnsupported { addresses: Vec<String> },
     #[error("encrypt failed")]
     Encrypt(EncryptStage),
     #[error("rate limited")]
@@ -95,7 +93,6 @@ impl SendError {
             Self::ExternalKeyChange(_) => "external_key_change",
             Self::EncryptionDowngrade { .. } => "encryption_downgrade",
             Self::EncryptionUnsupported { .. } => "encryption_unsupported",
-            Self::ExternalUnsupported { .. } => "external_unsupported",
             Self::Encrypt(_) => "encrypt",
             Self::RateLimited { .. } => "rate_limited",
             Self::AliasKeyStale => "alias_key_stale",
