@@ -46,7 +46,7 @@ use std::sync::Arc;
 
 use thelemail_api::{ApiConfig, Net, TransportError};
 use thelemail_keystore::{Broadcast, Keystore};
-use tokio::sync::broadcast;
+use tokio::sync::{Semaphore, broadcast};
 
 use crate::account::Account;
 use crate::accounts::Accounts;
@@ -155,6 +155,7 @@ pub struct Core {
     scheduled: Scheduled,
     collections: Collections,
     mailbox: Mailbox,
+    uploads: Semaphore,
     events: broadcast::Sender<CoreEvent>,
 }
 
@@ -185,6 +186,7 @@ impl Core {
             scheduled: Scheduled::default(),
             collections: Collections::default(),
             mailbox: Mailbox::default(),
+            uploads: Semaphore::new(thelemail_api::MAX_OPEN_UPLOADS),
             events,
         }
     }
@@ -207,6 +209,10 @@ impl Core {
 
     pub fn api(&self) -> Api<'_> {
         Api::new(&self.net, &self.auth)
+    }
+
+    pub(crate) fn upload_permits(&self) -> &Semaphore {
+        &self.uploads
     }
 
     pub fn keystore(&self) -> &Keystore {

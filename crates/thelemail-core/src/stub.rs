@@ -12,6 +12,7 @@ pub struct Seen {
     pub path: String,
     pub headers: Vec<(String, String)>,
     pub body: String,
+    pub bytes: Vec<u8>,
 }
 
 impl Seen {
@@ -131,6 +132,7 @@ async fn read_request(socket: &mut tokio::net::TcpStream) -> Option<Seen> {
         path,
         headers,
         body: String::from_utf8_lossy(&body).to_string(),
+        bytes: body,
     })
 }
 
