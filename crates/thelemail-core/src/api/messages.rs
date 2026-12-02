@@ -437,6 +437,51 @@ pub async fn thread(api: Api<'_>, account_id: &str, id: &str) -> Result<ThreadRe
         .await
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReplyPresenceEntry {
+    pub alias_id: String,
+    pub account_id: String,
+    #[serde(default)]
+    pub since: String,
+    pub expires_at: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+pub struct ReplyPresence {
+    #[serde(default)]
+    pub replying: Vec<ReplyPresenceEntry>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReplyPresenceStarted {
+    pub ttl_seconds: u64,
+}
+
+pub async fn reply_presence(
+    api: Api<'_>,
+    account_id: &str,
+    id: &str,
+) -> Result<ReplyPresence, ApiError> {
+    api.json(account_id, Call::get(message_path(id, "reply-presence")))
+        .await
+}
+
+pub async fn start_reply_presence(
+    api: Api<'_>,
+    account_id: &str,
+    id: &str,
+) -> Result<ReplyPresenceStarted, ApiError> {
+    api.json(account_id, Call::put(message_path(id, "reply-presence")))
+        .await
+}
+
+pub async fn stop_reply_presence(api: Api<'_>, account_id: &str, id: &str) -> Result<(), ApiError> {
+    api.empty(account_id, Call::delete(message_path(id, "reply-presence")))
+        .await
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StateCall {
     Archive,
