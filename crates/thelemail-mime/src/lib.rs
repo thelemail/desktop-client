@@ -1,14 +1,26 @@
 #![forbid(unsafe_code)]
 
+mod address;
 mod body;
+mod build;
 mod extract;
 mod pgpmime;
 mod postal_text;
 mod words;
 
+pub use address::{
+    ParsedMailbox, inside_mailbox, parse_address_list, parse_mailbox, sanitize_display_name,
+    split_address_list,
+};
 pub use body::{
     BodyError, BodyOptions, InlinePart, InlineParts, MAX_EMBEDDED_MESSAGES, MAX_MIME_DEPTH,
     ParsedBody, parse_body,
+};
+pub use build::{
+    BASE64_WINDOW, Boundaries, CalendarPart, Disposition, IssuedHeaders, MimeArgs, MimeAttachment,
+    Party, RandomBoundaries, RelatedPart, base64_lines, build_body_entity, build_mime,
+    compose_mime, encode_header_text, fold_header, message_id_domain, normalize_crlf,
+    quoted_printable, utc_date,
 };
 pub use extract::{AttachmentMeta, DEFAULT_MAX_TEXT_BYTES, Extracted, extract};
 pub use pgpmime::{MAX_PGP_LAYERS, extract_pgp_armor, is_pgp_encrypted_mime};

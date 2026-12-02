@@ -1,0 +1,58 @@
+From: =?utf-8?B?QWRhICJRIiBDYWxsb3dheQ==?= <ada@thelemail.test>
+To: "Ben Calloway" <ben@thelemail.test>
+Reply-To: desk@thelemail.test
+Subject: Lunch on Friday
+Date: Tue, 01 Dec 2026 09:05:09 +0000
+Message-ID: <srv-123@thelemail.test>
+MIME-Version: 1.0
+In-Reply-To: <parent-1@thelemail.test>
+References: <a@x> <b@x>
+Content-Type: multipart/mixed; boundary="=_tm_mix_00000002000040008000000000000002"
+
+This is a multipart message in MIME format.
+
+--=_tm_mix_00000002000040008000000000000002
+Content-Type: multipart/alternative; boundary="=_tm_alt_00000001000040008000000000000001"
+
+--=_tm_alt_00000001000040008000000000000001
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Hi Ben,
+are we still on for Friday?
+
+Ada
+--=_tm_alt_00000001000040008000000000000001
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: base64
+
+PHA+RmlsZXMgYXR0YWNoZWQ8L3A+
+--=_tm_alt_00000001000040008000000000000001--
+--=_tm_mix_00000002000040008000000000000002
+Content-Type: application/pdf; name="report.pdf"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="report.pdf"
+
+AyJBYH+evdz7GjlYd5a11PMSMVBvjq3M6wopSGeGpcTjAiFAX36dvNv6GThXdpW00/IRME9ujazL
+6gkoR2aFpMPiASA/Xn2cu9r5GDdWdZSz0vEQL05tjKvK6QgnRmWEo8LhAB8+XXybutn4FzZVdJOy
+0fAPLk1si6rJ6AcmRWSDosHg/x49XHuaudj3FjVUc5Kx0O8OLUxriqnI5wYlRGOCocDf/h08W3qZ
+uNf2FTRTcpGwz+4NLEtqiajH5gUkQ2KBoL/e/Rw=
+--=_tm_mix_00000002000040008000000000000002
+Content-Type: application/octet-stream;
+ name="=?utf-8?B?cmFwcG9ydCDDqXTDqSDwn5iAIHdpdGggYSByYXRoZXIgbG9uZyBuYW1lIHRo?=
+ =?utf-8?B?YXQgd2lsbCBuZWVkIGZvbGRpbmcudHh0?="
+Content-Transfer-Encoding: base64
+Content-ID: <att-1@thelemail.local>
+Content-Disposition: inline;
+ filename="=?utf-8?B?cmFwcG9ydCDDqXTDqSDwn5iAIHdpdGggYSByYXRoZXIgbG9uZyBuYW1lIHRo?=
+ =?utf-8?B?YXQgd2lsbCBuZWVkIGZvbGRpbmcudHh0?="
+
+BCNCYYCfvt38GzpZeJe21fQTMlFwj67N7AsqSWiHpsXkAyJBYH+evdz7GjlYd5a11PMSMVBvjq3M
+6wopSGeGpcTjAiFAX36dvNv6GTg=
+--=_tm_mix_00000002000040008000000000000002
+Content-Type: application/xevil1; name="a quoted \\ name.bin"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="a quoted \\ name.bin"
+
+BQ==
+--=_tm_mix_00000002000040008000000000000002--

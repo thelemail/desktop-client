@@ -1,0 +1,15 @@
+From: "EvilBcc: victim@example.com" <ada@thelemail.testx@y>
+To: "NameLine" <ben@thelemail.test>
+Subject: HiX-Injected: 1
+Date: Tue, 01 Dec 2026 09:05:07 GMT
+Message-ID: <2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10@thelemail.test>
+MIME-Version: 1.0
+In-Reply-To: <abcdef@host>
+References: <one@host> <two@host> <three@host>
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Hi Ben,
+are we still on for Friday?
+
+Ada

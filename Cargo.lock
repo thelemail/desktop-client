@@ -9303,10 +9303,12 @@ version = "0.24.0"
 dependencies = [
  "base64 0.22.1",
  "encoding_rs",
+ "jiff",
  "mail-parser",
  "regex",
  "serde",
  "serde_json",
+ "uuid",
  "web_atoms",
 ]
 
