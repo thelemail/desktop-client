@@ -26,6 +26,8 @@ fn record(v: &Value) -> SeenRecord {
         account_id: v["accountId"].as_str().map(str::to_owned),
         first_seen_at: v["firstSeenAt"].as_i64().unwrap(),
         last_seen_at: v["lastSeenAt"].as_i64().unwrap(),
+        pq_key_fingerprint: None,
+        identity: None,
     }
 }
 

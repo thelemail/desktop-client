@@ -1,5 +1,5 @@
 use thelemail_store::db::{generate_db_key, open_account_db};
-use thelemail_store::directory::{Pins, SeenRecord, seen, upsert_seen};
+use thelemail_store::directory::{IdentityMark, Pins, SeenRecord, seen, upsert_seen};
 
 const ACCOUNT: &str = "11111111-2222-3333-4444-555555555555";
 
@@ -17,6 +17,8 @@ fn pin(address: &str, version: u64, fingerprint: &str) -> SeenRecord {
         account_id: Some("6f1c2a7e-3b9d-4c58-a1e0-9d2f4b7c8e15".into()),
         first_seen_at: 1_000,
         last_seen_at: 2_000,
+        pq_key_fingerprint: None,
+        identity: None,
     }
 }
 
@@ -34,6 +36,32 @@ fn a_pin_round_trips_and_is_replaced_in_place() {
     assert_eq!(
         seen(&conn, Pins::Contacts, "nora@thelemail.test").expect("read"),
         Some(next)
+    );
+}
+
+#[test]
+fn a_pin_keeps_the_post_quantum_key_and_mail_identity() {
+    let conn = memory();
+    let mut record = pin("nora@thelemail.test", 4, "aa");
+    record.pq_key_fingerprint = Some("dd".into());
+    record.identity = Some(IdentityMark {
+        epoch: 2,
+        revision: 7,
+    });
+    upsert_seen(&conn, Pins::Contacts, &record).expect("pin");
+    assert_eq!(
+        seen(&conn, Pins::Contacts, "nora@thelemail.test").expect("read"),
+        Some(record.clone())
+    );
+    let cleared = SeenRecord {
+        pq_key_fingerprint: None,
+        identity: None,
+        ..record
+    };
+    upsert_seen(&conn, Pins::Contacts, &cleared).expect("repin");
+    assert_eq!(
+        seen(&conn, Pins::Contacts, "nora@thelemail.test").expect("read"),
+        Some(cleared)
     );
 }
 

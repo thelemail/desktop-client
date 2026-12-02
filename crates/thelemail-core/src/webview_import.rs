@@ -210,6 +210,8 @@ fn seen_row(row: &Value) -> Option<Pin> {
         account_id: account_id.clone(),
         first_seen_at: web.first_seen_at.min(web.last_seen_at),
         last_seen_at: web.last_seen_at,
+        pq_key_fingerprint: None,
+        identity: None,
     };
     match web.address.strip_prefix(OWN_PREFIX) {
         Some(rest) => {

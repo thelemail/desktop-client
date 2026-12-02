@@ -74,6 +74,11 @@ pub static MIGRATIONS: &[Migration] = &[
         name: "attachment_pointers",
         up: m0013_attachment_pointers,
     },
+    Migration {
+        version: 14,
+        name: "directory_scoped_pins",
+        up: m0014_directory_scoped_pins,
+    },
 ];
 
 pub fn migrate(conn: &Connection) -> Result<(), StoreError> {
@@ -146,6 +151,17 @@ fn m0009_directory_seen(tx: &Transaction) -> rusqlite::Result<()> {
            first_seen_at   INTEGER NOT NULL,
            last_seen_at    INTEGER NOT NULL
          ) WITHOUT ROWID;",
+    )
+}
+
+fn m0014_directory_scoped_pins(tx: &Transaction) -> rusqlite::Result<()> {
+    tx.execute_batch(
+        "ALTER TABLE directory_seen ADD COLUMN pq_key_fingerprint TEXT;
+         ALTER TABLE directory_seen ADD COLUMN identity_epoch INTEGER;
+         ALTER TABLE directory_seen ADD COLUMN identity_revision INTEGER;
+         ALTER TABLE directory_own_seen ADD COLUMN pq_key_fingerprint TEXT;
+         ALTER TABLE directory_own_seen ADD COLUMN identity_epoch INTEGER;
+         ALTER TABLE directory_own_seen ADD COLUMN identity_revision INTEGER;",
     )
 }
 
