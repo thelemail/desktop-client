@@ -647,6 +647,30 @@ fn an_inserted_image_lands_at_the_caret() {
     );
 }
 
+#[test]
+fn removing_an_inline_image_drops_every_copy_and_keeps_the_rest() {
+    let img = |cid: &str| {
+        format!("<img data-thelemail-inline-image=\"{cid}\" alt=\"\" src=\"cid:{cid}\">")
+    };
+    let a = "img-a@thelemail.local";
+    let b = "img-b@thelemail.local";
+    let mut editor = Editor::from_html(&format!(
+        "<p>x{}y{}</p><ul><li><p>{}z</p></li></ul>",
+        img(a),
+        img(b),
+        img(a)
+    ));
+    assert!(editor.remove_inline_image(a));
+    assert_eq!(
+        editor.html(),
+        format!("<p>xy{}</p><ul><li><p>z</p></li></ul><p></p>", img(b))
+    );
+    assert_eq!(editor.doc().inline_content_ids(), [b]);
+    assert!(!editor.remove_inline_image(a));
+    assert!(editor.undo());
+    assert_eq!(editor.doc().inline_content_ids(), [a, b]);
+}
+
 fn pasted(html: &str) -> String {
     let nodes = nodes_from_html(html);
     Doc::new(nodes.clone()).check().unwrap();

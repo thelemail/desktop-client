@@ -760,6 +760,38 @@ impl Editor {
         self.paste_nodes(&[Node::para(inline)]);
     }
 
+    pub fn remove_inline_image(&mut self, content_id: &str) -> bool {
+        let mut spots: Vec<(u64, usize)> = Vec::new();
+        self.doc.each_para(|para| {
+            let mut images = para.content.images().iter();
+            for (offset, _) in para.content.text().match_indices(OBJECT) {
+                if images
+                    .next()
+                    .is_some_and(|i| i.content_id.as_deref() == Some(content_id))
+                {
+                    spots.push((para.key, offset));
+                }
+            }
+        });
+        if spots.is_empty() {
+            return false;
+        }
+        self.finish_composition();
+        let mut change = self.change();
+        let mut caret = self.selection.head;
+        for (key, offset) in spots.into_iter().rev() {
+            caret = change.delete(
+                Point { key, offset },
+                Point {
+                    key,
+                    offset: offset + OBJECT.len_utf8(),
+                },
+            );
+        }
+        self.commit(change, Selection::caret(caret), EditKind::Deleting);
+        true
+    }
+
     pub fn paste_text(&mut self, text: &str) {
         let marks = self.typing_marks().without_link();
         let nodes = crate::clipboard::nodes_from_text(text, &marks);
