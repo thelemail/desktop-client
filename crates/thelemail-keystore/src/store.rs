@@ -1769,6 +1769,11 @@ impl Keystore {
         }
     }
 
+    pub fn alias_fingerprint(&self, account_id: &str, alias_id: &str) -> Option<String> {
+        let accounts = self.accounts.lock().expect("keystore accounts");
+        accounts.get(account_id)?.alias_signer(alias_id)
+    }
+
     pub fn get_public_key(&self, account_id: &str) -> GetPublicKeyResponse {
         let locked = GetPublicKeyResponse::Err {
             ok: false,

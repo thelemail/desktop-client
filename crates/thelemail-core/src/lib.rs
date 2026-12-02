@@ -28,6 +28,7 @@ pub mod realtime;
 pub mod recipient;
 pub mod recovery;
 pub mod scheduled;
+pub mod send;
 pub mod sender;
 pub mod session;
 pub mod settings;

@@ -27,7 +27,7 @@ fn scenarios() -> Value {
     serde_json::from_slice(&raw).expect("json")
 }
 
-fn first_sight() -> (Value, String) {
+pub(crate) fn first_sight() -> (Value, String) {
     let file = scenarios();
     let root = Root::from_armored(file["directorySigningKey"].as_str().unwrap()).unwrap();
     let _ = TEST_ROOT.set(root);
@@ -54,8 +54,8 @@ fn first_sight() -> (Value, String) {
 const ORIGIN: &str = "log.thelemail.test/keys";
 const NOW_SKEW: i64 = 60;
 
-struct Log {
-    bundles: Vec<String>,
+pub(crate) struct Log {
+    pub(crate) bundles: Vec<String>,
     consistency: Vec<Value>,
     states: Vec<Value>,
 }
@@ -74,7 +74,7 @@ fn statement_text(lookup: &Value) -> String {
     String::from_utf8(raw).unwrap()
 }
 
-fn log(
+pub(crate) fn log(
     lookup: &Value,
     address: &str,
     fork: bool,
@@ -108,11 +108,11 @@ fn log(
     }
 }
 
-fn bundle(size: u64) -> Value {
+pub(crate) fn bundle(size: u64) -> Value {
     json!({"index": 1, "size": size, "cosignedAt": now_unix() - NOW_SKEW, "witnesses": 2})
 }
 
-fn with_proof(lookup: &Value, proof: &str, consistency: Option<&Value>) -> Value {
+pub(crate) fn with_proof(lookup: &Value, proof: &str, consistency: Option<&Value>) -> Value {
     let mut l = lookup.clone();
     l["tlogProof"] = json!(proof);
     if let Some(c) = consistency {

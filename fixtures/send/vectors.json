@@ -1,0 +1,297 @@
+{
+	"errors": [
+		{
+			"status": 400,
+			"envelope": {
+				"error": {
+					"code": "shared_alias_key_stale",
+					"message": "server says shared_alias_key_stale"
+				}
+			},
+			"code": "alias_key_stale",
+			"retryAfterSeconds": null
+		},
+		{
+			"status": 409,
+			"envelope": {
+				"error": {
+					"code": "account_key_stale",
+					"message": "server says account_key_stale"
+				}
+			},
+			"code": "account_key_stale",
+			"retryAfterSeconds": null
+		},
+		{
+			"status": 403,
+			"envelope": {
+				"error": {
+					"code": "sender_address_suspended",
+					"message": "server says sender_address_suspended"
+				}
+			},
+			"code": "rejected",
+			"retryAfterSeconds": null
+		},
+		{
+			"status": 403,
+			"envelope": {
+				"error": {
+					"code": "sending_not_verified",
+					"message": "server says sending_not_verified"
+				}
+			},
+			"code": "rejected",
+			"retryAfterSeconds": null
+		},
+		{
+			"status": 403,
+			"envelope": {
+				"error": {
+					"code": "domain_paused",
+					"message": "server says domain_paused"
+				}
+			},
+			"code": "rejected",
+			"retryAfterSeconds": null
+		},
+		{
+			"status": 413,
+			"envelope": {
+				"error": {
+					"code": "payload_too_large",
+					"message": "server says payload_too_large"
+				}
+			},
+			"code": "rejected",
+			"retryAfterSeconds": null
+		},
+		{
+			"status": 422,
+			"envelope": {
+				"error": {
+					"code": "invalid_message",
+					"message": "server says invalid_message"
+				}
+			},
+			"code": "rejected",
+			"retryAfterSeconds": null
+		},
+		{
+			"status": 404,
+			"envelope": {
+				"error": {
+					"code": "intent_not_found",
+					"message": "server says intent_not_found"
+				}
+			},
+			"code": "rejected",
+			"retryAfterSeconds": null
+		},
+		{
+			"status": 429,
+			"envelope": {
+				"error": {
+					"code": "rate_limited",
+					"message": "server says rate_limited",
+					"retryAfterSeconds": 42
+				}
+			},
+			"code": "rate_limited",
+			"retryAfterSeconds": 42
+		},
+		{
+			"status": 429,
+			"envelope": null,
+			"code": "rate_limited",
+			"retryAfterSeconds": 0
+		},
+		{
+			"status": 503,
+			"envelope": {
+				"error": {
+					"code": "scanner_unavailable",
+					"message": "server says scanner_unavailable",
+					"retryAfterSeconds": 7
+				}
+			},
+			"code": "server_error",
+			"retryAfterSeconds": 7
+		},
+		{
+			"status": 503,
+			"envelope": {
+				"error": {
+					"code": "scanner_unavailable",
+					"message": "server says scanner_unavailable"
+				}
+			},
+			"code": "server_error",
+			"retryAfterSeconds": 0
+		},
+		{
+			"status": 401,
+			"envelope": {
+				"error": {
+					"code": "unauthorized",
+					"message": "server says unauthorized"
+				}
+			},
+			"code": "locked",
+			"retryAfterSeconds": null
+		},
+		{
+			"status": 401,
+			"envelope": null,
+			"code": "locked",
+			"retryAfterSeconds": null
+		},
+		{
+			"status": 422,
+			"envelope": {
+				"error": {
+					"code": "content_rejected",
+					"message": "server says content_rejected"
+				}
+			},
+			"code": "malware_blocked",
+			"retryAfterSeconds": null
+		},
+		{
+			"status": 500,
+			"envelope": {
+				"error": {
+					"code": "internal_error",
+					"message": "server says internal_error"
+				}
+			},
+			"code": "server_error",
+			"retryAfterSeconds": null
+		},
+		{
+			"status": 502,
+			"envelope": null,
+			"code": "server_error",
+			"retryAfterSeconds": null
+		},
+		{
+			"status": 403,
+			"envelope": {
+				"error": {
+					"code": "client_not_allowed",
+					"message": "server says client_not_allowed"
+				}
+			},
+			"code": "rejected",
+			"retryAfterSeconds": null
+		},
+		{
+			"status": 400,
+			"envelope": {
+				"error": {
+					"code": "invalid_request",
+					"message": ""
+				}
+			},
+			"code": "rejected",
+			"retryAfterSeconds": null
+		},
+		{
+			"status": 404,
+			"envelope": null,
+			"code": "rejected",
+			"retryAfterSeconds": null
+		},
+		{
+			"status": 302,
+			"envelope": null,
+			"code": "unknown",
+			"retryAfterSeconds": null
+		}
+	],
+	"network": "network",
+	"nowMs": 1796115907123,
+	"previews": [
+		{
+			"input": {
+				"to": [
+					{
+						"display": "Ben",
+						"address": "ben@thelemail.test"
+					}
+				],
+				"subject": "Lunch",
+				"body": "Hi Ben,\nlunch?",
+				"fromEmail": "ada@thelemail.test",
+				"fromName": "Ada Calloway"
+			},
+			"withBcc": "{\"v\":1,\"subject\":\"Lunch\",\"sender\":{\"display\":\"Ada Calloway\",\"address\":\"ada@thelemail.test\"},\"recipients\":[{\"display\":\"Ben\",\"address\":\"ben@thelemail.test\",\"kind\":\"to\"}],\"snippet\":\"Hi Ben,\\nlunch?\",\"display_date\":\"2026-12-01T09:05:07.123Z\",\"flags\":{}}",
+			"withoutBcc": "{\"v\":1,\"subject\":\"Lunch\",\"sender\":{\"display\":\"Ada Calloway\",\"address\":\"ada@thelemail.test\"},\"recipients\":[{\"display\":\"Ben\",\"address\":\"ben@thelemail.test\",\"kind\":\"to\"}],\"snippet\":\"Hi Ben,\\nlunch?\",\"display_date\":\"2026-12-01T09:05:07.123Z\",\"flags\":{}}"
+		},
+		{
+			"input": {
+				"to": [
+					{
+						"display": "Ben",
+						"address": "ben@thelemail.test"
+					}
+				],
+				"cc": [
+					{
+						"display": "",
+						"address": "carla@thelemail.test"
+					}
+				],
+				"bcc": [
+					{
+						"display": "Hidden",
+						"address": "h@thelemail.test"
+					}
+				],
+				"subject": "",
+				"body": "  Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 \n\n---------- Forwarded message ---------\nFrom: x",
+				"fromEmail": "ada@thelemail.test",
+				"calendar": {
+					"method": "REQUEST",
+					"ics": "x"
+				}
+			},
+			"withBcc": "{\"v\":1,\"subject\":\"\",\"sender\":{\"display\":\"ada@thelemail.test\",\"address\":\"ada@thelemail.test\"},\"recipients\":[{\"display\":\"Ben\",\"address\":\"ben@thelemail.test\",\"kind\":\"to\"},{\"display\":\"\",\"address\":\"carla@thelemail.test\",\"kind\":\"cc\"},{\"display\":\"Hidden\",\"address\":\"h@thelemail.test\",\"kind\":\"bcc\"}],\"snippet\":\"Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long li\",\"display_date\":\"2026-12-01T09:05:07.123Z\",\"flags\":{\"calendar\":\"REQUEST\"}}",
+			"withoutBcc": "{\"v\":1,\"subject\":\"\",\"sender\":{\"display\":\"ada@thelemail.test\",\"address\":\"ada@thelemail.test\"},\"recipients\":[{\"display\":\"Ben\",\"address\":\"ben@thelemail.test\",\"kind\":\"to\"},{\"display\":\"\",\"address\":\"carla@thelemail.test\",\"kind\":\"cc\"}],\"snippet\":\"Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long line of text 😀 Long li\",\"display_date\":\"2026-12-01T09:05:07.123Z\",\"flags\":{\"calendar\":\"REQUEST\"}}"
+		},
+		{
+			"input": {
+				"to": [
+					{
+						"display": "Ben \"B\"",
+						"address": "ben@thelemail.test"
+					}
+				],
+				"subject": "Ünïcode   subject",
+				"body": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+				"fromEmail": "ada@thelemail.test",
+				"fromName": "Ada"
+			},
+			"withBcc": "{\"v\":1,\"subject\":\"Ünïcode   subject\",\"sender\":{\"display\":\"Ada\",\"address\":\"ada@thelemail.test\"},\"recipients\":[{\"display\":\"Ben \\\"B\\\"\",\"address\":\"ben@thelemail.test\",\"kind\":\"to\"}],\"snippet\":\"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\",\"display_date\":\"2026-12-01T09:05:07.123Z\",\"flags\":{}}",
+			"withoutBcc": "{\"v\":1,\"subject\":\"Ünïcode   subject\",\"sender\":{\"display\":\"Ada\",\"address\":\"ada@thelemail.test\"},\"recipients\":[{\"display\":\"Ben \\\"B\\\"\",\"address\":\"ben@thelemail.test\",\"kind\":\"to\"}],\"snippet\":\"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\",\"display_date\":\"2026-12-01T09:05:07.123Z\",\"flags\":{}}"
+		}
+	],
+	"releases": [
+		{
+			"input": "",
+			"ms": null
+		},
+		{
+			"input": "2026-12-24T08:00:00Z",
+			"ms": 1798099200000
+		},
+		{
+			"input": "2026-12-24T08:00:00.250+02:00",
+			"ms": 1798092000250
+		},
+		{
+			"input": "tomorrow",
+			"error": "rejected"
+		}
+	]
+}
