@@ -412,10 +412,10 @@ async fn previous_keys_behind_pin(
     if key.is_some() {
         found.previous_key = again.previous_key;
     }
-    if let (Some(pq), Some(fresh)) = (found.pq_key.as_mut(), again.pq_key) {
-        if pq_key.is_some() {
-            pq.previous_key = fresh.previous_key;
-        }
+    if let (Some(pq), Some(fresh)) = (found.pq_key.as_mut(), again.pq_key)
+        && pq_key.is_some()
+    {
+        pq.previous_key = fresh.previous_key;
     }
 }
 
@@ -444,10 +444,10 @@ async fn resolve(
     let stmt = checked_statement(&found, address, root)
         .await
         .map_err(Outcome::from)?;
-    if previous.is_none() {
-        if let Some(pin) = pinned(core, account_id, address) {
-            previous_keys_behind_pin(core, account_id, address, &pin, &stmt, &mut found).await;
-        }
+    if previous.is_none()
+        && let Some(pin) = pinned(core, account_id, address)
+    {
+        previous_keys_behind_pin(core, account_id, address, &pin, &stmt, &mut found).await;
     }
     let tlog = check_lookup_log(core, account_id, address, &found)
         .await
