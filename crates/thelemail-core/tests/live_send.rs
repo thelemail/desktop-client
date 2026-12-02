@@ -173,3 +173,77 @@ fn an_internal_send_and_its_reply_arrive_threaded_and_readable() {
     assert_eq!(header(&back.mime, "References"), Some(external.as_str()));
     assert!(back.mime.contains("Got it."));
 }
+
+#[test]
+#[ignore = "requires a local backend, two dev accounts and a devroot build with the local directory key"]
+fn a_mixed_send_reaches_the_inside_and_hands_the_outside_to_submission() {
+    let rt = tokio::runtime::Runtime::new().expect("runtime");
+    let ada = open(
+        &rt,
+        &env("THELEMAIL_TEST_EMAIL"),
+        &env("THELEMAIL_TEST_PASSWORD"),
+    );
+    let bo = open(
+        &rt,
+        &env("THELEMAIL_TEST_PEER_EMAIL"),
+        &env("THELEMAIL_TEST_PEER_PASSWORD"),
+    );
+    let outside = "nobody@calloway.invalid";
+    let subject = format!("Native mixed {}", uuid::Uuid::new_v4());
+    let input = ComposeInput {
+        to: vec![Party::new("Nobody", outside)],
+        cc: vec![Party::new("", &bo.account.email)],
+        subject: subject.clone(),
+        body: "One copy inside, one in the clear outside.".into(),
+        ..ComposeInput::default()
+    };
+    let opts = DispatchOptions {
+        approved: Some(std::collections::HashMap::from([
+            (
+                bo.account.email.to_lowercase(),
+                thelemail_core::trust::enc::Approved::Internal,
+            ),
+            (
+                outside.to_owned(),
+                thelemail_core::trust::enc::Approved::Cleartext,
+            ),
+        ])),
+        ..DispatchOptions::default()
+    };
+    let sent = rt
+        .block_on(dispatch_send(&ada.core, &ada.account, &input, &opts))
+        .expect("ada sends to both sides");
+    assert!(!sent.message_id.is_empty());
+
+    let got = arrived(&rt, &bo, &subject);
+    assert_eq!(
+        header(&got.mime, "Cc"),
+        Some(format!("\"Nobody\" <{outside}>").as_str())
+    );
+    assert!(got.mime.contains("One copy inside"));
+
+    let downgrade = DispatchOptions {
+        approved: Some(std::collections::HashMap::from([(
+            outside.to_owned(),
+            thelemail_core::trust::enc::Approved::Encrypted,
+        )])),
+        ..DispatchOptions::default()
+    };
+    let refused = rt.block_on(dispatch_send(
+        &ada.core,
+        &ada.account,
+        &ComposeInput {
+            to: vec![Party::new("", outside)],
+            subject: format!("{subject} again"),
+            body: "x".into(),
+            ..ComposeInput::default()
+        },
+        &downgrade,
+    ));
+    assert_eq!(
+        refused.map(|_| ()),
+        Err(thelemail_core::send::SendError::EncryptionDowngrade {
+            address: outside.to_owned()
+        })
+    );
+}
