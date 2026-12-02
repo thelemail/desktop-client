@@ -6,6 +6,7 @@ mod find;
 mod pdf_view;
 mod picker;
 mod print;
+mod reply;
 pub(crate) mod snooze;
 mod surface;
 mod toolbar;
@@ -47,6 +48,7 @@ use crate::router::{AccountPage, MailQuery, Route};
 use crate::services::Services;
 
 pub use picker::PickerKind;
+pub use reply::ForwardOpen;
 
 actions!(
     thelemail_reader,
@@ -116,6 +118,8 @@ struct Open {
     revealed: bool,
     quoted: HashSet<String>,
     marked: bool,
+    want_reply: Option<thelemail_core::compose::reply_recipients::ReplyMode>,
+    reply_checked: bool,
     offline: bool,
     started: Instant,
     painted: bool,
@@ -144,6 +148,8 @@ impl Open {
             revealed: false,
             quoted: HashSet::new(),
             marked: false,
+            want_reply: None,
+            reply_checked: false,
             offline: false,
             started: Instant::now(),
             painted: false,
@@ -189,6 +195,9 @@ pub struct Reader {
     printer: Option<print::Printer>,
     viewer: Option<viewer::Viewer>,
     retired: Vec<Arc<gpui_kit::RenderImage>>,
+    reply: Option<reply::ReplyBox>,
+    presence: reply::Presence,
+    column: Option<f32>,
     _events: Subscription,
     _tick: Task<()>,
 }
@@ -241,6 +250,7 @@ impl Reader {
                 CoreEvent::SettingsChanged { account_id }
                 | CoreEvent::AvatarsChanged { account_id, .. },
             ) if *account_id == this.account_id => cx.notify(),
+            HubEvent::Core(CoreEvent::Hint(hint)) => this.presence_hint(hint, cx),
             _ => {}
         });
         let tick = cx.spawn(async move |this, cx| {
@@ -288,6 +298,9 @@ impl Reader {
             printer: None,
             viewer: None,
             retired: Vec::new(),
+            reply: None,
+            presence: reply::Presence::default(),
+            column: None,
             _events: events,
             _tick: tick,
         }
@@ -373,6 +386,7 @@ impl Reader {
         self.close_viewer(cx);
         self.link_pill = None;
         self.web_hover = None;
+        self.drop_reply();
         match id {
             Some(id) => self.start(id, window, cx),
             None => {
@@ -401,6 +415,7 @@ impl Reader {
             .set_offset(gpui_kit::point(gpui_kit::px(0.0), gpui_kit::px(0.0)));
         window.focus(&self.heading, cx);
         self.load(window, cx);
+        self.watch_presence(cx);
     }
 
     fn request<T: Send + 'static>(
@@ -601,6 +616,9 @@ impl Reader {
         let Some(open) = &self.open else {
             return Vec::new();
         };
+        if self.hides_conversation() {
+            return Vec::new();
+        }
         match open.thread() {
             Some(view) if view.entries.len() > 1 => view
                 .entries
@@ -945,10 +963,17 @@ impl Render for Reader {
             self.schedule_mark(window, cx);
         }
         self.log_paint(window);
+        self.ensure_reply(window, cx);
+        self.sync_reply(cx);
         self.unmount_hidden();
         self.drop_retired(window, cx);
         let theme = *cx.tokens();
-        let content = view::render(self, theme, window, cx);
+        let content = if self.hides_conversation() {
+            div().into_any_element()
+        } else {
+            view::render(self, theme, window, cx)
+        };
+        let content = self.workspace(content, theme);
         let viewer = viewer::render(self, theme, window, cx);
         web_body::frame(self, theme, window, cx);
         div()
