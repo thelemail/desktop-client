@@ -161,6 +161,10 @@ pub fn native_surface(id: impl Into<ElementId>, window: &mut Window, cx: &mut Ap
     tracker(entry(Kind::Surface, id.into(), window, cx)).into_any_element()
 }
 
+pub fn overlay_cover(id: impl Into<ElementId>, window: &mut Window, cx: &mut App) -> AnyElement {
+    tracker(cover(&id.into(), window, cx)).into_any_element()
+}
+
 pub fn covered(window: &Window, cx: &App) -> bool {
     cx.try_global::<Shared>()
         .is_some_and(|shared| shared.0.borrow().covered(window.window_handle()))
