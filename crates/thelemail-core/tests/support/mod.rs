@@ -46,6 +46,16 @@ pub struct Session {
 pub fn sign_in(ks: &Keystore, rt: &tokio::runtime::Runtime) -> Session {
     let email = std::env::var("THELEMAIL_TEST_EMAIL").expect("THELEMAIL_TEST_EMAIL");
     let password = std::env::var("THELEMAIL_TEST_PASSWORD").expect("THELEMAIL_TEST_PASSWORD");
+    sign_in_as(ks, rt, &email, &password)
+}
+
+pub fn sign_in_as(
+    ks: &Keystore,
+    rt: &tokio::runtime::Runtime,
+    email: &str,
+    password: &str,
+) -> Session {
+    let (email, password) = (email.to_owned(), password.to_owned());
 
     let http = reqwest::blocking::Client::builder()
         .cookie_store(true)

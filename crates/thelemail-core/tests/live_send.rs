@@ -1,0 +1,175 @@
+mod support;
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use thelemail_core::compose::subjects::reply_subject;
+use thelemail_core::compose::threading::{ReplyThreadIds, reply_thread_headers};
+use thelemail_core::send::{ComposeInput, DispatchOptions, SendingAccount, dispatch_send};
+use thelemail_core::{Core, mirror};
+use thelemail_mime::Party;
+
+struct Signed {
+    core: Arc<Core>,
+    account: SendingAccount,
+    _dir: tempfile::TempDir,
+}
+
+fn env(name: &str) -> String {
+    std::env::var(name).unwrap_or_else(|_| panic!("{name}"))
+}
+
+fn open(rt: &tokio::runtime::Runtime, email: &str, password: &str) -> Signed {
+    let core = Core::new(support::config()).expect("core");
+    let session = support::sign_in_as(core.keystore(), rt, email, password);
+    core.auth().adopt(
+        &session.account_id,
+        &session.access_token,
+        Duration::from_secs(900),
+        None,
+    );
+    let dir = tempfile::tempdir().expect("tempdir");
+    let key = thelemail_store::generate_db_key();
+    let conn =
+        thelemail_store::open_account_db(&dir.path().join("offline.db"), &key, &session.account_id)
+            .expect("open mirror");
+    core.mirror()
+        .adopt_connection(&session.account_id, conn)
+        .expect("adopt mirror");
+    Signed {
+        core,
+        account: SendingAccount {
+            account_id: session.account_id,
+            email: email.to_owned(),
+            full_name: None,
+        },
+        _dir: dir,
+    }
+}
+
+struct Arrived {
+    id: String,
+    mime: String,
+}
+
+fn arrived(rt: &tokio::runtime::Runtime, who: &Signed, subject: &str) -> Arrived {
+    for _ in 0..30 {
+        rt.block_on(mirror::backfill(
+            who.core.clone(),
+            who.account.account_id.clone(),
+        ));
+        let found = who
+            .core
+            .mirror()
+            .with_conn(&who.account.account_id, |conn| {
+                conn.query_row(
+                    "SELECT m.id, b.mime FROM messages m \
+                     JOIN bodies b ON b.rowid = m.rowid \
+                     WHERE m.subject = ?1 AND m.direction <> 'sent' AND b.mime IS NOT NULL",
+                    [subject],
+                    |r| {
+                        Ok(Arrived {
+                            id: r.get(0)?,
+                            mime: String::from_utf8_lossy(&r.get::<_, Vec<u8>>(1)?).into_owned(),
+                        })
+                    },
+                )
+                .map(Some)
+                .or_else(|e| match e {
+                    rusqlite::Error::QueryReturnedNoRows => Ok(None),
+                    e => Err(e.to_string()),
+                })
+            })
+            .expect("query mirror");
+        if let Some(found) = found {
+            return found;
+        }
+        std::thread::sleep(Duration::from_secs(1));
+    }
+    panic!("{subject:?} never reached {}", who.account.email);
+}
+
+fn header<'a>(mime: &'a str, name: &str) -> Option<&'a str> {
+    let head = mime.split("\r\n\r\n").next()?;
+    head.split("\r\n")
+        .find_map(|l| l.strip_prefix(&format!("{name}: ")))
+}
+
+#[test]
+#[ignore = "requires a local backend, two dev accounts and a devroot build with the local directory key"]
+fn an_internal_send_and_its_reply_arrive_threaded_and_readable() {
+    let rt = tokio::runtime::Runtime::new().expect("runtime");
+    let ada = open(
+        &rt,
+        &env("THELEMAIL_TEST_EMAIL"),
+        &env("THELEMAIL_TEST_PASSWORD"),
+    );
+    let bo = open(
+        &rt,
+        &env("THELEMAIL_TEST_PEER_EMAIL"),
+        &env("THELEMAIL_TEST_PEER_PASSWORD"),
+    );
+
+    let subject = format!("Native send {}", uuid::Uuid::new_v4().simple());
+    let first = ComposeInput {
+        to: vec![Party::new("", &bo.account.email)],
+        subject: subject.clone(),
+        body: "Hello from the native client.\nSecond line é ünïcode.".into(),
+        body_html: Some(
+            "<p>Hello from the <b>native</b> client.</p><p>Second line é ünïcode.</p>".into(),
+        ),
+        from_name: Some("Native Sender".into()),
+        ..ComposeInput::default()
+    };
+    let sent = rt
+        .block_on(dispatch_send(
+            &ada.core,
+            &ada.account,
+            &first,
+            &DispatchOptions::default(),
+        ))
+        .expect("ada sends");
+    assert!(!sent.message_id.is_empty());
+
+    let got = arrived(&rt, &bo, &subject);
+    let mime = &got.mime;
+    assert_eq!(
+        header(mime, "From"),
+        Some(format!("\"Native Sender\" <{}>", ada.account.email).as_str())
+    );
+    assert!(header(mime, "To").is_some_and(|t| t.ends_with(&format!("<{}>", bo.account.email))));
+    assert!(header(mime, "Bcc").is_none());
+    assert!(mime.contains("multipart/alternative"));
+    let external = header(mime, "Message-ID").expect("message id").to_owned();
+    assert!(external.ends_with(&format!(
+        "@{}>",
+        ada.account.email.split('@').nth(1).unwrap()
+    )));
+
+    let threading = reply_thread_headers(&ReplyThreadIds {
+        seed_id: got.id.clone(),
+        external_message_id: Some(external.clone()),
+        references: Vec::new(),
+    });
+    let reply = ComposeInput {
+        to: vec![Party::new("", &ada.account.email)],
+        subject: reply_subject(&subject),
+        body: "Got it.".into(),
+        in_reply_to_message_id: Some(threading.in_reply_to_message_id),
+        in_reply_to_header: threading.in_reply_to_header,
+        references: threading.references,
+        ..ComposeInput::default()
+    };
+    rt.block_on(dispatch_send(
+        &bo.core,
+        &bo.account,
+        &reply,
+        &DispatchOptions::default(),
+    ))
+    .expect("bo replies");
+
+    let back = arrived(&rt, &ada, &reply_subject(&subject));
+    assert_eq!(header(&back.mime, "In-Reply-To"), Some(external.as_str()));
+    assert_eq!(header(&back.mime, "References"), Some(external.as_str()));
+    assert!(back.mime.contains("Got it."));
+}
