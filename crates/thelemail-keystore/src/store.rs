@@ -193,6 +193,8 @@ struct PreparedRotation {
     transitions: Vec<Endorsement>,
     #[serde(default)]
     pq_endorsement: Option<Endorsement>,
+    #[serde(default)]
+    proof_of_possession: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -2283,6 +2285,66 @@ impl Keystore {
             keys,
             key_version: state.current.key_version,
         }
+    }
+
+    pub fn prepare_post_quantum_key(
+        &self,
+        account_id: &str,
+        emails: &[String],
+        clock_offset_ms: i64,
+    ) -> Result<PreparedPostQuantumKey, &'static str> {
+        match self
+            .accounts
+            .lock()
+            .expect("keystore accounts")
+            .get(account_id)
+        {
+            None => return Err("locked"),
+            Some(a) if a.auth_scheme != AuthScheme::OpaqueV1 => return Err("not_opaque"),
+            Some(_) => {}
+        }
+        if emails.iter().all(|e| e.trim().is_empty()) {
+            return Err("no_emails");
+        }
+        if matches!(
+            self.get_scope_public_key(account_id, SCOPE_INTERNAL_PQ),
+            GetPublicKeyResponse::Ok { .. }
+        ) {
+            return Err("pq_key_exists");
+        }
+        let prepared = trust::<PreparedRotation>(
+            Family::Session,
+            &json!({
+                "op": "prepareRotation",
+                "accountId": account_id,
+                "scope": SCOPE_INTERNAL_PQ,
+                "emails": emails,
+                "serverClockOffsetMs": clock_offset_ms,
+            }),
+        )
+        .map_err(|_| "prepare_failed")?;
+        let (Some(proof), [introduction]) = (
+            prepared.proof_of_possession,
+            prepared.transitions.as_slice(),
+        ) else {
+            self.abandon_post_quantum_key(account_id);
+            return Err("prepare_failed");
+        };
+        Ok(PreparedPostQuantumKey {
+            public_key_armored: prepared.public_key_armored,
+            encrypted_private_key: prepared.encrypted_private_key,
+            fingerprint_hex: prepared.fingerprint.to_lowercase(),
+            introduction_key_fingerprint_hex: introduction.previous_key_fingerprint.to_lowercase(),
+            introduction_signature_b64: introduction.signature.clone(),
+            proof_of_possession_b64: proof,
+        })
+    }
+
+    pub fn abandon_post_quantum_key(&self, account_id: &str) {
+        let _ = trust::<Empty>(
+            Family::Session,
+            &json!({"op": "abandonRotation", "accountId": account_id, "scope": SCOPE_INTERNAL_PQ}),
+        );
     }
 
     pub fn abandon_key_rotation(&self, account_id: &str) {

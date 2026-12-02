@@ -982,3 +982,13 @@ impl LoadAccountKeysArgs {
         }
     }
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PreparedPostQuantumKey {
+    pub public_key_armored: String,
+    pub encrypted_private_key: String,
+    pub fingerprint_hex: String,
+    pub introduction_key_fingerprint_hex: String,
+    pub introduction_signature_b64: String,
+    pub proof_of_possession_b64: String,
+}

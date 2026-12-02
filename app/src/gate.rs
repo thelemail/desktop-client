@@ -289,6 +289,12 @@ impl Gate {
     pub fn signed_in(&mut self, account_id: &str, cx: &mut Context<Self>) {
         self.checked.remove(account_id);
         self.publish_accounts(cx);
+        let core = Self::core(cx);
+        let account = account_id.to_owned();
+        cx.global::<Services>().runtime().spawn(async move {
+            let outcome = thelemail_core::postquantum::activate(&core, &account).await;
+            tracing::info!(?outcome, "post-quantum key after sign-in");
+        });
     }
 
     fn core(cx: &App) -> std::sync::Arc<thelemail_core::Core> {
