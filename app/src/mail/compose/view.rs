@@ -7,12 +7,12 @@ use gpui_kit::{
 };
 use thelemail_core::compose::identities::IdentityKind;
 use thelemail_core::drafts::doc::{DraftLoad, DraftSaveStatus};
+use thelemail_core::send::block::{attachment_status_text, has_failed_attachment};
 use thelemail_core::send::view::{InlineAction, SendErrorView, send_error_view};
 use thelemail_core::trust::enc::EncTone;
 use thelemail_i18n::m;
 use thelemail_ui::avatar::{Avatar, initials, palette_slot};
 use thelemail_ui::button::{Button, Size, SplitButton, Variant};
-use thelemail_ui::choice::{Chip, ChipSize};
 use thelemail_ui::drop::drop_overlay;
 use thelemail_ui::editor::{EditorToolbar, SignatureToggle};
 use thelemail_ui::field::{FieldSize, TextField};
@@ -27,7 +27,6 @@ use thelemail_ui::tokens::{
 };
 
 use super::session::{Compose, ComposeEvent, Field};
-use crate::mail::reader::attachments::size_text;
 use crate::mail::send::{InlineSendError, SendGuardDialog, SendingVeil};
 use crate::mail::trust::{DirectoryFailDialog, TofuDialog};
 
@@ -119,6 +118,24 @@ impl Compose {
             DraftSaveStatus::Unsaved => (None, m::mail_compose_unsaved()),
             DraftSaveStatus::Idle | DraftSaveStatus::LoadFailed => (None, m::mail_compose_draft()),
         };
+        let tracked = self.tracked(cx);
+        let att_failed = has_failed_attachment(&tracked);
+        let text = match attachment_status_text(&tracked) {
+            Some(att) if self.load == DraftLoad::Ready => format!("{text} · {att}"),
+            _ => text.to_owned(),
+        };
+        let icon = if att_failed {
+            Some(IconName::CircleExclamation)
+        } else {
+            icon
+        };
+        let tone = if status == DraftSaveStatus::Failed {
+            ColorToken::Danger700
+        } else if att_failed {
+            ColorToken::Warning700
+        } else {
+            ColorToken::FgFaint
+        };
         let expanded = view == View::Expanded;
         let minimize = self.listen(cx, |_, _, cx| cx.emit(ComposeEvent::Minimize));
         let toggle = self.listen(cx, move |_, _, cx| cx.emit(ComposeEvent::Expand(!expanded)));
@@ -175,13 +192,17 @@ impl Compose {
                     .gap(px(4.0))
                     .font_family(FONT_SANS.name)
                     .text_size(px(12.0))
-                    .text_color(c(if status == DraftSaveStatus::Failed {
-                        ColorToken::Danger700
-                    } else {
-                        ColorToken::FgFaint
-                    }))
+                    .text_color(c(tone))
                     .when_some(icon, |el, icon| {
-                        el.child(glyph(icon, px(13.0), c(ColorToken::FgFaint)))
+                        el.child(glyph(
+                            icon,
+                            px(13.0),
+                            c(if att_failed {
+                                tone
+                            } else {
+                                ColorToken::FgFaint
+                            }),
+                        ))
                     })
                     .child(text),
             )
@@ -702,48 +723,15 @@ impl Compose {
             .into_any_element()
     }
 
-    fn attachments_row(&self, theme: Theme, cx: &mut Context<Self>) -> Option<AnyElement> {
-        if self.attachments.is_empty() && self.att_err.is_none() {
+    fn attachments_row(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if !self.attachments.read(cx).visible() {
             return None;
         }
-        let chips: Vec<_> = self
-            .attachments
-            .iter()
-            .map(|a| {
-                let id = a.id.clone();
-                let remove = self.listen(cx, move |c, _, cx| c.remove_attachment(&id, cx));
-                Chip::new(
-                    ElementId::Name(format!("compose-att-{}", a.id).into()),
-                    format!("{} · {}", a.name, size_text(a.size)),
-                )
-                .size(ChipSize::Sm)
-                .max_label(220.0)
-                .leading(glyph(
-                    IconName::Paperclip,
-                    px(13.0),
-                    theme.color(ColorToken::FgMuted),
-                ))
-                .on_remove(m::common_remove(), move |window, cx| remove(window, cx))
-                .theme(theme)
-            })
-            .collect();
         Some(
             div()
-                .flex()
-                .flex_col()
-                .gap(px(6.0))
                 .px(px(ROW_PAD))
                 .py(px(8.0))
-                .child(div().flex().flex_wrap().gap(px(6.0)).children(chips))
-                .when_some(self.att_err.clone(), |el, err| {
-                    el.child(
-                        div()
-                            .font_family(FONT_SANS.name)
-                            .text_size(px(12.5))
-                            .text_color(theme.color(ColorToken::Danger700))
-                            .child(err),
-                    )
-                })
+                .child(self.attachments.clone())
                 .into_any_element(),
         )
     }
@@ -998,7 +986,7 @@ impl Compose {
             .show_bcc
             .then(|| self.recipient_row(Field::Bcc, theme, cx));
         let enc = self.enc_row(theme, cx);
-        let attachments = self.attachments_row(theme, cx);
+        let attachments = self.attachments_row(cx);
         let (inline_err, modal) = self.error_parts(theme, cx);
         let warning = self.warning(cx);
         let save_failed = (self.save_status(cx) == DraftSaveStatus::Failed).then(|| {
@@ -1021,12 +1009,23 @@ impl Compose {
                 },
             )
         };
-        let toolbar =
-            EditorToolbar::new("compose-toolbar", self.editor.clone()).signature(SignatureToggle {
+        let attach = self.listen(cx, |c, window, cx| c.pick_files(window, cx));
+        let toolbar = EditorToolbar::new("compose-toolbar", self.editor.clone())
+            .signature(SignatureToggle {
                 on: self.signature_on,
                 disabled: signature_body.trim().is_empty(),
                 on_toggle: toggle,
-            });
+            })
+            .extra(
+                Button::new("compose-attach")
+                    .ghost()
+                    .size(Size::IconSm)
+                    .icon(IconName::Paperclip)
+                    .tooltip(m::mail_compose_attach_files())
+                    .accessibility_label(m::mail_compose_attach_files())
+                    .theme(theme)
+                    .on_click(move |_, window, cx| attach(window, cx)),
+            );
         let footer = self.footer(theme, cx);
         let drop = cx.entity().downgrade();
         let subject = row(theme)

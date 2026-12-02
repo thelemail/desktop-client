@@ -9163,6 +9163,7 @@ dependencies = [
  "thelemail-render",
  "thelemail-ui",
  "tokio",
+ "tokio-util",
  "tracing",
  "tracing-appender",
  "tracing-subscriber",
