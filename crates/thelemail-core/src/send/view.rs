@@ -20,6 +20,7 @@ pub enum InlineAction {
     Reload,
     BackToDraft,
     GotIt,
+    Update,
 }
 
 impl InlineAction {
@@ -32,6 +33,7 @@ impl InlineAction {
             Self::Reload => m::mail_send_err_reload(),
             Self::BackToDraft => m::mail_send_err_back_to_draft(),
             Self::GotIt => m::mail_send_err_got_it(),
+            Self::Update => m::desktop_update_download(),
         }
     }
 }
@@ -52,6 +54,7 @@ pub enum InlineKind {
     Rejected,
     Server,
     Network,
+    UpdateRequired,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -266,6 +269,13 @@ pub fn send_error_view(err: &SendError, attempts: u32, recipient_email: &str) ->
             m::mail_send_err_server_title(),
             plain(m::mail_send_err_server_text(server())),
             InlineAction::Retry,
+        ),
+        SendError::UpdateRequired => inline(
+            InlineKind::UpdateRequired,
+            Tone::Warn,
+            m::desktop_update_send_title(),
+            plain(m::desktop_update_send_text()),
+            InlineAction::Update,
         ),
         SendError::AccountKeyStale
         | SendError::AccountKeyUnverified

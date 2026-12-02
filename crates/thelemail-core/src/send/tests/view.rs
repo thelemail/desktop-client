@@ -124,6 +124,15 @@ fn each_send_error_lands_where_the_web_compose_puts_it() {
         .contains("bo@example.org")
     );
     assert_eq!(
+        inline(&SendError::UpdateRequired, 0),
+        (
+            InlineKind::UpdateRequired,
+            Tone::Warn,
+            InlineAction::Update,
+            m::desktop_update_send_text().to_owned()
+        )
+    );
+    assert_eq!(
         send_error_view(&SendError::AliasKeyStale, 0, ""),
         SendErrorView::Warning(m::send_error_alias_key_changed().to_owned())
     );

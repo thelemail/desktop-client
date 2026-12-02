@@ -512,3 +512,29 @@ async fn a_refused_move_to_inbox_reads_as_missing() {
     assert_eq!(seen.path, "/v1/mail/batch/move");
     assert_eq!(seen.body, r#"{"messageIds":["m1"],"destination":"inbox"}"#);
 }
+
+#[tokio::test]
+async fn an_outdated_client_is_flagged_once() {
+    let mut rig = Rig::new(|_, _| error("426 Upgrade Required", "client_update_required"))
+        .await
+        .signed_in("t1");
+    assert!(!rig.auth.update_required());
+    for _ in 0..2 {
+        let err = rig
+            .api()
+            .empty(ACCOUNT, Call::post("/v1/messages"))
+            .await
+            .unwrap_err();
+        assert_eq!(err.code(), Some(&ErrorCode::ClientUpdateRequired));
+        assert_eq!(
+            crate::send::SendError::from_api(&err),
+            crate::send::SendError::UpdateRequired
+        );
+    }
+    assert!(rig.auth.update_required());
+    assert!(matches!(
+        rig.events.try_recv(),
+        Ok(CoreEvent::ClientUpdateRequired)
+    ));
+    assert!(rig.events.try_recv().is_err());
+}

@@ -252,11 +252,13 @@ impl<'a> Api<'a> {
         let call = call.anonymous();
         let (resp, _) = self.attempt(None, &call).await?;
         if !(200..300).contains(&resp.status) {
-            return Err(ApiError::from_status(
+            let err = ApiError::from_status(
                 resp.status,
                 header(&resp, "retry-after"),
                 resp.body.as_deref(),
-            ));
+            );
+            self.auth.saw_error(&err);
+            return Err(err);
         }
         Ok(resp.body.unwrap_or_default())
     }
@@ -279,6 +281,7 @@ impl<'a> Api<'a> {
                 header(&resp, "retry-after"),
                 resp.body.as_deref(),
             );
+            self.auth.saw_error(&err);
             if resp.status == 401 && call.auth && call.retry_unauthorized && !renewed {
                 renewed = true;
                 if let Some(generation) = generation {
@@ -461,6 +464,7 @@ impl<'a> Api<'a> {
                 header(&resp, "retry-after"),
                 resp.body.as_deref(),
             );
+            self.auth.saw_error(&err);
             if resp.status == 401 && !renewed {
                 renewed = true;
                 match self
