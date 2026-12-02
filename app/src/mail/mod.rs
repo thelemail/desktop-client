@@ -118,8 +118,8 @@ impl MailShell {
         let collections = collections::new(account_id.clone(), slot, cx.weak_entity(), window, cx);
         let list = list::new(account_id.clone(), slot, cx);
         let reader = reader::new(account_id.clone(), slot, list.clone(), cx);
-        let compose = compose::new(account_id.clone(), cx);
         let focus = cx.focus_handle();
+        let compose = compose::new(account_id.clone(), focus.clone(), cx);
         window.focus(&focus, cx);
         let list_width = stored_width(
             cx.global::<Services>()

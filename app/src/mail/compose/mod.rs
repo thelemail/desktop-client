@@ -49,9 +49,10 @@ pub struct ComposeHost {
     focused: Option<u32>,
     expanded: bool,
     next: u32,
+    fallback: FocusHandle,
 }
 
-pub fn new(account_id: String, cx: &mut App) -> Entity<ComposeHost> {
+pub fn new(account_id: String, fallback: FocusHandle, cx: &mut App) -> Entity<ComposeHost> {
     let expanded = cx
         .global::<Services>()
         .core()
@@ -64,6 +65,7 @@ pub fn new(account_id: String, cx: &mut App) -> Entity<ComposeHost> {
         focused: None,
         expanded,
         next: 0,
+        fallback,
     })
 }
 
@@ -126,11 +128,18 @@ impl ComposeHost {
         cx: &mut Context<Self>,
     ) {
         match event {
-            ComposeEvent::Focus => self.focused = Some(key),
+            ComposeEvent::Focus => {
+                self.focused = Some(key);
+                if let Some(session) = self.sessions.iter().find(|s| s.key == key) {
+                    let handle = session.compose.read(cx).focus.clone();
+                    window.focus(&handle, cx);
+                }
+            }
             ComposeEvent::Minimize => {
                 if self.focused == Some(key) {
                     self.focused = None;
                 }
+                self.restore_focus(key, window, cx);
             }
             ComposeEvent::Expand(next) => {
                 self.focused = Some(key);
@@ -182,14 +191,28 @@ impl ComposeHost {
         let Some(index) = self.sessions.iter().position(|s| s.key == key) else {
             return;
         };
-        let session = self.sessions.remove(index);
+        self.restore_focus(key, window, cx);
+        self.sessions.remove(index);
         if self.focused == Some(key) {
             self.focused = None;
         }
-        if let Some(handle) = session.return_focus {
-            window.focus(&handle, cx);
-        }
         cx.notify();
+    }
+
+    fn restore_focus(&self, key: u32, window: &mut Window, cx: &mut Context<Self>) {
+        let handle = self
+            .sessions
+            .iter()
+            .find(|s| s.key == key)
+            .and_then(|s| s.return_focus.clone())
+            .filter(|h| {
+                !self
+                    .sessions
+                    .iter()
+                    .any(|s| s.compose.read(cx).focus.contains(h, window))
+            })
+            .unwrap_or_else(|| self.fallback.clone());
+        window.focus(&handle, cx);
     }
 
     fn frame(theme: Theme) -> gpui_kit::Div {
@@ -259,6 +282,7 @@ impl Render for ComposeHost {
                 .id(id.clone())
                 .key_context("Compose")
                 .track_focus(&focus)
+                .size_full()
                 .on_action(move |_: &SendMessage, window, cx| {
                     send.update(cx, |c, cx| c.run_send(None, window, cx)).ok();
                 })
@@ -293,7 +317,8 @@ impl Render for ComposeHost {
                         .top_0()
                         .left_0()
                         .right_0()
-                        .bottom(px(if stacked { STACK_PAD } else { 0.0 }))
+                        .bottom_0()
+                        .pb(px(if stacked { STACK_PAD } else { 0.0 }))
                         .border_0()
                         .opacity(look.opacity)
                         .child(shell)
