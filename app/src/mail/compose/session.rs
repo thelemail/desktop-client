@@ -20,7 +20,7 @@ use thelemail_core::compose::identities::{
 };
 use thelemail_core::compose::reply::{FORWARD_MODE, mode_name};
 use thelemail_core::compose::signatures::{self, ComposeSignatures};
-use thelemail_core::compose::threading::{ReplyThreadIds, reply_thread_headers};
+use thelemail_core::compose::threading::{ReplyThreadIds, reply_thread_headers, saved_thread_ids};
 use thelemail_core::compose::upload;
 use thelemail_core::drafts::doc::{
     self as draft, Bundle, DRAFT_DOC_VERSION, DraftAttachmentMeta, DraftDoc, DraftFrom, DraftLoad,
@@ -655,6 +655,19 @@ impl Compose {
                 window,
                 cx,
             );
+        }
+        let saved = saved_thread_ids(
+            doc.in_reply_to_message_id.as_deref(),
+            doc.in_reply_to_header.as_deref(),
+            doc.references.as_deref().unwrap_or_default(),
+        );
+        let ids = match (&mut self.reply, &mut self.forward) {
+            (Some(r), _) => Some(&mut r.ids),
+            (None, Some(f)) => Some(&mut f.ids),
+            _ => None,
+        };
+        if let (Some(ids), Some(saved)) = (ids, saved) {
+            ids.get_or_insert(saved);
         }
         self.bundle_metas = doc.attachments.clone();
         match files {
