@@ -1,5 +1,5 @@
 use std::collections::{HashMap, HashSet};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -52,6 +52,7 @@ pub struct Auth {
     lifecycle_rx: Mutex<Option<mpsc::UnboundedReceiver<String>>>,
     reauth: Mutex<Option<ReauthHandler>>,
     prompts: Mutex<HashMap<String, Arc<tokio::sync::Mutex<Option<Instant>>>>>,
+    outdated: AtomicBool,
 }
 
 impl Auth {
@@ -69,6 +70,7 @@ impl Auth {
             lifecycle_rx: Mutex::new(Some(rx)),
             reauth: Mutex::default(),
             prompts: Mutex::default(),
+            outdated: AtomicBool::new(false),
         }
     }
 
@@ -180,6 +182,18 @@ impl Auth {
 
     pub(crate) fn lifecycle_error(&self, account_id: &str) {
         let _ = self.lifecycle.send(account_id.to_owned());
+    }
+
+    pub(crate) fn saw_error(&self, err: &ApiError) {
+        if err.code() == Some(&super::ErrorCode::ClientUpdateRequired)
+            && !self.outdated.swap(true, Ordering::Relaxed)
+        {
+            let _ = self.events.send(CoreEvent::ClientUpdateRequired);
+        }
+    }
+
+    pub fn update_required(&self) -> bool {
+        self.outdated.load(Ordering::Relaxed)
     }
 
     fn current(&self, account_id: &str, skew: Duration) -> Option<Token> {

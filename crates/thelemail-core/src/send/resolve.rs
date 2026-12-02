@@ -29,7 +29,10 @@ pub async fn resolve_recipient(
     let accept = accepted.get(&normalised).map(String::as_str);
     match directory::recipient(core, account_id, &normalised, accept).await {
         Outcome::Verified(found) => {
-            let armored = found.verification.public_key_armored;
+            let armored = found
+                .verification
+                .pq_public_key_armored
+                .unwrap_or(found.verification.public_key_armored);
             let fingerprint_b64 =
                 armored_fingerprint(&armored).ok_or(SendError::RecipientKeyInvalid)?;
             Ok(ResolvedRecipient {

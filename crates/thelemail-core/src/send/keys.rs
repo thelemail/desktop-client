@@ -63,7 +63,7 @@ pub async fn sender_key(
             public_key_armored,
             fingerprint,
             ..
-        } = core.keystore().get_public_key(account_id)
+        } = core.keystore().get_internal_public_key(account_id)
         else {
             return Err(SendError::Locked { alias: false });
         };

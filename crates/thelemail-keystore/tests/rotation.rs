@@ -90,6 +90,7 @@ fn input(version: i64, key: &Key) -> AccountKeyInput {
         encrypted_private_key_armored: key.encrypted_private_key_armored.clone(),
         is_current: false,
         transitions: Vec::new(),
+        ..Default::default()
     }
 }
 
@@ -130,6 +131,7 @@ fn load_with(ks: &Keystore, current_version: i64, keys: Vec<AccountKeyInput>) ->
         account_id: acct().to_owned(),
         current_version,
         keys,
+        ..Default::default()
     }))
     .expect("json")
 }
@@ -865,6 +867,7 @@ fn a_key_adopted_after_a_lost_commit_clears_the_pending_rotation() {
                 signature: signature_bytes(&t["signature"]),
             })
             .collect(),
+        ..Default::default()
     };
 
     let loaded = load(&a.ks, vec![input(1, &a.first), served]);
@@ -1459,6 +1462,7 @@ fn a_version_this_device_rotated_to_never_moves() {
         encrypted_private_key_armored: prepared["encryptedPrivateKey"].as_str().unwrap().to_owned(),
         is_current: true,
         transitions: Vec::new(),
+        ..Default::default()
     };
     let filler = generate(&a.pass, &[EMAIL]);
     assert_refused(

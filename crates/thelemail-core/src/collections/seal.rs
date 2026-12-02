@@ -78,7 +78,7 @@ pub fn seal_with(ks: &Keystore, account_id: &str, meta: &Meta) -> Result<SealedM
         public_key_armored,
         fingerprint,
         ..
-    } = ks.get_public_key(account_id)
+    } = ks.get_internal_public_key(account_id)
     else {
         return Err(SealError::Locked);
     };

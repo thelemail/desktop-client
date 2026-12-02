@@ -22,10 +22,12 @@ use gpui_kit::{
 use thelemail_core::account::{self, AccountSettings};
 use thelemail_core::{CoreEvent, collections as core_collections, counts, drafts, scheduled};
 use thelemail_i18n::m;
+use thelemail_ui::icons::IconName;
 use thelemail_ui::layout::nav_is_drawer;
 use thelemail_ui::overlay::Drawer;
 use thelemail_ui::split::{PaneChange, PaneDivider, list_width, stored_width};
 use thelemail_ui::state::Resource;
+use thelemail_ui::strip::{Strip, StripTone};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
 
@@ -102,6 +104,10 @@ impl MailShell {
             let HubEvent::Core(event) = event else {
                 return;
             };
+            if matches!(event, CoreEvent::ClientUpdateRequired) {
+                cx.notify();
+                return;
+            }
             let id = match event {
                 CoreEvent::CountsChanged { account_id }
                 | CoreEvent::DraftsChanged { account_id }
@@ -412,6 +418,23 @@ impl Render for MailShell {
             cx,
         );
 
+        let outdated = core.auth().update_required().then(|| {
+            Strip::new(
+                "mail-update-required",
+                StripTone::Warn,
+                IconName::ArrowsRotate,
+                format!(
+                    "{} {}",
+                    m::desktop_update_banner_title(),
+                    m::desktop_update_banner_detail()
+                ),
+            )
+            .action(m::desktop_update_download(), |_, _, _| {
+                open_latest_release()
+            })
+            .theme(theme)
+        });
+
         let host = viewport - if narrow { 0.0 } else { RAIL_WIDTH };
         let body = body(self, single_pane(folder.as_ref()), host, theme, cx);
         let this = cx.entity().downgrade();
@@ -471,6 +494,7 @@ impl Render for MailShell {
                     .flex()
                     .flex_col()
                     .child(top)
+                    .children(outdated)
                     .child(
                         div()
                             .relative()
@@ -492,6 +516,14 @@ impl Render for MailShell {
                         .child(rail),
                 )
             })
+    }
+}
+
+pub(crate) fn open_latest_release() {
+    if let Err(err) =
+        thelemail_core::shell::open_external(&thelemail_core::updates::latest_release_url())
+    {
+        tracing::warn!("mail: the release page did not open: {err}");
     }
 }
 

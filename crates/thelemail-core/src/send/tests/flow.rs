@@ -224,6 +224,83 @@ async fn an_internal_send_seals_every_copy_and_posts_one_request() {
 }
 
 #[tokio::test]
+async fn a_stale_generation_reloads_keys_and_seals_the_send_again() {
+    let (lookup, address) = first_sight();
+    let logged = log(
+        &lookup,
+        &address,
+        false,
+        json!([bundle(4)]),
+        json!([]),
+        json!([]),
+    );
+    let lookup_body = with_proof(&lookup, &logged.bundles[0], None).to_string();
+    let keys_body = std::sync::Arc::new(std::sync::Mutex::new(String::new()));
+    let served = keys_body.clone();
+    let (stub, core, account) = rig(move |seen, hits| match seen.path.as_str() {
+        "/v1/accounts/lookup" => reply("200 OK", &lookup_body),
+        "/v1/me/signatures" => reply("200 OK", r#"{"signatures":[]}"#),
+        "/v1/me/keys" => reply("200 OK", &served.lock().unwrap()),
+        "/v1/messages" if hits == 1 => error("409 Conflict", "crypto_generation_stale"),
+        "/v1/messages" => reply(
+            "200 OK",
+            r#"{"messageId":"m-2","storedAt":"2026-12-01T09:00:00Z"}"#,
+        ),
+        _ => error("404 Not Found", "not_found"),
+    })
+    .await;
+    let key = unlock(&core, &account);
+    confirm(&core, &account);
+    *keys_body.lock().unwrap() = json!({
+        "currentVersion": 1,
+        "keys": [{
+            "scope": "external",
+            "keyVersion": 1,
+            "keyFingerprint": key["fingerprint"],
+            "publicKeyArmored": key["publicKey"],
+            "encryptedPrivateKey": key["encryptedPrivateKey"],
+            "privateState": "available",
+            "isCurrent": true
+        }]
+    })
+    .to_string();
+
+    let input = ComposeInput {
+        to: vec![Party::new("", &address)],
+        subject: "Stale".into(),
+        body: "again".into(),
+        ..ComposeInput::default()
+    };
+    let sending = SendingAccount {
+        account_id: account.clone(),
+        email: "ada@thelemail.test".into(),
+        full_name: None,
+    };
+    let sent = dispatch_send(&core, &sending, &input, &DispatchOptions::default())
+        .await
+        .expect("send after reload");
+    assert_eq!(sent.message_id, "m-2");
+    assert_eq!(stub.hits("/v1/me/keys"), 1);
+
+    let posts: Vec<Value> = stub
+        .requests()
+        .into_iter()
+        .filter(|r| r.method == "POST" && r.path == "/v1/messages")
+        .map(|r| serde_json::from_str(&r.body).expect("json"))
+        .collect();
+    assert_eq!(posts.len(), 2);
+    let body = |p: &Value| p["recipients"][0]["envelope"]["encryptedBody"].clone();
+    assert_ne!(body(&posts[0]), body(&posts[1]));
+    assert_ne!(
+        posts[0]["sent"]["encryptedBody"],
+        posts[1]["sent"]["encryptedBody"]
+    );
+    core.keystore()
+        .decrypt_bytes(&account, &decode(&posts[1]["sent"]["encryptedBody"]), None)
+        .expect("resealed copy opens");
+}
+
+#[tokio::test]
 async fn a_missing_account_is_external_and_an_internal_approval_is_a_downgrade() {
     let (stub, core, account) = rig(|seen, _| match seen.path.as_str() {
         "/v1/accounts/lookup" => error("404 Not Found", "not_found"),

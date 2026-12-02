@@ -54,14 +54,19 @@ pub async fn classify_address(
     {
         return Ok(*class);
     }
-    let class =
-        match crate::api::directory::lookup(core.api(), account_id, &canonical(&email), None, None)
-            .await
-        {
-            Ok(_) => RecipientClass::Internal,
-            Err(ApiError::NotFound(_)) => RecipientClass::External,
-            Err(e) => return Err(SendError::from_api(&e)),
-        };
+    let class = match crate::api::directory::lookup(
+        core.api(),
+        account_id,
+        &canonical(&email),
+        None,
+        Default::default(),
+    )
+    .await
+    {
+        Ok(_) => RecipientClass::Internal,
+        Err(ApiError::NotFound(_)) => RecipientClass::External,
+        Err(e) => return Err(SendError::from_api(&e)),
+    };
     cache()
         .lock()
         .expect("classify cache")

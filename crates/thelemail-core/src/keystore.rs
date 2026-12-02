@@ -618,6 +618,7 @@ mod tests {
                     encrypted_private_key: format!("encrypted-{v}"),
                 })
                 .collect(),
+            internal_pq: None,
         }
     }
 
@@ -628,6 +629,25 @@ mod tests {
             encrypted_private_key_armored: encrypted.map(str::to_owned),
             fixed: false,
         }
+    }
+
+    #[test]
+    fn a_vault_from_before_the_post_quantum_key_still_reads_and_writes_the_same() {
+        let old = serde_json::json!({
+            "email": "ada@thelemail.test",
+            "session": {
+                "iv": "aXY=", "cipherText": "Y3Q=", "mac": "bWFj", "wrapVersion": 2,
+                "keys": {
+                    "encryptedPrivateKey": "armored", "keyVersion": 3, "keyAnchored": true,
+                    "historyKeys": []
+                }
+            }
+        });
+        let file: VaultFile = serde_json::from_value(old.clone()).expect("old vault reads");
+        let keys = &file.session.as_ref().expect("session").keys;
+        assert!(keys.internal_pq.is_none());
+        assert_eq!(keys.key_version, 3);
+        assert_eq!(serde_json::to_value(&file).unwrap(), old);
     }
 
     #[test]

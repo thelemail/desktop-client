@@ -254,6 +254,7 @@ impl Net {
         self.api
             .get(url)
             .header(reqwest::header::ACCEPT, "text/event-stream")
+            .header("X-Client-Version", env!("CARGO_PKG_VERSION"))
             .header(
                 ORIGIN,
                 HeaderValue::from_str(&self.config.web_origin)

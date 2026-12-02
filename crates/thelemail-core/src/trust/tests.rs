@@ -179,6 +179,7 @@ fn statement(fingerprint: &str) -> Box<Statement> {
         key_algorithm: "openpgp-curve25519-v6".into(),
         key_fingerprint: fingerprint.into(),
         key_transitions: Vec::new(),
+        pq_key: None,
         signing_key_fingerprint: "bb".repeat(20),
         version: 1,
     })
@@ -194,6 +195,7 @@ async fn the_signature_is_checked_against_the_sender_key_on_decrypt() {
 
     let own = SenderKeys::Directory {
         armored: public.clone(),
+        pq_armored: None,
         statement: statement(&fingerprint),
     };
     let checked = verify(
@@ -221,6 +223,7 @@ async fn the_signature_is_checked_against_the_sender_key_on_decrypt() {
     .expect("generate");
     let other = SenderKeys::Directory {
         armored: stranger["publicKey"].as_str().unwrap().to_owned(),
+        pq_armored: None,
         statement: statement(stranger["fingerprint"].as_str().unwrap()),
     };
     let checked = verify(

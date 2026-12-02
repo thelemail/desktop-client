@@ -25,6 +25,14 @@ pub struct SeenRecord {
     pub account_id: Option<String>,
     pub first_seen_at: i64,
     pub last_seen_at: i64,
+    pub pq_key_fingerprint: Option<String>,
+    pub identity: Option<IdentityMark>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct IdentityMark {
+    pub epoch: i64,
+    pub revision: i64,
 }
 
 pub fn seen(
@@ -33,7 +41,8 @@ pub fn seen(
     address: &str,
 ) -> Result<Option<SeenRecord>, StoreError> {
     let sql = format!(
-        "SELECT address, version, key_fingerprint, account_id, first_seen_at, last_seen_at \
+        "SELECT address, version, key_fingerprint, account_id, first_seen_at, last_seen_at, \
+         pq_key_fingerprint, identity_epoch, identity_revision \
          FROM {} WHERE address = ?1",
         pins.table()
     );
@@ -46,6 +55,11 @@ pub fn seen(
                 account_id: row.get(3)?,
                 first_seen_at: row.get(4)?,
                 last_seen_at: row.get(5)?,
+                pq_key_fingerprint: row.get(6)?,
+                identity: match (row.get(7)?, row.get(8)?) {
+                    (Some(epoch), Some(revision)) => Some(IdentityMark { epoch, revision }),
+                    _ => None,
+                },
             })
         })
         .optional()?)
@@ -53,11 +67,14 @@ pub fn seen(
 
 pub fn upsert_seen(conn: &Connection, pins: Pins, record: &SeenRecord) -> Result<(), StoreError> {
     let sql = format!(
-        "INSERT INTO {} (address, version, key_fingerprint, account_id, first_seen_at, last_seen_at) \
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6) \
+        "INSERT INTO {} (address, version, key_fingerprint, account_id, first_seen_at, last_seen_at, \
+         pq_key_fingerprint, identity_epoch, identity_revision) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) \
          ON CONFLICT(address) DO UPDATE SET version = excluded.version, \
          key_fingerprint = excluded.key_fingerprint, account_id = excluded.account_id, \
-         first_seen_at = excluded.first_seen_at, last_seen_at = excluded.last_seen_at",
+         first_seen_at = excluded.first_seen_at, last_seen_at = excluded.last_seen_at, \
+         pq_key_fingerprint = excluded.pq_key_fingerprint, \
+         identity_epoch = excluded.identity_epoch, identity_revision = excluded.identity_revision",
         pins.table()
     );
     let version = i64::try_from(record.version)
@@ -70,7 +87,10 @@ pub fn upsert_seen(conn: &Connection, pins: Pins, record: &SeenRecord) -> Result
             record.key_fingerprint,
             record.account_id,
             record.first_seen_at,
-            record.last_seen_at
+            record.last_seen_at,
+            record.pq_key_fingerprint,
+            record.identity.map(|i| i.epoch),
+            record.identity.map(|i| i.revision)
         ],
     )?;
     Ok(())

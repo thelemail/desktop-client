@@ -127,7 +127,15 @@ pub struct EncStatusTracker {
 }
 
 async fn resolve(core: &Core, account_id: &str, email: &str) -> EncStatus {
-    match directory::lookup(core.api(), account_id, &canonical(email), None, None).await {
+    match directory::lookup(
+        core.api(),
+        account_id,
+        &canonical(email),
+        None,
+        Default::default(),
+    )
+    .await
+    {
         Ok(_) => return EncStatus::Internal,
         Err(ApiError::NotFound(_)) => {}
         Err(_) => return EncStatus::Failed,

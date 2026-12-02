@@ -5,7 +5,7 @@ use thelemail_core::directory::official::OfficialSender;
 use thelemail_core::directory::retired::{before_retirement, signed_while_current};
 use thelemail_core::directory::roots::{OFFICIAL_SENDER_POLICY, Root};
 use thelemail_core::directory::verify::{
-    OwnKey, PreviousKey, Served, check_statement, settle, settle_own,
+    Checked, IdentityCheck, OwnKey, PreviousKey, Served, check_statement, settle, settle_own,
 };
 use thelemail_store::directory::{Pins, SeenRecord, seen, upsert_seen};
 
@@ -26,6 +26,8 @@ fn record(v: &Value) -> SeenRecord {
         account_id: v["accountId"].as_str().map(str::to_owned),
         first_seen_at: v["firstSeenAt"].as_i64().unwrap(),
         last_seen_at: v["lastSeenAt"].as_i64().unwrap(),
+        pq_key_fingerprint: None,
+        identity: None,
     }
 }
 
@@ -104,6 +106,7 @@ fn pins_settle_exactly_as_the_web_settles_them() {
             statement_raw: lookup["directoryStatementRaw"].as_str(),
             signature: lookup["directorySignature"].as_str().unwrap_or_default(),
             previous_key: previous.as_ref(),
+            ..Served::default()
         };
         let requested = s["requested"].as_str().unwrap();
         let tlog = tlog_check(s);
@@ -112,15 +115,12 @@ fn pins_settle_exactly_as_the_web_settles_them() {
         let got = match (&s["own"], checked) {
             (_, Err(Stop::Refused(r))) => json!({ "error": r }),
             (Value::Null, Ok(stmt)) => {
-                match settle(
-                    &conn,
-                    &served,
-                    stmt,
-                    requested,
-                    &tlog,
-                    s["accept"].as_str(),
-                    now,
-                ) {
+                let checked = Checked {
+                    tlog: &tlog,
+                    identity: IdentityCheck::Absent,
+                    accept: s["accept"].as_str(),
+                };
+                match settle(&conn, &served, stmt, requested, &checked, now) {
                     Ok(ok) => json!({ "ok": ok }),
                     Err(Stop::Refused(r)) => json!({ "error": r }),
                     Err(other) => panic!("{name}: {other:?}"),

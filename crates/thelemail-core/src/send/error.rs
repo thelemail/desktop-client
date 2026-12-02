@@ -75,6 +75,8 @@ pub enum SendError {
         scanner_retry_after_seconds: Option<u64>,
         message: Option<String>,
     },
+    #[error("client update required")]
+    UpdateRequired,
     #[error("network unavailable")]
     Network,
     #[error("unknown failure")]
@@ -103,6 +105,7 @@ impl SendError {
             Self::MalwareBlocked { .. } => "malware_blocked",
             Self::Rejected { .. } => "rejected",
             Self::ServerError { .. } => "server_error",
+            Self::UpdateRequired => "update_required",
             Self::Network => "network",
             Self::Unknown { .. } => "unknown",
         }
@@ -114,7 +117,10 @@ impl SendError {
         let message = body.map(|b| b.message.clone()).filter(|m| !m.is_empty());
         match code {
             Some(ErrorCode::SharedAliasKeyStale) => return Self::AliasKeyStale,
-            Some(ErrorCode::AccountKeyStale) => return Self::AccountKeyStale,
+            Some(ErrorCode::AccountKeyStale | ErrorCode::CryptoGenerationStale) => {
+                return Self::AccountKeyStale;
+            }
+            Some(ErrorCode::ClientUpdateRequired) => return Self::UpdateRequired,
             _ => {}
         }
         let refusal = match code {

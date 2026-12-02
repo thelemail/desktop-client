@@ -100,6 +100,10 @@ pub fn release_url(version: &str) -> String {
     format!("{RELEASES_URL}/tag/v{version}")
 }
 
+pub fn latest_release_url() -> String {
+    format!("{RELEASES_URL}/latest")
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Status {

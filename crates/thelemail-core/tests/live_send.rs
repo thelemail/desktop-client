@@ -217,8 +217,13 @@ fn a_mixed_send_reaches_the_inside_and_hands_the_outside_to_submission() {
 
     let got = arrived(&rt, &bo, &subject);
     assert_eq!(
-        header(&got.mime, "Cc"),
+        header(&got.mime, "To"),
         Some(format!("\"Nobody\" <{outside}>").as_str())
+    );
+    assert!(
+        header(&got.mime, "Cc").is_some_and(|cc| cc.contains(&bo.account.email)),
+        "{:?}",
+        header(&got.mime, "Cc")
     );
     assert!(got.mime.contains("One copy inside"));
 
@@ -402,4 +407,49 @@ fn large_attachments_and_a_pasted_image_arrive_intact() {
             .is_some_and(|h| h.contains("data:image/png;base64,")),
         "the pasted image renders inline"
     );
+}
+
+#[test]
+#[ignore = "requires a local backend, two dev accounts and a devroot build with the local directory key"]
+fn a_draft_saves_reopens_and_deletes() {
+    use thelemail_core::drafts::doc::{
+        DRAFT_DOC_VERSION, DraftDoc, DraftFrom, DraftRecipient, delete, new_draft_id,
+        open as reopen, save,
+    };
+    let rt = tokio::runtime::Runtime::new().expect("runtime");
+    let ada = open(
+        &rt,
+        &env("THELEMAIL_TEST_EMAIL"),
+        &env("THELEMAIL_TEST_PASSWORD"),
+    );
+    let id = new_draft_id();
+    let doc = DraftDoc {
+        v: DRAFT_DOC_VERSION,
+        from: DraftFrom {
+            email: ada.account.email.clone(),
+            name: String::new(),
+        },
+        to: vec![DraftRecipient {
+            name: None,
+            address: env("THELEMAIL_TEST_PEER_EMAIL"),
+        }],
+        cc: Vec::new(),
+        bcc: Vec::new(),
+        subject: format!("Native draft {}", uuid::Uuid::new_v4().simple()),
+        body_html: "<p>Draft é ünïcode</p>".into(),
+        body_text: "Draft é ünïcode".into(),
+        in_reply_to_message_id: None,
+        in_reply_to_header: None,
+        references: None,
+        reply: None,
+        attachments: Vec::new(),
+    };
+    rt.block_on(save(&ada.core, &ada.account.account_id, &id, &doc))
+        .expect("draft saves");
+    let back = rt
+        .block_on(reopen(&ada.core, &ada.account.account_id, &id))
+        .expect("draft reopens");
+    assert_eq!(back, doc);
+    rt.block_on(delete(&ada.core, &ada.account.account_id, &id))
+        .expect("draft deletes");
 }

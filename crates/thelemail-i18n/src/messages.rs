@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3908;
+pub const KEY_COUNT: usize = 3913;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11221,6 +11221,62 @@ pub fn desktop_tray_show() -> &'static str {
         Locale::De => "Thelemail anzeigen",
         Locale::Fr => "Afficher Thelemail",
         Locale::Pt => "Mostrar o Thelemail",
+    }
+}
+pub fn desktop_update_banner_detail() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This version of Thelemail can no longer send mail. Install the latest update."
+        }
+        Locale::De => {
+            "Diese Version von Thelemail kann keine E-Mails mehr senden. Installieren Sie das neueste Update."
+        }
+        Locale::Fr => {
+            "Cette version de Thelemail ne peut plus envoyer de messages. Installez la dernière mise à jour."
+        }
+        Locale::Pt => {
+            "Esta versão do Thelemail já não consegue enviar mensagens. Instale a atualização mais recente."
+        }
+    }
+}
+pub fn desktop_update_banner_title() -> &'static str {
+    match locale() {
+        Locale::En => "Update to keep sending.",
+        Locale::De => "Aktualisieren, um weiter zu senden.",
+        Locale::Fr => "Mettez à jour pour continuer à envoyer.",
+        Locale::Pt => "Atualize para continuar a enviar.",
+    }
+}
+pub fn desktop_update_download() -> &'static str {
+    match locale() {
+        Locale::En => "Download update",
+        Locale::De => "Update herunterladen",
+        Locale::Fr => "Télécharger la mise à jour",
+        Locale::Pt => "Transferir atualização",
+    }
+}
+pub fn desktop_update_send_text() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This version of Thelemail can no longer send mail. Install the latest update, then send again."
+        }
+        Locale::De => {
+            "Diese Version von Thelemail kann keine E-Mails mehr senden. Installieren Sie das neueste Update und senden Sie dann erneut."
+        }
+        Locale::Fr => {
+            "Cette version de Thelemail ne peut plus envoyer de messages. Installez la dernière mise à jour, puis renvoyez."
+        }
+        Locale::Pt => {
+            "Esta versão do Thelemail já não consegue enviar mensagens. Instale a atualização mais recente e envie novamente."
+        }
+    }
+}
+pub fn desktop_update_send_title() -> &'static str {
+    match locale() {
+        Locale::En => "Update to keep sending",
+        Locale::De => "Aktualisieren, um weiter zu senden",
+        Locale::Fr => "Mettez à jour pour continuer à envoyer",
+        Locale::Pt => "Atualize para continuar a enviar",
     }
 }
 pub fn handoff_auth_invalid() -> &'static str {

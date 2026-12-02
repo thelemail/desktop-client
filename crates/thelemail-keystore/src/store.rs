@@ -17,6 +17,9 @@ const MAX_ENDORSING_KEYS: i64 = 16;
 const KEY_ALGORITHM: &str = "openpgp-curve25519-v6";
 const MASTER_KEY_MISMATCH: &str = "master key id does not match";
 const KEY_LIST_INVALID: &str = "key_list_invalid";
+const KEY_PROFILE: &str = "mail-classic-v1";
+pub const SCOPE_EXTERNAL: &str = "external";
+pub const SCOPE_INTERNAL_PQ: &str = "internal-pq";
 
 fn b64() -> base64::engine::GeneralPurpose {
     base64::engine::general_purpose::STANDARD
@@ -94,12 +97,59 @@ struct KeyState {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct KeysState {
+    #[serde(default)]
+    scope: String,
     current: KeyState,
     history: Vec<KeyState>,
     changed: bool,
     rejected: Vec<i64>,
     unverified: Vec<i64>,
+    #[serde(default)]
+    released: Vec<i64>,
     anchored: bool,
+}
+
+#[derive(Deserialize)]
+struct ScopedStates {
+    scopes: Vec<KeysState>,
+}
+
+struct AccountScopes {
+    external: KeysState,
+    pq: Option<KeysState>,
+}
+
+impl TryFrom<ScopedStates> for AccountScopes {
+    type Error = ();
+
+    fn try_from(states: ScopedStates) -> Result<Self, ()> {
+        let (mut external, mut pq) = (None, None);
+        for state in states.scopes {
+            match state.scope.as_str() {
+                SCOPE_EXTERNAL => external = Some(state),
+                SCOPE_INTERNAL_PQ => pq = Some(state),
+                _ => {}
+            }
+        }
+        Ok(Self {
+            external: external.ok_or(())?,
+            pq,
+        })
+    }
+}
+
+impl AccountScopes {
+    fn all(&self) -> impl Iterator<Item = &KeysState> {
+        std::iter::once(&self.external).chain(&self.pq)
+    }
+
+    fn holds(&self, fingerprint_hex: &str) -> bool {
+        self.all().any(|s| s.holds(fingerprint_hex))
+    }
+
+    fn fingerprints(&self) -> Vec<String> {
+        self.all().flat_map(KeysState::fingerprints).collect()
+    }
 }
 
 impl KeysState {
@@ -141,6 +191,8 @@ struct PreparedRotation {
     fingerprint: String,
     expected_key_version: i64,
     transitions: Vec<Endorsement>,
+    #[serde(default)]
+    pq_endorsement: Option<Endorsement>,
 }
 
 #[derive(Deserialize)]
@@ -248,6 +300,37 @@ pub struct SavedKeys {
     pub key_anchored: bool,
     #[serde(default)]
     pub history_keys: Vec<HistoryKey>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub internal_pq: Option<ScopeKeys>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ScopeKeys {
+    pub encrypted_private_key: String,
+    pub key_version: i64,
+    #[serde(default)]
+    pub key_anchored: bool,
+    #[serde(default)]
+    pub history_keys: Vec<HistoryKey>,
+}
+
+impl ScopeKeys {
+    fn of(state: &KeysState) -> Self {
+        Self {
+            encrypted_private_key: state.current.encrypted_private_key.clone(),
+            key_version: state.current.key_version,
+            key_anchored: state.anchored,
+            history_keys: state
+                .history
+                .iter()
+                .map(|k| HistoryKey {
+                    key_version: k.key_version,
+                    encrypted_private_key: k.encrypted_private_key.clone(),
+                })
+                .collect(),
+        }
+    }
 }
 
 pub struct PersistedSession {
@@ -381,12 +464,43 @@ fn finish_registration(
     )
 }
 
-fn account_keys(account_id: &str) -> Option<KeysState> {
-    trust(
+fn account_keys(account_id: &str) -> Option<AccountScopes> {
+    trust::<ScopedStates>(
         Family::Session,
         &json!({"op": "accountKeys", "accountId": account_id}),
     )
+    .ok()?
+    .try_into()
     .ok()
+}
+
+fn external_keys(account_id: &str) -> Option<KeysState> {
+    account_keys(account_id).map(|s| s.external)
+}
+
+fn key_set(keys: &SavedKeys) -> serde_json::Value {
+    let mut set = json!({
+        "encryptedPrivateKey": keys.encrypted_private_key,
+        "keyVersion": keys.key_version,
+        "keyAnchored": keys.key_anchored,
+        "historyKeys": keys.history_keys,
+    });
+    if let Some(pq) = &keys.internal_pq {
+        set["internalPq"] = json!({
+            "encryptedPrivateKey": pq.encrypted_private_key,
+            "keyVersion": pq.key_version,
+            "keyAnchored": pq.key_anchored,
+            "historyKeys": pq.history_keys,
+        });
+    }
+    set
+}
+
+fn with_key_set(mut request: serde_json::Value, keys: &SavedKeys) -> serde_json::Value {
+    if let (Some(out), serde_json::Value::Object(set)) = (request.as_object_mut(), key_set(keys)) {
+        out.extend(set);
+    }
+    request
 }
 
 fn fingerprint_of(armored: &str) -> Option<String> {
@@ -420,6 +534,7 @@ fn login_keys(login_encrypted: &str, stored: &[StoredAccountKey]) -> LoginKeys {
         key_version: 0,
         key_anchored: false,
         history_keys: Vec::new(),
+        internal_pq: None,
     };
     let unseeded = || LoginKeys {
         opened: login_only.clone(),
@@ -466,6 +581,7 @@ fn login_keys(login_encrypted: &str, stored: &[StoredAccountKey]) -> LoginKeys {
         key_version: login_version,
         key_anchored: login_fixed,
         history_keys: history(&others),
+        internal_pq: None,
     };
     let Some((best_version, best_fixed, best_encrypted)) = others
         .last()
@@ -488,6 +604,7 @@ fn login_keys(login_encrypted: &str, stored: &[StoredAccountKey]) -> LoginKeys {
             key_version: best_version,
             key_anchored: best_fixed,
             history_keys: history(&rest),
+            internal_pq: None,
         }),
     }
 }
@@ -495,14 +612,7 @@ fn login_keys(login_encrypted: &str, stored: &[StoredAccountKey]) -> LoginKeys {
 fn reopen(account_id: &str, keys: &SavedKeys) -> bool {
     trust::<Empty>(
         Family::Session,
-        &json!({
-            "op": "reopen",
-            "accountId": account_id,
-            "encryptedPrivateKey": keys.encrypted_private_key,
-            "keyVersion": keys.key_version,
-            "keyAnchored": keys.key_anchored,
-            "historyKeys": keys.history_keys,
-        }),
+        &with_key_set(json!({"op": "reopen", "accountId": account_id}), keys),
     )
     .is_ok()
 }
@@ -690,17 +800,16 @@ impl Keystore {
         };
         let unlocked = trust::<Empty>(
             Family::Opaque,
-            &json!({
-                "op": "completeLoginUnlock",
-                "operationId": args.operation_id,
-                "accountId": args.account_id,
-                "wrappedMasterKey": args.wrapped_master_key,
-                "masterKeyId": args.master_key_id,
-                "encryptedPrivateKey": keys.opened.encrypted_private_key,
-                "keyVersion": keys.opened.key_version,
-                "keyAnchored": keys.opened.key_anchored,
-                "historyKeys": keys.opened.history_keys,
-            }),
+            &with_key_set(
+                json!({
+                    "op": "completeLoginUnlock",
+                    "operationId": args.operation_id,
+                    "accountId": args.account_id,
+                    "wrappedMasterKey": args.wrapped_master_key,
+                    "masterKeyId": args.master_key_id,
+                }),
+                &keys.opened,
+            ),
         );
         if let Err(err) = unlocked {
             return OpaqueCompleteLoginUnlockResponse::err(
@@ -736,7 +845,7 @@ impl Keystore {
         let email = account.email.clone();
         drop(accounts);
 
-        if let Some(state) = account_keys(account_id) {
+        if let Some(state) = external_keys(account_id) {
             let keys = login_keys(&state.current.encrypted_private_key, &stored);
             let seeded = keys.promoted.unwrap_or(keys.opened);
             reopen(account_id, &seeded);
@@ -771,7 +880,7 @@ impl Keystore {
         if !opaque {
             return None;
         }
-        let state = account_keys(account_id)?;
+        let state = external_keys(account_id)?;
         let current = (state.current.key_version > 0).then(|| StoredAccountKey {
             key_version: state.current.key_version,
             fingerprint_hex: state.current.fingerprint.clone(),
@@ -795,19 +904,14 @@ impl Keystore {
         if !self.unlocked(account_id) {
             return None;
         }
-        let state = account_keys(account_id)?;
+        let scopes = account_keys(account_id)?;
+        let external = ScopeKeys::of(&scopes.external);
         Some(SavedKeys {
-            encrypted_private_key: state.current.encrypted_private_key,
-            key_version: state.current.key_version,
-            key_anchored: state.anchored,
-            history_keys: state
-                .history
-                .into_iter()
-                .map(|k| HistoryKey {
-                    key_version: k.key_version,
-                    encrypted_private_key: k.encrypted_private_key,
-                })
-                .collect(),
+            encrypted_private_key: external.encrypted_private_key,
+            key_version: external.key_version,
+            key_anchored: external.key_anchored,
+            history_keys: external.history_keys,
+            internal_pq: scopes.pq.as_ref().map(ScopeKeys::of),
         })
     }
 
@@ -842,17 +946,16 @@ impl Keystore {
     ) -> bool {
         let restored = trust::<Empty>(
             Family::Session,
-            &json!({
-                "op": "restore",
-                "accountId": account_id,
-                "encryptedPrivateKey": keys.encrypted_private_key,
-                "keyVersion": keys.key_version,
-                "keyAnchored": keys.key_anchored,
-                "historyKeys": keys.history_keys,
-                "wrapped": wrapped,
-                "wrapVersion": wrap_version,
-                "serverHalf": b64().encode(server_half),
-            }),
+            &with_key_set(
+                json!({
+                    "op": "restore",
+                    "accountId": account_id,
+                    "wrapped": wrapped,
+                    "wrapVersion": wrap_version,
+                    "serverHalf": b64().encode(server_half),
+                }),
+                keys,
+            ),
         );
         if restored.is_err() {
             return false;
@@ -963,6 +1066,7 @@ impl Keystore {
                     "op": "generateAccountKey",
                     "accountId": account_id,
                     "email": email,
+                    "profile": KEY_PROFILE,
                     "serverClockOffsetMs": clock_offset_ms,
                 }),
             );
@@ -1812,6 +1916,20 @@ impl Keystore {
     }
 
     pub fn get_public_key(&self, account_id: &str) -> GetPublicKeyResponse {
+        self.get_scope_public_key(account_id, SCOPE_EXTERNAL)
+    }
+
+    pub fn get_internal_public_key(&self, account_id: &str) -> GetPublicKeyResponse {
+        match self.get_scope_public_key(account_id, SCOPE_INTERNAL_PQ) {
+            GetPublicKeyResponse::Err {
+                code: "no_scope_key",
+                ..
+            } => self.get_public_key(account_id),
+            key => key,
+        }
+    }
+
+    fn get_scope_public_key(&self, account_id: &str, scope: &str) -> GetPublicKeyResponse {
         let locked = GetPublicKeyResponse::Err {
             ok: false,
             code: "locked",
@@ -1821,7 +1939,7 @@ impl Keystore {
         }
         match trust::<PublicKey>(
             Family::Session,
-            &json!({"op": "publicKey", "accountId": account_id}),
+            &json!({"op": "publicKey", "accountId": account_id, "scope": scope}),
         ) {
             Ok(key) => GetPublicKeyResponse::Ok {
                 ok: true,
@@ -1829,7 +1947,11 @@ impl Keystore {
                 fingerprint: hex_decode(&key.fingerprint),
                 key_version: (key.key_version > 0).then_some(key.key_version),
             },
-            Err(_) => locked,
+            Err(_) if !self.unlocked(account_id) => locked,
+            Err(_) => GetPublicKeyResponse::Err {
+                ok: false,
+                code: "no_scope_key",
+            },
         }
     }
 
@@ -1874,11 +1996,14 @@ impl Keystore {
             .iter()
             .map(|k| {
                 json!({
+                    "scope": k.scope,
                     "keyVersion": k.key_version,
                     "keyFingerprint": k.fingerprint_hex.to_lowercase(),
+                    "publicKeyArmored": k.public_key_armored,
                     "encryptedPrivateKey": k.encrypted_private_key_armored,
+                    "privateState": k.private_state,
                     "isCurrent": k.is_current,
-                    "currentVersion": args.current_version,
+                    "currentVersion": args.current_version_of(&k.scope),
                     "transitions": k.transitions.iter().map(|t| json!({
                         "previousKeyFingerprint": t.previous_key_fingerprint_hex.to_lowercase(),
                         "signature": b64().encode(&t.signature),
@@ -1886,24 +2011,30 @@ impl Keystore {
                 })
             })
             .collect();
-        let state = match trust::<KeysState>(
+        let loaded = trust::<ScopedStates>(
             Family::Session,
             &json!({"op": "loadAccountKeys", "accountId": args.account_id, "accountKeys": inputs}),
-        ) {
-            Ok(state) => state,
+        );
+        let state = match loaded.map(AccountScopes::try_from) {
+            Ok(Ok(state)) => state,
             Err(err) if err.message().contains(KEY_LIST_INVALID) => {
                 return LoadAccountKeysResponse::err("key_list_invalid");
             }
-            Err(_) if !self.unlocked(&args.account_id) => {
+            _ if !self.unlocked(&args.account_id) => {
                 return LoadAccountKeysResponse::err("locked");
             }
-            Err(_) => return LoadAccountKeysResponse::err("key_list_invalid"),
+            Ok(Err(())) => return LoadAccountKeysResponse::err("key_list_invalid"),
+            Err(_) => return LoadAccountKeysResponse::err("unknown"),
         };
 
-        let added = std::iter::once(&state.current)
-            .chain(&state.history)
-            .any(|k| !before.holds(&k.fingerprint));
-        let current_changed = state.current.fingerprint != before.current.fingerprint;
+        let added = state
+            .all()
+            .flat_map(KeysState::fingerprints)
+            .any(|fp| !before.holds(&fp));
+        let current_changed = state.external.current.fingerprint
+            != before.external.current.fingerprint
+            || state.pq.as_ref().map(|s| &s.current.fingerprint)
+                != before.pq.as_ref().map(|s| &s.current.fingerprint);
         let loaded = args
             .keys
             .iter()
@@ -1927,21 +2058,26 @@ impl Keystore {
             self.retry_unopened_aliases(&args.account_id);
         }
 
+        let changed = state.all().any(|s| s.changed) || added;
         let event = Broadcast::AccountKeysChanged {
             account_id: args.account_id.clone(),
             fingerprints: state.fingerprints(),
-            current_fingerprint_hex: state.current.fingerprint.clone(),
-            key_version: state.current.key_version,
+            current_fingerprint_hex: state.external.current.fingerprint.clone(),
+            key_version: state.external.current.key_version,
             current_changed,
-            changed: state.changed || added,
+            changed,
         };
+        let pq_fingerprint_hex = state.pq.as_ref().map(|s| s.current.fingerprint.clone());
+        let AccountScopes { external, .. } = state;
         let response = LoadAccountKeysResponse::Ok {
             ok: true,
             loaded,
-            failed: state.rejected,
-            unverified: state.unverified,
-            current_fingerprint_hex: state.current.fingerprint,
-            key_version: state.current.key_version,
+            failed: external.rejected,
+            unverified: external.unverified,
+            released: external.released,
+            current_fingerprint_hex: external.current.fingerprint,
+            key_version: external.current.key_version,
+            pq_fingerprint_hex,
             current_changed,
         };
         self.emit(event);
@@ -1965,7 +2101,7 @@ impl Keystore {
             }
             Some(_) => {}
         }
-        let Some(state) = account_keys(&args.account_id) else {
+        let Some(state) = external_keys(&args.account_id) else {
             return PrepareKeyRotationResponse::err("locked");
         };
         if state.current.key_version < 1 {
@@ -2009,6 +2145,16 @@ impl Keystore {
                 signature,
             });
         }
+        let pq_endorsement = match prepared.pq_endorsement {
+            Some(e) => match b64().decode(e.signature) {
+                Ok(signature) => Some(PreparedKeyTransition {
+                    previous_key_fingerprint_hex: e.previous_key_fingerprint,
+                    signature,
+                }),
+                Err(_) => return PrepareKeyRotationResponse::err("unknown"),
+            },
+            None => None,
+        };
         let key_version = state.current.key_version + 1;
 
         let mut accounts = self.accounts.lock().expect("keystore accounts");
@@ -2028,6 +2174,7 @@ impl Keystore {
             fingerprint_hex: prepared.fingerprint,
             key_version,
             transitions,
+            pq_endorsement,
         }
     }
 
@@ -2047,7 +2194,7 @@ impl Keystore {
             pending
         };
         let expired = pending.expires_at <= Instant::now();
-        let current = account_keys(&args.account_id).map(|s| s.current.key_version);
+        let current = external_keys(&args.account_id).map(|s| s.current.key_version);
         if expired || current != Some(pending.key_version - 1) {
             let _ = trust::<Empty>(
                 Family::Session,
@@ -2096,7 +2243,7 @@ impl Keystore {
         if !self.unlocked(account_id) {
             return locked;
         }
-        let Some(state) = account_keys(account_id) else {
+        let Some(state) = external_keys(account_id) else {
             return locked;
         };
         let keys = std::iter::once(AccountKeySummary {

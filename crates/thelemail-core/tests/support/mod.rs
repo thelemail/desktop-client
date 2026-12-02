@@ -137,48 +137,9 @@ pub fn sign_in_as(
         }))
         .expect("list account keys");
     assert_eq!(keys.status, 200, "listing the account keys must succeed");
-    let list: serde_json::Value =
+    let list: AccountKeyList =
         serde_json::from_slice(&keys.body.expect("body")).expect("parse keys");
-    let b64 = base64::engine::general_purpose::STANDARD;
-    let loaded = ks.load_account_keys(LoadAccountKeysArgs {
-        account_id: account_id.clone(),
-        current_version: list["currentVersion"].as_i64().expect("currentVersion"),
-        keys: list["keys"]
-            .as_array()
-            .expect("keys")
-            .iter()
-            .map(|k| AccountKeyInput {
-                key_version: k["keyVersion"].as_i64().expect("keyVersion"),
-                fingerprint_hex: k["keyFingerprint"]
-                    .as_str()
-                    .expect("fingerprint")
-                    .to_lowercase(),
-                encrypted_private_key_armored: k["encryptedPrivateKey"]
-                    .as_str()
-                    .expect("encrypted key")
-                    .to_owned(),
-                is_current: k["isCurrent"].as_bool().unwrap_or(false),
-                transitions: k["transitions"]
-                    .as_array()
-                    .map(|ts| {
-                        ts.iter()
-                            .map(|t| AccountKeyTransitionInput {
-                                previous_key_fingerprint_hex: t["previousKeyFingerprint"]
-                                    .as_str()
-                                    .unwrap_or_default()
-                                    .to_lowercase(),
-                                signature: base64::Engine::decode(
-                                    &b64,
-                                    t["signature"].as_str().unwrap_or_default(),
-                                )
-                                .unwrap_or_default(),
-                            })
-                            .collect()
-                    })
-                    .unwrap_or_default(),
-            })
-            .collect(),
-    });
+    let loaded = ks.load_account_keys(LoadAccountKeysArgs::from_list(&account_id, list));
     assert!(
         matches!(loaded, LoadAccountKeysResponse::Ok { .. }),
         "the account keys must load: {loaded:?}"

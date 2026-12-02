@@ -54,6 +54,13 @@ async fn every_call_carries_the_desktop_binding_and_a_stable_device() {
     assert_eq!(seen.len(), 2);
     for s in &seen {
         assert_eq!(s.header("x-client"), Some("desktop"));
+        assert_eq!(
+            s.header("x-client-version"),
+            Some(env!("CARGO_PKG_VERSION"))
+        );
+        assert!(s.header("user-agent").is_some_and(|ua| {
+            ua.starts_with(&format!("Thelemail/{} ", env!("CARGO_PKG_VERSION")))
+        }));
         assert_eq!(s.header("x-account-id"), Some(ACCOUNT));
         assert_eq!(bearer(s), "Bearer t1");
     }
@@ -330,6 +337,10 @@ async fn a_public_call_names_no_account_and_sends_no_token() {
     assert_eq!(seen.header("x-account-id"), None);
     assert_eq!(seen.header("authorization"), None);
     assert_eq!(seen.header("x-client"), Some("desktop"));
+    assert_eq!(
+        seen.header("x-client-version"),
+        Some(env!("CARGO_PKG_VERSION"))
+    );
     assert!(seen.header("x-device-id").is_some());
 }
 
@@ -500,4 +511,30 @@ async fn a_refused_move_to_inbox_reads_as_missing() {
     let seen = &rig.stub.requests()[0];
     assert_eq!(seen.path, "/v1/mail/batch/move");
     assert_eq!(seen.body, r#"{"messageIds":["m1"],"destination":"inbox"}"#);
+}
+
+#[tokio::test]
+async fn an_outdated_client_is_flagged_once() {
+    let mut rig = Rig::new(|_, _| error("426 Upgrade Required", "client_update_required"))
+        .await
+        .signed_in("t1");
+    assert!(!rig.auth.update_required());
+    for _ in 0..2 {
+        let err = rig
+            .api()
+            .empty(ACCOUNT, Call::post("/v1/messages"))
+            .await
+            .unwrap_err();
+        assert_eq!(err.code(), Some(&ErrorCode::ClientUpdateRequired));
+        assert_eq!(
+            crate::send::SendError::from_api(&err),
+            crate::send::SendError::UpdateRequired
+        );
+    }
+    assert!(rig.auth.update_required());
+    assert!(matches!(
+        rig.events.try_recv(),
+        Ok(CoreEvent::ClientUpdateRequired)
+    ));
+    assert!(rig.events.try_recv().is_err());
 }

@@ -133,6 +133,7 @@ pub enum CoreEvent {
     MailboxChanged {
         account_id: String,
     },
+    ClientUpdateRequired,
 }
 
 pub struct Core {
