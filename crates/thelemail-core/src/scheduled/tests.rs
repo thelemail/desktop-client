@@ -65,3 +65,51 @@ async fn the_count_comes_from_the_snapshot_until_the_list_loads() {
     let saved = crate::counts::snapshot(&core, ACCOUNT);
     assert_eq!(saved, vec![CountRow::new(SCOPE, 3, 0)]);
 }
+
+const CANCELLED: &str = r#"{"scheduledSend":{"id":"b","kind":"external","status":"cancelled","scheduledAt":"2026-12-02T09:00:00+01:00","createdAt":"2026-11-30T10:00:00Z"}}"#;
+
+fn ids(core: &Core) -> Vec<String> {
+    core.scheduled()
+        .get(ACCOUNT)
+        .data()
+        .map(|rows| rows.iter().map(|r| r.id.clone()).collect())
+        .unwrap_or_default()
+}
+
+#[tokio::test]
+async fn cancelling_drops_the_send_and_asks_the_server_once() {
+    let stub = Stub::start(|seen, _| match seen.method.as_str() {
+        "DELETE" => json("200 OK", CANCELLED),
+        _ => json("200 OK", LIST),
+    })
+    .await;
+    let core = core_with(&stub).await;
+    open_mirror(&core);
+    load(&core, ACCOUNT).await;
+    assert_eq!(ids(&core), ["a", "b", "c"]);
+    let rows = core.scheduled().get(ACCOUNT).data().cloned().expect("rows");
+    assert!(rows.iter().all(|r| r.unreadable));
+    cancel(&core, ACCOUNT, "b").await.expect("cancelled");
+    let deletes: Vec<String> = stub
+        .requests()
+        .into_iter()
+        .filter(|s| s.method == "DELETE")
+        .map(|s| s.path)
+        .collect();
+    assert_eq!(deletes, ["/v1/scheduled-sends/b"]);
+}
+
+#[tokio::test]
+async fn a_send_the_server_already_released_comes_back_in_place() {
+    let stub = Stub::start(|seen, _| match seen.method.as_str() {
+        "DELETE" => crate::stub::error("409 Conflict", "already_released"),
+        _ => json("200 OK", LIST),
+    })
+    .await;
+    let core = core_with(&stub).await;
+    open_mirror(&core);
+    load(&core, ACCOUNT).await;
+    let err = cancel(&core, ACCOUNT, "b").await.expect_err("refused");
+    assert_eq!(err.status(), Some(409));
+    assert_eq!(ids(&core), ["a", "b", "c"]);
+}

@@ -96,6 +96,40 @@ impl ComposeHost {
         self.add(None, prefill, window, cx);
     }
 
+    pub fn open_draft(&mut self, id: String, window: &mut Window, cx: &mut Context<Self>) {
+        let open = self
+            .sessions
+            .iter()
+            .find(|s| s.compose.read(cx).draft_id.as_deref() == Some(id.as_str()))
+            .map(|s| (s.key, s.compose.read(cx).focus.clone()));
+        match open {
+            Some((key, focus)) => {
+                self.focused = Some(key);
+                window.focus(&focus, cx);
+                cx.notify();
+            }
+            None => self.add(Some(id), None, window, cx),
+        }
+    }
+
+    pub fn is_draft_open(&self, id: &str, cx: &App) -> bool {
+        self.sessions
+            .iter()
+            .any(|s| s.compose.read(cx).draft_id.as_deref() == Some(id))
+    }
+
+    pub fn close_draft(&mut self, id: &str, cx: &mut Context<Self>) {
+        let open: Vec<Entity<Compose>> = self
+            .sessions
+            .iter()
+            .filter(|s| s.compose.read(cx).draft_id.as_deref() == Some(id))
+            .map(|s| s.compose.clone())
+            .collect();
+        for compose in open {
+            compose.update(cx, |c, cx| c.drop_draft(cx));
+        }
+    }
+
     fn add(
         &mut self,
         draft_id: Option<String>,

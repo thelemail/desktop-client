@@ -19,6 +19,7 @@ pub mod motion;
 pub mod nav_row;
 pub mod overlay;
 pub mod progress;
+pub mod queue_row;
 pub mod rich;
 pub mod scroll_area;
 pub mod separator;

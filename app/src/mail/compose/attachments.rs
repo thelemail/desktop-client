@@ -17,6 +17,7 @@ use thelemail_core::compose::attachments::{
 use thelemail_core::compose::upload::{
     self, Copies, Failure, Outcome, Policy, Source, Update, Uploaded,
 };
+use thelemail_core::drafts::pending::LocalFile;
 use thelemail_core::send::block::{AttachmentStatus, TrackedAttachment};
 use thelemail_i18n::m;
 use thelemail_mime::Disposition;
@@ -152,8 +153,78 @@ impl Attachments {
         self.items.is_empty()
     }
 
-    pub fn ids(&self) -> Vec<String> {
-        self.items.iter().map(|i| i.id.clone()).collect()
+    pub fn sig(&self) -> String {
+        self.items
+            .iter()
+            .map(|i| {
+                format!(
+                    "{}:{}:{}",
+                    i.id,
+                    if i.content_id.is_some() {
+                        "inline"
+                    } else {
+                        "attachment"
+                    },
+                    i.content_id.as_deref().unwrap_or_default()
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("|")
+    }
+
+    pub fn sources(&self) -> Option<Vec<Source>> {
+        self.items.iter().map(|i| i.source.clone()).collect()
+    }
+
+    pub fn files(&self) -> Option<Vec<LocalFile>> {
+        self.items
+            .iter()
+            .map(|i| {
+                Some(LocalFile {
+                    path: i.path.clone()?,
+                    name: i.name.clone(),
+                })
+            })
+            .collect()
+    }
+
+    pub fn set_error(&mut self, error: String, cx: &mut Context<Self>) {
+        self.error = Some(error);
+        cx.notify();
+    }
+
+    pub fn restore(&mut self, sources: Vec<Source>, cx: &mut Context<Self>) {
+        let mut started = Vec::new();
+        for source in sources {
+            let mut item = self.item(source.filename.clone(), source.bytes.len() as u64, cx);
+            item.content_id = source.content_id.clone();
+            if let Some(format) = gpui_format(&source.content_type) {
+                item.preview = Some(Arc::new(Image::from_bytes(
+                    format,
+                    source.bytes.as_ref().clone(),
+                )));
+            }
+            item.source = Some(source);
+            started.push(item.id.clone());
+            self.items.push(item);
+        }
+        for id in started {
+            self.start(&id, cx);
+        }
+        cx.notify();
+    }
+
+    pub fn restore_paths(
+        &mut self,
+        files: Vec<LocalFile>,
+        sources: Vec<Source>,
+        cx: &mut Context<Self>,
+    ) {
+        let before = self.items.len();
+        self.restore(sources, cx);
+        for (item, file) in self.items[before..].iter_mut().zip(files) {
+            item.path = Some(file.path);
+        }
     }
 
     pub fn visible(&self) -> bool {
@@ -456,6 +527,7 @@ impl Attachments {
                     )));
                 }
                 item.source = Some(source);
+                cx.emit(AttachmentsEvent::Changed);
             }
             Msg::Unreadable => {
                 item.status = AttachmentStatus::Error;

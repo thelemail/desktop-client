@@ -79,6 +79,11 @@ pub static MIGRATIONS: &[Migration] = &[
         name: "directory_scoped_pins",
         up: m0014_directory_scoped_pins,
     },
+    Migration {
+        version: 15,
+        name: "pending_drafts",
+        up: m0015_pending_drafts,
+    },
 ];
 
 pub fn migrate(conn: &Connection) -> Result<(), StoreError> {
@@ -162,6 +167,19 @@ fn m0014_directory_scoped_pins(tx: &Transaction) -> rusqlite::Result<()> {
          ALTER TABLE directory_own_seen ADD COLUMN pq_key_fingerprint TEXT;
          ALTER TABLE directory_own_seen ADD COLUMN identity_epoch INTEGER;
          ALTER TABLE directory_own_seen ADD COLUMN identity_revision INTEGER;",
+    )
+}
+
+fn m0015_pending_drafts(tx: &Transaction) -> rusqlite::Result<()> {
+    tx.execute_batch(
+        "CREATE TABLE pending_drafts (
+           draft_id   TEXT PRIMARY KEY,
+           doc        TEXT NOT NULL,
+           files      TEXT,
+           changed    INTEGER NOT NULL,
+           revision   INTEGER NOT NULL,
+           updated_at INTEGER NOT NULL
+         ) WITHOUT ROWID;",
     )
 }
 

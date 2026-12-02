@@ -1,10 +1,13 @@
 mod collections;
 pub(crate) mod compose;
+mod drafts_view;
 mod folders;
 mod list;
 mod names;
 mod picker;
+mod queue;
 pub(crate) mod reader;
+mod scheduled_view;
 pub(crate) mod send;
 mod sidebar;
 mod top_bar;
@@ -64,6 +67,8 @@ pub struct MailShell {
     list: Entity<list::MessageList>,
     reader: Entity<reader::Reader>,
     compose: Entity<compose::ComposeHost>,
+    drafts: Entity<drafts_view::DraftsView>,
+    scheduled: Entity<scheduled_view::ScheduledView>,
     focus: FocusHandle,
     placeholder: SharedString,
     drawer: bool,
@@ -126,6 +131,8 @@ impl MailShell {
         let reader = reader::new(account_id.clone(), slot, list.clone(), cx);
         let focus = cx.focus_handle();
         let compose = compose::new(account_id.clone(), focus.clone(), cx);
+        let drafts = drafts_view::new(account_id.clone(), search.clone(), compose.clone(), cx);
+        let scheduled = scheduled_view::new(account_id.clone(), search.clone(), cx);
         window.focus(&focus, cx);
         let list_width = stored_width(
             cx.global::<Services>()
@@ -143,6 +150,8 @@ impl MailShell {
             list,
             reader,
             compose,
+            drafts,
+            scheduled,
             focus,
             placeholder,
             drawer: false,
@@ -436,7 +445,7 @@ impl Render for MailShell {
         });
 
         let host = viewport - if narrow { 0.0 } else { RAIL_WIDTH };
-        let body = body(self, single_pane(folder.as_ref()), host, theme, cx);
+        let body = body(self, folder.as_ref(), host, theme, cx);
         let this = cx.entity().downgrade();
         let (inline, drawn) = if narrow {
             (None, Some(rail))
@@ -529,29 +538,47 @@ pub(crate) fn open_latest_release() {
 
 fn body(
     shell: &MailShell,
-    single: bool,
+    folder: Option<&MailFolder>,
     host: f32,
     theme: Theme,
     cx: &mut Context<MailShell>,
 ) -> AnyElement {
     let pane = || div().h_full().bg(theme.color(ColorToken::Bg));
-    if single {
-        return div()
-            .flex_1()
-            .min_h_0()
-            .flex()
-            .child(pane().flex_1().min_w_0())
-            .into_any_element();
-    }
     let width = shell
         .dragging
         .unwrap_or_else(|| list_width(shell.list_width, host));
-    shell.list.update(cx, |list, _| list.set_width(width));
-    let band = shell.compose.read(cx).dock_band();
-    shell.reader.update(cx, |reader, cx| {
-        reader.set_width(host - width, cx);
-        reader.set_dock_band(band, cx);
-    });
+    let (left, right) = match folder {
+        Some(MailFolder::System(SystemFolder::Drafts)) => (
+            shell.drafts.clone().into_any_element(),
+            queue::side(
+                "drafts-side",
+                IconName::FileLines,
+                m::mail_drafts_side(),
+                theme,
+            ),
+        ),
+        Some(MailFolder::System(SystemFolder::Scheduled)) => (
+            shell.scheduled.clone().into_any_element(),
+            queue::side(
+                "scheduled-side",
+                IconName::PaperPlaneTop,
+                m::mail_scheduled_side(),
+                theme,
+            ),
+        ),
+        _ => {
+            shell.list.update(cx, |list, _| list.set_width(width));
+            let band = shell.compose.read(cx).dock_band();
+            shell.reader.update(cx, |reader, cx| {
+                reader.set_width(host - width, cx);
+                reader.set_dock_band(band, cx);
+            });
+            (
+                shell.list.clone().into_any_element(),
+                shell.reader.clone().into_any_element(),
+            )
+        }
+    };
     let this = cx.entity().downgrade();
     div()
         .id("mail-body")
@@ -565,9 +592,9 @@ fn body(
                 .w(px(width))
                 .border_r_1()
                 .border_color(theme.color(ColorToken::BorderSoft))
-                .child(shell.list.clone()),
+                .child(left),
         )
-        .child(pane().flex_1().min_w_0().child(shell.reader.clone()))
+        .child(pane().flex_1().min_w_0().child(right))
         .child(
             PaneDivider::new("mail-pane-divider", width, host)
                 .label(m::mail_pane_resize())

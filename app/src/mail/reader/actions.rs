@@ -59,6 +59,20 @@ fn run(
     window: &mut Window,
     cx: &mut Context<Reader>,
 ) {
+    run_undoable(reader, verb, id, failed, toast, None, window, cx);
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_undoable(
+    reader: &Reader,
+    verb: Verb,
+    id: &str,
+    failed: &'static str,
+    toast: Option<String>,
+    undone: Option<&'static str>,
+    window: &mut Window,
+    cx: &mut Context<Reader>,
+) {
     let core = core(cx);
     let account = reader.account_id.clone();
     let target = id.to_owned();
@@ -83,9 +97,14 @@ fn run(
                             .spawn(async move { mailbox::undo(&core, &account, undo).await });
                         window
                             .spawn(cx, async move |cx| {
-                                if !matches!(job.await, Ok(Ok(()))) {
+                                let note = match (job.await, undone) {
+                                    (Ok(Ok(())), Some(text)) => Some(Toast::success(text)),
+                                    (Ok(Ok(())), None) => None,
+                                    _ => Some(Toast::error(m::mail_err_undo())),
+                                };
+                                if let Some(note) = note {
                                     let _ = cx.update(|window, cx| {
-                                        Toasts::push(window, cx, Toast::error(m::mail_err_undo()));
+                                        Toasts::push(window, cx, note);
                                     });
                                 }
                             })
@@ -116,12 +135,13 @@ pub fn snooze(
         &reader.style,
     );
     advance(reader, id, cx);
-    run(
+    run_undoable(
         reader,
         Verb::Snooze(iso),
         id,
         m::mail_err_snooze(),
         Some(m::mail_toast_snoozed_until(label)),
+        Some(m::mail_toast_snooze_cancelled()),
         window,
         cx,
     );
@@ -138,7 +158,7 @@ pub fn unsnooze(reader: &mut Reader, id: &str, window: &mut Window, cx: &mut Con
         MailFolder::System(SystemFolder::Archive) => m::mail_toast_moved_back_archive().to_owned(),
         MailFolder::Folder(folder) => match names.folder(folder.as_str()) {
             Some(name) => m::mail_toast_moved_back_to_folder(name),
-            None => m::mail_toast_moved_back_inbox().to_owned(),
+            None => m::mail_toast_back_in_inbox().to_owned(),
         },
         _ => m::mail_toast_back_in_inbox().to_owned(),
     };
