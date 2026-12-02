@@ -1,0 +1,293 @@
+use std::collections::HashMap;
+
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use thelemail_keystore::GetPublicKeyResponse;
+use thelemail_mime::Party;
+use thelemail_trust::Family;
+
+use crate::CoreEvent;
+use crate::directory::tests::{bundle, first_sight, log, rig, unlock, with_proof};
+use crate::send::dispatch::{DispatchOptions, dispatch_send};
+use crate::send::internal::{ComposeInput, SendingAccount};
+use crate::send::keys::armored_fingerprint;
+use crate::send::{RecipientClass, SendError, classify_address};
+use crate::stub::{error, json as reply};
+
+const RECIPIENT_ACCOUNT: &str = "4b1f2c3d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
+
+fn decode(v: &Value) -> Vec<u8> {
+    STANDARD.decode(v.as_str().expect("b64")).expect("b64")
+}
+
+fn header<'a>(mime: &'a str, name: &str) -> Option<&'a str> {
+    let head = mime.split("\r\n\r\n").next()?;
+    head.split("\r\n")
+        .find_map(|l| l.strip_prefix(&format!("{name}: ")))
+}
+
+fn confirm(core: &crate::Core, account: &str) {
+    let GetPublicKeyResponse::Ok { fingerprint, .. } = core.keystore().get_public_key(account)
+    else {
+        panic!("locked")
+    };
+    crate::keystore::remember_own_key(account, &hex::encode(fingerprint));
+}
+
+#[tokio::test]
+async fn an_unconfirmed_own_key_stops_the_send_before_anything_is_sealed() {
+    let (lookup, _) = first_sight();
+    let body = lookup.to_string();
+    let (stub, core, account) = rig(move |seen, _| match seen.path.as_str() {
+        "/v1/accounts/lookup" => reply("200 OK", &body),
+        _ => error("500 Internal Server Error", "internal_error"),
+    })
+    .await;
+    unlock(&core, &account);
+    let sending = SendingAccount {
+        account_id: account.clone(),
+        email: "ada@thelemail.test".into(),
+        full_name: None,
+    };
+    let input = ComposeInput {
+        to: vec![Party::new("", "nora@thelemail.test")],
+        subject: "x".into(),
+        ..ComposeInput::default()
+    };
+    assert_eq!(
+        dispatch_send(&core, &sending, &input, &DispatchOptions::default()).await,
+        Err(SendError::AccountKeyUnverified)
+    );
+    assert_eq!(stub.hits("/v1/messages"), 0);
+}
+
+#[tokio::test]
+async fn an_internal_send_seals_every_copy_and_posts_one_request() {
+    let (lookup, address) = first_sight();
+    let logged = log(
+        &lookup,
+        &address,
+        false,
+        json!([bundle(4)]),
+        json!([]),
+        json!([]),
+    );
+    let lookup_body = with_proof(&lookup, &logged.bundles[0], None).to_string();
+    let recipient_key = lookup["publicKeyArmored"].as_str().unwrap().to_owned();
+    let (stub, core, account) = rig(move |seen, _| match seen.path.as_str() {
+        "/v1/accounts/lookup" => reply("200 OK", &lookup_body),
+        "/v1/me/signatures" => reply("200 OK", r#"{"signatures":[]}"#),
+        "/v1/messages" => reply(
+            "200 OK",
+            r#"{"messageId":"m-1","storedAt":"2026-12-01T09:00:00Z"}"#,
+        ),
+        _ => error("404 Not Found", "not_found"),
+    })
+    .await;
+    unlock(&core, &account);
+    confirm(&core, &account);
+    let mut events = core.subscribe();
+
+    let (local, domain) = address.split_once('@').unwrap();
+    let tagged = format!("{local}+lists@{domain}");
+    let input = ComposeInput {
+        to: vec![Party::new("", &address)],
+        bcc: vec![Party::new("Tagged", &tagged)],
+        subject: "Lunch on Friday".into(),
+        body: "Hi Nora,\nlunch?".into(),
+        body_html: Some("<p>Hi Nora,</p><p>lunch?</p>".into()),
+        in_reply_to_message_id: Some("seed-1".into()),
+        in_reply_to_header: Some("<parent@thelemail.test>".into()),
+        references: vec![
+            "<root@thelemail.test>".into(),
+            "<parent@thelemail.test>".into(),
+        ],
+        ..ComposeInput::default()
+    };
+    let sending = SendingAccount {
+        account_id: account.clone(),
+        email: "ada@thelemail.test".into(),
+        full_name: Some("Ada Calloway".into()),
+    };
+    let sent = dispatch_send(&core, &sending, &input, &DispatchOptions::default())
+        .await
+        .expect("send");
+    assert_eq!(sent.message_id, "m-1");
+
+    let posted = stub
+        .requests()
+        .into_iter()
+        .find(|r| r.method == "POST" && r.path == "/v1/messages")
+        .expect("send request");
+    let req: Value = serde_json::from_str(&posted.body).expect("json");
+    assert_eq!(req["source"], "internal");
+    assert_eq!(req["schemaVersion"], 1);
+    assert_eq!(req["from"], "ada@thelemail.test");
+    assert_eq!(req["inReplyToMessageId"], "seed-1");
+    assert_eq!(req["inReplyToHeader"], "<parent@thelemail.test>");
+    assert_eq!(req["references"].as_array().unwrap().len(), 2);
+    assert!(req.get("forwardCopies").is_none());
+    let external_id = req["externalMessageId"].as_str().unwrap().to_owned();
+    assert!(external_id.starts_with('<') && external_id.ends_with("@thelemail.test>"));
+
+    let recipients = req["recipients"].as_array().unwrap();
+    assert_eq!(recipients.len(), 1);
+    assert_eq!(recipients[0]["accountId"], RECIPIENT_ACCOUNT);
+    assert_eq!(recipients[0]["address"], address.as_str());
+
+    let sent_env = &req["sent"];
+    let body_cipher = decode(&sent_env["encryptedBody"]);
+    assert_eq!(
+        sent_env["bodySha256"],
+        STANDARD.encode(Sha256::digest(&body_cipher))
+    );
+    assert_eq!(sent_env["bodySizeBytes"], body_cipher.len());
+    let mime = core
+        .keystore()
+        .decrypt_bytes(&account, &body_cipher, None)
+        .expect("sender copy opens");
+    let mime = String::from_utf8(mime).unwrap();
+    assert_eq!(header(&mime, "Message-ID"), Some(external_id.as_str()));
+    assert_eq!(
+        header(&mime, "From"),
+        Some("\"Ada Calloway\" <ada@thelemail.test>")
+    );
+    assert_eq!(
+        header(&mime, "To"),
+        Some(format!("\"Nora Calloway\" <{address}>").as_str())
+    );
+    assert_eq!(
+        header(&mime, "Bcc"),
+        Some(format!("\"Nora Calloway\" <{tagged}>").as_str())
+    );
+    assert_eq!(
+        header(&mime, "In-Reply-To"),
+        Some("<parent@thelemail.test>")
+    );
+    assert!(mime.contains("multipart/alternative"));
+
+    let preview = core
+        .keystore()
+        .decrypt_bytes(&account, &decode(&sent_env["encryptedPreview"]), None)
+        .expect("sender preview opens");
+    let preview: Value = serde_json::from_slice(&preview).unwrap();
+    assert_eq!(preview["subject"], "Lunch on Friday");
+    assert_eq!(preview["sender"]["display"], "Ada Calloway");
+    let kinds: Vec<&str> = preview["recipients"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["kind"].as_str().unwrap())
+        .collect();
+    assert_eq!(kinds, ["to", "bcc"]);
+    assert!(preview.get("delivered_to").is_none());
+
+    let envelope = &recipients[0]["envelope"];
+    let recipient_fp = armored_fingerprint(&recipient_key).unwrap();
+    assert_eq!(envelope["bodyKeyFingerprint"], recipient_fp.as_str());
+    assert_eq!(envelope["previewKeyFingerprint"], recipient_fp.as_str());
+    let keys: Value = thelemail_trust::call(
+        Family::Testkit,
+        &json!({"op": "subkeyFingerprints", "message": recipient_key}),
+    )
+    .expect("subkeys");
+    let fingerprints: Vec<String> = serde_json::from_value(keys["fingerprints"].clone()).unwrap();
+    for field in ["encryptedBody", "encryptedPreview"] {
+        let packets: Value = thelemail_trust::call(
+            Family::Testkit,
+            &json!({"op": "packets", "message": envelope[field]}),
+        )
+        .expect("packets");
+        let ids: Vec<String> = serde_json::from_value(packets["recipients"].clone()).unwrap();
+        assert!(
+            !ids.is_empty()
+                && ids
+                    .iter()
+                    .all(|id| fingerprints.iter().any(|fp| fp.ends_with(id.as_str()))),
+            "{field} is not sealed to the directory key: {packets}"
+        );
+    }
+    assert!(
+        core.keystore()
+            .decrypt_bytes(&account, &decode(&envelope["encryptedBody"]), None)
+            .is_err()
+    );
+
+    let mut changed = false;
+    while let Ok(event) = events.try_recv() {
+        changed |=
+            matches!(event, CoreEvent::MailboxChanged { account_id } if account_id == account);
+    }
+    assert!(changed);
+}
+
+#[tokio::test]
+async fn a_missing_account_is_external_and_is_not_sent_yet() {
+    let (stub, core, account) = rig(|seen, _| match seen.path.as_str() {
+        "/v1/accounts/lookup" => error("404 Not Found", "not_found"),
+        _ => error("500 Internal Server Error", "internal_error"),
+    })
+    .await;
+    unlock(&core, &account);
+    assert_eq!(
+        classify_address(&core, &account, "Someone@Example.org").await,
+        Ok(RecipientClass::External)
+    );
+    assert_eq!(
+        classify_address(&core, &account, " someone@example.org").await,
+        Ok(RecipientClass::External)
+    );
+    assert_eq!(stub.hits("/v1/accounts/lookup"), 1);
+    let sending = SendingAccount {
+        account_id: account.clone(),
+        email: "ada@thelemail.test".into(),
+        full_name: None,
+    };
+    let input = ComposeInput {
+        to: vec![Party::new("", "someone@example.org")],
+        subject: "x".into(),
+        ..ComposeInput::default()
+    };
+    let refused = dispatch_send(&core, &sending, &input, &DispatchOptions::default()).await;
+    assert_eq!(
+        refused,
+        Err(SendError::ExternalUnsupported {
+            addresses: vec!["someone@example.org".into()]
+        })
+    );
+    let approved = DispatchOptions {
+        approved: HashMap::from([(
+            "someone@example.org".to_owned(),
+            crate::trust::enc::Approved::Internal,
+        )]),
+        ..DispatchOptions::default()
+    };
+    assert_eq!(
+        dispatch_send(&core, &sending, &input, &approved).await,
+        Err(SendError::EncryptionDowngrade {
+            address: "someone@example.org".into()
+        })
+    );
+    assert_eq!(stub.hits("/v1/messages"), 0);
+}
+
+#[tokio::test]
+async fn nobody_to_send_to_is_refused_before_any_request() {
+    let (stub, core, account) = rig(|_, _| error("500 Internal Server Error", "x")).await;
+    let sending = SendingAccount {
+        account_id: account,
+        email: "ada@thelemail.test".into(),
+        full_name: None,
+    };
+    let out = dispatch_send(
+        &core,
+        &sending,
+        &ComposeInput::default(),
+        &DispatchOptions::default(),
+    )
+    .await;
+    assert_eq!(out, Err(SendError::NoRecipients));
+    assert!(stub.requests().is_empty());
+}

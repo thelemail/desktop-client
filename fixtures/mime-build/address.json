@@ -1,0 +1,435 @@
+[
+	{
+		"input": "Victor Hugo <victor@example.com>",
+		"mailbox": {
+			"name": "Victor Hugo",
+			"address": "victor@example.com"
+		},
+		"split": [
+			"Victor Hugo <victor@example.com>"
+		],
+		"list": [
+			{
+				"name": "Victor Hugo",
+				"address": "victor@example.com"
+			}
+		],
+		"inside": false,
+		"display": "Victor Hugo <victor@example.com>"
+	},
+	{
+		"input": "\"Bob, Jr.\" <b@x.com>",
+		"mailbox": {
+			"name": "Bob, Jr.",
+			"address": "b@x.com"
+		},
+		"split": [
+			"\"Bob, Jr.\" <b@x.com>"
+		],
+		"list": [
+			{
+				"name": "Bob, Jr.",
+				"address": "b@x.com"
+			}
+		],
+		"inside": false,
+		"display": "\"Bob, Jr.\" <b@x.com>"
+	},
+	{
+		"input": "<a@x.com>",
+		"mailbox": {
+			"name": "",
+			"address": "a@x.com"
+		},
+		"split": [
+			"<a@x.com>"
+		],
+		"list": [
+			{
+				"name": "",
+				"address": "a@x.com"
+			}
+		],
+		"inside": false,
+		"display": "<a@x.com>"
+	},
+	{
+		"input": "  a@x.com  ",
+		"mailbox": {
+			"name": "",
+			"address": "a@x.com"
+		},
+		"split": [
+			"a@x.com"
+		],
+		"list": [
+			{
+				"name": "",
+				"address": "a@x.com"
+			}
+		],
+		"inside": false,
+		"display": "a@x.com"
+	},
+	{
+		"input": "\"Vlad \\\"V\\\" Gorokhov\\\\\" <v@x.com>",
+		"mailbox": {
+			"name": "Vlad \"V\" Gorokhov\\",
+			"address": "v@x.com"
+		},
+		"split": [
+			"\"Vlad \\\"V\\\" Gorokhov\\\\\" <v@x.com>"
+		],
+		"list": [
+			{
+				"name": "Vlad \"V\" Gorokhov\\",
+				"address": "v@x.com"
+			}
+		],
+		"inside": false,
+		"display": "\"Vlad \\\"V\\\" Gorokhov\\\\\" <v@x.com>"
+	},
+	{
+		"input": "Vlad \"V\" Gorokhov <v@x.com>",
+		"mailbox": {
+			"name": "Vlad \"V\" Gorokhov",
+			"address": "v@x.com"
+		},
+		"split": [
+			"Vlad \"V\" Gorokhov <v@x.com>"
+		],
+		"list": [
+			{
+				"name": "Vlad \"V\" Gorokhov",
+				"address": "v@x.com"
+			}
+		],
+		"inside": false,
+		"display": "Vlad \"V\" Gorokhov <v@x.com>"
+	},
+	{
+		"input": "\"Vlad\r\nBcc: evil@x.com\" <v@x.com>",
+		"mailbox": {
+			"name": "VladBcc: evil@x.com",
+			"address": "v@x.com"
+		},
+		"split": [
+			"\"Vlad\nBcc: evil@x.com\" <v@x.com>"
+		],
+		"list": [
+			{
+				"name": "VladBcc: evil@x.com",
+				"address": "v@x.com"
+			}
+		],
+		"inside": false,
+		"display": "\"VladBcc: evil@x.com\" <v@x.com>"
+	},
+	{
+		"input": "Victor Hugo\r\n <vlad@x.com>",
+		"mailbox": {
+			"name": "Victor Hugo",
+			"address": "vlad@x.com"
+		},
+		"split": [
+			"Victor Hugo <vlad@x.com>"
+		],
+		"list": [
+			{
+				"name": "Victor Hugo",
+				"address": "vlad@x.com"
+			}
+		],
+		"inside": false,
+		"display": "Victor Hugo <vlad@x.com>"
+	},
+	{
+		"input": "not an address",
+		"mailbox": {
+			"name": "",
+			"address": "not an address"
+		},
+		"split": [
+			"not an address"
+		],
+		"list": [
+			{
+				"name": "",
+				"address": "not an address"
+			}
+		],
+		"inside": false,
+		"display": "not an address"
+	},
+	{
+		"input": "Vlad <vlad@x.com",
+		"mailbox": {
+			"name": "",
+			"address": "Vlad <vlad@x.com"
+		},
+		"split": [
+			"Vlad <vlad@x.com"
+		],
+		"list": [
+			{
+				"name": "",
+				"address": "Vlad <vlad@x.com"
+			}
+		],
+		"inside": true,
+		"display": "Vlad <vlad@x.com"
+	},
+	{
+		"input": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\" <v@x.com>",
+		"mailbox": {
+			"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"address": "v@x.com"
+		},
+		"split": [
+			"\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\" <v@x.com>"
+		],
+		"list": [
+			{
+				"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"address": "v@x.com"
+			}
+		],
+		"inside": false,
+		"display": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	},
+	{
+		"input": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé <v@x.com>",
+		"mailbox": {
+			"name": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+			"address": "v@x.com"
+		},
+		"split": [
+			"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé <v@x.com>"
+		],
+		"list": [
+			{
+				"name": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+				"address": "v@x.com"
+			}
+		],
+		"inside": false,
+		"display": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+	},
+	{
+		"input": "Alice <a@x.com>, \"Bob, Jr.\" <b@x.com>; c@x.com",
+		"mailbox": {
+			"name": "",
+			"address": "Alice <a@x.com>, \"Bob, Jr.\" <b@x.com>; c@x.com"
+		},
+		"split": [
+			"Alice <a@x.com>",
+			"\"Bob, Jr.\" <b@x.com>",
+			"c@x.com"
+		],
+		"list": [
+			{
+				"name": "Alice",
+				"address": "a@x.com"
+			},
+			{
+				"name": "Bob, Jr.",
+				"address": "b@x.com"
+			},
+			{
+				"name": "",
+				"address": "c@x.com"
+			}
+		],
+		"inside": false,
+		"display": "Alice <a@x.com>, \"Bob, Jr.\" <b@x.com>; c@x.com"
+	},
+	{
+		"input": "a@x.com\nb@x.com\r\n\tc@x.com",
+		"mailbox": {
+			"name": "",
+			"address": "a@x.comb@x.com c@x.com"
+		},
+		"split": [
+			"a@x.com",
+			"b@x.com c@x.com"
+		],
+		"list": [
+			{
+				"name": "",
+				"address": "a@x.com"
+			},
+			{
+				"name": "",
+				"address": "b@x.com c@x.com"
+			}
+		],
+		"inside": false,
+		"display": "a@x.comb@x.com c@x.com"
+	},
+	{
+		"input": "\"un, closed <a@x.com>",
+		"mailbox": {
+			"name": "\"un, closed",
+			"address": "a@x.com"
+		},
+		"split": [
+			"\"un, closed <a@x.com>"
+		],
+		"list": [
+			{
+				"name": "\"un, closed",
+				"address": "a@x.com"
+			}
+		],
+		"inside": true,
+		"display": "\"un, closed <a@x.com>"
+	},
+	{
+		"input": "<a@x.com, b@x.com>",
+		"mailbox": {
+			"name": "",
+			"address": "a@x.com, b@x.com"
+		},
+		"split": [
+			"<a@x.com, b@x.com>"
+		],
+		"list": [
+			{
+				"name": "",
+				"address": "a@x.com, b@x.com"
+			}
+		],
+		"inside": false,
+		"display": "<a@x.com, b@x.com>"
+	},
+	{
+		"input": "Name <>",
+		"mailbox": {
+			"name": "Name",
+			"address": ""
+		},
+		"split": [
+			"Name <>"
+		],
+		"list": [
+			{
+				"name": "Name",
+				"address": ""
+			}
+		],
+		"inside": false,
+		"display": "Name <>"
+	},
+	{
+		"input": "x <a<b@x.com>",
+		"mailbox": {
+			"name": "x <a",
+			"address": "b@x.com"
+		},
+		"split": [
+			"x <a<b@x.com>"
+		],
+		"list": [
+			{
+				"name": "x <a",
+				"address": "b@x.com"
+			}
+		],
+		"inside": false,
+		"display": "x <a<b@x.com>"
+	},
+	{
+		"input": "Tab\tName <t@x.com\u0007>",
+		"mailbox": {
+			"name": "Tab Name",
+			"address": "t@x.com"
+		},
+		"split": [
+			"Tab\tName <t@x.com\u0007>"
+		],
+		"list": [
+			{
+				"name": "Tab Name",
+				"address": "t@x.com"
+			}
+		],
+		"inside": false,
+		"display": "Tab Name <t@x.com>"
+	},
+	{
+		"input": "\"\" <e@x.com>",
+		"mailbox": {
+			"name": "",
+			"address": "e@x.com"
+		},
+		"split": [
+			"\"\" <e@x.com>"
+		],
+		"list": [
+			{
+				"name": "",
+				"address": "e@x.com"
+			}
+		],
+		"inside": false,
+		"display": "\"\" <e@x.com>"
+	},
+	{
+		"input": "\"\\\" <bs@x.com>",
+		"mailbox": {
+			"name": "\\",
+			"address": "bs@x.com"
+		},
+		"split": [
+			"\"\\\" <bs@x.com>"
+		],
+		"list": [
+			{
+				"name": "\\",
+				"address": "bs@x.com"
+			}
+		],
+		"inside": true,
+		"display": "\"\\\" <bs@x.com>"
+	},
+	{
+		"input": "Zoë Ångström <z@x.com>",
+		"mailbox": {
+			"name": "ZoëÅngström",
+			"address": "z@x.com"
+		},
+		"split": [
+			"Zoë Ångström <z@x.com>"
+		],
+		"list": [
+			{
+				"name": "ZoëÅngström",
+				"address": "z@x.com"
+			}
+		],
+		"inside": false,
+		"display": "ZoëÅngström <z@x.com>"
+	},
+	{
+		"input": ",,;  ;\n",
+		"mailbox": {
+			"name": "",
+			"address": ",,;  ;"
+		},
+		"split": [],
+		"list": [],
+		"inside": false,
+		"display": ",,;  ;"
+	},
+	{
+		"input": "",
+		"mailbox": {
+			"name": "",
+			"address": ""
+		},
+		"split": [],
+		"list": [],
+		"inside": false,
+		"display": ""
+	}
+]

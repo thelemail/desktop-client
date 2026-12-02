@@ -1,0 +1,20 @@
+Content-Type: multipart/mixed; boundary="=_tm_mix_00000001000040008000000000000001"
+
+This is a multipart message in MIME format.
+
+--=_tm_mix_00000001000040008000000000000001
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Hi Ben,
+are we still on for Friday?
+
+Ada
+--=_tm_mix_00000001000040008000000000000001
+Content-Type: text/calendar; method=REQUEST; charset=utf-8
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="invite.ics"
+
+QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KQkVHSU46VkVWRU5UDQpTVU1NQVJZOkx1bmNo
+DQpFTkQ6VkVWRU5UDQpFTkQ6VkNBTEVOREFSDQo=
+--=_tm_mix_00000001000040008000000000000001--

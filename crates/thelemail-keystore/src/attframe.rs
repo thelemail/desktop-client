@@ -99,11 +99,37 @@ pub fn parse(bytes: &[u8]) -> Result<(DecryptedAttachmentHeader, Vec<u8>), Frame
     Ok((header, payload.to_vec()))
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct WireHeader<'a> {
+    filename: &'a str,
+    content_type: &'a str,
+    disposition: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    content_id: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    plaintext_sha256: Option<&'a str>,
+    v: u8,
+    plaintext_size: usize,
+}
+
 pub fn build(header: &AttHeader, payload: &[u8]) -> Result<Vec<u8>, FrameError> {
-    let mut full = header.clone();
-    full.v = 1;
-    full.plaintext_size = payload.len();
-    let json = serde_json::to_vec(&full).map_err(|_| FrameError::MalformedHeader)?;
+    if header.disposition != "attachment" && header.disposition != "inline" {
+        return Err(FrameError::MalformedHeader);
+    }
+    if header.filename.is_empty() || header.content_type.is_empty() {
+        return Err(FrameError::MalformedHeader);
+    }
+    let wire = WireHeader {
+        filename: &header.filename,
+        content_type: &header.content_type,
+        disposition: &header.disposition,
+        content_id: header.content_id.as_deref(),
+        plaintext_sha256: header.plaintext_sha256.as_deref(),
+        v: 1,
+        plaintext_size: payload.len(),
+    };
+    let json = serde_json::to_vec(&wire).map_err(|_| FrameError::MalformedHeader)?;
     if json.len() > MAX_HEADER_BYTES {
         return Err(FrameError::HeaderTooLarge);
     }

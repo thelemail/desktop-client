@@ -1,0 +1,47 @@
+From: "Ada Calloway" <ada@thelemail.test>
+To: "Ben Calloway" <ben@thelemail.test>
+Subject: Lunch on Friday
+Date: Tue, 01 Dec 2026 09:05:07 GMT
+Message-ID: <2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10@thelemail.test>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_tm_alt_00000001000040008000000000000001"
+
+This is a multipart message in MIME format.
+
+--=_tm_alt_00000001000040008000000000000001
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Hi Ben,
+are we still on for Friday?
+
+Ada
+--=_tm_alt_00000001000040008000000000000001
+Content-Type: multipart/related; type="text/html"; boundary="=_tm_rel_00000002000040008000000000000002"
+
+--=_tm_rel_00000002000040008000000000000002
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: base64
+
+PHA+TG9nbyBiZWxvdzwvcD48aW1nIHNyYz0iY2lkOnNpZy0wQHRoZWxlbWFpbC5sb2NhbCI+
+--=_tm_rel_00000002000040008000000000000002
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+Content-ID: <sig-0@thelemail.local>
+Content-Disposition: inline
+
+ASA/Xn2cu9r5GDdWdZSz0vEQL05tjKvK6QgnRmWEo8LhAB8+XXybutn4FzZVdJOy0fAPLk1si6rJ
+6AcmRWSDosHg/x49XHuaudj3FjVUc5Kx0O8OLUxriqnI5wYlRGOCocDf/h08W3qZuNf2FTRTcpGw
+z+4NLEtqiajH5gUkQ2KBoL/e/Rw7WnmYt9b1FDNScZCvzu0MK0ppiKfG5QQjQmGAn77d/Bs6WXiX
+ttX0EzJRcI+uzewLKkloh6bF5AMiQWB/nr3c+xo5WHeWtdTzEjFQb46tzOsKKUhnhqXE4wIhQF9+
+nbzb+hk4V3aVtNPyETBPbo2sy+oJKEdmhaTD4gEgP159nLva+Rg3VnWUs9LxEC9ObYyryukIJ0Zl
+hKPC4QAfPl18m7rZ+Bc2
+--=_tm_rel_00000002000040008000000000000002
+Content-Type: image/svg+xmlcharsetx
+Content-Transfer-Encoding: base64
+Content-ID: <sig-1@thelemail.local>
+Content-Disposition: inline
+
+AiFAX36dvNv6GQ==
+--=_tm_rel_00000002000040008000000000000002--
+--=_tm_alt_00000001000040008000000000000001--

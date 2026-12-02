@@ -1,0 +1,39 @@
+Content-Type: multipart/mixed; boundary="=_tm_mix_00000003000040008000000000000003"
+
+This is a multipart message in MIME format.
+
+--=_tm_mix_00000003000040008000000000000003
+Content-Type: multipart/alternative; boundary="=_tm_alt_00000002000040008000000000000002"
+
+--=_tm_alt_00000002000040008000000000000002
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Hi Ben,
+are we still on for Friday?
+
+Ada
+--=_tm_alt_00000002000040008000000000000002
+Content-Type: multipart/related; type="text/html"; boundary="=_tm_rel_00000001000040008000000000000001"
+
+--=_tm_rel_00000001000040008000000000000001
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: base64
+
+PHA+Qm90aDwvcD48aW1nIHNyYz0iY2lkOnNpZy0wQHRoZWxlbWFpbC5sb2NhbCI+
+--=_tm_rel_00000001000040008000000000000001
+Content-Type: image/gif
+Content-Transfer-Encoding: base64
+Content-ID: <sig-0@thelemail.local>
+Content-Disposition: inline
+
+BiVEY4KhwN/+HTxbepm41/YVNFNykbDP7g0sS2qJqMfmBSRDYoGgvw==
+--=_tm_rel_00000001000040008000000000000001--
+--=_tm_alt_00000002000040008000000000000002--
+--=_tm_mix_00000003000040008000000000000003
+Content-Type: text/plain; name="notes.txt"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="notes.txt"
+
+bm90ZXMK
+--=_tm_mix_00000003000040008000000000000003--

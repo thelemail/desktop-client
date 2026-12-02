@@ -1,4 +1,5 @@
 pub mod account_settings;
+pub mod aliases;
 mod auth;
 pub mod billing;
 mod client;
@@ -11,7 +12,10 @@ pub mod me;
 pub mod messages;
 pub mod recovery;
 pub mod scheduled;
+pub mod send;
 pub mod session;
+pub mod signatures;
+pub mod submission;
 pub(crate) mod wire;
 
 pub use auth::{Auth, REFRESH_SKEW, ReauthHandler, Token};

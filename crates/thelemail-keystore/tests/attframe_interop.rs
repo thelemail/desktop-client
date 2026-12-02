@@ -1,5 +1,8 @@
+use base64::Engine;
 use serde::Deserialize;
-use thelemail_keystore::attframe::{FrameError, MAX_HEADER_BYTES, parse, parse_header};
+use thelemail_keystore::attframe::{
+    AttHeader, FrameError, MAX_HEADER_BYTES, build, parse, parse_header,
+};
 
 const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/attframe");
 
@@ -9,6 +12,8 @@ struct Case {
     header: Header,
     #[serde(rename = "payloadLen")]
     payload_len: usize,
+    #[serde(rename = "payloadB64")]
+    payload_b64: String,
 }
 
 #[derive(Deserialize)]
@@ -19,6 +24,8 @@ struct Header {
     disposition: String,
     #[serde(rename = "contentId", default)]
     content_id: Option<String>,
+    #[serde(rename = "plaintextSha256", default)]
+    plaintext_sha256: Option<String>,
 }
 
 fn cases() -> Vec<Case> {
@@ -45,6 +52,60 @@ fn parses_frames_built_by_the_web_client() {
         assert_eq!(header.content_id, case.header.content_id, "{}", case.name);
         assert_eq!(header.plaintext_size, case.payload_len, "{}", case.name);
         assert_eq!(payload.len(), case.payload_len, "{}", case.name);
+    }
+}
+
+#[test]
+fn builds_the_same_bytes_as_the_web_client() {
+    for case in cases() {
+        let expected = std::fs::read(format!("{FIXTURES}/{}.bin", case.name))
+            .unwrap_or_else(|_| panic!("read {}", case.name));
+        let payload = base64::engine::general_purpose::STANDARD
+            .decode(&case.payload_b64)
+            .expect("payload");
+        let header = AttHeader {
+            v: 1,
+            filename: case.header.filename,
+            content_type: case.header.content_type,
+            disposition: case.header.disposition,
+            content_id: case.header.content_id,
+            plaintext_size: 0,
+            plaintext_sha256: case.header.plaintext_sha256,
+        };
+        let built = build(&header, &payload).unwrap_or_else(|e| panic!("{}: {e}", case.name));
+        assert_eq!(built, expected, "{}", case.name);
+    }
+}
+
+#[test]
+fn build_refuses_what_the_web_client_refuses() {
+    let base = AttHeader {
+        v: 1,
+        filename: "a.txt".into(),
+        content_type: "text/plain".into(),
+        disposition: "attachment".into(),
+        content_id: None,
+        plaintext_size: 0,
+        plaintext_sha256: None,
+    };
+    for header in [
+        AttHeader {
+            disposition: "form-data".into(),
+            ..base.clone()
+        },
+        AttHeader {
+            filename: String::new(),
+            ..base.clone()
+        },
+        AttHeader {
+            content_type: String::new(),
+            ..base.clone()
+        },
+    ] {
+        assert!(matches!(
+            build(&header, b"x").unwrap_err(),
+            FrameError::MalformedHeader
+        ));
     }
 }
 

@@ -1,0 +1,29 @@
+From: =?utf-8?B?QWRhICJRIiBDYWxsb3dheQ==?= <ada@thelemail.test>
+To: "Ben Calloway" <ben@thelemail.test>
+Reply-To: desk@thelemail.test
+Subject: Lunch on Friday
+Date: Tue, 01 Dec 2026 09:05:09 +0000
+Message-ID: <srv-123@thelemail.test>
+MIME-Version: 1.0
+In-Reply-To: <parent-1@thelemail.test>
+References: <a@x> <b@x>
+Content-Type: multipart/mixed; boundary="=_tm_mix_00000001000040008000000000000001"
+
+This is a multipart message in MIME format.
+
+--=_tm_mix_00000001000040008000000000000001
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Hi Ben,
+are we still on for Friday?
+
+Ada
+--=_tm_mix_00000001000040008000000000000001
+Content-Type: image/png; name="attachment"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="attachment"
+
+ByZFZIOiweD/Hj1ce5q52PcWNVRzkrHQ7w4tTGuKqcjnBiVEY4KhwN/+HTxbepm41/YVNFNykbDP
+7g==
+--=_tm_mix_00000001000040008000000000000001--

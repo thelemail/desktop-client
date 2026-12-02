@@ -1,0 +1,636 @@
+{
+	"plain": {
+		"args": {
+			"fromName": "Ada Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"to": [
+				{
+					"display": "Ben Calloway",
+					"address": "ben@thelemail.test"
+				}
+			],
+			"subject": "Lunch on Friday",
+			"body": "Hi Ben,\nare we still on for Friday?\n\nAda",
+			"date": 1796115907000,
+			"messageId": "2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10",
+			"messageIdDomain": "thelemail.test"
+		},
+		"issued": {
+			"date": "Tue, 01 Dec 2026 09:05:09 +0000",
+			"messageId": "<srv-123@thelemail.test>",
+			"fromName": "Ada Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"inReplyTo": "<parent-1@thelemail.test>",
+			"references": []
+		}
+	},
+	"plain-empty": {
+		"args": {
+			"fromName": "Ada Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"to": [
+				{
+					"display": "Ben Calloway",
+					"address": "ben@thelemail.test"
+				}
+			],
+			"subject": "",
+			"body": "",
+			"date": 1796115907000,
+			"messageId": "2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10",
+			"messageIdDomain": "thelemail.test"
+		},
+		"issued": {
+			"date": "Tue, 01 Dec 2026 09:05:09 +0000",
+			"messageId": "<srv-123@thelemail.test>",
+			"fromName": "Ada \"Q\" Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"inReplyTo": "<parent-1@thelemail.test>",
+			"references": [
+				"<a@x>",
+				"",
+				"<b@x>"
+			],
+			"replyTo": "desk@thelemail.test"
+		}
+	},
+	"qp-edges": {
+		"args": {
+			"fromName": "Ada Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"to": [
+				{
+					"display": "Ben Calloway",
+					"address": "ben@thelemail.test"
+				}
+			],
+			"subject": "Lunch on Friday",
+			"body": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word end\r\ntrailing space \nequals = sign\ttab\t\nnon-ascii: café ünïcödé 😀\rold mac line\néééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+			"date": 1796115907000,
+			"messageId": "2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10",
+			"messageIdDomain": "thelemail.test"
+		},
+		"issued": {
+			"date": "Tue, 01 Dec 2026 09:05:09 +0000",
+			"messageId": "<srv-123@thelemail.test>",
+			"fromName": "Ada \"Q\" Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"inReplyTo": "<parent-1@thelemail.test>",
+			"references": [
+				"<a@x>",
+				"",
+				"<b@x>"
+			],
+			"replyTo": "desk@thelemail.test"
+		}
+	},
+	"unicode-headers": {
+		"args": {
+			"fromName": "Zoë Calloway-Ångström",
+			"fromAddress": "ada@thelemail.test",
+			"to": [
+				{
+					"display": "山田 太郎",
+					"address": "taro@thelemail.test"
+				},
+				{
+					"display": "Back\\slash \"Quoted\" Name",
+					"address": "bs@thelemail.test"
+				},
+				{
+					"display": "",
+					"address": "bare@thelemail.test"
+				}
+			],
+			"subject": "Résumé 😀 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx plain tail",
+			"body": "Hi Ben,\nare we still on for Friday?\n\nAda",
+			"date": 1796115907000,
+			"messageId": "2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10",
+			"messageIdDomain": "thelemail.test"
+		},
+		"issued": {
+			"date": "Tue, 01 Dec 2026 09:05:09 +0000",
+			"messageId": "<srv-123@thelemail.test>",
+			"fromName": "Ada \"Q\" Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"inReplyTo": "<parent-1@thelemail.test>",
+			"references": [
+				"<a@x>",
+				"",
+				"<b@x>"
+			],
+			"replyTo": "desk@thelemail.test"
+		}
+	},
+	"long-recipient-list": {
+		"args": {
+			"fromName": "Ada Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"to": [
+				{
+					"display": "Person Number 0",
+					"address": "person.number.0@thelemail.test"
+				},
+				{
+					"display": "Person Number 1",
+					"address": "person.number.1@thelemail.test"
+				},
+				{
+					"display": "Person Number 2",
+					"address": "person.number.2@thelemail.test"
+				},
+				{
+					"display": "Person Number 3",
+					"address": "person.number.3@thelemail.test"
+				},
+				{
+					"display": "Person Number 4",
+					"address": "person.number.4@thelemail.test"
+				},
+				{
+					"display": "Person Number 5",
+					"address": "person.number.5@thelemail.test"
+				}
+			],
+			"subject": "Lunch on Friday",
+			"body": "Hi Ben,\nare we still on for Friday?\n\nAda",
+			"date": 1796115907000,
+			"messageId": "2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10",
+			"messageIdDomain": "thelemail.test",
+			"cc": [
+				{
+					"display": "Carla",
+					"address": "carla@thelemail.test"
+				}
+			],
+			"bcc": [
+				{
+					"display": "Hidden One",
+					"address": "hidden@thelemail.test"
+				}
+			],
+			"replyTo": {
+				"display": "Team Desk",
+				"address": "desk@thelemail.test"
+			}
+		},
+		"issued": {
+			"date": "Tue, 01 Dec 2026 09:05:09 +0000",
+			"messageId": "<srv-123@thelemail.test>",
+			"fromName": "Ada \"Q\" Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"inReplyTo": "<parent-1@thelemail.test>",
+			"references": [
+				"<a@x>",
+				"",
+				"<b@x>"
+			],
+			"replyTo": "desk@thelemail.test"
+		}
+	},
+	"hostile-headers": {
+		"args": {
+			"fromName": "Evil\r\nBcc: victim@example.com",
+			"fromAddress": "ada@thelemail.test>, <x@y",
+			"to": [
+				{
+					"display": "Name Line",
+					"address": "ben@the lemail.test;"
+				}
+			],
+			"subject": "Hi\r\nX-Injected: 1",
+			"body": "Hi Ben,\nare we still on for Friday?\n\nAda",
+			"date": 1796115907000,
+			"messageId": "2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10",
+			"messageIdDomain": "thelemail.test",
+			"inReplyTo": "<abc def@host>\r\n",
+			"references": [
+				"<one@host>",
+				"",
+				"two@host",
+				"<three@host>"
+			]
+		},
+		"issued": {
+			"date": "Tue, 01 Dec 2026 09:05:09 +0000",
+			"messageId": "<srv-123@thelemail.test>",
+			"fromName": "Ada \"Q\" Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"inReplyTo": "<parent-1@thelemail.test>",
+			"references": [
+				"<a@x>",
+				"",
+				"<b@x>"
+			],
+			"replyTo": "desk@thelemail.test"
+		}
+	},
+	"long-display-name": {
+		"args": {
+			"fromName": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN😀😀",
+			"fromAddress": "ada@thelemail.test",
+			"to": [
+				{
+					"display": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+					"address": "ben@thelemail.test"
+				}
+			],
+			"subject": "Lunch on Friday",
+			"body": "Hi Ben,\nare we still on for Friday?\n\nAda",
+			"date": 1796115907000,
+			"messageId": "2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10",
+			"messageIdDomain": "thelemail.test"
+		},
+		"issued": {
+			"date": "Tue, 01 Dec 2026 09:05:09 +0000",
+			"messageId": "<srv-123@thelemail.test>",
+			"fromName": "Ada \"Q\" Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"inReplyTo": "<parent-1@thelemail.test>",
+			"references": [
+				"<a@x>",
+				"",
+				"<b@x>"
+			],
+			"replyTo": "desk@thelemail.test"
+		}
+	},
+	"reply": {
+		"args": {
+			"fromName": "Ada Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"to": [
+				{
+					"display": "Ben Calloway",
+					"address": "ben@thelemail.test"
+				}
+			],
+			"subject": "Re: Lunch on Friday",
+			"body": "Hi Ben,\nare we still on for Friday?\n\nAda",
+			"date": 1796115907000,
+			"messageId": "2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10",
+			"messageIdDomain": "thelemail.test",
+			"inReplyTo": "parent-1@thelemail.test",
+			"references": [
+				"ref-0-0123456789abcdef@thelemail.test",
+				"ref-1-0123456789abcdef@thelemail.test",
+				"ref-2-0123456789abcdef@thelemail.test",
+				"ref-3-0123456789abcdef@thelemail.test",
+				"ref-4-0123456789abcdef@thelemail.test",
+				"ref-5-0123456789abcdef@thelemail.test",
+				"ref-6-0123456789abcdef@thelemail.test",
+				"ref-7-0123456789abcdef@thelemail.test",
+				"ref-8-0123456789abcdef@thelemail.test"
+			]
+		},
+		"issued": {
+			"date": "Tue, 01 Dec 2026 09:05:09 +0000",
+			"messageId": "<srv-123@thelemail.test>",
+			"fromName": "Ada \"Q\" Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"inReplyTo": "<parent-1@thelemail.test>",
+			"references": [
+				"<a@x>",
+				"",
+				"<b@x>"
+			],
+			"replyTo": "desk@thelemail.test"
+		}
+	},
+	"html": {
+		"args": {
+			"fromName": "Ada Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"to": [
+				{
+					"display": "Ben Calloway",
+					"address": "ben@thelemail.test"
+				}
+			],
+			"subject": "Lunch on Friday",
+			"body": "Hi Ben,\nare we still on for Friday?\n\nAda",
+			"date": 1796115907000,
+			"messageId": "2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10",
+			"messageIdDomain": "thelemail.test",
+			"bodyHtml": "<p>Hi Ben,</p>\n<p>are we <b>still</b> on for Friday?</p>\r\n<p>Ada</p>"
+		},
+		"issued": {
+			"date": "Tue, 01 Dec 2026 09:05:09 +0000",
+			"messageId": "<srv-123@thelemail.test>",
+			"fromName": "Ada \"Q\" Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"inReplyTo": "<parent-1@thelemail.test>",
+			"references": [
+				"<a@x>",
+				"",
+				"<b@x>"
+			],
+			"replyTo": "desk@thelemail.test"
+		}
+	},
+	"html-empty-string": {
+		"args": {
+			"fromName": "Ada Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"to": [
+				{
+					"display": "Ben Calloway",
+					"address": "ben@thelemail.test"
+				}
+			],
+			"subject": "Lunch on Friday",
+			"body": "Hi Ben,\nare we still on for Friday?\n\nAda",
+			"date": 1796115907000,
+			"messageId": "2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10",
+			"messageIdDomain": "thelemail.test",
+			"bodyHtml": ""
+		},
+		"issued": {
+			"date": "Tue, 01 Dec 2026 09:05:09 +0000",
+			"messageId": "<srv-123@thelemail.test>",
+			"fromName": "Ada \"Q\" Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"inReplyTo": "<parent-1@thelemail.test>",
+			"references": [
+				"<a@x>",
+				"",
+				"<b@x>"
+			],
+			"replyTo": "desk@thelemail.test"
+		}
+	},
+	"html-related": {
+		"args": {
+			"fromName": "Ada Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"to": [
+				{
+					"display": "Ben Calloway",
+					"address": "ben@thelemail.test"
+				}
+			],
+			"subject": "Lunch on Friday",
+			"body": "Hi Ben,\nare we still on for Friday?\n\nAda",
+			"date": 1796115907000,
+			"messageId": "2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10",
+			"messageIdDomain": "thelemail.test",
+			"bodyHtml": "<p>Logo below</p><img src=\"cid:sig-0@thelemail.local\">",
+			"relatedParts": [
+				{
+					"contentId": "sig-0@thelemail.local",
+					"contentType": "image/png",
+					"bytes": {
+						"b64": "ASA/Xn2cu9r5GDdWdZSz0vEQL05tjKvK6QgnRmWEo8LhAB8+XXybutn4FzZVdJOy0fAPLk1si6rJ6AcmRWSDosHg/x49XHuaudj3FjVUc5Kx0O8OLUxriqnI5wYlRGOCocDf/h08W3qZuNf2FTRTcpGwz+4NLEtqiajH5gUkQ2KBoL/e/Rw7WnmYt9b1FDNScZCvzu0MK0ppiKfG5QQjQmGAn77d/Bs6WXiXttX0EzJRcI+uzewLKkloh6bF5AMiQWB/nr3c+xo5WHeWtdTzEjFQb46tzOsKKUhnhqXE4wIhQF9+nbzb+hk4V3aVtNPyETBPbo2sy+oJKEdmhaTD4gEgP159nLva+Rg3VnWUs9LxEC9ObYyryukIJ0ZlhKPC4QAfPl18m7rZ+Bc2"
+					}
+				},
+				{
+					"contentId": "<empty@thelemail.local>",
+					"contentType": "image/png",
+					"bytes": {
+						"b64": ""
+					}
+				},
+				{
+					"contentId": "sig-1@thelemail.local",
+					"contentType": "image/svg+xml; charset=\"x\"",
+					"bytes": {
+						"b64": "AiFAX36dvNv6GQ=="
+					}
+				}
+			]
+		},
+		"issued": {
+			"date": "Tue, 01 Dec 2026 09:05:09 +0000",
+			"messageId": "<srv-123@thelemail.test>",
+			"fromName": "Ada \"Q\" Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"inReplyTo": "<parent-1@thelemail.test>",
+			"references": [
+				"<a@x>",
+				"",
+				"<b@x>"
+			],
+			"replyTo": "desk@thelemail.test"
+		}
+	},
+	"attachments": {
+		"args": {
+			"fromName": "Ada Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"to": [
+				{
+					"display": "Ben Calloway",
+					"address": "ben@thelemail.test"
+				}
+			],
+			"subject": "Lunch on Friday",
+			"body": "Hi Ben,\nare we still on for Friday?\n\nAda",
+			"date": 1796115907000,
+			"messageId": "2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10",
+			"messageIdDomain": "thelemail.test",
+			"bodyHtml": "<p>Files attached</p>",
+			"attachments": [
+				{
+					"filename": "report.pdf",
+					"contentType": "application/pdf",
+					"source": {
+						"b64": "AyJBYH+evdz7GjlYd5a11PMSMVBvjq3M6wopSGeGpcTjAiFAX36dvNv6GThXdpW00/IRME9ujazL6gkoR2aFpMPiASA/Xn2cu9r5GDdWdZSz0vEQL05tjKvK6QgnRmWEo8LhAB8+XXybutn4FzZVdJOy0fAPLk1si6rJ6AcmRWSDosHg/x49XHuaudj3FjVUc5Kx0O8OLUxriqnI5wYlRGOCocDf/h08W3qZuNf2FTRTcpGwz+4NLEtqiajH5gUkQ2KBoL/e/Rw="
+					}
+				},
+				{
+					"filename": "empty.txt",
+					"contentType": "text/plain",
+					"source": {
+						"b64": ""
+					}
+				},
+				{
+					"filename": "rapport été 😀 with a rather long name that will need folding.txt",
+					"contentType": "",
+					"source": {
+						"b64": "BCNCYYCfvt38GzpZeJe21fQTMlFwj67N7AsqSWiHpsXkAyJBYH+evdz7GjlYd5a11PMSMVBvjq3M6wopSGeGpcTjAiFAX36dvNv6GTg="
+					},
+					"disposition": "inline",
+					"contentId": "att-1@thelemail.local"
+				},
+				{
+					"filename": "a \"quoted\" \\ name.bin",
+					"contentType": "application/x;evil=1",
+					"source": {
+						"b64": "BQ=="
+					}
+				}
+			]
+		},
+		"issued": {
+			"date": "Tue, 01 Dec 2026 09:05:09 +0000",
+			"messageId": "<srv-123@thelemail.test>",
+			"fromName": "Ada \"Q\" Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"inReplyTo": "<parent-1@thelemail.test>",
+			"references": [
+				"<a@x>",
+				"",
+				"<b@x>"
+			],
+			"replyTo": "desk@thelemail.test"
+		}
+	},
+	"attachments-related": {
+		"args": {
+			"fromName": "Ada Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"to": [
+				{
+					"display": "Ben Calloway",
+					"address": "ben@thelemail.test"
+				}
+			],
+			"subject": "Lunch on Friday",
+			"body": "Hi Ben,\nare we still on for Friday?\n\nAda",
+			"date": 1796115907000,
+			"messageId": "2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10",
+			"messageIdDomain": "thelemail.test",
+			"bodyHtml": "<p>Both</p><img src=\"cid:sig-0@thelemail.local\">",
+			"relatedParts": [
+				{
+					"contentId": "sig-0@thelemail.local",
+					"contentType": "image/gif",
+					"bytes": {
+						"b64": "BiVEY4KhwN/+HTxbepm41/YVNFNykbDP7g0sS2qJqMfmBSRDYoGgvw=="
+					}
+				}
+			],
+			"attachments": [
+				{
+					"filename": "notes.txt",
+					"contentType": "text/plain",
+					"source": {
+						"b64": "bm90ZXMK"
+					}
+				}
+			]
+		},
+		"issued": {
+			"date": "Tue, 01 Dec 2026 09:05:09 +0000",
+			"messageId": "<srv-123@thelemail.test>",
+			"fromName": "Ada \"Q\" Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"inReplyTo": "<parent-1@thelemail.test>",
+			"references": [
+				"<a@x>",
+				"",
+				"<b@x>"
+			],
+			"replyTo": "desk@thelemail.test"
+		}
+	},
+	"plain-attachment": {
+		"args": {
+			"fromName": "Ada Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"to": [
+				{
+					"display": "Ben Calloway",
+					"address": "ben@thelemail.test"
+				}
+			],
+			"subject": "Lunch on Friday",
+			"body": "Hi Ben,\nare we still on for Friday?\n\nAda",
+			"date": 1796115907000,
+			"messageId": "2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10",
+			"messageIdDomain": "thelemail.test",
+			"attachments": [
+				{
+					"filename": "",
+					"contentType": "image/png",
+					"source": {
+						"b64": "ByZFZIOiweD/Hj1ce5q52PcWNVRzkrHQ7w4tTGuKqcjnBiVEY4KhwN/+HTxbepm41/YVNFNykbDP7g=="
+					}
+				}
+			]
+		},
+		"issued": {
+			"date": "Tue, 01 Dec 2026 09:05:09 +0000",
+			"messageId": "<srv-123@thelemail.test>",
+			"fromName": "Ada \"Q\" Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"inReplyTo": "<parent-1@thelemail.test>",
+			"references": [
+				"<a@x>",
+				"",
+				"<b@x>"
+			],
+			"replyTo": "desk@thelemail.test"
+		}
+	},
+	"calendar": {
+		"args": {
+			"fromName": "Ada Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"to": [
+				{
+					"display": "Ben Calloway",
+					"address": "ben@thelemail.test"
+				}
+			],
+			"subject": "Lunch on Friday",
+			"body": "Hi Ben,\nare we still on for Friday?\n\nAda",
+			"date": 1796115907000,
+			"messageId": "2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10",
+			"messageIdDomain": "thelemail.test",
+			"calendar": {
+				"method": "request",
+				"ics": "BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:Lunch\nEND:VEVENT\nEND:VCALENDAR\n"
+			}
+		},
+		"issued": {
+			"date": "Tue, 01 Dec 2026 09:05:09 +0000",
+			"messageId": "<srv-123@thelemail.test>",
+			"fromName": "Ada \"Q\" Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"inReplyTo": "<parent-1@thelemail.test>",
+			"references": [
+				"<a@x>",
+				"",
+				"<b@x>"
+			],
+			"replyTo": "desk@thelemail.test"
+		}
+	},
+	"calendar-odd-method": {
+		"args": {
+			"fromName": "Ada Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"to": [
+				{
+					"display": "Ben Calloway",
+					"address": "ben@thelemail.test"
+				}
+			],
+			"subject": "Lunch on Friday",
+			"body": "Hi Ben,\nare we still on for Friday?\n\nAda",
+			"date": 1796115907000,
+			"messageId": "2f1c7e0a-5b9d-4c3e-8a61-0d4f2b7e9c10",
+			"messageIdDomain": "thelemail.test",
+			"bodyHtml": "<p>Invite</p>",
+			"calendar": {
+				"method": "!!",
+				"ics": "BEGIN:VCALENDAR\r\nEND:VCALENDAR"
+			}
+		},
+		"issued": {
+			"date": "Tue, 01 Dec 2026 09:05:09 +0000",
+			"messageId": "<srv-123@thelemail.test>",
+			"fromName": "Ada \"Q\" Calloway",
+			"fromAddress": "ada@thelemail.test",
+			"inReplyTo": "<parent-1@thelemail.test>",
+			"references": [
+				"<a@x>",
+				"",
+				"<b@x>"
+			],
+			"replyTo": "desk@thelemail.test"
+		}
+	}
+}
