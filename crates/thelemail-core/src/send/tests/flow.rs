@@ -28,7 +28,7 @@ pub(super) fn header<'a>(mime: &'a str, name: &str) -> Option<&'a str> {
         .find_map(|l| l.strip_prefix(&format!("{name}: ")))
 }
 
-pub(super) fn confirm(core: &crate::Core, account: &str) {
+pub(crate) fn confirm(core: &crate::Core, account: &str) {
     let GetPublicKeyResponse::Ok { fingerprint, .. } = core.keystore().get_public_key(account)
     else {
         panic!("locked")

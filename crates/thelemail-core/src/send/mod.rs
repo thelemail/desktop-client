@@ -12,7 +12,7 @@ pub mod submission;
 pub mod view;
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 
 pub use dispatch::{DispatchOptions, RecipientClass, Sent, classify_address, dispatch_send};
 pub use error::{EncryptStage, Refusal, SendError};
