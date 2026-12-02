@@ -225,7 +225,7 @@ async fn a_locked_account_is_unreachable_without_asking_the_server() {
 }
 
 #[tokio::test]
-async fn a_first_sight_pins_in_the_mirror_and_the_next_lookup_names_the_pin() {
+async fn a_first_sight_pins_in_the_mirror_and_the_next_lookup_keeps_the_pin_to_itself() {
     let (lookup, address) = first_sight();
     let logged = log(
         &lookup,
@@ -279,10 +279,121 @@ async fn a_first_sight_pins_in_the_mirror_and_the_next_lookup_names_the_pin() {
         .map(|s| serde_json::from_str(&s.body).unwrap())
         .collect();
     assert_eq!(bodies[0], json!({"email": address}));
-    assert_eq!(
-        bodies[1],
-        json!({"email": address, "previousKeyFingerprint": pinned.key_fingerprint, "tlogSince": 4})
+    assert_eq!(bodies[1], json!({"email": address, "tlogSince": 4}));
+}
+
+async fn pinned_then(
+    change: impl FnOnce(&mut thelemail_store::directory::SeenRecord),
+) -> (
+    Stub,
+    Arc<Core>,
+    String,
+    String,
+    thelemail_store::directory::SeenRecord,
+) {
+    let (lookup, address) = first_sight();
+    let logged = log(
+        &lookup,
+        &address,
+        false,
+        json!([bundle(4)]),
+        json!([]),
+        json!([]),
     );
+    let body = with_proof(&lookup, &logged.bundles[0], None).to_string();
+    let (stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
+    unlock(&core, &account);
+    let Outcome::Verified(_) = recipient(&core, &account, &address, None).await else {
+        panic!("first lookup did not verify")
+    };
+    let mut pin = core
+        .mirror()
+        .with_conn(&account, |c| {
+            seen(c, Pins::Contacts, &address).map_err(|e| e.to_string())
+        })
+        .unwrap()
+        .expect("pin");
+    change(&mut pin);
+    let stored = pin.clone();
+    core.mirror()
+        .with_conn(&account, |c| {
+            thelemail_store::directory::upsert_seen(c, Pins::Contacts, &stored)
+                .map_err(|e| e.to_string())
+        })
+        .unwrap();
+    (stub, core, account, address, pin)
+}
+
+#[tokio::test]
+async fn the_same_key_under_another_account_asks_first_and_keeps_the_pin() {
+    let other = "00000000-0000-4000-8000-000000000000";
+    let (_stub, core, account, address, before) = pinned_then(|p| {
+        p.account_id = Some(other.to_owned());
+        p.pq_key_fingerprint = Some("dd".repeat(32));
+    })
+    .await;
+
+    let Outcome::Refused(r) = recipient(&core, &account, &address, None).await else {
+        panic!("an account change was not refused")
+    };
+    assert_eq!(r.code, DirectoryCode::FingerprintChanged);
+    assert_eq!(
+        r.details.transition,
+        Some(super::codes::TransitionState::AccountChanged)
+    );
+    let kept = core
+        .mirror()
+        .with_conn(&account, |c| {
+            seen(c, Pins::Contacts, &address).map_err(|e| e.to_string())
+        })
+        .unwrap()
+        .expect("pin");
+    assert_eq!(kept.account_id.as_deref(), Some(other));
+    assert_eq!(kept.pq_key_fingerprint, before.pq_key_fingerprint);
+
+    let accepted = before.key_fingerprint.clone();
+    let Outcome::Verified(v) = recipient(&core, &account, &address, Some(accepted.as_str())).await
+    else {
+        panic!("an accepted account change did not verify")
+    };
+    let moved = core
+        .mirror()
+        .with_conn(&account, |c| {
+            seen(c, Pins::Contacts, &address).map_err(|e| e.to_string())
+        })
+        .unwrap()
+        .expect("pin");
+    assert_eq!(
+        moved.account_id.as_deref(),
+        Some(v.verification.statement.account_id.as_str())
+    );
+}
+
+#[tokio::test]
+async fn a_pin_that_no_longer_matches_is_named_only_in_a_second_lookup() {
+    let stale = "ee".repeat(32);
+    let pinned_key = stale.clone();
+    let (stub, core, account, address, _) = pinned_then(move |p| {
+        p.key_fingerprint = pinned_key;
+        p.version = p.version.saturating_sub(1);
+    })
+    .await;
+    let before = stub.hits(LOOKUP);
+
+    let Outcome::Refused(r) = recipient(&core, &account, &address, None).await else {
+        panic!("a changed key was not refused")
+    };
+    assert_eq!(r.code, DirectoryCode::FingerprintChanged);
+    let bodies: Vec<Value> = stub
+        .requests()
+        .iter()
+        .filter(|s| s.path == LOOKUP)
+        .skip(before)
+        .map(|s| serde_json::from_str(&s.body).unwrap())
+        .collect();
+    assert_eq!(bodies.len(), 2);
+    assert!(bodies[0].get("previousKeyFingerprint").is_none());
+    assert_eq!(bodies[1]["previousKeyFingerprint"], json!(stale));
 }
 
 #[tokio::test]

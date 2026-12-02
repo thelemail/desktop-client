@@ -472,6 +472,31 @@ fn settle_in(
         ))));
     }
 
+    let accepted = accept.is_some_and(|a| a.to_lowercase() == stmt.key_fingerprint);
+    let account_changed = previous.as_ref().is_some_and(|s| {
+        s.account_id
+            .as_deref()
+            .is_some_and(|a| !a.is_empty() && a != stmt.account_id)
+    });
+    if let Some(s) = previous.as_ref().filter(|_| account_changed && !accepted) {
+        if let Some(enforced) = &tlog.enforced {
+            return Err(Stop::Refused(Box::new(enforced.clone())));
+        }
+        return Err(Stop::Refused(Box::new(Refusal::new(
+            DirectoryCode::FingerprintChanged,
+            Details {
+                requested_address: Some(requested.to_owned()),
+                previous_fingerprint: Some(s.key_fingerprint.to_lowercase()),
+                current_fingerprint: Some(stmt.key_fingerprint.clone()),
+                previous_version: Some(s.version),
+                current_version: Some(stmt.version),
+                previous_verified_at_millis: Some(s.last_seen_at),
+                transition: Some(TransitionState::AccountChanged),
+                ..Details::default()
+            },
+        ))));
+    }
+
     let mut transition = None;
     if let Some(s) = previous.as_ref() {
         let pinned = s.key_fingerprint.to_lowercase();
@@ -485,16 +510,13 @@ fn settle_in(
                 previous_verified_at_millis: Some(s.last_seen_at),
                 ..Details::default()
             };
-            let accepted = accept.is_some_and(|a| a.to_lowercase() == stmt.key_fingerprint);
             if !accepted {
                 transition = Some(resolve_change(served, &stmt, s, &pinned, change, tlog)?);
             }
         }
     }
 
-    let same_account = previous
-        .as_ref()
-        .filter(|s| s.account_id.as_deref() == Some(stmt.account_id.as_str()));
+    let same_account = previous.as_ref().filter(|_| !account_changed);
     if let Some(s) = same_account {
         require_pq_continuity(served, &stmt, s, requested)?;
     }
