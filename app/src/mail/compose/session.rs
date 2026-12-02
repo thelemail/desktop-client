@@ -1381,7 +1381,11 @@ impl Compose {
                         this.failed = false;
                         this.last_key = key;
                     }
-                    _ => this.failed = true,
+                    Ok(Err(err)) => {
+                        tracing::warn!("compose: draft not saved: {err}");
+                        this.failed = true;
+                    }
+                    Err(_) => this.failed = true,
                 }
                 if std::mem::take(&mut this.again) {
                     this.persist(cx);

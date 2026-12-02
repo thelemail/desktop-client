@@ -893,15 +893,29 @@ pub(crate) async fn confirm_own_key(core: &Arc<Core>, account_id: &str) -> Resul
         return Ok(());
     }
     match directory::own(core, account_id, &email, &fingerprint).await {
-        directory::Outcome::Verified(OwnStatement::Unverified { .. }) => {
+        directory::Outcome::Verified(OwnStatement::Unverified { code, .. }) => {
+            tracing::warn!("own key: unverified: {code:?}");
             Err(OwnKeyBlock::Unverified)
         }
         directory::Outcome::Verified(_) => {
             remember_own_key(account_id, &fingerprint);
             Ok(())
         }
-        directory::Outcome::Refused(_) => Err(OwnKeyBlock::Unverified),
-        directory::Outcome::NotFound | directory::Outcome::Unreachable(_) => {
+        directory::Outcome::Refused(reason) => {
+            tracing::warn!("own key: refused: {:?}", reason.code);
+            Err(OwnKeyBlock::Unverified)
+        }
+        directory::Outcome::NotFound => Err(OwnKeyBlock::Unreachable),
+        directory::Outcome::Unreachable(reason) => {
+            tracing::warn!(
+                "own key: directory unreachable: {}",
+                match reason {
+                    directory::Unreachable::Api(_) => "api",
+                    directory::Unreachable::Locked => "locked",
+                    directory::Unreachable::Store => "store",
+                    directory::Unreachable::Verifier => "verifier",
+                }
+            );
             Err(OwnKeyBlock::Unreachable)
         }
     }
