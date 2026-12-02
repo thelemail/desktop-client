@@ -336,6 +336,9 @@ impl Core {
                     account_id.clone(),
                 ));
                 tokio::spawn(mailbox::reopen_sealed(self.clone(), account_id.clone()));
+                drafts::reopen(self, account_id);
+                scheduled::reopen(self, account_id);
+                collections::reopen(self, account_id);
             }
             Broadcast::Locked { account_id, .. } => {
                 self.avatars.forget(account_id);
@@ -372,6 +375,8 @@ impl Core {
                 let id = account_id.clone();
                 tokio::task::spawn_blocking(move || keystore::save_key_history(&core, &id));
                 tokio::spawn(mailbox::reopen_locked(self.clone(), account_id.clone()));
+                drafts::reopen(self, account_id);
+                scheduled::reopen(self, account_id);
                 collections::reopen(self, account_id);
             }
             _ => {}

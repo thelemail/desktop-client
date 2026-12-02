@@ -194,6 +194,16 @@ pub fn refresh(core: &Arc<Core>, account_id: &str) {
     tokio::spawn(async move { load(&core, &account_id).await });
 }
 
+pub fn reopen(core: &Arc<Core>, account_id: &str) {
+    let store = &core.drafts().store;
+    let unreadable = store
+        .data(account_id)
+        .is_some_and(|list| list.rows.iter().any(|r| r.unreadable));
+    if unreadable || store.is_running(account_id) {
+        refresh(core, account_id);
+    }
+}
+
 pub async fn load_more(core: &Arc<Core>, account_id: &str) -> Result<(), ApiError> {
     let Some(cursor) = core
         .drafts()
