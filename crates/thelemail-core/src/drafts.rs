@@ -38,6 +38,19 @@ impl Drafts {
         self.store.is_started(account_id)
     }
 
+    pub fn for_source(
+        &self,
+        account_id: &str,
+        message_id: &str,
+        forward: bool,
+    ) -> Option<DraftRow> {
+        self.store
+            .data(account_id)?
+            .rows
+            .into_iter()
+            .find(|r| r.replies_to(message_id, forward))
+    }
+
     pub fn loading_more(&self, account_id: &str) -> bool {
         self.more.lock().expect("drafts more").contains(account_id)
     }

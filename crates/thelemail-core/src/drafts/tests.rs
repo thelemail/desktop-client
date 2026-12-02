@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use super::*;
 use crate::api::drafts as draft_api;
+use crate::mailbox::row::ReplyRef;
 use crate::stub::{ACCOUNT, Stub, json};
 
 async fn core_with(stub: &Stub) -> Arc<Core> {
@@ -101,7 +102,26 @@ fn row(id: &str, local: bool) -> DraftRow {
         attachment_count: 0,
         unreadable: false,
         local,
+        reply: None,
     }
+}
+
+#[test]
+fn a_reply_draft_is_found_by_its_message_and_kind() {
+    let reply = |mode: &str| ReplyRef {
+        source: "m1".into(),
+        mode: mode.into(),
+    };
+    let mut answer = row("a", false);
+    answer.reply = Some(reply("all"));
+    let mut onward = row("f", false);
+    onward.reply = Some(reply("forward"));
+    assert!(answer.replies_to("m1", false));
+    assert!(!answer.replies_to("m1", true));
+    assert!(!answer.replies_to("m2", false));
+    assert!(onward.replies_to("m1", true));
+    assert!(!onward.replies_to("m1", false));
+    assert!(!row("plain", false).replies_to("m1", false));
 }
 
 #[test]
