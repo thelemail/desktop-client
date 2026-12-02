@@ -22,6 +22,7 @@ pub mod notify;
 pub(crate) mod opaque_server;
 pub mod password;
 pub mod paths;
+pub mod postquantum;
 pub mod productkeys;
 pub mod proof;
 pub mod readiness;

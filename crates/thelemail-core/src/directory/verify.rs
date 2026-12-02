@@ -114,6 +114,7 @@ pub enum OwnStatement {
 pub struct OwnKey<'a> {
     pub account_id: &'a str,
     pub key_fingerprint: &'a str,
+    pub pq_key_fingerprint: Option<&'a str>,
 }
 
 pub(crate) fn strict_base64(value: &str) -> Option<Vec<u8>> {
@@ -472,6 +473,31 @@ fn settle_in(
         ))));
     }
 
+    let accepted = accept.is_some_and(|a| a.to_lowercase() == stmt.key_fingerprint);
+    let account_changed = previous.as_ref().is_some_and(|s| {
+        s.account_id
+            .as_deref()
+            .is_some_and(|a| !a.is_empty() && a != stmt.account_id)
+    });
+    if let Some(s) = previous.as_ref().filter(|_| account_changed && !accepted) {
+        if let Some(enforced) = &tlog.enforced {
+            return Err(Stop::Refused(Box::new(enforced.clone())));
+        }
+        return Err(Stop::Refused(Box::new(Refusal::new(
+            DirectoryCode::FingerprintChanged,
+            Details {
+                requested_address: Some(requested.to_owned()),
+                previous_fingerprint: Some(s.key_fingerprint.to_lowercase()),
+                current_fingerprint: Some(stmt.key_fingerprint.clone()),
+                previous_version: Some(s.version),
+                current_version: Some(stmt.version),
+                previous_verified_at_millis: Some(s.last_seen_at),
+                transition: Some(TransitionState::AccountChanged),
+                ..Details::default()
+            },
+        ))));
+    }
+
     let mut transition = None;
     if let Some(s) = previous.as_ref() {
         let pinned = s.key_fingerprint.to_lowercase();
@@ -485,16 +511,13 @@ fn settle_in(
                 previous_verified_at_millis: Some(s.last_seen_at),
                 ..Details::default()
             };
-            let accepted = accept.is_some_and(|a| a.to_lowercase() == stmt.key_fingerprint);
             if !accepted {
                 transition = Some(resolve_change(served, &stmt, s, &pinned, change, tlog)?);
             }
         }
     }
 
-    let same_account = previous
-        .as_ref()
-        .filter(|s| s.account_id.as_deref() == Some(stmt.account_id.as_str()));
+    let same_account = previous.as_ref().filter(|_| !account_changed);
     if let Some(s) = same_account {
         require_pq_continuity(served, &stmt, s, requested)?;
     }
@@ -703,6 +726,22 @@ pub fn settle_own(
             code: DirectoryCode::FingerprintChanged,
         });
     }
+    let listed = stmt
+        .pq_key
+        .as_ref()
+        .map(|k| k.key_fingerprint.to_lowercase());
+    let local = expected.pq_key_fingerprint.map(str::to_lowercase);
+    if listed != local {
+        let code = if listed.is_none() {
+            DirectoryCode::PqKeyRemoved
+        } else {
+            DirectoryCode::PqKeyChanged
+        };
+        return Ok(OwnStatement::Unverified {
+            statement: stmt,
+            code,
+        });
+    }
     let address = stmt.address.to_lowercase();
     let tx = conn.unchecked_transaction().map_err(|e| store(e.into()))?;
     let pinned = seen(&tx, Pins::Contacts, &address).map_err(store)?;
@@ -711,6 +750,18 @@ pub fn settle_own(
         return Ok(OwnStatement::Unverified {
             statement: stmt,
             code: DirectoryCode::VersionRolledBack,
+        });
+    }
+    if listed.is_none()
+        && baseline.as_ref().is_some_and(|b| {
+            b.pq_key_fingerprint
+                .as_deref()
+                .is_some_and(|p| !p.is_empty())
+        })
+    {
+        return Ok(OwnStatement::Unverified {
+            statement: stmt,
+            code: DirectoryCode::PqKeyRemoved,
         });
     }
     if let Some(code) = tlog
@@ -761,6 +812,82 @@ mod tests {
         );
         assert_eq!(timestamp_millis("2026-10-01T12:00:00.5Z"), None);
         assert_eq!(timestamp_millis("2026-10-01 12:00:00Z"), None);
+    }
+
+    fn own_statement(pq: Option<&str>) -> Statement {
+        Statement {
+            account_id: "acct".to_owned(),
+            address: "nora@thelemail.test".to_owned(),
+            issued_at: "2026-12-01T00:00:00Z".to_owned(),
+            key_algorithm: "openpgp-curve25519-v6".to_owned(),
+            key_fingerprint: "ab".repeat(32),
+            key_transitions: Vec::new(),
+            pq_key: pq.map(|fp| ScopedKey {
+                key_algorithm: "openpgp-mldsa65-mlkem768-v6".to_owned(),
+                key_fingerprint: fp.to_owned(),
+                key_transitions: Vec::new(),
+            }),
+            signing_key_fingerprint: "12".repeat(32),
+            version: 3,
+        }
+    }
+
+    fn own_code(
+        conn: &Connection,
+        listed: Option<&str>,
+        local: Option<&str>,
+    ) -> Option<DirectoryCode> {
+        let external = "ab".repeat(32);
+        let expected = OwnKey {
+            account_id: "acct",
+            key_fingerprint: &external,
+            pq_key_fingerprint: local,
+        };
+        match settle_own(
+            conn,
+            own_statement(listed),
+            expected,
+            &TlogCheck::not_configured(),
+            1,
+        )
+        .expect("settled")
+        {
+            OwnStatement::Unverified { code, .. } => Some(code),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn the_own_statement_must_carry_the_post_quantum_key_this_device_holds() {
+        let conn = Connection::open_in_memory().unwrap();
+        thelemail_store::migrations::migrate(&conn).unwrap();
+        let pq = "cd".repeat(32);
+        let other = "ef".repeat(32);
+        assert_eq!(
+            own_code(&conn, Some(&other), Some(&pq)),
+            Some(DirectoryCode::PqKeyChanged)
+        );
+        assert_eq!(
+            own_code(&conn, Some(&pq), None),
+            Some(DirectoryCode::PqKeyChanged)
+        );
+        assert_eq!(
+            own_code(&conn, None, Some(&pq)),
+            Some(DirectoryCode::PqKeyRemoved)
+        );
+        assert_eq!(own_code(&conn, Some(&pq), Some(&pq)), None);
+        assert_eq!(
+            own_code(&conn, None, None),
+            Some(DirectoryCode::PqKeyRemoved),
+            "a statement that drops a post-quantum key seen before is refused"
+        );
+    }
+
+    #[test]
+    fn a_classical_account_verifies_without_a_post_quantum_key() {
+        let conn = Connection::open_in_memory().unwrap();
+        thelemail_store::migrations::migrate(&conn).unwrap();
+        assert_eq!(own_code(&conn, None, None), None);
     }
 
     #[test]

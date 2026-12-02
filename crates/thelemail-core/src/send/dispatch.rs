@@ -209,7 +209,8 @@ async fn dispatch_once(
     }
     if let Some(address) = unique.iter().find(|a| {
         classes.get(*a) == Some(&RecipientClass::External)
-            && opts.approved.as_ref().and_then(|m| m.get(*a)) == Some(&Approved::Internal)
+            && (opts.approved.as_ref().and_then(|m| m.get(*a)) == Some(&Approved::Internal)
+                || crate::directory::has_pin(core, &account.account_id, &canonical(a)))
     }) {
         return Err(SendError::EncryptionDowngrade {
             address: address.clone(),

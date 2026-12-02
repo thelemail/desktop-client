@@ -32,9 +32,24 @@ fn sealed(a: &Account, sign: bool) -> Vec<u8> {
 }
 
 fn open(a: &Account, ciphertext: &[u8], keys: &[String]) -> Option<SignatureVerdict> {
+    open_since(a, ciphertext, keys, None)
+}
+
+fn open_since(
+    a: &Account,
+    ciphertext: &[u8],
+    keys: &[String],
+    post_quantum_since_ms: Option<i64>,
+) -> Option<SignatureVerdict> {
     let (plain, verdict) =
-        a.ks.decrypt_verified(&a.id, ciphertext, keys, MailScope::Storage)
-            .expect("decrypt");
+        a.ks.decrypt_verified(
+            &a.id,
+            ciphertext,
+            keys,
+            MailScope::Storage,
+            post_quantum_since_ms,
+        )
+        .expect("decrypt");
     assert_eq!(plain, b"Subject: hi\r\n\r\nbody");
     verdict
 }
@@ -78,4 +93,22 @@ fn an_unsigned_message_has_no_signature_and_no_keys_mean_no_verdict() {
     let verdict = open(&a, &plain, std::slice::from_ref(&a.key.public_key_armored)).unwrap();
     assert_eq!(verdict.state, "none");
     assert!(open(&a, &sealed(&a, true), &[]).is_none());
+}
+
+#[test]
+fn a_classical_signature_after_the_sender_switched_is_missing_its_pair() {
+    let a = account();
+    let keys = std::slice::from_ref(&a.key.public_key_armored);
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as i64;
+    let after = open_since(&a, &sealed(&a, true), keys, Some(now - 3_600_000)).unwrap();
+    assert_eq!(after.state, "invalid");
+    assert_eq!(after.reason.as_deref(), Some("pq_signature_missing"));
+    assert!(!after.post_quantum);
+
+    let before = open_since(&a, &sealed(&a, true), keys, Some(now + 3_600_000)).unwrap();
+    assert_eq!(before.state, "valid");
+    assert!(!before.post_quantum);
 }

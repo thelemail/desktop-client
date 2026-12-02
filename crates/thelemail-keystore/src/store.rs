@@ -193,6 +193,8 @@ struct PreparedRotation {
     transitions: Vec<Endorsement>,
     #[serde(default)]
     pq_endorsement: Option<Endorsement>,
+    #[serde(default)]
+    proof_of_possession: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -231,6 +233,10 @@ struct Verdict {
     state: String,
     fingerprint: Option<String>,
     signed_at_millis: Option<i64>,
+    #[serde(default)]
+    reason: Option<String>,
+    #[serde(default)]
+    post_quantum: bool,
 }
 
 #[derive(Deserialize)]
@@ -636,6 +642,8 @@ fn verdict(
             .filter(|_| unknown)
             .map(|f| f.to_lowercase()),
         issuer_key_id_hex: issuer_key_id.filter(|_| unknown).map(|k| k.to_lowercase()),
+        reason: v.reason,
+        post_quantum: v.post_quantum,
     }
 }
 
@@ -1596,15 +1604,18 @@ impl Keystore {
         ciphertext: &[u8],
         verification_keys: &[String],
         scope: MailScope,
+        post_quantum_since_ms: Option<i64>,
     ) -> Result<(Vec<u8>, Option<SignatureVerdict>), &'static str> {
         if !self.unlocked(account_id) {
             return Err("locked");
         }
-        let item = if verification_keys.is_empty() {
-            json!({"ciphertext": b64().encode(ciphertext)})
-        } else {
-            json!({"ciphertext": b64().encode(ciphertext), "senderKeys": verification_keys})
-        };
+        let mut item = json!({"ciphertext": b64().encode(ciphertext)});
+        if !verification_keys.is_empty() {
+            item["senderKeys"] = json!(verification_keys);
+        }
+        if let Some(since) = post_quantum_since_ms {
+            item["senderPostQuantumSinceMs"] = json!(since);
+        }
         let decrypted = trust::<Decrypted>(
             Family::Mail,
             &json!({"op": "decrypt", "scope": scope.as_str(), "accountId": account_id, "items": [item]}),
@@ -1639,6 +1650,7 @@ impl Keystore {
             &ciphertext,
             &verification_keys,
             args.scope,
+            None,
         ) {
             Ok((plain, signature)) => {
                 if args.binary {
@@ -1735,7 +1747,7 @@ impl Keystore {
         ciphertext: &[u8],
         _key_fingerprint_hex: Option<&str>,
     ) -> Result<Vec<u8>, &'static str> {
-        self.decrypt_one(account_id, ciphertext, &[], MailScope::Storage)
+        self.decrypt_one(account_id, ciphertext, &[], MailScope::Storage, None)
             .map(|(plain, _)| plain)
     }
 
@@ -1744,7 +1756,7 @@ impl Keystore {
         account_id: &str,
         ciphertext: &[u8],
     ) -> Result<Vec<u8>, &'static str> {
-        self.decrypt_one(account_id, ciphertext, &[], MailScope::External)
+        self.decrypt_one(account_id, ciphertext, &[], MailScope::External, None)
             .map(|(plain, _)| plain)
     }
 
@@ -1754,8 +1766,15 @@ impl Keystore {
         ciphertext: &[u8],
         verification_keys: &[String],
         scope: MailScope,
+        post_quantum_since_ms: Option<i64>,
     ) -> Result<(Vec<u8>, Option<SignatureVerdict>), &'static str> {
-        self.decrypt_one(account_id, ciphertext, verification_keys, scope)
+        self.decrypt_one(
+            account_id,
+            ciphertext,
+            verification_keys,
+            scope,
+            post_quantum_since_ms,
+        )
     }
 
     fn signer_for(
@@ -1917,6 +1936,10 @@ impl Keystore {
 
     pub fn get_public_key(&self, account_id: &str) -> GetPublicKeyResponse {
         self.get_scope_public_key(account_id, SCOPE_EXTERNAL)
+    }
+
+    pub fn get_pq_public_key(&self, account_id: &str) -> GetPublicKeyResponse {
+        self.get_scope_public_key(account_id, SCOPE_INTERNAL_PQ)
     }
 
     pub fn get_internal_public_key(&self, account_id: &str) -> GetPublicKeyResponse {
@@ -2262,6 +2285,66 @@ impl Keystore {
             keys,
             key_version: state.current.key_version,
         }
+    }
+
+    pub fn prepare_post_quantum_key(
+        &self,
+        account_id: &str,
+        emails: &[String],
+        clock_offset_ms: i64,
+    ) -> Result<PreparedPostQuantumKey, &'static str> {
+        match self
+            .accounts
+            .lock()
+            .expect("keystore accounts")
+            .get(account_id)
+        {
+            None => return Err("locked"),
+            Some(a) if a.auth_scheme != AuthScheme::OpaqueV1 => return Err("not_opaque"),
+            Some(_) => {}
+        }
+        if emails.iter().all(|e| e.trim().is_empty()) {
+            return Err("no_emails");
+        }
+        if matches!(
+            self.get_scope_public_key(account_id, SCOPE_INTERNAL_PQ),
+            GetPublicKeyResponse::Ok { .. }
+        ) {
+            return Err("pq_key_exists");
+        }
+        let prepared = trust::<PreparedRotation>(
+            Family::Session,
+            &json!({
+                "op": "prepareRotation",
+                "accountId": account_id,
+                "scope": SCOPE_INTERNAL_PQ,
+                "emails": emails,
+                "serverClockOffsetMs": clock_offset_ms,
+            }),
+        )
+        .map_err(|_| "prepare_failed")?;
+        let (Some(proof), [introduction]) = (
+            prepared.proof_of_possession,
+            prepared.transitions.as_slice(),
+        ) else {
+            self.abandon_post_quantum_key(account_id);
+            return Err("prepare_failed");
+        };
+        Ok(PreparedPostQuantumKey {
+            public_key_armored: prepared.public_key_armored,
+            encrypted_private_key: prepared.encrypted_private_key,
+            fingerprint_hex: prepared.fingerprint.to_lowercase(),
+            introduction_key_fingerprint_hex: introduction.previous_key_fingerprint.to_lowercase(),
+            introduction_signature_b64: introduction.signature.clone(),
+            proof_of_possession_b64: proof,
+        })
+    }
+
+    pub fn abandon_post_quantum_key(&self, account_id: &str) {
+        let _ = trust::<Empty>(
+            Family::Session,
+            &json!({"op": "abandonRotation", "accountId": account_id, "scope": SCOPE_INTERNAL_PQ}),
+        );
     }
 
     pub fn abandon_key_rotation(&self, account_id: &str) {

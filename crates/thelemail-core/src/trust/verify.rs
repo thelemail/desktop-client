@@ -29,6 +29,19 @@ impl SenderKeys {
         }
     }
 
+    fn post_quantum_since_ms(&self) -> Option<i64> {
+        match self {
+            Self::Official(_) => None,
+            Self::Directory { statement, .. } => statement
+                .pq_key
+                .as_ref()?
+                .key_transitions
+                .iter()
+                .map(|t| t.retired_at_millis)
+                .min(),
+        }
+    }
+
     fn armored(&self) -> Vec<String> {
         match self {
             Self::Official(keys) => keys.clone(),
@@ -89,9 +102,16 @@ pub fn open(
     account_id: &str,
     ciphertext: &[u8],
     keys: &[String],
+    post_quantum_since_ms: Option<i64>,
 ) -> Result<(Vec<u8>, Option<SignatureVerdict>), String> {
     let (mut current, mut verdict) = ks
-        .decrypt_verified(account_id, ciphertext, keys, MailScope::Storage)
+        .decrypt_verified(
+            account_id,
+            ciphertext,
+            keys,
+            MailScope::Storage,
+            post_quantum_since_ms,
+        )
         .map_err(str::to_owned)?;
     for _ in 0..thelemail_mime::MAX_PGP_LAYERS {
         let Ok(text) = std::str::from_utf8(&current) else {
@@ -104,7 +124,13 @@ pub fn open(
             return Err("missing PGP payload".to_owned());
         };
         let (inner, layer) = ks
-            .decrypt_verified(account_id, armor.as_bytes(), keys, MailScope::External)
+            .decrypt_verified(
+                account_id,
+                armor.as_bytes(),
+                keys,
+                MailScope::External,
+                post_quantum_since_ms,
+            )
             .map_err(str::to_owned)?;
         if let Some(layer) = layer.filter(|v| v.state != "none") {
             verdict = Some(layer);
@@ -188,7 +214,8 @@ pub async fn verify(
     stored_at_millis: Option<i64>,
 ) -> Result<Verified, String> {
     let ks = core.keystore();
-    let (mime, verdict) = open(ks, account_id, ciphertext, &keys.armored())?;
+    let since = keys.post_quantum_since_ms();
+    let (mime, verdict) = open(ks, account_id, ciphertext, &keys.armored(), since)?;
     let mut result = verdict.as_ref().map(stored);
     if let (SenderKeys::Directory { statement, .. }, Some(verdict)) = (keys, &verdict)
         && let Some(fingerprint) = previous_signer(verdict, statement)
@@ -199,6 +226,7 @@ pub async fn verify(
             account_id,
             ciphertext,
             &[keys.armored(), vec![previous.public_key_armored.clone()]].concat(),
+            since,
         )
         && let Some(settled) = settle_previous(
             &retry,
@@ -249,7 +277,38 @@ mod tests {
             signed_at_millis: signed_at,
             issuer_fingerprint_hex: None,
             issuer_key_id_hex: None,
+            reason: None,
+            post_quantum: false,
         }
+    }
+
+    #[test]
+    fn a_sender_switched_when_its_earliest_post_quantum_transition_retired() {
+        let mut stmt = statement(&"cc".repeat(32));
+        let classic = SenderKeys::Directory {
+            armored: "external".into(),
+            pq_armored: None,
+            statement: Box::new(stmt.clone()),
+        };
+        assert_eq!(classic.post_quantum_since_ms(), None);
+        let transition = |at: i64| KeyTransition {
+            previous_key_fingerprint: "dd".repeat(32),
+            retired_at: String::new(),
+            retired_at_millis: at,
+            signature: "s".into(),
+        };
+        stmt.pq_key = Some(crate::directory::verify::ScopedKey {
+            key_algorithm: "openpgp-mldsa65-mlkem768-v6".into(),
+            key_fingerprint: "ee".repeat(32),
+            key_transitions: vec![transition(RETIRED), transition(RETIRED - 5_000)],
+        });
+        let switched = SenderKeys::Directory {
+            armored: "external".into(),
+            pq_armored: Some("pq".into()),
+            statement: Box::new(stmt),
+        };
+        assert_eq!(switched.post_quantum_since_ms(), Some(RETIRED - 5_000));
+        assert_eq!(SenderKeys::Official(vec![]).post_quantum_since_ms(), None);
     }
 
     #[test]

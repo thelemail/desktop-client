@@ -129,6 +129,10 @@ fn pinned(core: &Core, account_id: &str, address: &str) -> Option<SeenRecord> {
         .flatten()
 }
 
+pub(crate) fn has_pin(core: &Core, account_id: &str, address: &str) -> bool {
+    pinned(core, account_id, address).is_some()
+}
+
 fn accepted_tree_size(core: &Core, account_id: &str) -> Option<u64> {
     let policy = tlog::policy()?;
     core.mirror()
@@ -374,6 +378,51 @@ fn verify_lookup(
         .map_err(|_| Stop::Unreachable(Unreachable::Store))?
 }
 
+async fn previous_keys_behind_pin(
+    core: &Core,
+    account_id: &str,
+    address: &str,
+    pin: &SeenRecord,
+    stmt: &verify::Statement,
+    found: &mut AccountLookup,
+) {
+    let pinned = pin.key_fingerprint.to_lowercase();
+    let pinned_pq = pin.pq_key_fingerprint.as_ref().map(|p| p.to_lowercase());
+    let served_pq = stmt
+        .pq_key
+        .as_ref()
+        .map(|k| k.key_fingerprint.to_lowercase());
+    let key = (pinned != stmt.key_fingerprint && found.previous_key.is_none()).then_some(pinned);
+    let pq_key = pinned_pq.filter(|p| {
+        served_pq.as_ref().is_some_and(|s| s != p)
+            && found
+                .pq_key
+                .as_ref()
+                .is_some_and(|k| k.previous_key.is_none())
+    });
+    if key.is_none() && pq_key.is_none() {
+        return;
+    }
+    let asked = Previous {
+        key: key.as_deref(),
+        pq_key: pq_key.as_deref(),
+    };
+    let Ok(again) = fetch(core, account_id, address, asked).await else {
+        return;
+    };
+    if again.directory_statement_raw != found.directory_statement_raw {
+        return;
+    }
+    if key.is_some() {
+        found.previous_key = again.previous_key;
+    }
+    if let (Some(pq), Some(fresh)) = (found.pq_key.as_mut(), again.pq_key)
+        && pq_key.is_some()
+    {
+        pq.previous_key = fresh.previous_key;
+    }
+}
+
 fn retype<T>(o: Outcome<()>) -> Outcome<T> {
     match o {
         Outcome::Verified(()) => Outcome::Unreachable(Unreachable::Verifier),
@@ -391,17 +440,19 @@ async fn resolve(
     previous: Option<String>,
 ) -> Result<(AccountLookup, Verification), Outcome<()>> {
     let root = ready(core, account_id).map_err(Outcome::from)?;
-    let pin = pinned(core, account_id, address);
-    let previous = previous.or_else(|| pin.as_ref().map(|s| s.key_fingerprint.to_lowercase()));
-    let previous_pq = pin.and_then(|s| s.pq_key_fingerprint);
     let asked = Previous {
         key: previous.as_deref(),
-        pq_key: previous_pq.as_deref(),
+        pq_key: None,
     };
-    let found = fetch(core, account_id, address, asked).await?;
+    let mut found = fetch(core, account_id, address, asked).await?;
     let stmt = checked_statement(&found, address, root)
         .await
         .map_err(Outcome::from)?;
+    if previous.is_none()
+        && let Some(pin) = pinned(core, account_id, address)
+    {
+        previous_keys_behind_pin(core, account_id, address, &pin, &stmt, &mut found).await;
+    }
     let tlog = check_lookup_log(core, account_id, address, &found)
         .await
         .map_err(Outcome::from)?;
@@ -594,6 +645,7 @@ pub async fn own(
     account_id: &str,
     address: &str,
     key_fingerprint: &str,
+    pq_key_fingerprint: Option<&str>,
 ) -> Outcome<OwnStatement> {
     let root = match ready(core, account_id) {
         Ok(root) => root,
@@ -615,15 +667,17 @@ pub async fn own(
         Ok(tlog) => tlog,
         Err(stop) => return stop.into(),
     };
-    let (c, id, fp) = (
+    let (c, id, fp, pq) = (
         core.clone(),
         account_id.to_owned(),
         key_fingerprint.to_owned(),
+        pq_key_fingerprint.map(str::to_owned),
     );
     let settled = tokio::task::spawn_blocking(move || -> Result<OwnStatement, Stop> {
         let expected = OwnKey {
             account_id: &id,
             key_fingerprint: &fp,
+            pq_key_fingerprint: pq.as_deref(),
         };
         c.mirror()
             .with_conn(&id, |conn| {

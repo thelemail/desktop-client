@@ -9131,7 +9131,7 @@ dependencies = [
 
 [[package]]
 name = "thelemail"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -9174,7 +9174,7 @@ dependencies = [
 
 [[package]]
 name = "thelemail-api"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "bytes",
  "futures-util",
@@ -9191,7 +9191,7 @@ dependencies = [
 
 [[package]]
 name = "thelemail-body"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "anyrender",
  "anyrender_vello_cpu",
@@ -9209,7 +9209,7 @@ dependencies = [
 
 [[package]]
 name = "thelemail-core"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "async-channel",
  "base64 0.22.1",
@@ -9263,7 +9263,7 @@ dependencies = [
 
 [[package]]
 name = "thelemail-editor"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -9273,7 +9273,7 @@ dependencies = [
 
 [[package]]
 name = "thelemail-i18n"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "icu_calendar",
  "icu_datetime",
@@ -9285,7 +9285,7 @@ dependencies = [
 
 [[package]]
 name = "thelemail-keystore"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "base64 0.22.1",
  "hex",
@@ -9302,7 +9302,7 @@ dependencies = [
 
 [[package]]
 name = "thelemail-mime"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "base64 0.22.1",
  "encoding_rs",
@@ -9317,7 +9317,7 @@ dependencies = [
 
 [[package]]
 name = "thelemail-preview"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "hayro",
  "libc",
@@ -9326,7 +9326,7 @@ dependencies = [
 
 [[package]]
 name = "thelemail-preview-host"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "async-channel",
  "thelemail-preview-proto",
@@ -9335,7 +9335,7 @@ dependencies = [
 
 [[package]]
 name = "thelemail-preview-proto"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -9343,7 +9343,7 @@ dependencies = [
 
 [[package]]
 name = "thelemail-release"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "base64 0.22.1",
  "minisign-verify",
@@ -9352,7 +9352,7 @@ dependencies = [
 
 [[package]]
 name = "thelemail-render"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "base64 0.22.1",
  "cssparser 0.38.0",
@@ -9369,11 +9369,11 @@ dependencies = [
 
 [[package]]
 name = "thelemail-state"
-version = "0.24.0"
+version = "0.25.0"
 
 [[package]]
 name = "thelemail-store"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "hex",
  "rand 0.8.8",
@@ -9386,7 +9386,7 @@ dependencies = [
 
 [[package]]
 name = "thelemail-trust"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -9397,11 +9397,11 @@ dependencies = [
 
 [[package]]
 name = "thelemail-trust-sys"
-version = "0.24.0"
+version = "0.25.0"
 
 [[package]]
 name = "thelemail-ui"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "gpui-kit",
  "serde_json",
@@ -11750,7 +11750,7 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 
 [[package]]
 name = "xtask"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "serde_json",
 ]

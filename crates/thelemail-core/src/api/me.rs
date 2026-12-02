@@ -78,6 +78,23 @@ pub struct Me {
     pub key_version: i64,
     #[serde(default)]
     pub key_rotation_blocker: Option<KeyRotationBlocker>,
+    #[serde(default)]
+    pub pq_key_fingerprint: Option<String>,
+    #[serde(default)]
+    pub mail_write_profile: Option<String>,
+    #[serde(default)]
+    pub pq_admission_blocker: Option<String>,
+}
+
+impl Me {
+    pub fn post_quantum(&self) -> bool {
+        self.mail_write_profile.as_deref() == Some("mail-pq-v1")
+            || self.pq_key_fingerprint.is_some()
+    }
+
+    pub fn post_quantum_ready(&self) -> bool {
+        !self.post_quantum() && self.pq_admission_blocker.is_none()
+    }
 }
 
 pub async fn get(api: Api<'_>, account_id: &str) -> Result<Me, ApiError> {
