@@ -1,5 +1,6 @@
 mod label;
 mod password;
+mod recipients;
 mod search;
 mod select;
 
@@ -20,6 +21,9 @@ use crate::tokens::{
 
 pub use label::FieldLabel;
 pub use password::PasswordField;
+pub use recipients::{
+    HoldsOpen, RecipientEvent, RecipientInput, RecipientLock, RecipientSuggestion, RecipientToken,
+};
 pub use search::SearchField;
 pub use select::{Select, SelectChanged, SelectOption};
 
