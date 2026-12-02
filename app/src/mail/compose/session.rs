@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
@@ -18,9 +19,12 @@ use thelemail_core::compose::identities::{
 use thelemail_core::compose::signatures::{self, ComposeSignatures};
 use thelemail_core::compose::upload;
 use thelemail_core::drafts::doc::{
-    self as draft, DRAFT_DOC_VERSION, DraftDoc, DraftFrom, DraftLoad, DraftSaveFacts,
-    DraftSaveStatus, draft_save_status, is_worth_saving, may_close, new_draft_id, recipients,
+    self as draft, Bundle, DRAFT_DOC_VERSION, DraftAttachmentMeta, DraftDoc, DraftFrom, DraftLoad,
+    DraftSaveFacts, DraftSaveStatus, draft_save_status, is_worth_saving, may_close, new_draft_id,
+    recipients,
 };
+use thelemail_core::drafts::pending::{self, Files, Local, Reopened};
+use thelemail_core::drafts::{self as drafts_core};
 use thelemail_core::send::block::{SendBlock, TrackedAttachment, dock_attention, send_block};
 use thelemail_core::send::guards::SendGuard;
 use thelemail_core::send::session::{GuardStep, SendSession};
@@ -43,6 +47,9 @@ use tokio_util::sync::CancellationToken;
 use super::attachments::{Attachments, AttachmentsEvent};
 use crate::leave::{self, Guard, Reason};
 use crate::services::Services;
+
+const AUTOSAVE_DELAY: Duration = Duration::from_millis(1500);
+const LOCAL_COPY_DELAY: Duration = Duration::from_millis(300);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Field {
@@ -70,6 +77,12 @@ pub struct Compose {
     failed: bool,
     again: bool,
     last_key: String,
+    bundle_sig: String,
+    bundle_metas: Vec<DraftAttachmentMeta>,
+    bundle_locked: bool,
+    autosave: Option<Task<()>>,
+    local_write: Option<Task<()>>,
+    writes: Arc<tokio::sync::Mutex<()>>,
     waiters: Vec<oneshot::Sender<()>>,
     pub(super) closing: bool,
     pub(super) from_email: Option<String>,
@@ -354,6 +367,12 @@ impl Compose {
             failed: false,
             again: false,
             last_key: String::new(),
+            bundle_sig: String::new(),
+            bundle_metas: Vec::new(),
+            bundle_locked: false,
+            autosave: None,
+            local_write: None,
+            writes: Arc::default(),
             waiters: Vec::new(),
             closing: false,
             from_email: None,
@@ -399,6 +418,7 @@ impl Compose {
             this.apply_mailto(prefill, window, cx);
         }
         if let Some(id) = this.draft_id.clone() {
+            core.drafts().claim(&this.account_id, &id);
             this.hydrate(id, window, cx);
         }
         this.to_input.update(cx, |i, cx| i.focus(window, cx));
@@ -550,11 +570,12 @@ impl Compose {
         self.load = DraftLoad::Loading;
         let core = core(cx);
         let account = self.account_id.clone();
-        let work = Self::runtime(cx).spawn(async move { draft::open(&core, &account, &id).await });
+        let work =
+            Self::runtime(cx).spawn(async move { pending::reopen(&core, &account, &id).await });
         let task = cx.spawn_in(window, async move |this, cx| {
             let result = work.await;
             this.update_in(cx, |this, window, cx| match result {
-                Ok(Ok(opened)) => this.restore(opened.doc, window, cx),
+                Ok(Ok(reopened)) => this.restore(reopened, window, cx),
                 _ => {
                     this.load = DraftLoad::Failed;
                     cx.notify();
@@ -565,7 +586,12 @@ impl Compose {
         self._tasks.push(task);
     }
 
-    fn restore(&mut self, doc: DraftDoc, window: &mut Window, cx: &mut Context<Self>) {
+    fn restore(&mut self, reopened: Reopened, window: &mut Window, cx: &mut Context<Self>) {
+        let Reopened {
+            doc,
+            files,
+            unsaved,
+        } = reopened;
         let chips = |list: &[draft::DraftRecipient]| -> Vec<RecipientChip> {
             list.iter()
                 .map(|r| RecipientChip::from_party(r.name.as_deref(), &r.address))
@@ -578,6 +604,25 @@ impl Compose {
         self.show_bcc = !self.bcc.is_empty();
         self.from_email = Some(doc.from.email.clone());
         self.pinned = Some((doc.from.email.clone(), doc.from.name.clone()));
+        self.bundle_metas = doc.attachments.clone();
+        match files {
+            Files::None => {}
+            Files::Saved(sources) => {
+                self.show_inline(&sources);
+                self.attachments.update(cx, |a, cx| a.restore(sources, cx));
+                self.bundle_sig = self.attachments.read(cx).sig();
+            }
+            Files::Unsaved { files, sources } => {
+                self.show_inline(&sources);
+                self.attachments
+                    .update(cx, |a, cx| a.restore_paths(files, sources, cx));
+            }
+            Files::Unrestored(names) => {
+                self.bundle_locked = true;
+                let text = m::mail_compose_restore_att_failed(names.join(", "));
+                self.attachments.update(cx, |a, cx| a.set_error(text, cx));
+            }
+        }
         let subject = doc.subject.clone();
         self.subject
             .update(cx, |s, cx| s.set_value(subject, window, cx));
@@ -585,8 +630,28 @@ impl Compose {
         self.editor.update(cx, |e, cx| e.set_html(&html, cx));
         self.signature_on = self.editor.read(cx).editor().has_signature();
         self.load = DraftLoad::Ready;
-        self.last_key = self.key(cx);
+        self.last_key = if unsaved { String::new() } else { self.key(cx) };
         self.sync_tokens(cx);
+        if unsaved {
+            self.schedule_save(cx);
+        }
+    }
+
+    fn show_inline(&self, sources: &[upload::Source]) {
+        let Ok(mut images) = self.editor_images.lock() else {
+            return;
+        };
+        for source in sources {
+            if let (Some(cid), Some(format)) = (
+                source.content_id.as_ref(),
+                image_format(&source.content_type),
+            ) {
+                images.insert(
+                    format!("cid:{cid}"),
+                    Arc::new(Image::from_bytes(format, source.bytes.as_ref().clone())),
+                );
+            }
+        }
     }
 
     pub(super) fn retry_load(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -907,7 +972,42 @@ impl Compose {
             self.session.dismiss();
         }
         self.warn = false;
+        self.schedule_save(cx);
+        self.schedule_local(cx);
         cx.notify();
+    }
+
+    fn schedule_save(&mut self, cx: &mut Context<Self>) {
+        if self.load != DraftLoad::Ready || self.sending {
+            return;
+        }
+        self.autosave = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(AUTOSAVE_DELAY).await;
+            this.update(cx, |this, cx| {
+                this.autosave = None;
+                this.persist(cx);
+            })
+            .ok();
+        }));
+    }
+
+    fn schedule_local(&mut self, cx: &mut Context<Self>) {
+        if self.local_write.is_some() || self.load != DraftLoad::Ready {
+            return;
+        }
+        self.local_write = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(LOCAL_COPY_DELAY).await;
+            this.update(cx, |this, cx| {
+                this.local_write = None;
+                this.write_local(cx);
+            })
+            .ok();
+        }));
+    }
+
+    fn stop_saving(&mut self) {
+        self.autosave = None;
+        self.local_write = None;
     }
 
     pub(super) fn subject_text(&self, cx: &App) -> String {
@@ -1182,13 +1282,7 @@ impl Compose {
         self.sending = false;
         match self.session.finish(result) {
             Ok(_) => {
-                if let Some(id) = self.draft_id.take() {
-                    let core = core(cx);
-                    let account = self.account_id.clone();
-                    Self::runtime(cx).spawn(async move {
-                        let _ = draft::delete(&core, &account, &id).await;
-                    });
-                }
+                self.forget_draft(cx);
                 self.last_key = self.key(cx);
                 cx.emit(ComposeEvent::Sent { scheduled_at: when });
             }
@@ -1353,12 +1447,112 @@ impl Compose {
     }
 
     fn key(&self, cx: &App) -> String {
-        let sig = self.attachments.read(cx).ids();
+        self.key_with(&self.attachments.read(cx).sig(), cx)
+    }
+
+    fn key_with(&self, sig: &str, cx: &App) -> String {
         format!(
             "{}|{}",
             serde_json::to_string(&self.doc(cx)).unwrap_or_default(),
-            sig.join("|")
+            sig
         )
+    }
+
+    fn ensure_id(&mut self, cx: &App) -> String {
+        if let Some(id) = &self.draft_id {
+            return id.clone();
+        }
+        let id = new_draft_id();
+        core(cx).drafts().claim(&self.account_id, &id);
+        self.draft_id = Some(id.clone());
+        id
+    }
+
+    fn bundle_changed(&self, cx: &App) -> bool {
+        !self.bundle_locked && self.attachments.read(cx).sig() != self.bundle_sig
+    }
+
+    fn bundle_plan(&self, cx: &App) -> (Bundle, String) {
+        let attachments = self.attachments.read(cx);
+        let sig = attachments.sig();
+        if !self.bundle_changed(cx) {
+            return (Bundle::Keep(self.bundle_metas.clone()), sig);
+        }
+        if attachments.is_empty() {
+            return (Bundle::Clear, sig);
+        }
+        match attachments.sources() {
+            Some(sources) => (Bundle::Replace(sources), sig),
+            None => (
+                Bundle::Keep(self.bundle_metas.clone()),
+                self.bundle_sig.clone(),
+            ),
+        }
+    }
+
+    fn local_copy(&mut self, cx: &App) -> Option<Local> {
+        if self.draft_id.is_none() && self.attachments.read(cx).is_empty() && !self.worth(cx) {
+            return None;
+        }
+        let draft_id = self.ensure_id(cx);
+        let changed = self.bundle_changed(cx);
+        let mut doc = self.doc(cx);
+        doc.attachments = self.bundle_metas.clone();
+        Some(Local {
+            draft_id,
+            doc,
+            files: if changed {
+                self.attachments.read(cx).files()
+            } else {
+                None
+            },
+            changed,
+            revision: pending::revision(),
+        })
+    }
+
+    fn write_local(&mut self, cx: &mut Context<Self>) {
+        if self.load != DraftLoad::Ready || self.sending || self.key(cx) == self.last_key {
+            return;
+        }
+        let Some(local) = self.local_copy(cx) else {
+            return;
+        };
+        let core = core(cx);
+        let account = self.account_id.clone();
+        let writes = self.writes.clone();
+        Self::runtime(cx).spawn(async move {
+            let _turn = writes.lock().await;
+            let _ =
+                tokio::task::spawn_blocking(move || pending::keep(&core, &account, &local)).await;
+        });
+    }
+
+    fn forget_draft(&mut self, cx: &mut Context<Self>) {
+        self.stop_saving();
+        let Some(id) = self.draft_id.take() else {
+            return;
+        };
+        let core = core(cx);
+        let account = self.account_id.clone();
+        let writes = self.writes.clone();
+        Self::runtime(cx).spawn(async move {
+            let _turn = writes.lock().await;
+            if let Err(err) = draft::delete(&core, &account, &id).await {
+                tracing::warn!("compose: draft not deleted: {err}");
+            }
+            core.drafts().release(&account, &id);
+        });
+    }
+
+    pub(super) fn drop_draft(&mut self, cx: &mut Context<Self>) {
+        self.stop_saving();
+        if let Some(id) = self.draft_id.take() {
+            core(cx).drafts().release(&self.account_id, &id);
+        }
+        self.attachments.update(cx, |a, _| a.cancel_all());
+        self.last_key = self.key(cx);
+        cx.emit(ComposeEvent::Close);
     }
 
     fn worth(&self, cx: &App) -> bool {
@@ -1409,30 +1603,51 @@ impl Compose {
             self.resolve_waiters();
             return;
         }
-        let key = self.key(cx);
-        if key == self.last_key
-            || (self.draft_id.is_none() && self.attachments.read(cx).is_empty() && !self.worth(cx))
-        {
+        if self.key(cx) == self.last_key {
             self.resolve_waiters();
             return;
         }
-        let id = self.draft_id.get_or_insert_with(new_draft_id).clone();
-        let doc = self.doc(cx);
+        let Some(local) = self.local_copy(cx) else {
+            self.resolve_waiters();
+            return;
+        };
+        self.autosave = None;
+        let (bundle, sig) = self.bundle_plan(cx);
+        let key = self.key_with(&sig, cx);
         self.saving = true;
         cx.notify();
         let core = core(cx);
         let account = self.account_id.clone();
+        let writes = self.writes.clone();
         let work = Self::runtime(cx).spawn(async move {
-            draft::save(&core, &account, &id, &doc, &draft::Bundle::Keep(Vec::new())).await
+            let _turn = writes.lock().await;
+            let keeping = local.clone();
+            let worker = core.clone();
+            let owner = account.clone();
+            let _ =
+                tokio::task::spawn_blocking(move || pending::keep(&worker, &owner, &keeping)).await;
+            let result = pending::persist(&core, &account, &local, &bundle).await;
+            let mut doc = local.doc.clone();
+            if let Ok(saved) = &result {
+                doc.attachments = saved.metas.clone();
+            }
+            drafts_core::upsert_local(
+                &core,
+                &account,
+                drafts_core::row_from_doc(&local.draft_id, &doc, result.is_err()),
+            );
+            result
         });
         let task = cx.spawn(async move |this, cx| {
             let result = work.await;
             this.update(cx, |this, cx| {
                 this.saving = false;
                 match result {
-                    Ok(Ok(_)) => {
+                    Ok(Ok(saved)) => {
                         this.failed = false;
                         this.last_key = key;
+                        this.bundle_sig = sig;
+                        this.bundle_metas = saved.metas;
                     }
                     Ok(Err(err)) => {
                         tracing::warn!("compose: draft not saved: {err}");
@@ -1501,39 +1716,50 @@ impl Compose {
     pub(super) fn discard(&mut self, cx: &mut Context<Self>) {
         self.confirm_discard = false;
         self.attachments.update(cx, |a, _| a.cancel_all());
-        if let Some(id) = self.draft_id.take() {
-            let core = core(cx);
-            let account = self.account_id.clone();
-            Self::runtime(cx).spawn(async move {
-                let _ = draft::delete(&core, &account, &id).await;
-            });
-        }
+        self.forget_draft(cx);
         self.last_key = self.key(cx);
         cx.emit(ComposeEvent::Close);
     }
 
     fn flush_on_release(&mut self, cx: &mut App) {
         self.attachments.update(cx, |a, _| a.cancel_all());
-        if self.load != DraftLoad::Ready || self.sending || self.saving {
-            return;
-        }
-        let key = self.key(cx);
-        let worth = self.worth(cx);
-        if key == self.last_key
-            || (self.draft_id.is_none() && self.attachments.read(cx).is_empty() && !worth)
-        {
-            return;
-        }
-        let id = self.draft_id.clone().unwrap_or_else(new_draft_id);
-        let doc = self.doc(cx);
         let core = core(cx);
+        let releasing = self.draft_id.clone();
+        let dirty = self.load == DraftLoad::Ready
+            && !self.sending
+            && !self.saving
+            && self.key(cx) != self.last_key;
+        let local = if dirty { self.local_copy(cx) } else { None };
         let account = self.account_id.clone();
+        let Some(local) = local else {
+            if let Some(id) = releasing {
+                core.drafts().release(&account, &id);
+            }
+            return;
+        };
+        let (bundle, _) = self.bundle_plan(cx);
+        let writes = self.writes.clone();
         Self::runtime(cx).spawn(async move {
-            if let Err(err) =
-                draft::save(&core, &account, &id, &doc, &draft::Bundle::Keep(Vec::new())).await
-            {
+            let _turn = writes.lock().await;
+            let keeping = local.clone();
+            let worker = core.clone();
+            let owner = account.clone();
+            let _ =
+                tokio::task::spawn_blocking(move || pending::keep(&worker, &owner, &keeping)).await;
+            let result = pending::persist(&core, &account, &local, &bundle).await;
+            if let Err(err) = &result {
                 tracing::warn!("compose: draft not saved on close: {err}");
             }
+            let mut doc = local.doc.clone();
+            if let Ok(saved) = &result {
+                doc.attachments = saved.metas.clone();
+            }
+            drafts_core::upsert_local(
+                &core,
+                &account,
+                drafts_core::row_from_doc(&local.draft_id, &doc, result.is_err()),
+            );
+            core.drafts().release(&account, &local.draft_id);
         });
     }
 }
