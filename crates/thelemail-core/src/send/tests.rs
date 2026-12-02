@@ -10,6 +10,7 @@ use crate::api::ApiError;
 use crate::compose::signature::{ImageSource, OpenedImage, pack_body_for_send};
 
 mod flow;
+mod submission;
 
 const VECTORS: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),

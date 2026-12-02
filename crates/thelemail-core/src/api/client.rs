@@ -4,7 +4,7 @@ use base64::Engine;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use sha2::{Digest, Sha256};
-use thelemail_api::{ApiRequest, ApiResponse, Net};
+use thelemail_api::{ApiRequest, ApiResponse, Net, UploadBegin, UploadTarget};
 
 use super::auth::Auth;
 use super::error::{ApiError, ErrorCode};
@@ -12,6 +12,7 @@ use super::error::{ApiError, ErrorCode};
 pub const CLIENT_HEADER: &str = "X-Client";
 pub const CLIENT: &str = "desktop";
 const STEP_UP_GRANT: &str = "X-Step-Up-Grant";
+const UPLOAD_CHUNK_BYTES: usize = 4 * 1024 * 1024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Method {
@@ -276,6 +277,77 @@ impl<'a> Api<'a> {
                     self.auth.lifecycle_error(account_id);
                 }
                 _ => {}
+            }
+            return Err(err);
+        }
+    }
+
+    pub async fn upload(
+        &self,
+        account_id: &str,
+        target: UploadTarget,
+        path: &str,
+        content_type: &str,
+        bytes: &[u8],
+    ) -> Result<Response, ApiError> {
+        crate::ids::account_id(account_id).map_err(|_| ApiError::Request)?;
+        if !path.starts_with('/') || path.starts_with("//") {
+            return Err(ApiError::Request);
+        }
+        let base = match target {
+            UploadTarget::Api => &self.net.config().api_base,
+            UploadTarget::Submission => &self.net.config().submission_base,
+        };
+        let url = format!("{base}{}", &path[1..]);
+        let mut renewed = false;
+        loop {
+            let token = self.auth.fresh(self.net, account_id).await?;
+            let headers = HashMap::from([
+                (CLIENT_HEADER.to_owned(), CLIENT.to_owned()),
+                ("X-Device-Id".to_owned(), self.auth.device(account_id)),
+                ("X-Account-Id".to_owned(), account_id.to_owned()),
+                (
+                    "Authorization".to_owned(),
+                    format!("Bearer {}", token.access.as_str()),
+                ),
+                ("Content-Type".to_owned(), content_type.to_owned()),
+            ]);
+            let id = self.net.upload_begin(UploadBegin {
+                url: url.clone(),
+                target,
+                size: bytes.len() as u64,
+                headers,
+            })?;
+            for chunk in bytes.chunks(UPLOAD_CHUNK_BYTES) {
+                if let Err(err) = self.net.upload_chunk(&id, chunk.to_vec()).await {
+                    self.net.upload_abort(&id);
+                    return Err(err.into());
+                }
+            }
+            let resp = self.net.upload_finish(&id).await?;
+            if (200..300).contains(&resp.status) {
+                return Ok(Response {
+                    status: resp.status,
+                    headers: resp.headers,
+                    body: resp.body.unwrap_or_default(),
+                });
+            }
+            let err = ApiError::from_status(
+                resp.status,
+                header(&resp, "retry-after"),
+                resp.body.as_deref(),
+            );
+            if resp.status == 401 && !renewed {
+                renewed = true;
+                match self
+                    .auth
+                    .renew_after_unauthorized(self.net, account_id, token.generation)
+                    .await
+                {
+                    Ok(()) => continue,
+                    Err(ApiError::SessionLost) => return Err(ApiError::SessionLost),
+                    Err(_) => return Err(err),
+                }
             }
             return Err(err);
         }

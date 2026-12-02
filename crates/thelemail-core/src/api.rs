@@ -15,6 +15,7 @@ pub mod scheduled;
 pub mod send;
 pub mod session;
 pub mod signatures;
+pub mod submission;
 pub(crate) mod wire;
 
 pub use auth::{Auth, REFRESH_SKEW, ReauthHandler, Token};

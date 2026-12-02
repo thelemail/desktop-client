@@ -4,6 +4,7 @@ pub mod internal;
 pub mod keys;
 pub mod preview;
 pub mod resolve;
+pub mod submission;
 
 #[cfg(test)]
 mod tests;
