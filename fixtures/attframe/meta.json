@@ -6,7 +6,8 @@
 			"contentType": "application/pdf",
 			"disposition": "attachment"
 		},
-		"payloadLen": 5
+		"payloadLen": 5,
+		"payloadB64": "AQIDBAU="
 	},
 	{
 		"name": "inline-cid",
@@ -16,7 +17,8 @@
 			"disposition": "inline",
 			"contentId": "logo@thelemail"
 		},
-		"payloadLen": 1024
+		"payloadLen": 1024,
+		"payloadB64": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBw=="
 	},
 	{
 		"name": "unicode-name",
@@ -25,6 +27,29 @@
 			"contentType": "text/plain; charset=utf-8",
 			"disposition": "attachment"
 		},
-		"payloadLen": 7
+		"payloadLen": 7,
+		"payloadB64": "Y29udGVudQ=="
+	},
+	{
+		"name": "upload-digest",
+		"header": {
+			"filename": "scan.jpg",
+			"contentType": "image/jpeg",
+			"disposition": "inline",
+			"contentId": "scan-1@thelemail.local",
+			"plaintextSha256": "q7xv0Wc2bHkwqQ9FTBj1yJ1M3sDZp0F6cY2k8bqzI4Q="
+		},
+		"payloadLen": 6,
+		"payloadB64": "/9j/4AAQ"
+	},
+	{
+		"name": "escaped-name",
+		"header": {
+			"filename": "quote \"x\"\\back\tslash.txt",
+			"contentType": "text/plain",
+			"disposition": "attachment"
+		},
+		"payloadLen": 0,
+		"payloadB64": ""
 	}
 ]

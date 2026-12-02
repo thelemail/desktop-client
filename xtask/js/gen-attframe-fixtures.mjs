@@ -26,6 +26,26 @@ const cases = [
 			disposition: 'attachment'
 		},
 		payload: new TextEncoder().encode('contenu')
+	},
+	{
+		name: 'upload-digest',
+		header: {
+			filename: 'scan.jpg',
+			contentType: 'image/jpeg',
+			disposition: 'inline',
+			contentId: 'scan-1@thelemail.local',
+			plaintextSha256: 'q7xv0Wc2bHkwqQ9FTBj1yJ1M3sDZp0F6cY2k8bqzI4Q='
+		},
+		payload: new Uint8Array([255, 216, 255, 224, 0, 16])
+	},
+	{
+		name: 'escaped-name',
+		header: {
+			filename: 'quote "x"\\back\tslash.txt',
+			contentType: 'text/plain',
+			disposition: 'attachment'
+		},
+		payload: new Uint8Array(0)
 	}
 ];
 
@@ -33,7 +53,12 @@ const meta = [];
 for (const c of cases) {
 	const frame = build(c.header, c.payload);
 	writeFileSync(new URL(`${c.name}.bin`, dir), Buffer.from(frame));
-	meta.push({ ...c, payloadLen: c.payload.byteLength, payload: undefined });
+	meta.push({
+		...c,
+		payloadLen: c.payload.byteLength,
+		payload: undefined,
+		payloadB64: Buffer.from(c.payload).toString('base64')
+	});
 }
 writeFileSync(new URL('meta.json', dir), JSON.stringify(meta, null, '\t') + '\n');
 console.log(`wrote ${cases.length} frames`);
