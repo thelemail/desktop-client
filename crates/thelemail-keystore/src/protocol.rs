@@ -427,8 +427,16 @@ pub struct EncryptToKeysArgs {
 #[derive(Debug, Serialize)]
 #[serde(untagged)]
 pub enum EncryptToKeysResponse {
-    Ok { ok: bool, armored: String },
-    Err { ok: bool, code: &'static str },
+    Ok {
+        ok: bool,
+        armored: String,
+    },
+    Err {
+        ok: bool,
+        code: &'static str,
+        #[serde(rename = "recipientIndex", skip_serializing_if = "Option::is_none")]
+        recipient_index: Option<usize>,
+    },
 }
 
 #[derive(Debug, Clone, Deserialize)]

@@ -22,6 +22,28 @@ fn b64() -> base64::engine::GeneralPurpose {
     base64::engine::general_purpose::STANDARD
 }
 
+struct EncryptFailure {
+    code: &'static str,
+    recipient_index: Option<usize>,
+}
+
+impl EncryptFailure {
+    fn code(code: &'static str) -> Self {
+        Self {
+            code,
+            recipient_index: None,
+        }
+    }
+}
+
+fn external_profile_index(message: &str) -> Option<usize> {
+    message
+        .strip_prefix("external_profile_required: recipient ")?
+        .trim()
+        .parse()
+        .ok()
+}
+
 fn trust<T: DeserializeOwned>(family: Family, request: &impl Serialize) -> Result<T, TrustError> {
     thelemail_trust::call(family, request)
 }
@@ -1657,10 +1679,10 @@ impl Keystore {
         sign: bool,
         alias_id: Option<&str>,
         (armor, scope): (bool, MailScope),
-    ) -> Result<Encrypted, &'static str> {
+    ) -> Result<Encrypted, EncryptFailure> {
         let signer = self
             .signer_for(account_id, sign, alias_id)
-            .map_err(|_| "locked")?;
+            .map_err(|_| EncryptFailure::code("locked"))?;
         trust::<Encrypted>(
             Family::Mail,
             &json!({
@@ -1674,11 +1696,16 @@ impl Keystore {
                 "armor": armor,
             }),
         )
-        .map_err(|_| {
-            if self.unlocked(account_id) {
-                "invalid_recipient_key"
-            } else {
-                "locked"
+        .map_err(|err| {
+            if !self.unlocked(account_id) {
+                return EncryptFailure::code("locked");
+            }
+            match external_profile_index(err.message()) {
+                Some(index) => EncryptFailure {
+                    code: "external_profile_required",
+                    recipient_index: Some(index),
+                },
+                None => EncryptFailure::code("invalid_recipient_key"),
             }
         })
     }
@@ -1701,7 +1728,10 @@ impl Keystore {
                 ok: false,
                 code: "invalid_recipient_key",
             },
-            Err(code) => EncryptResponse::Err { ok: false, code },
+            Err(failure) => EncryptResponse::Err {
+                ok: false,
+                code: failure.code,
+            },
         }
     }
 
@@ -1710,12 +1740,14 @@ impl Keystore {
             return EncryptToKeysResponse::Err {
                 ok: false,
                 code: "locked",
+                recipient_index: None,
             };
         }
         if args.recipient_public_keys_armored.is_empty() {
             return EncryptToKeysResponse::Err {
                 ok: false,
                 code: "no_recipients",
+                recipient_index: None,
             };
         }
         let encrypted = self.encrypt_with(
@@ -1731,8 +1763,13 @@ impl Keystore {
             Ok(None) => EncryptToKeysResponse::Err {
                 ok: false,
                 code: "invalid_recipient_key",
+                recipient_index: None,
             },
-            Err(code) => EncryptToKeysResponse::Err { ok: false, code },
+            Err(failure) => EncryptToKeysResponse::Err {
+                ok: false,
+                code: failure.code,
+                recipient_index: failure.recipient_index,
+            },
         }
     }
 
