@@ -37,6 +37,7 @@ thelemail-state = { path = "../thelemail-state" }
 thelemail-trust = { path = "../thelemail-trust" }
 thiserror.workspace = true
 tokio = { workspace = true }
+tokio-util.workspace = true
 tracing.workspace = true
 url.workspace = true
 uuid = { workspace = true, features = ["v4"] }

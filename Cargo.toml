@@ -37,6 +37,7 @@ resvg = { version = "0.46", default-features = false, features = ["text", "syste
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream", "cookies"] }
 reqwest_cookie_store = "0.9"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+tokio-util = "0.7.19"
 url = "2"
 web_atoms = "0.3.0"
 writeable = "0.6.4"

@@ -9251,6 +9251,7 @@ dependencies = [
  "thelemail-trust",
  "thiserror 2.0.20",
  "tokio",
+ "tokio-util",
  "tracing",
  "url",
  "uuid",
