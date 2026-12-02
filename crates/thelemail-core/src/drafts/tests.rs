@@ -286,3 +286,55 @@ async fn a_discard_drops_the_row_at_once_and_brings_it_back_if_the_server_refuse
             .any(|s| s.method == "DELETE" && s.path == "/v1/drafts/gone")
     );
 }
+
+#[tokio::test]
+async fn reopening_prefers_the_newer_local_copy_even_when_the_server_never_saw_it() {
+    use crate::directory::tests::{rig, unlock};
+    use crate::stub::error;
+
+    let (_stub, core, account) = rig(|_, _| error("404 Not Found", "not_found")).await;
+    unlock(&core, &account);
+    assert!(matches!(
+        pending::reopen(&core, &account, "d-1").await,
+        Err(doc::DraftError::Api(_))
+    ));
+    pending::keep(&core, &account, &local("d-1", "Only on this Mac", 5)).unwrap();
+    let back = pending::reopen(&core, &account, "d-1")
+        .await
+        .expect("reopened");
+    assert!(back.unsaved);
+    assert_eq!(back.doc.subject, "Only on this Mac");
+    assert_eq!(back.files, pending::Files::None);
+}
+
+#[tokio::test]
+async fn changed_files_that_are_still_on_disk_come_back_unsaved() {
+    use crate::directory::tests::{rig, unlock};
+    use crate::stub::error;
+
+    let (_stub, core, account) = rig(|_, _| error("404 Not Found", "not_found")).await;
+    unlock(&core, &account);
+    let dir = tempfile::tempdir().expect("dir");
+    let path = dir.path().join("plan.txt");
+    std::fs::write(&path, b"plan").expect("write");
+    let mut draft = local("d-1", "With a file", 5);
+    draft.changed = true;
+    draft.files = Some(vec![pending::LocalFile {
+        path: path.clone(),
+        name: "plan.txt".into(),
+    }]);
+    pending::keep(&core, &account, &draft).unwrap();
+    let back = pending::reopen(&core, &account, "d-1")
+        .await
+        .expect("reopened");
+    let pending::Files::Unsaved(files) = back.files else {
+        panic!("files not reread")
+    };
+    assert_eq!(files[0].bytes.as_slice(), b"plan");
+    assert_eq!(files[0].content_type, "text/plain");
+    std::fs::remove_file(&path).expect("remove");
+    assert!(matches!(
+        pending::bundle_for(&draft).await,
+        doc::Bundle::Keep(_)
+    ));
+}

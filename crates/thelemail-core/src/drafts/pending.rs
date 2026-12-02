@@ -90,6 +90,16 @@ pub fn forget(core: &Core, account_id: &str, draft_id: &str) {
     }
 }
 
+pub fn get(core: &Core, account_id: &str, draft_id: &str) -> Option<Local> {
+    core.mirror()
+        .with_conn(account_id, |conn| {
+            stored::get(conn, draft_id).map_err(|e| e.to_string())
+        })
+        .ok()
+        .flatten()
+        .and_then(local)
+}
+
 pub fn all(core: &Core, account_id: &str) -> Vec<Local> {
     core.mirror()
         .with_conn(account_id, |conn| {
@@ -163,4 +173,91 @@ pub async fn recover(core: &Arc<Core>, account_id: &str) -> usize {
         }
     }
     saved
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Files {
+    None,
+    Saved(Vec<Source>),
+    Unsaved(Vec<Source>),
+    Unrestored(Vec<String>),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Reopened {
+    pub doc: DraftDoc,
+    pub files: Files,
+    pub unsaved: bool,
+}
+
+async fn server_files(
+    core: &Arc<Core>,
+    account_id: &str,
+    pointer: Option<&crate::api::messages::BlobPointer>,
+    metas: &[super::doc::DraftAttachmentMeta],
+) -> Files {
+    if metas.is_empty() {
+        return Files::None;
+    }
+    let names = || metas.iter().map(|m| m.filename.clone()).collect();
+    let Some(pointer) = pointer else {
+        return Files::Unrestored(names());
+    };
+    match super::bundle::restore(core, account_id, pointer, metas).await {
+        Ok(sources) => Files::Saved(sources),
+        Err(err) => {
+            tracing::debug!("drafts: attachments not restored: {err}");
+            Files::Unrestored(names())
+        }
+    }
+}
+
+pub async fn reopen(
+    core: &Arc<Core>,
+    account_id: &str,
+    draft_id: &str,
+) -> Result<Reopened, DraftError> {
+    let worker = core.clone();
+    let account = account_id.to_owned();
+    let id = draft_id.to_owned();
+    let waiting = tokio::task::spawn_blocking(move || get(&worker, &account, &id))
+        .await
+        .ok()
+        .flatten();
+    let server = super::doc::open(core, account_id, draft_id).await;
+    let Some(draft) = waiting else {
+        let opened = server?;
+        let files = server_files(
+            core,
+            account_id,
+            opened.bundle.as_ref(),
+            &opened.doc.attachments,
+        )
+        .await;
+        return Ok(Reopened {
+            doc: opened.doc,
+            files,
+            unsaved: false,
+        });
+    };
+    let pointer = server.ok().and_then(|o| o.bundle);
+    let fresh = match (&draft.files, draft.changed) {
+        (Some(files), true) => {
+            let files = files.clone();
+            tokio::task::spawn_blocking(move || reread(&files))
+                .await
+                .ok()
+                .flatten()
+        }
+        _ => None,
+    };
+    let files = match fresh {
+        Some(sources) => Files::Unsaved(sources),
+        None => server_files(core, account_id, pointer.as_ref(), &draft.doc.attachments).await,
+    };
+    Ok(Reopened {
+        doc: draft.doc,
+        files,
+        unsaved: true,
+    })
 }
