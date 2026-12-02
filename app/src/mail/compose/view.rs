@@ -851,6 +851,7 @@ impl Compose {
                     c.focus_to(window, cx);
                 }
                 InlineAction::Retry | InlineAction::Reload => c.retry_send(window, cx),
+                InlineAction::Update => crate::mail::open_latest_release(),
                 InlineAction::Unlock
                 | InlineAction::SignIn
                 | InlineAction::BackToDraft

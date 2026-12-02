@@ -36,6 +36,7 @@ fn glyph(kind: InlineKind) -> IconName {
         InlineKind::RateLimited | InlineKind::ScheduleUnsupported => IconName::Timer,
         InlineKind::Server => IconName::Server,
         InlineKind::Network => IconName::WifiSlash,
+        InlineKind::UpdateRequired => IconName::ArrowsRotate,
     }
 }
 
@@ -47,6 +48,7 @@ fn action_glyph(action: InlineAction) -> IconName {
         InlineAction::Retry => IconName::ArrowsRotate,
         InlineAction::Reload => IconName::RotateRight,
         InlineAction::GotIt => IconName::Timer,
+        InlineAction::Update => IconName::Download,
     }
 }
 
