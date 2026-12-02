@@ -9,8 +9,8 @@ mod postal_text;
 mod words;
 
 pub use address::{
-    ParsedMailbox, inside_mailbox, parse_address_list, parse_mailbox, sanitize_display_name,
-    split_address_list,
+    ParsedMailbox, inside_mailbox, is_email, parse_address_list, parse_mailbox,
+    sanitize_display_name, split_address_list,
 };
 pub use body::{
     BodyError, BodyOptions, InlinePart, InlineParts, MAX_EMBEDDED_MESSAGES, MAX_MIME_DEPTH,
