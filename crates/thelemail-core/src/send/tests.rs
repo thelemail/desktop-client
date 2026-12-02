@@ -13,6 +13,7 @@ mod external;
 mod flow;
 mod submission;
 mod vectors;
+mod view;
 
 const VECTORS: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),

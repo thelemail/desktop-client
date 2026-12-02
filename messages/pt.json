@@ -39,5 +39,7 @@
 	"desktop_attach_saved": "{name} guardado",
 	"desktop_attach_save_failed": "Não foi possível guardar {name}",
 	"desktop_attach_show_in_finder": "Mostrar no Finder",
-	"desktop_attach_show_in_folder": "Mostrar na pasta"
+	"desktop_attach_show_in_folder": "Mostrar na pasta",
+	"mail_send_err_unsupported_title": "A chave deste destinatário é demasiado antiga",
+	"mail_send_err_unsupported_text": "<code>{email}</code> usa um tipo de chave de cifragem mais antigo para o qual o Thelemail ainda não envia, por isso nada foi enviado. Remova o destinatário ou envie para outro endereço."
 }
