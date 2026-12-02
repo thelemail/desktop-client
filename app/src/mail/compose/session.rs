@@ -554,7 +554,7 @@ impl Compose {
         let task = cx.spawn_in(window, async move |this, cx| {
             let result = work.await;
             this.update_in(cx, |this, window, cx| match result {
-                Ok(Ok(doc)) => this.restore(doc, window, cx),
+                Ok(Ok(opened)) => this.restore(opened.doc, window, cx),
                 _ => {
                     this.load = DraftLoad::Failed;
                     cx.notify();
@@ -1422,8 +1422,9 @@ impl Compose {
         cx.notify();
         let core = core(cx);
         let account = self.account_id.clone();
-        let work =
-            Self::runtime(cx).spawn(async move { draft::save(&core, &account, &id, &doc).await });
+        let work = Self::runtime(cx).spawn(async move {
+            draft::save(&core, &account, &id, &doc, &draft::Bundle::Keep(Vec::new())).await
+        });
         let task = cx.spawn(async move |this, cx| {
             let result = work.await;
             this.update(cx, |this, cx| {
@@ -1528,7 +1529,9 @@ impl Compose {
         let core = core(cx);
         let account = self.account_id.clone();
         Self::runtime(cx).spawn(async move {
-            if let Err(err) = draft::save(&core, &account, &id, &doc).await {
+            if let Err(err) =
+                draft::save(&core, &account, &id, &doc, &draft::Bundle::Keep(Vec::new())).await
+            {
                 tracing::warn!("compose: draft not saved on close: {err}");
             }
         });

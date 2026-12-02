@@ -4,9 +4,13 @@ use serde::{Deserialize, Serialize};
 use thelemail_render::snippet_source;
 
 use crate::Core;
-use crate::api::drafts::{self as api, DraftRequest, DraftSummary};
+use crate::api::drafts::{
+    self as api, AttachmentsAction, AttachmentsChange, DraftRequest, DraftSummary,
+};
+use crate::api::messages::BlobPointer;
 use crate::api::{ApiError, Call};
 use crate::compose::contacts::RecipientChip;
+use crate::compose::upload::Source;
 use crate::send::SendError;
 use crate::send::dispatch::reload_account_keys;
 use crate::send::keys::{build_envelope, sender_key};
@@ -228,6 +232,27 @@ pub enum DraftError {
     Decrypt(&'static str),
     #[error("draft document")]
     Document,
+    #[error("draft attachments bundle")]
+    Bundle,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Bundle {
+    Keep(Vec<DraftAttachmentMeta>),
+    Clear,
+    Replace(Vec<Source>),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Saved {
+    pub summary: DraftSummary,
+    pub metas: Vec<DraftAttachmentMeta>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Opened {
+    pub doc: DraftDoc,
+    pub bundle: Option<BlobPointer>,
 }
 
 async fn put_once(
@@ -235,10 +260,44 @@ async fn put_once(
     account_id: &str,
     draft_id: &str,
     doc: &DraftDoc,
-) -> Result<DraftSummary, DraftError> {
+    bundle: &Bundle,
+) -> Result<Saved, DraftError> {
     let key = sender_key(core, account_id, None).await?;
-    let doc_bytes = serde_json::to_vec(doc).map_err(|_| DraftError::Document)?;
-    let preview = draft_preview(doc, jiff::Timestamp::now().as_millisecond());
+    let mut doc = doc.clone();
+    let attachments = match bundle {
+        Bundle::Keep(metas) => {
+            doc.attachments = metas.clone();
+            None
+        }
+        Bundle::Clear => {
+            doc.attachments.clear();
+            Some(AttachmentsChange {
+                action: AttachmentsAction::Clear,
+                upload_id: None,
+                count: None,
+            })
+        }
+        Bundle::Replace(sources) if sources.is_empty() => {
+            doc.attachments.clear();
+            Some(AttachmentsChange {
+                action: AttachmentsAction::Clear,
+                upload_id: None,
+                count: None,
+            })
+        }
+        Bundle::Replace(sources) => {
+            let (upload_id, metas) =
+                super::bundle::upload(core, account_id, draft_id, sources).await?;
+            doc.attachments = metas;
+            Some(AttachmentsChange {
+                action: AttachmentsAction::Replace,
+                upload_id: Some(upload_id),
+                count: Some(sources.len() as u32),
+            })
+        }
+    };
+    let doc_bytes = serde_json::to_vec(&doc).map_err(|_| DraftError::Document)?;
+    let preview = draft_preview(&doc, jiff::Timestamp::now().as_millisecond());
     let worker = core.clone();
     let account = account_id.to_owned();
     let sealed = tokio::task::spawn_blocking(move || {
@@ -256,8 +315,21 @@ async fn put_once(
     let req = DraftRequest {
         schema_version: DRAFT_SCHEMA_VERSION,
         sealed,
+        attachments,
     };
-    Ok(api::put(core.api(), account_id, draft_id, &req).await?)
+    let summary = api::put(core.api(), account_id, draft_id, &req).await?;
+    Ok(Saved {
+        summary,
+        metas: doc.attachments,
+    })
+}
+
+fn stale(err: &DraftError) -> bool {
+    match err {
+        DraftError::Send(SendError::AccountKeyStale) => true,
+        DraftError::Api(err) => matches!(SendError::from_api(err), SendError::AccountKeyStale),
+        _ => false,
+    }
 }
 
 pub async fn save(
@@ -265,17 +337,12 @@ pub async fn save(
     account_id: &str,
     draft_id: &str,
     doc: &DraftDoc,
-) -> Result<DraftSummary, DraftError> {
-    let saved = match put_once(core, account_id, draft_id, doc).await {
-        Err(DraftError::Send(SendError::AccountKeyStale)) => {
+    bundle: &Bundle,
+) -> Result<Saved, DraftError> {
+    let saved = match put_once(core, account_id, draft_id, doc, bundle).await {
+        Err(err) if stale(&err) => {
             reload_account_keys(core, account_id).await?;
-            put_once(core, account_id, draft_id, doc).await
-        }
-        Err(DraftError::Api(err))
-            if matches!(SendError::from_api(&err), SendError::AccountKeyStale) =>
-        {
-            reload_account_keys(core, account_id).await?;
-            put_once(core, account_id, draft_id, doc).await
+            put_once(core, account_id, draft_id, doc, bundle).await
         }
         other => other,
     }?;
@@ -295,7 +362,7 @@ pub async fn open(
     core: &Arc<Core>,
     account_id: &str,
     draft_id: &str,
-) -> Result<DraftDoc, DraftError> {
+) -> Result<Opened, DraftError> {
     let detail = api::get(core.api(), account_id, draft_id).await?;
     let url = core
         .net()
@@ -315,7 +382,11 @@ pub async fn open(
     .await
     .map_err(|_| DraftError::Decrypt("locked"))?
     .map_err(DraftError::Decrypt)?;
-    parse_doc(&plain)
+    let doc = parse_doc(&plain)?;
+    let bundle = detail
+        .attachments_bundle
+        .filter(|_| !doc.attachments.is_empty());
+    Ok(Opened { doc, bundle })
 }
 
 pub async fn delete(core: &Arc<Core>, account_id: &str, draft_id: &str) -> Result<(), DraftError> {

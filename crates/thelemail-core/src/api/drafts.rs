@@ -44,6 +44,42 @@ pub async fn list(
 pub struct DraftRequest {
     pub schema_version: u32,
     pub sealed: SendEnvelope,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub attachments: Option<AttachmentsChange>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AttachmentsAction {
+    Keep,
+    Replace,
+    Clear,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AttachmentsChange {
+    pub action: AttachmentsAction,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub upload_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub count: Option<u32>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BundleUploadRequest {
+    pub ciphertext_size_bytes: u64,
+    pub ciphertext_sha256: String,
+    pub key_fingerprint: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BundleUploadGrant {
+    pub upload_id: String,
+    pub put_path: String,
+    pub expires_at: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -88,4 +124,14 @@ pub async fn put(
 
 pub async fn delete(api: Api<'_>, account_id: &str, id: &str) -> Result<(), ApiError> {
     api.empty(account_id, Call::delete(draft_path(id))).await
+}
+
+pub async fn bundle_upload(
+    api: Api<'_>,
+    account_id: &str,
+    id: &str,
+    req: &BundleUploadRequest,
+) -> Result<BundleUploadGrant, ApiError> {
+    let path = format!("{}/attachments/upload", draft_path(id));
+    api.json(account_id, Call::post(path).json(req)).await
 }

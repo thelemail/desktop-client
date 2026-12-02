@@ -169,8 +169,10 @@ async fn a_saved_draft_is_sealed_to_the_account_and_opens_back_to_the_same_docum
     unlock(&core, &account);
     confirm(&core, &account);
 
-    let saved = save(&core, &account, "d-1", &doc()).await.expect("saved");
-    assert_eq!(saved.id, "d-1");
+    let saved = save(&core, &account, "d-1", &doc(), &Bundle::Keep(Vec::new()))
+        .await
+        .expect("saved");
+    assert_eq!(saved.summary.id, "d-1");
     let put = stub
         .requests()
         .into_iter()
@@ -199,6 +201,143 @@ async fn a_saved_draft_is_sealed_to_the_account_and_opens_back_to_the_same_docum
     .expect("preview json");
     assert_eq!(preview["subject"], "Lunch");
     assert_eq!(sealed["attachments"], serde_json::json!([]));
+    assert!(body.get("attachments").is_none());
+}
+
+#[tokio::test]
+async fn a_replaced_bundle_is_uploaded_sealed_and_named_in_the_save() {
+    use std::sync::Arc;
+
+    use base64::Engine as _;
+    use base64::engine::general_purpose::STANDARD;
+    use thelemail_mime::Disposition;
+
+    use crate::directory::tests::{rig, unlock};
+    use crate::send::tests::flow::confirm;
+    use crate::stub::{error, json as reply};
+
+    let (stub, core, account) = rig(|seen, _| match (seen.method.as_str(), seen.path.as_str()) {
+        ("POST", "/v1/drafts/d-2/attachments/upload") => reply(
+            "200 OK",
+            r#"{"uploadId":"u-9","putPath":"/v1/drafts/d-2/attachments/uploads/u-9","expiresAt":"2026-12-02T11:00:00Z"}"#,
+        ),
+        ("PUT", "/v1/drafts/d-2/attachments/uploads/u-9") => reply("200 OK", "{}"),
+        ("PUT", "/v1/drafts/d-2") => reply(
+            "200 OK",
+            r#"{"id":"d-2","updatedAt":"2026-12-02T10:00:00Z","attachmentCount":2}"#,
+        ),
+        _ => error("404 Not Found", "not_found"),
+    })
+    .await;
+    unlock(&core, &account);
+    confirm(&core, &account);
+
+    let files = vec![
+        Source {
+            filename: "a.txt".into(),
+            content_type: "text/plain".into(),
+            disposition: Disposition::Attachment,
+            content_id: None,
+            bytes: Arc::new(b"abc".to_vec()),
+        },
+        Source {
+            filename: String::new(),
+            content_type: "image/png".into(),
+            disposition: Disposition::Inline,
+            content_id: Some("img-1@thelemail".into()),
+            bytes: Arc::new(vec![1, 2, 3, 4]),
+        },
+    ];
+    let saved = save(
+        &core,
+        &account,
+        "d-2",
+        &doc(),
+        &Bundle::Replace(files.clone()),
+    )
+    .await
+    .expect("saved");
+    assert_eq!(saved.metas.len(), 2);
+    assert_eq!(saved.metas[1].filename, "attachment");
+
+    let requests = stub.requests();
+    let grant = requests.iter().find(|s| s.method == "POST").expect("grant");
+    let grant: serde_json::Value = serde_json::from_str(&grant.body).expect("grant body");
+    let blob = requests
+        .iter()
+        .find(|s| s.path.ends_with("/uploads/u-9"))
+        .expect("blob");
+    assert_eq!(
+        grant["ciphertextSizeBytes"].as_u64(),
+        Some(blob.bytes.len() as u64)
+    );
+    assert_eq!(
+        grant["ciphertextSha256"],
+        crate::send::keys::sha256_b64(&blob.bytes)
+    );
+    let plain = core
+        .keystore()
+        .decrypt_bytes(&account, &blob.bytes, None)
+        .expect("bundle decrypts");
+    let back = super::super::bundle::unpack(&plain, &saved.metas).expect("unpack");
+    assert_eq!(back[0], files[0]);
+    assert_eq!(back[1].bytes, files[1].bytes);
+    assert_eq!(back[1].content_id, files[1].content_id);
+
+    let put = requests
+        .iter()
+        .find(|s| s.method == "PUT" && s.path == "/v1/drafts/d-2")
+        .expect("put");
+    let body: serde_json::Value = serde_json::from_str(&put.body).expect("request");
+    assert_eq!(
+        body["attachments"],
+        serde_json::json!({"action":"replace","uploadId":"u-9","count":2})
+    );
+    let cipher = STANDARD
+        .decode(body["sealed"]["encryptedBody"].as_str().expect("body"))
+        .expect("b64");
+    let doc_back = parse_doc(
+        &core
+            .keystore()
+            .decrypt_bytes(&account, &cipher, None)
+            .expect("doc"),
+    )
+    .expect("doc json");
+    assert_eq!(doc_back.attachments, saved.metas);
+}
+
+#[tokio::test]
+async fn clearing_every_file_sends_a_clear_and_an_empty_doc_list() {
+    use crate::directory::tests::{rig, unlock};
+    use crate::send::tests::flow::confirm;
+    use crate::stub::{error, json as reply};
+
+    let (stub, core, account) = rig(|seen, _| match (seen.method.as_str(), seen.path.as_str()) {
+        ("PUT", "/v1/drafts/d-3") => reply(
+            "200 OK",
+            r#"{"id":"d-3","updatedAt":"2026-12-02T10:00:00Z","attachmentCount":0}"#,
+        ),
+        _ => error("404 Not Found", "not_found"),
+    })
+    .await;
+    unlock(&core, &account);
+    confirm(&core, &account);
+    for bundle in [Bundle::Clear, Bundle::Replace(Vec::new())] {
+        let saved = save(&core, &account, "d-3", &doc(), &bundle)
+            .await
+            .expect("saved");
+        assert!(saved.metas.is_empty());
+    }
+    let puts: Vec<serde_json::Value> = stub
+        .requests()
+        .iter()
+        .filter(|s| s.method == "PUT")
+        .map(|s| serde_json::from_str(&s.body).expect("body"))
+        .collect();
+    assert_eq!(puts.len(), 2);
+    for body in puts {
+        assert_eq!(body["attachments"], serde_json::json!({"action":"clear"}));
+    }
 }
 
 #[tokio::test]
@@ -207,6 +346,10 @@ async fn a_locked_account_cannot_save_a_draft() {
     use crate::stub::error;
 
     let (stub, core, account) = rig(|_, _| error("404 Not Found", "not_found")).await;
-    assert!(save(&core, &account, "d-1", &doc()).await.is_err());
+    assert!(
+        save(&core, &account, "d-1", &doc(), &Bundle::Keep(Vec::new()))
+            .await
+            .is_err()
+    );
     assert!(stub.requests().iter().all(|s| s.method != "PUT"));
 }

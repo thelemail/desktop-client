@@ -412,8 +412,10 @@ fn large_attachments_and_a_pasted_image_arrive_intact() {
 #[test]
 #[ignore = "requires a local backend, two dev accounts and a devroot build with the local directory key"]
 fn a_draft_saves_reopens_and_deletes() {
+    use thelemail_core::compose::upload::Source;
+    use thelemail_core::drafts::bundle::restore;
     use thelemail_core::drafts::doc::{
-        DRAFT_DOC_VERSION, DraftDoc, DraftFrom, DraftRecipient, delete, new_draft_id,
+        Bundle, DRAFT_DOC_VERSION, DraftDoc, DraftFrom, DraftRecipient, delete, new_draft_id,
         open as reopen, save,
     };
     let rt = tokio::runtime::Runtime::new().expect("runtime");
@@ -444,12 +446,60 @@ fn a_draft_saves_reopens_and_deletes() {
         reply: None,
         attachments: Vec::new(),
     };
-    rt.block_on(save(&ada.core, &ada.account.account_id, &id, &doc))
+    let files = vec![
+        Source {
+            filename: "notes.txt".into(),
+            content_type: "text/plain".into(),
+            disposition: thelemail_mime::Disposition::Attachment,
+            content_id: None,
+            bytes: std::sync::Arc::new(b"draft notes".to_vec()),
+        },
+        Source {
+            filename: "dot.png".into(),
+            content_type: "image/png".into(),
+            disposition: thelemail_mime::Disposition::Inline,
+            content_id: Some("dot@thelemail".into()),
+            bytes: std::sync::Arc::new(vec![137, 80, 78, 71]),
+        },
+    ];
+    let saved = rt
+        .block_on(save(
+            &ada.core,
+            &ada.account.account_id,
+            &id,
+            &doc,
+            &Bundle::Replace(files.clone()),
+        ))
         .expect("draft saves");
+    assert_eq!(saved.metas.len(), 2);
     let back = rt
         .block_on(reopen(&ada.core, &ada.account.account_id, &id))
         .expect("draft reopens");
-    assert_eq!(back, doc);
+    assert_eq!(back.doc.subject, doc.subject);
+    assert_eq!(back.doc.attachments, saved.metas);
+    let pointer = back.bundle.expect("bundle pointer");
+    let restored = rt
+        .block_on(restore(
+            &ada.core,
+            &ada.account.account_id,
+            &pointer,
+            &back.doc.attachments,
+        ))
+        .expect("bundle restores");
+    assert_eq!(restored, files);
+    rt.block_on(save(
+        &ada.core,
+        &ada.account.account_id,
+        &id,
+        &doc,
+        &Bundle::Clear,
+    ))
+    .expect("draft clears its bundle");
+    let cleared = rt
+        .block_on(reopen(&ada.core, &ada.account.account_id, &id))
+        .expect("draft reopens");
+    assert_eq!(cleared.doc, doc);
+    assert!(cleared.bundle.is_none());
     rt.block_on(delete(&ada.core, &ada.account.account_id, &id))
         .expect("draft deletes");
 }

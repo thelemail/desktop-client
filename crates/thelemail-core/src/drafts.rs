@@ -1,3 +1,4 @@
+pub mod bundle;
 pub mod doc;
 
 use std::sync::Arc;
