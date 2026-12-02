@@ -345,6 +345,60 @@ async fn a_missing_account_is_external_and_an_internal_approval_is_a_downgrade()
 }
 
 #[tokio::test]
+async fn an_address_with_a_directory_pin_is_never_sent_in_the_clear() {
+    let (stub, core, account) = rig(|seen, _| match seen.path.as_str() {
+        "/v1/accounts/lookup" => error("404 Not Found", "not_found"),
+        _ => error("500 Internal Server Error", "internal_error"),
+    })
+    .await;
+    unlock(&core, &account);
+    core.mirror()
+        .with_conn(&account, |c| {
+            thelemail_store::directory::upsert_seen(
+                c,
+                thelemail_store::directory::Pins::Contacts,
+                &thelemail_store::directory::SeenRecord {
+                    address: "nora@thelemail.test".into(),
+                    version: 3,
+                    key_fingerprint: "ab".repeat(32),
+                    account_id: Some("acct-nora".into()),
+                    first_seen_at: 1,
+                    last_seen_at: 1,
+                    pq_key_fingerprint: None,
+                    identity: None,
+                },
+            )
+            .map_err(|e| e.to_string())
+        })
+        .unwrap();
+    let sending = SendingAccount {
+        account_id: account.clone(),
+        email: "ada@thelemail.test".into(),
+        full_name: None,
+    };
+    let input = ComposeInput {
+        to: vec![Party::new("", "nora@thelemail.test")],
+        subject: "x".into(),
+        ..ComposeInput::default()
+    };
+    let approved = DispatchOptions {
+        approved: Some(HashMap::from([(
+            "nora@thelemail.test".to_owned(),
+            crate::trust::enc::Approved::Cleartext,
+        )])),
+        ..DispatchOptions::default()
+    };
+    assert_eq!(
+        dispatch_send(&core, &sending, &input, &approved).await,
+        Err(SendError::EncryptionDowngrade {
+            address: "nora@thelemail.test".into()
+        })
+    );
+    assert_eq!(stub.hits("/v1/submission/intents"), 0);
+    assert_eq!(stub.hits("/v1/external-keys/lookup"), 0);
+}
+
+#[tokio::test]
 async fn nobody_to_send_to_is_refused_before_any_request() {
     let (stub, core, account) = rig(|_, _| error("500 Internal Server Error", "x")).await;
     let sending = SendingAccount {

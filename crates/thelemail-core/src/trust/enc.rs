@@ -137,6 +137,11 @@ async fn resolve(core: &Core, account_id: &str, email: &str) -> EncStatus {
     .await
     {
         Ok(_) => return EncStatus::Internal,
+        Err(ApiError::NotFound(_))
+            if crate::directory::has_pin(core, account_id, &canonical(email)) =>
+        {
+            return EncStatus::Failed;
+        }
         Err(ApiError::NotFound(_)) => {}
         Err(_) => return EncStatus::Failed,
     }

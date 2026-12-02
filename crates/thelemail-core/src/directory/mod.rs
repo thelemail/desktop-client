@@ -129,6 +129,10 @@ fn pinned(core: &Core, account_id: &str, address: &str) -> Option<SeenRecord> {
         .flatten()
 }
 
+pub(crate) fn has_pin(core: &Core, account_id: &str, address: &str) -> bool {
+    pinned(core, account_id, address).is_some()
+}
+
 fn accepted_tree_size(core: &Core, account_id: &str) -> Option<u64> {
     let policy = tlog::policy()?;
     core.mirror()
