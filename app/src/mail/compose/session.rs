@@ -1743,6 +1743,23 @@ impl Compose {
         }
     }
 
+    fn settle_local(&self, cx: &App) {
+        let Some(id) = self.draft_id.clone() else {
+            return;
+        };
+        let core = core(cx);
+        let account = self.account_id.clone();
+        let writes = self.writes.clone();
+        let revision = pending::revision();
+        Self::runtime(cx).spawn(async move {
+            let _turn = writes.lock().await;
+            let _ = tokio::task::spawn_blocking(move || {
+                pending::settle(&core, &account, &id, revision)
+            })
+            .await;
+        });
+    }
+
     pub(super) fn persist(&mut self, cx: &mut Context<Self>) {
         if self.saving {
             self.again = true;
@@ -1753,6 +1770,7 @@ impl Compose {
             return;
         }
         if self.key(cx) == self.last_key {
+            self.settle_local(cx);
             self.resolve_waiters();
             return;
         }

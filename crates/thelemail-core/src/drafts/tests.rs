@@ -350,6 +350,44 @@ async fn reopening_prefers_the_newer_local_copy_even_when_the_server_never_saw_i
     assert_eq!(back.files, pending::Files::None);
 }
 
+#[test]
+fn files_not_kept_on_disk_come_back_from_the_server_save_with_its_own_list() {
+    let meta = |name: &str| doc::DraftAttachmentMeta {
+        filename: name.into(),
+        mime: "application/octet-stream".into(),
+        size: 3,
+        disposition: "attachment".into(),
+        content_id: None,
+        offset: 0,
+        length: 3,
+    };
+    let pointer = crate::api::messages::BlobPointer {
+        path: "/v1/drafts/d-1/attachments".into(),
+        size_bytes: 3,
+        sha256: None,
+        key_fingerprint: None,
+    };
+    let mut server = doc("Forwarded");
+    server.attachments = vec![meta("survey.bin"), meta("notes.pdf")];
+    let mut mine = doc("Forwarded");
+    assert_eq!(
+        pending::adopt_server_files(
+            &mut mine,
+            Some(doc::Opened {
+                doc: server.clone(),
+                bundle: Some(pointer.clone()),
+            }),
+        ),
+        Some(pointer)
+    );
+    assert_eq!(mine.attachments, server.attachments);
+
+    let mut offline = doc("Forwarded");
+    offline.attachments = vec![meta("plan.txt")];
+    assert_eq!(pending::adopt_server_files(&mut offline, None), None);
+    assert_eq!(offline.attachments, vec![meta("plan.txt")]);
+}
+
 #[tokio::test]
 async fn changed_files_that_are_still_on_disk_come_back_unsaved() {
     use crate::directory::tests::{rig, unlock};
