@@ -1,7 +1,7 @@
 use base64::Engine as _;
 use serde::Deserialize;
 use serde_json::Value;
-use thelemail_keystore::{AccountKeyList, Keystore, LoadAccountKeysArgs};
+use thelemail_keystore::{AccountKeyList, Keystore, LoadAccountKeysArgs, LoadAccountKeysResponse};
 
 use crate::Core;
 use crate::api::{Api, Call};
@@ -128,7 +128,11 @@ pub async fn verify(api: Api<'_>, ks: &Keystore, account_id: &str) -> Result<Out
     };
     let list: AccountKeyList = serde_json::from_value(keys)
         .map_err(|_| refuse("account key list is malformed".to_owned()))?;
-    ks.load_account_keys(LoadAccountKeysArgs::from_list(account_id, list));
+    if let LoadAccountKeysResponse::Err { code, .. } =
+        ks.load_account_keys(LoadAccountKeysArgs::from_list(account_id, list))
+    {
+        tracing::warn!("product keys: loading account keys refused: {code}");
+    }
     match ks.read_product_keys(account_id, &product_keys, &root, &bundles) {
         Ok(read) => match read.refused {
             Some(reason) => Err(refuse(reason)),
