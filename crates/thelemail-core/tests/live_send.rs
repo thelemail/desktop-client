@@ -247,3 +247,159 @@ fn a_mixed_send_reaches_the_inside_and_hands_the_outside_to_submission() {
         })
     );
 }
+
+fn pattern(len: usize, seed: u8) -> Vec<u8> {
+    (0..len)
+        .map(|i| (i as u32).wrapping_mul(2_654_435_761).to_be_bytes()[0] ^ seed)
+        .collect()
+}
+
+#[test]
+#[ignore = "requires a local backend, two dev accounts and a devroot build with the local directory key"]
+fn large_attachments_and_a_pasted_image_arrive_intact() {
+    use sha2::{Digest, Sha256};
+    use thelemail_core::attachments;
+    use thelemail_core::compose::upload::{
+        Outcome, Policy, Source, Uploaded, compose_attachments, upload,
+    };
+    use thelemail_mime::Disposition;
+    use thelemail_render::{BodySource, InlineParts, RenderOptions, render_body_with};
+    use tokio_util::sync::CancellationToken;
+
+    let rt = tokio::runtime::Runtime::new().expect("runtime");
+    let ada = open(
+        &rt,
+        &env("THELEMAIL_TEST_EMAIL"),
+        &env("THELEMAIL_TEST_PASSWORD"),
+    );
+    let bo = open(
+        &rt,
+        &env("THELEMAIL_TEST_PEER_EMAIL"),
+        &env("THELEMAIL_TEST_PEER_PASSWORD"),
+    );
+    let cid = format!("img-{}@thelemail.local", uuid::Uuid::new_v4().simple());
+    let mut png = std::io::Cursor::new(Vec::new());
+    image::DynamicImage::new_rgb8(64, 48)
+        .write_to(&mut png, image::ImageFormat::Png)
+        .expect("png");
+    let sources = vec![
+        Source {
+            filename: "survey.bin".into(),
+            content_type: "application/octet-stream".into(),
+            disposition: Disposition::Attachment,
+            content_id: None,
+            bytes: std::sync::Arc::new(pattern(24 * 1024 * 1024, 7)),
+        },
+        Source {
+            filename: "notes été.pdf".into(),
+            content_type: "application/pdf".into(),
+            disposition: Disposition::Attachment,
+            content_id: None,
+            bytes: std::sync::Arc::new(pattern(3 * 1024 * 1024 + 17, 3)),
+        },
+        Source {
+            filename: "image.png".into(),
+            content_type: "image/png".into(),
+            disposition: Disposition::Inline,
+            content_id: Some(cid.clone()),
+            bytes: std::sync::Arc::new(png.into_inner()),
+        },
+    ];
+    let cancel = CancellationToken::new();
+    let items: Vec<Uploaded> = sources
+        .iter()
+        .enumerate()
+        .map(|(i, source)| {
+            let outcome = rt.block_on(upload(
+                &ada.core,
+                &ada.account.account_id,
+                source,
+                std::slice::from_ref(&bo.account.email),
+                i as u32,
+                Policy::default(),
+                &cancel,
+                &|_| {},
+            ));
+            let Outcome::Ready(copies) = outcome else {
+                panic!("{} did not upload: {outcome:?}", source.filename)
+            };
+            Uploaded {
+                source: source.clone(),
+                copies,
+            }
+        })
+        .collect();
+
+    let subject = format!("Native attachments {}", uuid::Uuid::new_v4().simple());
+    let input = ComposeInput {
+        to: vec![Party::new("", &bo.account.email)],
+        subject: subject.clone(),
+        body: "Files attached.".into(),
+        body_html: Some(format!(
+            "<p>Files attached.</p><p><img data-thelemail-inline-image=\"{cid}\" alt=\"\" src=\"cid:{cid}\"></p>"
+        )),
+        attachments: compose_attachments(&items),
+        ..ComposeInput::default()
+    };
+    rt.block_on(dispatch_send(
+        &ada.core,
+        &ada.account,
+        &input,
+        &DispatchOptions::default(),
+    ))
+    .expect("ada sends with attachments");
+
+    let got = arrived(&rt, &bo, &subject);
+    let listed = rt
+        .block_on(attachments::list(
+            &bo.core,
+            &bo.account.account_id,
+            &got.id,
+            &[],
+            true,
+        ))
+        .expect("bo lists the attachments");
+    assert_eq!(listed.len(), sources.len());
+    let mut inline = InlineParts::new();
+    for (item, source) in listed.iter().zip(&sources) {
+        let frame = rt
+            .block_on(attachments::frame(
+                &bo.core,
+                &bo.account.account_id,
+                &got.id,
+                item,
+            ))
+            .expect("bo opens the attachment");
+        assert_eq!(frame.header.filename, source.filename);
+        assert_eq!(
+            Sha256::digest(&frame.payload),
+            Sha256::digest(source.bytes.as_slice()),
+            "{}",
+            source.filename
+        );
+        if let Some((found, part)) = rt
+            .block_on(attachments::inline_image(
+                &bo.core,
+                &bo.account.account_id,
+                &got.id,
+                item,
+            ))
+            .expect("inline image")
+        {
+            inline.insert(found, part);
+        }
+    }
+    assert_eq!(inline.keys().collect::<Vec<_>>(), [&cid]);
+    let rendered = render_body_with(
+        BodySource::Mime(got.mime.as_bytes()),
+        RenderOptions::default(),
+        &inline,
+    );
+    assert!(
+        rendered
+            .content_html
+            .as_deref()
+            .is_some_and(|h| h.contains("data:image/png;base64,")),
+        "the pasted image renders inline"
+    );
+}

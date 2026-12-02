@@ -184,6 +184,29 @@ impl Reader {
         }
     }
 
+    fn load_inline(
+        &mut self,
+        message_id: &str,
+        item: Item,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let core = Self::core(cx);
+        let account = self.account_id.clone();
+        let message = message_id.to_owned();
+        let target = message.clone();
+        self.request(
+            window,
+            cx,
+            async move { att::inline_image(&core, &account, &target, &item).await },
+            move |this, image, window, cx| {
+                if let Ok(Some((cid, part))) = image {
+                    this.add_inline_image(&message, cid, part, window, cx);
+                }
+            },
+        );
+    }
+
     fn load_headers(&mut self, message_id: &str, window: &mut Window, cx: &mut Context<Self>) {
         let Some(Listing::Ready(rows)) = self
             .open
@@ -208,7 +231,7 @@ impl Reader {
                 async move { att::header(&core, &account, &message, &target).await },
                 {
                     let message = message_id.to_owned();
-                    move |this, header, _, cx| {
+                    move |this, header, window, cx| {
                         let Some(Listing::Ready(rows)) = this
                             .open
                             .as_mut()
@@ -219,6 +242,9 @@ impl Reader {
                         match header {
                             Ok(header) if header.is_inline() => {
                                 rows.retain(|r| r.item.id != item.id);
+                                if att::inline_cid(&header).is_some() {
+                                    this.load_inline(&message, item.clone(), window, cx);
+                                }
                             }
                             Ok(header) => {
                                 if let Some(row) = rows.iter_mut().find(|r| r.item.id == item.id) {

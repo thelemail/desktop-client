@@ -7,6 +7,7 @@ pub mod signature;
 pub mod signatures;
 pub mod subjects;
 pub mod threading;
+pub mod upload;
 
 #[cfg(test)]
 mod tests;

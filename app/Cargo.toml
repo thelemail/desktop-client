@@ -42,6 +42,7 @@ thelemail-keystore = { path = "../crates/thelemail-keystore" }
 thelemail-mime = { path = "../crates/thelemail-mime" }
 thelemail-ui = { path = "../crates/thelemail-ui" }
 tokio = { workspace = true, features = ["io-util", "net"] }
+tokio-util.workspace = true
 zeroize.workspace = true
 tracing.workspace = true
 tracing-appender.workspace = true

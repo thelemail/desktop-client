@@ -38,6 +38,27 @@ pub struct Image {
     pub object_key: String,
     pub alt: String,
     pub width: Option<String>,
+    pub content_id: Option<String>,
+}
+
+pub const INLINE_CID_DOMAIN: &str = "@thelemail.local";
+
+impl Image {
+    pub fn inline(content_id: String) -> Self {
+        Self {
+            object_key: String::new(),
+            alt: String::new(),
+            width: None,
+            content_id: Some(content_id),
+        }
+    }
+
+    pub fn resource_key(&self) -> String {
+        match &self.content_id {
+            Some(cid) => format!("cid:{cid}"),
+            None => self.object_key.clone(),
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -396,6 +417,20 @@ impl Doc {
         let mut total = 0;
         self.each_para(|para| total += para.content.text().chars().count());
         total
+    }
+
+    pub fn inline_content_ids(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        self.each_para(|p| {
+            for image in p.content.images() {
+                if let Some(cid) = &image.content_id
+                    && !out.contains(cid)
+                {
+                    out.push(cid.clone());
+                }
+            }
+        });
+        out
     }
 
     pub fn each_para(&self, mut f: impl FnMut(&Arc<Para>)) {

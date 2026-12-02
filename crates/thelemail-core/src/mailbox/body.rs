@@ -2,7 +2,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use thelemail_render::{
-    BodySource, QuoteSplit, RenderOptions, RenderedBody, render_body, split_quoted_text,
+    BodySource, InlineParts, QuoteSplit, RenderOptions, RenderedBody, render_body_with,
+    split_quoted_text,
 };
 
 use crate::Core;
@@ -43,9 +44,14 @@ impl BodyError {
     }
 }
 
-async fn render(mime: Vec<u8>, options: RenderOptions, cached: bool) -> Result<Body, BodyError> {
+async fn render(
+    mime: Vec<u8>,
+    options: RenderOptions,
+    extra: Arc<InlineParts>,
+    cached: bool,
+) -> Result<Body, BodyError> {
     tokio::task::spawn_blocking(move || {
-        let rendered = render_body(BodySource::Mime(&mime), options);
+        let rendered = render_body_with(BodySource::Mime(&mime), options, &extra);
         let text =
             thelemail_mime::extract(&mime, thelemail_mime::DEFAULT_MAX_TEXT_BYTES).plain_text;
         Body {
@@ -63,6 +69,7 @@ pub async fn load(
     account_id: &str,
     message_id: &str,
     options: RenderOptions,
+    extra: Arc<InlineParts>,
 ) -> Result<Body, BodyError> {
     let mirrored = {
         let core = core.clone();
@@ -75,12 +82,12 @@ pub async fn load(
     };
     let in_mirror = mirrored.is_some();
     if let Some(mime) = mirrored.and_then(|m| m.mime) {
-        return render(mime.into_bytes(), options, true).await;
+        return render(mime.into_bytes(), options, extra, true).await;
     }
     let mut delays = RETRY_DELAYS.iter();
     loop {
         match reader_body(core, account_id, message_id, in_mirror).await {
-            Ok(mime) => return render(mime, options, false).await,
+            Ok(mime) => return render(mime, options, extra, false).await,
             Err(fault) => {
                 let err = BodyError::from_fault(fault);
                 match delays.next() {

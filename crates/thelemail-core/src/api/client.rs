@@ -5,6 +5,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use sha2::{Digest, Sha256};
 use thelemail_api::{ApiRequest, ApiResponse, Net, UploadBegin, UploadTarget};
+use tokio_util::sync::CancellationToken;
 
 use super::auth::Auth;
 use super::error::{ApiError, ErrorCode};
@@ -13,6 +14,38 @@ pub const CLIENT_HEADER: &str = "X-Client";
 pub const CLIENT: &str = "desktop";
 const STEP_UP_GRANT: &str = "X-Step-Up-Grant";
 const UPLOAD_CHUNK_BYTES: usize = 4 * 1024 * 1024;
+pub const ATTACHMENT_CHUNK_BYTES: usize = 1024 * 1024;
+const BLOB_PUT_ATTEMPTS: u32 = 5;
+const BLOB_RETRY_AFTER_CAP_SECS: u64 = 30;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PutError {
+    Cancelled,
+    Api(ApiError),
+}
+
+impl From<ApiError> for PutError {
+    fn from(err: ApiError) -> Self {
+        Self::Api(err)
+    }
+}
+
+impl From<thelemail_api::TransportError> for PutError {
+    fn from(err: thelemail_api::TransportError) -> Self {
+        Self::Api(err.into())
+    }
+}
+
+fn blob_retry_delay(err: &ApiError, attempt: u32) -> std::time::Duration {
+    if let ApiError::RateLimited {
+        retry_after: Some(secs),
+        ..
+    } = err
+    {
+        return std::time::Duration::from_secs((*secs).min(BLOB_RETRY_AFTER_CAP_SECS));
+    }
+    std::time::Duration::from_millis((1000u64 << attempt.min(3)).min(8000))
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Method {
@@ -290,9 +323,78 @@ impl<'a> Api<'a> {
         content_type: &str,
         bytes: &[u8],
     ) -> Result<Response, ApiError> {
+        let unwatched = CancellationToken::new();
+        self.stream(
+            account_id,
+            target,
+            path,
+            content_type,
+            bytes,
+            UPLOAD_CHUNK_BYTES,
+            &|_| {},
+            &unwatched,
+        )
+        .await
+        .map_err(|e| match e {
+            PutError::Api(err) => err,
+            PutError::Cancelled => ApiError::Request,
+        })
+    }
+
+    pub async fn put_blob(
+        &self,
+        account_id: &str,
+        path: &str,
+        bytes: &[u8],
+        progress: &(dyn Fn(u64) + Send + Sync),
+        cancel: &CancellationToken,
+    ) -> Result<Response, PutError> {
+        let mut attempt = 0;
+        loop {
+            let result = self
+                .stream(
+                    account_id,
+                    UploadTarget::Api,
+                    path,
+                    "application/octet-stream",
+                    bytes,
+                    ATTACHMENT_CHUNK_BYTES,
+                    progress,
+                    cancel,
+                )
+                .await;
+            match result {
+                Err(PutError::Api(err))
+                    if matches!(err.status(), Some(429 | 503))
+                        && attempt + 1 < BLOB_PUT_ATTEMPTS =>
+                {
+                    progress(0);
+                    tokio::select! {
+                        _ = cancel.cancelled() => return Err(PutError::Cancelled),
+                        _ = tokio::time::sleep(blob_retry_delay(&err, attempt)) => {}
+                    }
+                    attempt += 1;
+                }
+                other => return other,
+            }
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    async fn stream(
+        &self,
+        account_id: &str,
+        target: UploadTarget,
+        path: &str,
+        content_type: &str,
+        bytes: &[u8],
+        chunk_bytes: usize,
+        progress: &(dyn Fn(u64) + Send + Sync),
+        cancel: &CancellationToken,
+    ) -> Result<Response, PutError> {
         crate::ids::account_id(account_id).map_err(|_| ApiError::Request)?;
         if !path.starts_with('/') || path.starts_with("//") {
-            return Err(ApiError::Request);
+            return Err(ApiError::Request.into());
         }
         let base = match target {
             UploadTarget::Api => &self.net.config().api_base,
@@ -301,6 +403,9 @@ impl<'a> Api<'a> {
         let url = format!("{base}{}", &path[1..]);
         let mut renewed = false;
         loop {
+            if cancel.is_cancelled() {
+                return Err(PutError::Cancelled);
+            }
             let token = self.auth.fresh(self.net, account_id).await?;
             let headers = HashMap::from([
                 (CLIENT_HEADER.to_owned(), CLIENT.to_owned()),
@@ -318,13 +423,29 @@ impl<'a> Api<'a> {
                 size: bytes.len() as u64,
                 headers,
             })?;
-            for chunk in bytes.chunks(UPLOAD_CHUNK_BYTES) {
-                if let Err(err) = self.net.upload_chunk(&id, chunk.to_vec()).await {
-                    self.net.upload_abort(&id);
-                    return Err(err.into());
+            progress(0);
+            let sent = async {
+                let mut sent = 0u64;
+                for chunk in bytes.chunks(chunk_bytes) {
+                    self.net.upload_chunk(&id, chunk.to_vec()).await?;
+                    sent += chunk.len() as u64;
+                    progress(sent);
                 }
-            }
-            let resp = self.net.upload_finish(&id).await?;
+                self.net.upload_finish(&id).await
+            };
+            let resp = tokio::select! {
+                _ = cancel.cancelled() => {
+                    self.net.upload_abort(&id);
+                    return Err(PutError::Cancelled);
+                }
+                resp = sent => match resp {
+                    Ok(resp) => resp,
+                    Err(err) => {
+                        self.net.upload_abort(&id);
+                        return Err(ApiError::from(err).into());
+                    }
+                },
+            };
             if (200..300).contains(&resp.status) {
                 return Ok(Response {
                     status: resp.status,
@@ -345,11 +466,11 @@ impl<'a> Api<'a> {
                     .await
                 {
                     Ok(()) => continue,
-                    Err(ApiError::SessionLost) => return Err(ApiError::SessionLost),
-                    Err(_) => return Err(err),
+                    Err(ApiError::SessionLost) => return Err(ApiError::SessionLost.into()),
+                    Err(_) => return Err(err.into()),
                 }
             }
-            return Err(err);
+            return Err(err.into());
         }
     }
 

@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex};
 use base64::Engine as _;
 use sha2::{Digest, Sha256};
 use thelemail_keystore::attframe::{self, DecryptedAttachmentHeader};
+use thelemail_render::InlinePart;
 use thelemail_store::attachments::{self as store, AttachmentHeader, MirrorAttachment};
 use tokio::sync::Semaphore;
 
@@ -279,6 +280,41 @@ pub async fn header(
             .await
             .map(|f| f.header.clone()),
     }
+}
+
+pub fn inline_cid(header: &Header) -> Option<String> {
+    if !header.is_inline()
+        || !header
+            .content_type
+            .to_ascii_lowercase()
+            .starts_with("image/")
+    {
+        return None;
+    }
+    let cid = header.content_id.as_deref()?.trim();
+    let cid = cid.strip_prefix('<').unwrap_or(cid);
+    let cid = cid.strip_suffix('>').unwrap_or(cid);
+    (!cid.is_empty()).then(|| cid.to_owned())
+}
+
+pub async fn inline_image(
+    core: &Arc<Core>,
+    account_id: &str,
+    message_id: &str,
+    item: &Item,
+) -> Result<Option<(String, InlinePart)>, AttError> {
+    let header = header(core, account_id, message_id, item).await?;
+    let Some(cid) = inline_cid(&header) else {
+        return Ok(None);
+    };
+    let frame = frame(core, account_id, message_id, item).await?;
+    Ok(Some((
+        cid,
+        InlinePart {
+            mime_type: frame.header.content_type.clone(),
+            data: frame.payload.clone(),
+        },
+    )))
 }
 
 pub async fn frame(

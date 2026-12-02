@@ -54,6 +54,7 @@ pub fn set_rich_clipboard(cx: &mut App, clipboard: impl RichClipboard) {
 pub enum EditorEvent {
     Changed,
     LinkRequested(Option<SharedString>),
+    Pasted(super::paste::Pasted),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -88,6 +89,7 @@ pub struct RichEditor {
     placeholder: SharedString,
     context: Option<RenderContext>,
     seen_doc: u64,
+    accepts_attachments: bool,
     pub(super) frame_work: Duration,
 }
 
@@ -132,6 +134,7 @@ impl RichEditor {
             placeholder: SharedString::default(),
             context: None,
             seen_doc: 0,
+            accepts_attachments: false,
             frame_work: Duration::ZERO,
         }
     }
@@ -168,6 +171,10 @@ impl RichEditor {
             .current_link()
             .map(|link| SharedString::from(link.to_string()));
         cx.emit(EditorEvent::LinkRequested(current));
+    }
+
+    pub fn set_accepts_attachments(&mut self, accepts: bool) {
+        self.accepts_attachments = accepts;
     }
 
     pub fn set_image_source(&mut self, resolver: ImageResolver) {
@@ -691,6 +698,15 @@ impl RichEditor {
     }
 
     fn paste_rich(&mut self, cx: &mut Context<Self>) {
+        if self.accepts_attachments
+            && let Some(pasted) = cx
+                .read_from_clipboard()
+                .as_ref()
+                .and_then(super::paste::pasted)
+        {
+            cx.emit(EditorEvent::Pasted(pasted));
+            return;
+        }
         let html = cx
             .try_global::<ClipboardGlobal>()
             .map(|clipboard| clipboard.0.clone())

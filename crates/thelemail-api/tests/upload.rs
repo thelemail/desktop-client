@@ -198,6 +198,24 @@ async fn abort_cancels_the_request() {
 }
 
 #[tokio::test]
+async fn a_ninth_open_upload_is_refused_until_one_closes() {
+    let (base, _rx) = server().await;
+    let net = net(&base);
+    let ids: Vec<String> = (0..8)
+        .map(|_| {
+            net.upload_begin(begin(&format!("{base}/u"), 10))
+                .expect("begin")
+        })
+        .collect();
+    assert!(matches!(
+        net.upload_begin(begin(&format!("{base}/u"), 10)),
+        Err(TransportError::Busy)
+    ));
+    net.upload_abort(&ids[0]);
+    assert!(net.upload_begin(begin(&format!("{base}/u"), 10)).is_ok());
+}
+
+#[tokio::test]
 async fn api_uploads_carry_auth_and_origin() {
     let (base, rx) = server().await;
     let net = Net::new(ApiConfig {

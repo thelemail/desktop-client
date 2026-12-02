@@ -40,6 +40,8 @@
   "desktop_attach_save_failed": "Impossible d’enregistrer {name}",
   "desktop_attach_show_in_finder": "Afficher dans le Finder",
   "desktop_attach_show_in_folder": "Afficher dans le dossier",
+  "desktop_compose_att_unreadable": "Impossible de lire {name}.",
+  "desktop_compose_pasted_image": "Image collée",
   "mail_send_err_unsupported_title": "La clé de ce destinataire est trop ancienne",
   "mail_send_err_unsupported_text": "<code>{email}</code> utilise un type de clé de chiffrement plus ancien vers lequel Thelemail n’envoie pas encore, rien n’a donc été envoyé. Retirez le destinataire ou écrivez à une autre adresse."
 }

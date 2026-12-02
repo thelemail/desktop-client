@@ -8,6 +8,15 @@ use crate::uri::is_allowed_uri;
 pub const SIGNATURE_ATTR: &str = "data-thelemail-signature";
 pub const SIGNATURE_IMAGE_ATTR: &str = "data-thelemail-sig-image";
 
+pub const INLINE_IMAGE_ATTR: &str = "data-thelemail-inline-image";
+
+fn inline_cid(cid: &str) -> Option<String> {
+    let cid = cid.trim();
+    let local = cid.strip_suffix(crate::model::INLINE_CID_DOMAIN)?;
+    (!local.is_empty() && local.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'))
+        .then(|| cid.to_owned())
+}
+
 pub fn nodes_from_text(text: &str, marks: &Marks) -> Vec<Node> {
     let text = text.replace("\r\n", "\n").replace('\r', "\n");
     text.split('\n')
@@ -157,6 +166,15 @@ impl Mapper {
                         object_key: key.to_owned(),
                         alt: node.attr("alt").unwrap_or_default().to_owned(),
                         width: node.attr("width").map(str::to_owned),
+                        content_id: None,
+                    };
+                    self.inline.push_image(image, &self.marks);
+                } else if let Some(cid) = node.attr(INLINE_IMAGE_ATTR).and_then(inline_cid) {
+                    self.emit_space();
+                    let image = Image {
+                        alt: node.attr("alt").unwrap_or_default().to_owned(),
+                        width: node.attr("width").map(str::to_owned),
+                        ..Image::inline(cid)
                     };
                     self.inline.push_image(image, &self.marks);
                 }

@@ -35,7 +35,7 @@ use thelemail_core::trust::message::{Lookups, derive_with};
 use thelemail_core::{Core, CoreEvent};
 use thelemail_i18n::dates::DateStyle;
 use thelemail_keystore::Broadcast;
-use thelemail_render::RenderOptions;
+use thelemail_render::{InlinePart, InlineParts, RenderOptions};
 use thelemail_ui::theme::ActiveTokens;
 use thelemail_ui::tokens::ColorToken;
 
@@ -121,6 +121,7 @@ struct Open {
     painted: bool,
     surfaces: HashMap<surface::SurfaceKey, bodies::Mounted>,
     attachments: HashMap<String, attachments::Listing>,
+    inline: HashMap<String, Arc<InlineParts>>,
 }
 
 impl Open {
@@ -148,6 +149,7 @@ impl Open {
             painted: false,
             surfaces: HashMap::new(),
             attachments: HashMap::new(),
+            inline: HashMap::new(),
         }
     }
 
@@ -610,15 +612,60 @@ impl Reader {
         }
     }
 
-    fn ensure_bodies(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let wanted = self.visible_bodies();
+    fn render_options(&self, cx: &App) -> RenderOptions {
         let strip_tracking = self
             .settings(cx)
             .is_none_or(|s| s.privacy.strip_tracking_params);
-        let options = RenderOptions {
+        RenderOptions {
             strip_tracking,
             utc_offset_seconds: jiff::ZonedDateTime::now().offset().seconds(),
+        }
+    }
+
+    pub(super) fn add_inline_image(
+        &mut self,
+        message_id: &str,
+        cid: String,
+        part: InlinePart,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(open) = self.open.as_mut() else {
+            return;
         };
+        let parts = open.inline.entry(message_id.to_owned()).or_default();
+        Arc::make_mut(parts).insert(cid, part);
+        if matches!(open.bodies.get(message_id), Some(BodyState::Ready(_))) {
+            self.rerender(message_id.to_owned(), window, cx);
+        }
+    }
+
+    fn rerender(&mut self, id: String, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(extra) = self.open.as_ref().and_then(|o| o.inline.get(&id)).cloned() else {
+            return;
+        };
+        let options = self.render_options(cx);
+        let core = Self::core(cx);
+        let account = self.account_id.clone();
+        let target = id.clone();
+        self.request(
+            window,
+            cx,
+            async move { body::load(&core, &account, &target, options, extra).await },
+            move |this, loaded, _, cx| {
+                if let (Some(open), Ok(body)) = (this.open.as_mut(), loaded)
+                    && matches!(open.bodies.get(&id), Some(BodyState::Ready(_)))
+                {
+                    open.bodies.insert(id, BodyState::Ready(body));
+                    cx.notify();
+                }
+            },
+        );
+    }
+
+    fn ensure_bodies(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let wanted = self.visible_bodies();
+        let options = self.render_options(cx);
         for id in wanted {
             let Some(open) = self.open.as_mut() else {
                 return;
@@ -627,22 +674,33 @@ impl Reader {
                 continue;
             }
             open.bodies.insert(id.clone(), BodyState::Loading);
+            let extra = open.inline.get(&id).cloned().unwrap_or_default();
+            let used = extra.clone();
             let core = Self::core(cx);
             let account = self.account_id.clone();
             let target = id.clone();
             self.request(
                 window,
                 cx,
-                async move { body::load(&core, &account, &target, options).await },
-                move |this, loaded, _, cx| {
-                    if let Some(open) = this.open.as_mut() {
-                        let state = match loaded {
-                            Ok(body) => BodyState::Ready(body),
-                            Err(err) => BodyState::Failed(err),
-                        };
-                        open.bodies.insert(id, state);
-                        cx.notify();
+                async move { body::load(&core, &account, &target, options, extra).await },
+                move |this, loaded, window, cx| {
+                    let Some(open) = this.open.as_mut() else {
+                        return;
+                    };
+                    let ready = loaded.is_ok();
+                    let state = match loaded {
+                        Ok(body) => BodyState::Ready(body),
+                        Err(err) => BodyState::Failed(err),
+                    };
+                    open.bodies.insert(id.clone(), state);
+                    let stale = open
+                        .inline
+                        .get(&id)
+                        .is_some_and(|parts| !Arc::ptr_eq(parts, &used));
+                    if ready && stale {
+                        this.rerender(id, window, cx);
                     }
+                    cx.notify();
                 },
             );
         }

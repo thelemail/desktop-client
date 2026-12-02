@@ -35,7 +35,7 @@ pub use css::scrub_css;
 pub use designed::looks_designed;
 pub use document::{
     BodySource, CSP, RenderOptions, RenderedBody, Theme, base_style, build_src_doc, fit_zoom,
-    render_body, with_theme,
+    render_body, render_body_with, with_theme,
 };
 pub use fragment::{Fragment, FragmentNode, sanitize_fragment};
 pub use link::{LinkAction, link_action, link_preview};

@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3906;
+pub const KEY_COUNT: usize = 3908;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10890,6 +10890,23 @@ pub fn desktop_attach_show_in_folder() -> &'static str {
         Locale::De => "Im Ordner zeigen",
         Locale::Fr => "Afficher dans le dossier",
         Locale::Pt => "Mostrar na pasta",
+    }
+}
+pub fn desktop_compose_att_unreadable(name: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
+    match locale() {
+        Locale::En => fill("{name} can’t be read.", args),
+        Locale::De => fill("{name} kann nicht gelesen werden.", args),
+        Locale::Fr => fill("Impossible de lire {name}.", args),
+        Locale::Pt => fill("Não foi possível ler {name}.", args),
+    }
+}
+pub fn desktop_compose_pasted_image() -> &'static str {
+    match locale() {
+        Locale::En => "Pasted image",
+        Locale::De => "Eingefügtes Bild",
+        Locale::Fr => "Image collée",
+        Locale::Pt => "Imagem colada",
     }
 }
 pub fn desktop_find_count(

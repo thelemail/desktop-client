@@ -89,6 +89,7 @@ fn inline_slice_and_replace_keep_runs_and_images() {
             object_key: "k".into(),
             alt: "logo".into(),
             width: None,
+            content_id: None,
         },
         &Marks::default(),
     );
@@ -564,6 +565,7 @@ fn signature_image_round_trips_through_html() {
             object_key: "obj/1".into(),
             alt: "logo".into(),
             width: Some("120".into()),
+            content_id: None,
         },
         &Marks::default(),
     );
@@ -586,6 +588,87 @@ fn signature_image_round_trips_through_html() {
         .unwrap();
     assert_eq!(image.object_key, "obj/1");
     assert_eq!(image.width.as_deref(), Some("120"));
+}
+
+#[test]
+fn pasted_inline_images_round_trip_through_html_by_content_id() {
+    let mut inline = Inline::from_text("Look ", &Marks::default());
+    inline.push_image(
+        Image::inline("img-0f3a@thelemail.local".into()),
+        &Marks::default(),
+    );
+    let nodes = vec![Node::para(inline)];
+    let html = to_html(&nodes);
+    assert_eq!(
+        html,
+        "<p>Look <img data-thelemail-inline-image=\"img-0f3a@thelemail.local\" alt=\"\" \
+         src=\"cid:img-0f3a@thelemail.local\"></p>"
+    );
+    let back = nodes_from_html(&html);
+    assert_eq!(describe_nodes(&back), "p(Look ▣)");
+    let image = back[0].first_para().unwrap().content.images()[0].clone();
+    assert_eq!(
+        image.content_id.as_deref(),
+        Some("img-0f3a@thelemail.local")
+    );
+    assert_eq!(image.resource_key(), "cid:img-0f3a@thelemail.local");
+    assert_eq!(
+        Doc::new(back).inline_content_ids(),
+        ["img-0f3a@thelemail.local"]
+    );
+}
+
+#[test]
+fn foreign_content_ids_are_not_taken_as_pasted_images() {
+    for cid in [
+        "logo@calloway.test",
+        "@thelemail.local",
+        "a b@thelemail.local",
+    ] {
+        let nodes = nodes_from_html(&format!(
+            "<p>x<img data-thelemail-inline-image=\"{cid}\" src=\"cid:{cid}\"></p>"
+        ));
+        assert_eq!(describe_nodes(&nodes), "p(x)", "{cid}");
+    }
+    let nodes = nodes_from_html("<p>x<img src=\"cid:img-1@thelemail.local\"></p>");
+    assert_eq!(describe_nodes(&nodes), "p(x)");
+}
+
+#[test]
+fn an_inserted_image_lands_at_the_caret() {
+    let mut editor = Editor::from_html("<p>ab</p>");
+    let key = editor.doc().children()[0].key();
+    editor.set_selection(Selection::caret(Point { key, offset: 1 }));
+    editor.insert_image(Image::inline("img-1@thelemail.local".into()));
+    assert_eq!(
+        editor.html(),
+        "<p>a<img data-thelemail-inline-image=\"img-1@thelemail.local\" alt=\"\" \
+         src=\"cid:img-1@thelemail.local\">b</p>"
+    );
+}
+
+#[test]
+fn removing_an_inline_image_drops_every_copy_and_keeps_the_rest() {
+    let img = |cid: &str| {
+        format!("<img data-thelemail-inline-image=\"{cid}\" alt=\"\" src=\"cid:{cid}\">")
+    };
+    let a = "img-a@thelemail.local";
+    let b = "img-b@thelemail.local";
+    let mut editor = Editor::from_html(&format!(
+        "<p>x{}y{}</p><ul><li><p>{}z</p></li></ul>",
+        img(a),
+        img(b),
+        img(a)
+    ));
+    assert!(editor.remove_inline_image(a));
+    assert_eq!(
+        editor.html(),
+        format!("<p>xy{}</p><ul><li><p>z</p></li></ul><p></p>", img(b))
+    );
+    assert_eq!(editor.doc().inline_content_ids(), [b]);
+    assert!(!editor.remove_inline_image(a));
+    assert!(editor.undo());
+    assert_eq!(editor.doc().inline_content_ids(), [a, b]);
 }
 
 fn pasted(html: &str) -> String {

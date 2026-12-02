@@ -1769,9 +1769,15 @@ async fn a_mirrored_body_opens_without_a_request() {
          SELECT rowid, CAST('Content-Type: text/plain; charset=utf-8\r\n\r\nSee you at noon.\r\n' AS BLOB), \
          'See you at noon.', 60, '2026-08-31T10:00:00Z' FROM messages WHERE id = 'b1'",
     );
-    let loaded = body::load(&rig.core, ACCOUNT, "b1", Default::default())
-        .await
-        .expect("body");
+    let loaded = body::load(
+        &rig.core,
+        ACCOUNT,
+        "b1",
+        Default::default(),
+        Default::default(),
+    )
+    .await
+    .expect("body");
     assert!(loaded.cached);
     assert!(
         loaded
@@ -1805,10 +1811,24 @@ async fn a_body_tells_a_deleted_message_from_a_failed_decrypt() {
             .on("GET", "/blobs/bad", json("200 OK", "garbage"));
     }
     assert_eq!(
-        body::load(&rig.core, ACCOUNT, "gone", Default::default()).await,
+        body::load(
+            &rig.core,
+            ACCOUNT,
+            "gone",
+            Default::default(),
+            Default::default()
+        )
+        .await,
         Err(body::BodyError::Missing)
     );
-    let failed = body::load(&rig.core, ACCOUNT, "bad", Default::default()).await;
+    let failed = body::load(
+        &rig.core,
+        ACCOUNT,
+        "bad",
+        Default::default(),
+        Default::default(),
+    )
+    .await;
     assert!(
         matches!(failed, Err(body::BodyError::Decrypt(_))),
         "{failed:?}"

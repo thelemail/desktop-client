@@ -234,7 +234,7 @@ impl ApiError {
 impl From<TransportError> for ApiError {
     fn from(err: TransportError) -> Self {
         match err {
-            TransportError::Network => Self::Network,
+            TransportError::Network | TransportError::Busy => Self::Network,
             TransportError::HostNotAllowed
             | TransportError::InvalidRequest
             | TransportError::ResponseTooLarge => Self::Request,

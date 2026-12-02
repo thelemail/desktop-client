@@ -7,7 +7,9 @@ use crate::boundary::{
 };
 use crate::history::{EditKind, Entry, History};
 use crate::linkify::whole_word_links;
-use crate::model::{BREAK, Container, Doc, Inline, Kind, Marks, Node, OBJECT, Para, floor_char};
+use crate::model::{
+    BREAK, Container, Doc, Image, Inline, Kind, Marks, Node, OBJECT, Para, floor_char,
+};
 use crate::outline::{Outline, Point, utf8_offset};
 use crate::step::Step;
 use crate::uri::{is_allowed_uri, is_space, should_auto_link};
@@ -749,6 +751,45 @@ impl Editor {
             change.autolink(at.key, None, usize::MAX);
         }
         self.commit(change, Selection::caret(caret), EditKind::Other);
+    }
+
+    pub fn insert_image(&mut self, image: Image) {
+        let marks = self.typing_marks().without_link();
+        let mut inline = Inline::new();
+        inline.push_image(image, &marks);
+        self.paste_nodes(&[Node::para(inline)]);
+    }
+
+    pub fn remove_inline_image(&mut self, content_id: &str) -> bool {
+        let mut spots: Vec<(u64, usize)> = Vec::new();
+        self.doc.each_para(|para| {
+            let mut images = para.content.images().iter();
+            for (offset, _) in para.content.text().match_indices(OBJECT) {
+                if images
+                    .next()
+                    .is_some_and(|i| i.content_id.as_deref() == Some(content_id))
+                {
+                    spots.push((para.key, offset));
+                }
+            }
+        });
+        if spots.is_empty() {
+            return false;
+        }
+        self.finish_composition();
+        let mut change = self.change();
+        let mut caret = self.selection.head;
+        for (key, offset) in spots.into_iter().rev() {
+            caret = change.delete(
+                Point { key, offset },
+                Point {
+                    key,
+                    offset: offset + OBJECT.len_utf8(),
+                },
+            );
+        }
+        self.commit(change, Selection::caret(caret), EditKind::Deleting);
+        true
     }
 
     pub fn paste_text(&mut self, text: &str) {

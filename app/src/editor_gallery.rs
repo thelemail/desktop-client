@@ -62,6 +62,7 @@ fn sample() -> Doc {
             object_key: "gallery".into(),
             alt: "Calloway".into(),
             width: None,
+            content_id: None,
         },
         &Marks::default(),
     );

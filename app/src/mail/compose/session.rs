@@ -1,5 +1,6 @@
+use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
@@ -7,9 +8,6 @@ use gpui_kit::{
     ImageSource, Subscription, Task, Window,
 };
 use thelemail_core::account::AccountSettings;
-use thelemail_core::compose::attachments::{
-    AdmitError, MAX_ATTACHMENT_BYTES, MAX_TOTAL_BYTES, admit,
-};
 use thelemail_core::compose::contacts::{
     self, Contact, RecipientChip, add_chips, chips_from_input, suggest,
 };
@@ -18,13 +16,12 @@ use thelemail_core::compose::identities::{
     identity_options, send_identity_of,
 };
 use thelemail_core::compose::signatures::{self, ComposeSignatures};
+use thelemail_core::compose::upload;
 use thelemail_core::drafts::doc::{
     self as draft, DRAFT_DOC_VERSION, DraftDoc, DraftFrom, DraftLoad, DraftSaveFacts,
     DraftSaveStatus, draft_save_status, is_worth_saving, may_close, new_draft_id, recipients,
 };
-use thelemail_core::send::block::{
-    AttachmentStatus, SendBlock, TrackedAttachment, dock_attention, send_block,
-};
+use thelemail_core::send::block::{SendBlock, TrackedAttachment, dock_attention, send_block};
 use thelemail_core::send::guards::SendGuard;
 use thelemail_core::send::session::{GuardStep, SendSession};
 use thelemail_core::send::{ComposeInput, SendError, SendingAccount, dispatch_send};
@@ -35,15 +32,16 @@ use thelemail_editor::compose_body;
 use thelemail_i18n::m;
 use thelemail_mime::{Party, inside_mailbox};
 use thelemail_render::Mailto;
-use thelemail_ui::editor::{EditorEvent, RichEditor};
+use thelemail_ui::editor::{EditorEvent, Pasted, RichEditor};
 use thelemail_ui::field::{
     RecipientEvent, RecipientInput, RecipientLock, RecipientSuggestion, RecipientToken,
 };
 use thelemail_ui::overlay::{LinkDialog, LinkDialogEvent};
 use tokio::sync::oneshot;
+use tokio_util::sync::CancellationToken;
 
+use super::attachments::{Attachments, AttachmentsEvent};
 use crate::leave::{self, Guard, Reason};
-use crate::mail::reader::attachments::size_text;
 use crate::services::Services;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -60,14 +58,6 @@ pub enum ComposeEvent {
     Expand(bool),
     Close,
     Sent { scheduled_at: Option<String> },
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Dropped {
-    pub id: String,
-    pub path: PathBuf,
-    pub name: String,
-    pub size: u64,
 }
 
 pub struct Compose {
@@ -114,8 +104,8 @@ pub struct Compose {
     pub(super) confirm_discard: bool,
     pub(super) enc: EncStatusTracker,
     pub(super) enc_open: bool,
-    pub(super) attachments: Vec<Dropped>,
-    pub(super) att_err: Option<String>,
+    pub(super) attachments: Entity<Attachments>,
+    editor_images: Arc<Mutex<HashMap<String, Arc<Image>>>>,
     pub(super) focus: FocusHandle,
     _subscriptions: Vec<Subscription>,
     _tasks: Vec<Task<()>>,
@@ -198,12 +188,23 @@ impl Compose {
             cx.new(|cx| InputState::new(window, cx).placeholder(m::mail_compose_subject()));
         let from_query =
             cx.new(|cx| InputState::new(window, cx).placeholder(m::mail_compose_from_filter()));
+        let editor_images: Arc<Mutex<HashMap<String, Arc<Image>>>> = Arc::default();
         let editor = cx.new(|cx| {
             let mut editor = RichEditor::new(thelemail_editor::Doc::default(), cx);
             editor.set_label(m::mail_editor_aria());
             editor.set_placeholder(m::mail_editor_placeholder());
+            editor.set_accepts_attachments(true);
+            let images = editor_images.clone();
+            editor.set_image_source(Arc::new(move |key| {
+                images
+                    .lock()
+                    .ok()?
+                    .get(key)
+                    .map(|img| ImageSource::Image(img.clone()))
+            }));
             editor
         });
+        let attachments = cx.new(|_| Attachments::new(account_id.clone()));
         let link = cx.new(|cx| LinkDialog::new("compose-link", window, cx));
         let enc = EncStatusTracker::new(core.clone(), account_id.clone());
         let mut subscriptions = vec![
@@ -246,7 +247,34 @@ impl Compose {
                         this.link
                             .update(cx, |link, cx| link.show(current, window, cx));
                     }
-                    EditorEvent::Changed => this.touched(cx),
+                    EditorEvent::Changed => {
+                        let cids = this.editor.read(cx).editor().doc().inline_content_ids();
+                        this.attachments
+                            .update(cx, |a, cx| a.keep_inline(&cids, cx));
+                        this.touched(cx);
+                    }
+                    EditorEvent::Pasted(Pasted::Files(paths)) => {
+                        let paths = paths.clone();
+                        this.attachments.update(cx, |a, cx| a.add_paths(paths, cx));
+                    }
+                    EditorEvent::Pasted(Pasted::Image(image)) => this.paste_image(image, cx),
+                },
+            ),
+            cx.subscribe(
+                &attachments,
+                |this, _, event: &AttachmentsEvent, cx| match event {
+                    AttachmentsEvent::Changed => this.touched(cx),
+                    AttachmentsEvent::InlineRemoved(cid) => {
+                        if let Ok(mut images) = this.editor_images.lock() {
+                            images.remove(&format!("cid:{cid}"));
+                        }
+                        let cid = cid.clone();
+                        this.editor.update(cx, |editor, cx| {
+                            editor.edit(cx, |e| {
+                                e.remove_inline_image(&cid);
+                            })
+                        });
+                    }
                 },
             ),
             cx.subscribe_in(
@@ -288,17 +316,16 @@ impl Compose {
                     let weak = entity.downgrade();
                     cx.spawn(async move |cx| {
                         let _ = rx.await;
-                        weak.read_with(cx, |c, cx| c.may_close(cx)).unwrap_or(true)
+                        weak.read_with(cx, |c, cx| c.may_close(cx) && !c.uploading(cx))
+                            .unwrap_or(true)
                     })
                 }),
                 reason: Box::new({
                     let weak = weak.clone();
-                    move |cx| {
-                        if weak.upgrade().is_some_and(|c| c.read(cx).sending) {
-                            Reason::Sending
-                        } else {
-                            Reason::DraftUnsaved
-                        }
+                    move |cx| match weak.upgrade() {
+                        Some(c) if c.read(cx).sending => Reason::Sending,
+                        Some(c) if c.read(cx).uploading(cx) => Reason::Uploading,
+                        _ => Reason::DraftUnsaved,
                     }
                 }),
                 focus: Some(Box::new(move |cx| {
@@ -361,8 +388,8 @@ impl Compose {
             confirm_discard: false,
             enc,
             enc_open: false,
-            attachments: Vec::new(),
-            att_err: None,
+            attachments,
+            editor_images,
             focus,
             _subscriptions: subscriptions,
             _tasks: vec![enc_task],
@@ -426,15 +453,10 @@ impl Compose {
                 ))
             })
             .collect();
-        let images = Arc::new(images);
-        self.editor.update(cx, |editor, _| {
-            editor.set_image_source(Arc::new(move |key| {
-                images
-                    .iter()
-                    .find(|(k, _)| k == key)
-                    .map(|(_, img)| ImageSource::Image(img.clone()))
-            }));
-        });
+        if let Ok(mut map) = self.editor_images.lock() {
+            map.extend(images);
+        }
+        self.editor.update(cx, |_, cx| cx.notify());
         self.signatures = Some(sigs);
         self.seed_signature(cx);
     }
@@ -809,6 +831,8 @@ impl Compose {
 
     pub(super) fn sync_tokens(&mut self, cx: &mut Context<Self>) {
         let emails = self.valid_emails();
+        self.attachments
+            .update(cx, |a, _| a.set_recipients(emails.clone()));
         if !emails.is_empty() {
             let enc = self.enc.clone();
             let _guard = Self::runtime(cx).enter();
@@ -900,15 +924,12 @@ impl Compose {
         }
     }
 
-    pub(super) fn tracked(&self) -> Vec<TrackedAttachment> {
-        self.attachments
-            .iter()
-            .map(|a| TrackedAttachment {
-                id: a.id.clone(),
-                name: a.name.clone(),
-                status: AttachmentStatus::Queued,
-            })
-            .collect()
+    pub(super) fn tracked(&self, cx: &App) -> Vec<TrackedAttachment> {
+        self.attachments.read(cx).tracked()
+    }
+
+    pub(super) fn uploading(&self, cx: &App) -> bool {
+        self.attachments.read(cx).uploading()
     }
 
     pub(super) fn block(&self, cx: &App) -> Option<SendBlock> {
@@ -916,7 +937,7 @@ impl Compose {
         send_block(
             self.no_sender(cx),
             revoked.as_ref().map(|(e, _)| e.as_str()),
-            &self.tracked(),
+            &self.tracked(cx),
         )
     }
 
@@ -980,6 +1001,11 @@ impl Compose {
     ) {
         self.send_menu = false;
         if !self.can_send(cx) || !self.body_sendable(cx) {
+            if let Some(SendBlock::AttachmentFailed { id, .. }) = self.block(cx)
+                && let Some(handle) = self.attachments.read(cx).retry_focus(&id)
+            {
+                window.focus(&handle, cx);
+            }
             self.show_block(cx);
             return;
         }
@@ -1099,17 +1125,49 @@ impl Compose {
         };
         let options = self.session.options();
         let core = core(cx);
-        let work = Self::runtime(cx)
-            .spawn(async move { dispatch_send(&core, &account, &input, &options).await });
-        let task = cx.spawn_in(window, async move |this, cx| {
-            let result = match work.await {
-                Ok(result) => result,
-                Err(_) => Err(SendError::Unknown {
-                    message: Some(m::mail_compose_send_failed().to_owned()),
-                }),
+        let uploads = self.attachments.read(cx).ready();
+        let addresses = self.valid_emails();
+        let work = Self::runtime(cx).spawn(async move {
+            let (ids, mut items): (Vec<String>, Vec<upload::Uploaded>) =
+                uploads.into_iter().unzip();
+            if let Err(err) = upload::ensure_recipient_copies(
+                &core,
+                &account.account_id,
+                &mut items,
+                &addresses,
+                &options.accepted_keys,
+                &CancellationToken::new(),
+            )
+            .await
+            {
+                return (Err(err), Vec::new());
+            }
+            let input = ComposeInput {
+                attachments: upload::compose_attachments(&items),
+                ..input
             };
-            this.update_in(cx, |this, _, cx| this.finished(result, when, cx))
-                .ok();
+            let result = dispatch_send(&core, &account, &input, &options).await;
+            let copies = ids
+                .into_iter()
+                .zip(items.into_iter().map(|u| u.copies))
+                .collect::<Vec<_>>();
+            (result, copies)
+        });
+        let task = cx.spawn_in(window, async move |this, cx| {
+            let (result, copies) = match work.await {
+                Ok(done) => done,
+                Err(_) => (
+                    Err(SendError::Unknown {
+                        message: Some(m::mail_compose_send_failed().to_owned()),
+                    }),
+                    Vec::new(),
+                ),
+            };
+            this.update_in(cx, |this, _, cx| {
+                this.attachments.update(cx, |a, _| a.store_copies(copies));
+                this.finished(result, when, cx)
+            })
+            .ok();
         });
         self._tasks.push(task);
         cx.notify();
@@ -1231,45 +1289,38 @@ impl Compose {
     }
 
     pub(super) fn add_paths(&mut self, paths: &ExternalPaths, cx: &mut Context<Self>) {
-        self.att_err = None;
-        let incoming: Vec<(PathBuf, String, u64)> = paths
-            .0
-            .iter()
-            .filter_map(|p| {
-                let meta = std::fs::metadata(p).ok().filter(|m| m.is_file())?;
-                let name = p.file_name()?.to_string_lossy().into_owned();
-                Some((p.clone(), name, meta.len()))
-            })
-            .collect();
-        let existing: Vec<u64> = self.attachments.iter().map(|a| a.size).collect();
-        let named: Vec<(String, u64)> = incoming.iter().map(|(_, n, s)| (n.clone(), *s)).collect();
-        let admitted = admit(&existing, &named);
-        for i in admitted.accepted {
-            let (path, name, size) = incoming[i].clone();
-            self.attachments.push(Dropped {
-                id: new_draft_id(),
-                path,
-                name,
-                size,
-            });
-        }
-        self.att_err = admitted.error.map(|e| match e {
-            AdmitError::TooMany => m::mail_compose_att_max_count(
-                thelemail_core::compose::attachments::MAX_ATTACHMENTS as u64,
-            ),
-            AdmitError::TooLarge { name } => {
-                m::mail_compose_att_too_large(name, size_text(MAX_ATTACHMENT_BYTES))
-            }
-            AdmitError::TotalTooLarge => {
-                m::mail_compose_att_total_too_large(size_text(MAX_TOTAL_BYTES))
-            }
-        });
-        self.touched(cx);
+        let paths: Vec<PathBuf> = paths.paths().to_vec();
+        self.attachments.update(cx, |a, cx| a.add_paths(paths, cx));
     }
 
-    pub(super) fn remove_attachment(&mut self, id: &str, cx: &mut Context<Self>) {
-        self.attachments.retain(|a| a.id != id);
-        self.touched(cx);
+    pub(super) fn pick_files(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let chosen = cx.prompt_for_paths(gpui_kit::PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: true,
+            prompt: Some(m::mail_compose_attach().into()),
+        });
+        let task = cx.spawn_in(window, async move |this, cx| {
+            if let Ok(Ok(Some(paths))) = chosen.await {
+                this.update(cx, |this, cx| {
+                    this.attachments.update(cx, |a, cx| a.add_paths(paths, cx));
+                })
+                .ok();
+            }
+        });
+        self._tasks.push(task);
+    }
+
+    fn paste_image(&mut self, image: &Arc<Image>, cx: &mut Context<Self>) {
+        let Some(cid) = self.attachments.update(cx, |a, cx| a.add_image(image, cx)) else {
+            return;
+        };
+        if let Ok(mut images) = self.editor_images.lock() {
+            images.insert(format!("cid:{cid}"), image.clone());
+        }
+        self.editor.update(cx, |editor, cx| {
+            editor.edit(cx, |e| e.insert_image(thelemail_editor::Image::inline(cid)))
+        });
     }
 
     pub(super) fn doc(&self, cx: &App) -> DraftDoc {
@@ -1302,7 +1353,7 @@ impl Compose {
     }
 
     fn key(&self, cx: &App) -> String {
-        let sig: Vec<&str> = self.attachments.iter().map(|a| a.id.as_str()).collect();
+        let sig = self.attachments.read(cx).ids();
         format!(
             "{}|{}",
             serde_json::to_string(&self.doc(cx)).unwrap_or_default(),
@@ -1316,7 +1367,7 @@ impl Compose {
 
     pub(super) fn dirty(&self, cx: &App) -> bool {
         self.key(cx) != self.last_key
-            && (self.draft_id.is_some() || !self.attachments.is_empty() || self.worth(cx))
+            && (self.draft_id.is_some() || !self.attachments.read(cx).is_empty() || self.worth(cx))
     }
 
     pub(super) fn facts(&self, cx: &App) -> DraftSaveFacts {
@@ -1339,6 +1390,7 @@ impl Compose {
 
     fn holds(&self, cx: &App) -> bool {
         self.sending
+            || self.uploading(cx)
             || (self.load == DraftLoad::Ready && (self.dirty(cx) || self.saving || self.failed))
     }
 
@@ -1359,7 +1411,7 @@ impl Compose {
         }
         let key = self.key(cx);
         if key == self.last_key
-            || (self.draft_id.is_none() && self.attachments.is_empty() && !self.worth(cx))
+            || (self.draft_id.is_none() && self.attachments.read(cx).is_empty() && !self.worth(cx))
         {
             self.resolve_waiters();
             return;
@@ -1437,7 +1489,7 @@ impl Compose {
     }
 
     pub(super) fn ask_discard(&mut self, cx: &mut Context<Self>) {
-        if self.draft_id.is_some() || !self.attachments.is_empty() || self.worth(cx) {
+        if self.draft_id.is_some() || !self.attachments.read(cx).is_empty() || self.worth(cx) {
             self.confirm_discard = true;
             cx.notify();
         } else {
@@ -1447,6 +1499,7 @@ impl Compose {
 
     pub(super) fn discard(&mut self, cx: &mut Context<Self>) {
         self.confirm_discard = false;
+        self.attachments.update(cx, |a, _| a.cancel_all());
         if let Some(id) = self.draft_id.take() {
             let core = core(cx);
             let account = self.account_id.clone();
@@ -1459,13 +1512,14 @@ impl Compose {
     }
 
     fn flush_on_release(&mut self, cx: &mut App) {
+        self.attachments.update(cx, |a, _| a.cancel_all());
         if self.load != DraftLoad::Ready || self.sending || self.saving {
             return;
         }
         let key = self.key(cx);
         let worth = self.worth(cx);
         if key == self.last_key
-            || (self.draft_id.is_none() && self.attachments.is_empty() && !worth)
+            || (self.draft_id.is_none() && self.attachments.read(cx).is_empty() && !worth)
         {
             return;
         }

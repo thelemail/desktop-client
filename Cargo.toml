@@ -23,7 +23,7 @@ icu_collator = { version = "~2.3", default-features = false, features = ["compil
 icu_datetime = { version = "~2.3", default-features = false, features = ["compiled_data"] }
 icu_locale_core = { version = "~2.3", default-features = false }
 icu_normalizer = { version = "~2.3", default-features = false, features = ["compiled_data"] }
-image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "ico"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "ico", "tiff"] }
 jiff = "1.0.3"
 mail-parser = "0.11"
 rand = "0.8"
@@ -37,6 +37,7 @@ resvg = { version = "0.46", default-features = false, features = ["text", "syste
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream", "cookies"] }
 reqwest_cookie_store = "0.9"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+tokio-util = "0.7.19"
 url = "2"
 web_atoms = "0.3.0"
 writeable = "0.6.4"
