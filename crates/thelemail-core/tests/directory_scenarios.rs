@@ -130,6 +130,7 @@ fn pins_settle_exactly_as_the_web_settles_them() {
                 let expected = OwnKey {
                     account_id: own["accountId"].as_str().unwrap(),
                     key_fingerprint: own["keyFingerprint"].as_str().unwrap(),
+                    pq_key_fingerprint: own["pqKeyFingerprint"].as_str(),
                 };
                 match settle_own(&conn, stmt, expected, &tlog, now) {
                     Ok(state) => json!({ "own": state }),

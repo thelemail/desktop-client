@@ -884,6 +884,13 @@ fn confirmed_keys() -> &'static Mutex<std::collections::HashSet<(String, String)
     CONFIRMED.get_or_init(Default::default)
 }
 
+pub(crate) fn own_key_tag(fingerprint_hex: &str, pq_fingerprint_hex: Option<&str>) -> String {
+    match pq_fingerprint_hex {
+        Some(pq) => format!("{}+{}", fingerprint_hex.to_lowercase(), pq.to_lowercase()),
+        None => fingerprint_hex.to_lowercase(),
+    }
+}
+
 pub(crate) fn remember_own_key(account_id: &str, fingerprint_hex: &str) {
     confirmed_keys()
         .lock()
@@ -905,20 +912,27 @@ pub(crate) async fn confirm_own_key(core: &Arc<Core>, account_id: &str) -> Resul
         return Ok(());
     };
     let fingerprint = hex::encode(fingerprint);
+    let pq = match core.keystore().get_pq_public_key(account_id) {
+        GetPublicKeyResponse::Ok {
+            fingerprint: pq, ..
+        } => Some(hex::encode(pq)),
+        _ => None,
+    };
+    let confirmed = own_key_tag(&fingerprint, pq.as_deref());
     if confirmed_keys()
         .lock()
         .expect("confirmed keys")
-        .contains(&(account_id.to_owned(), fingerprint.clone()))
+        .contains(&(account_id.to_owned(), confirmed.clone()))
     {
         return Ok(());
     }
-    match directory::own(core, account_id, &email, &fingerprint).await {
+    match directory::own(core, account_id, &email, &fingerprint, pq.as_deref()).await {
         directory::Outcome::Verified(OwnStatement::Unverified { code, .. }) => {
             tracing::warn!("own key: unverified: {code:?}");
             Err(OwnKeyBlock::Unverified)
         }
         directory::Outcome::Verified(_) => {
-            remember_own_key(account_id, &fingerprint);
+            remember_own_key(account_id, &confirmed);
             Ok(())
         }
         directory::Outcome::Refused(reason) => {

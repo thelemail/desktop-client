@@ -641,6 +641,7 @@ pub async fn own(
     account_id: &str,
     address: &str,
     key_fingerprint: &str,
+    pq_key_fingerprint: Option<&str>,
 ) -> Outcome<OwnStatement> {
     let root = match ready(core, account_id) {
         Ok(root) => root,
@@ -662,15 +663,17 @@ pub async fn own(
         Ok(tlog) => tlog,
         Err(stop) => return stop.into(),
     };
-    let (c, id, fp) = (
+    let (c, id, fp, pq) = (
         core.clone(),
         account_id.to_owned(),
         key_fingerprint.to_owned(),
+        pq_key_fingerprint.map(str::to_owned),
     );
     let settled = tokio::task::spawn_blocking(move || -> Result<OwnStatement, Stop> {
         let expected = OwnKey {
             account_id: &id,
             key_fingerprint: &fp,
+            pq_key_fingerprint: pq.as_deref(),
         };
         c.mirror()
             .with_conn(&id, |conn| {

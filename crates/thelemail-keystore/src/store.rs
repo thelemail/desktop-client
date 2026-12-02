@@ -1919,6 +1919,10 @@ impl Keystore {
         self.get_scope_public_key(account_id, SCOPE_EXTERNAL)
     }
 
+    pub fn get_pq_public_key(&self, account_id: &str) -> GetPublicKeyResponse {
+        self.get_scope_public_key(account_id, SCOPE_INTERNAL_PQ)
+    }
+
     pub fn get_internal_public_key(&self, account_id: &str) -> GetPublicKeyResponse {
         match self.get_scope_public_key(account_id, SCOPE_INTERNAL_PQ) {
             GetPublicKeyResponse::Err {

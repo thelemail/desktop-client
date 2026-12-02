@@ -639,6 +639,7 @@ async fn the_own_statement_is_checked_against_the_log() {
         &account,
         &address,
         statement["keyFingerprint"].as_str().unwrap(),
+        None,
     )
     .await;
     assert!(

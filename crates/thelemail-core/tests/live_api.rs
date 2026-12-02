@@ -266,7 +266,7 @@ async fn the_directory_verifies_and_pins_against_the_local_stack() {
         .await
         .expect("me");
     let fingerprint = profile["keyFingerprint"].as_str().unwrap().to_lowercase();
-    let own = directory::own(&desktop, &me.account_id, &me.email, &fingerprint).await;
+    let own = directory::own(&desktop, &me.account_id, &me.email, &fingerprint, None).await;
     assert!(
         matches!(
             &own,
