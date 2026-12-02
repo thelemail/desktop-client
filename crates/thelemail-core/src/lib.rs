@@ -1,5 +1,6 @@
 pub mod account;
 pub mod accounts;
+pub mod addresses;
 pub mod api;
 pub mod attachments;
 pub mod avatars;
@@ -49,6 +50,7 @@ use tokio::sync::broadcast;
 
 use crate::account::Account;
 use crate::accounts::Accounts;
+use crate::addresses::Addresses;
 use crate::api::{Api, Auth};
 use crate::attachments::Attachments;
 use crate::avatars::Avatars;
@@ -115,6 +117,9 @@ pub enum CoreEvent {
     DraftsChanged {
         account_id: String,
     },
+    AddressesChanged {
+        account_id: String,
+    },
     ScheduledChanged {
         account_id: String,
     },
@@ -141,6 +146,7 @@ pub struct Core {
     readiness: Tracker,
     counts: Counts,
     drafts: Drafts,
+    addresses: Addresses,
     scheduled: Scheduled,
     collections: Collections,
     mailbox: Mailbox,
@@ -169,6 +175,7 @@ impl Core {
             readiness: Tracker::default(),
             counts: Counts::default(),
             drafts: Drafts::default(),
+            addresses: Addresses::default(),
             scheduled: Scheduled::default(),
             collections: Collections::default(),
             mailbox: Mailbox::default(),
@@ -230,6 +237,10 @@ impl Core {
 
     pub fn drafts(&self) -> &Drafts {
         &self.drafts
+    }
+
+    pub fn addresses(&self) -> &Addresses {
+        &self.addresses
     }
 
     pub fn scheduled(&self) -> &Scheduled {
@@ -317,6 +328,7 @@ impl Core {
                 self.readiness.forget(account_id);
                 self.counts.forget(account_id);
                 self.drafts.forget(account_id);
+                self.addresses.forget(account_id);
                 self.scheduled.forget(account_id);
                 self.collections.forget(account_id);
                 self.mailbox.forget(account_id);
@@ -328,6 +340,7 @@ impl Core {
                 self.readiness.forget_all();
                 self.counts.forget_all();
                 self.drafts.forget_all();
+                self.addresses.forget_all();
                 self.scheduled.forget_all();
                 self.collections.forget_all();
                 self.mailbox.forget_all();
