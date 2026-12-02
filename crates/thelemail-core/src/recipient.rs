@@ -1,3 +1,5 @@
+use crate::collections::rules::js_trim;
+
 pub const MAX_LOCAL_PART_LENGTH: usize = 64;
 pub const MAX_ADDRESS_LENGTH: usize = 254;
 
@@ -68,6 +70,15 @@ pub fn canonical(address: &str) -> String {
         Some(local) => format!("{local}@{domain}"),
         None => s,
     }
+}
+
+pub fn is_own_recipient<'a>(address: &str, mine: impl IntoIterator<Item = &'a str>) -> bool {
+    let plain = js_trim(address).to_lowercase();
+    let canon = canonical(address);
+    mine.into_iter().any(|e| {
+        let own = js_trim(e).to_lowercase();
+        own == plain || own == canon
+    })
 }
 
 #[cfg(test)]

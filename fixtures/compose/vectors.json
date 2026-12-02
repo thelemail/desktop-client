@@ -1,0 +1,4260 @@
+{
+	"threading": [
+		{
+			"merged": [],
+			"headers": {
+				"inReplyToMessageId": "seed-1"
+			}
+		},
+		{
+			"existing": [],
+			"parent": "<p@x>",
+			"merged": [
+				"<p@x>"
+			],
+			"headers": {
+				"inReplyToMessageId": "seed-1",
+				"inReplyToHeader": "<p@x>",
+				"references": [
+					"<p@x>"
+				]
+			}
+		},
+		{
+			"existing": [
+				"<a@x>",
+				"",
+				"<b@x>",
+				"<a@x>"
+			],
+			"parent": "<b@x>",
+			"merged": [
+				"<a@x>",
+				"<b@x>"
+			],
+			"headers": {
+				"inReplyToMessageId": "seed-1",
+				"inReplyToHeader": "<b@x>",
+				"references": [
+					"<a@x>",
+					"<b@x>"
+				]
+			}
+		},
+		{
+			"existing": [
+				"<a@x>"
+			],
+			"parent": "",
+			"merged": [
+				"<a@x>"
+			],
+			"headers": {
+				"inReplyToMessageId": "seed-1",
+				"references": [
+					"<a@x>"
+				]
+			}
+		},
+		{
+			"existing": [
+				"<a@x>",
+				"<c@x>"
+			],
+			"parent": "<d@x>",
+			"merged": [
+				"<a@x>",
+				"<c@x>",
+				"<d@x>"
+			],
+			"headers": {
+				"inReplyToMessageId": "seed-1",
+				"inReplyToHeader": "<d@x>",
+				"references": [
+					"<a@x>",
+					"<c@x>",
+					"<d@x>"
+				]
+			}
+		}
+	],
+	"subjects": [
+		{
+			"input": "",
+			"stripped": "",
+			"reply": "Re: (no subject)",
+			"forward": "Fwd: (no subject)"
+		},
+		{
+			"input": "   ",
+			"stripped": "",
+			"reply": "Re: (no subject)",
+			"forward": "Fwd: (no subject)"
+		},
+		{
+			"input": "Lunch",
+			"stripped": "Lunch",
+			"reply": "Re: Lunch",
+			"forward": "Fwd: Lunch"
+		},
+		{
+			"input": "  Lunch  ",
+			"stripped": "Lunch",
+			"reply": "Re: Lunch",
+			"forward": "Fwd: Lunch"
+		},
+		{
+			"input": "Re: Lunch",
+			"stripped": "Lunch",
+			"reply": "Re: Lunch",
+			"forward": "Fwd: Re: Lunch"
+		},
+		{
+			"input": "RE:Lunch",
+			"stripped": "Lunch",
+			"reply": "Re: RE:Lunch",
+			"forward": "Fwd: RE:Lunch"
+		},
+		{
+			"input": "re:  Lunch",
+			"stripped": "Lunch",
+			"reply": "re:  Lunch",
+			"forward": "Fwd: re:  Lunch"
+		},
+		{
+			"input": "Re: Lunch",
+			"stripped": "Lunch",
+			"reply": "Re: Lunch",
+			"forward": "Fwd: Re: Lunch"
+		},
+		{
+			"input": "Fwd: Lunch",
+			"stripped": "Lunch",
+			"reply": "Re: Fwd: Lunch",
+			"forward": "Fwd: Lunch"
+		},
+		{
+			"input": "FW: Lunch",
+			"stripped": "Lunch",
+			"reply": "Re: FW: Lunch",
+			"forward": "FW: Lunch"
+		},
+		{
+			"input": "fw:Lunch",
+			"stripped": "Lunch",
+			"reply": "Re: fw:Lunch",
+			"forward": "Fwd: fw:Lunch"
+		},
+		{
+			"input": "Fwd:  Re: Lunch",
+			"stripped": "Re: Lunch",
+			"reply": "Re: Fwd:  Re: Lunch",
+			"forward": "Fwd:  Re: Lunch"
+		},
+		{
+			"input": "Re: Fwd: Lunch",
+			"stripped": "Fwd: Lunch",
+			"reply": "Re: Fwd: Lunch",
+			"forward": "Fwd: Re: Fwd: Lunch"
+		},
+		{
+			"input": "Ré: Lunch",
+			"stripped": "Ré: Lunch",
+			"reply": "Re: Ré: Lunch",
+			"forward": "Fwd: Ré: Lunch"
+		},
+		{
+			"input": "　Re: x　",
+			"stripped": "x",
+			"reply": "Re: x",
+			"forward": "Fwd: Re: x"
+		}
+	],
+	"identityOf": [
+		{
+			"address": {
+				"id": "a1",
+				"email": "ada@thelemail.test",
+				"name": null,
+				"shared": false,
+				"isPrimary": true,
+				"sharedAliasId": null
+			},
+			"fullName": null,
+			"identity": {
+				"name": "ada@thelemail.test",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			}
+		},
+		{
+			"address": {
+				"id": "a1",
+				"email": "ada@thelemail.test",
+				"name": null,
+				"shared": false,
+				"isPrimary": true,
+				"sharedAliasId": null
+			},
+			"fullName": "Ada Calloway",
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			}
+		},
+		{
+			"address": {
+				"id": "a2",
+				"email": "ada.work@thelemail.test",
+				"name": "Ada at Work",
+				"shared": false,
+				"isPrimary": false,
+				"sharedAliasId": null
+			},
+			"fullName": null,
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			}
+		},
+		{
+			"address": {
+				"id": "a2",
+				"email": "ada.work@thelemail.test",
+				"name": "Ada at Work",
+				"shared": false,
+				"isPrimary": false,
+				"sharedAliasId": null
+			},
+			"fullName": "Ada Calloway",
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			}
+		},
+		{
+			"address": {
+				"id": "a3",
+				"email": "team@thelemail.test",
+				"name": null,
+				"shared": true,
+				"isPrimary": false,
+				"sharedAliasId": "al-1"
+			},
+			"fullName": null,
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			}
+		},
+		{
+			"address": {
+				"id": "a3",
+				"email": "team@thelemail.test",
+				"name": null,
+				"shared": true,
+				"isPrimary": false,
+				"sharedAliasId": "al-1"
+			},
+			"fullName": "Ada Calloway",
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			}
+		},
+		{
+			"address": {
+				"id": "a4",
+				"email": "desk@thelemail.test",
+				"name": "Desk",
+				"shared": true,
+				"isPrimary": false,
+				"sharedAliasId": "al-2"
+			},
+			"fullName": null,
+			"identity": {
+				"name": "Desk",
+				"email": "desk@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a4",
+				"aliasId": "al-2"
+			}
+		},
+		{
+			"address": {
+				"id": "a4",
+				"email": "desk@thelemail.test",
+				"name": "Desk",
+				"shared": true,
+				"isPrimary": false,
+				"sharedAliasId": "al-2"
+			},
+			"fullName": "Ada Calloway",
+			"identity": {
+				"name": "Desk",
+				"email": "desk@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a4",
+				"aliasId": "al-2"
+			}
+		},
+		{
+			"address": {
+				"id": "a5",
+				"email": "old@thelemail.test",
+				"name": null,
+				"shared": false,
+				"isPrimary": false,
+				"sharedAliasId": null
+			},
+			"fullName": null,
+			"identity": {
+				"name": "old@thelemail.test",
+				"email": "old@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a5",
+				"aliasId": null
+			}
+		},
+		{
+			"address": {
+				"id": "a5",
+				"email": "old@thelemail.test",
+				"name": null,
+				"shared": false,
+				"isPrimary": false,
+				"sharedAliasId": null
+			},
+			"fullName": "Ada Calloway",
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "old@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a5",
+				"aliasId": null
+			}
+		}
+	],
+	"choices": [
+		{
+			"set": "all",
+			"wanted": null,
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": null,
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": null,
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": null,
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": null,
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": null,
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": null,
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": null,
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "",
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "",
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "  ",
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "  ",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "  ",
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "  ",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "  ",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "  ",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "  ",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "  ",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "gone@thelemail.test",
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "gone@thelemail.test",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "all",
+			"wanted": "gone@thelemail.test",
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "gone@thelemail.test",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "all",
+			"wanted": "gone@thelemail.test",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "all",
+			"wanted": "gone@thelemail.test",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "all",
+			"wanted": "gone@thelemail.test",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "gone@thelemail.test",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada Calloway",
+				"email": "ada@thelemail.test",
+				"kind": "Default",
+				"addressId": "a1",
+				"aliasId": null
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "all",
+			"wanted": "team@thelemail.test",
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "team@thelemail.test",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "team@thelemail.test",
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "team@thelemail.test",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "team@thelemail.test",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "team@thelemail.test",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "team@thelemail.test",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "all",
+			"wanted": "team@thelemail.test",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": null,
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": null,
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": null,
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": null,
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": null,
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": null,
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": null,
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": null,
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "",
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "",
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "  ",
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "  ",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "  ",
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "  ",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "  ",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "  ",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "  ",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "  ",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "gone@thelemail.test",
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "gone@thelemail.test",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "noDefault",
+			"wanted": "gone@thelemail.test",
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "gone@thelemail.test",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "noDefault",
+			"wanted": "gone@thelemail.test",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "noDefault",
+			"wanted": "gone@thelemail.test",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "noDefault",
+			"wanted": "gone@thelemail.test",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "gone@thelemail.test",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "Ada at Work",
+				"email": "ada.work@thelemail.test",
+				"kind": "Identity",
+				"addressId": "a2",
+				"aliasId": null
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "noDefault",
+			"wanted": "team@thelemail.test",
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "team@thelemail.test",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "team@thelemail.test",
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "team@thelemail.test",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "team@thelemail.test",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "team@thelemail.test",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "team@thelemail.test",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "noDefault",
+			"wanted": "team@thelemail.test",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": null,
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": null,
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": null,
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": null,
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": null,
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": null,
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": null,
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": null,
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "",
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "",
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "  ",
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "  ",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "  ",
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "  ",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "  ",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "  ",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "  ",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "  ",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": "ADA.WORK@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": "ADA.WORK@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": "ADA.WORK@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": "ADA.WORK@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": "ADA.WORK@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": "ADA.WORK@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": "ADA.WORK@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": "ADA.WORK@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "gone@thelemail.test",
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "gone@thelemail.test",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "gone@thelemail.test",
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "gone@thelemail.test",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "gone@thelemail.test",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "gone@thelemail.test",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "gone@thelemail.test",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "gone@thelemail.test",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "team@thelemail.test",
+			"pinned": null,
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "team@thelemail.test",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "team@thelemail.test",
+			"pinned": "",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "team@thelemail.test",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "team@thelemail.test",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "team@thelemail.test",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "team@thelemail.test",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "aliasesOnly",
+			"wanted": "team@thelemail.test",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": {
+				"name": "team@thelemail.test",
+				"email": "team@thelemail.test",
+				"kind": "Alias",
+				"addressId": "a3",
+				"aliasId": "al-1"
+			},
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": null,
+			"pinned": null,
+			"suspended": [],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": null,
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": null,
+			"pinned": "",
+			"suspended": [],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": null,
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": null,
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": null,
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": null,
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": null,
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "",
+			"pinned": null,
+			"suspended": [],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "",
+			"pinned": "",
+			"suspended": [],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "  ",
+			"pinned": null,
+			"suspended": [],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "  ",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "  ",
+			"pinned": "",
+			"suspended": [],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "  ",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "  ",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "  ",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "  ",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "  ",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": null,
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": null,
+			"suspended": [],
+			"identity": null,
+			"unavailable": "ADA.WORK@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": "ADA.WORK@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": "",
+			"suspended": [],
+			"identity": null,
+			"unavailable": "ADA.WORK@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": "ADA.WORK@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": null,
+			"unavailable": "ADA.WORK@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": "ADA.WORK@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": null,
+			"unavailable": "ADA.WORK@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "ADA.WORK@thelemail.test ",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": "ADA.WORK@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "gone@thelemail.test",
+			"pinned": null,
+			"suspended": [],
+			"identity": null,
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "gone@thelemail.test",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "none",
+			"wanted": "gone@thelemail.test",
+			"pinned": "",
+			"suspended": [],
+			"identity": null,
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "gone@thelemail.test",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "none",
+			"wanted": "gone@thelemail.test",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": null,
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "none",
+			"wanted": "gone@thelemail.test",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "none",
+			"wanted": "gone@thelemail.test",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": null,
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "gone@thelemail.test",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": "gone@thelemail.test",
+			"needsChoice": true
+		},
+		{
+			"set": "none",
+			"wanted": "team@thelemail.test",
+			"pinned": null,
+			"suspended": [],
+			"identity": null,
+			"unavailable": "team@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "team@thelemail.test",
+			"pinned": null,
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": "team@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "team@thelemail.test",
+			"pinned": "",
+			"suspended": [],
+			"identity": null,
+			"unavailable": "team@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "team@thelemail.test",
+			"pinned": "",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": "team@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "team@thelemail.test",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [],
+			"identity": null,
+			"unavailable": "team@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "team@thelemail.test",
+			"pinned": " Gone@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": "team@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "team@thelemail.test",
+			"pinned": "other@thelemail.test",
+			"suspended": [],
+			"identity": null,
+			"unavailable": "team@thelemail.test",
+			"needsChoice": false
+		},
+		{
+			"set": "none",
+			"wanted": "team@thelemail.test",
+			"pinned": "other@thelemail.test",
+			"suspended": [
+				"gone@thelemail.test"
+			],
+			"identity": null,
+			"unavailable": "team@thelemail.test",
+			"needsChoice": false
+		}
+	],
+	"me": [
+		"ada@thelemail.test",
+		" Ada.Work@thelemail.test "
+	],
+	"reply": [
+		{
+			"name": "simple",
+			"seed": {
+				"sender": {
+					"display": "Ben",
+					"address": "ben@thelemail.test"
+				},
+				"senderIsMe": false,
+				"recipients": [
+					{
+						"kind": "to",
+						"display": "Ada",
+						"address": "ada@thelemail.test"
+					}
+				]
+			},
+			"targets": {
+				"reply": {
+					"to": [
+						{
+							"display": "Ben",
+							"address": "ben@thelemail.test"
+						}
+					],
+					"cc": []
+				},
+				"all": {
+					"to": [
+						{
+							"display": "Ben",
+							"address": "ben@thelemail.test"
+						}
+					],
+					"cc": []
+				}
+			},
+			"effective": [],
+			"start": {
+				"to": [
+					"ben@thelemail.test"
+				],
+				"cc": [],
+				"bcc": [
+					"bcc@thelemail.test"
+				]
+			},
+			"toAll": {
+				"to": [
+					"ben@thelemail.test"
+				],
+				"cc": [],
+				"added": []
+			},
+			"back": {
+				"to": [
+					"ben@thelemail.test"
+				],
+				"cc": [],
+				"added": []
+			},
+			"drops": {
+				"reply": {
+					"to": [
+						"ben@thelemail.test"
+					],
+					"cc": [],
+					"added": []
+				},
+				"all": {
+					"to": [
+						"ben@thelemail.test"
+					],
+					"cc": [],
+					"added": []
+				}
+			}
+		},
+		{
+			"name": "group",
+			"seed": {
+				"sender": {
+					"display": "Ben",
+					"address": "Ben@thelemail.test"
+				},
+				"senderIsMe": false,
+				"recipients": [
+					{
+						"kind": "to",
+						"display": "Ada",
+						"address": "ada+news@thelemail.test"
+					},
+					{
+						"kind": "to",
+						"display": "Carla",
+						"address": "carla@thelemail.test"
+					},
+					{
+						"kind": "to",
+						"display": "Ben again",
+						"address": "ben@thelemail.test"
+					},
+					{
+						"kind": "cc",
+						"display": "Dan",
+						"address": "dan@thelemail.test"
+					},
+					{
+						"kind": "cc",
+						"display": "Carla cc",
+						"address": "CARLA@thelemail.test"
+					},
+					{
+						"kind": "cc",
+						"display": "Me work",
+						"address": "ada.work@thelemail.test"
+					},
+					{
+						"kind": "bcc",
+						"display": "Hidden",
+						"address": "hidden@thelemail.test"
+					}
+				]
+			},
+			"targets": {
+				"reply": {
+					"to": [
+						{
+							"display": "Ben",
+							"address": "Ben@thelemail.test"
+						}
+					],
+					"cc": []
+				},
+				"all": {
+					"to": [
+						{
+							"display": "Ben",
+							"address": "Ben@thelemail.test"
+						},
+						{
+							"display": "Carla",
+							"address": "carla@thelemail.test"
+						}
+					],
+					"cc": [
+						{
+							"display": "Dan",
+							"address": "dan@thelemail.test"
+						}
+					]
+				}
+			},
+			"effective": [],
+			"start": {
+				"to": [
+					"Ben@thelemail.test"
+				],
+				"cc": [],
+				"bcc": [
+					"bcc@thelemail.test"
+				]
+			},
+			"toAll": {
+				"to": [
+					"Ben@thelemail.test",
+					"carla@thelemail.test"
+				],
+				"cc": [
+					"dan@thelemail.test"
+				],
+				"added": [
+					"carla@thelemail.test",
+					"dan@thelemail.test"
+				]
+			},
+			"back": {
+				"to": [
+					"Ben@thelemail.test"
+				],
+				"cc": [],
+				"added": []
+			},
+			"drops": {
+				"reply": {
+					"to": [
+						"Ben@thelemail.test"
+					],
+					"cc": [],
+					"added": []
+				},
+				"all": {
+					"to": [
+						"Ben@thelemail.test",
+						"carla@thelemail.test"
+					],
+					"cc": [
+						"dan@thelemail.test"
+					],
+					"added": [
+						"carla@thelemail.test",
+						"dan@thelemail.test"
+					]
+				}
+			}
+		},
+		{
+			"name": "replyTo",
+			"seed": {
+				"sender": {
+					"display": "List",
+					"address": "list@lists.test"
+				},
+				"senderIsMe": false,
+				"recipients": [
+					{
+						"kind": "to",
+						"display": "Ada",
+						"address": "ada@thelemail.test"
+					},
+					{
+						"kind": "cc",
+						"display": "Eve",
+						"address": "eve@thelemail.test"
+					}
+				],
+				"replyTo": [
+					{
+						"display": "Discuss",
+						"address": "discuss@lists.test",
+						"offsite": true
+					},
+					{
+						"display": "Discuss dup",
+						"address": "DISCUSS@lists.test"
+					},
+					{
+						"display": "Me",
+						"address": "ada@thelemail.test"
+					}
+				]
+			},
+			"targets": {
+				"reply": {
+					"to": [
+						{
+							"display": "Discuss",
+							"address": "discuss@lists.test"
+						}
+					],
+					"cc": []
+				},
+				"all": {
+					"to": [
+						{
+							"display": "Discuss",
+							"address": "discuss@lists.test"
+						},
+						{
+							"display": "List",
+							"address": "list@lists.test"
+						}
+					],
+					"cc": [
+						{
+							"display": "Eve",
+							"address": "eve@thelemail.test"
+						}
+					]
+				}
+			},
+			"effective": [
+				{
+					"display": "Discuss",
+					"address": "discuss@lists.test",
+					"offsite": true
+				}
+			],
+			"start": {
+				"to": [
+					"discuss@lists.test"
+				],
+				"cc": [],
+				"bcc": [
+					"bcc@thelemail.test"
+				]
+			},
+			"toAll": {
+				"to": [
+					"discuss@lists.test",
+					"list@lists.test"
+				],
+				"cc": [
+					"eve@thelemail.test"
+				],
+				"added": [
+					"list@lists.test",
+					"eve@thelemail.test"
+				]
+			},
+			"back": {
+				"to": [
+					"discuss@lists.test"
+				],
+				"cc": [],
+				"added": []
+			},
+			"drops": {
+				"reply": {
+					"to": [
+						"list@lists.test"
+					],
+					"cc": [],
+					"added": []
+				},
+				"all": {
+					"to": [
+						"list@lists.test"
+					],
+					"cc": [
+						"eve@thelemail.test"
+					],
+					"added": [
+						"eve@thelemail.test"
+					]
+				}
+			}
+		},
+		{
+			"name": "replyToSender",
+			"seed": {
+				"sender": {
+					"display": "Ben",
+					"address": "ben@thelemail.test"
+				},
+				"senderIsMe": false,
+				"recipients": [
+					{
+						"kind": "to",
+						"display": "Ada",
+						"address": "ada@thelemail.test"
+					}
+				],
+				"replyTo": [
+					{
+						"display": "Ben",
+						"address": " BEN@thelemail.test"
+					}
+				]
+			},
+			"targets": {
+				"reply": {
+					"to": [
+						{
+							"display": "Ben",
+							"address": " BEN@thelemail.test"
+						}
+					],
+					"cc": []
+				},
+				"all": {
+					"to": [
+						{
+							"display": "Ben",
+							"address": " BEN@thelemail.test"
+						}
+					],
+					"cc": []
+				}
+			},
+			"effective": [],
+			"start": {
+				"to": [
+					" BEN@thelemail.test"
+				],
+				"cc": [],
+				"bcc": [
+					"bcc@thelemail.test"
+				]
+			},
+			"toAll": {
+				"to": [
+					" BEN@thelemail.test"
+				],
+				"cc": [],
+				"added": []
+			},
+			"back": {
+				"to": [
+					" BEN@thelemail.test"
+				],
+				"cc": [],
+				"added": []
+			},
+			"drops": {
+				"reply": {
+					"to": [
+						" BEN@thelemail.test"
+					],
+					"cc": [],
+					"added": []
+				},
+				"all": {
+					"to": [
+						" BEN@thelemail.test"
+					],
+					"cc": [],
+					"added": []
+				}
+			}
+		},
+		{
+			"name": "fromMe",
+			"seed": {
+				"sender": {
+					"display": "Ada",
+					"address": "ada@thelemail.test"
+				},
+				"senderIsMe": false,
+				"recipients": [
+					{
+						"kind": "to",
+						"display": "Ben",
+						"address": "ben@thelemail.test"
+					},
+					{
+						"kind": "to",
+						"display": "Ben dup",
+						"address": "ben@thelemail.test"
+					},
+					{
+						"kind": "cc",
+						"display": "Carla",
+						"address": "carla@thelemail.test"
+					}
+				],
+				"replyTo": [
+					{
+						"display": "Ignored",
+						"address": "ignored@thelemail.test"
+					}
+				]
+			},
+			"targets": {
+				"reply": {
+					"to": [
+						{
+							"display": "Ben",
+							"address": "ben@thelemail.test"
+						}
+					],
+					"cc": []
+				},
+				"all": {
+					"to": [
+						{
+							"display": "Ben",
+							"address": "ben@thelemail.test"
+						}
+					],
+					"cc": [
+						{
+							"display": "Carla",
+							"address": "carla@thelemail.test"
+						}
+					]
+				}
+			},
+			"effective": [],
+			"start": {
+				"to": [
+					"ben@thelemail.test"
+				],
+				"cc": [],
+				"bcc": [
+					"bcc@thelemail.test"
+				]
+			},
+			"toAll": {
+				"to": [
+					"ben@thelemail.test"
+				],
+				"cc": [
+					"carla@thelemail.test"
+				],
+				"added": [
+					"carla@thelemail.test"
+				]
+			},
+			"back": {
+				"to": [
+					"ben@thelemail.test"
+				],
+				"cc": [],
+				"added": []
+			},
+			"drops": {
+				"reply": {
+					"to": [
+						"ben@thelemail.test"
+					],
+					"cc": [],
+					"added": []
+				},
+				"all": {
+					"to": [
+						"ben@thelemail.test"
+					],
+					"cc": [
+						"carla@thelemail.test"
+					],
+					"added": [
+						"carla@thelemail.test"
+					]
+				}
+			}
+		},
+		{
+			"name": "flaggedMe",
+			"seed": {
+				"sender": {
+					"display": "",
+					"address": ""
+				},
+				"senderIsMe": true,
+				"recipients": [
+					{
+						"kind": "to",
+						"display": "Ada",
+						"address": "ada@thelemail.test"
+					},
+					{
+						"kind": "cc",
+						"display": "Ben",
+						"address": "ben@thelemail.test"
+					}
+				]
+			},
+			"targets": {
+				"reply": {
+					"to": [
+						{
+							"display": "Ada",
+							"address": "ada@thelemail.test"
+						}
+					],
+					"cc": []
+				},
+				"all": {
+					"to": [],
+					"cc": [
+						{
+							"display": "Ben",
+							"address": "ben@thelemail.test"
+						}
+					]
+				}
+			},
+			"effective": [],
+			"start": {
+				"to": [
+					"ada@thelemail.test"
+				],
+				"cc": [],
+				"bcc": [
+					"bcc@thelemail.test"
+				]
+			},
+			"toAll": {
+				"to": [
+					"ada@thelemail.test"
+				],
+				"cc": [
+					"ben@thelemail.test"
+				],
+				"added": [
+					"ben@thelemail.test"
+				]
+			},
+			"back": {
+				"to": [
+					"ada@thelemail.test"
+				],
+				"cc": [],
+				"added": []
+			},
+			"drops": {
+				"reply": {
+					"to": [
+						"ada@thelemail.test"
+					],
+					"cc": [],
+					"added": []
+				},
+				"all": {
+					"to": [
+						"ada@thelemail.test"
+					],
+					"cc": [
+						"ben@thelemail.test"
+					],
+					"added": [
+						"ben@thelemail.test"
+					]
+				}
+			}
+		},
+		{
+			"name": "noSender",
+			"seed": {
+				"sender": {
+					"display": "",
+					"address": ""
+				},
+				"senderIsMe": false,
+				"recipients": [
+					{
+						"kind": "to",
+						"display": "Ada",
+						"address": "ada@thelemail.test"
+					},
+					{
+						"kind": "to",
+						"display": "",
+						"address": ""
+					}
+				]
+			},
+			"targets": {
+				"reply": {
+					"to": [
+						{
+							"display": "Ada",
+							"address": "ada@thelemail.test"
+						}
+					],
+					"cc": []
+				},
+				"all": {
+					"to": [
+						{
+							"display": "Ada",
+							"address": "ada@thelemail.test"
+						}
+					],
+					"cc": []
+				}
+			},
+			"effective": [],
+			"start": {
+				"to": [
+					"ada@thelemail.test"
+				],
+				"cc": [],
+				"bcc": [
+					"bcc@thelemail.test"
+				]
+			},
+			"toAll": {
+				"to": [
+					"ada@thelemail.test"
+				],
+				"cc": [],
+				"added": []
+			},
+			"back": {
+				"to": [
+					"ada@thelemail.test"
+				],
+				"cc": [],
+				"added": []
+			},
+			"drops": {
+				"reply": {
+					"to": [
+						"ada@thelemail.test"
+					],
+					"cc": [],
+					"added": []
+				},
+				"all": {
+					"to": [
+						"ada@thelemail.test"
+					],
+					"cc": [],
+					"added": []
+				}
+			}
+		},
+		{
+			"name": "onlyMe",
+			"seed": {
+				"sender": {
+					"display": "Ada",
+					"address": "ada@thelemail.test"
+				},
+				"senderIsMe": true,
+				"recipients": [
+					{
+						"kind": "to",
+						"display": "Ada",
+						"address": "ada@thelemail.test"
+					}
+				]
+			},
+			"targets": {
+				"reply": {
+					"to": [
+						{
+							"display": "Ada",
+							"address": "ada@thelemail.test"
+						}
+					],
+					"cc": []
+				},
+				"all": {
+					"to": [
+						{
+							"display": "Ada",
+							"address": "ada@thelemail.test"
+						}
+					],
+					"cc": []
+				}
+			},
+			"effective": [],
+			"start": {
+				"to": [
+					"ada@thelemail.test"
+				],
+				"cc": [],
+				"bcc": [
+					"bcc@thelemail.test"
+				]
+			},
+			"toAll": {
+				"to": [
+					"ada@thelemail.test"
+				],
+				"cc": [],
+				"added": []
+			},
+			"back": {
+				"to": [
+					"ada@thelemail.test"
+				],
+				"cc": [],
+				"added": []
+			},
+			"drops": {
+				"reply": {
+					"to": [
+						"ada@thelemail.test"
+					],
+					"cc": [],
+					"added": []
+				},
+				"all": {
+					"to": [
+						"ada@thelemail.test"
+					],
+					"cc": [],
+					"added": []
+				}
+			}
+		}
+	],
+	"summaries": [
+		{
+			"entry": {
+				"fromAddr": "a@x"
+			},
+			"summary": null
+		},
+		{
+			"entry": {
+				"replyTo": [],
+				"fromAddr": "a@x"
+			},
+			"summary": null
+		},
+		{
+			"entry": {
+				"replyTo": [
+					{
+						"display": "",
+						"address": "A@x "
+					}
+				],
+				"fromAddr": "a@x"
+			},
+			"summary": null
+		},
+		{
+			"entry": {
+				"replyTo": [
+					{
+						"display": "",
+						"address": "b@x",
+						"offsite": true
+					}
+				],
+				"fromAddr": "a@x",
+				"folder": "spam"
+			},
+			"summary": null
+		},
+		{
+			"entry": {
+				"replyTo": [
+					{
+						"display": "",
+						"address": "b@x",
+						"offsite": true
+					},
+					{
+						"display": "",
+						"address": "a@x"
+					}
+				],
+				"fromAddr": "a@x",
+				"folder": "inbox"
+			},
+			"summary": {
+				"list": "b@x, a@x",
+				"offsite": true
+			}
+		},
+		{
+			"entry": {
+				"replyTo": [
+					{
+						"display": "",
+						"address": "b@x"
+					},
+					{
+						"display": "",
+						"address": "c@x"
+					}
+				],
+				"fromAddr": "a@x"
+			},
+			"summary": {
+				"list": "b@x, c@x",
+				"offsite": false
+			}
+		}
+	],
+	"forwardSources": [
+		{
+			"name": "received",
+			"msg": {
+				"id": "m1",
+				"direction": "received",
+				"from": "Ben Calloway",
+				"fromAddr": "ben@thelemail.test",
+				"to": "Ada",
+				"recipients": [
+					{
+						"kind": "to",
+						"display": "Ada",
+						"address": "ada@thelemail.test"
+					},
+					{
+						"kind": "to",
+						"display": "carla@thelemail.test",
+						"address": "carla@thelemail.test"
+					},
+					{
+						"kind": "cc",
+						"display": "",
+						"address": "dan@thelemail.test"
+					},
+					{
+						"kind": "bcc",
+						"display": "Hidden",
+						"address": "h@thelemail.test"
+					}
+				],
+				"epoch": 1796115907000,
+				"subj": "Plans"
+			},
+			"source": {
+				"fromDisplay": "Ben Calloway",
+				"fromAddress": "ben@thelemail.test",
+				"toLine": "Ada <ada@thelemail.test>, carla@thelemail.test",
+				"ccLine": "dan@thelemail.test",
+				"epoch": 1796115907000,
+				"subject": "Plans"
+			}
+		},
+		{
+			"name": "sent",
+			"msg": {
+				"id": "m1",
+				"direction": "sent",
+				"from": "Ben Calloway",
+				"fromAddr": "ben@thelemail.test",
+				"to": "Ada",
+				"recipients": [
+					{
+						"kind": "cc",
+						"display": "Dan",
+						"address": "dan@thelemail.test"
+					}
+				],
+				"epoch": 1796115907000,
+				"subj": "Plans"
+			},
+			"source": {
+				"fromDisplay": "Ada Calloway",
+				"fromAddress": "ben@thelemail.test",
+				"toLine": "Ada",
+				"ccLine": "Dan <dan@thelemail.test>",
+				"epoch": 1796115907000,
+				"subject": "Plans"
+			}
+		},
+		{
+			"name": "bare",
+			"msg": {
+				"id": "m1",
+				"direction": "received",
+				"from": "Ben Calloway",
+				"fromAddr": "ben@thelemail.test",
+				"to": "Fallback To",
+				"recipients": [],
+				"epoch": 1796115907000,
+				"subj": "Plans"
+			},
+			"source": {
+				"fromDisplay": "Ben Calloway",
+				"fromAddress": "ben@thelemail.test",
+				"toLine": "Fallback To",
+				"ccLine": null,
+				"epoch": 1796115907000,
+				"subject": "Plans"
+			}
+		}
+	],
+	"fallbacks": [
+		{
+			"text": ""
+		},
+		{
+			"body": [],
+			"prev": "  preview text  ",
+			"text": "preview text"
+		},
+		{
+			"body": [
+				"one",
+				"two"
+			],
+			"prev": "ignored",
+			"text": "one\n\ntwo"
+		},
+		{
+			"body": [
+				""
+			],
+			"prev": " p ",
+			"text": "p"
+		},
+		{
+			"body": [
+				"  spaced  "
+			],
+			"prev": "",
+			"text": "spaced"
+		}
+	],
+	"owned": [
+		"ada@thelemail.test",
+		"ada.work@thelemail.test"
+	],
+	"addressed": [
+		{
+			"name": "delivered",
+			"msg": {
+				"id": "m1",
+				"direction": "received",
+				"from": "Ben Calloway",
+				"fromAddr": "ben@thelemail.test",
+				"to": "Ada",
+				"recipients": [
+					{
+						"kind": "to",
+						"display": "",
+						"address": "ada@thelemail.test"
+					}
+				],
+				"epoch": 1796115907000,
+				"subj": "Plans",
+				"deliveredTo": "Ada.Work@thelemail.test"
+			},
+			"identity": "ada.work@thelemail.test"
+		},
+		{
+			"name": "thread-delivered",
+			"msg": {
+				"id": "m1",
+				"direction": "received",
+				"from": "Ben Calloway",
+				"fromAddr": "ben@thelemail.test",
+				"to": "Ada",
+				"recipients": [
+					{
+						"kind": "to",
+						"display": "",
+						"address": "ada@thelemail.test"
+					}
+				],
+				"epoch": 1796115907000,
+				"subj": "Plans",
+				"thread": [
+					{
+						"deliveredTo": "ada.work@thelemail.test",
+						"recipients": []
+					}
+				]
+			},
+			"identity": "ada.work@thelemail.test"
+		},
+		{
+			"name": "from-me",
+			"msg": {
+				"id": "m1",
+				"direction": "received",
+				"from": "Ben Calloway",
+				"fromAddr": "ada@thelemail.test",
+				"to": "Ada",
+				"recipients": [
+					{
+						"kind": "to",
+						"display": "",
+						"address": "ada.work@thelemail.test"
+					}
+				],
+				"epoch": 1796115907000,
+				"subj": "Plans"
+			},
+			"identity": "ada@thelemail.test"
+		},
+		{
+			"name": "recipient",
+			"msg": {
+				"id": "m1",
+				"direction": "received",
+				"from": "Ben Calloway",
+				"fromAddr": "ben@thelemail.test",
+				"to": "Ada",
+				"recipients": [
+					{
+						"kind": "to",
+						"display": "",
+						"address": "x@y"
+					},
+					{
+						"kind": "cc",
+						"display": "",
+						"address": "ADA@thelemail.test"
+					}
+				],
+				"epoch": 1796115907000,
+				"subj": "Plans"
+			},
+			"identity": "ada@thelemail.test"
+		},
+		{
+			"name": "thread-recipient",
+			"msg": {
+				"id": "m1",
+				"direction": "received",
+				"from": "Ben Calloway",
+				"fromAddr": "ben@thelemail.test",
+				"to": "Ada",
+				"recipients": [],
+				"epoch": 1796115907000,
+				"subj": "Plans",
+				"thread": [
+					{
+						"recipients": [
+							{
+								"kind": "to",
+								"display": "",
+								"address": "ada.work@thelemail.test"
+							}
+						]
+					}
+				]
+			},
+			"identity": "ada.work@thelemail.test"
+		},
+		{
+			"name": "none",
+			"msg": {
+				"id": "m1",
+				"direction": "received",
+				"from": "Ben Calloway",
+				"fromAddr": "ben@thelemail.test",
+				"to": "Ada",
+				"recipients": [
+					{
+						"kind": "to",
+						"display": "",
+						"address": "x@y"
+					}
+				],
+				"epoch": 1796115907000,
+				"subj": "Plans"
+			},
+			"identity": null
+		}
+	]
+}
