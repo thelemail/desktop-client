@@ -1,0 +1,151 @@
+{
+	"stampMs": 1796115907000,
+	"images": {
+		"obj-logo": {
+			"contentType": "image/png",
+			"bytes": [
+				137,
+				80,
+				78,
+				71,
+				1,
+				2,
+				3
+			]
+		},
+		"obj-mark": {
+			"contentType": "",
+			"bytes": [
+				71,
+				73,
+				70,
+				56
+			]
+		}
+	},
+	"cases": [
+		{
+			"input": "",
+			"unwrapped": "",
+			"bodyHtml": "",
+			"related": []
+		},
+		{
+			"input": "<p>No signature here</p>",
+			"unwrapped": "<p>No signature here</p>",
+			"bodyHtml": "<p>No signature here</p>",
+			"related": []
+		},
+		{
+			"input": "<p>Hi</p><p></p><div data-thelemail-signature=\"1\"><p>Ada</p><p><b>Calloway</b></p></div>",
+			"unwrapped": "<p>Hi</p><p></p><p>Ada</p><p><b>Calloway</b></p>",
+			"bodyHtml": "<p>Hi</p><p></p><p>Ada</p><p><b>Calloway</b></p>",
+			"related": []
+		},
+		{
+			"input": "<p>Hi</p><div data-thelemail-signature=\"1\"><p>Ada <img data-thelemail-sig-image=\"obj-logo\" alt=\"Logo\" width=\"40\"></p></div>",
+			"unwrapped": "<p>Hi</p><p>Ada <img data-thelemail-sig-image=\"obj-logo\" alt=\"Logo\" width=\"40\"></p>",
+			"bodyHtml": "<p>Hi</p><p>Ada <img alt=\"Logo\" width=\"40\" src=\"cid:sig-0-mx4h1bjs@thelemail.local\"></p>",
+			"related": [
+				{
+					"contentId": "sig-0-mx4h1bjs@thelemail.local",
+					"contentType": "image/png",
+					"bytes": [
+						137,
+						80,
+						78,
+						71,
+						1,
+						2,
+						3
+					]
+				}
+			]
+		},
+		{
+			"input": "<p><img data-thelemail-sig-image=\"obj-logo\"> and again <img data-thelemail-sig-image=\"obj-logo\" src=\"blob:old\"></p><div data-thelemail-signature=\"1\"><img data-thelemail-sig-image=\"obj-mark\"></div>",
+			"unwrapped": "<p><img data-thelemail-sig-image=\"obj-logo\"> and again <img data-thelemail-sig-image=\"obj-logo\" src=\"blob:old\"></p><img data-thelemail-sig-image=\"obj-mark\">",
+			"bodyHtml": "<p><img src=\"cid:sig-0-mx4h1bjs@thelemail.local\"> and again <img src=\"cid:sig-0-mx4h1bjs@thelemail.local\"></p><img src=\"cid:sig-1-mx4h1bjs@thelemail.local\">",
+			"related": [
+				{
+					"contentId": "sig-0-mx4h1bjs@thelemail.local",
+					"contentType": "image/png",
+					"bytes": [
+						137,
+						80,
+						78,
+						71,
+						1,
+						2,
+						3
+					]
+				},
+				{
+					"contentId": "sig-1-mx4h1bjs@thelemail.local",
+					"contentType": "application/octet-stream",
+					"bytes": [
+						71,
+						73,
+						70,
+						56
+					]
+				}
+			]
+		},
+		{
+			"input": "<p><img data-thelemail-sig-image=\"obj-gone\"><img data-thelemail-sig-image=\"\"><img data-thelemail-sig-image=\"obj-logo\"></p>",
+			"unwrapped": "<p><img data-thelemail-sig-image=\"obj-gone\"><img data-thelemail-sig-image=\"\"><img data-thelemail-sig-image=\"obj-logo\"></p>",
+			"bodyHtml": "<p><img src=\"cid:sig-0-mx4h1bjs@thelemail.local\"></p>",
+			"related": [
+				{
+					"contentId": "sig-0-mx4h1bjs@thelemail.local",
+					"contentType": "image/png",
+					"bytes": [
+						137,
+						80,
+						78,
+						71,
+						1,
+						2,
+						3
+					]
+				}
+			]
+		},
+		{
+			"input": "<div data-thelemail-signature=\"1\"><div><div data-thelemail-signature=\"1\"><p>nested</p></div></div></div><p>after &amp; \"quoted\" &lt;tag&gt;</p>",
+			"unwrapped": "<div><p>nested</p></div><p>after &amp; \"quoted\" &lt;tag&gt;</p>",
+			"bodyHtml": "<div><p>nested</p></div><p>after &amp; \"quoted\" &lt;tag&gt;</p>",
+			"related": []
+		},
+		{
+			"input": "<p>Plain <img src=\"cid:keep@x\"> image</p><br>",
+			"unwrapped": "<p>Plain <img src=\"cid:keep@x\"> image</p><br>",
+			"bodyHtml": "<p>Plain <img src=\"cid:keep@x\"> image</p><br>",
+			"related": []
+		},
+		{
+			"input": "<table><tr><td>cell</td></tr></table>text<p>",
+			"unwrapped": "<table><tr><td>cell</td></tr></table>text<p>",
+			"bodyHtml": "<table><tbody><tr><td>cell</td></tr></tbody></table>text<p></p>",
+			"related": []
+		},
+		{
+			"input": "<blockquote><p>quoted <img data-thelemail-sig-image=\"obj-mark\" style=\"width:10px\"></p></blockquote>",
+			"unwrapped": "<blockquote><p>quoted <img data-thelemail-sig-image=\"obj-mark\" style=\"width:10px\"></p></blockquote>",
+			"bodyHtml": "<blockquote><p>quoted <img style=\"width:10px\" src=\"cid:sig-0-mx4h1bjs@thelemail.local\"></p></blockquote>",
+			"related": [
+				{
+					"contentId": "sig-0-mx4h1bjs@thelemail.local",
+					"contentType": "application/octet-stream",
+					"bytes": [
+						71,
+						73,
+						70,
+						56
+					]
+				}
+			]
+		}
+	]
+}
