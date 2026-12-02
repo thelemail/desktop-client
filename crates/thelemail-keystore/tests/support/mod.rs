@@ -97,6 +97,7 @@ pub fn open_with_passphrase(ks: &Keystore, account_id: &str, pass: &Pass, key: &
         key_version: version,
         key_anchored: false,
         history_keys: Vec::new(),
+        internal_pq: None,
     };
     assert!(ks.restore(
         account_id,
@@ -307,6 +308,7 @@ pub fn open_product_keys_account(ks: &Keystore) -> (String, Value) {
         key_version: 2,
         key_anchored: false,
         history_keys: Vec::new(),
+        internal_pq: None,
     };
     assert!(ks.restore(
         &account_id,

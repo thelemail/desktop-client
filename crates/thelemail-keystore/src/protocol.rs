@@ -733,25 +733,47 @@ pub struct AccountKeyTransitionInput {
     pub signature: Vec<u8>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountKeyInput {
+    #[serde(default = "external_scope")]
+    pub scope: String,
     pub key_version: i64,
     pub fingerprint_hex: String,
+    #[serde(default)]
+    pub public_key_armored: String,
+    #[serde(default)]
     pub encrypted_private_key_armored: String,
+    #[serde(default)]
+    pub private_state: String,
     #[serde(default)]
     pub is_current: bool,
     #[serde(default)]
     pub transitions: Vec<AccountKeyTransitionInput>,
 }
 
-#[derive(Debug, Deserialize)]
+fn external_scope() -> String {
+    crate::store::SCOPE_EXTERNAL.to_owned()
+}
+
+#[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LoadAccountKeysArgs {
     pub account_id: String,
     #[serde(default)]
     pub current_version: i64,
+    #[serde(default)]
+    pub current_pq_version: Option<i64>,
     pub keys: Vec<AccountKeyInput>,
+}
+
+impl LoadAccountKeysArgs {
+    pub fn current_version_of(&self, scope: &str) -> i64 {
+        match self.current_pq_version {
+            Some(version) if scope == crate::store::SCOPE_INTERNAL_PQ => version,
+            _ => self.current_version,
+        }
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -762,10 +784,13 @@ pub enum LoadAccountKeysResponse {
         loaded: Vec<String>,
         failed: Vec<i64>,
         unverified: Vec<i64>,
+        released: Vec<i64>,
         #[serde(rename = "currentFingerprintHex")]
         current_fingerprint_hex: String,
         #[serde(rename = "keyVersion")]
         key_version: i64,
+        #[serde(rename = "pqFingerprintHex", skip_serializing_if = "Option::is_none")]
+        pq_fingerprint_hex: Option<String>,
         #[serde(rename = "currentChanged")]
         current_changed: bool,
     },
@@ -833,6 +858,8 @@ pub enum PrepareKeyRotationResponse {
         #[serde(rename = "keyVersion")]
         key_version: i64,
         transitions: Vec<PreparedKeyTransition>,
+        #[serde(rename = "pqEndorsement", skip_serializing_if = "Option::is_none")]
+        pq_endorsement: Option<PreparedKeyTransition>,
     },
     Err {
         ok: bool,
@@ -894,9 +921,15 @@ pub struct ListedTransition {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ListedKey {
+    #[serde(default = "external_scope")]
+    pub scope: String,
     pub key_version: i64,
     pub key_fingerprint: String,
+    #[serde(default)]
+    pub public_key_armored: String,
     pub encrypted_private_key: Option<String>,
+    #[serde(default)]
+    pub private_state: String,
     #[serde(default)]
     pub is_current: bool,
     #[serde(default)]
@@ -907,6 +940,8 @@ pub struct ListedKey {
 #[serde(rename_all = "camelCase")]
 pub struct AccountKeyList {
     pub current_version: i64,
+    #[serde(default)]
+    pub current_pq_version: Option<i64>,
     pub keys: Vec<ListedKey>,
 }
 
@@ -916,26 +951,28 @@ impl LoadAccountKeysArgs {
         Self {
             account_id: account_id.to_owned(),
             current_version: list.current_version,
+            current_pq_version: list.current_pq_version,
             keys: list
                 .keys
                 .into_iter()
-                .filter_map(|k| {
-                    Some(AccountKeyInput {
-                        key_version: k.key_version,
-                        fingerprint_hex: k.key_fingerprint,
-                        encrypted_private_key_armored: k.encrypted_private_key?,
-                        is_current: k.is_current,
-                        transitions: k
-                            .transitions
-                            .into_iter()
-                            .filter_map(|t| {
-                                Some(AccountKeyTransitionInput {
-                                    previous_key_fingerprint_hex: t.previous_key_fingerprint,
-                                    signature: b64.decode(t.signature).ok()?,
-                                })
+                .map(|k| AccountKeyInput {
+                    scope: k.scope,
+                    key_version: k.key_version,
+                    fingerprint_hex: k.key_fingerprint,
+                    public_key_armored: k.public_key_armored,
+                    encrypted_private_key_armored: k.encrypted_private_key.unwrap_or_default(),
+                    private_state: k.private_state,
+                    is_current: k.is_current,
+                    transitions: k
+                        .transitions
+                        .into_iter()
+                        .filter_map(|t| {
+                            Some(AccountKeyTransitionInput {
+                                previous_key_fingerprint_hex: t.previous_key_fingerprint,
+                                signature: b64.decode(t.signature).ok()?,
                             })
-                            .collect(),
-                    })
+                        })
+                        .collect(),
                 })
                 .collect(),
         }

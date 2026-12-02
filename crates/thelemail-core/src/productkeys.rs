@@ -258,6 +258,7 @@ mod tests {
                 key_version: 2,
                 key_anchored: false,
                 history_keys: Vec::new(),
+                internal_pq: None,
             },
             &serde_json::from_value(persisted["wrapped"].clone()).unwrap(),
             persisted["wrapVersion"].as_i64().unwrap(),

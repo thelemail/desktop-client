@@ -618,6 +618,7 @@ mod tests {
                     encrypted_private_key: format!("encrypted-{v}"),
                 })
                 .collect(),
+            internal_pq: None,
         }
     }
 

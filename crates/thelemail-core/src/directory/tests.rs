@@ -179,6 +179,7 @@ pub(crate) fn unlock(core: &Core, account: &str) -> Value {
         key_version: 1,
         key_anchored: false,
         history_keys: Vec::new(),
+        internal_pq: None,
     };
     assert!(core.keystore().restore(
         account,
