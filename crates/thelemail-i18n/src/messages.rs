@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3920;
+pub const KEY_COUNT: usize = 3921;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10890,6 +10890,22 @@ pub fn desktop_attach_show_in_folder() -> &'static str {
         Locale::De => "Im Ordner zeigen",
         Locale::Fr => "Afficher dans le dossier",
         Locale::Pt => "Mostrar na pasta",
+    }
+}
+pub fn desktop_block_move_existing_detail() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Applies to the messages from this sender already decrypted on this device. Older mail stays where it is until you open the folder that holds it."
+        }
+        Locale::De => {
+            "Gilt für Nachrichten dieses Absenders, die auf diesem Gerät bereits entschlüsselt wurden. Ältere E-Mails bleiben an ihrem bisherigen Ort, bis Sie den entsprechenden Ordner öffnen."
+        }
+        Locale::Fr => {
+            "S’applique aux messages de cet expéditeur déjà déchiffrés sur cet appareil. Les anciens e-mails restent à leur place jusqu’à ce que vous ouvriez le dossier qui les contient."
+        }
+        Locale::Pt => {
+            "Aplica-se às mensagens deste remetente já decifradas neste dispositivo. As mensagens mais antigas ficam onde estão até abrir a pasta que as contém."
+        }
     }
 }
 pub fn desktop_compose_att_unreadable(name: impl std::fmt::Display) -> String {

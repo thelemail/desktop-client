@@ -55,5 +55,6 @@
 	"desktop_report_headers_detail_sender": "Attaches the decrypted header block and {sender} to the report so we can trace how the message was routed and train the spam filter. Nothing leaves this device unless this is ticked.",
 	"desktop_unsub_body_page": "The sender's unsubscribe page on <mono>{host}</mono> opens in your browser. Finish unsubscribing there.",
 	"desktop_unsub_body_mailto": "Opens a new message from <mono>{from}</mono> to <mono>{to}</mono>. Send it to finish unsubscribing.",
-	"desktop_unsub_write": "Write email"
+	"desktop_unsub_write": "Write email",
+	"desktop_block_move_existing_detail": "Applies to the messages from this sender already decrypted on this device. Older mail stays where it is until you open the folder that holds it."
 }

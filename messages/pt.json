@@ -55,5 +55,6 @@
 	"desktop_report_headers_detail_sender": "Anexa à denúncia o bloco de cabeçalhos decifrado e {sender}, para podermos rastrear o percurso da mensagem e treinar o filtro de spam. Nada sai deste dispositivo sem assinalar esta opção.",
 	"desktop_unsub_body_page": "A página de cancelamento do remetente em <mono>{host}</mono> abre no seu navegador. Conclua o cancelamento lá.",
 	"desktop_unsub_body_mailto": "Abre uma nova mensagem de <mono>{from}</mono> para <mono>{to}</mono>. Envie-a para concluir o cancelamento.",
-	"desktop_unsub_write": "Escrever e-mail"
+	"desktop_unsub_write": "Escrever e-mail",
+	"desktop_block_move_existing_detail": "Aplica-se às mensagens deste remetente já decifradas neste dispositivo. As mensagens mais antigas ficam onde estão até abrir a pasta que as contém."
 }

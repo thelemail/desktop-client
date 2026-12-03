@@ -681,7 +681,7 @@ fn block_dialog(
             Checkbox::new("reader-block-move")
                 .checked(b.move_existing)
                 .label(m::mail_block_move_existing(b.count as u64))
-                .hint(m::mail_block_move_existing_detail())
+                .hint(m::desktop_block_move_existing_detail())
                 .disabled(b.busy)
                 .theme(theme)
                 .on_change(move |_, window, cx| toggle(window, cx)),
@@ -705,10 +705,17 @@ fn report_dialog(
     theme: Theme,
     close: impl Fn(&mut Window, &mut App) + 'static,
 ) -> AnyElement {
-    let hint = match r.kind {
-        ReportKind::Phishing => m::mail_report_kind_phishing_hint(),
-        ReportKind::Spam => m::mail_report_kind_spam_hint(),
-    };
+    let hints = [
+        (ReportKind::Phishing, m::mail_report_kind_phishing_hint()),
+        (ReportKind::Spam, m::mail_report_kind_spam_hint()),
+    ]
+    .map(|(kind, copy)| {
+        div()
+            .col_start(1)
+            .row_start(1)
+            .opacity(if kind == r.kind { 1.0 } else { 0.0 })
+            .child(copy)
+    });
     let detail: String = if r.sender.is_empty() {
         m::desktop_report_headers_detail().into()
     } else {
@@ -771,7 +778,10 @@ fn report_dialog(
             .text_size(px(12.5 * FONT_SANS.size_adjust))
             .line_height(relative(1.5))
             .text_color(theme.color(ColorToken::FgMuted))
-            .child(hint),
+            .grid()
+            .grid_cols(1)
+            .grid_rows(1)
+            .children(hints),
     )
     .child(
         Checkbox::new("reader-report-headers")
