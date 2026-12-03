@@ -989,6 +989,8 @@ pub struct ContextMenu {
     width: Option<f32>,
     theme: Option<Theme>,
     on_toggle: Option<OnToggle>,
+    fill: bool,
+    key_point: Option<Point<Pixels>>,
 }
 
 impl ContextMenu {
@@ -1000,7 +1002,19 @@ impl ContextMenu {
             width: None,
             theme: None,
             on_toggle: None,
+            fill: false,
+            key_point: None,
         }
+    }
+
+    pub fn fill(mut self) -> Self {
+        self.fill = true;
+        self
+    }
+
+    pub fn key_point(mut self, point: Option<Point<Pixels>>) -> Self {
+        self.key_point = point;
+        self
     }
 
     pub fn on_toggle(mut self, handler: impl Fn(bool, &mut Window, &mut App) + 'static) -> Self {
@@ -1070,12 +1084,14 @@ impl RenderOnce for ContextMenu {
         let menu = render_menu(&ctx, place, None, window, cx);
         let by_mouse = state.clone();
         let by_key = state;
+        let key_point = self.key_point;
         div()
             .id(ElementId::NamedChild(
                 self.id.clone().into(),
                 "target".into(),
             ))
             .relative()
+            .when(self.fill, |el| el.size_full())
             .key_context(CONTEXT_TARGET)
             .on_mouse_down(MouseButton::Right, move |event, window, cx| {
                 by_mouse.update(cx, |state, _| state.show(Some(event.position)));
@@ -1083,7 +1099,7 @@ impl RenderOnce for ContextMenu {
                 cx.stop_propagation();
             })
             .on_action(move |_: &OpenContextMenu, window, cx| {
-                by_key.update(cx, |state, _| state.show(None));
+                by_key.update(cx, |state, _| state.show(key_point));
                 window.refresh();
             })
             .child(self.target)

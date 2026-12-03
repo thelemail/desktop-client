@@ -136,5 +136,8 @@
 			}
 		}
 	],
-	"desktop_invite_repeats_until": "{rule}, até {date}"
+	"desktop_invite_repeats_until": "{rule}, até {date}",
+	"desktop_spell_learn": "Aprender ortografia",
+	"desktop_spell_ignore": "Ignorar ortografia",
+	"desktop_spell_no_guesses": "Sem sugestões"
 }

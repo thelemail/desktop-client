@@ -2,8 +2,9 @@ use std::ops::Range;
 
 use whatlang::{Detector, Lang};
 
-use crate::model::OBJECT;
-use crate::outline::utf8_offset;
+use crate::model::{Doc, Kind, OBJECT};
+use crate::outline::{Outline, utf8_offset};
+use crate::tree;
 
 const MIN_LETTERS: usize = 24;
 
@@ -148,6 +149,48 @@ pub fn worth_flagging(text: &str, range: &Range<usize>) -> bool {
             .starts_with("www."))
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SpellLeaf {
+    pub key: u64,
+    pub text: String,
+    pub skip: Vec<Range<usize>>,
+}
+
+pub fn spell_leaves(doc: &Doc, outline: &Outline) -> Vec<SpellLeaf> {
+    outline
+        .leaves()
+        .iter()
+        .filter(|leaf| {
+            (1..leaf.path.len()).all(|depth| {
+                !matches!(
+                    tree::kind(doc.children(), &leaf.path[..depth]),
+                    Some(Kind::Signature | Kind::Quote)
+                )
+            })
+        })
+        .filter(|leaf| leaf.text().chars().any(char::is_alphabetic))
+        .map(|leaf| SpellLeaf {
+            key: leaf.key(),
+            text: leaf.text().to_owned(),
+            skip: leaf
+                .para
+                .content
+                .runs()
+                .filter(|(_, marks)| marks.link.is_some())
+                .map(|(range, _)| range)
+                .collect(),
+        })
+        .collect()
+}
+
+pub fn flagged(leaf: &SpellLeaf, range: &Range<usize>) -> bool {
+    worth_flagging(&leaf.text, range)
+        && !leaf
+            .skip
+            .iter()
+            .any(|skip| skip.start < range.end && range.start < skip.end)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -235,5 +278,19 @@ mod tests {
         assert!(!check("the NATOO summit", "NATOO"));
         assert!(check("I went", "I"));
         assert!(!check("a \u{FFFC} b", "\u{FFFC}"));
+    }
+
+    #[test]
+    fn signature_quote_and_link_text_is_not_checked() {
+        let mut editor = crate::Editor::new(Doc::default());
+        editor.set_html(
+            "<p>Helo <a href=\"https://a.test\">Linkk</a></p><blockquote><p>Quotd</p></blockquote><div data-thelemail-signature=\"1\"><p>Signd</p></div><p>42</p>",
+        );
+        let leaves = spell_leaves(editor.doc(), editor.outline());
+        assert_eq!(leaves.len(), 1);
+        let leaf = &leaves[0];
+        assert_eq!(leaf.text, "Helo Linkk");
+        assert!(flagged(leaf, &(0..4)));
+        assert!(!flagged(leaf, &(5..10)));
     }
 }

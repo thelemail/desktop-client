@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3930;
+pub const KEY_COUNT: usize = 3933;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11411,6 +11411,30 @@ pub fn desktop_report_headers_detail_sender(sender: impl std::fmt::Display) -> S
             "Anexa à denúncia o bloco de cabeçalhos decifrado e {sender}, para podermos rastrear o percurso da mensagem e treinar o filtro de spam. Nada sai deste dispositivo sem assinalar esta opção.",
             args,
         ),
+    }
+}
+pub fn desktop_spell_ignore() -> &'static str {
+    match locale() {
+        Locale::En => "Ignore Spelling",
+        Locale::De => "Schreibweise ignorieren",
+        Locale::Fr => "Ignorer l’orthographe",
+        Locale::Pt => "Ignorar ortografia",
+    }
+}
+pub fn desktop_spell_learn() -> &'static str {
+    match locale() {
+        Locale::En => "Learn Spelling",
+        Locale::De => "Schreibweise lernen",
+        Locale::Fr => "Mémoriser l’orthographe",
+        Locale::Pt => "Aprender ortografia",
+    }
+}
+pub fn desktop_spell_no_guesses() -> &'static str {
+    match locale() {
+        Locale::En => "No Guesses Found",
+        Locale::De => "Keine Vorschläge",
+        Locale::Fr => "Aucune suggestion",
+        Locale::Pt => "Sem sugestões",
     }
 }
 pub fn desktop_tofu_post_quantum_lost() -> &'static str {

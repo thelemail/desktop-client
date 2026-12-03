@@ -2,8 +2,8 @@ use gpui_kit::base::text::editor_host::collect_leaf_geometry;
 use gpui_kit::{
     AnyElement, App, Bounds, CursorStyle, DispatchPhase, Element, ElementId, ElementInputHandler,
     Entity, GlobalElementId, Hitbox, HitboxBehavior, InspectorElementId, LayoutId, MouseButton,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Style, Window, fill, px, relative,
-    size,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Style, UnderlineStyle, Window,
+    fill, px, relative, size,
 };
 
 use std::time::{Duration, Instant};
@@ -32,6 +32,7 @@ pub struct Prepaint {
     hitbox: Hitbox,
     caret: Option<Bounds<Pixels>>,
     marked: Vec<(Point<Pixels>, Pixels)>,
+    spelling: Vec<(Point<Pixels>, Pixels)>,
 }
 
 impl Element for EditorElement {
@@ -77,17 +78,18 @@ impl Element for EditorElement {
         let decorations = self.view.read(cx).decorations(&theme);
         let child = &mut self.child;
         let (_, geometry) = collect_leaf_geometry(decorations, || child.prepaint(window, cx));
-        let (caret, marked) = self.view.update(cx, |view, _| {
+        let (caret, marked, spelling) = self.view.update(cx, |view, _| {
             view.geometry = geometry;
             view.viewport = bounds;
             view.reveal_caret(window);
-            (view.caret_rect(), view.marked_lines())
+            (view.caret_rect(), view.marked_lines(), view.spell_lines())
         });
         self.work += started.elapsed();
         Prepaint {
             hitbox: window.insert_hitbox(bounds, HitboxBehavior::Normal),
             caret,
             marked,
+            spelling,
         }
     }
 
@@ -113,6 +115,14 @@ impl Element for EditorElement {
         window.set_cursor_style(CursorStyle::IBeam, &prepaint.hitbox);
         self.child.paint(window, cx);
         window.with_content_mask(Some(gpui_kit::ContentMask { bounds }), |window| {
+            let squiggle = UnderlineStyle {
+                thickness: px(1.),
+                color: Some(theme.color(ColorToken::Danger500)),
+                wavy: true,
+            };
+            for (origin, width) in &prepaint.spelling {
+                window.paint_underline(*origin, *width, &squiggle);
+            }
             for (origin, width) in &prepaint.marked {
                 window.paint_quad(fill(
                     Bounds::new(*origin, size(*width, px(1.5))),
@@ -133,10 +143,16 @@ impl Element for EditorElement {
         let view = self.view.clone();
         let hitbox = prepaint.hitbox.clone();
         window.on_mouse_event(move |event: &MouseDownEvent, phase, window, cx| {
-            if phase != DispatchPhase::Bubble
-                || event.button != MouseButton::Left
-                || !hitbox.is_hovered(window)
-            {
+            if phase != DispatchPhase::Bubble || !hitbox.is_hovered(window) {
+                return;
+            }
+            if event.button == MouseButton::Right {
+                view.update(cx, |view, cx| {
+                    view.context_click(event.position, window, cx)
+                });
+                return;
+            }
+            if event.button != MouseButton::Left {
                 return;
             }
             view.update(cx, |view, cx| {
