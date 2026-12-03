@@ -193,7 +193,9 @@ impl Reader {
                     tracing::warn!("reader: a link did not open: {err}");
                 }
             }
-            LinkAction::Compose(mailto) => cx.dispatch_action(&ComposeMailto(mailto)),
+            LinkAction::Compose(mailto) => {
+                cx.dispatch_action(&ComposeMailto { mailto, from: None })
+            }
             LinkAction::Refuse => {}
         }
     }
