@@ -36,6 +36,7 @@ pub struct Gate {
     scope_asked: Option<String>,
     transition: Option<Transition>,
     switch: Option<Switch>,
+    opened: Option<NotificationTarget>,
     started_at: Instant,
     _check: Option<Task<()>>,
     _subscriptions: Vec<Subscription>,
@@ -48,6 +49,21 @@ pub struct Switch {
     pub to: Option<String>,
     pub at: Instant,
     pub arrived: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Opening {
+    Here,
+    Switch,
+    Wait,
+}
+
+fn opening(active: Option<&str>, target: &str, switching: bool) -> Opening {
+    match active {
+        Some(active) if active != target && switching => Opening::Wait,
+        Some(active) if active != target => Opening::Switch,
+        _ => Opening::Here,
+    }
 }
 
 #[derive(Clone)]
@@ -75,6 +91,7 @@ pub fn init(cx: &mut App) -> Entity<Gate> {
         scope_asked: None,
         transition: None,
         switch: None,
+        opened: None,
         started_at: Instant::now(),
         _check: None,
         _subscriptions: vec![
@@ -175,6 +192,10 @@ impl Gate {
     }
 
     fn switch_now(&mut self, account_id: &str, cx: &mut Context<Self>) {
+        self.switch_into(account_id, None, cx);
+    }
+
+    fn switch_into(&mut self, account_id: &str, route: Option<Route>, cx: &mut Context<Self>) {
         if self.active.as_deref() == Some(account_id) || self.transition.is_some() {
             return;
         }
@@ -186,7 +207,7 @@ impl Gate {
         self.transition = Some(Transition::switch(record.email.clone()));
         cx.notify();
         let nav = Self::nav(cx);
-        let route = nav.read(cx).mail_route(record.slot);
+        let route = route.unwrap_or_else(|| nav.read(cx).mail_route(record.slot));
         nav.update(cx, |nav, cx| nav.push(route, cx));
     }
 
@@ -327,6 +348,9 @@ impl Gate {
             start.remembered
         );
         self.evaluate(cx);
+        if let Some(target) = self.opened.take() {
+            self.open_target(&target, cx);
+        }
         let running = core.clone();
         on_core(
             cx,
@@ -583,6 +607,10 @@ impl Gate {
     }
 
     fn open_target(&mut self, target: &NotificationTarget, cx: &mut Context<Self>) {
+        if !self.booted {
+            self.opened = Some(target.clone());
+            return;
+        }
         let core = Self::core(cx);
         let Some(record) = core.accounts().by_id(&target.account_id) else {
             return;
@@ -592,11 +620,21 @@ impl Gate {
         else {
             return;
         };
-        if self.active.as_deref() != Some(record.account_id.as_str()) && self.active.is_some() {
-            self.transition = Some(Transition::switch(record.email.clone()));
-            cx.notify();
+        match opening(
+            self.active.as_deref(),
+            &record.account_id,
+            self.transition.is_some(),
+        ) {
+            Opening::Here => Self::nav(cx).update(cx, |nav, cx| nav.push(route, cx)),
+            Opening::Wait => {}
+            Opening::Switch if crate::leave::pending(cx) => {
+                let id = record.account_id.clone();
+                crate::leave::request(cx, move |cx| {
+                    gate(cx).update(cx, |gate, cx| gate.switch_into(&id, Some(route), cx))
+                });
+            }
+            Opening::Switch => self.switch_into(&record.account_id, Some(route), cx),
         }
-        Self::nav(cx).update(cx, |nav, cx| nav.push(route, cx));
     }
 
     fn on_event(&mut self, event: &HubEvent, cx: &mut Context<Self>) {
@@ -655,5 +693,34 @@ impl Gate {
             }
             _ => {}
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const A: &str = "0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f";
+    const B: &str = "0a0a0a0a-0a0a-4a0a-8a0a-0a0a0a0a0a0a";
+
+    #[test]
+    fn a_notification_for_the_open_account_opens_in_place() {
+        assert_eq!(opening(Some(A), A, false), Opening::Here);
+        assert_eq!(opening(Some(A), A, true), Opening::Here);
+    }
+
+    #[test]
+    fn a_notification_for_another_account_switches_to_it() {
+        assert_eq!(opening(Some(A), B, false), Opening::Switch);
+    }
+
+    #[test]
+    fn a_notification_during_a_switch_never_starts_a_second_one() {
+        assert_eq!(opening(Some(A), B, true), Opening::Wait);
+    }
+
+    #[test]
+    fn with_no_account_open_the_route_decides() {
+        assert_eq!(opening(None, B, false), Opening::Here);
     }
 }

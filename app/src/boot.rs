@@ -89,8 +89,12 @@ pub fn run() {
         gate::init(cx);
         crate::leave::init(cx);
         cx.subscribe(&hub, |_, event, cx| {
-            if let HubEvent::Core(CoreEvent::NotificationOpened(target)) = event {
-                open_notification(target, cx);
+            if matches!(
+                event,
+                HubEvent::Core(CoreEvent::NotificationOpened(_)) | HubEvent::Missed(_)
+            ) && let Some(target) = notify::take_opened()
+            {
+                open_notification(&target, cx);
             }
         })
         .detach();
