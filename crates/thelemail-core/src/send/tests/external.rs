@@ -590,6 +590,82 @@ async fn a_mixed_send_delivers_inside_first_and_links_the_outside_copy_to_it() {
 }
 
 #[tokio::test]
+async fn retrying_a_mixed_send_after_the_outside_leg_failed_delivers_inside_once() {
+    let (lookup_body, nora) = internal_rig_lookup();
+    let internal = nora.clone();
+    let v6 = key("v6.asc");
+    let outside_failed = Arc::new(Mutex::new(false));
+    let failed = outside_failed.clone();
+    let (stub, core, account) = rig(move |seen, _| match seen.path.as_str() {
+        "/v1/accounts/lookup" if seen.body.contains(&internal) => reply("200 OK", &lookup_body),
+        "/v1/accounts/lookup" => error("404 Not Found", "not_found"),
+        "/v1/external-keys/lookup" => match lookup_of(seen).as_str() {
+            "bo@example.org" => pinned("bo@example.org", &v6),
+            _ => error("404 Not Found", "not_found"),
+        },
+        "/v1/me/signatures" => reply("200 OK", r#"{"signatures":[]}"#),
+        "/v1/messages" if seen.body.contains(r#""source":"internal""#) => reply(
+            "200 OK",
+            r#"{"messageId":"m-1","storedAt":"2026-12-01T09:00:00Z"}"#,
+        ),
+        "/v1/messages" if !std::mem::replace(&mut *failed.lock().unwrap(), true) => {
+            error("400 Bad Request", "invalid_request")
+        }
+        "/v1/messages" => intent(&["cy@example.org"]),
+        UPLOAD => accepted("m-2"),
+        _ => error("404 Not Found", "not_found"),
+    })
+    .await;
+    unlock(&core, &account);
+    confirm(&core, &account);
+
+    let input = ComposeInput {
+        to: vec![Party::new("", &nora), Party::new("Bo", "bo@example.org")],
+        cc: vec![Party::new("", "cy@example.org")],
+        subject: "Mixed".into(),
+        body: "Hello all".into(),
+        ..ComposeInput::default()
+    };
+    let opts = DispatchOptions {
+        approved: Some(HashMap::from([
+            (nora.clone(), Approved::Internal),
+            ("bo@example.org".to_owned(), Approved::Encrypted),
+            ("cy@example.org".to_owned(), Approved::Cleartext),
+        ])),
+        ..DispatchOptions::default()
+    };
+    let inside = |stub: &crate::stub::Stub| {
+        posts(stub)
+            .iter()
+            .filter(|p| p["source"] == "internal")
+            .count()
+    };
+    assert!(
+        dispatch_send(&core, &sending(&account), &input, &opts)
+            .await
+            .is_err()
+    );
+    assert_eq!(inside(&stub), 1);
+
+    let sent = dispatch_send(&core, &sending(&account), &input, &opts)
+        .await
+        .expect("retry");
+    assert_eq!(sent.message_id, "m-1");
+    assert_eq!(inside(&stub), 1);
+    let last = posts(&stub).pop().unwrap();
+    assert_eq!(last["sentMessageId"], "m-1");
+
+    let edited = ComposeInput {
+        body: "Hello again".into(),
+        ..input.clone()
+    };
+    dispatch_send(&core, &sending(&account), &edited, &opts)
+        .await
+        .expect("edited send");
+    assert_eq!(inside(&stub), 2);
+}
+
+#[tokio::test]
 async fn a_mixed_send_is_not_scheduled_and_a_downgrade_stops_it_before_the_inside_leg() {
     let (lookup_body, nora) = internal_rig_lookup();
     let internal = nora.clone();

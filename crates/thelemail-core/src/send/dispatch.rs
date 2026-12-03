@@ -1,4 +1,5 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -33,6 +34,45 @@ pub enum RecipientClass {
 pub struct DispatchOptions {
     pub accepted_keys: AcceptedKeys,
     pub approved: Option<HashMap<String, Approved>>,
+    pub delivered: Delivered,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct Delivered(Arc<Mutex<Option<(u64, InternalSendResponse)>>>);
+
+impl Delivered {
+    pub fn forget(&self) {
+        *self.0.lock().expect("delivered") = None;
+    }
+
+    fn take_for(&self, leg: u64) -> Option<InternalSendResponse> {
+        let held = self.0.lock().expect("delivered");
+        held.as_ref()
+            .filter(|(at, _)| *at == leg)
+            .map(|(_, sent)| sent.clone())
+    }
+
+    fn record(&self, leg: u64, sent: &InternalSendResponse) {
+        *self.0.lock().expect("delivered") = Some((leg, sent.clone()));
+    }
+}
+
+fn internal_leg(input: &ComposeInput, internal: &HashSet<String>) -> u64 {
+    let mut h = DefaultHasher::new();
+    internal.iter().collect::<BTreeSet<_>>().hash(&mut h);
+    (
+        &input.subject,
+        &input.body,
+        &input.body_html,
+        &input.from_email,
+        &input.from_alias_id,
+        &input.in_reply_to_message_id,
+    )
+        .hash(&mut h);
+    for a in &input.attachments {
+        (&a.filename, &a.content_type, a.bytes.as_slice()).hash(&mut h);
+    }
+    h.finish()
 }
 
 type ClassCache = Mutex<HashMap<(String, String), (RecipientClass, Instant)>>;
@@ -149,16 +189,24 @@ async fn send_mixed(
     let everyone: Vec<Party> = to.iter().chain(&cc).chain(&bcc).cloned().collect();
     let resolved =
         resolve_external_keys(core, &account.account_id, &everyone, opts.approved.as_ref()).await?;
-    let sent = send_internal(
-        core,
-        account,
-        input,
-        &InternalSendOptions {
-            accepted_keys: opts.accepted_keys.clone(),
-            deliver_only: Some(internal),
-        },
-    )
-    .await?;
+    let leg = internal_leg(input, &internal);
+    let sent = match opts.delivered.take_for(leg) {
+        Some(sent) => sent,
+        None => {
+            let sent = send_internal(
+                core,
+                account,
+                input,
+                &InternalSendOptions {
+                    accepted_keys: opts.accepted_keys.clone(),
+                    deliver_only: Some(internal),
+                },
+            )
+            .await?;
+            opts.delivered.record(leg, &sent);
+            sent
+        }
+    };
     send_external(
         core,
         account,
@@ -175,6 +223,7 @@ async fn send_mixed(
         },
     )
     .await?;
+    opts.delivered.forget();
     Ok(sent.into())
 }
 
