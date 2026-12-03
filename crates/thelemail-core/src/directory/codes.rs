@@ -161,6 +161,8 @@ pub struct Details {
     pub statement_field: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub transition: Option<TransitionState>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub post_quantum_lost: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub transition_error: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]

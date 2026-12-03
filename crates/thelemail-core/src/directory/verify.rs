@@ -495,6 +495,10 @@ fn settle_in(
                 current_version: Some(stmt.version),
                 previous_verified_at_millis: Some(s.last_seen_at),
                 transition: Some(TransitionState::AccountChanged),
+                post_quantum_lost: stmt.pq_key.is_none()
+                    && s.pq_key_fingerprint
+                        .as_deref()
+                        .is_some_and(|p| !p.is_empty()),
                 ..Details::default()
             },
         ))));

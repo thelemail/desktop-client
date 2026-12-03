@@ -160,6 +160,7 @@ fn key_changes_and_directory_failures_open_their_dialogs() {
         current_fingerprint: "AB".into(),
         current_fingerprint_hex: "ab".into(),
         shared: false,
+        post_quantum_lost: false,
     })));
     assert!(matches!(
         send_error_view(&tofu, 0, ""),
@@ -283,6 +284,7 @@ fn the_session_settles_then_asks_then_counts_encrypt_failures() {
         current_fingerprint: "AB".into(),
         current_fingerprint_hex: "ab".into(),
         shared: false,
+        post_quantum_lost: false,
     });
     assert_eq!(
         session

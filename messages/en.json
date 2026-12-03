@@ -48,5 +48,6 @@
 	"desktop_update_send_text": "This version of Thelemail can no longer send mail. Install the latest update, then send again.",
 	"desktop_update_banner_title": "Update to keep sending.",
 	"desktop_update_banner_detail": "This version of Thelemail can no longer send mail. Install the latest update.",
-	"desktop_update_download": "Download update"
+	"desktop_update_download": "Download update",
+	"desktop_tofu_post_quantum_lost": "The new key isn't post-quantum. Mail to this address will only have classical encryption."
 }

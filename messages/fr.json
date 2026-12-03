@@ -48,5 +48,6 @@
   "desktop_update_send_text": "Cette version de Thelemail ne peut plus envoyer de messages. Installez la dernière mise à jour, puis renvoyez.",
   "desktop_update_banner_title": "Mettez à jour pour continuer à envoyer.",
   "desktop_update_banner_detail": "Cette version de Thelemail ne peut plus envoyer de messages. Installez la dernière mise à jour.",
-  "desktop_update_download": "Télécharger la mise à jour"
+  "desktop_update_download": "Télécharger la mise à jour",
+	"desktop_tofu_post_quantum_lost": "La nouvelle clé n'est pas post-quantique. Les messages à cette adresse n'auront qu'un chiffrement classique."
 }

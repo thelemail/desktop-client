@@ -341,6 +341,13 @@ async fn the_same_key_under_another_account_asks_first_and_keeps_the_pin() {
         r.details.transition,
         Some(super::codes::TransitionState::AccountChanged)
     );
+    assert!(r.details.post_quantum_lost);
+    let crate::trust::RecipientBlock::KeyChange(change) =
+        crate::trust::RecipientBlock::refused(&r, &address, "")
+    else {
+        panic!("an account change is not a key change prompt")
+    };
+    assert!(change.post_quantum_lost);
     let kept = core
         .mirror()
         .with_conn(&account, |c| {

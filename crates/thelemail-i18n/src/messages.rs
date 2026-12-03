@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3913;
+pub const KEY_COUNT: usize = 3914;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11204,6 +11204,22 @@ pub fn desktop_reauth_no_method() -> &'static str {
         }
         Locale::Pt => {
             "As chaves de segurança ainda não funcionam aqui. Adicione uma aplicação de autenticação ou códigos de recuperação na web."
+        }
+    }
+}
+pub fn desktop_tofu_post_quantum_lost() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "The new key isn't post-quantum. Mail to this address will only have classical encryption."
+        }
+        Locale::De => {
+            "Der neue Schlüssel ist nicht post-quanten-sicher. Mail an diese Adresse ist nur klassisch verschlüsselt."
+        }
+        Locale::Fr => {
+            "La nouvelle clé n'est pas post-quantique. Les messages à cette adresse n'auront qu'un chiffrement classique."
+        }
+        Locale::Pt => {
+            "A nova chave não é pós-quântica. O correio para este endereço terá apenas cifragem clássica."
         }
     }
 }

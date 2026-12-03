@@ -48,5 +48,6 @@
 	"desktop_update_send_text": "Diese Version von Thelemail kann keine E-Mails mehr senden. Installieren Sie das neueste Update und senden Sie dann erneut.",
 	"desktop_update_banner_title": "Aktualisieren, um weiter zu senden.",
 	"desktop_update_banner_detail": "Diese Version von Thelemail kann keine E-Mails mehr senden. Installieren Sie das neueste Update.",
-	"desktop_update_download": "Update herunterladen"
+	"desktop_update_download": "Update herunterladen",
+	"desktop_tofu_post_quantum_lost": "Der neue Schlüssel ist nicht post-quanten-sicher. Mail an diese Adresse ist nur klassisch verschlüsselt."
 }
