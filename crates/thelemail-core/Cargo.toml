@@ -30,6 +30,7 @@ thelemail-api = { path = "../thelemail-api" }
 thelemail-i18n = { path = "../thelemail-i18n" }
 thelemail-mime = { path = "../thelemail-mime" }
 thelemail-preview-host = { path = "../thelemail-preview-host" }
+thelemail-release = { path = "../thelemail-release" }
 thelemail-render = { path = "../thelemail-render" }
 thelemail-keystore = { path = "../thelemail-keystore" }
 thelemail-search = { path = "../thelemail-search" }
@@ -83,6 +84,7 @@ windows-sys = { version = "0.61", features = [
 ] }
 
 [dev-dependencies]
+minisign = "0.10.0"
 reqwest = { workspace = true, features = ["blocking", "json"] }
 dataview = "1.1"
 pelite = "0.10.0"

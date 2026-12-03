@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 #[cfg(target_os = "macos")]
 pub mod macos;
+pub mod manifest;
 #[cfg(target_os = "macos")]
 pub use macos as platform;
 #[cfg(any(windows, test))]
