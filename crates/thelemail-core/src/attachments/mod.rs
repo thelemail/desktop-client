@@ -56,6 +56,18 @@ impl Header {
         self.disposition.eq_ignore_ascii_case("inline")
     }
 
+    pub fn is_calendar(&self) -> bool {
+        let kind = self
+            .content_type
+            .split(';')
+            .next()
+            .unwrap_or_default()
+            .trim();
+        kind.eq_ignore_ascii_case("text/calendar")
+            || kind.eq_ignore_ascii_case("application/ics")
+            || self.filename.to_ascii_lowercase().ends_with(".ics")
+    }
+
     fn from_frame(h: &DecryptedAttachmentHeader) -> Self {
         Self {
             filename: h.filename.clone(),

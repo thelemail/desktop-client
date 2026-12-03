@@ -1,4 +1,4 @@
-use thelemail_mime::{BodyOptions, InlineParts, parse_body};
+use thelemail_mime::{BodyOptions, CalendarSource, InlineParts, parse_body};
 
 use crate::designed::looks_designed;
 use crate::js;
@@ -109,6 +109,7 @@ pub struct RenderedBody {
     pub content_html: Option<String>,
     pub content_text: Option<String>,
     pub inline: InlineParts,
+    pub calendar: Vec<CalendarSource>,
 }
 
 fn is_blank(s: Option<&str>) -> bool {
@@ -125,6 +126,7 @@ pub fn render_body_with(
     extra: &InlineParts,
 ) -> RenderedBody {
     let mut inline = InlineParts::new();
+    let mut calendar = Vec::new();
     let (html, text) = match source {
         BodySource::Mime(raw) => {
             let lossy = String::from_utf8_lossy(raw);
@@ -139,6 +141,7 @@ pub fn render_body_with(
                 ) {
                     Ok(parsed) => {
                         inline = parsed.inline;
+                        calendar = parsed.calendar;
                         (parsed.html, parsed.text)
                     }
                     Err(_) => (None, Some(lossy.into_owned())),
@@ -195,6 +198,7 @@ pub fn render_body_with(
         content_html,
         content_text: if has_text { text } else { None },
         inline,
+        calendar,
     }
 }
 

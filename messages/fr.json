@@ -57,5 +57,84 @@
   "desktop_unsub_body_mailto": "Ouvre un nouveau message de <mono>{from}</mono> à <mono>{to}</mono>. Envoyez-le pour terminer le désabonnement.",
   "desktop_unsub_write": "Rédiger l’e-mail",
   "desktop_block_move_existing_detail": "S’applique aux messages de cet expéditeur déjà déchiffrés sur cet appareil. Les anciens e-mails restent à leur place jusqu’à ce que vous ouvriez le dossier qui les contient.",
-  "desktop_tofu_post_quantum_lost": "La nouvelle clé n'est pas post-quantique. Les messages à cette adresse n'auront qu'un chiffrement classique."
+  "desktop_tofu_post_quantum_lost": "La nouvelle clé n'est pas post-quantique. Les messages à cette adresse n'auront qu'un chiffrement classique.",
+  "desktop_invite_repeats_daily": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Se répète chaque jour",
+        "countPlural=*": "Se répète tous les {count} jours"
+      }
+    }
+  ],
+  "desktop_invite_repeats_weekly": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Se répète chaque semaine",
+        "countPlural=*": "Se répète toutes les {count} semaines"
+      }
+    }
+  ],
+  "desktop_invite_repeats_monthly": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Se répète chaque mois",
+        "countPlural=*": "Se répète tous les {count} mois"
+      }
+    }
+  ],
+  "desktop_invite_repeats_yearly": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Se répète chaque année",
+        "countPlural=*": "Se répète tous les {count} ans"
+      }
+    }
+  ],
+  "desktop_invite_repeats": "Se répète",
+  "desktop_invite_repeats_on": "{rule} le {days}",
+  "desktop_invite_repeats_times": [
+    {
+      "declarations": [
+        "input count",
+        "input rule",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{rule}, une fois",
+        "countPlural=*": "{rule}, {count} fois"
+      }
+    }
+  ],
+  "desktop_invite_repeats_until": "{rule}, jusqu’au {date}"
 }

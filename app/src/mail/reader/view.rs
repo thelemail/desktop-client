@@ -34,7 +34,7 @@ use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
 use super::surface::SurfaceKey;
 use super::web_body::PILL_BAND;
 use super::{
-    BodyState, Found, Reader, ThreadState, actions, attachments, blitz_body, find, toolbar,
+    BodyState, Found, Reader, ThreadState, actions, attachments, blitz_body, find, invite, toolbar,
     web_body,
 };
 use crate::avatars;
@@ -455,6 +455,10 @@ fn content(
                     window,
                     cx,
                 )))
+                .children(
+                    invite::cards(reader, &row.id, theme, cx)
+                        .map(|cards| div().mt(px(18.0)).child(cards)),
+                )
                 .children(
                     attachments::list(reader, &row.id, theme, window, cx)
                         .map(|list| div().mt(px(18.0)).child(list)),
@@ -1295,6 +1299,7 @@ fn open_message(
             )
         })
         .child(div().min_h(px(48.0)).child(body))
+        .children(invite::cards(reader, &row.id, theme, cx))
         .children(attachments::list(reader, &row.id, theme, window, cx))
         .into_any_element()
 }

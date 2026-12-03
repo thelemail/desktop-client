@@ -18,7 +18,7 @@ use thelemail_ui::skeleton::Skeleton;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
 
-use super::Reader;
+use super::{BodyState, Reader};
 use crate::secure;
 use crate::services::Services;
 
@@ -429,9 +429,23 @@ pub fn list(
     let c = |t| theme.color(t);
     let listing = reader.open.as_ref()?.attachments.get(message_id)?;
     let this = cx.entity().downgrade();
+    let has_invites = matches!(
+        reader.open.as_ref()?.bodies.get(message_id),
+        Some(BodyState::Ready(body)) if !body.invites.is_empty()
+    );
     let rows = match listing {
-        Listing::Ready(rows) if rows.is_empty() => return None,
-        Listing::Ready(rows) => rows,
+        Listing::Ready(rows) => {
+            let rows: Vec<&Row> = rows
+                .iter()
+                .filter(|r| {
+                    !(has_invites && r.item.header.as_ref().is_some_and(|h| h.is_calendar()))
+                })
+                .collect();
+            if rows.is_empty() {
+                return None;
+            }
+            rows
+        }
         Listing::Loading => {
             return Some(
                 div()

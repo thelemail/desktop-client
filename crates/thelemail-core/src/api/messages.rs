@@ -521,6 +521,27 @@ pub async fn set_state(
 }
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct RsvpBody<'a> {
+    status: &'a str,
+    event_uid: &'a str,
+}
+
+pub async fn set_rsvp(
+    api: Api<'_>,
+    account_id: &str,
+    id: &str,
+    status: &str,
+    event_uid: &str,
+) -> Result<(), ApiError> {
+    api.empty(
+        account_id,
+        Call::patch(message_path(id, "rsvp")).json(&RsvpBody { status, event_uid }),
+    )
+    .await
+}
+
+#[derive(Serialize)]
 struct SnoozeBody<'a> {
     until: &'a str,
 }

@@ -57,5 +57,84 @@
 	"desktop_unsub_body_mailto": "Opens a new message from <mono>{from}</mono> to <mono>{to}</mono>. Send it to finish unsubscribing.",
 	"desktop_unsub_write": "Write email",
 	"desktop_block_move_existing_detail": "Applies to the messages from this sender already decrypted on this device. Older mail stays where it is until you open the folder that holds it.",
-	"desktop_tofu_post_quantum_lost": "The new key isn't post-quantum. Mail to this address will only have classical encryption."
+	"desktop_tofu_post_quantum_lost": "The new key isn't post-quantum. Mail to this address will only have classical encryption.",
+	"desktop_invite_repeats_daily": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "Repeats daily",
+				"countPlural=*": "Repeats every {count} days"
+			}
+		}
+	],
+	"desktop_invite_repeats_weekly": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "Repeats weekly",
+				"countPlural=*": "Repeats every {count} weeks"
+			}
+		}
+	],
+	"desktop_invite_repeats_monthly": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "Repeats monthly",
+				"countPlural=*": "Repeats every {count} months"
+			}
+		}
+	],
+	"desktop_invite_repeats_yearly": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "Repeats yearly",
+				"countPlural=*": "Repeats every {count} years"
+			}
+		}
+	],
+	"desktop_invite_repeats": "Repeats",
+	"desktop_invite_repeats_on": "{rule} on {days}",
+	"desktop_invite_repeats_times": [
+		{
+			"declarations": [
+				"input count",
+				"input rule",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "{rule}, once",
+				"countPlural=*": "{rule}, {count} times"
+			}
+		}
+	],
+	"desktop_invite_repeats_until": "{rule}, until {date}"
 }

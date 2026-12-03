@@ -21,6 +21,8 @@ pub const MAX_MIME_DEPTH: usize = 256;
 
 pub const MAX_EMBEDDED_MESSAGES: usize = 64;
 
+pub const MAX_CALENDAR_PARTS: usize = 4;
+
 const MAX_HEADERS_SIZE: usize = 2 * 1024 * 1024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -40,6 +42,13 @@ pub struct ParsedBody {
     pub html: Option<String>,
     pub text: Option<String>,
     pub inline: InlineParts,
+    pub calendar: Vec<CalendarSource>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CalendarSource {
+    pub data: Vec<u8>,
+    pub method: Option<String>,
 }
 
 #[derive(Debug, Default, Clone)]
@@ -97,6 +106,21 @@ impl MimeNode {
             decoder: Decoder::Pass(Vec::new()),
             content: None,
         }
+    }
+
+    fn is_ics_file(&self) -> bool {
+        self.content_type.value == "application/octet-stream"
+            && [
+                self.disposition.params.get("filename"),
+                self.content_type.params.get("name"),
+            ]
+            .into_iter()
+            .flatten()
+            .any(|name| {
+                name.len() > 4
+                    && name.is_char_boundary(name.len() - 4)
+                    && name[name.len() - 4..].eq_ignore_ascii_case(".ics")
+            })
     }
 
     fn charset(&self) -> Option<&str> {
@@ -740,6 +764,7 @@ struct Collected {
     entries: Vec<(EntryKey, Entry)>,
     types: Vec<TextType>,
     inline: Vec<(String, InlinePart)>,
+    calendar: Vec<CalendarSource>,
 }
 
 impl Collected {
@@ -925,6 +950,8 @@ impl Parse<'_> {
             }
             collected.entries.extend(sub.entries);
             collected.inline.extend(sub.inline);
+            collected.calendar.extend(sub.calendar);
+            collected.calendar.truncate(MAX_CALENDAR_PARTS);
             return Ok(());
         }
         let text_kind = match kind {
@@ -942,6 +969,20 @@ impl Parse<'_> {
             return Ok(());
         }
         let calendar = matches!(kind, "text/calendar" | "application/ics");
+        if (calendar || node.is_ics_file())
+            && collected.calendar.len() < MAX_CALENDAR_PARTS
+            && let Some(content) = &node.content
+        {
+            collected.calendar.push(CalendarSource {
+                data: content.clone(),
+                method: node
+                    .content_type
+                    .params
+                    .get("method")
+                    .map(|m| m.trim().to_ascii_uppercase())
+                    .filter(|m| !m.is_empty()),
+            });
+        }
         if related
             && !calendar
             && let (Some(content_id), Some(content)) = (&node.content_id, &node.content)
@@ -1037,6 +1078,7 @@ pub fn parse_body(raw: &[u8], options: BodyOptions) -> Result<ParsedBody, BodyEr
         html: texts.html,
         text: texts.text,
         inline,
+        calendar: collected.calendar,
     })
 }
 
@@ -1084,6 +1126,42 @@ mod tests {
     fn lines_drop_trailing_carriage_returns_only() {
         let lines: Vec<&[u8]> = read_lines(b"a\rb\r\r\nc").map(|(line, _)| line).collect();
         assert_eq!(lines, vec![&b"a\rb"[..], &b"c"[..]]);
+    }
+
+    #[test]
+    fn calendar_parts_are_collected_with_their_method() {
+        let raw = concat!(
+            "Content-Type: multipart/mixed; boundary=\"m\"\r\n\r\n",
+            "--m\r\nContent-Type: multipart/alternative; boundary=\"a\"\r\n\r\n",
+            "--a\r\nContent-Type: text/plain\r\n\r\nInvite\r\n",
+            "--a\r\nContent-Type: text/calendar; charset=UTF-8; method=request\r\n",
+            "Content-Transfer-Encoding: base64\r\n\r\nQkVHSU46VkNBTEVOREFS\r\n",
+            "--a--\r\n",
+            "--m\r\nContent-Type: application/ics; name=\"invite.ics\"\r\n",
+            "Content-Disposition: attachment; filename=\"invite.ics\"\r\n\r\nBEGIN:VCALENDAR\r\n",
+            "--m\r\nContent-Type: application/octet-stream\r\n",
+            "Content-Disposition: attachment; filename=\"Meeting.ICS\"\r\n\r\nBEGIN:VCALENDAR\r\n",
+            "--m\r\nContent-Type: application/octet-stream; name=\"notes.txt\"\r\n\r\nBEGIN:VCALENDAR\r\n",
+            "--m--\r\n",
+        );
+        let parsed = parse_body(raw.as_bytes(), BodyOptions::default()).unwrap();
+        assert_eq!(parsed.text.as_deref(), Some("Invite\n"));
+        assert_eq!(parsed.calendar.len(), 3);
+        assert_eq!(parsed.calendar[0].data, b"BEGIN:VCALENDAR");
+        assert_eq!(parsed.calendar[0].method.as_deref(), Some("REQUEST"));
+        assert_eq!(parsed.calendar[1].method, None);
+        assert!(parsed.inline.is_empty());
+    }
+
+    #[test]
+    fn calendar_parts_are_capped() {
+        let mut raw = String::from("Content-Type: multipart/mixed; boundary=\"m\"\r\n\r\n");
+        for _ in 0..10 {
+            raw.push_str("--m\r\nContent-Type: text/calendar\r\n\r\nBEGIN:VCALENDAR\r\n");
+        }
+        raw.push_str("--m--\r\n");
+        let parsed = parse_body(raw.as_bytes(), BodyOptions::default()).unwrap();
+        assert_eq!(parsed.calendar.len(), MAX_CALENDAR_PARTS);
     }
 
     #[test]

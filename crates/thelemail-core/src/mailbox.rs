@@ -3,6 +3,7 @@ pub mod block;
 pub mod body;
 pub mod buckets;
 pub mod headers;
+pub mod invite;
 mod load;
 pub mod present;
 pub mod query;
