@@ -1604,7 +1604,7 @@ impl Keystore {
         ciphertext: &[u8],
         verification_keys: &[String],
         scope: MailScope,
-        post_quantum_since_ms: Option<i64>,
+        post_quantum: Option<PostQuantumRule>,
     ) -> Result<(Vec<u8>, Option<SignatureVerdict>), &'static str> {
         if !self.unlocked(account_id) {
             return Err("locked");
@@ -1613,8 +1613,9 @@ impl Keystore {
         if !verification_keys.is_empty() {
             item["senderKeys"] = json!(verification_keys);
         }
-        if let Some(since) = post_quantum_since_ms {
-            item["senderPostQuantumSinceMs"] = json!(since);
+        if let Some(rule) = post_quantum {
+            item["senderPostQuantumSinceMs"] = json!(rule.since_ms);
+            item["receivedAtMs"] = json!(rule.received_at_ms);
         }
         let decrypted = trust::<Decrypted>(
             Family::Mail,
@@ -1766,14 +1767,14 @@ impl Keystore {
         ciphertext: &[u8],
         verification_keys: &[String],
         scope: MailScope,
-        post_quantum_since_ms: Option<i64>,
+        post_quantum: Option<PostQuantumRule>,
     ) -> Result<(Vec<u8>, Option<SignatureVerdict>), &'static str> {
         self.decrypt_one(
             account_id,
             ciphertext,
             verification_keys,
             scope,
-            post_quantum_since_ms,
+            post_quantum,
         )
     }
 

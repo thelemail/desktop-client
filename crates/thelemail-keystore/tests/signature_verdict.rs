@@ -39,17 +39,11 @@ fn open_since(
     a: &Account,
     ciphertext: &[u8],
     keys: &[String],
-    post_quantum_since_ms: Option<i64>,
+    post_quantum: Option<PostQuantumRule>,
 ) -> Option<SignatureVerdict> {
     let (plain, verdict) =
-        a.ks.decrypt_verified(
-            &a.id,
-            ciphertext,
-            keys,
-            MailScope::Storage,
-            post_quantum_since_ms,
-        )
-        .expect("decrypt");
+        a.ks.decrypt_verified(&a.id, ciphertext, keys, MailScope::Storage, post_quantum)
+            .expect("decrypt");
     assert_eq!(plain, b"Subject: hi\r\n\r\nbody");
     verdict
 }
@@ -103,12 +97,35 @@ fn a_classical_signature_after_the_sender_switched_is_missing_its_pair() {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_millis() as i64;
-    let after = open_since(&a, &sealed(&a, true), keys, Some(now - 3_600_000)).unwrap();
+    let rule = |since_ms: i64, received_at_ms: i64| {
+        Some(PostQuantumRule {
+            since_ms,
+            received_at_ms,
+        })
+    };
+    let after = open_since(&a, &sealed(&a, true), keys, rule(now - 3_600_000, now)).unwrap();
     assert_eq!(after.state, "invalid");
     assert_eq!(after.reason.as_deref(), Some("pq_signature_missing"));
     assert!(!after.post_quantum);
 
-    let before = open_since(&a, &sealed(&a, true), keys, Some(now + 3_600_000)).unwrap();
+    let before = open_since(&a, &sealed(&a, true), keys, rule(now + 3_600_000, now)).unwrap();
     assert_eq!(before.state, "valid");
     assert!(!before.post_quantum);
+}
+
+#[test]
+fn a_classical_signature_dated_before_the_switch_but_received_after_it_is_missing_its_pair() {
+    let a = account();
+    let keys = std::slice::from_ref(&a.key.public_key_armored);
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as i64;
+    let rule = PostQuantumRule {
+        since_ms: now + 3_600_000,
+        received_at_ms: now + 7_200_000,
+    };
+    let late = open_since(&a, &sealed(&a, true), keys, Some(rule)).unwrap();
+    assert_eq!(late.state, "invalid");
+    assert_eq!(late.reason.as_deref(), Some("pq_signature_missing"));
 }

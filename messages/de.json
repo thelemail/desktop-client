@@ -56,5 +56,6 @@
 	"desktop_unsub_body_page": "Die Abmeldeseite des Absenders auf <mono>{host}</mono> öffnet sich in Ihrem Browser. Schließen Sie die Abmeldung dort ab.",
 	"desktop_unsub_body_mailto": "Öffnet eine neue Nachricht von <mono>{from}</mono> an <mono>{to}</mono>. Senden Sie sie, um die Abmeldung abzuschließen.",
 	"desktop_unsub_write": "E-Mail verfassen",
-	"desktop_block_move_existing_detail": "Gilt für Nachrichten dieses Absenders, die auf diesem Gerät bereits entschlüsselt wurden. Ältere E-Mails bleiben an ihrem bisherigen Ort, bis Sie den entsprechenden Ordner öffnen."
+	"desktop_block_move_existing_detail": "Gilt für Nachrichten dieses Absenders, die auf diesem Gerät bereits entschlüsselt wurden. Ältere E-Mails bleiben an ihrem bisherigen Ort, bis Sie den entsprechenden Ordner öffnen.",
+	"desktop_tofu_post_quantum_lost": "Der neue Schlüssel ist nicht post-quanten-sicher. Mail an diese Adresse ist nur klassisch verschlüsselt."
 }

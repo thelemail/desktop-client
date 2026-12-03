@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use super::dispatch::{DispatchOptions, Sent, dispatch_send};
+use super::dispatch::{Delivered, DispatchOptions, Sent, dispatch_send};
 use super::error::SendError;
 use super::guards::{SendGuard, pending_send_guards};
 use super::internal::{ComposeInput, SendingAccount};
@@ -22,6 +22,7 @@ pub enum GuardStep {
 #[derive(Debug, Default)]
 pub struct SendSession {
     accepted_keys: AcceptedKeys,
+    delivered: Delivered,
     approved: HashMap<String, Approved>,
     attempts: u32,
     pending_scheduled_at: Option<String>,
@@ -75,6 +76,7 @@ impl SendSession {
         DispatchOptions {
             accepted_keys: self.accepted_keys.clone(),
             approved: Some(self.approved.clone()),
+            delivered: self.delivered.clone(),
         }
     }
 
@@ -153,6 +155,7 @@ impl SendSession {
     }
 
     pub fn clear(&mut self) {
+        self.delivered.forget();
         self.error = None;
         self.attempts = 0;
         self.pending_scheduled_at = None;

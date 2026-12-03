@@ -2,7 +2,9 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
-use thelemail_store::directory::{IdentityMark, Pins, SeenRecord, seen, upsert_seen};
+use thelemail_store::directory::{
+    IdentityMark, Pins, SeenRecord, own_post_quantum, seen, upsert_seen,
+};
 use thelemail_trust::verify::{
     self as trust, SCOPE_EXTERNAL, SCOPE_INTERNAL_PQ, ServedKeys, Transition, Verdict,
 };
@@ -493,6 +495,10 @@ fn settle_in(
                 current_version: Some(stmt.version),
                 previous_verified_at_millis: Some(s.last_seen_at),
                 transition: Some(TransitionState::AccountChanged),
+                post_quantum_lost: stmt.pq_key.is_none()
+                    && s.pq_key_fingerprint
+                        .as_deref()
+                        .is_some_and(|p| !p.is_empty()),
                 ..Details::default()
             },
         ))));
@@ -752,13 +758,7 @@ pub fn settle_own(
             code: DirectoryCode::VersionRolledBack,
         });
     }
-    if listed.is_none()
-        && baseline.as_ref().is_some_and(|b| {
-            b.pq_key_fingerprint
-                .as_deref()
-                .is_some_and(|p| !p.is_empty())
-        })
-    {
+    if listed.is_none() && own_post_quantum(&tx).map_err(store)? {
         return Ok(OwnStatement::Unverified {
             statement: stmt,
             code: DirectoryCode::PqKeyRemoved,
@@ -880,6 +880,31 @@ mod tests {
             own_code(&conn, None, None),
             Some(DirectoryCode::PqKeyRemoved),
             "a statement that drops a post-quantum key seen before is refused"
+        );
+    }
+
+    #[test]
+    fn a_post_quantum_key_seen_on_another_own_address_is_still_required() {
+        let conn = Connection::open_in_memory().unwrap();
+        thelemail_store::migrations::migrate(&conn).unwrap();
+        upsert_seen(
+            &conn,
+            Pins::Own,
+            &SeenRecord {
+                address: "nora@temail.test".to_owned(),
+                version: 2,
+                key_fingerprint: "ab".repeat(32),
+                account_id: Some("acct".to_owned()),
+                first_seen_at: 1,
+                last_seen_at: 1,
+                pq_key_fingerprint: Some("cd".repeat(32)),
+                identity: None,
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            own_code(&conn, None, None),
+            Some(DirectoryCode::PqKeyRemoved)
         );
     }
 

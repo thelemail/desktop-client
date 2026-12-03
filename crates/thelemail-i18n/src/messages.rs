@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3921;
+pub const KEY_COUNT: usize = 3922;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11274,6 +11274,22 @@ pub fn desktop_report_headers_detail_sender(sender: impl std::fmt::Display) -> S
             "Anexa à denúncia o bloco de cabeçalhos decifrado e {sender}, para podermos rastrear o percurso da mensagem e treinar o filtro de spam. Nada sai deste dispositivo sem assinalar esta opção.",
             args,
         ),
+    }
+}
+pub fn desktop_tofu_post_quantum_lost() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "The new key isn't post-quantum. Mail to this address will only have classical encryption."
+        }
+        Locale::De => {
+            "Der neue Schlüssel ist nicht post-quanten-sicher. Mail an diese Adresse ist nur klassisch verschlüsselt."
+        }
+        Locale::Fr => {
+            "La nouvelle clé n'est pas post-quantique. Les messages à cette adresse n'auront qu'un chiffrement classique."
+        }
+        Locale::Pt => {
+            "A nova chave não é pós-quântica. O correio para este endereço terá apenas cifragem clássica."
+        }
     }
 }
 pub fn desktop_tray_quit() -> &'static str {

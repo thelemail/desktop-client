@@ -362,6 +362,26 @@ fn external_hits(stub: &crate::stub::Stub, email: &str) -> usize {
 }
 
 #[tokio::test]
+async fn a_platform_address_without_an_account_is_never_treated_as_outside_mail() {
+    let (stub, core, account) = rig(|seen: &Seen, _| match seen.path.as_str() {
+        LOOKUP => reply("404 Not Found", r#"{"error":{"code":"not_found"}}"#),
+        _ => reply("200 OK", &external_key("planted")),
+    })
+    .await;
+    let tracker = EncStatusTracker::new(core, account);
+    let all = emails(&["nobody@temail.org", "Nobody@TheLemail.com", "bob@gmail.com"]);
+    tracker.settle(&all).await;
+    assert_eq!(tracker.status_for("nobody@temail.org"), EncStatus::Failed);
+    assert_eq!(
+        tracker.status_for("nobody@thelemail.com"),
+        EncStatus::Failed
+    );
+    assert_eq!(tracker.status_for("bob@gmail.com"), EncStatus::Encrypted);
+    assert_eq!(external_hits(&stub, "nobody"), 0);
+    assert!(!tracker.approvals(&all).contains_key("nobody@temail.org"));
+}
+
+#[tokio::test]
 async fn recipients_resolve_to_an_encryption_status() {
     let (route, _) = enc_route();
     let (stub, core, account) = rig(route).await;

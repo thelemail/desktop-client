@@ -28,6 +28,7 @@ pub struct TofuDialog {
     previous_first_seen: Option<String>,
     current_fingerprint: String,
     shared: bool,
+    post_quantum_lost: bool,
     on_send: Option<Act>,
     on_cancel: Option<Act>,
     theme: Option<Theme>,
@@ -48,6 +49,7 @@ impl TofuDialog {
             previous_first_seen: None,
             current_fingerprint: block.current_fingerprint.clone(),
             shared: block.shared,
+            post_quantum_lost: block.post_quantum_lost,
             on_send: None,
             on_cancel: None,
             theme: None,
@@ -68,6 +70,7 @@ impl TofuDialog {
             previous_first_seen: block.previous_first_seen.clone(),
             current_fingerprint: block.current_fingerprint.clone(),
             shared: false,
+            post_quantum_lost: false,
             on_send: None,
             on_cancel: None,
             theme: None,
@@ -171,6 +174,15 @@ impl RenderOnce for TofuDialog {
             .flex()
             .flex_col()
             .child(rows)
+            .when(self.post_quantum_lost, |el| {
+                el.child(
+                    sans(13.0)
+                        .mb(px(12.0))
+                        .line_height(relative(1.5))
+                        .text_color(c(ColorToken::Fg))
+                        .child(m::desktop_tofu_post_quantum_lost()),
+                )
+            })
             .child(
                 div().flex().child(
                     disclose(

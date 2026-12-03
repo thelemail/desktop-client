@@ -3,6 +3,17 @@ use crate::collections::rules::js_trim;
 pub const MAX_LOCAL_PART_LENGTH: usize = 64;
 pub const MAX_ADDRESS_LENGTH: usize = 254;
 
+const PLATFORM_DOMAINS: [&str; 2] = ["thelemail.com", "temail.org"];
+
+pub fn is_platform_address(address: &str) -> bool {
+    address.rsplit_once('@').is_some_and(|(_, domain)| {
+        let domain = domain.trim().trim_end_matches('.');
+        PLATFORM_DOMAINS
+            .iter()
+            .any(|platform| domain.eq_ignore_ascii_case(platform))
+    })
+}
+
 fn edge(c: char) -> bool {
     matches!(c, ' ' | '\t' | '\r' | '\n' | '\u{c}' | '\u{b}')
 }

@@ -14,7 +14,9 @@ pub mod view;
 #[cfg(test)]
 pub(crate) mod tests;
 
-pub use dispatch::{DispatchOptions, RecipientClass, Sent, classify_address, dispatch_send};
+pub use dispatch::{
+    Delivered, DispatchOptions, RecipientClass, Sent, classify_address, dispatch_send,
+};
 pub use error::{EncryptStage, Refusal, SendError};
 pub use external::{
     ExternalKeys, ExternalSendOptions, encryption_groups, resolve_external_keys, send_external,

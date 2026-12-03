@@ -18,6 +18,8 @@ pub struct KeyChange {
     pub current_fingerprint: String,
     pub current_fingerprint_hex: String,
     pub shared: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub post_quantum_lost: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -93,6 +95,7 @@ impl RecipientBlock {
                 current_fingerprint: fingerprint_hex(&current),
                 current_fingerprint_hex: current,
                 shared: refusal.shared,
+                post_quantum_lost: d.post_quantum_lost,
             });
         }
         Self::Directory(DirectoryFail {

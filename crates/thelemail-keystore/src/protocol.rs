@@ -159,6 +159,12 @@ pub struct DecryptArgs {
     pub key_fingerprint_hex: Option<String>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PostQuantumRule {
+    pub since_ms: i64,
+    pub received_at_ms: i64,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SignatureVerdict {
