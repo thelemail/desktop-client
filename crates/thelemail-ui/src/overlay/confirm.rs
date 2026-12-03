@@ -239,7 +239,7 @@ impl RenderOnce for ConfirmDialog {
                 }
             });
 
-        let close = cancel;
+        let close = self.on_close.clone().or(cancel);
         Dialog::new(self.id.clone())
             .open(self.open)
             .alert(danger)
