@@ -32,6 +32,7 @@ thelemail-mime = { path = "../thelemail-mime" }
 thelemail-preview-host = { path = "../thelemail-preview-host" }
 thelemail-render = { path = "../thelemail-render" }
 thelemail-keystore = { path = "../thelemail-keystore" }
+thelemail-search = { path = "../thelemail-search" }
 thelemail-store = { path = "../thelemail-store" }
 thelemail-state = { path = "../thelemail-state" }
 thelemail-trust = { path = "../thelemail-trust" }

@@ -7,10 +7,13 @@ license.workspace = true
 
 [dependencies]
 hex.workspace = true
+jiff.workspace = true
 rand.workspace = true
 rusqlite = { workspace = true, features = ["bundled-sqlcipher-vendored-openssl", "chrono"] }
 serde.workspace = true
 serde_json.workspace = true
+thelemail-mime = { path = "../thelemail-mime" }
+thelemail-search = { path = "../thelemail-search" }
 thiserror.workspace = true
 
 [dev-dependencies]

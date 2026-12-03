@@ -1,6 +1,5 @@
 use rusqlite::params;
 use thelemail_store::db::{StoreError, account_db_path, generate_db_key, open_account_db};
-use thelemail_store::search::{Folder, parse_query, search_messages};
 
 const ACCOUNT: &str = "11111111-2222-3333-4444-555555555555";
 
@@ -17,54 +16,6 @@ fn seed(conn: &rusqlite::Connection, id: &str, subject: &str, sender: &str, body
         params![id, subject, sender, sender, body],
     )
     .expect("insert message");
-    let rowid = conn.last_insert_rowid();
-    conn.execute(
-        "INSERT INTO search_docs (rowid, subject, sender, recipients, snippet, body) VALUES (?1,?2,?3,'',?4,?5)",
-        params![rowid, subject, sender, body, body],
-    )
-    .expect("insert search doc");
-}
-
-#[allow(clippy::too_many_arguments)]
-fn seed_row(
-    conn: &rusqlite::Connection,
-    id: &str,
-    subject: &str,
-    sender: &str,
-    direction: &str,
-    mailbox: &str,
-    read: i64,
-    starred: i64,
-    attachments: i64,
-    stored_at: &str,
-) {
-    conn.execute(
-        "INSERT INTO messages (id, direction, mailbox_state, stored_at, subject, sender_display, \
-         sender_address, snippet, read, starred, attachment_count, synced_at) \
-         VALUES (?1,?2,?3,?4,?5,?6,?6,'',?7,?8,?9,'2026-08-31T10:00:00Z')",
-        params![
-            id,
-            direction,
-            mailbox,
-            stored_at,
-            subject,
-            sender,
-            read,
-            starred,
-            attachments
-        ],
-    )
-    .expect("insert message");
-    let rowid = conn.last_insert_rowid();
-    conn.execute(
-        "INSERT INTO search_docs (rowid, subject, sender, recipients, snippet, body) VALUES (?1,?2,?3,'','','')",
-        params![rowid, subject, sender],
-    )
-    .expect("insert search doc");
-}
-
-fn ids(hits: &[thelemail_store::search::SearchHit]) -> Vec<String> {
-    hits.iter().map(|h| h.id.clone()).collect()
 }
 
 #[test]
@@ -170,119 +121,6 @@ fn refuses_a_database_belonging_to_another_account() {
     let err = open_account_db(&path, &key, "99999999-9999-9999-9999-999999999999")
         .expect_err("must refuse");
     assert!(matches!(err, StoreError::WrongAccount));
-}
-
-#[test]
-fn full_text_search_finds_body_matches_and_ranks_subject_higher() {
-    let (_dir, path) = temp_db();
-    let key = generate_db_key();
-    let conn = open_account_db(&path, &key, ACCOUNT).expect("open");
-
-    seed(
-        &conn,
-        "m1",
-        "Unrelated",
-        "bob@example.com",
-        "mentions invoice deep in the body",
-    );
-    seed(
-        &conn,
-        "m2",
-        "Invoice for August",
-        "alice@example.com",
-        "nothing else",
-    );
-
-    let hits = search_messages(&conn, "invoice", None).expect("search");
-    assert_eq!(hits.len(), 2, "body and subject matches must both be found");
-    assert_eq!(hits[0].id, "m2", "a subject hit must outrank a body hit");
-}
-
-#[test]
-fn search_supports_prefix_and_structured_operators() {
-    let (_dir, path) = temp_db();
-    let key = generate_db_key();
-    let conn = open_account_db(&path, &key, ACCOUNT).expect("open");
-
-    seed(
-        &conn,
-        "m1",
-        "Roadmap",
-        "alice@example.com",
-        "planning notes",
-    );
-    seed(&conn, "m2", "Roadside", "bob@example.com", "planning notes");
-
-    assert_eq!(
-        search_messages(&conn, "roadm", None).expect("prefix").len(),
-        1
-    );
-    let from_alice = search_messages(&conn, "planning from:alice", None).expect("from");
-    assert_eq!(from_alice.len(), 1);
-    assert_eq!(from_alice[0].id, "m1");
-}
-
-#[test]
-fn the_index_stays_in_step_with_edits_and_deletes() {
-    let (_dir, path) = temp_db();
-    let key = generate_db_key();
-    let conn = open_account_db(&path, &key, ACCOUNT).expect("open");
-
-    seed(&conn, "m1", "Original", "alice@example.com", "first body");
-    conn.execute(
-        "UPDATE search_docs SET snippet = 'replaced body', body = 'replaced body' \
-         WHERE rowid = (SELECT rowid FROM messages WHERE id = 'm1')",
-        [],
-    )
-    .expect("update");
-
-    assert_eq!(
-        search_messages(&conn, "first", None).expect("stale").len(),
-        0
-    );
-    assert_eq!(
-        search_messages(&conn, "replaced", None)
-            .expect("fresh")
-            .len(),
-        1
-    );
-
-    conn.execute("DELETE FROM messages WHERE id = 'm1'", [])
-        .expect("delete");
-    assert_eq!(
-        search_messages(&conn, "replaced", None)
-            .expect("gone")
-            .len(),
-        0
-    );
-
-    conn.execute(
-        "INSERT INTO message_fts(message_fts) VALUES('integrity-check')",
-        [],
-    )
-    .expect("fts integrity check");
-}
-
-#[test]
-fn a_query_cannot_inject_fts_operators() {
-    for hostile in ["foo OR bar", "\"unbalanced", "a* NEAR/2 b", "NOT x", "()"] {
-        let (_dir, path) = temp_db();
-        let key = generate_db_key();
-        let conn = open_account_db(&path, &key, ACCOUNT).expect("open");
-        seed(&conn, "m1", "Subject", "a@example.com", "body");
-        search_messages(&conn, hostile, None)
-            .unwrap_or_else(|e| panic!("query {hostile:?} must not error: {e}"));
-    }
-}
-
-#[test]
-fn structured_operators_parse_without_leaking_into_the_match() {
-    let parsed = parse_query("invoice from:alice@example.com in:archive is:unread has:attachment");
-    assert_eq!(parsed.from, vec!["alice@example.com"]);
-    assert_eq!(parsed.folder, Some(Folder::Archive));
-    assert_eq!(parsed.unread, Some(true));
-    assert!(parsed.has_attachment);
-    assert_eq!(parsed.fts.as_deref(), Some("\"invoice\"*"));
 }
 
 #[test]
@@ -504,188 +342,6 @@ fn a_plaintext_file_inside_the_account_store_is_still_destroyed() {
 }
 
 #[test]
-fn a_body_written_to_search_docs_becomes_findable_and_survives_a_preview_refresh() {
-    let (_dir, path) = temp_db();
-    let key = generate_db_key();
-    let conn = open_account_db(&path, &key, ACCOUNT).expect("open");
-
-    seed(
-        &conn,
-        "m1",
-        "Lunch plans",
-        "alice@example.com",
-        "see you soon",
-    );
-    let rowid: i64 = conn
-        .query_row("SELECT rowid FROM messages WHERE id = 'm1'", [], |r| {
-            r.get(0)
-        })
-        .expect("rowid");
-
-    assert_eq!(
-        search_messages(&conn, "photosynthesis", None)
-            .expect("before")
-            .len(),
-        0,
-        "the word must not be findable before the body is indexed"
-    );
-
-    conn.execute(
-        "UPDATE search_docs SET body = 'a long discussion about photosynthesis' WHERE rowid = ?1",
-        params![rowid],
-    )
-    .expect("index body");
-
-    let hits = search_messages(&conn, "photosynthesis", None).expect("after");
-    assert_eq!(
-        hits.len(),
-        1,
-        "a body-only word must be findable once indexed"
-    );
-    assert!(
-        !hits[0].excerpt.is_empty(),
-        "the excerpt comes from the body column and must not be empty"
-    );
-
-    conn.execute(
-        "UPDATE messages SET subject = 'Lunch plans (updated)' WHERE rowid = ?1",
-        params![rowid],
-    )
-    .expect("refresh preview");
-    conn.execute(
-        "INSERT INTO search_docs (rowid, subject, sender, recipients, snippet, body) \
-         VALUES (?1,'Lunch plans (updated)','Alice','','still on', \
-                 COALESCE((SELECT body FROM search_docs WHERE rowid = ?1), '')) \
-         ON CONFLICT(rowid) DO UPDATE SET subject=excluded.subject, sender=excluded.sender, \
-           recipients=excluded.recipients, snippet=excluded.snippet",
-        params![rowid],
-    )
-    .expect("refresh search doc");
-
-    let hits = search_messages(&conn, "photosynthesis", None).expect("after refresh");
-    assert_eq!(
-        hits.len(),
-        1,
-        "a preview refresh must not clear the indexed body"
-    );
-    assert_eq!(hits[0].subject, "Lunch plans (updated)");
-}
-
-#[test]
-fn deleting_a_message_removes_its_body_and_index_entry() {
-    let (_dir, path) = temp_db();
-    let key = generate_db_key();
-    let conn = open_account_db(&path, &key, ACCOUNT).expect("open");
-
-    seed(&conn, "m1", "Subject", "a@example.com", "snippet");
-    let rowid: i64 = conn
-        .query_row("SELECT rowid FROM messages WHERE id = 'm1'", [], |r| {
-            r.get(0)
-        })
-        .expect("rowid");
-    conn.execute(
-        "INSERT INTO bodies (rowid, mime, plain_text, size_bytes, last_access) \
-         VALUES (?1, ?2, 'mitochondria', 12, 't')",
-        params![rowid, b"raw".to_vec()],
-    )
-    .expect("insert body");
-    conn.execute(
-        "UPDATE search_docs SET body = 'mitochondria' WHERE rowid = ?1",
-        params![rowid],
-    )
-    .expect("index");
-
-    assert_eq!(
-        search_messages(&conn, "mitochondria", None)
-            .expect("found")
-            .len(),
-        1
-    );
-
-    conn.execute("DELETE FROM messages WHERE id = 'm1'", [])
-        .expect("delete");
-
-    let bodies: i64 = conn
-        .query_row("SELECT count(*) FROM bodies", [], |r| r.get(0))
-        .expect("count bodies");
-    assert_eq!(bodies, 0, "the body must cascade away with the message");
-    assert_eq!(
-        search_messages(&conn, "mitochondria", None)
-            .expect("gone")
-            .len(),
-        0,
-        "the index must not retain a deleted message"
-    );
-}
-
-#[test]
-fn a_tombstone_removes_a_message_from_the_list_and_the_index() {
-    let (_dir, path) = temp_db();
-    let key = generate_db_key();
-    let conn = open_account_db(&path, &key, ACCOUNT).expect("open");
-
-    seed(&conn, "m1", "Quarterly", "alice@example.com", "numbers");
-    let rowid: i64 = conn
-        .query_row("SELECT rowid FROM messages WHERE id = 'm1'", [], |r| {
-            r.get(0)
-        })
-        .expect("rowid");
-    conn.execute(
-        "INSERT INTO bodies (rowid, mime, plain_text, size_bytes, last_access) \
-         VALUES (?1, ?2, 'ribosome', 8, 't')",
-        params![rowid, b"raw".to_vec()],
-    )
-    .expect("body");
-    conn.execute(
-        "UPDATE search_docs SET body = 'ribosome' WHERE rowid = ?1",
-        params![rowid],
-    )
-    .expect("index");
-
-    assert_eq!(
-        search_messages(&conn, "ribosome", None)
-            .expect("found")
-            .len(),
-        1
-    );
-    assert_eq!(
-        thelemail_store::list::list_mailbox(&conn, "inbox", None, None, 50)
-            .expect("list")
-            .len(),
-        1
-    );
-
-    conn.execute("UPDATE messages SET deleted = 1 WHERE id = 'm1'", [])
-        .expect("tombstone");
-    conn.execute("DELETE FROM search_docs WHERE rowid = ?1", params![rowid])
-        .expect("drop index row");
-    conn.execute("DELETE FROM bodies WHERE rowid = ?1", params![rowid])
-        .expect("drop body");
-
-    assert_eq!(
-        search_messages(&conn, "ribosome", None)
-            .expect("after")
-            .len(),
-        0,
-        "a tombstoned message must leave the search index"
-    );
-    assert_eq!(
-        thelemail_store::list::list_mailbox(&conn, "inbox", None, None, 50)
-            .expect("list")
-            .len(),
-        0,
-        "a tombstoned message must leave the mailbox listing"
-    );
-    let bodies: i64 = conn
-        .query_row("SELECT count(*) FROM bodies", [], |r| r.get(0))
-        .expect("count");
-    assert_eq!(
-        bodies, 0,
-        "a tombstoned message must not leave its body on disk"
-    );
-}
-
-#[test]
 fn a_cached_attachment_round_trips_and_is_ignored_when_unknown() {
     use thelemail_store::attachments::{BLOB_CACHE_BYTES, cached_bytes, store_bytes};
 
@@ -886,342 +542,100 @@ fn a_cached_message_carries_everything_the_reader_needs() {
 }
 
 #[test]
-fn operators_are_case_insensitive_and_accept_quoted_values() {
-    let parsed = parse_query("From:\"Anna Reis\" Is:UNREAD Has:Attachment In:Sent");
-    assert_eq!(parsed.from, vec!["anna reis"]);
-    assert_eq!(parsed.unread, Some(true));
-    assert!(parsed.has_attachment);
-    assert_eq!(parsed.folder, Some(Folder::Sent));
-    assert_eq!(parsed.fts, None);
-}
-
-#[test]
-fn an_unrecognised_folder_is_recorded_rather_than_ignored() {
-    let parsed = parse_query("in:nowhere");
-    assert_eq!(parsed.folder, None);
-    assert!(parsed.unknown_folder);
-}
-
-#[test]
-fn a_query_that_parses_to_nothing_matches_nothing() {
+fn deleting_or_tombstoning_a_message_drops_its_search_source() {
     let (_dir, path) = temp_db();
-    let key = generate_db_key();
-    let conn = open_account_db(&path, &key, ACCOUNT).expect("open");
-    seed(&conn, "m1", "Invoice", "alice@example.com", "notes");
-
-    for empty in ["", "()", "!!!", "   "] {
-        let hits = search_messages(&conn, empty, None).expect("search");
-        assert!(
-            hits.is_empty(),
-            "query {empty:?} must not return the whole mailbox"
-        );
+    let conn = open_account_db(&path, &generate_db_key(), ACCOUNT).expect("open");
+    let doc = |id: &str| thelemail_search::types::SearchDocument {
+        kind: thelemail_search::types::kind::MESSAGE,
+        source_id: id.to_owned(),
+        content_revision: 1,
+        metadata_revision: 1,
+        thread_id: None,
+        message_id: None,
+        list_id: None,
+        date: 0,
+        size: 0,
+        flags: 0,
+        known_flags: 0,
+        collections: Vec::new(),
+        subject: Some("mitochondria".to_owned()),
+        participants: Vec::new(),
+        attachments: Vec::new(),
+        parts: Vec::new(),
+        coverage: Default::default(),
+        size_version: None,
+    };
+    for id in ["m1", "m2", "m3"] {
+        seed(&conn, id, "Subject", "a@example.com", "snippet");
+        thelemail_search::writer::put(&conn, &doc(id)).expect("index");
     }
+    conn.execute("DELETE FROM messages WHERE id = 'm1'", [])
+        .expect("delete");
+    thelemail_store::view::forget(&conn, "m2").expect("forget");
+    let left: Vec<String> = conn
+        .prepare("SELECT source_id FROM search_sources")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(left, vec!["m3"]);
+    let terms: i64 = conn
+        .query_row(
+            "SELECT count(*) FROM search_parts p JOIN search_parts_fts f ON f.rowid = p.id",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(terms, 1);
 }
 
 #[test]
-fn search_separates_sent_from_inbox() {
-    let (_dir, path) = temp_db();
-    let key = generate_db_key();
-    let conn = open_account_db(&path, &key, ACCOUNT).expect("open");
+fn the_search_index_migration_replaces_the_old_index_and_rewalks() {
+    let conn = rusqlite::Connection::open_in_memory().expect("db");
+    thelemail_search::functions::register(&conn).expect("functions");
+    for migration in thelemail_store::migrations::MIGRATIONS
+        .iter()
+        .filter(|m| m.version < 16)
+    {
+        let tx = conn.unchecked_transaction().expect("tx");
+        (migration.up)(&tx).expect("migration");
+        tx.pragma_update(None, "user_version", migration.version)
+            .expect("user_version");
+        tx.commit().expect("commit");
+    }
+    seed(&conn, "m1", "Subject", "a@example.com", "snippet");
+    conn.execute(
+        "INSERT INTO bodies (rowid, plain_text, size_bytes, last_access) VALUES (1, 'old', 3, 't')",
+        [],
+    )
+    .expect("body");
+    conn.execute(
+        "INSERT INTO sync_state (scope, cursor, delta_token) VALUES ('inbox', 'c-9', NULL)",
+        [],
+    )
+    .expect("sync_state");
 
-    seed_row(
-        &conn,
-        "in",
-        "Invoice",
-        "anna@school.pt",
-        "received",
-        "inbox",
-        1,
-        0,
-        0,
-        "2026-01-01T00:00:00Z",
-    );
-    seed_row(
-        &conn,
-        "out",
-        "Invoice",
-        "me@thelemail.com",
-        "sent",
-        "inbox",
-        1,
-        0,
-        0,
-        "2026-02-01T00:00:00Z",
-    );
-    seed_row(
-        &conn,
-        "filed",
-        "Invoice",
-        "me@thelemail.com",
-        "sent",
-        "archive",
-        1,
-        0,
-        0,
-        "2026-03-01T00:00:00Z",
-    );
+    thelemail_store::migrations::migrate(&conn).expect("migrate");
 
-    assert_eq!(
-        ids(&search_messages(&conn, "invoice in:sent", None).expect("sent")),
-        ["out"]
-    );
-    assert_eq!(
-        ids(&search_messages(&conn, "invoice in:inbox", None).expect("inbox")),
-        ["in"]
-    );
-    assert_eq!(
-        ids(&search_messages(&conn, "invoice in:archive", None).expect("archive")),
-        ["filed"]
-    );
-}
-
-#[test]
-fn search_reports_the_direction_of_a_hit() {
-    let (_dir, path) = temp_db();
-    let key = generate_db_key();
-    let conn = open_account_db(&path, &key, ACCOUNT).expect("open");
-
-    seed_row(
-        &conn,
-        "out",
-        "Invoice",
-        "me@thelemail.com",
-        "sent",
-        "inbox",
-        1,
-        0,
-        0,
-        "2026-02-01T00:00:00Z",
-    );
-    let hits = search_messages(&conn, "invoice", None).expect("search");
-    assert_eq!(hits.len(), 1);
-    assert_eq!(hits[0].direction, "sent");
-}
-
-#[test]
-fn search_narrows_by_read_star_and_attachments() {
-    let (_dir, path) = temp_db();
-    let key = generate_db_key();
-    let conn = open_account_db(&path, &key, ACCOUNT).expect("open");
-
-    seed_row(
-        &conn,
-        "plain",
-        "Invoice",
-        "a@x.pt",
-        "received",
-        "inbox",
-        1,
-        0,
-        0,
-        "2026-01-01T00:00:00Z",
-    );
-    seed_row(
-        &conn,
-        "fresh",
-        "Invoice",
-        "a@x.pt",
-        "received",
-        "inbox",
-        0,
-        1,
-        2,
-        "2026-02-01T00:00:00Z",
-    );
-
-    assert_eq!(
-        ids(&search_messages(&conn, "invoice is:unread", None).expect("u")),
-        ["fresh"]
-    );
-    assert_eq!(
-        ids(&search_messages(&conn, "invoice is:read", None).expect("r")),
-        ["plain"]
-    );
-    assert_eq!(
-        ids(&search_messages(&conn, "invoice is:starred", None).expect("s")),
-        ["fresh"]
-    );
-    assert_eq!(
-        ids(&search_messages(&conn, "invoice has:attachment", None).expect("a")),
-        ["fresh"]
-    );
-    assert_eq!(
-        ids(&search_messages(&conn, "invoice in:starred", None).expect("f")),
-        ["fresh"]
-    );
-}
-
-#[test]
-fn a_filter_only_query_answers_newest_first() {
-    let (_dir, path) = temp_db();
-    let key = generate_db_key();
-    let conn = open_account_db(&path, &key, ACCOUNT).expect("open");
-
-    seed_row(
-        &conn,
-        "old",
-        "One",
-        "a@x.pt",
-        "received",
-        "inbox",
-        0,
-        0,
-        0,
-        "2026-01-01T00:00:00Z",
-    );
-    seed_row(
-        &conn,
-        "new",
-        "Two",
-        "a@x.pt",
-        "received",
-        "inbox",
-        0,
-        0,
-        0,
-        "2026-06-01T00:00:00Z",
-    );
-    seed_row(
-        &conn,
-        "seen",
-        "Three",
-        "a@x.pt",
-        "received",
-        "inbox",
-        1,
-        0,
-        0,
-        "2026-07-01T00:00:00Z",
-    );
-
-    assert_eq!(
-        ids(&search_messages(&conn, "is:unread", None).expect("filter")),
-        ["new", "old"]
-    );
-}
-
-#[test]
-fn an_unrecognised_folder_matches_nothing() {
-    let (_dir, path) = temp_db();
-    let key = generate_db_key();
-    let conn = open_account_db(&path, &key, ACCOUNT).expect("open");
-    seed(&conn, "m1", "Invoice", "alice@example.com", "notes");
-
-    assert!(
-        search_messages(&conn, "invoice in:nowhere", None)
-            .expect("search")
-            .is_empty()
-    );
-}
-
-#[test]
-fn a_from_value_cannot_smuggle_like_wildcards() {
-    let (_dir, path) = temp_db();
-    let key = generate_db_key();
-    let conn = open_account_db(&path, &key, ACCOUNT).expect("open");
-
-    seed_row(
-        &conn,
-        "axb",
-        "Invoice",
-        "axb@x.pt",
-        "received",
-        "inbox",
-        1,
-        0,
-        0,
-        "2026-01-01T00:00:00Z",
-    );
-    seed_row(
-        &conn,
-        "a_b",
-        "Invoice",
-        "a_b@x.pt",
-        "received",
-        "inbox",
-        1,
-        0,
-        0,
-        "2026-02-01T00:00:00Z",
-    );
-
-    assert_eq!(
-        ids(&search_messages(&conn, "invoice from:a_b", None).expect("underscore")),
-        ["a_b"]
-    );
-}
-
-#[test]
-fn several_from_clauses_must_all_match() {
-    let (_dir, path) = temp_db();
-    let key = generate_db_key();
-    let conn = open_account_db(&path, &key, ACCOUNT).expect("open");
-
-    seed_row(
-        &conn,
-        "anna",
-        "Invoice",
-        "anna@school.pt",
-        "received",
-        "inbox",
-        1,
-        0,
-        0,
-        "2026-01-01T00:00:00Z",
-    );
-    seed_row(
-        &conn,
-        "bob",
-        "Invoice",
-        "bob@other.pt",
-        "received",
-        "inbox",
-        1,
-        0,
-        0,
-        "2026-02-01T00:00:00Z",
-    );
-
-    assert_eq!(
-        ids(&search_messages(&conn, "invoice from:anna from:school", None).expect("both")),
-        ["anna"]
-    );
-    assert!(
-        search_messages(&conn, "invoice from:anna from:bob", None)
-            .expect("neither")
-            .is_empty()
-    );
-}
-
-#[test]
-fn a_hit_serialises_the_fields_the_clients_read() {
-    let (_dir, path) = temp_db();
-    let key = generate_db_key();
-    let conn = open_account_db(&path, &key, ACCOUNT).expect("open");
-    seed_row(
-        &conn,
-        "out",
-        "Invoice",
-        "me@thelemail.com",
-        "sent",
-        "inbox",
-        0,
-        1,
-        2,
-        "2026-02-01T00:00:00Z",
-    );
-
-    let hits = search_messages(&conn, "invoice", None).expect("search");
-    let wire: serde_json::Value = serde_json::to_value(&hits[0]).expect("serialise");
-
-    assert_eq!(wire["id"], "out");
-    assert_eq!(wire["direction"], "sent");
-    assert_eq!(wire["mailboxState"], "inbox");
-    assert_eq!(wire["senderAddress"], "me@thelemail.com");
-    assert_eq!(wire["senderDisplay"], "me@thelemail.com");
-    assert_eq!(wire["read"], false);
-    assert_eq!(wire["starred"], true);
-    assert_eq!(wire["attachmentCount"], 2);
-    assert!(wire["threadRootId"].is_null());
-    assert!(wire.get("excerpt").is_some());
+    let old: i64 = conn
+        .query_row(
+            "SELECT count(*) FROM sqlite_master WHERE name IN ('search_docs', 'message_fts')",
+            [],
+            |r| r.get(0),
+        )
+        .expect("old tables");
+    assert_eq!(old, 0);
+    let bodies: i64 = conn
+        .query_row("SELECT count(*) FROM bodies", [], |r| r.get(0))
+        .expect("bodies");
+    assert_eq!(bodies, 0);
+    let cursor: Option<String> = conn
+        .query_row("SELECT cursor FROM sync_state", [], |r| r.get(0))
+        .expect("cursor");
+    assert_eq!(cursor, None);
+    let sources: i64 = conn
+        .query_row("SELECT count(*) FROM search_sources", [], |r| r.get(0))
+        .expect("search tables");
+    assert_eq!(sources, 0);
 }

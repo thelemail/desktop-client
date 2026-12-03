@@ -9273,6 +9273,7 @@ dependencies = [
  "thelemail-mime",
  "thelemail-preview-host",
  "thelemail-render",
+ "thelemail-search",
  "thelemail-state",
  "thelemail-store",
  "thelemail-trust",
@@ -9416,11 +9417,14 @@ name = "thelemail-store"
 version = "0.25.0"
 dependencies = [
  "hex",
+ "jiff",
  "rand 0.8.8",
  "rusqlite",
  "serde",
  "serde_json",
  "tempfile",
+ "thelemail-mime",
+ "thelemail-search",
  "thiserror 2.0.20",
 ]
 

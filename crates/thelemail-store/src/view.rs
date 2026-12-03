@@ -253,6 +253,9 @@ pub fn apply_state(conn: &Connection, state: &StateUpdate) -> Result<bool, Store
             state.snoozed_until,
         ],
     )?;
+    if updated > 0 {
+        crate::index::refresh(conn, &state.id)?;
+    }
     Ok(updated > 0)
 }
 
@@ -262,15 +265,14 @@ pub fn apply_labels(conn: &Connection, id: &str, labels: &[String]) -> Result<bo
         "UPDATE messages SET labels_json = ?2 WHERE id = ?1 AND dirty = 0 AND deleted = 0",
         rusqlite::params![id, json],
     )?;
+    if updated > 0 {
+        crate::index::refresh(conn, id)?;
+    }
     Ok(updated > 0)
 }
 
 pub fn forget(conn: &Connection, id: &str) -> Result<(), StoreError> {
     conn.execute("UPDATE messages SET deleted = 1 WHERE id = ?1", [id])?;
-    conn.execute(
-        "DELETE FROM search_docs WHERE rowid = (SELECT rowid FROM messages WHERE id = ?1)",
-        [id],
-    )?;
     conn.execute(
         "DELETE FROM bodies WHERE rowid = (SELECT rowid FROM messages WHERE id = ?1)",
         [id],

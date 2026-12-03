@@ -21,6 +21,8 @@ pub struct AttachmentMeta {
 pub struct Extracted {
     pub plain_text: String,
     pub attachments: Vec<AttachmentMeta>,
+    pub message_id: Option<String>,
+    pub list_id: Option<String>,
 }
 
 pub fn extract(raw: &[u8], max_text_bytes: usize) -> Extracted {
@@ -67,9 +69,15 @@ pub fn extract(raw: &[u8], max_text_bytes: usize) -> Extracted {
         });
     }
 
+    let list_id = message
+        .header_raw("List-ID")
+        .map(|v| v.split_whitespace().collect::<Vec<_>>().join(" "))
+        .filter(|v| !v.is_empty());
     Extracted {
         plain_text: text,
         attachments,
+        message_id: message.message_id().map(str::to_owned),
+        list_id,
     }
 }
 
