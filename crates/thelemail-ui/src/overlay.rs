@@ -14,6 +14,7 @@ mod transition;
 
 use gpui_kit::{App, KeyBinding, actions};
 
+pub use anchor::{Place, anchored_passive, bounds_of};
 pub use confirm::{ConfirmDialog, ConfirmTone};
 pub use dialog::{Dialog, DialogField, DialogSize, NARROW, Presentation, Sheet, Tone};
 pub use drawer::Drawer;
