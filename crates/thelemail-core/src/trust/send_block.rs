@@ -18,6 +18,7 @@ pub struct KeyChange {
     pub current_fingerprint: String,
     pub current_fingerprint_hex: String,
     pub shared: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub post_quantum_lost: bool,
 }
 
