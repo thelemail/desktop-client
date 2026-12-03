@@ -185,3 +185,10 @@ pub async fn one_click(
 ) -> Result<(), ApiError> {
     messages::unsubscribe(core.api(), account_id, message_id, url, tag).await
 }
+
+pub fn host_of(url: &str) -> String {
+    url::Url::parse(url)
+        .ok()
+        .and_then(|u| u.host_str().map(str::to_owned))
+        .unwrap_or_else(|| url.to_owned())
+}
