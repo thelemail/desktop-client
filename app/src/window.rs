@@ -163,6 +163,21 @@ pub fn show_main(cx: &mut App) {
     open_main(cx);
 }
 
+pub fn close_active(cx: &mut App) {
+    let Some(handle) = cx.active_window() else {
+        return;
+    };
+    cx.defer(move |cx| {
+        let main = main_handle(cx).is_some_and(|m| m.window_id() == handle.window_id());
+        let _ = handle.update(cx, |_, window, _| {
+            if main {
+                save(frame_of(window));
+            }
+            window.remove_window();
+        });
+    });
+}
+
 pub fn open_main(cx: &mut App) {
     let options = WindowOptions {
         titlebar: Some(TitlebarOptions {

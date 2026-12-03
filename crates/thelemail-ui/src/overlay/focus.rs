@@ -72,10 +72,13 @@ pub(crate) fn follow_to(
     } else {
         let previous = state.previous.borrow_mut().take();
         let container = container.clone();
+        let inside = window
+            .focused(cx)
+            .filter(|focused| container.contains(focused, window));
         window.defer(cx, move |window, cx| {
-            let lost = window
-                .focused(cx)
-                .is_none_or(|focused| container.contains(&focused, window));
+            let lost = window.focused(cx).is_none_or(|focused| {
+                container.contains(&focused, window) || inside.as_ref() == Some(&focused)
+            });
             if lost && let Some(previous) = previous {
                 previous.focus(window, cx);
             }

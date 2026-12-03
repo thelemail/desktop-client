@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3939;
+pub const KEY_COUNT: usize = 3957;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11152,12 +11152,28 @@ pub fn desktop_menu_about() -> &'static str {
         Locale::Pt => "Acerca do Thelemail",
     }
 }
+pub fn desktop_menu_archive() -> &'static str {
+    match locale() {
+        Locale::En => "Archive",
+        Locale::De => "Archivieren",
+        Locale::Fr => "Archiver",
+        Locale::Pt => "Arquivar",
+    }
+}
 pub fn desktop_menu_back() -> &'static str {
     match locale() {
         Locale::En => "Back",
         Locale::De => "Zurück",
         Locale::Fr => "Précédent",
         Locale::Pt => "Retroceder",
+    }
+}
+pub fn desktop_menu_close() -> &'static str {
+    match locale() {
+        Locale::En => "Close",
+        Locale::De => "Schließen",
+        Locale::Fr => "Fermer",
+        Locale::Pt => "Fechar",
     }
 }
 pub fn desktop_menu_copy() -> &'static str {
@@ -11192,12 +11208,44 @@ pub fn desktop_menu_file() -> &'static str {
         Locale::Pt => "Ficheiro",
     }
 }
+pub fn desktop_menu_find() -> &'static str {
+    match locale() {
+        Locale::En => "Find…",
+        Locale::De => "Suchen …",
+        Locale::Fr => "Rechercher…",
+        Locale::Pt => "Procurar…",
+    }
+}
+pub fn desktop_menu_find_next() -> &'static str {
+    match locale() {
+        Locale::En => "Find Next",
+        Locale::De => "Weitersuchen",
+        Locale::Fr => "Rechercher le suivant",
+        Locale::Pt => "Procurar seguinte",
+    }
+}
+pub fn desktop_menu_find_previous() -> &'static str {
+    match locale() {
+        Locale::En => "Find Previous",
+        Locale::De => "Rückwärts suchen",
+        Locale::Fr => "Rechercher le précédent",
+        Locale::Pt => "Procurar anterior",
+    }
+}
 pub fn desktop_menu_forward() -> &'static str {
     match locale() {
         Locale::En => "Forward",
         Locale::De => "Vorwärts",
         Locale::Fr => "Suivant",
         Locale::Pt => "Avançar",
+    }
+}
+pub fn desktop_menu_forward_message() -> &'static str {
+    match locale() {
+        Locale::En => "Forward",
+        Locale::De => "Weiterleiten",
+        Locale::Fr => "Transférer",
+        Locale::Pt => "Reencaminhar",
     }
 }
 pub fn desktop_menu_full_screen() -> &'static str {
@@ -11240,12 +11288,68 @@ pub fn desktop_menu_hide_others() -> &'static str {
         Locale::Pt => "Ocultar outros",
     }
 }
+pub fn desktop_menu_hide_sidebar() -> &'static str {
+    match locale() {
+        Locale::En => "Hide Sidebar",
+        Locale::De => "Seitenleiste ausblenden",
+        Locale::Fr => "Masquer la barre latérale",
+        Locale::Pt => "Ocultar barra lateral",
+    }
+}
+pub fn desktop_menu_label() -> &'static str {
+    match locale() {
+        Locale::En => "Labels…",
+        Locale::De => "Labels …",
+        Locale::Fr => "Libellés…",
+        Locale::Pt => "Etiquetas…",
+    }
+}
+pub fn desktop_menu_mark_read() -> &'static str {
+    match locale() {
+        Locale::En => "Mark as Read",
+        Locale::De => "Als gelesen markieren",
+        Locale::Fr => "Marquer comme lu",
+        Locale::Pt => "Marcar como lida",
+    }
+}
+pub fn desktop_menu_mark_unread() -> &'static str {
+    match locale() {
+        Locale::En => "Mark as Unread",
+        Locale::De => "Als ungelesen markieren",
+        Locale::Fr => "Marquer comme non lu",
+        Locale::Pt => "Marcar como não lida",
+    }
+}
+pub fn desktop_menu_message() -> &'static str {
+    match locale() {
+        Locale::En => "Message",
+        Locale::De => "Nachricht",
+        Locale::Fr => "Message",
+        Locale::Pt => "Mensagem",
+    }
+}
 pub fn desktop_menu_minimize() -> &'static str {
     match locale() {
         Locale::En => "Minimize",
         Locale::De => "Im Dock ablegen",
         Locale::Fr => "Placer dans le Dock",
         Locale::Pt => "Minimizar",
+    }
+}
+pub fn desktop_menu_move() -> &'static str {
+    match locale() {
+        Locale::En => "Move To…",
+        Locale::De => "Verschieben nach …",
+        Locale::Fr => "Déplacer vers…",
+        Locale::Pt => "Mover para…",
+    }
+}
+pub fn desktop_menu_new_message() -> &'static str {
+    match locale() {
+        Locale::En => "New Message",
+        Locale::De => "Neue Nachricht",
+        Locale::Fr => "Nouveau message",
+        Locale::Pt => "Nova mensagem",
     }
 }
 pub fn desktop_menu_paste() -> &'static str {
@@ -11280,6 +11384,22 @@ pub fn desktop_menu_redo() -> &'static str {
         Locale::Pt => "Refazer",
     }
 }
+pub fn desktop_menu_reply() -> &'static str {
+    match locale() {
+        Locale::En => "Reply",
+        Locale::De => "Antworten",
+        Locale::Fr => "Répondre",
+        Locale::Pt => "Responder",
+    }
+}
+pub fn desktop_menu_reply_all() -> &'static str {
+    match locale() {
+        Locale::En => "Reply All",
+        Locale::De => "Allen antworten",
+        Locale::Fr => "Répondre à tous",
+        Locale::Pt => "Responder a todos",
+    }
+}
 pub fn desktop_menu_select_all() -> &'static str {
     match locale() {
         Locale::En => "Select All",
@@ -11312,12 +11432,36 @@ pub fn desktop_menu_show_all() -> &'static str {
         Locale::Pt => "Mostrar tudo",
     }
 }
+pub fn desktop_menu_show_sidebar() -> &'static str {
+    match locale() {
+        Locale::En => "Show Sidebar",
+        Locale::De => "Seitenleiste einblenden",
+        Locale::Fr => "Afficher la barre latérale",
+        Locale::Pt => "Mostrar barra lateral",
+    }
+}
+pub fn desktop_menu_star() -> &'static str {
+    match locale() {
+        Locale::En => "Star",
+        Locale::De => "Mit Stern markieren",
+        Locale::Fr => "Ajouter aux favoris",
+        Locale::Pt => "Marcar com estrela",
+    }
+}
 pub fn desktop_menu_undo() -> &'static str {
     match locale() {
         Locale::En => "Undo",
         Locale::De => "Widerrufen",
         Locale::Fr => "Annuler",
         Locale::Pt => "Anular",
+    }
+}
+pub fn desktop_menu_unstar() -> &'static str {
+    match locale() {
+        Locale::En => "Unstar",
+        Locale::De => "Stern entfernen",
+        Locale::Fr => "Retirer des favoris",
+        Locale::Pt => "Remover estrela",
     }
 }
 pub fn desktop_menu_view() -> &'static str {

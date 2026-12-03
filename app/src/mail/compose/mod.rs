@@ -86,6 +86,10 @@ fn save_expanded(expanded: bool, cx: &mut App) {
 }
 
 impl ComposeHost {
+    pub fn covers(&self) -> bool {
+        self.expanded && self.focused.is_some()
+    }
+
     pub fn dock_band(&self) -> f32 {
         let docked = self.sessions.iter().any(|s| Some(s.key) != self.focused);
         if docked { DOCK_H } else { 0.0 }
@@ -360,6 +364,7 @@ impl Render for ComposeHost {
             let actions = compose.downgrade();
             let send = actions.clone();
             let escape = actions.clone();
+            let close = actions.clone();
             let keys = actions.clone();
             let shell = div()
                 .id(id.clone())
@@ -377,6 +382,15 @@ impl Render for ComposeHost {
                                 c.send_menu = false;
                                 cx.notify();
                             } else if c.session.error().is_none() {
+                                c.close_keeping_draft(window, cx);
+                            }
+                        })
+                        .ok();
+                })
+                .on_action(move |_: &crate::menus::CloseWindow, window, cx| {
+                    close
+                        .update(cx, |c, cx| {
+                            if c.session.error().is_none() {
                                 c.close_keeping_draft(window, cx);
                             }
                         })

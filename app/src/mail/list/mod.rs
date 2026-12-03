@@ -690,6 +690,10 @@ impl MessageList {
         !self.selection.is_empty()
     }
 
+    pub fn matching(&self) -> bool {
+        self.selection.matching().is_some()
+    }
+
     fn reveal(&self, id: &str) {
         if let Some(ix) = self
             .layout

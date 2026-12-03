@@ -27,6 +27,8 @@ pub struct AppSettings {
     pub compose_expanded: bool,
     #[serde(default = "shown", skip_serializing_if = "is_shown")]
     pub reply_pane: bool,
+    #[serde(default = "shown", skip_serializing_if = "is_shown")]
+    pub sidebar: bool,
 }
 
 impl Default for AppSettings {
@@ -37,6 +39,7 @@ impl Default for AppSettings {
             mail_list_width: None,
             compose_expanded: false,
             reply_pane: true,
+            sidebar: true,
         }
     }
 }
@@ -196,10 +199,12 @@ mod tests {
         let path = dir.path().join("settings.json");
         let settings = Settings::load(path.clone());
         assert!(settings.current().reply_pane);
+        assert!(settings.current().sidebar);
         assert!(settings.edit(|s| {
             s.mail_list_width = Some(412);
             s.compose_expanded = true;
             s.reply_pane = false;
+            s.sidebar = false;
         }));
         assert!(!settings.edit(|s| s.compose_expanded = true));
         settings.save().unwrap();
@@ -207,6 +212,7 @@ mod tests {
         assert_eq!(reloaded.mail_list_width, Some(412));
         assert!(reloaded.compose_expanded);
         assert!(!reloaded.reply_pane);
+        assert!(!reloaded.sidebar);
 
         let settings = Settings::load(path.clone());
         settings.edit(|s| *s = AppSettings::default());

@@ -221,6 +221,30 @@ fn now_ms() -> i64 {
 }
 
 impl Reader {
+    pub fn menu_target(&self) -> Option<Option<super::menu::OpenRow>> {
+        let open = self.open.as_ref()?;
+        Some(open.row.as_ref().map(|row| super::menu::OpenRow {
+            starred: row.starred,
+            unread: row.unread,
+        }))
+    }
+
+    pub fn caps(&self) -> mailbox::present::Caps {
+        mailbox::present::caps_for(&self.folder)
+    }
+
+    pub fn star_open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        actions::quick(self, mailbox::present::QuickAction::Star, window, cx);
+    }
+
+    pub fn toggle_read_open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        actions::quick(self, mailbox::present::QuickAction::Read, window, cx);
+    }
+
+    pub fn archive_open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        actions::quick(self, mailbox::present::QuickAction::Archive, window, cx);
+    }
+
     fn new(
         account_id: String,
         slot: u8,

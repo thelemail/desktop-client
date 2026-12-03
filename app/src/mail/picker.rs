@@ -396,6 +396,7 @@ impl CollectionPicker {
             return;
         }
         self.cancelled = true;
+        cx.propagate();
     }
 
     fn enter(&mut self, secondary: bool, window: &mut Window, cx: &mut Context<Self>) {

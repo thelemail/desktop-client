@@ -3,6 +3,7 @@ pub(crate) mod compose;
 mod drafts_view;
 mod folders;
 mod list;
+mod menu;
 mod names;
 mod picker;
 mod queue;
@@ -25,6 +26,7 @@ use gpui_kit::{
 };
 use thelemail_core::account::{self, AccountSettings};
 use thelemail_core::compose::reply_recipients::ReplyMode;
+use thelemail_core::mailbox::present::BulkAction;
 use thelemail_core::{CoreEvent, collections as core_collections, counts, drafts, scheduled};
 use thelemail_i18n::m;
 use thelemail_ui::icons::IconName;
@@ -59,7 +61,11 @@ actions!(
         OpenLabelPicker,
         Reply,
         ReplyAll,
-        Forward
+        Forward,
+        Archive,
+        ToggleStar,
+        ToggleRead,
+        ToggleSidebar
     ]
 );
 
@@ -78,6 +84,7 @@ pub struct MailShell {
     focus: FocusHandle,
     placeholder: SharedString,
     drawer: bool,
+    sidebar: bool,
     show_more: Option<bool>,
     list_width: Option<f32>,
     dragging: Option<f32>,
@@ -163,13 +170,8 @@ impl MailShell {
         let drafts = drafts_view::new(account_id.clone(), search.clone(), compose.clone(), cx);
         let scheduled = scheduled_view::new(account_id.clone(), search.clone(), cx);
         window.focus(&focus, cx);
-        let list_width = stored_width(
-            cx.global::<Services>()
-                .core()
-                .settings()
-                .current()
-                .mail_list_width,
-        );
+        let stored = cx.global::<Services>().core().settings().current();
+        let list_width = stored_width(stored.mail_list_width);
         let shell = Self {
             account_id,
             slot,
@@ -185,6 +187,7 @@ impl MailShell {
             focus,
             placeholder,
             drawer: false,
+            sidebar: stored.sidebar,
             show_more: None,
             list_width,
             dragging: None,
@@ -282,6 +285,46 @@ impl MailShell {
         }
     }
 
+    fn toggle_sidebar(&mut self, narrow: bool, cx: &mut Context<Self>) {
+        if narrow {
+            self.set_drawer(!self.drawer, cx);
+            return;
+        }
+        self.sidebar = !self.sidebar;
+        let shown = self.sidebar;
+        let core = cx.global::<Services>().core().clone();
+        cx.global::<Services>().runtime().spawn_blocking(move || {
+            if core.settings().edit(|s| s.sidebar = shown)
+                && let Err(err) = core.settings().save()
+            {
+                tracing::warn!("mail: sidebar state not saved: {err}");
+            }
+        });
+        cx.notify();
+    }
+
+    fn message_target(&self, cx: &App) -> (menu::Available, crate::menus::MessageState) {
+        let reader = self.reader.read(cx);
+        let list = self.list.read(cx);
+        let target = if list.selecting() {
+            menu::Target::Selection {
+                matching: list.matching(),
+                open: reader.menu_target().is_some(),
+            }
+        } else {
+            match reader.menu_target() {
+                Some(row) => menu::Target::Open(row),
+                None => menu::Target::Nothing,
+            }
+        };
+        menu::available(reader.caps(), target)
+    }
+
+    fn bulk(&mut self, action: BulkAction, window: &mut Window, cx: &mut Context<Self>) {
+        self.list
+            .update(cx, |list, cx| list.bulk(action, window, cx));
+    }
+
     fn change_width(&mut self, change: PaneChange, commit: bool, cx: &mut Context<Self>) {
         match change {
             PaneChange::Set(width) if !commit => self.dragging = Some(width),
@@ -348,7 +391,7 @@ impl MailShell {
     }
 
     fn key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        if self.reader.read(cx).reply_workspace() {
+        if self.reader.read(cx).reply_workspace() || self.compose.read(cx).covers() {
             return;
         }
         let contexts = window.context_stack();
@@ -541,34 +584,46 @@ impl Render for MailShell {
             .theme(theme)
         });
 
-        let host = viewport - if narrow { 0.0 } else { RAIL_WIDTH };
+        let rail_shown = !narrow && self.sidebar;
+        let host = viewport - if rail_shown { RAIL_WIDTH } else { 0.0 };
         let body = body(self, folder.as_ref(), host, theme, cx);
         let this = cx.entity().downgrade();
         let (inline, drawn) = if narrow {
             (None, Some(rail))
         } else {
-            (Some(rail), None)
+            (rail_shown.then_some(rail), None)
         };
         let drawer_open = self.drawer;
+        let (on, message) = self.message_target(cx);
+        crate::menus::sync_message(message, cx);
+        crate::menus::sync_sidebar(if narrow { self.drawer } else { self.sidebar }, cx);
+        let selecting = self.list.read(cx).selecting();
         div()
             .id("mail-app")
             .key_context("MailApp")
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::key_down))
-            .on_action(cx.listener(|this, _: &reader::FindInMessage, window, cx| {
-                this.reader.update(cx, |r, cx| r.open_find(window, cx));
+            .on_action(cx.listener(move |this, _: &ToggleSidebar, _, cx| {
+                this.toggle_sidebar(narrow, cx);
             }))
-            .on_action(cx.listener(|this, _: &reader::FindNext, window, cx| {
-                this.reader
-                    .update(cx, |r, cx| r.step_find(true, window, cx));
-            }))
-            .on_action(cx.listener(|this, _: &reader::FindPrevious, window, cx| {
-                this.reader
-                    .update(cx, |r, cx| r.step_find(false, window, cx));
-            }))
-            .on_action(cx.listener(|this, _: &reader::PrintMessage, window, cx| {
-                this.reader.update(cx, |r, cx| r.print_message(window, cx));
-            }))
+            .when(on.open, |el| {
+                el.on_action(cx.listener(|this, _: &reader::FindInMessage, window, cx| {
+                    this.reader.update(cx, |r, cx| r.open_find(window, cx));
+                }))
+                .on_action(cx.listener(|this, _: &reader::FindNext, window, cx| {
+                    this.reader
+                        .update(cx, |r, cx| r.step_find(true, window, cx));
+                }))
+                .on_action(cx.listener(|this, _: &reader::FindPrevious, window, cx| {
+                    this.reader
+                        .update(cx, |r, cx| r.step_find(false, window, cx));
+                }))
+                .on_action(cx.listener(
+                    |this, _: &reader::PrintMessage, window, cx| {
+                        this.reader.update(cx, |r, cx| r.print_message(window, cx));
+                    },
+                ))
+            })
             .on_action(cx.listener(|this, _: &NewMessage, window, cx| {
                 this.compose
                     .update(cx, |host, cx| host.open_new(None, None, window, cx));
@@ -580,35 +635,73 @@ impl Render for MailShell {
                     host.open_new(Some(prefill), from, window, cx)
                 });
             }))
-            .on_action(cx.listener(|this, _: &Reply, window, cx| {
-                this.reader
-                    .update(cx, |r, cx| r.reply(ReplyMode::Reply, window, cx));
-            }))
-            .on_action(cx.listener(|this, _: &ReplyAll, window, cx| {
-                this.reader
-                    .update(cx, |r, cx| r.reply(ReplyMode::All, window, cx));
-            }))
-            .on_action(cx.listener(|this, _: &Forward, window, cx| {
-                match this.reader.read(cx).forward_target(cx) {
-                    Some(reader::ForwardOpen::Draft(id)) => this
-                        .compose
-                        .update(cx, |host, cx| host.open_draft(id, window, cx)),
-                    Some(reader::ForwardOpen::Fresh(start)) => this
-                        .compose
-                        .update(cx, |host, cx| host.open_forward(*start, window, cx)),
-                    None => {}
-                }
-            }))
-            .on_action(cx.listener(|this, _: &OpenMovePicker, window, cx| {
-                this.reader.update(cx, |r, cx| {
-                    r.open_picker(reader::PickerKind::Move, None, window, cx)
-                });
-            }))
-            .on_action(cx.listener(|this, _: &OpenLabelPicker, window, cx| {
-                this.reader.update(cx, |r, cx| {
-                    r.open_picker(reader::PickerKind::Label, None, window, cx)
-                });
-            }))
+            .when(on.reply, |el| {
+                el.on_action(cx.listener(|this, _: &Reply, window, cx| {
+                    this.reader
+                        .update(cx, |r, cx| r.reply(ReplyMode::Reply, window, cx));
+                }))
+                .on_action(cx.listener(|this, _: &ReplyAll, window, cx| {
+                    this.reader
+                        .update(cx, |r, cx| r.reply(ReplyMode::All, window, cx));
+                }))
+                .on_action(cx.listener(|this, _: &Forward, window, cx| {
+                    match this.reader.read(cx).forward_target(cx) {
+                        Some(reader::ForwardOpen::Draft(id)) => this
+                            .compose
+                            .update(cx, |host, cx| host.open_draft(id, window, cx)),
+                        Some(reader::ForwardOpen::Fresh(start)) => this
+                            .compose
+                            .update(cx, |host, cx| host.open_forward(*start, window, cx)),
+                        None => {}
+                    }
+                }))
+            })
+            .when(on.archive, |el| {
+                el.on_action(cx.listener(move |this, _: &Archive, window, cx| {
+                    if selecting {
+                        this.bulk(BulkAction::Archive, window, cx);
+                    } else {
+                        this.reader.update(cx, |r, cx| r.archive_open(window, cx));
+                    }
+                }))
+            })
+            .when(on.moves, |el| {
+                el.on_action(cx.listener(move |this, _: &OpenMovePicker, window, cx| {
+                    if selecting {
+                        this.bulk(BulkAction::Move, window, cx);
+                    } else {
+                        this.reader.update(cx, |r, cx| {
+                            r.open_picker(reader::PickerKind::Move, None, window, cx)
+                        });
+                    }
+                }))
+            })
+            .when(on.labels, |el| {
+                el.on_action(cx.listener(move |this, _: &OpenLabelPicker, window, cx| {
+                    if selecting {
+                        this.bulk(BulkAction::Labels, window, cx);
+                    } else {
+                        this.reader.update(cx, |r, cx| {
+                            r.open_picker(reader::PickerKind::Label, None, window, cx)
+                        });
+                    }
+                }))
+            })
+            .when(on.star, |el| {
+                el.on_action(cx.listener(|this, _: &ToggleStar, window, cx| {
+                    this.reader.update(cx, |r, cx| r.star_open(window, cx));
+                }))
+            })
+            .when(on.read, |el| {
+                el.on_action(cx.listener(move |this, _: &ToggleRead, window, cx| {
+                    if selecting {
+                        this.bulk(BulkAction::Read, window, cx);
+                    } else {
+                        this.reader
+                            .update(cx, |r, cx| r.toggle_read_open(window, cx));
+                    }
+                }))
+            })
             .size_full()
             .flex()
             .bg(theme.color(ColorToken::Bg))
