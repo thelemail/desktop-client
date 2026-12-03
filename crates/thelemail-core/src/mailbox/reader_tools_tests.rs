@@ -169,3 +169,56 @@ fn method_order_matches_web() {
         assert_eq!(method, expected);
     }
 }
+
+fn address(
+    id: &str,
+    email: &str,
+    primary: bool,
+    suspended: bool,
+) -> crate::compose::identities::AccountAddress {
+    crate::compose::identities::AccountAddress {
+        id: id.to_owned(),
+        email: email.to_owned(),
+        name: None,
+        shared: false,
+        is_primary: primary,
+        shared_alias_id: None,
+        suspended,
+    }
+}
+
+#[test]
+fn unsubscribe_sends_from_the_address_the_list_wrote_to() {
+    use super::unsubscribe::unsubscribe_identity;
+    let addresses = [
+        address("a", "ada@calloway.test", true, false),
+        address("b", "lists@calloway.test", false, false),
+        address("c", "old@calloway.test", false, true),
+    ];
+    let pick = |to: Option<&str>| {
+        unsubscribe_identity(&addresses, Some("Ada"), "ada@calloway.test", to).map(|i| i.email)
+    };
+    assert_eq!(
+        pick(Some("Lists@Calloway.test")).as_deref(),
+        Some("lists@calloway.test")
+    );
+    assert_eq!(
+        pick(Some("lists+news@calloway.test")).as_deref(),
+        Some("lists@calloway.test")
+    );
+    assert_eq!(
+        pick(Some("old@calloway.test")).as_deref(),
+        Some("ada@calloway.test")
+    );
+    assert_eq!(
+        pick(Some("stranger@elsewhere.test")).as_deref(),
+        Some("ada@calloway.test")
+    );
+    assert_eq!(pick(None).as_deref(), Some("ada@calloway.test"));
+    assert_eq!(
+        unsubscribe_identity(&[], None, "ada@calloway.test", Some("x@y.test"))
+            .map(|i| i.email)
+            .as_deref(),
+        Some("ada@calloway.test")
+    );
+}

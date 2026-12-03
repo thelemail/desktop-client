@@ -4,6 +4,9 @@ use crate::Core;
 use crate::api::ApiError;
 use crate::api::messages;
 use crate::collections::rules::{is_js_space, js_trim};
+use crate::compose::identities::{
+    AccountAddress, SendIdentity, address_by_email, choose_from, identity_options,
+};
 
 use super::report::utf16_prefix;
 use super::row::Unsubscribe;
@@ -147,6 +150,30 @@ pub fn unsubscribe_method(links: &Unsubscribe) -> Option<UnsubscribeMethod> {
         .page
         .clone()
         .map(|url| UnsubscribeMethod::Page { url })
+}
+
+pub fn unsubscribe_identity(
+    addresses: &[AccountAddress],
+    full_name: Option<&str>,
+    account_email: &str,
+    delivered_to: Option<&str>,
+) -> Option<SendIdentity> {
+    let own = delivered_to.and_then(|to| {
+        address_by_email(addresses, to)
+            .or_else(|| address_by_email(addresses, &crate::recipient::canonical(to)))
+    });
+    let options = identity_options(addresses, full_name, account_email);
+    choose_from(&options, own.map(|a| a.email.as_str()))
+        .identity
+        .or_else(|| {
+            (!account_email.is_empty()).then(|| SendIdentity {
+                name: full_name.unwrap_or(account_email).to_owned(),
+                email: account_email.to_owned(),
+                kind: crate::compose::identities::IdentityKind::Default,
+                address_id: String::new(),
+                alias_id: None,
+            })
+        })
 }
 
 pub async fn one_click(
