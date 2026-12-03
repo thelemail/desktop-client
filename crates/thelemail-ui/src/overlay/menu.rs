@@ -988,6 +988,7 @@ pub struct ContextMenu {
     entries: Vec<MenuEntry>,
     width: Option<f32>,
     theme: Option<Theme>,
+    on_toggle: Option<OnToggle>,
 }
 
 impl ContextMenu {
@@ -998,7 +999,13 @@ impl ContextMenu {
             entries: Vec::new(),
             width: None,
             theme: None,
+            on_toggle: None,
         }
+    }
+
+    pub fn on_toggle(mut self, handler: impl Fn(bool, &mut Window, &mut App) + 'static) -> Self {
+        self.on_toggle = Some(Rc::new(handler));
+        self
     }
 
     pub fn entries(mut self, entries: impl IntoIterator<Item = MenuEntry>) -> Self {
@@ -1027,6 +1034,20 @@ impl RenderOnce for ContextMenu {
         let theme = self.theme.unwrap_or(*cx.tokens());
         let state = state(&self.id, window, cx);
         let target_bounds = anchor::slot(&self.id, "target", window, cx);
+        if let Some(on_toggle) = self.on_toggle.clone() {
+            let open = state.read(cx).open;
+            let was = window
+                .use_keyed_state(
+                    ElementId::NamedChild(self.id.clone().into(), "menu-was-open".into()),
+                    cx,
+                    |_, _| Rc::new(Cell::new(false)),
+                )
+                .read(cx)
+                .clone();
+            if was.replace(open) != open {
+                window.defer(cx, move |window, cx| on_toggle(open, window, cx));
+            }
+        }
         let at = state.read(cx).at;
         let place = match at {
             Some(point) => Place::At(point),
