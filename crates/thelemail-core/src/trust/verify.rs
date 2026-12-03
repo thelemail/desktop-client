@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use thelemail_keystore::{Keystore, MailScope, SignatureVerdict};
+use thelemail_keystore::{Keystore, MailScope, PostQuantumRule, SignatureVerdict};
 use thelemail_store::trust::StoredVerdict;
 
 use super::format::key_id_hex;
@@ -40,6 +40,20 @@ impl SenderKeys {
                 .map(|t| t.retired_at_millis)
                 .min(),
         }
+    }
+
+    fn post_quantum_rule(
+        &self,
+        stored_at_millis: Option<i64>,
+    ) -> Result<Option<PostQuantumRule>, String> {
+        let Some(since_ms) = self.post_quantum_since_ms() else {
+            return Ok(None);
+        };
+        let received_at_ms = stored_at_millis.ok_or_else(|| "received_at_required".to_owned())?;
+        Ok(Some(PostQuantumRule {
+            since_ms,
+            received_at_ms,
+        }))
     }
 
     fn armored(&self) -> Vec<String> {
@@ -102,7 +116,7 @@ pub fn open(
     account_id: &str,
     ciphertext: &[u8],
     keys: &[String],
-    post_quantum_since_ms: Option<i64>,
+    post_quantum: Option<PostQuantumRule>,
 ) -> Result<(Vec<u8>, Option<SignatureVerdict>), String> {
     let (mut current, mut verdict) = ks
         .decrypt_verified(
@@ -110,7 +124,7 @@ pub fn open(
             ciphertext,
             keys,
             MailScope::Storage,
-            post_quantum_since_ms,
+            post_quantum,
         )
         .map_err(str::to_owned)?;
     for _ in 0..thelemail_mime::MAX_PGP_LAYERS {
@@ -129,7 +143,7 @@ pub fn open(
                 armor.as_bytes(),
                 keys,
                 MailScope::External,
-                post_quantum_since_ms,
+                post_quantum,
             )
             .map_err(str::to_owned)?;
         if let Some(layer) = layer.filter(|v| v.state != "none") {
@@ -214,8 +228,8 @@ pub async fn verify(
     stored_at_millis: Option<i64>,
 ) -> Result<Verified, String> {
     let ks = core.keystore();
-    let since = keys.post_quantum_since_ms();
-    let (mime, verdict) = open(ks, account_id, ciphertext, &keys.armored(), since)?;
+    let rule = keys.post_quantum_rule(stored_at_millis)?;
+    let (mime, verdict) = open(ks, account_id, ciphertext, &keys.armored(), rule)?;
     let mut result = verdict.as_ref().map(stored);
     if let (SenderKeys::Directory { statement, .. }, Some(verdict)) = (keys, &verdict)
         && let Some(fingerprint) = previous_signer(verdict, statement)
@@ -226,7 +240,7 @@ pub async fn verify(
             account_id,
             ciphertext,
             &[keys.armored(), vec![previous.public_key_armored.clone()]].concat(),
-            since,
+            rule,
         )
         && let Some(settled) = settle_previous(
             &retry,
@@ -309,6 +323,18 @@ mod tests {
         };
         assert_eq!(switched.post_quantum_since_ms(), Some(RETIRED - 5_000));
         assert_eq!(SenderKeys::Official(vec![]).post_quantum_since_ms(), None);
+        assert_eq!(
+            switched.post_quantum_rule(Some(RETIRED + 60_000)),
+            Ok(Some(PostQuantumRule {
+                since_ms: RETIRED - 5_000,
+                received_at_ms: RETIRED + 60_000,
+            }))
+        );
+        assert_eq!(
+            switched.post_quantum_rule(None),
+            Err("received_at_required".to_owned())
+        );
+        assert_eq!(classic.post_quantum_rule(None), Ok(None));
     }
 
     #[test]
