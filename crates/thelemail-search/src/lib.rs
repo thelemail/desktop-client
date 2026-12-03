@@ -5,6 +5,7 @@ pub mod excerpt;
 pub mod functions;
 pub mod history;
 pub mod query;
+pub mod regions;
 pub mod schema;
 pub mod suggest;
 pub mod text;
