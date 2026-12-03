@@ -20,11 +20,14 @@ use thelemail_editor::clipboard::{nodes_from_html, to_html, to_text};
 use thelemail_editor::{
     Direction, Doc, Editor, ListKind, MarkKind, Node, Point as TextPoint, Selection, Unit,
 };
+use thelemail_i18n::m;
 
 use super::a11y::TextRuns;
 use super::blocks::{IMAGE_SCHEME, block};
 use super::element::EditorElement;
+use super::spell::{Spell, segments};
 use super::*;
+use crate::overlay::{ContextMenu, MenuEntry, MenuItem};
 use crate::scroll_area::{mode, styles};
 use crate::text::TextTokens as _;
 use crate::theme::{ActiveTokens as _, Theme};
@@ -91,6 +94,7 @@ pub struct RichEditor {
     seen_doc: u64,
     accepts_attachments: bool,
     pub(super) frame_work: Duration,
+    pub(super) spell: Spell,
 }
 
 impl EventEmitter<EditorEvent> for RichEditor {}
@@ -115,7 +119,7 @@ impl RichEditor {
         let top: Vec<Node> = editor.doc().children().to_vec();
         let blocks = top.iter().map(block).collect();
         let list = ListState::new(top.len(), ListAlignment::Top, px(400.));
-        Self {
+        let mut this = Self {
             editor,
             focus: cx.focus_handle(),
             list,
@@ -136,7 +140,10 @@ impl RichEditor {
             seen_doc: 0,
             accepts_attachments: false,
             frame_work: Duration::ZERO,
-        }
+            spell: Spell::default(),
+        };
+        this.schedule_spell(cx);
+        this
     }
 
     pub fn frame_work(&self) -> Duration {
@@ -299,27 +306,17 @@ impl RichEditor {
         let Some((a, b)) = self.editor.marked_point_range() else {
             return Vec::new();
         };
-        let Some(geometry) = self.geometry.get(&a.key) else {
+        let (Some(geometry), Some(leaf)) = (
+            self.geometry.get(&a.key),
+            self.editor.outline().by_key(a.key),
+        ) else {
             return Vec::new();
         };
         let line = geometry.line_height();
-        let start = geometry.position_for_index(a.offset);
-        let end = geometry.position_for_caret(Caret::upstream(b.offset));
-        if (start.y - end.y).abs() < px(1.) {
-            vec![(point(start.x, start.y + line - px(3.)), end.x - start.x)]
-        } else {
-            let bounds = geometry.bounds();
-            vec![
-                (
-                    point(start.x, start.y + line - px(3.)),
-                    bounds.right() - start.x,
-                ),
-                (
-                    point(bounds.left(), end.y + line - px(3.)),
-                    end.x - bounds.left(),
-                ),
-            ]
-        }
+        segments(geometry, leaf.text(), a.offset..b.offset)
+            .into_iter()
+            .map(|(origin, width)| (point(origin.x, origin.y + line - px(3.)), width))
+            .collect()
     }
 
     pub(super) fn hit(&self, position: Point<Pixels>) -> Option<(TextPoint, CaretAffinity)> {
@@ -547,6 +544,7 @@ impl RichEditor {
         if self.editor.doc_revision() != self.seen_doc {
             self.seen_doc = self.editor.doc_revision();
             cx.emit(EditorEvent::Changed);
+            self.schedule_spell(cx);
         }
         cx.notify();
     }
@@ -606,6 +604,109 @@ impl RichEditor {
         self.affinity = affinity;
         self.restart_blink(cx);
         cx.notify();
+    }
+
+    pub(super) fn context_click(
+        &mut self,
+        position: Point<Pixels>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        window.focus(&self.focus, cx);
+        self.drag = None;
+        let Some((target, affinity)) = self.hit(position) else {
+            self.spell.target = None;
+            return;
+        };
+        let (a, b) = self.editor.ordered();
+        let outline = self.editor.outline();
+        let inside = a != b && outline.cmp(a, target).is_le() && outline.cmp(target, b).is_le();
+        if !inside {
+            self.editor.set_selection(Selection::caret(target));
+            self.affinity = affinity;
+        }
+        self.spell_target_at(target.key, target.offset);
+        self.restart_blink(cx);
+        cx.notify();
+    }
+
+    fn menu_toggled(&mut self, open: bool, cx: &mut Context<Self>) {
+        if !open {
+            self.spell.target = None;
+        } else if self.spell.target.is_none() {
+            let head = self.editor.selection().head;
+            self.spell_target_at(head.key, head.offset);
+        }
+        cx.notify();
+    }
+
+    fn menu_entries(&self, cx: &mut Context<Self>) -> Vec<MenuEntry> {
+        let this = cx.entity().downgrade();
+        let act = move |f: fn(&mut RichEditor, &mut Context<RichEditor>)| {
+            let this = this.clone();
+            move |_: &mut Window, cx: &mut App| {
+                this.update(cx, f).ok();
+            }
+        };
+        let mut entries = Vec::new();
+        if let Some((_, item)) = &self.spell.target {
+            if item.suggestions.is_empty() {
+                entries.push(
+                    MenuItem::new(m::desktop_spell_no_guesses())
+                        .disabled(true)
+                        .into(),
+                );
+            }
+            for suggestion in &item.suggestions {
+                let this = cx.entity().downgrade();
+                let word = suggestion.clone();
+                entries.push(
+                    MenuItem::new(suggestion.clone())
+                        .on_select(move |_, cx| {
+                            this.update(cx, |editor, cx| editor.replace_misspelling(&word, cx))
+                                .ok();
+                        })
+                        .into(),
+                );
+            }
+            entries.push(MenuEntry::Separator);
+            entries.push(
+                MenuItem::new(m::desktop_spell_learn())
+                    .on_select(act(RichEditor::learn_misspelling))
+                    .into(),
+            );
+            entries.push(
+                MenuItem::new(m::desktop_spell_ignore())
+                    .on_select(act(RichEditor::ignore_misspelling))
+                    .into(),
+            );
+            entries.push(MenuEntry::Separator);
+        }
+        let selected = !self.editor.selection().is_caret();
+        entries.push(
+            MenuItem::new(m::desktop_menu_cut())
+                .disabled(!selected)
+                .on_select(act(|editor, cx| {
+                    if editor.copy_selection(cx) {
+                        editor.edit(cx, |e| e.delete(Direction::Backward, Unit::Grapheme));
+                    }
+                }))
+                .into(),
+        );
+        entries.push(
+            MenuItem::new(m::desktop_menu_copy())
+                .disabled(!selected)
+                .on_select(act(|editor, cx| {
+                    editor.copy_selection(cx);
+                }))
+                .into(),
+        );
+        entries.push(
+            MenuItem::new(m::desktop_menu_paste())
+                .on_select(act(RichEditor::paste_rich))
+                .into(),
+        );
+        entries
     }
 
     pub(super) fn mouse_drag(&mut self, position: Point<Pixels>, cx: &mut Context<Self>) {
@@ -938,7 +1039,12 @@ impl Render for RichEditor {
         let placeholder =
             (!self.placeholder.is_empty() && self.editor.is_empty() && !self.editor.is_composing())
                 .then(|| self.placeholder.clone());
-        self.actions(root, cx)
+        let menu_id = SharedString::from(format!("rich-editor-menu-{}", cx.entity_id()));
+        let entries = self.menu_entries(cx);
+        let key_point = self.caret_rect().map(|caret| caret.bottom_left());
+        let toggled = cx.entity().downgrade();
+        let body = self
+            .actions(root, cx)
             .child(
                 div()
                     .size_full()
@@ -960,6 +1066,16 @@ impl Render for RichEditor {
                         .child(text),
                 )
             })
-            .child(div().absolute().inset_0().child(bar))
+            .child(div().absolute().inset_0().child(bar));
+        ContextMenu::new(menu_id, body)
+            .fill()
+            .theme(theme)
+            .entries(entries)
+            .key_point(key_point)
+            .on_toggle(move |open, _, cx| {
+                toggled
+                    .update(cx, |editor, cx| editor.menu_toggled(open, cx))
+                    .ok();
+            })
     }
 }

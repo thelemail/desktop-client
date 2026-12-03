@@ -29,6 +29,7 @@ mod secure;
 pub mod services;
 mod shell;
 mod slot;
+mod spell;
 mod switcher;
 mod tray;
 mod webview_import;
