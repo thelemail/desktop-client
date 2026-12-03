@@ -65,6 +65,15 @@ pub fn seen(
         .optional()?)
 }
 
+pub fn own_post_quantum(conn: &Connection) -> Result<bool, StoreError> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM directory_own_seen \
+         WHERE pq_key_fingerprint IS NOT NULL AND pq_key_fingerprint != '')",
+        [],
+        |row| row.get(0),
+    )?)
+}
+
 pub fn upsert_seen(conn: &Connection, pins: Pins, record: &SeenRecord) -> Result<(), StoreError> {
     let sql = format!(
         "INSERT INTO {} (address, version, key_fingerprint, account_id, first_seen_at, last_seen_at, \

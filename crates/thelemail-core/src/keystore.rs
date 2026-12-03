@@ -898,6 +898,19 @@ pub(crate) fn remember_own_key(account_id: &str, fingerprint_hex: &str) {
         .insert((account_id.to_owned(), fingerprint_hex.to_lowercase()));
 }
 
+fn local_pq_fingerprint(core: &Arc<Core>, account_id: &str) -> Option<String> {
+    match core.keystore().get_pq_public_key(account_id) {
+        GetPublicKeyResponse::Ok { fingerprint, .. } => Some(hex::encode(fingerprint)),
+        _ => None,
+    }
+}
+
+async fn post_quantum_announced(core: &Arc<Core>, account_id: &str) -> bool {
+    crate::api::me::get(core.api(), account_id)
+        .await
+        .is_ok_and(|me| me.pq_key_fingerprint.is_some_and(|fp| !fp.is_empty()))
+}
+
 pub(crate) async fn confirm_own_key(core: &Arc<Core>, account_id: &str) -> Result<(), OwnKeyBlock> {
     let Some(email) = status(core)
         .accounts
@@ -912,12 +925,7 @@ pub(crate) async fn confirm_own_key(core: &Arc<Core>, account_id: &str) -> Resul
         return Ok(());
     };
     let fingerprint = hex::encode(fingerprint);
-    let pq = match core.keystore().get_pq_public_key(account_id) {
-        GetPublicKeyResponse::Ok {
-            fingerprint: pq, ..
-        } => Some(hex::encode(pq)),
-        _ => None,
-    };
+    let mut pq = local_pq_fingerprint(core, account_id);
     let confirmed = own_key_tag(&fingerprint, pq.as_deref());
     if confirmed_keys()
         .lock()
@@ -926,6 +934,15 @@ pub(crate) async fn confirm_own_key(core: &Arc<Core>, account_id: &str) -> Resul
     {
         return Ok(());
     }
+    if pq.is_none() && post_quantum_announced(core, account_id).await {
+        let _ = crate::send::dispatch::reload_account_keys(core, account_id).await;
+        pq = local_pq_fingerprint(core, account_id);
+        if pq.is_none() {
+            tracing::warn!("own key: post-quantum key announced but not held");
+            return Err(OwnKeyBlock::Unverified);
+        }
+    }
+    let confirmed = own_key_tag(&fingerprint, pq.as_deref());
     match directory::own(core, account_id, &email, &fingerprint, pq.as_deref()).await {
         directory::Outcome::Verified(OwnStatement::Unverified { code, .. }) => {
             tracing::warn!("own key: unverified: {code:?}");

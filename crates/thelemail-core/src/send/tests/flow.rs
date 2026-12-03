@@ -64,6 +64,42 @@ async fn an_unconfirmed_own_key_stops_the_send_before_anything_is_sealed() {
 }
 
 #[tokio::test]
+async fn an_announced_post_quantum_key_the_device_cannot_load_stops_the_send() {
+    let (lookup, _) = first_sight();
+    let body = lookup.to_string();
+    let me = json!({
+        "accountId": "a", "email": "ada@thelemail.test", "fullName": "Ada",
+        "status": "active", "createdAt": "2026-01-01T00:00:00Z",
+        "keyFingerprint": "ab", "keyVersion": 2,
+        "pqKeyFingerprint": "cd".repeat(32), "mailWriteProfile": "mail-pq-v1"
+    })
+    .to_string();
+    let (stub, core, account) = rig(move |seen, _| match seen.path.as_str() {
+        "/v1/me" => reply("200 OK", &me),
+        "/v1/accounts/lookup" => reply("200 OK", &body),
+        _ => error("500 Internal Server Error", "internal_error"),
+    })
+    .await;
+    unlock(&core, &account);
+    let sending = SendingAccount {
+        account_id: account.clone(),
+        email: "ada@thelemail.test".into(),
+        full_name: None,
+    };
+    let input = ComposeInput {
+        to: vec![Party::new("", "nora@thelemail.test")],
+        subject: "x".into(),
+        ..ComposeInput::default()
+    };
+    assert_eq!(
+        dispatch_send(&core, &sending, &input, &DispatchOptions::default()).await,
+        Err(SendError::AccountKeyUnverified)
+    );
+    assert_eq!(stub.hits("/v1/me/keys"), 1);
+    assert_eq!(stub.hits("/v1/messages"), 0);
+}
+
+#[tokio::test]
 async fn an_internal_send_seals_every_copy_and_posts_one_request() {
     let (lookup, address) = first_sight();
     let logged = log(
