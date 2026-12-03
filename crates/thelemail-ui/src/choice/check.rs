@@ -323,6 +323,7 @@ pub struct Radio {
     id: ElementId,
     checked: bool,
     label: Option<SharedString>,
+    hint: Option<SharedString>,
     accessibility_label: Option<SharedString>,
     disabled: bool,
     invalid: bool,
@@ -338,6 +339,7 @@ impl Radio {
             id: id.into(),
             checked: false,
             label: None,
+            hint: None,
             accessibility_label: None,
             disabled: false,
             invalid: false,
@@ -355,6 +357,11 @@ impl Radio {
 
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
+        self
+    }
+
+    pub fn hint(mut self, hint: impl Into<SharedString>) -> Self {
+        self.hint = Some(hint.into());
         self
     }
 
@@ -445,7 +452,7 @@ impl RenderOnce for Radio {
         Chrome {
             id: self.id,
             label: self.label,
-            hint: None,
+            hint: self.hint,
             disabled,
             theme,
         }
@@ -479,6 +486,8 @@ impl RenderOnce for Radio {
 pub struct RadioItem {
     value: SharedString,
     label: SharedString,
+    hint: Option<SharedString>,
+    indent: f32,
     disabled: bool,
 }
 
@@ -487,8 +496,20 @@ impl RadioItem {
         Self {
             value: value.into(),
             label: label.into(),
+            hint: None,
+            indent: 0.0,
             disabled: false,
         }
+    }
+
+    pub fn hint(mut self, hint: impl Into<SharedString>) -> Self {
+        self.hint = Some(hint.into());
+        self
+    }
+
+    pub fn indent(mut self, indent: f32) -> Self {
+        self.indent = indent;
+        self
     }
 
     pub fn disabled(mut self, disabled: bool) -> Self {
@@ -585,7 +606,8 @@ impl RenderOnce for RadioGroup {
             .enumerate()
             .map(|(ix, item)| {
                 let pick = pick.clone();
-                Radio::new(ElementId::NamedChild(
+                let indent = item.indent;
+                let radio = Radio::new(ElementId::NamedChild(
                     self.id.clone().into(),
                     item.value.clone(),
                 ))
@@ -595,7 +617,12 @@ impl RenderOnce for RadioGroup {
                 .invalid(self.invalid)
                 .theme(theme)
                 .roving(handles[ix].clone(), stop == Some(ix), (ix, count))
-                .on_select(move |window, cx| pick(ix, window, cx))
+                .on_select(move |window, cx| pick(ix, window, cx));
+                let radio = match item.hint {
+                    Some(hint) => radio.hint(hint),
+                    None => radio,
+                };
+                div().pl(px(indent)).child(radio)
             })
             .collect::<Vec<_>>();
         div()
