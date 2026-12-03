@@ -243,6 +243,68 @@ pub fn typeahead_target(names: &[&str], from: usize, typed: &str) -> Option<usiz
         .find(|&ix| names[ix].to_lowercase().starts_with(&q))
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Zone {
+    Before,
+    After,
+    Inside,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Drop {
+    Reorder {
+        parent_id: Option<String>,
+        ids: Vec<String>,
+    },
+    Move {
+        parent_id: Option<String>,
+        index: Option<usize>,
+    },
+}
+
+pub fn resolve_drop(
+    entries: &[CollectionEntry],
+    dragged: &str,
+    over: &str,
+    zone: Zone,
+) -> Option<Drop> {
+    let nodes: Vec<CollectionNode> = entries.iter().map(|e| e.node.clone()).collect();
+    let this = nodes.iter().find(|n| n.id == dragged)?;
+    let target = nodes.iter().find(|n| n.id == over)?;
+    let links = nodes
+        .iter()
+        .map(|n| (n.id.as_str(), n.parent_id.as_deref()));
+    if subtree_ids(links, dragged).iter().any(|id| id == over) {
+        return None;
+    }
+    let parent_id = match zone {
+        Zone::Inside => Some(target.id.clone()),
+        Zone::Before | Zone::After => target.parent_id.clone(),
+    };
+    let siblings: Vec<String> = entries
+        .iter()
+        .filter(|e| e.node.parent_id == parent_id && e.node.id != dragged)
+        .map(|e| e.node.id.clone())
+        .collect();
+    let at = match zone {
+        Zone::Inside => siblings.len(),
+        Zone::Before => siblings.iter().position(|id| id == over)?,
+        Zone::After => siblings.iter().position(|id| id == over)? + 1,
+    };
+    if parent_id == this.parent_id {
+        let current = sibling_ids(entries, dragged);
+        let ids = move_among_siblings(&current, dragged, at as i64);
+        return (ids != current).then_some(Drop::Reorder { parent_id, ids });
+    }
+    if super::rules::move_problem(&nodes, dragged, parent_id.as_deref()).is_some() {
+        return None;
+    }
+    Some(Drop::Move {
+        index: (at < siblings.len()).then_some(at),
+        parent_id,
+    })
+}
+
 #[cfg(test)]
 pub(crate) fn node(id: &str, parent: Option<&str>, position: f64, name: &str) -> CollectionNode {
     CollectionNode {
@@ -260,6 +322,7 @@ pub(crate) fn node(id: &str, parent: Option<&str>, position: f64, name: &str) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::collections::rules::MAX_COLLECTION_DEPTH;
 
     #[test]
     fn a_tree_orders_by_position_then_name_with_paths() {
@@ -312,6 +375,116 @@ mod tests {
             .map(|e| e.node.id)
             .collect();
         assert_eq!(kept, ["a", "e", "f"]);
+    }
+
+    fn drop_tree() -> Vec<CollectionEntry> {
+        order_tree(&[
+            node("a", None, 1.0, "Alpha"),
+            node("b", None, 2.0, "Beta"),
+            node("c", None, 3.0, "Gamma"),
+            node("a1", Some("a"), 1.0, "One"),
+            node("a2", Some("a"), 2.0, "Two"),
+            node("x", Some("b"), 1.0, "One"),
+        ])
+    }
+
+    fn ids(list: &[&str]) -> Vec<String> {
+        list.iter().map(|s| (*s).to_owned()).collect()
+    }
+
+    #[test]
+    fn a_drop_beside_a_sibling_reorders() {
+        let e = drop_tree();
+        assert_eq!(
+            resolve_drop(&e, "c", "a", Zone::Before),
+            Some(Drop::Reorder {
+                parent_id: None,
+                ids: ids(&["c", "a", "b"])
+            })
+        );
+        assert_eq!(
+            resolve_drop(&e, "a", "b", Zone::After),
+            Some(Drop::Reorder {
+                parent_id: None,
+                ids: ids(&["b", "a", "c"])
+            })
+        );
+        assert_eq!(resolve_drop(&e, "a", "b", Zone::Before), None);
+        assert_eq!(resolve_drop(&e, "a2", "a", Zone::Inside), None);
+        assert_eq!(
+            resolve_drop(&e, "a1", "a", Zone::Inside),
+            Some(Drop::Reorder {
+                parent_id: Some("a".into()),
+                ids: ids(&["a2", "a1"])
+            })
+        );
+    }
+
+    #[test]
+    fn a_drop_under_another_parent_moves() {
+        let e = drop_tree();
+        assert_eq!(
+            resolve_drop(&e, "c", "a2", Zone::Before),
+            Some(Drop::Move {
+                parent_id: Some("a".into()),
+                index: Some(1)
+            })
+        );
+        assert_eq!(
+            resolve_drop(&e, "c", "a2", Zone::After),
+            Some(Drop::Move {
+                parent_id: Some("a".into()),
+                index: None
+            })
+        );
+        assert_eq!(
+            resolve_drop(&e, "c", "b", Zone::Inside),
+            Some(Drop::Move {
+                parent_id: Some("b".into()),
+                index: None
+            })
+        );
+        assert_eq!(
+            resolve_drop(&e, "a1", "c", Zone::After),
+            Some(Drop::Move {
+                parent_id: None,
+                index: None
+            })
+        );
+        assert_eq!(
+            resolve_drop(&e, "a1", "a", Zone::Before),
+            Some(Drop::Move {
+                parent_id: None,
+                index: Some(0)
+            })
+        );
+    }
+
+    #[test]
+    fn a_drop_that_breaks_a_rule_is_refused() {
+        let e = drop_tree();
+        assert_eq!(resolve_drop(&e, "a", "a", Zone::Inside), None);
+        assert_eq!(resolve_drop(&e, "a", "a1", Zone::Inside), None);
+        assert_eq!(resolve_drop(&e, "a", "a2", Zone::After), None);
+        assert_eq!(resolve_drop(&e, "a1", "b", Zone::Inside), None);
+        assert_eq!(resolve_drop(&e, "x", "a1", Zone::After), None);
+    }
+
+    #[test]
+    fn a_drop_past_the_depth_limit_is_refused() {
+        let mut chain: Vec<CollectionNode> = (0..MAX_COLLECTION_DEPTH)
+            .map(|i| {
+                let parent = (i > 0).then(|| format!("n{}", i - 1));
+                node(&format!("n{i}"), parent.as_deref(), 1.0, &format!("N{i}"))
+            })
+            .collect();
+        chain.push(node("p", None, 2.0, "P"));
+        chain.push(node("q", Some("p"), 1.0, "Q"));
+        let e = order_tree(&chain);
+        let deepest = format!("n{}", MAX_COLLECTION_DEPTH - 1);
+        assert_eq!(resolve_drop(&e, "p", &deepest, Zone::Inside), None);
+        assert_eq!(resolve_drop(&e, "q", &deepest, Zone::Inside), None);
+        assert!(resolve_drop(&e, "q", "n14", Zone::Inside).is_some());
     }
 
     #[test]
