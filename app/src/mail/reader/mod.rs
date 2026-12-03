@@ -3,6 +3,7 @@ pub(crate) mod attachments;
 mod blitz_body;
 mod bodies;
 mod find;
+mod invite;
 mod pdf_view;
 mod picker;
 mod print;
@@ -127,6 +128,7 @@ struct Open {
     surfaces: HashMap<surface::SurfaceKey, bodies::Mounted>,
     attachments: HashMap<String, attachments::Listing>,
     inline: HashMap<String, Arc<InlineParts>>,
+    rsvp: HashMap<(String, String), invite::Rsvp>,
 }
 
 impl Open {
@@ -157,6 +159,7 @@ impl Open {
             surfaces: HashMap::new(),
             attachments: HashMap::new(),
             inline: HashMap::new(),
+            rsvp: HashMap::new(),
         }
     }
 
@@ -711,6 +714,7 @@ impl Reader {
                         return;
                     };
                     let ready = loaded.is_ok();
+                    let invites = loaded.as_ref().is_ok_and(|b| !b.invites.is_empty());
                     let state = match loaded {
                         Ok(body) => BodyState::Ready(body),
                         Err(err) => BodyState::Failed(err),
@@ -722,6 +726,9 @@ impl Reader {
                         .is_some_and(|parts| !Arc::ptr_eq(parts, &used));
                     if ready && stale {
                         this.rerender(id, window, cx);
+                    }
+                    if invites {
+                        this.ensure_addresses(window, cx);
                     }
                     cx.notify();
                 },
