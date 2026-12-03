@@ -27,6 +27,12 @@ fn release_manifest(
     let verified = manifest::verify_manifest(&pubkey, &read(body)?, &text(signature)?)
         .map_err(|e| e.to_string())?;
     for (target, platform) in &verified.manifest.platforms {
+        if !platform.url.starts_with("https://github.com/") {
+            return Err(format!(
+                "{target}: {} is not a GitHub release url",
+                platform.url
+            ));
+        }
         let name = manifest::artefact_name(platform)
             .ok_or_else(|| format!("{target}: the url names no file"))?;
         let path = Path::new(dir).join(&name);

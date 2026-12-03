@@ -105,13 +105,13 @@ pub fn parse(body: &[u8]) -> Result<Verified, ManifestError> {
 }
 
 fn well_formed(platform: &Platform) -> bool {
-    let https = url::Url::parse(&platform.url).is_ok_and(|u| u.scheme() == "https");
+    let url = url::Url::parse(&platform.url).is_ok_and(|u| matches!(u.scheme(), "https" | "http"));
     let digest = platform.sha256.len() == 64
         && platform
             .sha256
             .bytes()
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
-    https && digest && platform.size > 0 && !platform.signature.trim().is_empty()
+    url && digest && platform.size > 0 && !platform.signature.trim().is_empty()
 }
 
 pub fn verify_manifest(
@@ -341,7 +341,7 @@ pub(crate) mod tests {
             Err(ManifestError::Malformed)
         );
         assert_eq!(
-            mutate(&|p| p["url"] = "http://github.com/x.tar.gz".into()),
+            mutate(&|p| p["url"] = "file:///etc/passwd".into()),
             Err(ManifestError::Malformed)
         );
         assert_eq!(
