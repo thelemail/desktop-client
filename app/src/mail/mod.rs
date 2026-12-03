@@ -46,7 +46,10 @@ pub use sidebar::RAIL_WIDTH;
 
 #[derive(Debug, Clone, PartialEq, gpui_kit::Action)]
 #[action(namespace = thelemail_mail, no_json)]
-pub struct ComposeMailto(pub thelemail_render::Mailto);
+pub struct ComposeMailto {
+    pub mailto: thelemail_render::Mailto,
+    pub from: Option<String>,
+}
 
 actions!(
     thelemail_mail,
@@ -568,12 +571,14 @@ impl Render for MailShell {
             }))
             .on_action(cx.listener(|this, _: &NewMessage, window, cx| {
                 this.compose
-                    .update(cx, |host, cx| host.open_new(None, window, cx));
+                    .update(cx, |host, cx| host.open_new(None, None, window, cx));
             }))
             .on_action(cx.listener(|this, action: &ComposeMailto, window, cx| {
-                let prefill = action.0.clone();
-                this.compose
-                    .update(cx, |host, cx| host.open_new(Some(prefill), window, cx));
+                let prefill = action.mailto.clone();
+                let from = action.from.clone();
+                this.compose.update(cx, |host, cx| {
+                    host.open_new(Some(prefill), from, window, cx)
+                });
             }))
             .on_action(cx.listener(|this, _: &Reply, window, cx| {
                 this.reader

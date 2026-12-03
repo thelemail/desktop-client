@@ -1,17 +1,21 @@
 mod actions;
+pub mod block;
 pub mod body;
 pub mod buckets;
+pub mod headers;
 mod load;
 pub mod present;
 pub mod query;
 pub mod reader;
 mod realtime;
+pub mod report;
 pub mod row;
 mod searching;
 pub mod selection;
 pub mod sticky;
 mod stream;
 pub mod thread;
+pub mod unsubscribe;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -540,5 +544,7 @@ pub(crate) async fn fetch_decrypted(
         .map_err(|_| ApiError::Request)
 }
 
+#[cfg(test)]
+mod reader_tools_tests;
 #[cfg(test)]
 mod tests;

@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3913;
+pub const KEY_COUNT: usize = 3921;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10892,6 +10892,22 @@ pub fn desktop_attach_show_in_folder() -> &'static str {
         Locale::Pt => "Mostrar na pasta",
     }
 }
+pub fn desktop_block_move_existing_detail() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Applies to the messages from this sender already decrypted on this device. Older mail stays where it is until you open the folder that holds it."
+        }
+        Locale::De => {
+            "Gilt für Nachrichten dieses Absenders, die auf diesem Gerät bereits entschlüsselt wurden. Ältere E-Mails bleiben an ihrem bisherigen Ort, bis Sie den entsprechenden Ordner öffnen."
+        }
+        Locale::Fr => {
+            "S’applique aux messages de cet expéditeur déjà déchiffrés sur cet appareil. Les anciens e-mails restent à leur place jusqu’à ce que vous ouvriez le dossier qui les contient."
+        }
+        Locale::Pt => {
+            "Aplica-se às mensagens deste remetente já decifradas neste dispositivo. As mensagens mais antigas ficam onde estão até abrir a pasta que as contém."
+        }
+    }
+}
 pub fn desktop_compose_att_unreadable(name: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
     match locale() {
@@ -11031,6 +11047,14 @@ pub fn desktop_menu_edit() -> &'static str {
         Locale::Pt => "Edição",
     }
 }
+pub fn desktop_menu_file() -> &'static str {
+    match locale() {
+        Locale::En => "File",
+        Locale::De => "Ablage",
+        Locale::Fr => "Fichier",
+        Locale::Pt => "Ficheiro",
+    }
+}
 pub fn desktop_menu_forward() -> &'static str {
     match locale() {
         Locale::En => "Forward",
@@ -11093,6 +11117,14 @@ pub fn desktop_menu_paste() -> &'static str {
         Locale::De => "Einsetzen",
         Locale::Fr => "Coller",
         Locale::Pt => "Colar",
+    }
+}
+pub fn desktop_menu_print() -> &'static str {
+    match locale() {
+        Locale::En => "Print…",
+        Locale::De => "Drucken …",
+        Locale::Fr => "Imprimer…",
+        Locale::Pt => "Imprimir…",
     }
 }
 pub fn desktop_menu_quit() -> &'static str {
@@ -11207,6 +11239,43 @@ pub fn desktop_reauth_no_method() -> &'static str {
         }
     }
 }
+pub fn desktop_report_headers_detail() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Attaches the decrypted header block to the report so we can trace how the message was routed and train the spam filter. Nothing leaves this device unless this is ticked."
+        }
+        Locale::De => {
+            "Fügt die entschlüsselten Kopfzeilen der Meldung bei, damit wir den Übertragungsweg nachvollziehen und den Spamfilter trainieren können. Ohne dieses Häkchen verlässt nichts dieses Gerät."
+        }
+        Locale::Fr => {
+            "Joint les en-têtes déchiffrés au signalement afin de retracer le parcours du message et d’améliorer le filtre antispam. Rien ne quitte cet appareil si cette case n’est pas cochée."
+        }
+        Locale::Pt => {
+            "Anexa à denúncia o bloco de cabeçalhos decifrado, para podermos rastrear o percurso da mensagem e treinar o filtro de spam. Nada sai deste dispositivo sem assinalar esta opção."
+        }
+    }
+}
+pub fn desktop_report_headers_detail_sender(sender: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("sender", &sender)];
+    match locale() {
+        Locale::En => fill(
+            "Attaches the decrypted header block and {sender} to the report so we can trace how the message was routed and train the spam filter. Nothing leaves this device unless this is ticked.",
+            args,
+        ),
+        Locale::De => fill(
+            "Fügt die entschlüsselten Kopfzeilen und {sender} der Meldung bei, damit wir den Übertragungsweg nachvollziehen und den Spamfilter trainieren können. Ohne dieses Häkchen verlässt nichts dieses Gerät.",
+            args,
+        ),
+        Locale::Fr => fill(
+            "Joint les en-têtes déchiffrés et {sender} au signalement afin de retracer le parcours du message et d’améliorer le filtre antispam. Rien ne quitte cet appareil si cette case n’est pas cochée.",
+            args,
+        ),
+        Locale::Pt => fill(
+            "Anexa à denúncia o bloco de cabeçalhos decifrado e {sender}, para podermos rastrear o percurso da mensagem e treinar o filtro de spam. Nada sai deste dispositivo sem assinalar esta opção.",
+            args,
+        ),
+    }
+}
 pub fn desktop_tray_quit() -> &'static str {
     match locale() {
         Locale::En => "Quit",
@@ -11221,6 +11290,56 @@ pub fn desktop_tray_show() -> &'static str {
         Locale::De => "Thelemail anzeigen",
         Locale::Fr => "Afficher Thelemail",
         Locale::Pt => "Mostrar o Thelemail",
+    }
+}
+pub fn desktop_unsub_body_mailto(from: impl std::fmt::Display, to: impl std::fmt::Display) -> Rich {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("from", &from), ("to", &to)];
+    match locale() {
+        Locale::En => Rich::template(
+            "Opens a new message from <mono>{from}</mono> to <mono>{to}</mono>. Send it to finish unsubscribing.",
+            args,
+        ),
+        Locale::De => Rich::template(
+            "Öffnet eine neue Nachricht von <mono>{from}</mono> an <mono>{to}</mono>. Senden Sie sie, um die Abmeldung abzuschließen.",
+            args,
+        ),
+        Locale::Fr => Rich::template(
+            "Ouvre un nouveau message de <mono>{from}</mono> à <mono>{to}</mono>. Envoyez-le pour terminer le désabonnement.",
+            args,
+        ),
+        Locale::Pt => Rich::template(
+            "Abre uma nova mensagem de <mono>{from}</mono> para <mono>{to}</mono>. Envie-a para concluir o cancelamento.",
+            args,
+        ),
+    }
+}
+pub fn desktop_unsub_body_page(host: impl std::fmt::Display) -> Rich {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("host", &host)];
+    match locale() {
+        Locale::En => Rich::template(
+            "The sender's unsubscribe page on <mono>{host}</mono> opens in your browser. Finish unsubscribing there.",
+            args,
+        ),
+        Locale::De => Rich::template(
+            "Die Abmeldeseite des Absenders auf <mono>{host}</mono> öffnet sich in Ihrem Browser. Schließen Sie die Abmeldung dort ab.",
+            args,
+        ),
+        Locale::Fr => Rich::template(
+            "La page de désabonnement de l’expéditeur sur <mono>{host}</mono> s’ouvre dans votre navigateur. Terminez le désabonnement là-bas.",
+            args,
+        ),
+        Locale::Pt => Rich::template(
+            "A página de cancelamento do remetente em <mono>{host}</mono> abre no seu navegador. Conclua o cancelamento lá.",
+            args,
+        ),
+    }
+}
+pub fn desktop_unsub_write() -> &'static str {
+    match locale() {
+        Locale::En => "Write email",
+        Locale::De => "E-Mail verfassen",
+        Locale::Fr => "Rédiger l’e-mail",
+        Locale::Pt => "Escrever e-mail",
     }
 }
 pub fn desktop_update_banner_detail() -> &'static str {

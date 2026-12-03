@@ -169,10 +169,12 @@ impl Compose {
         account_id: String,
         draft_id: Option<String>,
         prefill: Option<Mailto>,
+        from: Option<String>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
         let mut this = Self::build(account_id, draft_id, None, window, cx);
+        this.from_email = from;
         this.load_sources(cx);
         if let Some(prefill) = prefill {
             this.apply_mailto(prefill, window, cx);

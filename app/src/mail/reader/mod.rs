@@ -10,6 +10,7 @@ mod reply;
 pub(crate) mod snooze;
 mod surface;
 mod toolbar;
+mod tools;
 mod view;
 mod viewer;
 mod web_body;
@@ -193,6 +194,7 @@ pub struct Reader {
     dock_band: f32,
     find: Option<find::FindBar>,
     printer: Option<print::Printer>,
+    tool: Option<tools::Tool>,
     viewer: Option<viewer::Viewer>,
     retired: Vec<Arc<gpui_kit::RenderImage>>,
     reply: Option<reply::ReplyBox>,
@@ -297,6 +299,7 @@ impl Reader {
             dock_band: 0.0,
             find: None,
             printer: None,
+            tool: None,
             viewer: None,
             retired: Vec::new(),
             reply: None,
@@ -383,6 +386,7 @@ impl Reader {
         self.mark = None;
         self.refresh = None;
         self.picker = None;
+        self.tool = None;
         self.find = None;
         self.close_viewer(cx);
         self.link_pill = None;
@@ -976,6 +980,7 @@ impl Render for Reader {
         };
         let content = self.workspace(content, theme);
         let viewer = viewer::render(self, theme, window, cx);
+        let tool = tools::render(self, theme, cx);
         web_body::frame(self, theme, window, cx);
         div()
             .id("mail-reader")
@@ -994,5 +999,6 @@ impl Render for Reader {
             }))
             .child(content)
             .children(viewer)
+            .children(tool)
     }
 }

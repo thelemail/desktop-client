@@ -4,6 +4,7 @@ pub mod aliases;
 pub mod attachments;
 mod auth;
 pub mod billing;
+pub mod blocked_senders;
 mod client;
 pub mod collections;
 pub mod directory;

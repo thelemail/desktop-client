@@ -94,10 +94,11 @@ impl ComposeHost {
     pub fn open_new(
         &mut self,
         prefill: Option<Mailto>,
+        from: Option<String>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.add(None, prefill, window, cx);
+        self.add(None, prefill, from, window, cx);
     }
 
     pub fn open_draft(&mut self, id: String, window: &mut Window, cx: &mut Context<Self>) {
@@ -112,7 +113,7 @@ impl ComposeHost {
                 window.focus(&focus, cx);
                 cx.notify();
             }
-            None => self.add(Some(id), None, window, cx),
+            None => self.add(Some(id), None, None, window, cx),
         }
     }
 
@@ -166,11 +167,12 @@ impl ComposeHost {
         &mut self,
         draft_id: Option<String>,
         prefill: Option<Mailto>,
+        from: Option<String>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         self.insert(
-            move |account, window, cx| Compose::new(account, draft_id, prefill, window, cx),
+            move |account, window, cx| Compose::new(account, draft_id, prefill, from, window, cx),
             window,
             cx,
         );
