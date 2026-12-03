@@ -227,6 +227,57 @@ pub fn list_view(
     Ok(out)
 }
 
+pub fn rows_by_ids(conn: &Connection, ids: &[String]) -> Result<Vec<ViewRow>, StoreError> {
+    if ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    let counted = "m2.deleted = 0 AND COALESCE(m2.thread_root_id, m2.id) = s.tkey \
+                   AND (m2.mailbox_state NOT IN ('trash', 'spam') OR m2.mailbox_state = s.mailbox_state)";
+    let labelled = counted.replace("m2.", "m3.");
+    let sql = format!(
+        "WITH s AS ( \
+           SELECT m.*, COALESCE(m.thread_root_id, m.id) AS tkey FROM messages m \
+           WHERE m.id IN (SELECT value FROM json_each(?1)) AND m.deleted = 0 \
+         ) \
+         SELECT {ROW_COLUMNS}, tkey, \
+           (SELECT COUNT(DISTINCT COALESCE(m2.external_message_id, m2.id)) FROM messages m2 WHERE {counted}), \
+           (SELECT COUNT(*) FROM messages m2 WHERE {counted} AND m2.direction = 'received' AND m2.read = 0), \
+           (SELECT COALESCE(MAX(m2.attachment_count > 0), 0) FROM messages m2 WHERE {counted}), \
+           (SELECT COALESCE(MAX(m2.starred), 0) FROM messages m2 WHERE {counted}), \
+           (SELECT json_group_object(label, n) FROM ( \
+              SELECT j.value AS label, COUNT(DISTINCT COALESCE(m3.external_message_id, m3.id)) AS n \
+              FROM messages m3, json_each(m3.labels_json) j WHERE {labelled} GROUP BY j.value)) \
+         FROM s"
+    );
+    let mut stmt = conn.prepare(&sql)?;
+    let rows = stmt.query_map([json_list(ids)], |row| {
+        let (base, snoozed_until) = read_row(row)?;
+        let labels: Option<String> = row.get(26)?;
+        Ok(ViewRow {
+            row: base,
+            snoozed_until,
+            thread: Some(ThreadAgg {
+                key: row.get(21)?,
+                message_count: row.get::<_, i64>(22)?.max(0) as u64,
+                unread_count: row.get::<_, i64>(23)?.max(0) as u64,
+                has_attachments: row.get::<_, i64>(24)? != 0,
+                starred: row.get::<_, i64>(25)? != 0,
+                label_counts: labels
+                    .and_then(|raw| serde_json::from_str(&raw).ok())
+                    .unwrap_or_default(),
+            }),
+        })
+    })?;
+    let mut found: Vec<ViewRow> = rows.collect::<rusqlite::Result<_>>()?;
+    let mut out = Vec::with_capacity(found.len());
+    for id in ids {
+        if let Some(i) = found.iter().position(|r| &r.row.id == id) {
+            out.push(found.swap_remove(i));
+        }
+    }
+    Ok(out)
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StateUpdate {
     pub id: String,
@@ -253,6 +304,9 @@ pub fn apply_state(conn: &Connection, state: &StateUpdate) -> Result<bool, Store
             state.snoozed_until,
         ],
     )?;
+    if updated > 0 {
+        crate::index::refresh(conn, &state.id)?;
+    }
     Ok(updated > 0)
 }
 
@@ -262,15 +316,14 @@ pub fn apply_labels(conn: &Connection, id: &str, labels: &[String]) -> Result<bo
         "UPDATE messages SET labels_json = ?2 WHERE id = ?1 AND dirty = 0 AND deleted = 0",
         rusqlite::params![id, json],
     )?;
+    if updated > 0 {
+        crate::index::refresh(conn, id)?;
+    }
     Ok(updated > 0)
 }
 
 pub fn forget(conn: &Connection, id: &str) -> Result<(), StoreError> {
     conn.execute("UPDATE messages SET deleted = 1 WHERE id = ?1", [id])?;
-    conn.execute(
-        "DELETE FROM search_docs WHERE rowid = (SELECT rowid FROM messages WHERE id = ?1)",
-        [id],
-    )?;
     conn.execute(
         "DELETE FROM bodies WHERE rowid = (SELECT rowid FROM messages WHERE id = ?1)",
         [id],

@@ -12,7 +12,7 @@ use super::layer::{self, Clearance, Layer, clear_of};
 const MARGIN: f32 = 12.0;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(crate) enum Place {
+pub enum Place {
     Side {
         trigger: Bounds<Pixels>,
         placement: Placement,
@@ -41,7 +41,7 @@ struct Moved {
     pending: Cell<bool>,
 }
 
-pub(crate) fn bounds_of(slot: Rc<Cell<Bounds<Pixels>>>) -> impl IntoElement {
+pub fn bounds_of(slot: Rc<Cell<Bounds<Pixels>>>) -> impl IntoElement {
     div()
         .absolute()
         .top_0()
@@ -80,7 +80,7 @@ pub(crate) fn anchored(
     position(id, layer, depth, place, on_bounds, true, child, window, cx)
 }
 
-pub(crate) fn anchored_passive(
+pub fn anchored_passive(
     id: &ElementId,
     layer: Layer,
     depth: usize,

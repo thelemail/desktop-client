@@ -1,0 +1,399 @@
+use std::collections::BTreeMap;
+
+use rusqlite::{Connection, OptionalExtension, params};
+use serde::{Deserialize, Serialize};
+use thelemail_search::regions::regions;
+use thelemail_search::types::{
+    Attachment, Collection, CollectionType, Part, Participant, PutResult, SearchDocument,
+    SourceKey, SourceMetadata, coverage, dimension, field, flag, kind, role,
+};
+use thelemail_search::writer;
+
+use crate::db::StoreError;
+
+pub const MESSAGE_FLAGS: i64 = flag::READ
+    | flag::STARRED
+    | flag::INBOX
+    | flag::ARCHIVE
+    | flag::SENT
+    | flag::SPAM
+    | flag::TRASH
+    | flag::SNOOZED;
+
+const SIZE_VERSION: i64 = 1;
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct IndexedParty {
+    pub role: i64,
+    #[serde(default)]
+    pub name: String,
+    pub address: String,
+}
+
+pub fn recipient_role(kind: &str) -> i64 {
+    match kind {
+        "cc" => role::CC,
+        "bcc" => role::BCC,
+        _ => role::TO,
+    }
+}
+
+#[derive(Deserialize)]
+struct ReplyTo {
+    #[serde(default)]
+    display: String,
+    #[serde(default)]
+    address: String,
+}
+
+struct Row {
+    rowid: i64,
+    id: String,
+    direction: String,
+    mailbox_state: String,
+    starred: bool,
+    read: bool,
+    stored_at: String,
+    thread_root_id: Option<String>,
+    external_message_id: Option<String>,
+    labels_json: String,
+    folder_id: Option<String>,
+    subject: String,
+    sender_display: String,
+    sender_address: String,
+    participants_json: String,
+    reply_to_json: String,
+    delivered_to: String,
+    snippet: String,
+    decrypted: bool,
+    deleted: bool,
+    attachment_count: i64,
+}
+
+fn load(conn: &Connection, id: &str) -> rusqlite::Result<Option<Row>> {
+    conn.prepare_cached(
+        "SELECT rowid, id, direction, mailbox_state, starred, read, stored_at, thread_root_id, \
+                external_message_id, labels_json, folder_id, subject, sender_display, sender_address, \
+                participants_json, reply_to_json, delivered_to, snippet, preview_state, deleted, attachment_count \
+         FROM messages WHERE id = ?1",
+    )?
+    .query_row([id], |r| {
+        Ok(Row {
+            rowid: r.get(0)?,
+            id: r.get(1)?,
+            direction: r.get(2)?,
+            mailbox_state: r.get(3)?,
+            starred: r.get::<_, i64>(4)? != 0,
+            read: r.get::<_, i64>(5)? != 0,
+            stored_at: r.get(6)?,
+            thread_root_id: r.get(7)?,
+            external_message_id: r.get(8)?,
+            labels_json: r.get(9)?,
+            folder_id: r.get(10)?,
+            subject: r.get(11)?,
+            sender_display: r.get(12)?,
+            sender_address: r.get(13)?,
+            participants_json: r.get(14)?,
+            reply_to_json: r.get(15)?,
+            delivered_to: r.get(16)?,
+            snippet: r.get(17)?,
+            decrypted: r.get::<_, String>(18)? == "ok",
+            deleted: r.get::<_, i64>(19)? != 0,
+            attachment_count: r.get(20)?,
+        })
+    })
+    .optional()
+}
+
+fn millis(iso: &str) -> i64 {
+    iso.parse::<jiff::Timestamp>()
+        .map(|t| t.as_millisecond())
+        .unwrap_or(0)
+}
+
+fn flags(row: &Row, attachments: bool) -> i64 {
+    let mut flags = 0;
+    if row.read {
+        flags |= flag::READ;
+    }
+    if row.starred {
+        flags |= flag::STARRED;
+    }
+    if row.direction == "sent" {
+        flags |= flag::SENT;
+    }
+    flags |= match row.mailbox_state.as_str() {
+        "inbox" => flag::INBOX,
+        "archive" => flag::ARCHIVE,
+        "spam" => flag::SPAM,
+        "trash" => flag::TRASH,
+        "snoozed" => flag::SNOOZED,
+        _ => 0,
+    };
+    if attachments {
+        flags |= flag::ATTACHMENTS;
+    }
+    flags
+}
+
+fn collections(row: &Row) -> Vec<Collection> {
+    let mut out = Vec::new();
+    if let Some(folder) = row.folder_id.as_ref().filter(|f| !f.is_empty()) {
+        out.push(Collection {
+            id: folder.clone(),
+            kind: CollectionType::Folder,
+        });
+    }
+    let labels: Vec<String> = serde_json::from_str(&row.labels_json).unwrap_or_default();
+    out.extend(labels.into_iter().map(|id| Collection {
+        id,
+        kind: CollectionType::Label,
+    }));
+    out
+}
+
+struct Separate {
+    id: String,
+    filename: String,
+    mime: String,
+    size: i64,
+    inline: bool,
+    loaded: bool,
+}
+
+fn separate(conn: &Connection, rowid: i64) -> rusqlite::Result<Vec<Separate>> {
+    conn.prepare_cached(
+        "SELECT id, filename, content_type, plaintext_size, is_inline, header_loaded \
+         FROM attachments WHERE message_rowid = ?1 ORDER BY ordinal, id",
+    )?
+    .query_map([rowid], |r| {
+        Ok(Separate {
+            id: r.get(0)?,
+            filename: r.get(1)?,
+            mime: r.get(2)?,
+            size: r.get(3)?,
+            inline: r.get::<_, i64>(4)? != 0,
+            loaded: r.get::<_, i64>(5)? != 0,
+        })
+    })?
+    .collect()
+}
+
+fn content_revision(decrypted: bool, body: bool, loaded: usize) -> i64 {
+    i64::from(decrypted) + if body { 2 } else { 0 } + 4 * loaded as i64
+}
+
+fn participants(row: &Row) -> Vec<Participant> {
+    let mut out = Vec::new();
+    let sender = row.sender_address.trim();
+    if !sender.is_empty() {
+        out.push(Participant {
+            role: role::FROM,
+            name: row.sender_display.clone(),
+            address: sender.to_owned(),
+        });
+    }
+    let recipients: Vec<IndexedParty> =
+        serde_json::from_str(&row.participants_json).unwrap_or_default();
+    out.extend(
+        recipients
+            .into_iter()
+            .filter(|p| !p.address.trim().is_empty())
+            .map(|p| Participant {
+                role: p.role,
+                name: p.name,
+                address: p.address.trim().to_owned(),
+            }),
+    );
+    let reply_to: Vec<ReplyTo> = serde_json::from_str(&row.reply_to_json).unwrap_or_default();
+    out.extend(
+        reply_to
+            .into_iter()
+            .filter(|p| !p.address.trim().is_empty())
+            .map(|p| Participant {
+                role: role::REPLY_TO,
+                name: p.display,
+                address: p.address.trim().to_owned(),
+            }),
+    );
+    let delivered = row.delivered_to.trim();
+    if !delivered.is_empty() {
+        out.push(Participant {
+            role: role::DELIVERED_TO,
+            name: String::new(),
+            address: delivered.to_owned(),
+        });
+    }
+    out
+}
+
+pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
+    let key = SourceKey::message(id);
+    let Some(row) = load(conn, id)? else {
+        return Ok(writer::delete(conn, &key)?);
+    };
+    if row.deleted {
+        return Ok(writer::delete(conn, &key)?);
+    }
+    let body: Option<(Option<String>, Option<Vec<u8>>, i64)> = conn
+        .prepare_cached("SELECT plain_text, mime, size_bytes FROM bodies WHERE rowid = ?1")?
+        .query_row([row.rowid], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+        .optional()?;
+    let attachments = separate(conn, row.rowid)?;
+    let loaded = attachments.iter().filter(|a| a.loaded).count();
+    let revision = content_revision(row.decrypted, body.is_some(), loaded);
+    let existing = writer::find(conn, &key)?;
+    let metadata_revision = existing.map_or(1, |e| e.metadata_rev + 1);
+    let thread_id = Some(row.thread_root_id.clone().unwrap_or_else(|| row.id.clone()));
+    let date = millis(&row.stored_at);
+
+    if let Some(existing) = existing
+        && existing.content_rev >= revision
+    {
+        let has_attachments: bool = conn
+            .prepare_cached("SELECT flags FROM search_sources WHERE id = ?1")?
+            .query_row([existing.id], |r| r.get::<_, i64>(0))?
+            & flag::ATTACHMENTS
+            != 0;
+        let meta = SourceMetadata {
+            metadata_revision,
+            thread_id,
+            date,
+            flags: flags(&row, has_attachments),
+            known_flags: MESSAGE_FLAGS,
+            collections: collections(&row),
+        };
+        writer::update_metadata(conn, &key, &meta)?;
+        return Ok(Some(existing.id));
+    }
+
+    let mut doc_attachments: Vec<Attachment> = Vec::new();
+    let mut parts: Vec<Part> = Vec::new();
+    let mut message_id = row.external_message_id.clone().filter(|m| !m.is_empty());
+    let mut list_id = None;
+    let mut size = 0;
+    let mut size_version = 0;
+    let mut cov = BTreeMap::new();
+    cov.insert(
+        dimension::METADATA,
+        if row.decrypted {
+            coverage::COMPLETE
+        } else {
+            coverage::LOCKED
+        },
+    );
+    let pending_headers = attachments.iter().any(|a| !a.loaded);
+
+    match &body {
+        Some((text, mime, stored)) => {
+            let extracted = mime
+                .as_deref()
+                .map(|m| thelemail_mime::extract(m, thelemail_mime::DEFAULT_MAX_TEXT_BYTES));
+            if let Some(ex) = &extracted {
+                for (i, a) in ex.attachments.iter().enumerate() {
+                    doc_attachments.push(Attachment {
+                        attachment_id: format!("mime:{i}"),
+                        filename: a.filename.clone(),
+                        mime: a.content_type.to_lowercase(),
+                        size: a.plaintext_size as i64,
+                        inline: a.is_inline,
+                    });
+                }
+                if message_id.is_none() {
+                    message_id = ex.message_id.clone();
+                }
+                list_id = ex.list_id.clone();
+            }
+            let text = text
+                .as_deref()
+                .or(extracted.as_ref().map(|e| e.plain_text.as_str()))
+                .unwrap_or("");
+            parts.extend(regions(text).into_iter().map(|r| Part {
+                field: r.field,
+                text: r.text,
+                attachment_id: None,
+                locator: Some(0),
+                place: None,
+            }));
+            cov.insert(dimension::BODY, coverage::COMPLETE);
+            size = stored
+                + attachments
+                    .iter()
+                    .filter(|a| a.loaded)
+                    .map(|a| a.size)
+                    .sum::<i64>();
+            if !pending_headers {
+                size_version = SIZE_VERSION;
+            }
+        }
+        None => {
+            if !row.snippet.is_empty() {
+                parts.push(Part {
+                    field: field::BODY,
+                    text: row.snippet.clone(),
+                    attachment_id: None,
+                    locator: None,
+                    place: None,
+                });
+            }
+            cov.insert(dimension::BODY, coverage::PENDING);
+        }
+    }
+    for a in attachments.iter().filter(|a| a.loaded) {
+        doc_attachments.push(Attachment {
+            attachment_id: a.id.clone(),
+            filename: a.filename.clone(),
+            mime: a.mime.to_lowercase(),
+            size: a.size,
+            inline: a.inline,
+        });
+    }
+    if !doc_attachments.is_empty() || !attachments.is_empty() || row.attachment_count > 0 {
+        let state = if body.is_some() && !pending_headers {
+            coverage::COMPLETE
+        } else {
+            coverage::PENDING
+        };
+        cov.insert(dimension::ATTACHMENT_METADATA, state);
+    }
+    let has_attachments = if body.is_some() {
+        doc_attachments.iter().any(|a| !a.inline) || attachments.iter().any(|a| !a.inline)
+    } else {
+        row.attachment_count > 0
+    };
+    let doc = SearchDocument {
+        kind: kind::MESSAGE,
+        source_id: row.id.clone(),
+        content_revision: revision,
+        metadata_revision,
+        thread_id,
+        message_id,
+        list_id,
+        date,
+        size,
+        flags: flags(&row, has_attachments),
+        known_flags: MESSAGE_FLAGS,
+        collections: collections(&row),
+        subject: Some(row.subject.clone()).filter(|s| !s.is_empty()),
+        participants: participants(&row),
+        attachments: doc_attachments,
+        parts,
+        coverage: cov,
+        size_version: Some(size_version),
+    };
+    match writer::put(conn, &doc)? {
+        PutResult::Stale => Ok(existing.map(|e| e.id)),
+        _ => Ok(writer::find(conn, &key)?.map(|e| e.id)),
+    }
+}
+
+pub fn set_participants(
+    conn: &Connection,
+    id: &str,
+    parties: &[IndexedParty],
+) -> Result<(), StoreError> {
+    let json = serde_json::to_string(parties).unwrap_or_else(|_| "[]".to_owned());
+    conn.prepare_cached("UPDATE messages SET participants_json = ?2 WHERE id = ?1")?
+        .execute(params![id, json])?;
+    Ok(())
+}

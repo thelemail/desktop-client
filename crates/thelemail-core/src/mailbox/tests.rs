@@ -2057,3 +2057,163 @@ async fn a_reloaded_first_page_drops_buffered_rows_older_than_it() {
     });
     assert_eq!(kept, ["new"]);
 }
+
+mod search {
+    use super::*;
+
+    fn searching(text: &str) -> ViewQuery {
+        ViewQuery {
+            search: Some(SearchSpec {
+                text: text.to_owned(),
+                relevance: true,
+            }),
+            ..inbox()
+        }
+    }
+
+    fn indexed(rig: &Rig, id: &str, subject: &str, body: &str, stored_at: &str) {
+        rig.core
+            .mirror()
+            .with_conn(ACCOUNT, |conn| {
+                thelemail_search::functions::register(conn).map_err(|e| e.to_string())?;
+                conn.execute(
+                    "INSERT INTO messages (id, direction, mailbox_state, stored_at, subject, \
+                     sender_display, sender_address, snippet, read, synced_at, preview_state) \
+                     VALUES (?1,'received','inbox',?2,?3,'Ada','ada@calloway.test','',0,'t','ok')",
+                    rusqlite::params![id, stored_at, subject],
+                )
+                .map_err(|e| e.to_string())?;
+                conn.execute(
+                    "INSERT INTO bodies (rowid, plain_text, size_bytes, last_access) \
+                     VALUES ((SELECT rowid FROM messages WHERE id = ?1), ?2, 10, 't')",
+                    rusqlite::params![id, body],
+                )
+                .map_err(|e| e.to_string())?;
+                thelemail_store::index::refresh(conn, id).map_err(|e| e.to_string())?;
+                Ok(())
+            })
+            .expect("indexed");
+    }
+
+    #[tokio::test]
+    async fn a_search_stream_lists_local_matches_with_their_excerpts() {
+        let rig = Rig::new().await.with_mirror();
+        indexed(
+            &rig,
+            "m1",
+            "Quarterly budget",
+            "call the plumber about the bathroom",
+            "2026-08-01T10:00:00Z",
+        );
+        indexed(
+            &rig,
+            "m2",
+            "Holiday",
+            "flights are booked",
+            "2026-08-02T10:00:00Z",
+        );
+        let query = searching("plumber");
+        ensure_loaded(&rig.core, ACCOUNT, &query).await;
+        assert_eq!(rig.ids(&query), vec!["m1"]);
+        let state = rig
+            .core
+            .mailbox()
+            .search_state(ACCOUNT, &query)
+            .expect("state");
+        assert_eq!(state.matches, 1);
+        let hit = state.hits.get("m1").expect("hit");
+        assert_eq!(hit.excerpt.as_ref().expect("excerpt").spans.len(), 1);
+        assert_eq!(rig.hits("/v1/"), 0, "search never asks the server");
+    }
+
+    #[tokio::test]
+    async fn starring_a_result_keeps_it_in_the_results() {
+        let rig = Rig::new().await.with_mirror();
+        indexed(
+            &rig,
+            "m1",
+            "Quarterly budget",
+            "numbers",
+            "2026-08-01T10:00:00Z",
+        );
+        let query = searching("budget");
+        ensure_loaded(&rig.core, ACCOUNT, &query).await;
+        patch(
+            &rig.core,
+            ACCOUNT,
+            "m1",
+            &Patch {
+                starred: Some(true),
+                ..Patch::default()
+            },
+        );
+        let rows = rig.snap(&query).rows;
+        assert_eq!(rows.len(), 1);
+        assert!(rows[0].starred);
+    }
+
+    #[tokio::test]
+    async fn an_invalid_query_reports_its_error_instead_of_no_matches() {
+        let rig = Rig::new().await.with_mirror();
+        let query = searching("in:nowhere-folder");
+        ensure_loaded(&rig.core, ACCOUNT, &query).await;
+        let state = rig
+            .core
+            .mailbox()
+            .search_state(ACCOUNT, &query)
+            .expect("state");
+        assert!(state.error.is_some());
+        assert!(rig.snap(&query).loaded);
+        assert!(rig.ids(&query).is_empty());
+    }
+
+    #[tokio::test]
+    async fn results_past_the_first_page_load_on_demand() {
+        let rig = Rig::new().await.with_mirror();
+        for i in 0..60 {
+            indexed(
+                &rig,
+                &format!("m{i:02}"),
+                "Invoice",
+                "monthly invoice",
+                &format!("2026-08-01T10:{i:02}:00Z"),
+            );
+        }
+        let query = ViewQuery {
+            search: Some(SearchSpec {
+                text: "invoice".into(),
+                relevance: false,
+            }),
+            ..inbox()
+        };
+        ensure_loaded(&rig.core, ACCOUNT, &query).await;
+        let snap = rig.snap(&query);
+        assert_eq!(snap.rows.len(), PAGE_SIZE);
+        assert!(!snap.exhausted);
+        assert_eq!(snap.rows[0].id, "m59");
+        load_more(&rig.core, ACCOUNT, &query).await;
+        let snap = rig.snap(&query);
+        assert_eq!(snap.rows.len(), 60);
+        assert!(snap.exhausted);
+    }
+
+    #[tokio::test]
+    async fn the_preview_returns_top_matches_and_word_completions() {
+        let rig = Rig::new().await.with_mirror();
+        indexed(
+            &rig,
+            "m1",
+            "Plumbing",
+            "the plumber came by",
+            "2026-08-01T10:00:00Z",
+        );
+        let preview = crate::search::preview(&rig.core, ACCOUNT, "plu").expect("preview");
+        assert!(preview.rows.is_empty(), "a bare word is not a prefix");
+        assert!(preview.completions.terms.contains(&"plumber".to_owned()));
+        let preview = crate::search::preview(&rig.core, ACCOUNT, "plumber").expect("preview");
+        assert_eq!(preview.rows.len(), 1);
+        assert_eq!(preview.matches, 1);
+        let broken = crate::search::preview(&rig.core, ACCOUNT, "from:").expect("preview");
+        assert!(broken.error.is_some());
+    }
+}

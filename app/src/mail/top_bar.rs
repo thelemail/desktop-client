@@ -1,13 +1,12 @@
-use gpui_kit::component::input::InputState;
 use gpui_kit::{AnyElement, Context, Entity, IntoElement, ParentElement, Styled, div, px};
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size};
-use thelemail_ui::field::SearchField;
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::ColorToken;
 
 use super::MailShell;
+use super::search::SearchBox;
 use crate::menus::Help;
 use crate::nav::navigator;
 use crate::router::{AccountPage, Route, SettingsSection};
@@ -30,7 +29,7 @@ pub struct Data {
 
 pub fn render(
     data: Data,
-    search: &Entity<InputState>,
+    search: &Entity<SearchBox>,
     theme: Theme,
     cx: &mut Context<MailShell>,
 ) -> AnyElement {
@@ -67,12 +66,11 @@ pub fn render(
         .border_color(theme.color(ColorToken::BorderSoft))
         .children(menu)
         .child(
-            div().flex_1().min_w_0().max_w(px(SEARCH_MAX)).child(
-                SearchField::new("mail-search", search)
-                    .shortcut("/")
-                    .label(m::mail_search_placeholder())
-                    .theme(theme),
-            ),
+            div()
+                .flex_1()
+                .min_w_0()
+                .max_w(px(SEARCH_MAX))
+                .child(search.clone()),
         )
         .child(
             div()

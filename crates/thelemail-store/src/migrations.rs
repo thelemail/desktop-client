@@ -84,6 +84,11 @@ pub static MIGRATIONS: &[Migration] = &[
         name: "pending_drafts",
         up: m0015_pending_drafts,
     },
+    Migration {
+        version: 16,
+        name: "search_index",
+        up: m0016_search_index,
+    },
 ];
 
 pub fn migrate(conn: &Connection) -> Result<(), StoreError> {
@@ -180,6 +185,41 @@ fn m0015_pending_drafts(tx: &Transaction) -> rusqlite::Result<()> {
            revision   INTEGER NOT NULL,
            updated_at INTEGER NOT NULL
          ) WITHOUT ROWID;",
+    )
+}
+
+fn m0016_search_index(tx: &Transaction) -> rusqlite::Result<()> {
+    tx.execute_batch(
+        "DROP TRIGGER IF EXISTS trg_search_docs_ai;
+         DROP TRIGGER IF EXISTS trg_search_docs_ad;
+         DROP TRIGGER IF EXISTS trg_search_docs_au;
+         DROP TABLE IF EXISTS message_fts;
+         DROP TABLE IF EXISTS search_docs;",
+    )?;
+    thelemail_search::schema::install(tx)?;
+    tx.execute_batch(
+        "CREATE TRIGGER trg_messages_search_ad AFTER DELETE ON messages BEGIN
+           DELETE FROM search_parts_fts WHERE rowid IN (
+             SELECT p.id FROM search_parts p JOIN search_sources s ON s.id = p.source
+             WHERE s.kind = 1 AND s.source_id = old.id);
+           DELETE FROM search_literals_fts WHERE rowid IN (
+             SELECT l.id FROM search_literals l JOIN search_sources s ON s.id = l.source
+             WHERE s.kind = 1 AND s.source_id = old.id);
+           DELETE FROM search_sources WHERE kind = 1 AND source_id = old.id;
+         END;
+         CREATE TRIGGER trg_messages_search_tombstone AFTER UPDATE OF deleted ON messages
+         WHEN new.deleted = 1 AND old.deleted = 0 BEGIN
+           DELETE FROM search_parts_fts WHERE rowid IN (
+             SELECT p.id FROM search_parts p JOIN search_sources s ON s.id = p.source
+             WHERE s.kind = 1 AND s.source_id = old.id);
+           DELETE FROM search_literals_fts WHERE rowid IN (
+             SELECT l.id FROM search_literals l JOIN search_sources s ON s.id = l.source
+             WHERE s.kind = 1 AND s.source_id = old.id);
+           DELETE FROM search_sources WHERE kind = 1 AND source_id = old.id;
+         END;
+         ALTER TABLE messages ADD COLUMN participants_json TEXT NOT NULL DEFAULT '[]';
+         DELETE FROM bodies;
+         UPDATE sync_state SET cursor = NULL;",
     )
 }
 

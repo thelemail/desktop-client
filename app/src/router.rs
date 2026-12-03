@@ -136,6 +136,7 @@ impl MailQuery {
             attach: self.attach,
             sort: self.sort,
             direct: self.direct,
+            search: None,
         }
     }
 }

@@ -77,6 +77,9 @@ pub(crate) fn place_in(book: &mut Book, row: MailRow, subtree: &dyn Fn(&str) -> 
             continue;
         };
         let query = stream.query.clone();
+        if query.is_search() {
+            continue;
+        }
         let threaded = query.threaded();
         let row_key = row.key(threaded).to_owned();
         let existing_idx = stream.rows.iter().position(|r| r.key(threaded) == row_key);

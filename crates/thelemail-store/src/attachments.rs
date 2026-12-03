@@ -172,6 +172,16 @@ pub fn set_header(
             header.plaintext_size,
         ],
     )?;
+    let message: Option<String> = conn
+        .query_row(
+            "SELECT m.id FROM attachments a JOIN messages m ON m.rowid = a.message_rowid WHERE a.id = ?1",
+            [attachment_id],
+            |r| r.get(0),
+        )
+        .optional()?;
+    if let Some(message) = message {
+        crate::index::refresh(conn, &message)?;
+    }
     Ok(())
 }
 

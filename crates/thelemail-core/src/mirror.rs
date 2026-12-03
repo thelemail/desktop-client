@@ -7,8 +7,8 @@ use futures_util::{StreamExt, stream};
 use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
 use thelemail_keystore::Keystore;
+use thelemail_store::index::{IndexedParty, recipient_role};
 use thelemail_store::list::{MirrorMessage, MirrorRow, get_message, get_thread, list_mailbox};
-use thelemail_store::search::{SearchHit, search_messages};
 use thelemail_store::trust::{DomainAuth, StoredVerdict};
 use thelemail_store::{account_db_path, open_account_db};
 use tokio::sync::Notify;
@@ -108,6 +108,8 @@ struct PreviewParty {
     address: String,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     offsite: bool,
+    #[serde(default, skip_serializing)]
+    kind: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -290,17 +292,6 @@ impl Mirror {
             .lock()
             .expect("mirror connections")
             .remove(account_id);
-    }
-
-    pub fn search(
-        &self,
-        account_id: &str,
-        query: &str,
-        limit: Option<usize>,
-    ) -> Result<Vec<SearchHit>, String> {
-        let conns = self.connections.lock().expect("mirror connections");
-        let conn = conns.get(account_id).ok_or("mirror is not open")?;
-        search_messages(conn, query, limit).map_err(|e| e.to_string())
     }
 
     fn begin_poke(&self, account_id: &str) -> bool {
@@ -532,16 +523,37 @@ fn upsert_message(
         ],
     )?;
 
-    let (rowid, stored_state): (i64, String) = conn.query_row(
-        "SELECT rowid, preview_state FROM messages WHERE id = ?1",
-        [&item.id],
-        |r| Ok((r.get(0)?, r.get(1)?)),
-    )?;
-    if !decrypted && stored_state == "ok" {
-        return Ok(());
+    if decrypted {
+        set_participants(conn, &item.id, preview)?;
     }
+    reindex(conn, &item.id)
+}
 
-    index_preview(conn, rowid, preview, &recipients)
+fn set_participants(conn: &Connection, id: &str, preview: &MessagePreview) -> rusqlite::Result<()> {
+    let parties: Vec<IndexedParty> = preview
+        .recipients
+        .iter()
+        .filter(|r| !r.address.trim().is_empty())
+        .map(|r| IndexedParty {
+            role: recipient_role(&r.kind),
+            name: r.display.clone(),
+            address: r.address.trim().to_owned(),
+        })
+        .collect();
+    thelemail_store::index::set_participants(conn, id, &parties).map_err(store_sql)
+}
+
+fn store_sql(err: thelemail_store::StoreError) -> rusqlite::Error {
+    match err {
+        thelemail_store::StoreError::Sqlite(e) => e,
+        other => rusqlite::Error::ToSqlConversionFailure(Box::new(other)),
+    }
+}
+
+fn reindex(conn: &Connection, id: &str) -> rusqlite::Result<()> {
+    thelemail_store::index::refresh(conn, id)
+        .map(|_| ())
+        .map_err(store_sql)
 }
 
 fn recipients_json(preview: &MessagePreview) -> String {
@@ -564,30 +576,6 @@ fn reply_to_json(preview: &MessagePreview) -> String {
             .collect::<Vec<_>>(),
     )
     .unwrap_or_else(|_| "[]".to_owned())
-}
-
-fn index_preview(
-    conn: &Connection,
-    rowid: i64,
-    preview: &MessagePreview,
-    recipients: &str,
-) -> rusqlite::Result<()> {
-    conn.execute(
-        "INSERT INTO search_docs (rowid, subject, sender, recipients, snippet, body) \
-         VALUES (?1,?2,?3,?4,?5,COALESCE((SELECT body FROM search_docs WHERE rowid = ?1), '')) \
-         ON CONFLICT(rowid) DO UPDATE SET subject=excluded.subject, sender=excluded.sender, \
-          recipients=excluded.recipients, snippet=excluded.snippet",
-        params![
-            rowid,
-            preview.subject,
-            format!("{} {}", preview.sender.display, preview.sender.address),
-            format!("{} {}", recipients, preview.delivered_to)
-                .trim_end()
-                .to_owned(),
-            preview.snippet,
-        ],
-    )?;
-    Ok(())
 }
 
 fn apply_retried_preview(
@@ -616,12 +604,8 @@ fn apply_retried_preview(
     if updated == 0 {
         return Ok(false);
     }
-    let rowid: i64 = conn.query_row(
-        "SELECT rowid FROM messages WHERE id = ?1",
-        [message_id],
-        |r| r.get(0),
-    )?;
-    index_preview(conn, rowid, preview, &recipients)?;
+    set_participants(conn, message_id, preview)?;
+    reindex(conn, message_id)?;
     Ok(true)
 }
 
@@ -932,7 +916,8 @@ fn preview_bimi_domain(item: &MessageListItem, preview: &MessagePreview) -> Stri
 
 fn reset_for_resync(conn: &Connection, watermark_cursor: &str) -> Result<(), String> {
     let tx = conn.unchecked_transaction().map_err(|e| e.to_string())?;
-    for table in ["search_docs", "bodies", "messages", "sync_state"] {
+    thelemail_search::schema::clear(&tx).map_err(|e| e.to_string())?;
+    for table in ["bodies", "messages", "sync_state"] {
         tx.execute(&format!("DELETE FROM {table}"), [])
             .map_err(|e| e.to_string())?;
     }
@@ -1160,6 +1145,26 @@ pub async fn watch_inbox(core: Arc<Core>, account_id: String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn search_hits(conn: &Connection, text: &str) -> i64 {
+        use thelemail_search::compile::{Grouping, QueryContext, Sort};
+        use thelemail_search::engine::{Engine, QueryOptions};
+        thelemail_search::functions::register(conn).expect("functions");
+        let snapshot = thelemail_search::query::QuerySnapshot {
+            now: 0,
+            time_zone: "UTC".into(),
+        };
+        let query = thelemail_search::query::parse_query(text, &snapshot).expect("query");
+        Engine::new()
+            .run(
+                conn,
+                &query,
+                &QueryContext::default(),
+                QueryOptions::new(Sort::Relevance, Grouping::Message),
+            )
+            .expect("search")
+            .matches
+    }
     use crate::api::messages::AttestedSender;
 
     #[test]
@@ -1187,9 +1192,11 @@ mod tests {
             .expect("query")
             .expect("message");
         assert_eq!(got.delivered_to, "vlad+receipts@thelemail.com");
-        let hits =
-            thelemail_store::search::search_messages(&conn, "receipts", None).expect("search");
-        assert_eq!(hits.len(), 1, "the tag must be searchable offline");
+        assert_eq!(
+            search_hits(&conn, "deliveredto:vlad+receipts@thelemail.com"),
+            1,
+            "the tag must be searchable offline"
+        );
 
         let plain: MessagePreview =
             serde_json::from_str(r#"{"subject":"x","recipients":[]}"#).expect("preview");
@@ -1310,10 +1317,8 @@ mod tests {
         assert_eq!(got.snippet, "Attached are the figures");
         assert!(got.starred, "metadata still follows the server");
         assert_eq!(preview_state(&conn, "m1"), "ok");
-        let hits =
-            thelemail_store::search::search_messages(&conn, "quarterly", None).expect("search");
         assert_eq!(
-            hits.len(),
+            search_hits(&conn, "quarterly"),
             1,
             "the search index keeps the decrypted preview"
         );
@@ -1357,8 +1362,7 @@ mod tests {
         assert_eq!(got.delivered_to, "nora@thelemail.test");
         assert_eq!(preview_state(&conn, "m2"), "ok");
         assert!(undecryptable_messages(&conn).expect("list").is_empty());
-        let hits = thelemail_store::search::search_messages(&conn, "before", None).expect("search");
-        assert_eq!(hits.len(), 1);
+        assert_eq!(search_hits(&conn, "before"), 1);
     }
 
     #[test]
@@ -2194,12 +2198,6 @@ fn store_bodies(conn: &Connection, bodies: &[FetchedBody]) -> Result<(), String>
         )
         .map_err(|e| e.to_string())?;
 
-        tx.execute(
-            "UPDATE search_docs SET body = ?2 WHERE rowid = ?1",
-            params![body.rowid, body.extracted.plain_text],
-        )
-        .map_err(|e| e.to_string())?;
-
         let verdict = body.verdict.as_ref();
         tx.execute(
             "UPDATE messages SET signature_verdict = ?2, signature_key_fp = ?3, \
@@ -2217,6 +2215,15 @@ fn store_bodies(conn: &Connection, bodies: &[FetchedBody]) -> Result<(), String>
 
         thelemail_store::attachments::put_refs(&tx, body.rowid, &body.attachments)
             .map_err(|e| e.to_string())?;
+
+        let id: String = tx
+            .query_row(
+                "SELECT id FROM messages WHERE rowid = ?1",
+                [body.rowid],
+                |r| r.get(0),
+            )
+            .map_err(|e| e.to_string())?;
+        reindex(&tx, &id).map_err(|e| e.to_string())?;
     }
 
     tx.commit().map_err(|e| e.to_string())
