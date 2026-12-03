@@ -10,6 +10,11 @@ const DB_KEY_SERVICE: &str = "com.thelemail.desktop.dev.dbkey";
 const REFRESH_SERVICE: &str = "com.thelemail.desktop.dev.refresh";
 #[cfg(debug_assertions)]
 const LOCAL_HALF_SERVICE: &str = "com.thelemail.desktop.dev.localhalf";
+#[cfg(not(debug_assertions))]
+const UPDATES_SERVICE: &str = "com.thelemail.desktop.updates";
+#[cfg(debug_assertions)]
+const UPDATES_SERVICE: &str = "com.thelemail.desktop.dev.updates";
+const UPDATES_ACCOUNT: &str = "accepted-release";
 
 #[cfg(all(target_os = "macos", debug_assertions))]
 mod dev;
@@ -87,6 +92,14 @@ pub fn put_local_half(account_id: &str, value: &str) -> Result<(), String> {
 
 pub fn forget_local_half(account_id: &str) -> Result<(), String> {
     remove(LOCAL_HALF_SERVICE, account_id)
+}
+
+pub fn accepted_release() -> Read {
+    platform::read(UPDATES_SERVICE, UPDATES_ACCOUNT)
+}
+
+pub fn put_accepted_release(value: &str) -> Result<(), String> {
+    platform::write(UPDATES_SERVICE, UPDATES_ACCOUNT, value)
 }
 
 pub fn ensure_db_key(account_id: &str) -> Result<String, String> {
