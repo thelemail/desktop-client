@@ -48,5 +48,12 @@
 	"desktop_update_send_text": "Diese Version von Thelemail kann keine E-Mails mehr senden. Installieren Sie das neueste Update und senden Sie dann erneut.",
 	"desktop_update_banner_title": "Aktualisieren, um weiter zu senden.",
 	"desktop_update_banner_detail": "Diese Version von Thelemail kann keine E-Mails mehr senden. Installieren Sie das neueste Update.",
-	"desktop_update_download": "Update herunterladen"
+	"desktop_update_download": "Update herunterladen",
+	"desktop_menu_file": "Ablage",
+	"desktop_menu_print": "Drucken …",
+	"desktop_report_headers_detail": "Fügt die entschlüsselten Kopfzeilen der Meldung bei, damit wir den Übertragungsweg nachvollziehen und den Spamfilter trainieren können. Ohne dieses Häkchen verlässt nichts dieses Gerät.",
+	"desktop_report_headers_detail_sender": "Fügt die entschlüsselten Kopfzeilen und {sender} der Meldung bei, damit wir den Übertragungsweg nachvollziehen und den Spamfilter trainieren können. Ohne dieses Häkchen verlässt nichts dieses Gerät.",
+	"desktop_unsub_body_page": "Die Abmeldeseite des Absenders auf <mono>{host}</mono> öffnet sich in Ihrem Browser. Schließen Sie die Abmeldung dort ab.",
+	"desktop_unsub_body_mailto": "Öffnet eine neue Nachricht von <mono>{from}</mono> an <mono>{to}</mono>. Senden Sie sie, um die Abmeldung abzuschließen.",
+	"desktop_unsub_write": "E-Mail verfassen"
 }

@@ -48,5 +48,12 @@
   "desktop_update_send_text": "Cette version de Thelemail ne peut plus envoyer de messages. Installez la dernière mise à jour, puis renvoyez.",
   "desktop_update_banner_title": "Mettez à jour pour continuer à envoyer.",
   "desktop_update_banner_detail": "Cette version de Thelemail ne peut plus envoyer de messages. Installez la dernière mise à jour.",
-  "desktop_update_download": "Télécharger la mise à jour"
+  "desktop_update_download": "Télécharger la mise à jour",
+  "desktop_menu_file": "Fichier",
+  "desktop_menu_print": "Imprimer…",
+  "desktop_report_headers_detail": "Joint les en-têtes déchiffrés au signalement afin de retracer le parcours du message et d’améliorer le filtre antispam. Rien ne quitte cet appareil si cette case n’est pas cochée.",
+  "desktop_report_headers_detail_sender": "Joint les en-têtes déchiffrés et {sender} au signalement afin de retracer le parcours du message et d’améliorer le filtre antispam. Rien ne quitte cet appareil si cette case n’est pas cochée.",
+  "desktop_unsub_body_page": "La page de désabonnement de l’expéditeur sur <mono>{host}</mono> s’ouvre dans votre navigateur. Terminez le désabonnement là-bas.",
+  "desktop_unsub_body_mailto": "Ouvre un nouveau message de <mono>{from}</mono> à <mono>{to}</mono>. Envoyez-le pour terminer le désabonnement.",
+  "desktop_unsub_write": "Rédiger l’e-mail"
 }

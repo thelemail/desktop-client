@@ -48,5 +48,12 @@
 	"desktop_update_send_text": "Esta versão do Thelemail já não consegue enviar mensagens. Instale a atualização mais recente e envie novamente.",
 	"desktop_update_banner_title": "Atualize para continuar a enviar.",
 	"desktop_update_banner_detail": "Esta versão do Thelemail já não consegue enviar mensagens. Instale a atualização mais recente.",
-	"desktop_update_download": "Transferir atualização"
+	"desktop_update_download": "Transferir atualização",
+	"desktop_menu_file": "Ficheiro",
+	"desktop_menu_print": "Imprimir…",
+	"desktop_report_headers_detail": "Anexa à denúncia o bloco de cabeçalhos decifrado, para podermos rastrear o percurso da mensagem e treinar o filtro de spam. Nada sai deste dispositivo sem assinalar esta opção.",
+	"desktop_report_headers_detail_sender": "Anexa à denúncia o bloco de cabeçalhos decifrado e {sender}, para podermos rastrear o percurso da mensagem e treinar o filtro de spam. Nada sai deste dispositivo sem assinalar esta opção.",
+	"desktop_unsub_body_page": "A página de cancelamento do remetente em <mono>{host}</mono> abre no seu navegador. Conclua o cancelamento lá.",
+	"desktop_unsub_body_mailto": "Abre uma nova mensagem de <mono>{from}</mono> para <mono>{to}</mono>. Envie-a para concluir o cancelamento.",
+	"desktop_unsub_write": "Escrever e-mail"
 }
