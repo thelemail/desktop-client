@@ -533,15 +533,19 @@ impl Compose {
         };
         if let Some(body) = sigs.effective_for(Some(&address), self.reply_kind()) {
             let body = body.to_owned();
-            self.editor.update(cx, |e, cx| {
-                e.edit(cx, |ed| {
-                    ed.seed_signature(&body);
-                })
-            });
-            self.signature_on = true;
+            self.signature_on = self.seed_with(&body, cx);
         }
         self.seeded = true;
         cx.notify();
+    }
+
+    fn seed_with(&mut self, body: &str, cx: &mut Context<Self>) -> bool {
+        self.editor.update(cx, |e, cx| {
+            e.edit(cx, |ed| {
+                ed.seed_signature(body);
+            });
+            e.editor().has_signature()
+        })
     }
 
     pub(super) fn signature_body(&self, cx: &App) -> String {
@@ -642,14 +646,12 @@ impl Compose {
                 .as_ref()
                 .and_then(|r| r.quote_removed)
                 .unwrap_or(false);
-            self.signature_chosen = true;
         }
         if let Some(link) = doc
             .reply
             .as_ref()
             .filter(|r| r.mode == FORWARD_MODE && self.reply.is_none())
         {
-            self.signature_chosen = true;
             self.reopen_forward(
                 link.source.clone(),
                 link.seed.clone(),
@@ -696,6 +698,7 @@ impl Compose {
         let html = doc.body_html.clone();
         self.editor.update(cx, |e, cx| e.set_html(&html, cx));
         self.signature_on = self.editor.read(cx).editor().has_signature();
+        self.signature_chosen = true;
         self.load = DraftLoad::Ready;
         self.last_key = if unsaved { String::new() } else { self.key(cx) };
         self.sync_tokens(cx);
@@ -845,12 +848,7 @@ impl Compose {
         if !self.seeded {
             if let Some(seed) = sigs.effective_for(Some(&address), self.reply_kind()) {
                 let seed = seed.to_owned();
-                self.editor.update(cx, |e, cx| {
-                    e.edit(cx, |ed| {
-                        ed.seed_signature(&seed);
-                    })
-                });
-                self.signature_on = true;
+                self.signature_on = self.seed_with(&seed, cx);
             }
             self.seeded = true;
             return;
