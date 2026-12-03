@@ -169,6 +169,15 @@ impl Gate {
         self.active.as_deref()
     }
 
+    pub fn mirror_opened(
+        &self,
+        account_id: &str,
+    ) -> Option<tokio::sync::watch::Receiver<Option<bool>>> {
+        self.services
+            .get(account_id)
+            .map(SlotServices::mirror_opened)
+    }
+
     pub fn started_at(&self) -> Instant {
         self.started_at
     }
@@ -527,6 +536,7 @@ impl Gate {
         if !self.services.contains_key(account_id) {
             let services = SlotServices::start(account_id, cx);
             self.services.insert(account_id.to_string(), services);
+            cx.notify();
         }
     }
 

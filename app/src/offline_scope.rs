@@ -45,7 +45,9 @@ pub struct OfflineSection {
     progress: Option<(u64, u64)>,
     widening: bool,
     failure: Option<Failure>,
+    loading: bool,
     _events: Subscription,
+    _gate: Subscription,
 }
 
 pub fn new(account_id: String, cx: &mut gpui_kit::App) -> Entity<OfflineSection> {
@@ -68,6 +70,11 @@ impl OfflineSection {
                 this.on_core(event, cx);
             }
         });
+        let gate = cx.observe(&crate::gate::gate(cx), |this: &mut Self, _, cx| {
+            if this.floor == Floor::Loading && !this.loading {
+                this.load(cx);
+            }
+        });
         let mut section = Self {
             account_id,
             floor: Floor::Loading,
@@ -75,7 +82,9 @@ impl OfflineSection {
             progress: None,
             widening: false,
             failure: None,
+            loading: false,
             _events: events,
+            _gate: gate,
         };
         section.load(cx);
         section
@@ -86,17 +95,38 @@ impl OfflineSection {
     }
 
     fn load(&mut self, cx: &mut Context<Self>) {
+        let Some(mut opened) = crate::gate::gate(cx)
+            .read(cx)
+            .mirror_opened(&self.account_id)
+        else {
+            return;
+        };
+        self.loading = true;
         let services = cx.global::<Services>();
         let core = services.core().clone();
         let runtime = services.runtime().clone();
         let id = self.account_id.clone();
         cx.spawn(async move |this, cx| {
             let floor = runtime
-                .spawn_blocking(move || core.mirror().date_floor(&id))
+                .spawn(async move {
+                    let open = opened
+                        .wait_for(Option::is_some)
+                        .await
+                        .map(|v| *v == Some(true))
+                        .unwrap_or(false);
+                    if !open {
+                        return Err("the mirror did not open".to_owned());
+                    }
+                    tokio::task::spawn_blocking(move || core.mirror().date_floor(&id))
+                        .await
+                        .map_err(|e| e.to_string())
+                        .and_then(|r| r)
+                })
                 .await
                 .map_err(|e| e.to_string())
                 .and_then(|r| r);
             let _ = this.update(cx, |this, cx| {
+                this.loading = false;
                 match floor {
                     Ok(floor) => {
                         this.floor = Floor::Ready(floor);
@@ -119,6 +149,9 @@ impl OfflineSection {
     fn on_core(&mut self, event: &CoreEvent, cx: &mut Context<Self>) {
         match event {
             CoreEvent::MirrorProgress(progress) if progress.account_id == self.account_id => {
+                if self.floor == Floor::Loading && !self.loading {
+                    self.load(cx);
+                }
                 if progress.complete {
                     self.progress = None;
                     self.widening = false;
@@ -266,9 +299,22 @@ impl Render for OfflineSection {
                 )
         });
         let progress = self.progress.map(|(done, total)| {
-            ProgressBar::new("offline-progress", done as f32 / total.max(1) as f32)
-                .label(m::desktop_offline_downloading(done, total))
-                .theme(theme)
+            let label = m::desktop_offline_downloading(done, total);
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.0))
+                .child(
+                    div()
+                        .text_sm()
+                        .text_color(theme.color(ColorToken::FgMuted))
+                        .child(label.clone()),
+                )
+                .child(
+                    ProgressBar::new("offline-progress", done as f32 / total.max(1) as f32)
+                        .label(label)
+                        .theme(theme),
+                )
         });
 
         div().size_full().flex().justify_center().child(
