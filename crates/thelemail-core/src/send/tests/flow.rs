@@ -345,6 +345,63 @@ async fn a_missing_account_is_external_and_an_internal_approval_is_a_downgrade()
 }
 
 #[tokio::test]
+async fn a_platform_address_without_an_account_is_refused_before_anything_is_sent() {
+    let (stub, core, account) = rig(|seen, _| match seen.path.as_str() {
+        "/v1/accounts/lookup" => error("404 Not Found", "not_found"),
+        _ => error("500 Internal Server Error", "internal_error"),
+    })
+    .await;
+    unlock(&core, &account);
+    assert_eq!(
+        classify_address(&core, &account, "Nobody@Temail.org").await,
+        Err(SendError::RecipientUnknown {
+            address: "nobody@temail.org".into()
+        })
+    );
+    let sending = SendingAccount {
+        account_id: account.clone(),
+        email: "ada@thelemail.test".into(),
+        full_name: None,
+    };
+    let input = ComposeInput {
+        to: vec![
+            Party::new("", "someone@example.org"),
+            Party::new("", "nobody@thelemail.com"),
+        ],
+        subject: "x".into(),
+        ..ComposeInput::default()
+    };
+    let approved = DispatchOptions {
+        approved: Some(HashMap::from([
+            (
+                "someone@example.org".to_owned(),
+                crate::trust::enc::Approved::Cleartext,
+            ),
+            (
+                "nobody@thelemail.com".to_owned(),
+                crate::trust::enc::Approved::Cleartext,
+            ),
+        ])),
+        ..DispatchOptions::default()
+    };
+    assert_eq!(
+        dispatch_send(&core, &sending, &input, &approved).await,
+        Err(SendError::RecipientUnknown {
+            address: "nobody@thelemail.com".into()
+        })
+    );
+    assert_eq!(stub.hits("/v1/messages"), 0);
+    assert_eq!(stub.hits("/v1/external-keys/lookup"), 0);
+    assert_eq!(
+        classify_address(&core, &account, "nobody@temail.org").await,
+        Err(SendError::RecipientUnknown {
+            address: "nobody@temail.org".into()
+        })
+    );
+    assert_eq!(stub.hits("/v1/accounts/lookup"), 4);
+}
+
+#[tokio::test]
 async fn an_address_with_a_directory_pin_is_never_sent_in_the_clear() {
     let (stub, core, account) = rig(|seen, _| match seen.path.as_str() {
         "/v1/accounts/lookup" => error("404 Not Found", "not_found"),

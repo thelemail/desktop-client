@@ -18,7 +18,7 @@ use crate::CoreEvent;
 use crate::api::send::InternalSendResponse;
 use crate::api::submission::SubmitMessageResponse;
 use crate::api::{ApiError, Call};
-use crate::recipient::canonical;
+use crate::recipient::{canonical, is_platform_address};
 use crate::trust::enc::Approved;
 
 const CLASSIFY_TTL: Duration = Duration::from_secs(120);
@@ -64,6 +64,9 @@ pub async fn classify_address(
     .await
     {
         Ok(_) => RecipientClass::Internal,
+        Err(ApiError::NotFound(_)) if is_platform_address(&email) => {
+            return Err(SendError::RecipientUnknown { address: email });
+        }
         Err(ApiError::NotFound(_)) => RecipientClass::External,
         Err(e) => return Err(SendError::from_api(&e)),
     };

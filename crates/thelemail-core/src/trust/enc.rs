@@ -9,7 +9,7 @@ use tokio::sync::watch;
 use crate::Core;
 use crate::api::ApiError;
 use crate::api::{directory, external_keys};
-use crate::recipient::canonical;
+use crate::recipient::{canonical, is_platform_address};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -138,7 +138,8 @@ async fn resolve(core: &Core, account_id: &str, email: &str) -> EncStatus {
     {
         Ok(_) => return EncStatus::Internal,
         Err(ApiError::NotFound(_))
-            if crate::directory::has_pin(core, account_id, &canonical(email)) =>
+            if is_platform_address(email)
+                || crate::directory::has_pin(core, account_id, &canonical(email)) =>
         {
             return EncStatus::Failed;
         }
