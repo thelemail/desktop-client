@@ -26,6 +26,9 @@ const DELTA_SCOPE: &str = "__delta__";
 const DELTA_LIMIT: u32 = 200;
 const SHUTTING_DOWN: &str = "the mirror is shutting down";
 const RETRY_LIMIT: i64 = 2000;
+const BODY_PAGE: i64 = 5000;
+const PRUNE_BATCH: i64 = 500;
+pub const ALL_MAIL: &str = "all";
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -132,6 +135,7 @@ pub struct Mirror {
     watching: Mutex<HashMap<String, bool>>,
     notify_armed: Mutex<HashMap<String, bool>>,
     retry_wanted: Mutex<HashSet<String>>,
+    backfill_wanted: Mutex<HashSet<String>>,
     closed: AtomicBool,
     started_at: i64,
 }
@@ -146,6 +150,7 @@ impl Default for Mirror {
             watching: Mutex::default(),
             notify_armed: Mutex::default(),
             retry_wanted: Mutex::default(),
+            backfill_wanted: Mutex::default(),
             closed: AtomicBool::new(false),
             started_at: now_unix(),
         }
@@ -228,6 +233,10 @@ impl Mirror {
             .lock()
             .expect("mirror retries")
             .remove(account_id);
+        self.backfill_wanted
+            .lock()
+            .expect("mirror backfills")
+            .remove(account_id);
 
         let dir = Self::root().join("accounts").join(account_id);
         if !dir.starts_with(Self::root().join("accounts")) {
@@ -250,6 +259,11 @@ impl Mirror {
             .map_err(|e| e.to_string())?;
             Ok(())
         })
+    }
+
+    pub fn prune_below(&self, account_id: &str, floor: &str) -> Result<usize, String> {
+        crate::ids::account_id(account_id)?;
+        self.with_conn(account_id, |conn| prune_below(conn, floor))
     }
 
     pub fn date_floor(&self, account_id: &str) -> Result<Option<String>, String> {
@@ -385,6 +399,15 @@ impl Mirror {
         f(conn)
     }
 
+    fn is_running(&self, account_id: &str) -> bool {
+        self.running
+            .lock()
+            .expect("mirror running")
+            .get(account_id)
+            .copied()
+            .unwrap_or(false)
+    }
+
     fn claim(&self, account_id: &str) -> bool {
         let mut running = self.running.lock().expect("mirror running");
         if running.get(account_id).copied().unwrap_or(false) {
@@ -423,6 +446,20 @@ impl Mirror {
     fn release_wanting_retry(&self, account_id: &str) -> bool {
         self.release(account_id);
         self.retry_pending(account_id)
+    }
+
+    fn want_backfill(&self, account_id: &str) {
+        self.backfill_wanted
+            .lock()
+            .expect("mirror backfills")
+            .insert(account_id.to_owned());
+    }
+
+    fn take_backfill(&self, account_id: &str) -> bool {
+        self.backfill_wanted
+            .lock()
+            .expect("mirror backfills")
+            .remove(account_id)
     }
 
     fn release(&self, account_id: &str) {
@@ -834,6 +871,70 @@ fn release_and_hand_off(core: &Arc<Core>, account_id: &str) {
     if mirror.release_wanting_retry(account_id) {
         tokio::spawn(retry_undecryptable(core.clone(), account_id.to_owned()));
     }
+    if mirror.take_backfill(account_id) {
+        tokio::spawn(backfill(core.clone(), account_id.to_owned()));
+    }
+}
+
+pub fn request_backfill(core: &Arc<Core>, account_id: &str) {
+    core.mirror().want_backfill(account_id);
+    if !core.mirror().is_running(account_id) {
+        core.mirror().take_backfill(account_id);
+        tokio::spawn(backfill(core.clone(), account_id.to_owned()));
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ScopeChange {
+    Same,
+    Narrower,
+    Wider,
+}
+
+pub fn scope_change(old: Option<&str>, new: &str) -> ScopeChange {
+    let old = old.unwrap_or(ALL_MAIL);
+    if old == new {
+        return ScopeChange::Same;
+    }
+    match (old == ALL_MAIL, new == ALL_MAIL) {
+        (true, false) => ScopeChange::Narrower,
+        (false, true) => ScopeChange::Wider,
+        _ if new > old => ScopeChange::Narrower,
+        _ => ScopeChange::Wider,
+    }
+}
+
+pub async fn change_scope(
+    core: Arc<Core>,
+    account_id: String,
+    floor: String,
+) -> Result<(), String> {
+    crate::ids::account_id(&account_id)?;
+    let worker = core.clone();
+    let id = account_id.clone();
+    let change = tokio::task::spawn_blocking(move || -> Result<ScopeChange, String> {
+        let mirror = worker.mirror();
+        let old = mirror.date_floor(&id)?;
+        mirror.set_date_floor(&id, Some(&floor))?;
+        let change = scope_change(old.as_deref(), &floor);
+        if change == ScopeChange::Narrower {
+            let pruned = mirror.prune_below(&id, &floor)?;
+            tracing::info!("mirror: pruned {pruned} message(s) below {floor} for {id}");
+        }
+        Ok(change)
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+
+    match change {
+        ScopeChange::Same => {}
+        ScopeChange::Narrower => core.emit(CoreEvent::MirrorChanged {
+            account_id,
+            arrived: 0,
+        }),
+        ScopeChange::Wider => request_backfill(&core, &account_id),
+    }
+    Ok(())
 }
 
 pub fn apply_page(
@@ -917,10 +1018,12 @@ fn preview_bimi_domain(item: &MessageListItem, preview: &MessagePreview) -> Stri
 fn reset_for_resync(conn: &Connection, watermark_cursor: &str) -> Result<(), String> {
     let tx = conn.unchecked_transaction().map_err(|e| e.to_string())?;
     thelemail_search::schema::clear(&tx).map_err(|e| e.to_string())?;
-    for table in ["bodies", "messages", "sync_state"] {
+    for table in ["bodies", "messages"] {
         tx.execute(&format!("DELETE FROM {table}"), [])
             .map_err(|e| e.to_string())?;
     }
+    tx.execute("DELETE FROM sync_state WHERE scope <> '__scope__'", [])
+        .map_err(|e| e.to_string())?;
     tx.execute(
         "INSERT INTO sync_state (scope, delta_token) VALUES (?1, ?2)",
         params![DELTA_SCOPE, watermark_cursor],
@@ -1155,15 +1258,17 @@ mod tests {
             time_zone: "UTC".into(),
         };
         let query = thelemail_search::query::parse_query(text, &snapshot).expect("query");
-        Engine::new()
+        let mut engine = Engine::new();
+        let summary = engine
             .run(
                 conn,
                 &query,
                 &QueryContext::default(),
                 QueryOptions::new(Sort::Relevance, Grouping::Message),
             )
-            .expect("search")
-            .matches
+            .expect("search");
+        engine.close(conn, summary.id);
+        summary.matches
     }
     use crate::api::messages::AttestedSender;
 
@@ -1866,6 +1971,191 @@ mod tests {
         assert_eq!(crate::shell::safe_filename(""), "attachment");
         assert_eq!(crate::shell::safe_filename("report.pdf"), "report.pdf");
     }
+
+    fn stored(conn: &Connection, id: &str, stored_at: &str, body: &str) -> i64 {
+        let item: MessageListItem = serde_json::from_value(serde_json::json!({
+            "id": id,
+            "direction": "received",
+            "source": "inbound_external",
+            "mailboxState": "inbox",
+            "storedAt": stored_at
+        }))
+        .expect("item");
+        let preview: MessagePreview = serde_json::from_str(
+            r#"{"subject":"Quarterly note","sender":{"display":"Ada","address":"ada@example.com"}}"#,
+        )
+        .expect("preview");
+        upsert_message(conn, &item, &preview, true).expect("upsert");
+        let rowid: i64 = conn
+            .query_row("SELECT rowid FROM messages WHERE id = ?1", [id], |r| {
+                r.get(0)
+            })
+            .expect("rowid");
+        if !body.is_empty() {
+            conn.execute(
+                "INSERT INTO bodies (rowid, mime, plain_text, size_bytes, last_access) \
+                 VALUES (?1, x'00', ?2, 1, '2026-12-01T00:00:00Z')",
+                params![rowid, body],
+            )
+            .expect("body");
+            let refs = [thelemail_store::attachments::AttachmentRef {
+                id: format!("{id}-a"),
+                ordinal: 0,
+                pointer_path: String::new(),
+                pointer_size: 3,
+                pointer_sha256: None,
+                key_fingerprint: None,
+                is_inline: false,
+            }];
+            thelemail_store::attachments::put_refs(conn, rowid, &refs).expect("refs");
+            thelemail_store::attachments::store_bytes(
+                conn,
+                &format!("{id}-a"),
+                b"pdf",
+                "2026-12-01T00:00:00Z",
+                1 << 20,
+            )
+            .expect("blob");
+            reindex(conn, id).expect("reindex");
+        }
+        rowid
+    }
+
+    fn count(conn: &Connection, sql: &str) -> i64 {
+        conn.query_row(sql, [], |r| r.get(0)).expect("count")
+    }
+
+    #[test]
+    fn narrowing_the_scope_drops_old_bodies_blobs_and_their_search_text() {
+        let conn = Connection::open_in_memory().expect("db");
+        thelemail_store::migrations::migrate(&conn).expect("migrate");
+        stored(&conn, "old", "2026-01-10T09:00:00Z", "harpsichord tuning");
+        stored(&conn, "new", "2026-11-20T09:00:00Z", "marimba practice");
+        assert_eq!(search_hits(&conn, "harpsichord"), 1);
+
+        let pruned = prune_below(&conn, "2026-09-04").expect("prune");
+
+        assert_eq!(pruned, 1, "only the message below the floor is pruned");
+        assert_eq!(
+            count(&conn, "SELECT count(*) FROM messages"),
+            2,
+            "previews stay"
+        );
+        assert_eq!(count(&conn, "SELECT count(*) FROM bodies"), 1);
+        assert_eq!(count(&conn, "SELECT count(*) FROM attachment_blobs"), 1);
+        assert_eq!(
+            search_hits(&conn, "harpsichord"),
+            0,
+            "a pruned body must not stay searchable"
+        );
+        assert_eq!(
+            search_hits(&conn, "marimba"),
+            1,
+            "mail in scope keeps its body text"
+        );
+        assert_eq!(
+            search_hits(&conn, "quarterly"),
+            2,
+            "previews stay searchable"
+        );
+        assert_eq!(prune_below(&conn, "2026-09-04").expect("again"), 0);
+    }
+
+    #[test]
+    fn a_resync_keeps_the_chosen_scope() {
+        let conn = Connection::open_in_memory().expect("db");
+        thelemail_store::migrations::migrate(&conn).expect("migrate");
+        conn.execute(
+            "INSERT INTO sync_state (scope, date_floor) VALUES ('__scope__', '2026-09-04')",
+            [],
+        )
+        .expect("scope");
+
+        reset_for_resync(&conn, "cursor").expect("reset");
+
+        assert_eq!(scope_floor(&conn).as_deref(), Some("2026-09-04"));
+    }
+
+    #[test]
+    fn bodies_to_fetch_follow_the_floor_and_page_past_the_first_batch() {
+        let conn = Connection::open_in_memory().expect("db");
+        thelemail_store::migrations::migrate(&conn).expect("migrate");
+        stored(&conn, "a", "2026-01-10T09:00:00Z", "");
+        stored(&conn, "b", "2026-10-01T09:00:00Z", "");
+        stored(&conn, "c", "2026-11-01T09:00:00Z", "");
+        stored(&conn, "d", "2026-11-02T09:00:00Z", "kept");
+
+        assert_eq!(
+            pending_count(&conn).expect("count"),
+            3,
+            "no scope means all mail"
+        );
+        conn.execute(
+            "INSERT INTO sync_state (scope, date_floor) VALUES ('__scope__', '2026-09-04')",
+            [],
+        )
+        .expect("scope");
+        assert_eq!(pending_count(&conn).expect("count"), 2);
+
+        let first = pending_bodies(&conn, None).expect("first");
+        let ids: Vec<&str> = first.iter().map(|p| p.id.as_str()).collect();
+        assert_eq!(
+            ids,
+            ["c", "b"],
+            "newest first, stored bodies and old mail skipped"
+        );
+        let cursor = (first[0].stored_at.clone(), first[0].rowid);
+        let rest = pending_bodies(&conn, Some(&cursor)).expect("rest");
+        assert_eq!(
+            rest.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(),
+            ["b"],
+            "the next page starts after the cursor"
+        );
+    }
+
+    #[test]
+    fn a_backfill_asked_for_during_a_sync_runs_after_it() {
+        let mirror = Mirror::default();
+        let account = "0c0c0c0c-0c0c-4c0c-8c0c-0c0c0c0c0c0c";
+        assert!(mirror.claim(account));
+        mirror.want_backfill(account);
+        assert!(mirror.is_running(account));
+        mirror.release(account);
+        assert!(
+            mirror.take_backfill(account),
+            "the release hands the request on"
+        );
+        assert!(
+            !mirror.take_backfill(account),
+            "one request runs one backfill"
+        );
+    }
+
+    #[test]
+    fn scope_changes_are_ranked_by_how_much_mail_they_keep() {
+        assert_eq!(scope_change(None, ALL_MAIL), ScopeChange::Same);
+        assert_eq!(
+            scope_change(Some(ALL_MAIL), "2026-09-04"),
+            ScopeChange::Narrower
+        );
+        assert_eq!(scope_change(None, "2026-09-04"), ScopeChange::Narrower);
+        assert_eq!(
+            scope_change(Some("2026-09-04"), ALL_MAIL),
+            ScopeChange::Wider
+        );
+        assert_eq!(
+            scope_change(Some("2026-09-04"), "2026-12-01"),
+            ScopeChange::Narrower
+        );
+        assert_eq!(
+            scope_change(Some("2026-12-01"), "2026-09-04"),
+            ScopeChange::Wider
+        );
+        assert_eq!(
+            scope_change(Some("2026-09-04"), "2026-09-04"),
+            ScopeChange::Same
+        );
+    }
 }
 
 const BODY_BATCH: usize = 16;
@@ -1950,8 +2240,7 @@ pub async fn prefetch_bodies(
     verifier: Option<&Arc<Core>>,
     mut on_progress: impl FnMut(u64, u64),
 ) -> Result<u64, String> {
-    let work = mirror.with_conn(account_id, pending_bodies)?;
-    let total = work.len() as u64;
+    let total = mirror.with_conn(account_id, pending_count)?;
     if total == 0 {
         return Ok(0);
     }
@@ -1959,48 +2248,62 @@ pub async fn prefetch_bodies(
 
     let mut done: u64 = 0;
     let mut keys: HashMap<String, KeyLookup> = HashMap::new();
-    for chunk in work.chunks(BODY_BATCH) {
-        if let Some(core) = verifier {
-            for body in chunk {
-                let sender = body.sender.trim().to_lowercase();
-                if keys.contains_key(&sender) || !wants_keys(&body.direction, &body.source, &sender)
-                {
-                    continue;
+    let mut after: Option<(String, i64)> = None;
+    loop {
+        let work = mirror.with_conn(account_id, |conn| pending_bodies(conn, after.as_ref()))?;
+        let Some(last) = work.last() else {
+            break;
+        };
+        after = Some((last.stored_at.clone(), last.rowid));
+
+        for chunk in work.chunks(BODY_BATCH) {
+            if let Some(core) = verifier {
+                for body in chunk {
+                    let sender = body.sender.trim().to_lowercase();
+                    if keys.contains_key(&sender)
+                        || !wants_keys(&body.direction, &body.source, &sender)
+                    {
+                        continue;
+                    }
+                    let found =
+                        sender_keys(core, account_id, &body.direction, &body.source, &sender).await;
+                    keys.insert(sender, found);
                 }
-                let found =
-                    sender_keys(core, account_id, &body.direction, &body.source, &sender).await;
-                keys.insert(sender, found);
             }
-        }
-        let pending: Vec<_> = chunk
-            .iter()
-            .map(|body| {
-                let verify = verifier.zip(match keys.get(&body.sender.trim().to_lowercase()) {
-                    Some(KeyLookup::Keys(k)) => Some(k),
-                    _ => None,
-                });
-                fetch_one_body(api, ks, account_id, body, verify)
-            })
-            .collect();
-        let results: Vec<Result<FetchedBody, String>> = stream::iter(pending)
-            .buffer_unordered(BODY_CONCURRENCY)
-            .collect()
-            .await;
+            let pending: Vec<_> = chunk
+                .iter()
+                .map(|body| {
+                    let verify = verifier.zip(match keys.get(&body.sender.trim().to_lowercase()) {
+                        Some(KeyLookup::Keys(k)) => Some(k),
+                        _ => None,
+                    });
+                    fetch_one_body(api, ks, account_id, body, verify)
+                })
+                .collect();
+            let results: Vec<Result<FetchedBody, String>> = stream::iter(pending)
+                .buffer_unordered(BODY_CONCURRENCY)
+                .collect()
+                .await;
 
-        let mut fetched = Vec::with_capacity(chunk.len());
-        for result in results {
-            match result {
-                Ok(body) => fetched.push(body),
-                Err(err) if err == SESSION_EXPIRED => return Err(err),
-                Err(_) => {}
+            let mut fetched = Vec::with_capacity(chunk.len());
+            for result in results {
+                match result {
+                    Ok(body) => fetched.push(body),
+                    Err(err) if err == SESSION_EXPIRED => return Err(err),
+                    Err(_) => {}
+                }
             }
+
+            if !fetched.is_empty() {
+                mirror.with_conn(account_id, |conn| store_bodies(conn, &fetched))?;
+            }
+            done += chunk.len() as u64;
+            on_progress(done, total.max(done));
         }
 
-        if !fetched.is_empty() {
-            mirror.with_conn(account_id, |conn| store_bodies(conn, &fetched))?;
+        if (work.len() as i64) < BODY_PAGE {
+            break;
         }
-        done += chunk.len() as u64;
-        on_progress(done, total);
     }
 
     Ok(done)
@@ -2015,16 +2318,35 @@ struct PendingBody {
     stored_at: String,
 }
 
-fn pending_bodies(conn: &Connection) -> Result<Vec<PendingBody>, String> {
-    let floor: Option<String> = conn
-        .query_row(
-            "SELECT date_floor FROM sync_state WHERE scope = '__scope__'",
-            [],
-            |r| r.get::<_, Option<String>>(0),
-        )
-        .unwrap_or(None)
-        .filter(|value| value != "all");
+fn scope_floor(conn: &Connection) -> Option<String> {
+    conn.query_row(
+        "SELECT date_floor FROM sync_state WHERE scope = '__scope__'",
+        [],
+        |r| r.get::<_, Option<String>>(0),
+    )
+    .unwrap_or(None)
+    .filter(|value| value != ALL_MAIL)
+}
 
+fn pending_count(conn: &Connection) -> Result<u64, String> {
+    let floor = scope_floor(conn);
+    conn.query_row(
+        "SELECT count(*) FROM messages m \
+         LEFT JOIN bodies b ON b.rowid = m.rowid \
+         WHERE m.deleted = 0 AND b.rowid IS NULL \
+           AND (?1 IS NULL OR m.stored_at >= ?1)",
+        rusqlite::params![floor],
+        |r| r.get::<_, i64>(0),
+    )
+    .map(|n| n.max(0) as u64)
+    .map_err(|e| e.to_string())
+}
+
+fn pending_bodies(
+    conn: &Connection,
+    after: Option<&(String, i64)>,
+) -> Result<Vec<PendingBody>, String> {
+    let floor = scope_floor(conn);
     let mut stmt = conn
         .prepare(
             "SELECT m.rowid, m.id, m.direction, m.source, m.sender_address, m.stored_at \
@@ -2032,11 +2354,20 @@ fn pending_bodies(conn: &Connection) -> Result<Vec<PendingBody>, String> {
              LEFT JOIN bodies b ON b.rowid = m.rowid \
              WHERE m.deleted = 0 AND b.rowid IS NULL \
                AND (?1 IS NULL OR m.stored_at >= ?1) \
-             ORDER BY m.stored_at DESC LIMIT 5000",
+               AND (?2 IS NULL OR m.stored_at < ?2 OR (m.stored_at = ?2 AND m.rowid < ?3)) \
+             ORDER BY m.stored_at DESC, m.rowid DESC LIMIT ?4",
         )
         .map_err(|e| e.to_string())?;
     let rows = stmt
-        .query_map(rusqlite::params![floor], read_pending)
+        .query_map(
+            rusqlite::params![
+                floor,
+                after.map(|(at, _)| at.as_str()),
+                after.map(|(_, rowid)| *rowid),
+                BODY_PAGE
+            ],
+            read_pending,
+        )
         .map_err(|e| e.to_string())?;
 
     let mut out = Vec::new();
@@ -2044,6 +2375,52 @@ fn pending_bodies(conn: &Connection) -> Result<Vec<PendingBody>, String> {
         out.push(row.map_err(|e| e.to_string())?);
     }
     Ok(out)
+}
+
+fn prune_below(conn: &Connection, floor: &str) -> Result<usize, String> {
+    let mut pruned = 0;
+    loop {
+        let batch: Vec<(i64, String)> = {
+            let mut stmt = conn
+                .prepare(
+                    "SELECT m.rowid, m.id FROM messages m \
+                     WHERE m.stored_at < ?1 \
+                       AND (EXISTS (SELECT 1 FROM bodies b WHERE b.rowid = m.rowid) \
+                         OR EXISTS (SELECT 1 FROM attachments a \
+                                    JOIN attachment_blobs ab ON ab.id = a.id \
+                                    WHERE a.message_rowid = m.rowid)) \
+                     LIMIT ?2",
+                )
+                .map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map(rusqlite::params![floor, PRUNE_BATCH], |r| {
+                    Ok((r.get(0)?, r.get(1)?))
+                })
+                .map_err(|e| e.to_string())?;
+            rows.collect::<rusqlite::Result<_>>()
+                .map_err(|e| e.to_string())?
+        };
+        if batch.is_empty() {
+            return Ok(pruned);
+        }
+
+        let tx = conn.unchecked_transaction().map_err(|e| e.to_string())?;
+        for (rowid, id) in &batch {
+            tx.execute("DELETE FROM bodies WHERE rowid = ?1", [rowid])
+                .map_err(|e| e.to_string())?;
+            tx.execute(
+                "DELETE FROM attachment_blobs WHERE id IN \
+                 (SELECT id FROM attachments WHERE message_rowid = ?1)",
+                [rowid],
+            )
+            .map_err(|e| e.to_string())?;
+            thelemail_search::writer::delete(&tx, &thelemail_search::types::SourceKey::message(id))
+                .map_err(|e| e.to_string())?;
+            reindex(&tx, id).map_err(|e| e.to_string())?;
+        }
+        tx.commit().map_err(|e| e.to_string())?;
+        pruned += batch.len();
+    }
 }
 
 pub async fn fetch_body(

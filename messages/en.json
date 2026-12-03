@@ -139,5 +139,11 @@
 	"desktop_invite_repeats_until": "{rule}, until {date}",
 	"desktop_spell_learn": "Learn Spelling",
 	"desktop_spell_ignore": "Ignore Spelling",
-	"desktop_spell_no_guesses": "No Guesses Found"
+	"desktop_spell_no_guesses": "No Guesses Found",
+	"desktop_offline_title": "Offline mail",
+	"desktop_offline_body": "Choose which messages this device keeps for reading and searching without a connection. Older messages still open while you’re online.",
+	"desktop_offline_since": "Kept since {date}",
+	"desktop_offline_downloading": "Downloading messages, {done} of {total}",
+	"desktop_offline_save_failed": "Couldn’t change offline mail. Try again.",
+	"desktop_offline_sync_failed": "Some messages couldn’t be downloaded."
 }

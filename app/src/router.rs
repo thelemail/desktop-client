@@ -288,6 +288,7 @@ pub enum SettingsSection {
     NewDomain,
     Import,
     Notify,
+    Offline,
     Profile,
     Reading,
     Region,
@@ -297,7 +298,7 @@ pub enum SettingsSection {
 }
 
 impl SettingsSection {
-    const PLAIN: [(&'static str, Self); 15] = [
+    const PLAIN: [(&'static str, Self); 16] = [
         ("about", Self::About),
         ("account", Self::Account),
         ("addresses", Self::Addresses),
@@ -307,6 +308,7 @@ impl SettingsSection {
         ("domains", Self::Domains),
         ("import", Self::Import),
         ("notify", Self::Notify),
+        ("offline", Self::Offline),
         ("profile", Self::Profile),
         ("reading", Self::Reading),
         ("region", Self::Region),
@@ -842,6 +844,7 @@ mod tests {
             "/u/0/settings/domains/new",
             "/u/0/settings/import",
             "/u/0/settings/notify",
+            "/u/0/settings/offline",
             "/u/0/settings/profile",
             "/u/0/settings/reading",
             "/u/0/settings/region",

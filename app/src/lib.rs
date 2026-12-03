@@ -20,6 +20,7 @@ mod mirror_scope;
 #[cfg(debug_assertions)]
 mod motion_gallery;
 pub mod nav;
+mod offline_scope;
 mod reauth;
 mod recover;
 mod recovery_page;

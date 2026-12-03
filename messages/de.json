@@ -139,5 +139,11 @@
 	"desktop_invite_repeats_until": "{rule}, bis {date}",
 	"desktop_spell_learn": "Schreibweise lernen",
 	"desktop_spell_ignore": "Schreibweise ignorieren",
-	"desktop_spell_no_guesses": "Keine Vorschläge"
+	"desktop_spell_no_guesses": "Keine Vorschläge",
+	"desktop_offline_title": "Offline-Mail",
+	"desktop_offline_body": "Wähle, welche Nachrichten dieses Gerät zum Lesen und Suchen ohne Verbindung behält. Ältere Nachrichten lassen sich online weiterhin öffnen.",
+	"desktop_offline_since": "Gespeichert seit {date}",
+	"desktop_offline_downloading": "Nachrichten werden geladen, {done} von {total}",
+	"desktop_offline_save_failed": "Offline-Mail konnte nicht geändert werden. Versuch es noch einmal.",
+	"desktop_offline_sync_failed": "Einige Nachrichten konnten nicht geladen werden."
 }

@@ -139,5 +139,11 @@
 	"desktop_invite_repeats_until": "{rule}, até {date}",
 	"desktop_spell_learn": "Aprender ortografia",
 	"desktop_spell_ignore": "Ignorar ortografia",
-	"desktop_spell_no_guesses": "Sem sugestões"
+	"desktop_spell_no_guesses": "Sem sugestões",
+	"desktop_offline_title": "Correio offline",
+	"desktop_offline_body": "Escolha que mensagens este dispositivo guarda para ler e pesquisar sem ligação. As mensagens mais antigas continuam a abrir quando está online.",
+	"desktop_offline_since": "Guardadas desde {date}",
+	"desktop_offline_downloading": "A transferir mensagens, {done} de {total}",
+	"desktop_offline_save_failed": "Não foi possível alterar o correio offline. Tente novamente.",
+	"desktop_offline_sync_failed": "Não foi possível transferir algumas mensagens."
 }

@@ -139,5 +139,11 @@
   "desktop_invite_repeats_until": "{rule}, jusqu’au {date}",
   "desktop_spell_learn": "Mémoriser l’orthographe",
   "desktop_spell_ignore": "Ignorer l’orthographe",
-  "desktop_spell_no_guesses": "Aucune suggestion"
+  "desktop_spell_no_guesses": "Aucune suggestion",
+  "desktop_offline_title": "Courrier hors ligne",
+  "desktop_offline_body": "Choisissez les messages que cet appareil conserve pour la lecture et la recherche sans connexion. Les messages plus anciens restent accessibles en ligne.",
+  "desktop_offline_since": "Conservés depuis le {date}",
+  "desktop_offline_downloading": "Téléchargement des messages, {done} sur {total}",
+  "desktop_offline_save_failed": "Impossible de modifier le courrier hors ligne. Réessayez.",
+  "desktop_offline_sync_failed": "Certains messages n’ont pas pu être téléchargés."
 }
