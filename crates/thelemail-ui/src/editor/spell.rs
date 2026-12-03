@@ -203,7 +203,7 @@ impl RichEditor {
     }
 
     fn visible_misspellings(&self, key: u64) -> Vec<&Misspelling> {
-        let Some(checked) = self.spell.checked.get(&key) else {
+        let Some(checked) = self.spell.checked.get(&key).filter(|c| !c.items.is_empty()) else {
             return Vec::new();
         };
         let Some(leaf) = self.editor.outline().by_key(key) else {

@@ -72,6 +72,7 @@ pub fn run() {
         thelemail_ui::overlay::init(cx);
         thelemail_ui::editor::init(cx);
         crate::clipboard_html::init(cx);
+        crate::spell::init(cx);
         thelemail_ui::fonts::register(cx);
         let handle = runtime.handle().clone();
         cx.set_global(Services::new(core.clone(), runtime, log));
