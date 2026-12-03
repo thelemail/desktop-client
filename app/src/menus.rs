@@ -126,6 +126,8 @@ fn menus() -> Vec<Menu> {
             MenuItem::separator(),
             MenuItem::action(m::desktop_menu_quit(), Quit),
         ]),
+        Menu::new(m::desktop_menu_file())
+            .items([MenuItem::action(m::desktop_menu_print(), PrintMessage)]),
         Menu::new(m::desktop_menu_edit()).items([
             MenuItem::os_action(m::desktop_menu_undo(), Undo, OsAction::Undo),
             MenuItem::os_action(m::desktop_menu_redo(), Redo, OsAction::Redo),

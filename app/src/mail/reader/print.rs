@@ -31,7 +31,7 @@ fn recipients(list: &[Recipient], kind: RecipientKind) -> String {
 }
 
 impl Reader {
-    fn print_target(&self) -> Option<(MailRow, String)> {
+    pub(super) fn print_target(&self) -> Option<(MailRow, String)> {
         let open = self.open.as_ref()?;
         let id = match open.thread() {
             Some(view) if view.entries.len() > 1 => {
@@ -48,6 +48,15 @@ impl Reader {
             .map(|e| e.row.clone())
             .or_else(|| open.row.clone().filter(|row| row.id == id))?;
         Some((row, id))
+    }
+
+    pub(super) fn printable(&self) -> bool {
+        self.print_target().is_some_and(|(_, id)| {
+            matches!(
+                self.open.as_ref().and_then(|o| o.bodies.get(&id)),
+                Some(BodyState::Ready(_))
+            )
+        })
     }
 
     pub(crate) fn print_message(&mut self, window: &mut Window, cx: &mut Context<Self>) {

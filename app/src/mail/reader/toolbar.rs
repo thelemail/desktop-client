@@ -11,7 +11,7 @@ use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::ColorToken;
 
 use super::picker::{self, PickerKind};
-use super::{Reader, actions, snooze};
+use super::{PrintMessage, Reader, actions, snooze, tools};
 use crate::mail::{Forward, Reply, ReplyAll};
 
 pub const BAR_HEIGHT: f32 = 54.0;
@@ -352,6 +352,57 @@ pub fn render(
         ));
     }
     if !more.is_empty() {
+        more.push(MenuEntry::Separator);
+    }
+    {
+        let this = this.clone();
+        more.push(MenuEntry::Item(
+            MenuItem::new(m::mail_reader_view_headers())
+                .icon(IconName::Code)
+                .on_select(move |window, cx| {
+                    this.update(cx, |r, cx| r.open_headers(window, cx)).ok();
+                }),
+        ));
+    }
+    more.push(MenuEntry::Item(
+        MenuItem::new(m::mail_reader_print())
+            .icon(IconName::Print)
+            .shortcut(if cfg!(target_os = "macos") {
+                "⌘P"
+            } else {
+                "Ctrl+P"
+            })
+            .disabled(!reader.printable())
+            .on_select(|window, cx| window.dispatch_action(Box::new(PrintMessage), cx)),
+    ));
+    let target = reader.print_target().map(|(row, _)| row);
+    let block = target.as_ref().is_some_and(tools::can_block);
+    let report = target.as_ref().is_some_and(tools::can_report);
+    if block || report {
+        more.push(MenuEntry::Separator);
+    }
+    if block {
+        let this = this.clone();
+        more.push(MenuEntry::Item(
+            MenuItem::new(m::mail_reader_block_sender())
+                .icon(IconName::UserXmark)
+                .on_select(move |_, cx| {
+                    this.update(cx, |r, cx| r.open_block(cx)).ok();
+                }),
+        ));
+    }
+    if report {
+        let this = this.clone();
+        more.push(MenuEntry::Item(
+            MenuItem::new(m::mail_reader_report())
+                .icon(IconName::ShieldExclamation)
+                .danger()
+                .on_select(move |_, cx| {
+                    this.update(cx, |r, cx| r.open_report(cx)).ok();
+                }),
+        ));
+    }
+    {
         bar = bar.child(
             DropdownMenu::new("reader-more")
                 .trigger(move |open, toggle, focus| {

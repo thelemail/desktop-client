@@ -667,12 +667,27 @@ dependencies = [
 
 [[package]]
 name = "bit-set"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "08807e080ed7f9d5433fa9b275196cfc35414f66a0c79d864dc51a0d825231a3"
+dependencies = [
+ "bit-vec 0.8.0",
+]
+
+[[package]]
+name = "bit-set"
 version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "09ec2f926cc3060f09db9ebc5b52823d85268d24bb917e472c0c4bea35780a7d"
 dependencies = [
- "bit-vec",
+ "bit-vec 0.9.1",
 ]
+
+[[package]]
+name = "bit-vec"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5e764a1d40d510daf35e07be9eb06e75770908c27d411ee6c92109c9840eaaf7"
 
 [[package]]
 name = "bit-vec"
@@ -2040,6 +2055,17 @@ name = "fallible-streaming-iterator"
 version = "0.1.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7360491ce676a36bf9bb3c56c1aa791658183a54d2744120f27285738d90465a"
+
+[[package]]
+name = "fancy-regex"
+version = "0.20.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0a2e16b9a584b602f1e0e5e22c30ca0906786088c27500653e432d086def8b53"
+dependencies = [
+ "bit-set 0.8.0",
+ "regex-automata",
+ "regex-syntax",
+]
 
 [[package]]
 name = "fastrand"
@@ -5654,7 +5680,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fd0dd362bf26c0ffdd143df6da66a25d287e196eff482f117771010b207ad163"
 dependencies = [
  "arrayvec",
- "bit-set",
+ "bit-set 0.10.0",
  "bitflags 2.13.1",
  "cfg-if",
  "cfg_aliases",
@@ -9161,6 +9187,7 @@ dependencies = [
  "thelemail-keystore",
  "thelemail-mime",
  "thelemail-render",
+ "thelemail-search",
  "thelemail-ui",
  "tokio",
  "tokio-util",
@@ -9247,6 +9274,7 @@ dependencies = [
  "thelemail-mime",
  "thelemail-preview-host",
  "thelemail-render",
+ "thelemail-search",
  "thelemail-state",
  "thelemail-store",
  "thelemail-trust",
@@ -9368,6 +9396,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "thelemail-search"
+version = "0.25.0"
+dependencies = [
+ "fancy-regex",
+ "icu_normalizer",
+ "jiff",
+ "regex",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "url",
+]
+
+[[package]]
 name = "thelemail-state"
 version = "0.25.0"
 
@@ -9376,11 +9418,14 @@ name = "thelemail-store"
 version = "0.25.0"
 dependencies = [
  "hex",
+ "jiff",
  "rand 0.8.8",
  "rusqlite",
  "serde",
  "serde_json",
  "tempfile",
+ "thelemail-mime",
+ "thelemail-search",
  "thiserror 2.0.20",
 ]
 
@@ -10703,8 +10748,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ad661da2ee99f208c30090b585284b2ab5b8bf2358ddf2d2215592808ec62f1a"
 dependencies = [
  "arrayvec",
- "bit-set",
- "bit-vec",
+ "bit-set 0.10.0",
+ "bit-vec 0.9.1",
  "bitflags 2.13.1",
  "bytemuck",
  "cfg_aliases",
@@ -10776,7 +10821,7 @@ dependencies = [
  "android_system_properties",
  "arrayvec",
  "ash",
- "bit-set",
+ "bit-set 0.10.0",
  "bitflags 2.13.1",
  "block2 0.6.2",
  "bytemuck",

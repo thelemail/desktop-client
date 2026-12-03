@@ -8,6 +8,7 @@ mod picker;
 mod queue;
 pub(crate) mod reader;
 mod scheduled_view;
+mod search;
 pub(crate) mod send;
 mod sidebar;
 mod top_bar;
@@ -45,7 +46,10 @@ pub use sidebar::RAIL_WIDTH;
 
 #[derive(Debug, Clone, PartialEq, gpui_kit::Action)]
 #[action(namespace = thelemail_mail, no_json)]
-pub struct ComposeMailto(pub thelemail_render::Mailto);
+pub struct ComposeMailto {
+    pub mailto: thelemail_render::Mailto,
+    pub from: Option<String>,
+}
 
 actions!(
     thelemail_mail,
@@ -65,6 +69,7 @@ pub struct MailShell {
     switcher: Entity<AccountSwitcher>,
     collections: Entity<collections::CollectionsPane>,
     search: Entity<InputState>,
+    search_box: Entity<search::SearchBox>,
     list: Entity<list::MessageList>,
     reader: Entity<reader::Reader>,
     compose: Entity<compose::ComposeHost>,
@@ -78,6 +83,7 @@ pub struct MailShell {
     dragging: Option<f32>,
     cold: Option<Instant>,
     _events: Subscription,
+    _search: [Subscription; 2],
 }
 
 pub fn new(
@@ -129,6 +135,28 @@ impl MailShell {
         });
         let collections = collections::new(account_id.clone(), slot, cx.weak_entity(), window, cx);
         let list = list::new(account_id.clone(), slot, cx);
+        let localization = cx
+            .global::<Services>()
+            .core()
+            .account()
+            .settings(&account_id)
+            .data()
+            .map(|s| s.localization)
+            .unwrap_or_default();
+        let search_box = search::new(
+            account_id.clone(),
+            search.clone(),
+            thelemail_i18n::dates::DateStyle::current(
+                localization.date_format,
+                localization.time_format,
+            ),
+            window,
+            cx,
+        );
+        let search_events = [
+            cx.subscribe_in(&search_box, window, Self::on_search),
+            cx.subscribe_in(&list, window, Self::on_list),
+        ];
         let reader = reader::new(account_id.clone(), slot, list.clone(), cx);
         let focus = cx.focus_handle();
         let compose = compose::new(account_id.clone(), focus.clone(), cx);
@@ -148,6 +176,7 @@ impl MailShell {
             switcher,
             collections,
             search,
+            search_box,
             list,
             reader,
             compose,
@@ -161,6 +190,7 @@ impl MailShell {
             dragging: None,
             cold,
             _events: events,
+            _search: search_events,
         };
         shell.load(cx);
         shell
@@ -269,6 +299,54 @@ impl MailShell {
         cx.notify();
     }
 
+    fn on_search(
+        &mut self,
+        _: &Entity<search::SearchBox>,
+        event: &search::SearchEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match event {
+            search::SearchEvent::Commit(text) => self.commit_search(text, window, cx),
+            search::SearchEvent::Open(row) => {
+                cx.global::<Services>()
+                    .core()
+                    .mailbox()
+                    .pin(&self.account_id, Some(row.as_ref().clone()));
+                let id = row.id.clone();
+                self.list.update(cx, |l, cx| l.open(&id, window, cx));
+            }
+            search::SearchEvent::Escape => {
+                self.search_box.update(cx, |b, cx| b.clear(window, cx));
+                self.commit_search("", window, cx);
+                window.focus(&self.focus, cx);
+            }
+        }
+    }
+
+    fn on_list(
+        &mut self,
+        _: &Entity<list::MessageList>,
+        event: &list::ListEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let list::ListEvent::Search(text) = event;
+        self.search_box.update(cx, |b, cx| b.show(text, window, cx));
+        self.commit_search(text, window, cx);
+    }
+
+    fn commit_search(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let text = text.trim();
+        self.list.update(cx, |l, cx| {
+            let next = (!text.is_empty()).then(|| list::Committed {
+                text: text.to_owned(),
+                sort: l.search().map_or(list::SearchSort::Relevance, |c| c.sort),
+            });
+            l.set_search(next, window, cx);
+        });
+    }
+
     fn key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         if self.reader.read(cx).reply_workspace() {
             return;
@@ -283,6 +361,16 @@ impl MailShell {
             return;
         }
         let stroke = &event.keystroke;
+        if stroke.key == "/"
+            && !stroke.modifiers.control
+            && !stroke.modifiers.platform
+            && !stroke.modifiers.alt
+        {
+            cx.stop_propagation();
+            window.prevent_default();
+            self.search_box.update(cx, |b, cx| b.focus(window, cx));
+            return;
+        }
         let mods = list::keys::Mods {
             control: stroke.modifiers.control,
             platform: stroke.modifiers.platform,
@@ -316,6 +404,8 @@ impl MailShell {
             return;
         }
         self.placeholder = wanted.clone();
+        self.search_box
+            .update(cx, |b, _| b.set_label(wanted.clone()));
         self.search
             .update(cx, |state, cx| state.set_placeholder(wanted, window, cx));
     }
@@ -385,6 +475,9 @@ impl Render for MailShell {
             accounts,
         );
         self.sync_placeholder(wanted.into(), window, cx);
+        let searchable = !single_pane(folder.as_ref());
+        self.search_box
+            .update(cx, |b, cx| b.set_enabled(searchable, cx));
 
         if data_ready(&core, &self.account_id)
             && let Some(start) = self.cold.take()
@@ -426,7 +519,7 @@ impl Render for MailShell {
                 drawer_open: self.drawer,
                 slot: self.slot,
             },
-            &self.search,
+            &self.search_box,
             theme,
             cx,
         );
@@ -478,12 +571,14 @@ impl Render for MailShell {
             }))
             .on_action(cx.listener(|this, _: &NewMessage, window, cx| {
                 this.compose
-                    .update(cx, |host, cx| host.open_new(None, window, cx));
+                    .update(cx, |host, cx| host.open_new(None, None, window, cx));
             }))
             .on_action(cx.listener(|this, action: &ComposeMailto, window, cx| {
-                let prefill = action.0.clone();
-                this.compose
-                    .update(cx, |host, cx| host.open_new(Some(prefill), window, cx));
+                let prefill = action.mailto.clone();
+                let from = action.from.clone();
+                this.compose.update(cx, |host, cx| {
+                    host.open_new(Some(prefill), from, window, cx)
+                });
             }))
             .on_action(cx.listener(|this, _: &Reply, window, cx| {
                 this.reader

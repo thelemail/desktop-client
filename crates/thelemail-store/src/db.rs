@@ -120,6 +120,7 @@ pub fn open_account_db(
     conn.pragma_update(None, "auto_vacuum", "INCREMENTAL")?;
     conn.busy_timeout(std::time::Duration::from_secs(5))?;
 
+    thelemail_search::functions::register(&conn)?;
     crate::migrations::migrate(&conn)?;
     assert_account(&conn, account_id)?;
 

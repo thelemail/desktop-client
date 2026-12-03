@@ -7,9 +7,10 @@ use gpui_kit::{
     Role, StatefulInteractiveElement, Styled, Subscription, Window, div, px,
 };
 use thelemail_core::Core;
-use thelemail_core::api::messages::SelectionCount;
+use thelemail_core::api::messages::{ReportKind, SelectionCount};
 use thelemail_core::collections::picker::{LabelTally, label_states_from_tallies};
 use thelemail_core::mailbox::present::BulkAction;
+use thelemail_core::mailbox::report;
 use thelemail_core::mailbox::selection::{self, JobEnd, JobReport, Step};
 use thelemail_core::mailbox::{
     self, ActionError, LabelOutcome, MailFolder, MailRow, MoveTarget, SystemFolder, Undo, Verb,
@@ -234,14 +235,9 @@ impl MessageList {
                     failed: m::mail_bulk_restore_failed(),
                 },
             ),
-            BulkAction::Spam => (
-                Verb::Spam,
-                Texts {
-                    done: Box::new(m::mail_bulk_reported),
-                    partial: |ok, failed| m::mail_bulk_reported_partial(ok, failed),
-                    failed: m::mail_bulk_report_failed(),
-                },
-            ),
+            BulkAction::Spam => {
+                return self.request_spam(super::spam::SpamTarget::Many(ids), window, cx);
+            }
             BulkAction::Trash => (
                 Verb::Trash,
                 Texts {
@@ -261,6 +257,27 @@ impl MessageList {
             (outcome.ok, outcome.failed)
         });
         self.report(work, copy, undo, window, cx);
+    }
+
+    pub(super) fn report_many(
+        &mut self,
+        ids: Vec<String>,
+        share: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let copy = Texts {
+            done: Box::new(m::mail_bulk_reported),
+            partial: |ok, failed| m::mail_bulk_reported_partial(ok, failed),
+            failed: m::mail_bulk_report_failed(),
+        };
+        let core = core(cx);
+        self.leave_selection(&ids, true, cx);
+        let account = self.account_id.clone();
+        let work = cx.global::<Services>().runtime().spawn(async move {
+            report::report_and_spam_many(&core, &account, &ids, ReportKind::Spam, share).await
+        });
+        self.report(work, copy, None, window, cx);
     }
 
     fn leave_selection(&mut self, ids: &[String], moves: bool, cx: &mut Context<Self>) {

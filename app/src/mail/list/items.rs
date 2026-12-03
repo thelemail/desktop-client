@@ -56,6 +56,7 @@ pub struct Input<'a> {
     pub rows: &'a [MailRow],
     pub sticky: Option<(usize, &'a MailRow)>,
     pub sort: MailSort,
+    pub grouped: bool,
     pub now_ms: i64,
     pub day: DayBounds,
     pub foot: Foot,
@@ -92,7 +93,19 @@ impl Layout {
         }
         let count = buckets.iter().map(Vec::len).sum::<usize>() + 4;
         let mut items = Vec::with_capacity(count);
-        for bucket in order {
+        if !input.grouped {
+            let sticky_at = input.sticky.map(|(i, _)| i.min(input.rows.len()));
+            for i in 0..input.rows.len() {
+                if sticky_at == Some(i) {
+                    items.push(Item::Row(Source::Sticky));
+                }
+                items.push(Item::Row(Source::Stream(i as u32)));
+            }
+            if sticky_at == Some(input.rows.len()) {
+                items.push(Item::Row(Source::Sticky));
+            }
+        }
+        for bucket in order.into_iter().filter(|_| input.grouped) {
             let members = &buckets[match bucket {
                 DayBucket::Today => 0,
                 DayBucket::ThisWeek => 1,
@@ -335,10 +348,28 @@ mod tests {
             rows,
             sticky: None,
             sort,
+            grouped: true,
             now_ms: NOW,
             day: day(),
             foot,
         })
+    }
+
+    #[test]
+    fn relevance_results_keep_their_order_without_day_headers() {
+        let rows = rows();
+        let layout = Layout::build(Input {
+            rows: &rows,
+            sticky: None,
+            sort: MailSort::Newest,
+            grouped: false,
+            now_ms: NOW,
+            day: day(),
+            foot: Foot::Short,
+        });
+        assert!(layout.items.iter().all(|i| !matches!(i, Item::Header(_))));
+        assert_eq!(layout.items.len(), rows.len() + 1);
+        assert_eq!(layout.items[0], Item::Row(Source::Stream(0)));
     }
 
     fn rows() -> Vec<MailRow> {
@@ -395,6 +426,7 @@ mod tests {
             rows: &r,
             sticky: Some((2, &gone)),
             sort: MailSort::Newest,
+            grouped: true,
             now_ms: NOW,
             day: day(),
             foot: Foot::None,

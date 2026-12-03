@@ -31,6 +31,7 @@ pub mod realtime;
 pub mod recipient;
 pub mod recovery;
 pub mod scheduled;
+pub mod search;
 pub mod send;
 pub mod sender;
 pub mod session;
@@ -158,6 +159,7 @@ pub struct Core {
     scheduled: Scheduled,
     collections: Collections,
     mailbox: Mailbox,
+    search: search::Search,
     uploads: Semaphore,
     events: broadcast::Sender<CoreEvent>,
 }
@@ -189,6 +191,7 @@ impl Core {
             scheduled: Scheduled::default(),
             collections: Collections::default(),
             mailbox: Mailbox::default(),
+            search: search::Search::default(),
             uploads: Semaphore::new(thelemail_api::MAX_OPEN_UPLOADS),
             events,
         }
@@ -274,6 +277,10 @@ impl Core {
         &self.mailbox
     }
 
+    pub fn search(&self) -> &search::Search {
+        &self.search
+    }
+
     pub fn shutdown(&self) {
         self.realtime.close_all();
         self.mirror.shutdown();
@@ -356,6 +363,7 @@ impl Core {
                 self.scheduled.forget(account_id);
                 self.collections.forget(account_id);
                 self.mailbox.forget(account_id);
+                self.search.forget(account_id);
             }
             Broadcast::ClearedAll => {
                 self.avatars.forget_all();
@@ -369,6 +377,7 @@ impl Core {
                 self.scheduled.forget_all();
                 self.collections.forget_all();
                 self.mailbox.forget_all();
+                self.search.forget_all();
             }
             Broadcast::VaultChanged { account_id, .. } => {
                 let core = self.clone();

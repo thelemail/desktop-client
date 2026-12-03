@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
@@ -6,6 +8,7 @@ use gpui_kit::{
 };
 
 use super::{FieldSize, TextField};
+use crate::button::{Button, Size};
 use crate::icons::{IconName, glyph};
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_MONO};
@@ -18,6 +21,9 @@ const HINT_PAD_X: f32 = 5.0;
 const HINT_PAD_Y: f32 = 3.0;
 const HINT_RADIUS: f32 = 4.0;
 const HINT_FONT: f32 = 11.0;
+const CLEAR_ROOM: f32 = 36.0;
+
+type Clear = Rc<dyn Fn(&mut Window, &mut App)>;
 
 #[derive(IntoElement)]
 pub struct SearchField {
@@ -27,6 +33,7 @@ pub struct SearchField {
     shortcut: Option<SharedString>,
     label: Option<SharedString>,
     disabled: bool,
+    clear: Option<(SharedString, Clear)>,
     theme: Option<Theme>,
 }
 
@@ -39,6 +46,7 @@ impl SearchField {
             shortcut: None,
             label: None,
             disabled: false,
+            clear: None,
             theme: None,
         }
     }
@@ -63,6 +71,15 @@ impl SearchField {
         self
     }
 
+    pub fn clear(
+        mut self,
+        label: impl Into<SharedString>,
+        on_clear: impl Fn(&mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.clear = Some((label.into(), Rc::new(on_clear)));
+        self
+    }
+
     pub fn theme(mut self, theme: Theme) -> Self {
         self.theme = Some(theme);
         self
@@ -80,7 +97,20 @@ impl RenderOnce for SearchField {
             px(ICON),
             theme.color(ColorToken::FgMuted),
         );
-        let hint = self.shortcut.map(|keys| {
+        let id = self.id.clone();
+        let clear = self.clear.map(|(label, on_clear)| {
+            div().mr(px(HINT_INSET - 8.0)).child(
+                Button::new(ElementId::NamedChild(id.into(), "clear".into()))
+                    .ghost()
+                    .size(Size::IconXs)
+                    .icon(IconName::Xmark)
+                    .tooltip(label.clone())
+                    .accessibility_label(label)
+                    .theme(theme)
+                    .on_click(move |_, window, cx| on_clear(window, cx)),
+            )
+        });
+        let hint = self.shortcut.filter(|_| clear.is_none()).map(|keys| {
             div()
                 .mr(px(HINT_INSET - 4.0))
                 .px(px(HINT_PAD_X))
@@ -105,5 +135,8 @@ impl RenderOnce for SearchField {
             .when_some(self.label, |field, label| field.label(label))
             .leading(icon, ICON_ROOM - pad_x)
             .when_some(hint, |field, hint| field.trailing(hint, HINT_ROOM - pad_x))
+            .when_some(clear, |field, clear| {
+                field.trailing(clear, CLEAR_ROOM - pad_x)
+            })
     }
 }

@@ -5,7 +5,9 @@ mod header;
 mod items;
 pub mod keys;
 mod row;
+mod search_strip;
 mod selection;
+mod spam;
 
 pub use row::when_long;
 
@@ -28,7 +30,7 @@ use thelemail_core::api::messages::Sort;
 use thelemail_core::mailbox::buckets::{DayBounds, DayBucket, day_bounds};
 use thelemail_core::mailbox::present::{self, QuickAction, caps_for};
 use thelemail_core::mailbox::sticky::{StickyRow, track_open_row};
-use thelemail_core::mailbox::{self, MailFolder, MailRow, StreamSnapshot, Undo, Verb};
+use thelemail_core::mailbox::{self, MailFolder, MailRow, SearchSpec, StreamSnapshot, Undo, Verb};
 use thelemail_core::{Core, CoreEvent};
 use thelemail_i18n::dates::DateStyle;
 use thelemail_i18n::m;
@@ -67,6 +69,25 @@ const REFRESH_SPIN: Duration = Duration::from_millis(800);
 
 const SAVED_ENTRIES: usize = 64;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SearchSort {
+    Relevance,
+    Newest,
+    Oldest,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Committed {
+    pub text: String,
+    pub sort: SearchSort,
+}
+
+pub enum ListEvent {
+    Search(String),
+}
+
+impl gpui_kit::EventEmitter<ListEvent> for MessageList {}
+
 struct Saved {
     view_key: String,
     top: f32,
@@ -81,6 +102,7 @@ pub struct MessageList {
     query: MailQuery,
     view: ViewQuery,
     view_key: String,
+    search: Option<Committed>,
     open: Option<String>,
     ticket: Option<Ticket>,
     snapshot: StreamSnapshot,
@@ -107,6 +129,7 @@ pub struct MessageList {
     job: Option<bulk::Job>,
     bulk_picker: Option<bulk::BulkPicker>,
     bulk_delete: Option<Vec<String>>,
+    consent: Option<spam::Consent>,
     spin_until: Option<Instant>,
     auto_flush: Option<bool>,
     overlay: Option<DayBucket>,
@@ -180,6 +203,7 @@ impl MessageList {
             query: MailQuery::default(),
             view: ViewQuery::default(),
             view_key: String::new(),
+            search: None,
             open: None,
             ticket: None,
             snapshot: StreamSnapshot::default(),
@@ -200,6 +224,7 @@ impl MessageList {
             previous_top: Vec::new(),
             snooze_dismissed: false,
             deleting: None,
+            consent: None,
             acting: None,
             selection: Selection::default(),
             count: None,
@@ -265,17 +290,86 @@ impl MessageList {
                 self.scroll.scroll_to_item(ix, ScrollStrategy::Nearest);
             }
         }
-        let view = query.view(folder.clone());
+        let folder_changed = folder != self.folder;
+        if folder_changed && self.search.take().is_some() {
+            cx.emit(ListEvent::Search(String::new()));
+        }
+        let view = self.view_for(&query, &folder);
         if view == self.view && self.ticket.is_some() {
             return;
         }
-        let folder_changed = folder != self.folder;
         self.leave_view(left, cx);
         self.folder = folder;
         self.query = query;
         self.view_key = view.key();
         self.view = view;
         self.enter_view(folder_changed, window, cx);
+    }
+
+    fn view_for(&self, query: &MailQuery, folder: &MailFolder) -> ViewQuery {
+        let Some(search) = &self.search else {
+            return query.view(folder.clone());
+        };
+        ViewQuery {
+            search: Some(SearchSpec {
+                text: search.text.clone(),
+                relevance: search.sort == SearchSort::Relevance,
+            }),
+            sort: if search.sort == SearchSort::Oldest {
+                Sort::Oldest
+            } else {
+                Sort::Newest
+            },
+            ..ViewQuery::of(MailFolder::INBOX)
+        }
+    }
+
+    pub fn search(&self) -> Option<&Committed> {
+        self.search.as_ref()
+    }
+
+    pub fn set_search(
+        &mut self,
+        search: Option<Committed>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.search == search {
+            return;
+        }
+        self.search = search;
+        if self.ticket.is_none() {
+            return;
+        }
+        let view = self.view_for(&self.query, &self.folder);
+        if view == self.view {
+            return;
+        }
+        let entry = self.entry;
+        self.leave_view(entry, cx);
+        self.view_key = view.key();
+        self.view = view;
+        self.to_top = true;
+        self.enter_view(false, window, cx);
+        cx.notify();
+    }
+
+    fn search_sort(&mut self, sort: SearchSort, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(current) = self.search.clone()
+            && current.sort != sort
+        {
+            self.set_search(Some(Committed { sort, ..current }), window, cx);
+        }
+    }
+
+    fn search_hit(&self, id: &str, cx: &App) -> Option<Arc<thelemail_core::search::RowMatch>> {
+        self.search.as_ref()?;
+        Self::core(cx)
+            .mailbox()
+            .search_state(&self.account_id, &self.view)?
+            .hits
+            .get(id)
+            .cloned()
     }
 
     fn leave_view(&mut self, entry: u64, cx: &mut Context<Self>) {
@@ -420,6 +514,7 @@ impl MessageList {
                 .zip(sticky_row.as_ref())
                 .map(|(s, r)| (s.index, r)),
             sort: self.view.sort,
+            grouped: !self.view.search.as_ref().is_some_and(|spec| spec.relevance),
             now_ms: self.now_ms,
             day: self.day,
             foot,
@@ -673,11 +768,10 @@ impl MessageList {
                 m::mail_err_move_trash(),
                 Some(m::mail_toast_moved_trash().into()),
             ),
-            QuickAction::Spam => (
-                Verb::Spam,
-                m::mail_err_move_spam(),
-                Some(m::mail_toast_moved_spam().into()),
-            ),
+            QuickAction::Spam => {
+                self.request_spam(spam::SpamTarget::One(row.id.clone()), window, cx);
+                return;
+            }
             QuickAction::Restore => (
                 Verb::Restore,
                 m::mail_err_restore(),
@@ -903,11 +997,13 @@ impl MessageList {
         let label = |id: &str| names.label(id);
         let folder = |id: &str| names.folder(id);
         let none_member = |_: &str, _: &str| None;
+        let hit = self.search_hit(&row.id, cx);
         let view = Rc::new(RowView::new(
             row,
             &row::Context {
                 view: &self.folder,
-                searching: false,
+                searching: self.search.is_some(),
+                hit: hit.as_deref(),
                 account_id: &self.account_id,
                 now_ms: self.now_ms,
                 style: &self.style,
@@ -935,6 +1031,11 @@ impl MessageList {
             return div().into_any_element();
         };
         let view = self.row_view(row, cx);
+        let caps = if self.search.is_some() {
+            caps_for(&row.folder)
+        } else {
+            caps
+        };
         let arrive = self
             .fresh
             .contains_key(row.id.as_str())
@@ -1094,6 +1195,9 @@ impl MessageList {
                         )
                     })
                     .into_any_element();
+            }
+            if self.search.is_some() {
+                return search_strip::empty(self, theme, cx);
             }
             let filtered = self.view.active_filters() > 0;
             let empty = if filtered {
@@ -1344,7 +1448,11 @@ impl Render for MessageList {
                 this.update(cx, |l, cx| l.bench_tick(window, cx)).ok();
             });
         }
-        let header = header::render(self, theme, cx);
+        let header = if self.search.is_some() && self.selection.is_empty() {
+            search_strip::render(self, theme, cx)
+        } else {
+            header::render(self, theme, cx)
+        };
         let selection_strip = self.selection_strip(theme, window, cx);
         let strips = self.strips(theme, cx);
         let body = self.body(theme, window, cx);
@@ -1374,6 +1482,7 @@ impl Render for MessageList {
         });
         let many = self.bulk_delete.as_ref().map_or(0, Vec::len);
         let list = cx.entity().downgrade();
+        let consent = spam::consent_dialog(self, theme, cx);
         let confirm_many = ConfirmDialog::new(
             "mail-delete-forever-many",
             m::mail_delete_title_many(many),
@@ -1420,5 +1529,6 @@ impl Render for MessageList {
             )
             .child(confirm)
             .child(confirm_many)
+            .children(consent)
     }
 }

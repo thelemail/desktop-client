@@ -35,3 +35,34 @@ static TABULAR: LazyLock<FontFeatures> =
 pub fn tabular() -> FontFeatures {
     TABULAR.clone()
 }
+
+pub fn marked(
+    text: impl Into<SharedString>,
+    marks: &[std::ops::Range<usize>],
+    theme: &Theme,
+) -> gpui_kit::StyledText {
+    let text = text.into();
+    let fill = theme
+        .color(crate::tokens::ColorToken::Brass500)
+        .opacity(0.38);
+    let mut at = 0;
+    let highlights: Vec<_> = marks
+        .iter()
+        .filter_map(|m| {
+            let start = m.start.max(at).min(text.len());
+            let end = m.end.min(text.len()).max(start);
+            if end == start || !text.is_char_boundary(start) || !text.is_char_boundary(end) {
+                return None;
+            }
+            at = end;
+            Some((
+                start..end,
+                gpui_kit::HighlightStyle {
+                    background_color: Some(fill),
+                    ..Default::default()
+                },
+            ))
+        })
+        .collect();
+    gpui_kit::StyledText::new(text).with_highlights(highlights)
+}

@@ -142,6 +142,10 @@ impl Ticket {
 }
 
 async fn load(core: &Arc<Core>, account_id: &str, query: &ViewQuery, more: bool, force: bool) {
+    if query.is_search() {
+        super::searching::load(core, account_id, query, more, force).await;
+        return;
+    }
     if !core.auth().has_token(account_id)
         && matches!(
             core.auth().fresh(core.net(), account_id).await,

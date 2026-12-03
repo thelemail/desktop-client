@@ -1,5 +1,33 @@
 mod support;
 
+fn search(
+    conn: &rusqlite::Connection,
+    text: &str,
+) -> Result<Vec<thelemail_search::engine::ResultRow>, String> {
+    use thelemail_search::compile::{Grouping, QueryContext, Sort};
+    use thelemail_search::engine::{Engine, QueryOptions};
+    let snapshot = thelemail_search::query::QuerySnapshot {
+        now: 0,
+        time_zone: "UTC".into(),
+    };
+    let query =
+        thelemail_search::query::parse_query(text, &snapshot).map_err(|e| format!("{e:?}"))?;
+    let mut engine = Engine::new();
+    let summary = engine
+        .run(
+            conn,
+            &query,
+            &QueryContext::default(),
+            QueryOptions::new(Sort::Relevance, Grouping::Message),
+        )
+        .map_err(|e| e.to_string())?;
+    let rows = engine
+        .page(conn, summary.id, 0)
+        .map_err(|e| format!("{e:?}"))?;
+    engine.close(conn, summary.id);
+    Ok(rows)
+}
+
 #[test]
 #[ignore = "requires a local backend and the dev test account"]
 fn backfills_a_real_mailbox_and_searches_it_offline() {
@@ -87,7 +115,7 @@ fn backfills_a_real_mailbox_and_searches_it_offline() {
         .expect("a searchable word in the subject")
         .to_lowercase();
 
-    let hits = thelemail_store::search::search_messages(&conn, &term, None).expect("search");
+    let hits = search(&conn, &term).expect("search");
     assert!(
         !hits.is_empty(),
         "searching {term:?} found nothing, but it came from a mirrored subject"
@@ -122,9 +150,11 @@ fn backfills_a_real_mailbox_and_searches_it_offline() {
         .with_conn(&account_id, |conn| {
             let mut stmt = conn
                 .prepare(
-                    "SELECT m.id, sd.body, m.subject || ' ' || m.snippet \
-                     FROM search_docs sd JOIN messages m ON m.rowid = sd.rowid \
-                     WHERE sd.body <> ''",
+                    "SELECT m.id, group_concat(p.text, ' '), m.subject || ' ' || m.snippet \
+                     FROM search_parts p JOIN search_sources s ON s.id = p.source \
+                     JOIN messages m ON m.id = s.source_id \
+                     JOIN search_coverage c ON c.source = s.id AND c.dimension = 2 AND c.state = 2 \
+                     WHERE p.field = 3 GROUP BY m.id",
                 )
                 .map_err(|e| e.to_string())?;
             let rows = stmt
@@ -175,16 +205,17 @@ fn backfills_a_real_mailbox_and_searches_it_offline() {
     println!("  probing {word:?}, expected in message {message_id}");
 
     let hits = mirror
-        .search(&account_id, &word, None)
+        .with_conn(&account_id, |conn| search(conn, &word))
         .expect("search body");
+    let hit = hits
+        .iter()
+        .find(|h| h.group.best.source_id == message_id)
+        .unwrap_or_else(|| {
+            panic!("searching {word:?} did not return {message_id}, but that word appears only in its body")
+        });
     assert!(
-        hits.iter().any(|h| h.id == message_id),
-        "searching {word:?} did not return {message_id}, but that word appears only in its body"
-    );
-    let hit = hits.iter().find(|h| h.id == message_id).expect("hit");
-    assert!(
-        !hit.excerpt.is_empty(),
-        "the excerpt is generated from the body column and must not be empty"
+        hit.excerpt.as_ref().is_some_and(|e| !e.spans.is_empty()),
+        "the excerpt must come from the body and highlight the word"
     );
 
     let conn = mirror

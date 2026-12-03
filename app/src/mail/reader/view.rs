@@ -17,6 +17,7 @@ use thelemail_i18n::m;
 use thelemail_render::{FoldEntry, FoldRow, fold_rows};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::empty_state::EmptyState;
+use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Gesture, Icon, IconName, StateIcon, Tint};
 use thelemail_ui::load_state::{LoadState, indicator};
 use thelemail_ui::mail_chip::{CountPill, LabelChip, LocationChip, collection_color};
@@ -759,7 +760,40 @@ fn detail_lines(
         })
 }
 
-fn sender_line(row: &MailRow, size: f32, theme: Theme) -> Div {
+fn unsub_link(
+    row: &MailRow,
+    entry: Option<&ThreadEntry>,
+    theme: Theme,
+    cx: &mut Context<Reader>,
+) -> Option<AnyElement> {
+    row.unsubscribe
+        .as_ref()
+        .and_then(thelemail_core::mailbox::unsubscribe::unsubscribe_method)?;
+    let this = cx.entity().downgrade();
+    let target = row.clone();
+    let delivered = entry.and_then(|e| e.delivered_to.clone());
+    Some(
+        div()
+            .flex_none()
+            .font_family(FONT_SANS.name)
+            .text_size(px(12.0 * FONT_SANS.size_adjust))
+            .underline()
+            .child(
+                Link::new(eid("reader-unsub", &row.id), m::mail_unsub_action())
+                    .quiet()
+                    .theme(theme)
+                    .on_click(move |_, _, cx| {
+                        this.update(cx, |r, cx| {
+                            r.open_unsubscribe(&target, delivered.as_deref(), cx)
+                        })
+                        .ok();
+                    }),
+            )
+            .into_any_element(),
+    )
+}
+
+fn sender_line(row: &MailRow, size: f32, theme: Theme, unsub: Option<AnyElement>) -> Div {
     let c = |t| theme.color(t);
     let from = if row.from.is_empty() {
         row.from_addr.clone()
@@ -787,6 +821,7 @@ fn sender_line(row: &MailRow, size: f32, theme: Theme) -> Div {
                 )
             },
         )
+        .children(unsub)
 }
 
 fn avatar(
@@ -878,7 +913,12 @@ fn letterhead(
                 .flex()
                 .flex_col()
                 .gap(px(3.0))
-                .child(sender_line(row, 14.5, theme))
+                .child(sender_line(
+                    row,
+                    14.5,
+                    theme,
+                    unsub_link(row, entry, theme, cx),
+                ))
                 .child(detail_lines(row, entry, theme, window, cx)),
         )
         .child(
@@ -1138,7 +1178,12 @@ fn open_message(
                 .flex()
                 .flex_col()
                 .gap(px(3.0))
-                .child(sender_line(row, 14.0, theme))
+                .child(sender_line(
+                    row,
+                    14.0,
+                    theme,
+                    unsub_link(row, Some(entry), theme, cx),
+                ))
                 .child(detail_lines(row, Some(entry), theme, window, cx)),
         )
         .child(

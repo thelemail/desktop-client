@@ -705,3 +705,53 @@ pub async fn selection_labels(
     )
     .await
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ReportKind {
+    Phishing,
+    Spam,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReportRequest {
+    pub kind: ReportKind,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub headers: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sender_address: Option<String>,
+}
+
+pub async fn report(
+    api: Api<'_>,
+    account_id: &str,
+    id: &str,
+    request: &ReportRequest,
+) -> Result<(), ApiError> {
+    api.empty(
+        account_id,
+        Call::post(message_path(id, "report")).json(request),
+    )
+    .await
+}
+
+#[derive(Serialize)]
+struct UnsubscribeBody<'a> {
+    url: &'a str,
+    tag: &'a str,
+}
+
+pub async fn unsubscribe(
+    api: Api<'_>,
+    account_id: &str,
+    id: &str,
+    url: &str,
+    tag: &str,
+) -> Result<(), ApiError> {
+    api.empty(
+        account_id,
+        Call::post(message_path(id, "unsubscribe")).json(&UnsubscribeBody { url, tag }),
+    )
+    .await
+}
