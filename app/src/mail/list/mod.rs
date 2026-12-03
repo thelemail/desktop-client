@@ -748,10 +748,6 @@ impl MessageList {
             return;
         };
         self.acting = Some((id.clone(), action));
-        if action == QuickAction::Spam {
-            self.request_spam(spam::SpamTarget::One(row.id.clone()), window, cx);
-            return;
-        }
         let (verb, failed, toast): (Verb, &'static str, Option<String>) = match action {
             QuickAction::Delete => {
                 self.deleting = Some(row.id.clone());
@@ -772,11 +768,10 @@ impl MessageList {
                 m::mail_err_move_trash(),
                 Some(m::mail_toast_moved_trash().into()),
             ),
-            QuickAction::Spam => (
-                Verb::Spam,
-                m::mail_err_move_spam(),
-                Some(m::mail_toast_moved_spam().into()),
-            ),
+            QuickAction::Spam => {
+                self.request_spam(spam::SpamTarget::One(row.id.clone()), window, cx);
+                return;
+            }
             QuickAction::Restore => (
                 Verb::Restore,
                 m::mail_err_restore(),

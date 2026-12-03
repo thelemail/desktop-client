@@ -19,7 +19,9 @@ use thelemail_ui::button::{Button, Variant};
 use thelemail_ui::choice::{Checkbox, SegmentOption, Segmented, SegmentedSize};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::load_state::LoadState;
-use thelemail_ui::overlay::{ConfirmDialog, Dialog, DialogSize, Toast, Toasts};
+use thelemail_ui::overlay::{
+    ConfirmDialog, Dialog, DialogSize, PARAGRAPH_GAP, Toast, Toasts, prose,
+};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
@@ -544,14 +546,6 @@ impl Reader {
     }
 }
 
-fn paragraph(theme: Theme) -> gpui_kit::Div {
-    div()
-        .font_family(FONT_SANS.name)
-        .text_size(px(14.0 * FONT_SANS.size_adjust))
-        .line_height(relative(1.55))
-        .text_color(theme.color(ColorToken::FgMuted))
-}
-
 fn act(
     this: &gpui_kit::WeakEntity<Reader>,
     f: impl Fn(&mut Reader, &mut Window, &mut Context<Reader>) + 'static,
@@ -594,7 +588,7 @@ fn headers_dialog(
             })
             .theme(theme)
             .into_any_element(),
-        Loaded::Ready(text) if text.is_empty() => paragraph(theme)
+        Loaded::Ready(text) if text.is_empty() => prose(theme)
             .child(m::mail_headers_missing())
             .into_any_element(),
         Loaded::Ready(text) => div()
@@ -674,8 +668,12 @@ fn block_dialog(
     .busy(b.busy)
     .error(b.error.clone())
     .theme(theme)
-    .child(paragraph(theme).child(Spans::new(&m::mail_block_body(&b.address)).styled(&theme)))
-    .child(paragraph(theme).child(m::mail_block_unblock_hint()))
+    .child(
+        prose(theme)
+            .when(b.count > 0, |el| el.mb(px(PARAGRAPH_GAP)))
+            .child(Spans::new(&m::mail_block_body(&b.address)).styled(&theme))
+            .child(m::mail_block_unblock_hint()),
+    )
     .when(b.count > 0, |d| {
         d.child(
             Checkbox::new("reader-block-move")
@@ -755,7 +753,7 @@ fn report_dialog(
     .busy(r.busy)
     .error(r.error.clone())
     .theme(theme)
-    .child(paragraph(theme).child(m::mail_report_body()))
+    .child(prose(theme).child(m::mail_report_body()))
     .child(
         Segmented::new(
             "reader-report-kind",
@@ -828,7 +826,7 @@ fn unsub_dialog(
         .disabled(no_identity)
         .error(u.error.clone())
         .theme(theme)
-        .child(paragraph(theme).child(Spans::new(&body).styled(&theme)))
+        .child(prose(theme).child(Spans::new(&body).styled(&theme)))
         .on_confirm(act(this, |r, window, cx| r.confirm_unsubscribe(window, cx)))
         .on_close(close)
         .into_any_element()

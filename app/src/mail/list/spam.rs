@@ -1,14 +1,10 @@
-use gpui_kit::{
-    AnyElement, App, Context, IntoElement, ParentElement, SharedString, Styled, Window, div, px,
-    relative,
-};
+use gpui_kit::{AnyElement, App, Context, IntoElement, ParentElement, SharedString, Window};
 use thelemail_core::api::messages::ReportKind;
 use thelemail_core::mailbox::{self, report};
 use thelemail_i18n::m;
 use thelemail_ui::icons::IconName;
-use thelemail_ui::overlay::{ConfirmDialog, Toast, Toasts};
+use thelemail_ui::overlay::{ConfirmDialog, Toast, Toasts, prose};
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use super::MessageList;
 use crate::services::Services;
@@ -182,14 +178,6 @@ pub(super) fn consent_dialog(
             this.update(cx, |l, cx| l.dismiss_consent(cx)).ok();
         }
     };
-    let text = |copy: &'static str| {
-        div()
-            .font_family(FONT_SANS.name)
-            .text_size(px(14.0 * FONT_SANS.size_adjust))
-            .line_height(relative(1.55))
-            .text_color(theme.color(ColorToken::FgMuted))
-            .child(copy)
-    };
     Some(
         ConfirmDialog::new(
             "mail-spam-consent",
@@ -202,8 +190,11 @@ pub(super) fn consent_dialog(
         .busy(consent.busy)
         .error(consent.error.clone())
         .theme(theme)
-        .child(text(m::mail_spam_consent_body()))
-        .child(text(m::mail_spam_consent_remember()))
+        .child(
+            prose(theme)
+                .child(m::mail_spam_consent_body())
+                .child(m::mail_spam_consent_remember()),
+        )
         .on_confirm(on(true))
         .on_cancel(on(false))
         .on_close(close)
