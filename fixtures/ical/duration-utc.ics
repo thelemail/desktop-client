@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Calloway//Planner 2.1//EN
+METHOD:REQUEST
+BEGIN:VEVENT
+UID:duration-utc-1@calloway.example
+DTSTAMP:20261203T120000Z
+DTSTART:20261216T233000Z
+DURATION:PT1H45M
+SUMMARY:Late call\; part 2
+ORGANIZER;CN="Ada Calloway, PhD":mailto:ada@calloway.example
+ATTENDEE;CN="Bruno: the second";PARTSTAT=DECLINED:mailto:BRUNO@THELEMAIL.TEST
+ATTENDEE;CN=Panurge;PARTSTAT=delegated:mailto:panurge@quart-livre.example
+RRULE:FREQ=DAILY;COUNT=3
+END:VEVENT
+END:VCALENDAR

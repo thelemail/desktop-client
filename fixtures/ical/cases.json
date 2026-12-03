@@ -1,0 +1,585 @@
+{
+	"now": "2026-12-03T17:45:09.000Z",
+	"me": {
+		"email": "bruno@thelemail.test",
+		"name": "Bruno Calloway"
+	},
+	"cases": [
+		{
+			"file": "apple-allday.ics",
+			"invitation": {
+				"uid": "7B0E5C1A-3D2F-4E6B-9A8C-1D2E3F4A5B6C",
+				"method": "REQUEST",
+				"sequence": 0,
+				"summary": "Weekend retreat",
+				"location": null,
+				"start": {
+					"date": "2026-12-19"
+				},
+				"end": {
+					"date": "2026-12-21"
+				},
+				"rrule": {
+					"freq": "WEEKLY",
+					"interval": 1,
+					"count": 4,
+					"until": null,
+					"byday": [
+						"SA",
+						"SU"
+					]
+				},
+				"organizer": {
+					"email": "ada.calloway@icloud.example",
+					"name": "Ada Calloway"
+				},
+				"attendees": [
+					{
+						"email": "bruno@thelemail.test",
+						"name": "Bruno Calloway",
+						"partstat": "needs-action",
+						"role": "req"
+					},
+					{
+						"email": "ada.calloway@icloud.example",
+						"name": "Ada Calloway",
+						"partstat": "accepted",
+						"role": "req"
+					}
+				],
+				"cancelled": false
+			},
+			"replies": {
+				"accepted": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:7B0E5C1A-3D2F-4E6B-9A8C-1D2E3F4A5B6C\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:1\r\nSUMMARY:Weekend retreat\r\nDTSTART;VALUE=DATE:20261219\r\nDTEND;VALUE=DATE:20261221\r\nORGANIZER;CN=Ada Calloway:mailto:ada.calloway@icloud.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Accepted"
+				},
+				"tentative": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:7B0E5C1A-3D2F-4E6B-9A8C-1D2E3F4A5B6C\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:1\r\nSUMMARY:Weekend retreat\r\nDTSTART;VALUE=DATE:20261219\r\nDTEND;VALUE=DATE:20261221\r\nORGANIZER;CN=Ada Calloway:mailto:ada.calloway@icloud.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=TENTATIVE;RSVP=FALSE:mailto:bruno@thele\r\n mail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Tentative"
+				},
+				"declined": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:7B0E5C1A-3D2F-4E6B-9A8C-1D2E3F4A5B6C\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:1\r\nSUMMARY:Weekend retreat\r\nDTSTART;VALUE=DATE:20261219\r\nDTEND;VALUE=DATE:20261221\r\nORGANIZER;CN=Ada Calloway:mailto:ada.calloway@icloud.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=DECLINED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Declined"
+				}
+			}
+		},
+		{
+			"file": "apple-timed.ics",
+			"invitation": {
+				"uid": "E2C1A0B9-8F7E-4D6C-B5A4-938271605F4E",
+				"method": "REQUEST",
+				"sequence": 1,
+				"summary": "Dinner 🍷",
+				"location": "Gargantua's, 12 Rue Rabelais",
+				"start": {
+					"dateTime": "2026-12-11T18:30:00",
+					"timeZone": "America/New_York"
+				},
+				"end": {
+					"dateTime": "2026-12-11T20:00:00",
+					"timeZone": "America/New_York"
+				},
+				"rrule": null,
+				"organizer": {
+					"email": "ada.calloway@icloud.example",
+					"name": "Ada Calloway"
+				},
+				"attendees": [
+					{
+						"email": "ada.calloway@icloud.example",
+						"name": "Ada Calloway",
+						"partstat": "accepted",
+						"role": "req"
+					},
+					{
+						"email": "bruno.alias@thelemail.test",
+						"name": "Bruno Calloway",
+						"partstat": "needs-action",
+						"role": "req"
+					}
+				],
+				"cancelled": false
+			},
+			"replies": {
+				"accepted": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:E2C1A0B9-8F7E-4D6C-B5A4-938271605F4E\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:2\r\nSUMMARY:Dinner 🍷\r\nDTSTART;TZID=America/New_York:20261211T183000\r\nDTEND;TZID=America/New_York:20261211T200000\r\nORGANIZER;CN=Ada Calloway:mailto:ada.calloway@icloud.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Accepted"
+				},
+				"tentative": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:E2C1A0B9-8F7E-4D6C-B5A4-938271605F4E\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:2\r\nSUMMARY:Dinner 🍷\r\nDTSTART;TZID=America/New_York:20261211T183000\r\nDTEND;TZID=America/New_York:20261211T200000\r\nORGANIZER;CN=Ada Calloway:mailto:ada.calloway@icloud.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=TENTATIVE;RSVP=FALSE:mailto:bruno@thele\r\n mail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Tentative"
+				},
+				"declined": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:E2C1A0B9-8F7E-4D6C-B5A4-938271605F4E\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:2\r\nSUMMARY:Dinner 🍷\r\nDTSTART;TZID=America/New_York:20261211T183000\r\nDTEND;TZID=America/New_York:20261211T200000\r\nORGANIZER;CN=Ada Calloway:mailto:ada.calloway@icloud.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=DECLINED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Declined"
+				}
+			}
+		},
+		{
+			"file": "duration-utc.ics",
+			"invitation": {
+				"uid": "duration-utc-1@calloway.example",
+				"method": "REQUEST",
+				"sequence": 0,
+				"summary": "Late call; part 2",
+				"location": null,
+				"start": {
+					"dateTime": "2026-12-16T23:30:00",
+					"timeZone": "UTC"
+				},
+				"end": {
+					"dateTime": "2026-12-17T01:15:00",
+					"timeZone": "UTC"
+				},
+				"rrule": {
+					"freq": "DAILY",
+					"interval": 1,
+					"count": 3,
+					"until": null,
+					"byday": []
+				},
+				"organizer": {
+					"email": "ada@calloway.example",
+					"name": "Ada Calloway, PhD"
+				},
+				"attendees": [
+					{
+						"email": "bruno@thelemail.test",
+						"name": "Bruno: the second",
+						"partstat": "declined",
+						"role": "req"
+					},
+					{
+						"email": "panurge@quart-livre.example",
+						"name": "Panurge",
+						"partstat": "needs-action",
+						"role": "req"
+					}
+				],
+				"cancelled": false
+			},
+			"replies": {
+				"accepted": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:duration-utc-1@calloway.example\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:1\r\nSUMMARY:Late call\\; part 2\r\nDTSTART:20261216T233000Z\r\nORGANIZER;CN=\"Ada Calloway, PhD\":mailto:ada@calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Accepted"
+				},
+				"tentative": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:duration-utc-1@calloway.example\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:1\r\nSUMMARY:Late call\\; part 2\r\nDTSTART:20261216T233000Z\r\nORGANIZER;CN=\"Ada Calloway, PhD\":mailto:ada@calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=TENTATIVE;RSVP=FALSE:mailto:bruno@thele\r\n mail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Tentative"
+				},
+				"declined": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:duration-utc-1@calloway.example\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:1\r\nSUMMARY:Late call\\; part 2\r\nDTSTART:20261216T233000Z\r\nORGANIZER;CN=\"Ada Calloway, PhD\":mailto:ada@calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=DECLINED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Declined"
+				}
+			}
+		},
+		{
+			"file": "floating-publish.ics",
+			"invitation": {
+				"uid": "floating-1@calloway.example",
+				"method": "PUBLISH",
+				"sequence": 0,
+				"summary": "Open house",
+				"location": "Thélème Abbey",
+				"start": {
+					"dateTime": "2027-01-02T09:00:00"
+				},
+				"end": {
+					"dateTime": "2027-01-02T10:00:00"
+				},
+				"rrule": {
+					"freq": "MONTHLY",
+					"interval": 2,
+					"count": null,
+					"until": "2027-12-31",
+					"byday": [
+						"1SA"
+					]
+				},
+				"organizer": null,
+				"attendees": [],
+				"cancelled": false
+			},
+			"replies": {
+				"accepted": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:floating-1@calloway.example\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:1\r\nSUMMARY:Open house\r\nDTSTART:20270102T090000\r\nDTEND:20270102T100000\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Accepted"
+				},
+				"tentative": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:floating-1@calloway.example\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:1\r\nSUMMARY:Open house\r\nDTSTART:20270102T090000\r\nDTEND:20270102T100000\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=TENTATIVE;RSVP=FALSE:mailto:bruno@thele\r\n mail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Tentative"
+				},
+				"declined": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:floating-1@calloway.example\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:1\r\nSUMMARY:Open house\r\nDTSTART:20270102T090000\r\nDTEND:20270102T100000\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=DECLINED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Declined"
+				}
+			}
+		},
+		{
+			"file": "google-cancel.ics",
+			"invitation": {
+				"uid": "5k2q8v1m3n4b6c7x9z0a1s2d3f@google.com",
+				"method": "CANCEL",
+				"sequence": 1,
+				"summary": "Design sync",
+				"location": "",
+				"start": {
+					"dateTime": "2026-12-10T15:00:00",
+					"timeZone": "UTC"
+				},
+				"end": {
+					"dateTime": "2026-12-10T16:00:00",
+					"timeZone": "UTC"
+				},
+				"rrule": null,
+				"organizer": {
+					"email": "ada.calloway@calloway.example",
+					"name": "Ada Calloway"
+				},
+				"attendees": [
+					{
+						"email": "bruno@thelemail.test",
+						"name": "bruno@thelemail.test",
+						"partstat": "needs-action",
+						"role": "req"
+					}
+				],
+				"cancelled": true
+			},
+			"replies": {
+				"accepted": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:5k2q8v1m3n4b6c7x9z0a1s2d3f@google.com\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:2\r\nSUMMARY:Design sync\r\nDTSTART:20261210T150000Z\r\nDTEND:20261210T160000Z\r\nORGANIZER;CN=Ada Calloway:mailto:ada.calloway@calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Accepted"
+				},
+				"tentative": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:5k2q8v1m3n4b6c7x9z0a1s2d3f@google.com\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:2\r\nSUMMARY:Design sync\r\nDTSTART:20261210T150000Z\r\nDTEND:20261210T160000Z\r\nORGANIZER;CN=Ada Calloway:mailto:ada.calloway@calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=TENTATIVE;RSVP=FALSE:mailto:bruno@thele\r\n mail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Tentative"
+				},
+				"declined": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:5k2q8v1m3n4b6c7x9z0a1s2d3f@google.com\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:2\r\nSUMMARY:Design sync\r\nDTSTART:20261210T150000Z\r\nDTEND:20261210T160000Z\r\nORGANIZER;CN=Ada Calloway:mailto:ada.calloway@calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=DECLINED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Declined"
+				}
+			}
+		},
+		{
+			"file": "google-request.ics",
+			"invitation": {
+				"uid": "5k2q8v1m3n4b6c7x9z0a1s2d3f@google.com",
+				"method": "REQUEST",
+				"sequence": 0,
+				"summary": "Design sync",
+				"location": "https://meet.google.com/abc-defg-hij",
+				"start": {
+					"dateTime": "2026-12-10T15:00:00",
+					"timeZone": "Europe/Lisbon"
+				},
+				"end": {
+					"dateTime": "2026-12-10T16:00:00",
+					"timeZone": "Europe/Lisbon"
+				},
+				"rrule": null,
+				"organizer": {
+					"email": "ada.calloway@calloway.example",
+					"name": "Ada Calloway"
+				},
+				"attendees": [
+					{
+						"email": "ada.calloway@calloway.example",
+						"name": "Ada Calloway",
+						"partstat": "accepted",
+						"role": "req"
+					},
+					{
+						"email": "bruno@thelemail.test",
+						"name": "bruno@thelemail.test",
+						"partstat": "needs-action",
+						"role": "req"
+					},
+					{
+						"email": "celine@calloway.example",
+						"name": "Celine Calloway",
+						"partstat": "tentative",
+						"role": "opt"
+					}
+				],
+				"cancelled": false
+			},
+			"replies": {
+				"accepted": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:5k2q8v1m3n4b6c7x9z0a1s2d3f@google.com\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:1\r\nSUMMARY:Design sync\r\nDTSTART;TZID=Europe/Lisbon:20261210T150000\r\nDTEND;TZID=Europe/Lisbon:20261210T160000\r\nORGANIZER;CN=Ada Calloway:mailto:ada.calloway@calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Accepted"
+				},
+				"tentative": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:5k2q8v1m3n4b6c7x9z0a1s2d3f@google.com\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:1\r\nSUMMARY:Design sync\r\nDTSTART;TZID=Europe/Lisbon:20261210T150000\r\nDTEND;TZID=Europe/Lisbon:20261210T160000\r\nORGANIZER;CN=Ada Calloway:mailto:ada.calloway@calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=TENTATIVE;RSVP=FALSE:mailto:bruno@thele\r\n mail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Tentative"
+				},
+				"declined": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:5k2q8v1m3n4b6c7x9z0a1s2d3f@google.com\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:1\r\nSUMMARY:Design sync\r\nDTSTART;TZID=Europe/Lisbon:20261210T150000\r\nDTEND;TZID=Europe/Lisbon:20261210T160000\r\nORGANIZER;CN=Ada Calloway:mailto:ada.calloway@calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=DECLINED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Declined"
+				}
+			}
+		},
+		{
+			"file": "outlook-recurring.ics",
+			"invitation": {
+				"uid": "040000008200E00074C5B7101A82E0080000000077C2D9E6A97ADC0100000000000000001000000032B1F7A6E1C04F4DA2A4F3B09C7D8E11",
+				"method": "REQUEST",
+				"sequence": 0,
+				"summary": "Standup",
+				"location": "Room 4, Building B",
+				"start": {
+					"dateTime": "2026-12-08T09:00:00",
+					"timeZone": "Eastern Standard Time"
+				},
+				"end": {
+					"dateTime": "2026-12-08T09:15:00",
+					"timeZone": "Eastern Standard Time"
+				},
+				"rrule": {
+					"freq": "WEEKLY",
+					"interval": 2,
+					"count": null,
+					"until": "2027-03-31",
+					"byday": [
+						"TU",
+						"TH"
+					]
+				},
+				"organizer": {
+					"email": "ada.calloway@calloway.example",
+					"name": "Calloway, Ada"
+				},
+				"attendees": [
+					{
+						"email": "bruno@thelemail.test",
+						"name": "Bruno Calloway",
+						"partstat": "needs-action",
+						"role": "req"
+					}
+				],
+				"cancelled": false
+			},
+			"replies": {
+				"accepted": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:040000008200E00074C5B7101A82E0080000000077C2D9E6A97ADC01000000000000000\r\n 01000000032B1F7A6E1C04F4DA2A4F3B09C7D8E11\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:1\r\nSUMMARY:Standup\r\nDTSTART;TZID=Eastern Standard Time:20261208T090000\r\nDTEND;TZID=Eastern Standard Time:20261208T091500\r\nORGANIZER;CN=\"Calloway, Ada\":mailto:ada.calloway@calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Accepted"
+				},
+				"tentative": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:040000008200E00074C5B7101A82E0080000000077C2D9E6A97ADC01000000000000000\r\n 01000000032B1F7A6E1C04F4DA2A4F3B09C7D8E11\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:1\r\nSUMMARY:Standup\r\nDTSTART;TZID=Eastern Standard Time:20261208T090000\r\nDTEND;TZID=Eastern Standard Time:20261208T091500\r\nORGANIZER;CN=\"Calloway, Ada\":mailto:ada.calloway@calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=TENTATIVE;RSVP=FALSE:mailto:bruno@thele\r\n mail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Tentative"
+				},
+				"declined": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:040000008200E00074C5B7101A82E0080000000077C2D9E6A97ADC01000000000000000\r\n 01000000032B1F7A6E1C04F4DA2A4F3B09C7D8E11\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:1\r\nSUMMARY:Standup\r\nDTSTART;TZID=Eastern Standard Time:20261208T090000\r\nDTEND;TZID=Eastern Standard Time:20261208T091500\r\nORGANIZER;CN=\"Calloway, Ada\":mailto:ada.calloway@calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=DECLINED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Declined"
+				}
+			}
+		},
+		{
+			"file": "outlook-request.ics",
+			"invitation": {
+				"uid": "040000008200E00074C5B7101A82E00800000000F0A1B2C3D4E5DC01000000000000000010000000A1B2C3D4E5F60718293A4B5C6D7E8F90",
+				"method": "REQUEST",
+				"sequence": 2,
+				"summary": "Budget planning, Q1",
+				"location": "Microsoft Teams Meeting",
+				"start": {
+					"dateTime": "2026-12-15T14:00:00",
+					"timeZone": "W. Europe Standard Time"
+				},
+				"end": {
+					"dateTime": "2026-12-15T15:00:00",
+					"timeZone": "W. Europe Standard Time"
+				},
+				"rrule": null,
+				"organizer": {
+					"email": "ada.calloway@calloway.example",
+					"name": "Ada Calloway"
+				},
+				"attendees": [
+					{
+						"email": "bruno@thelemail.test",
+						"name": "Bruno Calloway",
+						"partstat": "needs-action",
+						"role": "req"
+					},
+					{
+						"email": "panurge@quart-livre.example",
+						"name": "Panurge",
+						"partstat": "needs-action",
+						"role": "opt"
+					}
+				],
+				"cancelled": false
+			},
+			"replies": {
+				"accepted": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:040000008200E00074C5B7101A82E00800000000F0A1B2C3D4E5DC01000000000000000\r\n 010000000A1B2C3D4E5F60718293A4B5C6D7E8F90\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:3\r\nSUMMARY:Budget planning\\, Q1\r\nDTSTART;TZID=W. Europe Standard Time:20261215T140000\r\nDTEND;TZID=W. Europe Standard Time:20261215T150000\r\nORGANIZER;CN=Ada Calloway:mailto:Ada.Calloway@Calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Accepted"
+				},
+				"tentative": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:040000008200E00074C5B7101A82E00800000000F0A1B2C3D4E5DC01000000000000000\r\n 010000000A1B2C3D4E5F60718293A4B5C6D7E8F90\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:3\r\nSUMMARY:Budget planning\\, Q1\r\nDTSTART;TZID=W. Europe Standard Time:20261215T140000\r\nDTEND;TZID=W. Europe Standard Time:20261215T150000\r\nORGANIZER;CN=Ada Calloway:mailto:Ada.Calloway@Calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=TENTATIVE;RSVP=FALSE:mailto:bruno@thele\r\n mail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Tentative"
+				},
+				"declined": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:040000008200E00074C5B7101A82E00800000000F0A1B2C3D4E5DC01000000000000000\r\n 010000000A1B2C3D4E5F60718293A4B5C6D7E8F90\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:3\r\nSUMMARY:Budget planning\\, Q1\r\nDTSTART;TZID=W. Europe Standard Time:20261215T140000\r\nDTEND;TZID=W. Europe Standard Time:20261215T150000\r\nORGANIZER;CN=Ada Calloway:mailto:Ada.Calloway@Calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=DECLINED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Declined"
+				}
+			}
+		},
+		{
+			"file": "overrides.ics",
+			"invitation": {
+				"uid": "series-1@calloway.example",
+				"method": "REQUEST",
+				"sequence": 3,
+				"summary": "Planning",
+				"location": null,
+				"start": {
+					"dateTime": "2026-12-08T10:00:00"
+				},
+				"end": {
+					"dateTime": "2026-12-08T10:30:00"
+				},
+				"rrule": {
+					"freq": "WEEKLY",
+					"interval": 1,
+					"count": null,
+					"until": null,
+					"byday": [
+						"TU"
+					]
+				},
+				"organizer": {
+					"email": "ada@calloway.example",
+					"name": null
+				},
+				"attendees": [
+					{
+						"email": "bruno@thelemail.test",
+						"name": null,
+						"partstat": "needs-action",
+						"role": "req"
+					}
+				],
+				"cancelled": false
+			},
+			"replies": {
+				"accepted": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:series-1@calloway.example\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:4\r\nSUMMARY:Planning\r\nDTSTART;TZID=Europe/Berlin:20261208T100000\r\nDTEND;TZID=Europe/Berlin:20261208T103000\r\nORGANIZER:mailto:ada@calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Accepted"
+				},
+				"tentative": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:series-1@calloway.example\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:4\r\nSUMMARY:Planning\r\nDTSTART;TZID=Europe/Berlin:20261208T100000\r\nDTEND;TZID=Europe/Berlin:20261208T103000\r\nORGANIZER:mailto:ada@calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=TENTATIVE;RSVP=FALSE:mailto:bruno@thele\r\n mail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Tentative"
+				},
+				"declined": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:series-1@calloway.example\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:4\r\nSUMMARY:Planning\r\nDTSTART;TZID=Europe/Berlin:20261208T100000\r\nDTEND;TZID=Europe/Berlin:20261208T103000\r\nORGANIZER:mailto:ada@calloway.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=DECLINED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Declined"
+				}
+			}
+		},
+		{
+			"file": "thelemail-reply.ics",
+			"invitation": {
+				"uid": "0f1b7c2e-5a44-4c1e-9d0b-2f7e8a6c4d11@thelemail.test",
+				"method": "REPLY",
+				"sequence": 1,
+				"summary": "Quarterly review",
+				"location": null,
+				"start": {
+					"dateTime": "2026-12-03T10:00:00"
+				},
+				"end": {
+					"dateTime": "2026-12-03T11:30:00"
+				},
+				"rrule": null,
+				"organizer": {
+					"email": "panurge@quart-livre.example",
+					"name": null
+				},
+				"attendees": [
+					{
+						"email": "ada@thelemail.test",
+						"name": "Ada Calloway",
+						"partstat": "accepted",
+						"role": "req"
+					}
+				],
+				"cancelled": false
+			},
+			"replies": {
+				"accepted": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:0f1b7c2e-5a44-4c1e-9d0b-2f7e8a6c4d11@thelemail.test\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:2\r\nSUMMARY:Quarterly review\r\nDTSTART;TZID=Europe/Paris:20261203T100000\r\nDTEND;TZID=Europe/Paris:20261203T113000\r\nORGANIZER:mailto:panurge@quart-livre.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Accepted"
+				},
+				"tentative": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:0f1b7c2e-5a44-4c1e-9d0b-2f7e8a6c4d11@thelemail.test\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:2\r\nSUMMARY:Quarterly review\r\nDTSTART;TZID=Europe/Paris:20261203T100000\r\nDTEND;TZID=Europe/Paris:20261203T113000\r\nORGANIZER:mailto:panurge@quart-livre.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=TENTATIVE;RSVP=FALSE:mailto:bruno@thele\r\n mail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Tentative"
+				},
+				"declined": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:0f1b7c2e-5a44-4c1e-9d0b-2f7e8a6c4d11@thelemail.test\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:2\r\nSUMMARY:Quarterly review\r\nDTSTART;TZID=Europe/Paris:20261203T100000\r\nDTEND;TZID=Europe/Paris:20261203T113000\r\nORGANIZER:mailto:panurge@quart-livre.example\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=DECLINED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Declined"
+				}
+			}
+		},
+		{
+			"file": "thelemail-request.ics",
+			"invitation": {
+				"uid": "0f1b7c2e-5a44-4c1e-9d0b-2f7e8a6c4d11@thelemail.test",
+				"method": "REQUEST",
+				"sequence": 1,
+				"summary": "Quarterly review",
+				"location": "Room 4",
+				"start": {
+					"dateTime": "2026-12-03T10:00:00",
+					"timeZone": "Europe/Paris"
+				},
+				"end": {
+					"dateTime": "2026-12-03T11:30:00",
+					"timeZone": "Europe/Paris"
+				},
+				"rrule": {
+					"freq": "MONTHLY",
+					"interval": 1,
+					"count": 3,
+					"until": null,
+					"byday": []
+				},
+				"organizer": {
+					"email": "ada@thelemail.test",
+					"name": "Ada Calloway"
+				},
+				"attendees": [
+					{
+						"email": "bruno@thelemail.test",
+						"name": "Bruno Calloway",
+						"partstat": "needs-action",
+						"role": "req"
+					},
+					{
+						"email": "panurge@quart-livre.example",
+						"name": null,
+						"partstat": "needs-action",
+						"role": "req"
+					}
+				],
+				"cancelled": false
+			},
+			"replies": {
+				"accepted": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:0f1b7c2e-5a44-4c1e-9d0b-2f7e8a6c4d11@thelemail.test\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:2\r\nSUMMARY:Quarterly review\r\nDTSTART;TZID=Europe/Paris:20261203T100000\r\nDTEND;TZID=Europe/Paris:20261203T113000\r\nORGANIZER;CN=Ada Calloway:mailto:ada@thelemail.test\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Accepted"
+				},
+				"tentative": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:0f1b7c2e-5a44-4c1e-9d0b-2f7e8a6c4d11@thelemail.test\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:2\r\nSUMMARY:Quarterly review\r\nDTSTART;TZID=Europe/Paris:20261203T100000\r\nDTEND;TZID=Europe/Paris:20261203T113000\r\nORGANIZER;CN=Ada Calloway:mailto:ada@thelemail.test\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=TENTATIVE;RSVP=FALSE:mailto:bruno@thele\r\n mail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Tentative"
+				},
+				"declined": {
+					"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Thelemail//RSVP 1.0//EN\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:0f1b7c2e-5a44-4c1e-9d0b-2f7e8a6c4d11@thelemail.test\r\nDTSTAMP:20261203T174509Z\r\nSEQUENCE:2\r\nSUMMARY:Quarterly review\r\nDTSTART;TZID=Europe/Paris:20261203T100000\r\nDTEND;TZID=Europe/Paris:20261203T113000\r\nORGANIZER;CN=Ada Calloway:mailto:ada@thelemail.test\r\nATTENDEE;CN=Bruno Calloway;PARTSTAT=DECLINED;RSVP=FALSE:mailto:bruno@thelem\r\n ail.test\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+					"subjectPrefix": "Declined"
+				}
+			}
+		}
+	]
+}

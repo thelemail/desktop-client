@@ -4,6 +4,7 @@ mod address;
 mod body;
 mod build;
 mod extract;
+pub mod ical;
 mod pgpmime;
 mod postal_text;
 mod words;
