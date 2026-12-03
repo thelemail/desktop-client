@@ -603,6 +603,19 @@ impl RenderOnce for Dialog {
     }
 }
 
+pub const PARAGRAPH_GAP: f32 = 10.0;
+
+pub fn prose(theme: Theme) -> gpui_kit::Div {
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(PARAGRAPH_GAP))
+        .font_family(FONT_SANS.name)
+        .text_size(px(14.0 * FONT_SANS.size_adjust))
+        .line_height(relative(1.55))
+        .text_color(theme.color(ColorToken::FgMuted))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

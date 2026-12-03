@@ -16,7 +16,9 @@ use gpui_kit::{App, KeyBinding, actions};
 
 pub use anchor::{Place, anchored_passive, bounds_of};
 pub use confirm::{ConfirmDialog, ConfirmTone};
-pub use dialog::{Dialog, DialogField, DialogSize, NARROW, Presentation, Sheet, Tone};
+pub use dialog::{
+    Dialog, DialogField, DialogSize, NARROW, PARAGRAPH_GAP, Presentation, Sheet, Tone, prose,
+};
 pub use drawer::Drawer;
 pub use gpui_kit::base::{Align, Placement};
 pub use layer::{Layer, Z_TRANSITION, covered, native_surface, overlay_cover};
