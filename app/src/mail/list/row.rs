@@ -20,7 +20,7 @@ use thelemail_ui::mail_chip::{CountPill, LabelChip, LocationChip, MoreChip, coll
 use thelemail_ui::motion::{
     BASE, EASE, EASE_OUT, FAST, Look, Moving as _, Spec, animate, ease_color,
 };
-use thelemail_ui::text::tabular;
+use thelemail_ui::text::{marked, tabular};
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, ShadowToken};
 
@@ -66,6 +66,10 @@ pub struct RowView {
     pub more: Option<(usize, SharedString)>,
     pub subject: SharedString,
     pub snippet: SharedString,
+    pub subject_marks: Vec<std::ops::Range<usize>>,
+    pub snippet_marks: Vec<std::ops::Range<usize>>,
+    pub matched_in: Option<SharedString>,
+    pub hits: Option<SharedString>,
     pub described: SharedString,
     pub unread: bool,
     pub starred: bool,
@@ -74,6 +78,7 @@ pub struct RowView {
 pub struct Context<'a> {
     pub view: &'a MailFolder,
     pub searching: bool,
+    pub hit: Option<&'a thelemail_core::search::RowMatch>,
     pub account_id: &'a str,
     pub now_ms: i64,
     pub style: &'a DateStyle,
@@ -196,6 +201,21 @@ impl RowView {
             Some(_) => m::mailbox_fallback_preview_ciphertext().to_owned(),
             None => row.snippet.clone(),
         };
+        let found = cx
+            .hit
+            .filter(|_| fallback.is_none())
+            .map(|hit| hit_view(row, hit));
+        let (subject, snippet, subject_marks, snippet_marks, matched_in, hits) = match found {
+            Some(found) => (
+                found.subject,
+                found.snippet.unwrap_or(snippet),
+                found.subject_marks,
+                found.snippet_marks,
+                found.matched_in,
+                found.hits,
+            ),
+            None => (subject, snippet, Vec::new(), Vec::new(), None, None),
+        };
         let mut who = who;
         if fallback.is_some() {
             who.from = m::mailbox_fallback_encrypted_message().to_owned();
@@ -246,10 +266,67 @@ impl RowView {
             more,
             subject: subject.into(),
             snippet: snippet.into(),
+            subject_marks,
+            snippet_marks,
+            matched_in: matched_in.map(SharedString::from),
+            hits: hits.map(SharedString::from),
             described: described.into(),
             unread: row.unread,
             starred: row.starred,
         }
+    }
+}
+
+struct HitView {
+    subject: String,
+    snippet: Option<String>,
+    subject_marks: Vec<std::ops::Range<usize>>,
+    snippet_marks: Vec<std::ops::Range<usize>>,
+    matched_in: Option<String>,
+    hits: Option<String>,
+}
+
+fn hit_view(row: &MailRow, hit: &thelemail_core::search::RowMatch) -> HitView {
+    use crate::mail::search::logic::bytes;
+    use thelemail_search::query::Range as Units;
+    let subject_marks = hit
+        .subject_spans
+        .iter()
+        .map(|s| bytes(&row.subject, Units::new(s.start, s.end)))
+        .collect();
+    let (snippet, snippet_marks) = match &hit.excerpt {
+        Some(excerpt) => {
+            let lead = if excerpt.clipped_start { "…" } else { "" };
+            let trail = if excerpt.clipped_end { "…" } else { "" };
+            let marks = excerpt
+                .spans
+                .iter()
+                .map(|s| {
+                    let at = bytes(&excerpt.text, Units::new(s.start, s.end));
+                    at.start + lead.len()..at.end + lead.len()
+                })
+                .collect();
+            (Some(format!("{lead}{}{trail}", excerpt.text)), marks)
+        }
+        None => (None, Vec::new()),
+    };
+    let quoted = hit
+        .excerpt
+        .as_ref()
+        .is_some_and(|e| e.field == Some(thelemail_search::types::field::QUOTED));
+    let matched_in = match &hit.filename {
+        Some(name) => Some(m::mail_search_in_attachment(name)),
+        None => quoted.then(|| m::mail_search_in_quoted().to_owned()),
+    };
+    let hits = (hit.matches > 1)
+        .then(|| m::mail_search_row_matches(hit.matches as u64, hit.matches.to_string()));
+    HitView {
+        subject: row.subject.clone(),
+        snippet,
+        subject_marks,
+        snippet_marks,
+        matched_in,
+        hits,
     }
 }
 
@@ -477,8 +554,23 @@ pub fn render(
                 } else {
                     ColorToken::Fg
                 }))
-                .child(view.subject.clone()),
+                .child(marked(view.subject.clone(), &view.subject_marks, &theme)),
         )
+        .children(view.hits.clone().map(|hits| {
+            sans(12.0)
+                .flex_none()
+                .whitespace_nowrap()
+                .text_color(c(ColorToken::FgMuted))
+                .child(hits)
+        }))
+        .children(view.matched_in.clone().map(|place| {
+            sans(12.0)
+                .flex_none()
+                .whitespace_nowrap()
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(c(ColorToken::FgMuted))
+                .child(place)
+        }))
         .child(
             ellipsis(sans(13.0))
                 .flex_basis(px(0.0))
@@ -486,7 +578,7 @@ pub fn render(
                 .flex_shrink(1.0)
                 .line_height(relative(1.4))
                 .text_color(c(ColorToken::FgFaint))
-                .child(view.snippet.clone()),
+                .child(marked(view.snippet.clone(), &view.snippet_marks, &theme)),
         );
 
     let quick = state.hovered && !state.selecting;

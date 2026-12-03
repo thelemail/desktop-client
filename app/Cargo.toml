@@ -38,6 +38,7 @@ thelemail-core = { path = "../crates/thelemail-core" }
 thelemail-editor = { path = "../crates/thelemail-editor" }
 thelemail-i18n = { path = "../crates/thelemail-i18n" }
 thelemail-render = { path = "../crates/thelemail-render" }
+thelemail-search = { path = "../crates/thelemail-search" }
 thelemail-keystore = { path = "../crates/thelemail-keystore" }
 thelemail-mime = { path = "../crates/thelemail-mime" }
 thelemail-ui = { path = "../crates/thelemail-ui" }
