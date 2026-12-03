@@ -27,6 +27,7 @@ pub fn init(cx: &mut App) {
 
 pub fn set(next: ThemeChoice, cx: &mut App) {
     Theme::apply(next, cx);
+    crate::menus::refresh(cx);
     let services = cx.global::<Services>();
     let core = services.core().clone();
     if core.settings().set_theme(stored(next)) {
