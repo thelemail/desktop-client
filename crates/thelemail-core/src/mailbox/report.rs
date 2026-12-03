@@ -6,6 +6,7 @@ use crate::api::messages::{self, ReportKind, ReportRequest};
 use crate::collections::rules::js_trim;
 
 use super::headers::original_headers;
+use super::{SystemFolder, Undo, Verb, act};
 
 const MAX_HEADER_BYTES: usize = 65536;
 const MAX_ADDRESS_UNITS: usize = 320;
@@ -96,4 +97,69 @@ pub async fn submit_report(
         }
         Err(err) => Err(err),
     }
+}
+
+pub async fn header_consent(core: &Arc<Core>, account_id: &str) -> Result<Option<bool>, ApiError> {
+    if core.account().settings(account_id).data().is_none() {
+        crate::account::load_settings(core, account_id).await;
+    }
+    core.account()
+        .settings(account_id)
+        .data()
+        .map(|s| s.privacy.share_spam_headers)
+        .ok_or(ApiError::Network)
+}
+
+pub async fn save_header_consent(
+    core: &Arc<Core>,
+    account_id: &str,
+    share: bool,
+) -> Result<(), ApiError> {
+    let Some(settings) = core.account().settings(account_id).data().cloned() else {
+        return Err(ApiError::Request);
+    };
+    let mut privacy = settings.privacy;
+    privacy.share_spam_headers = Some(share);
+    crate::account::persist_privacy(core, account_id, privacy).await
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Reported {
+    pub outcome: ReportOutcome,
+    pub moved: bool,
+    pub undo: Option<Undo>,
+}
+
+pub async fn report_and_spam(
+    core: &Arc<Core>,
+    account_id: &str,
+    message_id: &str,
+    kind: ReportKind,
+    include_headers: bool,
+) -> Result<Reported, ApiError> {
+    let row = core.mailbox().find_any(account_id, message_id);
+    let sender = include_headers
+        .then(|| row.as_ref().map(|r| r.from_addr.clone()))
+        .flatten();
+    let outcome = submit_report(
+        core,
+        account_id,
+        message_id,
+        kind,
+        include_headers,
+        sender.as_deref(),
+    )
+    .await?;
+    let already = row
+        .as_ref()
+        .is_some_and(|r| r.folder.is(SystemFolder::Spam));
+    let (moved, undo) = match act(core, account_id, message_id, Verb::Spam).await {
+        Ok(undo) => (true, undo.filter(|_| !already)),
+        Err(_) => (false, None),
+    };
+    Ok(Reported {
+        outcome,
+        moved,
+        undo,
+    })
 }
