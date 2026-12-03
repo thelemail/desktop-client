@@ -162,7 +162,6 @@ struct Session {
 pub struct Engine {
     next: u64,
     sessions: HashMap<u64, Session>,
-    tokenizer: bool,
 }
 
 const ORDER: [(Sort, &[(&str, bool)]); 3] = [
@@ -689,14 +688,10 @@ impl Engine {
     }
 
     fn ensure_tokenizer(&mut self, conn: &Connection) -> rusqlite::Result<()> {
-        if !self.tokenizer {
-            conn.execute_batch(
-                "CREATE VIRTUAL TABLE IF NOT EXISTS temp.tl_tokens USING fts5 (t, tokenize = 'unicode61 remove_diacritics 2');
-                 CREATE VIRTUAL TABLE IF NOT EXISTS temp.tl_tokens_v USING fts5vocab (temp, tl_tokens, instance);",
-            )?;
-            self.tokenizer = true;
-        }
-        Ok(())
+        conn.execute_batch(
+            "CREATE VIRTUAL TABLE IF NOT EXISTS temp.tl_tokens USING fts5 (t, tokenize = 'unicode61 remove_diacritics 2');
+             CREATE VIRTUAL TABLE IF NOT EXISTS temp.tl_tokens_v USING fts5vocab (temp, tl_tokens, instance);",
+        )
     }
 
     pub fn tokens(&mut self, conn: &Connection, text: &str) -> rusqlite::Result<Vec<String>> {
@@ -841,7 +836,22 @@ impl Engine {
         if session.invalid {
             return Err(PageError::Invalidated);
         }
-        rows(conn, session, index).map_err(|_| PageError::Closed)
+        rows(conn, session, index, PAGE_SIZE).map_err(|_| PageError::Closed)
+    }
+
+    pub fn top(
+        &mut self,
+        conn: &Connection,
+        id: u64,
+        limit: usize,
+    ) -> Result<Vec<ResultRow>, PageError> {
+        let Some(session) = self.sessions.get(&id) else {
+            return Err(PageError::Closed);
+        };
+        if session.invalid {
+            return Err(PageError::Invalidated);
+        }
+        rows(conn, session, 0, limit).map_err(|_| PageError::Closed)
     }
 
     pub fn groups(
@@ -1020,9 +1030,15 @@ fn groups(
     Ok(out)
 }
 
-fn rows(conn: &Connection, session: &Session, index: usize) -> rusqlite::Result<Vec<ResultRow>> {
+fn rows(
+    conn: &Connection,
+    session: &Session,
+    index: usize,
+    limit: usize,
+) -> rusqlite::Result<Vec<ResultRow>> {
     groups(conn, session, index)?
         .into_iter()
+        .take(limit)
         .map(|g| hydrate(conn, g, &session.highlights))
         .collect()
 }

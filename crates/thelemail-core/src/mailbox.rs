@@ -7,6 +7,7 @@ pub mod query;
 pub mod reader;
 mod realtime;
 pub mod row;
+mod searching;
 pub mod selection;
 pub mod sticky;
 mod stream;
@@ -23,7 +24,7 @@ pub use actions::{
     delete_forever, home_of, label, move_many, returns, undo, undo_many,
 };
 pub use load::{ensure_loaded, load_more, refresh, refresh_loaded, retry};
-pub use query::{MailFolder, PAGE_SIZE, SystemFolder, ViewQuery};
+pub use query::{MailFolder, PAGE_SIZE, SearchSpec, SystemFolder, ViewQuery};
 pub use realtime::apply_hint;
 pub use row::{Direction, MailRow, Patch};
 pub use stream::StreamSnapshot;
@@ -57,6 +58,7 @@ pub(crate) struct Book {
     pinned: Option<MailRow>,
     lookups: HashMap<String, watch::Receiver<Option<Lookup>>>,
     chains: HashMap<String, Arc<tokio::sync::Mutex<()>>>,
+    searches: HashMap<String, crate::search::SearchState>,
 }
 
 impl Book {
@@ -140,6 +142,9 @@ impl Book {
                     }
                 }
                 None => {
+                    if stream.query.is_search() {
+                        continue;
+                    }
                     let Some(detached) = &detached else {
                         continue;
                     };
@@ -238,6 +243,15 @@ impl Mailbox {
         })
         .flatten()
         .unwrap_or_default()
+    }
+
+    pub fn search_state(
+        &self,
+        account_id: &str,
+        query: &ViewQuery,
+    ) -> Option<crate::search::SearchState> {
+        self.read(account_id, |b| b.searches.get(&query.key()).cloned())
+            .flatten()
     }
 
     pub fn find(&self, account_id: &str, id: &str) -> Option<MailRow> {

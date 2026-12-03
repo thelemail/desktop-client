@@ -105,6 +105,12 @@ pub fn collection_id(raw: &str) -> Option<String> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct SearchSpec {
+    pub text: String,
+    pub relevance: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ViewQuery {
     pub folder: MailFolder,
     pub labels: Vec<String>,
@@ -113,6 +119,7 @@ pub struct ViewQuery {
     pub attach: bool,
     pub sort: Sort,
     pub direct: bool,
+    pub search: Option<SearchSpec>,
 }
 
 impl Default for ViewQuery {
@@ -136,6 +143,7 @@ impl ViewQuery {
             attach: false,
             sort: Sort::Newest,
             direct: false,
+            search: None,
         }
     }
 
@@ -152,9 +160,17 @@ impl ViewQuery {
             format!("L:{}", labels.join(",")),
         ]
         .join("|")
+            + &self
+                .search
+                .as_ref()
+                .map(|s| format!("|Q:{}:{}", if s.relevance { "r" } else { "d" }, s.text))
+                .unwrap_or_default()
     }
 
     fn fetch(&self) -> Option<Fetch> {
+        if self.search.is_some() {
+            return Some(Fetch::Threads);
+        }
         match self.folder {
             MailFolder::System(SystemFolder::Drafts | SystemFolder::Scheduled) => None,
             MailFolder::System(SystemFolder::Sent) => Some(Fetch::Messages),
@@ -174,7 +190,14 @@ impl ViewQuery {
         row.key(self.threaded())
     }
 
+    pub fn is_search(&self) -> bool {
+        self.search.is_some()
+    }
+
     pub fn params(&self) -> Option<ListParams> {
+        if self.search.is_some() {
+            return None;
+        }
         let mut params = ListParams {
             sort: self.sort,
             limit: PAGE_SIZE,
@@ -208,7 +231,8 @@ impl ViewQuery {
     }
 
     pub fn selector(&self) -> Option<MailSelector> {
-        if !self.threaded()
+        if self.search.is_some()
+            || !self.threaded()
             || matches!(
                 self.folder,
                 MailFolder::System(
@@ -245,6 +269,9 @@ impl ViewQuery {
     }
 
     pub fn matches(&self, row: &MailRow, subtree: &dyn Fn(&str) -> Vec<String>) -> bool {
+        if self.search.is_some() {
+            return true;
+        }
         let in_folder = match &self.folder {
             MailFolder::System(SystemFolder::Starred) => {
                 row.starred
@@ -290,6 +317,9 @@ impl ViewQuery {
     }
 
     pub fn mirror_view(&self, subtree: &dyn Fn(&str) -> Vec<String>) -> Option<MirrorView> {
+        if self.search.is_some() {
+            return None;
+        }
         let mut direction = None;
         let scope = match &self.folder {
             MailFolder::System(SystemFolder::Inbox) => ViewScope::State("inbox".into()),
