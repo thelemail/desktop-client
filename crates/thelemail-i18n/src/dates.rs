@@ -183,6 +183,13 @@ pub fn format_date_long(epoch_ms: i64, style: &DateStyle) -> String {
     }
 }
 
+pub fn format_month_short(epoch_ms: i64, style: &DateStyle) -> String {
+    let Some(at) = style.civil(epoch_ms) else {
+        return String::new();
+    };
+    format(style.locale.language_tag(), "MMM", at)
+}
+
 pub fn format_date_spelled(epoch_ms: i64, style: &DateStyle) -> String {
     let Some(at) = style.civil(epoch_ms) else {
         return String::new();

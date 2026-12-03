@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3922;
+pub const KEY_COUNT: usize = 3930;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10959,6 +10959,143 @@ pub fn desktop_find_previous() -> &'static str {
         Locale::De => "Vorheriger Treffer",
         Locale::Fr => "Résultat précédent",
         Locale::Pt => "Resultado anterior",
+    }
+}
+pub fn desktop_invite_repeats() -> &'static str {
+    match locale() {
+        Locale::En => "Repeats",
+        Locale::De => "Wiederholt sich",
+        Locale::Fr => "Se répète",
+        Locale::Pt => "Repete-se",
+    }
+}
+pub fn desktop_invite_repeats_daily(count: u64) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
+    match locale() {
+        Locale::En => match cardinal(Locale::En, count) {
+            Category::One => fill("Repeats daily", args),
+            _ => fill("Repeats every {count} days", args),
+        },
+        Locale::De => match cardinal(Locale::De, count) {
+            Category::One => fill("Wiederholt sich täglich", args),
+            _ => fill("Wiederholt sich alle {count} Tage", args),
+        },
+        Locale::Fr => match cardinal(Locale::Fr, count) {
+            Category::One => fill("Se répète chaque jour", args),
+            _ => fill("Se répète tous les {count} jours", args),
+        },
+        Locale::Pt => match cardinal(Locale::Pt, count) {
+            Category::One => fill("Repete-se todos os dias", args),
+            _ => fill("Repete-se a cada {count} dias", args),
+        },
+    }
+}
+pub fn desktop_invite_repeats_monthly(count: u64) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
+    match locale() {
+        Locale::En => match cardinal(Locale::En, count) {
+            Category::One => fill("Repeats monthly", args),
+            _ => fill("Repeats every {count} months", args),
+        },
+        Locale::De => match cardinal(Locale::De, count) {
+            Category::One => fill("Wiederholt sich monatlich", args),
+            _ => fill("Wiederholt sich alle {count} Monate", args),
+        },
+        Locale::Fr => match cardinal(Locale::Fr, count) {
+            Category::One => fill("Se répète chaque mois", args),
+            _ => fill("Se répète tous les {count} mois", args),
+        },
+        Locale::Pt => match cardinal(Locale::Pt, count) {
+            Category::One => fill("Repete-se todos os meses", args),
+            _ => fill("Repete-se a cada {count} meses", args),
+        },
+    }
+}
+pub fn desktop_invite_repeats_on(
+    rule: impl std::fmt::Display,
+    days: impl std::fmt::Display,
+) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("rule", &rule), ("days", &days)];
+    match locale() {
+        Locale::En => fill("{rule} on {days}", args),
+        Locale::De => fill("{rule} am {days}", args),
+        Locale::Fr => fill("{rule} le {days}", args),
+        Locale::Pt => fill("{rule}: {days}", args),
+    }
+}
+pub fn desktop_invite_repeats_times(count: u64, rule: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count), ("rule", &rule)];
+    match locale() {
+        Locale::En => match cardinal(Locale::En, count) {
+            Category::One => fill("{rule}, once", args),
+            _ => fill("{rule}, {count} times", args),
+        },
+        Locale::De => match cardinal(Locale::De, count) {
+            Category::One => fill("{rule}, einmal", args),
+            _ => fill("{rule}, {count}-mal", args),
+        },
+        Locale::Fr => match cardinal(Locale::Fr, count) {
+            Category::One => fill("{rule}, une fois", args),
+            _ => fill("{rule}, {count} fois", args),
+        },
+        Locale::Pt => match cardinal(Locale::Pt, count) {
+            Category::One => fill("{rule}, uma vez", args),
+            _ => fill("{rule}, {count} vezes", args),
+        },
+    }
+}
+pub fn desktop_invite_repeats_until(
+    rule: impl std::fmt::Display,
+    date: impl std::fmt::Display,
+) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("rule", &rule), ("date", &date)];
+    match locale() {
+        Locale::En => fill("{rule}, until {date}", args),
+        Locale::De => fill("{rule}, bis {date}", args),
+        Locale::Fr => fill("{rule}, jusqu’au {date}", args),
+        Locale::Pt => fill("{rule}, até {date}", args),
+    }
+}
+pub fn desktop_invite_repeats_weekly(count: u64) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
+    match locale() {
+        Locale::En => match cardinal(Locale::En, count) {
+            Category::One => fill("Repeats weekly", args),
+            _ => fill("Repeats every {count} weeks", args),
+        },
+        Locale::De => match cardinal(Locale::De, count) {
+            Category::One => fill("Wiederholt sich wöchentlich", args),
+            _ => fill("Wiederholt sich alle {count} Wochen", args),
+        },
+        Locale::Fr => match cardinal(Locale::Fr, count) {
+            Category::One => fill("Se répète chaque semaine", args),
+            _ => fill("Se répète toutes les {count} semaines", args),
+        },
+        Locale::Pt => match cardinal(Locale::Pt, count) {
+            Category::One => fill("Repete-se todas as semanas", args),
+            _ => fill("Repete-se a cada {count} semanas", args),
+        },
+    }
+}
+pub fn desktop_invite_repeats_yearly(count: u64) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
+    match locale() {
+        Locale::En => match cardinal(Locale::En, count) {
+            Category::One => fill("Repeats yearly", args),
+            _ => fill("Repeats every {count} years", args),
+        },
+        Locale::De => match cardinal(Locale::De, count) {
+            Category::One => fill("Wiederholt sich jährlich", args),
+            _ => fill("Wiederholt sich alle {count} Jahre", args),
+        },
+        Locale::Fr => match cardinal(Locale::Fr, count) {
+            Category::One => fill("Se répète chaque année", args),
+            _ => fill("Se répète tous les {count} ans", args),
+        },
+        Locale::Pt => match cardinal(Locale::Pt, count) {
+            Category::One => fill("Repete-se todos os anos", args),
+            _ => fill("Repete-se a cada {count} anos", args),
+        },
     }
 }
 pub fn desktop_leave_anyway() -> &'static str {

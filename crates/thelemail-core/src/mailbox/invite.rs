@@ -5,6 +5,8 @@ use jiff::Timestamp;
 use thelemail_mime::ical::{self, Attendee, Invite, Partstat, ReplyAnswer};
 use thelemail_mime::{CalendarPart, CalendarSource, Party};
 
+pub mod text;
+
 use crate::Core;
 use crate::api::messages;
 use crate::compose::contacts::own_addresses;
