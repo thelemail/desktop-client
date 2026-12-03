@@ -17,6 +17,7 @@ pub use windows as platform;
 
 const CHECK_EVERY_SECS: i64 = 6 * 60 * 60;
 const SNOOZE_SECS: i64 = 3 * 24 * 60 * 60;
+const STALLED_AFTER_SECS: i64 = 14 * 24 * 60 * 60;
 pub const NOTES_LIMIT: usize = 4000;
 
 const RELEASES_URL: &str = "https://github.com/thelemail/desktop-client/releases";
@@ -49,6 +50,18 @@ struct Persisted {
     last_check: Option<i64>,
     #[serde(default)]
     last_failure: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    manifest_clock: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    manifest_contact: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    manifest_refused: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Notice {
+    Refused(&'static str),
+    Stalled,
 }
 
 impl Persisted {
@@ -65,6 +78,38 @@ impl Persisted {
     fn snooze(&mut self, version: &str, now: i64) {
         self.snoozed_version = Some(version.to_owned());
         self.snoozed_until = Some(now + SNOOZE_SECS);
+    }
+
+    fn stalled(&self) -> bool {
+        match (self.manifest_clock, self.manifest_contact) {
+            (Some(since), Some(contact)) => contact - since >= STALLED_AFTER_SECS,
+            _ => false,
+        }
+    }
+
+    fn manifest_checked(
+        &mut self,
+        refusal: Option<&manifest::Refusal>,
+        now: i64,
+    ) -> Option<Notice> {
+        let Some(refusal) = refusal else {
+            self.manifest_clock = Some(now);
+            self.manifest_contact = Some(now);
+            self.manifest_refused = None;
+            return None;
+        };
+        if !refusal.reached_host() {
+            return None;
+        }
+        self.manifest_clock.get_or_insert(now);
+        self.manifest_contact = Some(now);
+        if let manifest::Refusal::Integrity(code) = refusal
+            && self.manifest_refused.as_deref() != Some(*code)
+        {
+            self.manifest_refused = Some((*code).to_owned());
+            return Some(Notice::Refused(code));
+        }
+        None
     }
 }
 
@@ -97,6 +142,21 @@ pub struct Available {
     pub release_url: String,
 }
 
+impl Available {
+    pub fn from_manifest(verified: &thelemail_release::manifest::Verified) -> Self {
+        let manifest = &verified.manifest;
+        Self {
+            version: manifest.version.clone(),
+            notes: manifest
+                .notes
+                .as_deref()
+                .map(|notes| notes.chars().take(NOTES_LIMIT).collect()),
+            published_at: Some(manifest.pub_date.clone()),
+            release_url: release_url(&manifest.version),
+        }
+    }
+}
+
 pub fn release_url(version: &str) -> String {
     format!("{RELEASES_URL}/tag/v{version}")
 }
@@ -116,6 +176,8 @@ pub struct Status {
     pub installing: bool,
     pub blocked: Option<&'static str>,
     pub releases_url: String,
+    pub check_stalled: bool,
+    pub manifest_refused: Option<String>,
 }
 
 pub struct Updates {
@@ -123,6 +185,7 @@ pub struct Updates {
     persisted: Mutex<Persisted>,
     offered: Mutex<Option<Available>>,
     announced: Mutex<Option<String>>,
+    stall_announced: AtomicBool,
     installing: AtomicBool,
 }
 
@@ -134,6 +197,7 @@ impl Updates {
             path,
             offered: Mutex::default(),
             announced: Mutex::default(),
+            stall_announced: AtomicBool::new(false),
             installing: AtomicBool::new(false),
         }
     }
@@ -173,6 +237,23 @@ impl Updates {
         if !self.installing() {
             *self.offered.lock().expect("updates offer") = found;
         }
+    }
+
+    pub fn manifest_checked(&self, refusal: Option<&manifest::Refusal>) -> Option<Notice> {
+        let now = now_unix();
+        let mut notice = None;
+        let mut stalled = false;
+        self.change(|p| {
+            notice = p.manifest_checked(refusal, now);
+            stalled = p.stalled();
+        });
+        if !stalled {
+            self.stall_announced.store(false, Ordering::SeqCst);
+        }
+        notice.or_else(|| {
+            (stalled && !self.stall_announced.swap(true, Ordering::SeqCst))
+                .then_some(Notice::Stalled)
+        })
     }
 
     pub fn announcement(&self) -> Option<Available> {
@@ -218,7 +299,9 @@ impl Updates {
     pub fn status(&self) -> Status {
         let persisted = self.persisted();
         let offered = self.offered();
+        let check_stalled = persisted.stalled();
         Status {
+            check_stalled,
             current_version: env!("CARGO_PKG_VERSION").to_owned(),
             snoozed: offered
                 .as_ref()
@@ -229,6 +312,7 @@ impl Updates {
             installing: self.installing(),
             blocked: blocked(),
             releases_url: RELEASES_URL.to_owned(),
+            manifest_refused: persisted.manifest_refused,
         }
     }
 }
@@ -346,6 +430,107 @@ mod tests {
             written,
             "the file must round-trip in the 0.24.x layout"
         );
+    }
+
+    fn reached(code: &'static str) -> manifest::Refusal {
+        manifest::Refusal::Integrity(code)
+    }
+
+    #[test]
+    fn a_refused_manifest_is_reported_once_per_reason() {
+        let mut p = Persisted::default();
+        assert_eq!(
+            p.manifest_checked(Some(&reached("signature")), 100),
+            Some(Notice::Refused("signature"))
+        );
+        assert_eq!(p.manifest_checked(Some(&reached("signature")), 200), None);
+        assert_eq!(
+            p.manifest_checked(Some(&reached("unsigned")), 300),
+            Some(Notice::Refused("unsigned"))
+        );
+        assert_eq!(p.manifest_checked(None, 400), None);
+        assert_eq!(p.manifest_refused, None);
+        assert_eq!(
+            p.manifest_checked(Some(&reached("unsigned")), 500),
+            Some(Notice::Refused("unsigned")),
+            "a valid manifest in between resets the report"
+        );
+    }
+
+    #[test]
+    fn checks_stall_after_fourteen_days_of_reaching_the_host_without_a_valid_manifest() {
+        let mut p = Persisted::default();
+        let day = 24 * 60 * 60;
+        p.manifest_checked(None, 0);
+        p.manifest_checked(Some(&manifest::Refusal::Status(503)), 13 * day);
+        assert!(!p.stalled());
+        p.manifest_checked(Some(&manifest::Refusal::Status(503)), 14 * day);
+        assert!(p.stalled());
+        p.manifest_checked(None, 15 * day);
+        assert!(!p.stalled(), "a valid manifest clears the stall");
+    }
+
+    #[test]
+    fn time_offline_never_counts_toward_a_stall() {
+        let mut p = Persisted::default();
+        let day = 24 * 60 * 60;
+        p.manifest_checked(None, 0);
+        for d in 1..40 {
+            assert_eq!(
+                p.manifest_checked(Some(&manifest::Refusal::Network("offline".into())), d * day),
+                None
+            );
+            p.manifest_checked(Some(&manifest::Refusal::Local("locked".into())), d * day);
+        }
+        assert!(!p.stalled());
+    }
+
+    #[test]
+    fn a_first_install_that_never_sees_a_valid_manifest_still_stalls() {
+        let mut p = Persisted::default();
+        let day = 24 * 60 * 60;
+        p.manifest_checked(Some(&reached("signature")), day);
+        assert!(!p.stalled());
+        p.manifest_checked(Some(&reached("signature")), 15 * day);
+        assert!(p.stalled());
+    }
+
+    #[test]
+    fn the_stall_notice_is_announced_once_until_it_clears() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let updates = Updates::new(dir.path());
+        updates.change(|p| {
+            p.manifest_clock = Some(0);
+            p.manifest_contact = Some(0);
+        });
+        let failed = manifest::Refusal::Status(500);
+        assert_eq!(
+            updates.manifest_checked(Some(&failed)),
+            Some(Notice::Stalled)
+        );
+        assert_eq!(updates.manifest_checked(Some(&failed)), None);
+        assert!(updates.status().check_stalled);
+        assert_eq!(updates.manifest_checked(None), None);
+        assert!(!updates.status().check_stalled);
+    }
+
+    #[test]
+    fn notes_from_a_manifest_stay_plain_text_and_bounded() {
+        let body = serde_json::json!({
+            "version": "0.25.0",
+            "notes": format!("<script>x</script>{}", "a".repeat(NOTES_LIMIT * 2)),
+            "pub_date": "2026-12-01T10:00:00Z",
+            "channel": "stable",
+            "platforms": {"darwin-aarch64": {"url": "https://github.com/x", "signature": "c2ln", "sha256": "a".repeat(64), "size": 1}}
+        });
+        let verified =
+            thelemail_release::manifest::parse(&serde_json::to_vec(&body).expect("json"))
+                .expect("parses");
+        let offer = Available::from_manifest(&verified);
+        let notes = offer.notes.expect("notes");
+        assert!(notes.starts_with("<script>x</script>"));
+        assert_eq!(notes.chars().count(), NOTES_LIMIT);
+        assert_eq!(offer.release_url, release_url("0.25.0"));
     }
 
     fn offer(version: &str) -> Available {
