@@ -11,7 +11,7 @@ use thelemail_ui::tokens::ColorToken;
 use crate::gate::Gate;
 use crate::services::Services;
 
-const RECENT_DAYS: u64 = 90;
+pub const RECENT_DAYS: u64 = 90;
 const DAY: u64 = 86_400;
 
 pub fn floor_for(days: Option<u64>, now: SystemTime) -> String {
@@ -25,6 +25,25 @@ pub fn floor_for(days: Option<u64>, now: SystemTime) -> String {
         .map(|d| d.as_secs())
         .unwrap_or_default();
     civil_date(since / DAY)
+}
+
+pub fn date_millis(date: &str) -> Option<i64> {
+    let mut parts = date.splitn(3, '-').map(str::parse::<i64>);
+    let (Some(Ok(year)), Some(Ok(month)), Some(Ok(day))) =
+        (parts.next(), parts.next(), parts.next())
+    else {
+        return None;
+    };
+    if !(1..=12).contains(&month) || !(1..=31).contains(&day) {
+        return None;
+    }
+    let y = if month <= 2 { year - 1 } else { year };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let mp = (month + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + day - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    Some((era * 146_097 + doe - 719_468) * DAY as i64 * 1000)
 }
 
 fn civil_date(days: u64) -> String {
@@ -119,7 +138,7 @@ fn save(
     let id = account_id.clone();
     cx.spawn(async move |cx| {
         let saved = runtime
-            .spawn_blocking(move || core.mirror().set_date_floor(&id, Some(&floor)))
+            .spawn(thelemail_core::mirror::change_scope(core, id, floor))
             .await
             .map_err(|e| e.to_string())
             .and_then(|r| r);
@@ -148,6 +167,14 @@ mod tests {
         let now = SystemTime::UNIX_EPOCH + Duration::from_secs(1_764_460_800);
         assert_eq!(floor_for(Some(90), now), "2025-09-01");
         assert_eq!(floor_for(None, now), "all");
+    }
+
+    #[test]
+    fn a_floor_date_reads_back_as_its_utc_midnight() {
+        assert_eq!(date_millis("1970-01-01"), Some(0));
+        assert_eq!(date_millis("2024-02-29"), Some(19_782 * 86_400_000));
+        assert_eq!(date_millis("all"), None);
+        assert_eq!(date_millis("2024-13-01"), None);
     }
 
     #[test]

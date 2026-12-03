@@ -31,12 +31,13 @@ use crate::mirror_scope::ScopePrompt;
 #[cfg(debug_assertions)]
 use crate::motion_gallery::MotionGallery;
 use crate::nav::{Navigator, navigator};
+use crate::offline_scope::{self, OfflineSection};
 #[cfg(debug_assertions)]
 use crate::overlay_gallery::OverlayGallery;
 use crate::reauth::Reauth;
 use crate::recover::{self, Recover};
 use crate::recovery_page::{self, RecoveryPage};
-use crate::router::{AccountPage, AuthPage, Route};
+use crate::router::{AccountPage, AuthPage, Route, SettingsSection};
 #[cfg(debug_assertions)]
 use crate::router::{DebugPage, GalleryTab};
 use crate::screens;
@@ -61,6 +62,7 @@ pub struct Shell {
     scope: Entity<ScopePrompt>,
     switcher: Option<Entity<AccountSwitcher>>,
     mail: Option<Entity<MailShell>>,
+    offline: Option<Entity<OfflineSection>>,
     mail_timed: bool,
     timed: Option<u64>,
     frame: FrameSaver,
@@ -122,6 +124,7 @@ impl Shell {
             scope,
             switcher: None,
             mail: None,
+            offline: None,
             mail_timed: false,
             timed: None,
             frame: FrameSaver::default(),
@@ -381,10 +384,38 @@ impl Render for Shell {
                 }
             };
             shell.into_any_element()
+        } else if let (
+            Route::Account {
+                page: AccountPage::Settings(SettingsSection::Offline),
+                ..
+            },
+            Some(account_id),
+        ) = (&route, self.gate.read(cx).active().map(str::to_string))
+        {
+            self.chooser = None;
+            let section = match &self.offline {
+                Some(section) if section.read(cx).is_for(&account_id) => section.clone(),
+                _ => {
+                    let section = offline_scope::new(account_id, cx);
+                    self.offline = Some(section.clone());
+                    section
+                }
+            };
+            section.into_any_element()
         } else {
             self.chooser = None;
             screens::render(&route, cx)
         };
+        let on_offline = matches!(
+            &route,
+            Route::Account {
+                page: AccountPage::Settings(SettingsSection::Offline),
+                ..
+            }
+        );
+        if !on_offline || phase != Phase::Open {
+            self.offline = None;
+        }
         if !screens::is_mail(&route) || phase != Phase::Open {
             self.mail = None;
         }

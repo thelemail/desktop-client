@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3933;
+pub const KEY_COUNT: usize = 3939;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11350,6 +11350,67 @@ pub fn desktop_notify_new_message() -> &'static str {
         Locale::De => "Neue Nachricht",
         Locale::Fr => "Nouveau message",
         Locale::Pt => "Nova mensagem",
+    }
+}
+pub fn desktop_offline_body() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Choose which messages this device keeps for reading and searching without a connection. Older messages still open while you’re online."
+        }
+        Locale::De => {
+            "Wähle, welche Nachrichten dieses Gerät zum Lesen und Suchen ohne Verbindung behält. Ältere Nachrichten lassen sich online weiterhin öffnen."
+        }
+        Locale::Fr => {
+            "Choisissez les messages que cet appareil conserve pour la lecture et la recherche sans connexion. Les messages plus anciens restent accessibles en ligne."
+        }
+        Locale::Pt => {
+            "Escolha que mensagens este dispositivo guarda para ler e pesquisar sem ligação. As mensagens mais antigas continuam a abrir quando está online."
+        }
+    }
+}
+pub fn desktop_offline_downloading(
+    done: impl std::fmt::Display,
+    total: impl std::fmt::Display,
+) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("done", &done), ("total", &total)];
+    match locale() {
+        Locale::En => fill("Downloading messages, {done} of {total}", args),
+        Locale::De => fill("Nachrichten werden geladen, {done} von {total}", args),
+        Locale::Fr => fill("Téléchargement des messages, {done} sur {total}", args),
+        Locale::Pt => fill("A transferir mensagens, {done} de {total}", args),
+    }
+}
+pub fn desktop_offline_save_failed() -> &'static str {
+    match locale() {
+        Locale::En => "Couldn’t change offline mail. Try again.",
+        Locale::De => "Offline-Mail konnte nicht geändert werden. Versuch es noch einmal.",
+        Locale::Fr => "Impossible de modifier le courrier hors ligne. Réessayez.",
+        Locale::Pt => "Não foi possível alterar o correio offline. Tente novamente.",
+    }
+}
+pub fn desktop_offline_since(date: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("date", &date)];
+    match locale() {
+        Locale::En => fill("Kept since {date}", args),
+        Locale::De => fill("Gespeichert seit {date}", args),
+        Locale::Fr => fill("Conservés depuis le {date}", args),
+        Locale::Pt => fill("Guardadas desde {date}", args),
+    }
+}
+pub fn desktop_offline_sync_failed() -> &'static str {
+    match locale() {
+        Locale::En => "Some messages couldn’t be downloaded.",
+        Locale::De => "Einige Nachrichten konnten nicht geladen werden.",
+        Locale::Fr => "Certains messages n’ont pas pu être téléchargés.",
+        Locale::Pt => "Não foi possível transferir algumas mensagens.",
+    }
+}
+pub fn desktop_offline_title() -> &'static str {
+    match locale() {
+        Locale::En => "Offline mail",
+        Locale::De => "Offline-Mail",
+        Locale::Fr => "Courrier hors ligne",
+        Locale::Pt => "Correio offline",
     }
 }
 pub fn desktop_print_date() -> &'static str {
