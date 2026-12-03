@@ -1,7 +1,12 @@
 pub mod analysis;
+pub mod compile;
+pub mod engine;
 pub mod excerpt;
 pub mod functions;
+pub mod history;
 pub mod query;
+pub mod schema;
 pub mod suggest;
 pub mod text;
 pub mod types;
+pub mod writer;
