@@ -1,5 +1,6 @@
 #[cfg(test)]
 mod interop;
+pub mod ops;
 pub mod picker;
 pub mod rules;
 pub mod seal;
@@ -54,10 +55,17 @@ impl Collections {
         kind: CollectionKind,
     ) -> Option<Vec<tree::CollectionEntry>> {
         self.store.data(account_id)?;
+        Some(tree::order_tree(&self.nodes(account_id, kind)))
+    }
+
+    pub(crate) fn nodes(
+        &self,
+        account_id: &str,
+        kind: CollectionKind,
+    ) -> Vec<tree::CollectionNode> {
         let opened = self.opened.lock().expect("opened");
         let names = opened.get(account_id);
-        let nodes: Vec<tree::CollectionNode> = self
-            .live(account_id)
+        self.live(account_id)
             .into_iter()
             .filter(|c| c.kind == kind)
             .map(|c| {
@@ -65,19 +73,56 @@ impl Collections {
                     .and_then(|n| n.get(&c.id))
                     .filter(|(sealed, _)| *sealed == c.sealed_meta)
                     .and_then(|(_, meta)| meta.clone());
-                tree::CollectionNode {
-                    sealed: meta.is_none(),
-                    name: meta.as_ref().map(|m| m.name.clone()).unwrap_or_default(),
-                    color: meta.as_ref().and_then(|m| m.color.clone()),
-                    favorite: meta.as_ref().is_some_and(|m| m.favorite),
-                    id: c.id,
-                    kind: c.kind,
-                    parent_id: c.parent_id,
-                    position: c.position,
-                }
+                node_from(c, meta.as_ref())
             })
-            .collect();
-        Some(tree::order_tree(&nodes))
+            .collect()
+    }
+
+    pub(crate) fn record(&self, account_id: &str, id: &str) -> Option<CollectionRecord> {
+        self.live(account_id).into_iter().find(|c| c.id == id)
+    }
+
+    pub(crate) fn meta(&self, account_id: &str, record: &CollectionRecord) -> Option<seal::Meta> {
+        self.opened
+            .lock()
+            .expect("opened")
+            .get(account_id)
+            .and_then(|n| n.get(&record.id))
+            .filter(|(sealed, _)| *sealed == record.sealed_meta)
+            .and_then(|(_, meta)| meta.clone())
+    }
+
+    pub(crate) fn put(&self, account_id: &str, record: CollectionRecord, meta: Option<seal::Meta>) {
+        if let Some(meta) = meta {
+            self.opened
+                .lock()
+                .expect("opened")
+                .entry(account_id.to_owned())
+                .or_default()
+                .insert(record.id.clone(), (record.sealed_meta.clone(), Some(meta)));
+        }
+        self.store.update(account_id, |list| {
+            match list.collections.iter_mut().find(|c| c.id == record.id) {
+                Some(slot) => *slot = record,
+                None => list.collections.push(record),
+            }
+        });
+    }
+
+    pub(crate) fn drop_record(&self, account_id: &str, id: &str) {
+        self.store
+            .update(account_id, |list| list.collections.retain(|c| c.id != id));
+        if let Some(names) = self.opened.lock().expect("opened").get_mut(account_id) {
+            names.remove(id);
+        }
+    }
+
+    pub(crate) fn snapshot(&self, account_id: &str) -> Option<CollectionList> {
+        self.store.data(account_id)
+    }
+
+    pub(crate) fn restore_snapshot(&self, account_id: &str, list: CollectionList) {
+        self.store.update(account_id, |current| *current = list);
     }
 
     pub fn favorites(&self, account_id: &str) -> Option<Vec<tree::CollectionEntry>> {
@@ -145,6 +190,19 @@ impl Collections {
     }
 }
 
+pub(crate) fn node_from(c: CollectionRecord, meta: Option<&seal::Meta>) -> tree::CollectionNode {
+    tree::CollectionNode {
+        sealed: meta.is_none(),
+        name: meta.map(|m| m.name.clone()).unwrap_or_default(),
+        color: meta.and_then(|m| m.color.clone()),
+        favorite: meta.is_some_and(|m| m.favorite),
+        id: c.id,
+        kind: c.kind,
+        parent_id: c.parent_id,
+        position: c.position,
+    }
+}
+
 pub fn subtree_ids(nodes: &[CollectionRecord], id: &str) -> Vec<String> {
     tree::subtree_ids(
         nodes
@@ -176,6 +234,18 @@ pub async fn load(core: &Arc<Core>, account_id: &str) {
             account_id: account_id.to_owned(),
         });
     }
+}
+
+pub(crate) async fn settle(core: &Arc<Core>, account_id: &str) {
+    core.emit(CoreEvent::CollectionsChanged {
+        account_id: account_id.to_owned(),
+    });
+    let Some(list) = core.collections().snapshot(account_id) else {
+        return;
+    };
+    let saving = core.clone();
+    let id = account_id.to_owned();
+    let _ = tokio::task::spawn_blocking(move || persist(&saving, &id, &list)).await;
 }
 
 fn persist(core: &Core, account_id: &str, list: &CollectionList) {

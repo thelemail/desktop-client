@@ -3,10 +3,10 @@ use std::time::{Duration, Instant};
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
-    AnyElement, App, AppContext, Context, ElementId, Entity, FocusHandle, FontWeight,
-    InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render, Role, SharedString,
-    StatefulInteractiveElement, Styled, Subscription, Transformation, WeakEntity, Window, div, px,
-    radians, relative,
+    AnyElement, App, AppContext, Context, DispatchPhase, DragMoveEvent, ElementId, Entity,
+    FocusHandle, FontWeight, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render,
+    Role, SharedString, StatefulInteractiveElement, Styled, Subscription, Transformation,
+    WeakEntity, Window, accesskit, canvas, div, px, radians, relative,
 };
 use thelemail_core::account::settings::{MailSidebar, SidebarSection};
 use thelemail_core::api::collections::CollectionKind;
@@ -17,6 +17,7 @@ use thelemail_core::collections::tree::{
 };
 use thelemail_core::{CoreEvent, account, collections};
 use thelemail_i18n::m;
+use thelemail_ui::a11y::A11yStateExt as _;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::field::{FieldSize, SearchField};
 use thelemail_ui::icons::{Icon, IconName};
@@ -24,7 +25,7 @@ use thelemail_ui::layout::nav_is_drawer;
 use thelemail_ui::load_state::indicator;
 use thelemail_ui::mail_chip::collection_color;
 use thelemail_ui::motion::{EASE, FAST, Spec, animate};
-use thelemail_ui::overlay::{Align, ContextMenu, DropdownMenu, MenuEntry, MenuItem, Placement};
+use thelemail_ui::overlay::{Align, ContextMenu, DropdownMenu, Placement, Popover};
 use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::skeleton::Skeleton;
 use thelemail_ui::state::{INDICATOR_MIN, Resource};
@@ -32,16 +33,28 @@ use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_XS};
 use thelemail_ui::tree_row::{Leading, TreeRow};
 
+mod actions;
+mod create;
+pub mod dialogs;
+mod drag;
+mod menu;
+mod text;
+
+use self::create::CreateForm;
+use self::dialogs::{DeleteDialog, EditDialog, MoveDialog};
+use self::drag::{CollectionDrag, Dragging};
 use super::MailShell;
 use crate::bridge::{Hub, HubEvent};
 use crate::nav::navigator;
-use crate::router::{AccountPage, MailFolder, MailQuery, Route, SettingsSection};
+use crate::router::{AccountPage, MailFolder, MailQuery, Route};
 use crate::services::Services;
 
 const FILTER_THRESHOLD: usize = 12;
 const TYPEAHEAD: Duration = Duration::from_millis(600);
 const MENU_WIDTH: f32 = 240.0;
 const FLIP: Spec = Spec::new(FAST, EASE);
+const CREATE_WIDTH: f32 = 280.0;
+const DIALOG_LINGER: Duration = Duration::from_millis(400);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum Sec {
@@ -84,6 +97,8 @@ enum Load {
 }
 
 struct Model {
+    raw_folders: Vec<CollectionEntry>,
+    raw_labels: Vec<CollectionEntry>,
     folders: Vec<CollectionEntry>,
     labels: Vec<CollectionEntry>,
     favorites: Vec<CollectionEntry>,
@@ -109,6 +124,44 @@ impl Model {
     fn all(&self) -> impl Iterator<Item = &CollectionEntry> {
         self.folders.iter().chain(self.labels.iter())
     }
+
+    fn full(&self, kind: &CollectionKind) -> &[CollectionEntry] {
+        match kind {
+            CollectionKind::Label => &self.raw_labels,
+            _ => &self.raw_folders,
+        }
+    }
+}
+
+enum Dialog {
+    Edit(Entity<EditDialog>),
+    Move(Entity<MoveDialog>),
+    Delete(Entity<DeleteDialog>),
+}
+
+impl Dialog {
+    fn element(&self) -> AnyElement {
+        match self {
+            Self::Edit(view) => view.clone().into_any_element(),
+            Self::Move(view) => view.clone().into_any_element(),
+            Self::Delete(view) => view.clone().into_any_element(),
+        }
+    }
+
+    fn id(&self) -> gpui_kit::EntityId {
+        match self {
+            Self::Edit(view) => view.entity_id(),
+            Self::Move(view) => view.entity_id(),
+            Self::Delete(view) => view.entity_id(),
+        }
+    }
+}
+
+struct Creating {
+    sec: Sec,
+    row: String,
+    form: Entity<CreateForm>,
+    _sub: Subscription,
 }
 
 #[derive(Clone)]
@@ -148,6 +201,13 @@ pub struct CollectionsPane {
     typed: String,
     typed_at: Option<Instant>,
     menu_for: Option<(Sec, String)>,
+    drag: Option<Dragging>,
+    dialog: Option<Dialog>,
+    dialog_subs: Vec<Subscription>,
+    creating: Option<Creating>,
+    settled: Option<(String, u64)>,
+    spoken: Option<(String, u64)>,
+    seq: u64,
     _events: Vec<Subscription>,
 }
 
@@ -202,6 +262,13 @@ impl CollectionsPane {
             typed: String::new(),
             typed_at: None,
             menu_for: None,
+            drag: None,
+            dialog: None,
+            dialog_subs: Vec::new(),
+            creating: None,
+            settled: None,
+            spoken: None,
+            seq: 0,
             _events: vec![typing, core],
         }
     }
@@ -220,8 +287,8 @@ impl CollectionsPane {
             .chain(raw_labels.iter())
             .map(|e| e.node.id.clone())
             .collect();
-        let folders = without_sealed(raw_folders);
-        let labels = without_sealed(raw_labels);
+        let folders = without_sealed(raw_folders.clone());
+        let labels = without_sealed(raw_labels.clone());
         let favorites = store.favorites(&self.account_id).unwrap_or_default();
         let parents: HashSet<String> = folders
             .iter()
@@ -279,6 +346,8 @@ impl CollectionsPane {
             .chain(self.revealed.iter().cloned())
             .collect();
         Model {
+            raw_folders,
+            raw_labels,
             folders,
             labels,
             favorites,
@@ -442,6 +511,34 @@ impl CollectionsPane {
         cx.notify();
     }
 
+    fn settle(&mut self, id: &str) {
+        self.seq += 1;
+        self.settled = Some((id.to_owned(), self.seq));
+    }
+
+    fn announce(&mut self, text: String, cx: &mut Context<Self>) {
+        self.seq += 1;
+        self.spoken = Some((text, self.seq));
+        cx.notify();
+    }
+
+    fn dialog_closed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(id) = self.dialog.as_ref().map(Dialog::id) else {
+            return;
+        };
+        cx.spawn_in(window, async move |this, cx| {
+            cx.background_executor().timer(DIALOG_LINGER).await;
+            let _ = this.update(cx, |this, cx| {
+                if this.dialog.as_ref().map(Dialog::id) == Some(id) {
+                    this.dialog = None;
+                    this.dialog_subs.clear();
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
+
     fn open(&mut self, entry: &CollectionEntry, direct: bool, cx: &mut Context<Self>) {
         let folder = match entry.node.kind {
             CollectionKind::Label => MailFolder::Label(entry.node.id.clone()),
@@ -486,6 +583,23 @@ impl CollectionsPane {
         };
         let stroke = &event.keystroke;
         let mods = &stroke.modifiers;
+        let lift = match stroke.key.as_str() {
+            "up" => Some(-1),
+            "down" => Some(1),
+            _ => None,
+        };
+        if mods.alt
+            && mods.shift
+            && !mods.control
+            && !mods.platform
+            && let Some(delta) = lift
+        {
+            cx.stop_propagation();
+            window.prevent_default();
+            let entry = rows[i].entry.clone();
+            self.shift(sec, &entry, delta, window, cx);
+            return;
+        }
         if mods.alt || mods.control || mods.platform {
             return;
         }
@@ -607,71 +721,6 @@ impl CollectionsPane {
         }
     }
 
-    fn menu_entries(&self, row: &Row, model: &Model, cx: &mut Context<Self>) -> Vec<MenuEntry> {
-        let entry = row.entry.clone();
-        let has_kids = model.parents.contains(&entry.node.id);
-        let this = cx.entity().downgrade();
-        let mut out = vec![MenuEntry::title(entry.path.clone())];
-        if has_kids {
-            let open = entry.clone();
-            let weak = this.clone();
-            out.push(
-                MenuItem::new(match entry.node.kind {
-                    CollectionKind::Label => m::mail_view_only_label(),
-                    _ => m::mail_view_only_folder(),
-                })
-                .icon(IconName::FolderArrowDown)
-                .on_select(move |_, cx| {
-                    weak.update(cx, |this, cx| this.open(&open, true, cx)).ok();
-                })
-                .into(),
-            );
-            let ids = self.subtree_parents(&entry.node.id, model, cx);
-            for (open, label, icon) in [
-                (true, m::mail_sidebar_expand_all(), IconName::ListTree),
-                (
-                    false,
-                    m::mail_sidebar_collapse_all(),
-                    IconName::ListDropdown,
-                ),
-            ] {
-                let ids = ids.clone();
-                let weak = this.clone();
-                out.push(
-                    MenuItem::new(label)
-                        .icon(icon)
-                        .on_select(move |_, cx| {
-                            weak.update(cx, |this, cx| this.set_expanded(&ids, open, cx))
-                                .ok();
-                        })
-                        .into(),
-                );
-            }
-        }
-        out.push(MenuEntry::Separator);
-        let slot = self.slot;
-        let shell = self.shell.clone();
-        out.push(
-            MenuItem::new(m::mail_collection_manage())
-                .icon(IconName::Sliders)
-                .on_select(move |_, cx| {
-                    shell
-                        .update(cx, |shell, cx| {
-                            shell.open_route(
-                                Route::Account {
-                                    slot,
-                                    page: AccountPage::Settings(SettingsSection::Collections),
-                                },
-                                cx,
-                            )
-                        })
-                        .ok();
-                })
-                .into(),
-        );
-        out
-    }
-
     fn render_row(&mut self, tree: &Tree, index: usize, cx: &mut Context<Self>) -> AnyElement {
         let Tree {
             sec,
@@ -720,7 +769,7 @@ impl CollectionsPane {
             e.depth
         };
         let key = format!("ctree-{}-{id}", sec.slug());
-        let entries = self.menu_entries(row, model, cx);
+        let entries = self.menu_entries(sec, row, model, cx);
         let held = self.menu_for.as_ref() == Some(&(sec, id.clone()));
         let this = cx.entity().downgrade();
         let menu_id = id.clone();
@@ -773,6 +822,14 @@ impl CollectionsPane {
         .touch(touch)
         .tab_stop(tab == Some(index))
         .held(held)
+        .dragging(self.is_dragged(sec, &id))
+        .drop_mark(self.drop_mark(sec, &id))
+        .settle(
+            self.settled
+                .as_ref()
+                .filter(|(s, _)| *s == id)
+                .map(|(_, token)| *token),
+        )
         .trailing(more)
         .theme(theme)
         .on_click(move |_, _, cx| {
@@ -797,10 +854,50 @@ impl CollectionsPane {
                         .ok();
                 });
         }
-        ContextMenu::new(SharedString::from(format!("{key}-menu")), tree_row)
+        let held_by = cx.entity().downgrade();
+        let held_id = id.clone();
+        let element = ContextMenu::new(SharedString::from(format!("{key}-menu")), tree_row)
             .width(MENU_WIDTH)
             .theme(theme)
             .entries(entries)
+            .on_toggle(move |open, _, cx| {
+                let id = held_id.clone();
+                held_by
+                    .update(cx, |this, cx| {
+                        this.menu_for = open.then_some((sec, id));
+                        cx.notify();
+                    })
+                    .ok();
+            })
+            .into_any_element();
+        let element = self.draggable(sec, rows, index, theme, element, cx);
+        let Some(form) = self
+            .creating
+            .as_ref()
+            .filter(|c| c.sec == sec && c.row == id)
+            .map(|c| c.form.clone())
+        else {
+            return element;
+        };
+        let closer = cx.entity().downgrade();
+        Popover::new(SharedString::from(format!("{key}-create")))
+            .open(true, move |open, window, cx| {
+                if !open {
+                    closer
+                        .update(cx, |this, cx| this.cancel_create(window, cx))
+                        .ok();
+                }
+            })
+            .placement(Placement::Bottom)
+            .align(Align::Start)
+            .width(CREATE_WIDTH)
+            .label(match e.node.kind {
+                CollectionKind::Label => m::mail_sidebar_new_sublabel(),
+                _ => m::mail_sidebar_new_subfolder(),
+            })
+            .theme(theme)
+            .trigger(move |_, _, _| element)
+            .content(move |_| div().p(px(12.0)).child(form))
             .into_any_element()
     }
 
@@ -826,9 +923,16 @@ impl CollectionsPane {
         let children: Vec<AnyElement> = (0..rows.len())
             .map(|ix| self.render_row(&tree, ix, cx))
             .collect();
+        let leave = cx.entity().downgrade();
         div()
             .id(SharedString::from(format!("ctree-{}", sec.slug())))
             .key_context("CollectionTree")
+            .on_drag_move::<CollectionDrag>(move |event: &DragMoveEvent<CollectionDrag>, _, cx| {
+                if event.bounds.contains(&event.event.position) {
+                    return;
+                }
+                leave.update(cx, |this, cx| this.leave_drag(sec, cx)).ok();
+            })
             .flex()
             .flex_col()
             .role(Role::Tree)
@@ -970,6 +1074,7 @@ impl CollectionsPane {
 impl Render for CollectionsPane {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.tokens();
+        self.sweep_drag(cx);
         let touch = nav_is_drawer(f32::from(window.viewport_size().width));
         let model = self.model(cx);
         let wait = indicator(
@@ -1032,11 +1137,52 @@ impl Render for CollectionsPane {
                         .theme(theme),
                 )
         });
+        let escape = self.drag.is_some().then(|| {
+            let weak = cx.entity().downgrade();
+            canvas(
+                |_, _, _| {},
+                move |_, _, window, _| {
+                    let weak = weak.clone();
+                    window.on_key_event(move |event: &KeyDownEvent, phase, window, cx| {
+                        if phase != DispatchPhase::Capture || event.keystroke.key != "escape" {
+                            return;
+                        }
+                        let cancelled = weak
+                            .update(cx, |this, cx| this.cancel_drag(window, cx))
+                            .unwrap_or(false);
+                        if cancelled {
+                            cx.stop_propagation();
+                        }
+                    });
+                },
+            )
+            .absolute()
+            .size_0()
+        });
+        let spoken = self.spoken.clone();
+        let live = div()
+            .id("ctree-live")
+            .absolute()
+            .size_0()
+            .overflow_hidden()
+            .role(Role::Status)
+            .children(spoken.map(|(text, seq)| {
+                div()
+                    .id(ElementId::Name(format!("ctree-live-{seq}").into()))
+                    .child(text)
+            }))
+            .a11y_state(false, false)
+            .live(accesskit::Live::Polite);
+        let dialog = self.dialog.as_ref().map(Dialog::element);
         div()
+            .relative()
             .flex_1()
             .min_h_0()
             .flex()
             .flex_col()
+            .children(escape)
+            .child(live)
+            .children(dialog)
             .children(find)
             .child(
                 ScrollArea::vertical("mail-collections")

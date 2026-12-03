@@ -9,7 +9,7 @@ use gpui_kit::{
 };
 
 use crate::icons::{Gesture, Icon, IconName, StateIcon, Tint};
-use crate::motion::{EASE, FAST, Spec, animate, ease_color};
+use crate::motion::{BASE, EASE, EASE_OUT, FAST, Spec, animate, ease_color, mix, once};
 use crate::nav_row::{HEIGHT_TOUCH, row_look};
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_XS};
@@ -33,6 +33,11 @@ const WEIGHT: f32 = 450.0;
 const WEIGHT_ACTIVE: f32 = 560.0;
 const WEIGHT_UNREAD: f32 = 600.0;
 const FADE: Spec = Spec::new(FAST, EASE);
+const DRAGGING: f32 = 0.45;
+const DROP_LINE: f32 = 2.0;
+const DROP_LINE_INSET: f32 = 8.0;
+const DROP_LINE_RIGHT: f32 = 6.0;
+const SETTLE_RISE: f32 = 4.0;
 
 type Handler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
@@ -43,6 +48,13 @@ pub enum Leading {
         tint: Option<ColorToken>,
     },
     Dot(ColorToken),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DropMark {
+    Before,
+    After,
+    Inside,
 }
 
 #[derive(IntoElement)]
@@ -61,6 +73,9 @@ pub struct TreeRow {
     touch: bool,
     tab_stop: bool,
     held: bool,
+    dragging: bool,
+    drop: Option<DropMark>,
+    settle: Option<u64>,
     focus: FocusHandle,
     toggle_label: Option<SharedString>,
     trailing: Option<AnyElement>,
@@ -91,6 +106,9 @@ impl TreeRow {
             touch: false,
             tab_stop: false,
             held: false,
+            dragging: false,
+            drop: None,
+            settle: None,
             focus: focus.clone(),
             toggle_label: None,
             trailing: None,
@@ -149,6 +167,21 @@ impl TreeRow {
 
     pub fn held(mut self, held: bool) -> Self {
         self.held = held;
+        self
+    }
+
+    pub fn dragging(mut self, dragging: bool) -> Self {
+        self.dragging = dragging;
+        self
+    }
+
+    pub fn drop_mark(mut self, mark: Option<DropMark>) -> Self {
+        self.drop = mark;
+        self
+    }
+
+    pub fn settle(mut self, token: Option<u64>) -> Self {
+        self.settle = token;
         self
     }
 
@@ -330,6 +363,55 @@ impl RenderOnce for TreeRow {
                 .child(el)
         });
 
+        let settled = self.settle.map_or(1.0, |token| {
+            once(
+                ElementId::NamedChild(self.child_id("settle").into(), token.to_string().into()),
+                std::time::Duration::ZERO,
+                BASE,
+                EASE_OUT,
+                window,
+                cx,
+            )
+        });
+        let lift = theme.color(ColorToken::Pine100);
+        let bg = if settled < 1.0 {
+            mix(lift, bg, settled)
+        } else {
+            bg
+        };
+        let opacity = if self.dragging {
+            DRAGGING
+        } else {
+            DRAGGING + (1.0 - DRAGGING) * settled
+        };
+        let line_left = DROP_LINE_INSET + indent;
+        let line = theme.color(ColorToken::Pine600);
+        let drop_line = match self.drop {
+            Some(DropMark::Before) => Some(
+                div()
+                    .absolute()
+                    .left(px(line_left))
+                    .right(px(DROP_LINE_RIGHT))
+                    .top(px(-DROP_LINE / 2.0 - 0.5))
+                    .h(px(DROP_LINE))
+                    .rounded(px(DROP_LINE))
+                    .bg(line),
+            ),
+            Some(DropMark::After) => Some(
+                div()
+                    .absolute()
+                    .left(px(line_left))
+                    .right(px(DROP_LINE_RIGHT))
+                    .bottom(px(-DROP_LINE / 2.0 - 0.5))
+                    .h(px(DROP_LINE))
+                    .rounded(px(DROP_LINE))
+                    .bg(line),
+            ),
+            _ => None,
+        };
+        let inside = self.drop == Some(DropMark::Inside);
+        let bg = if inside { lift } else { bg };
+
         let (expandable, open, level, position, active, tab_stop) = (
             self.expandable,
             self.open,
@@ -354,6 +436,10 @@ impl RenderOnce for TreeRow {
             .when(touch, |el| el.min_h(px(HEIGHT_TOUCH)))
             .rounded(px(RADIUS_XS))
             .bg(bg)
+            .opacity(opacity)
+            .when(settled < 1.0, |el| {
+                el.top(px(SETTLE_RISE * (1.0 - settled)))
+            })
             .when(keyboard, |el| {
                 el.border_2().border_color(theme.color(ColorToken::Pine600))
             })
@@ -414,5 +500,6 @@ impl RenderOnce for TreeRow {
             )
             .children(chevron_el)
             .children(trailing)
+            .children(drop_line)
     }
 }
