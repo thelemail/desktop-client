@@ -3,6 +3,7 @@ mod chip;
 pub mod look;
 pub mod roving;
 mod segmented;
+mod swatches;
 mod switch;
 mod tiles;
 
@@ -17,6 +18,7 @@ pub use check::{Checkbox, Radio, RadioGroup, RadioItem};
 pub use chip::{Chip, ChipRow, ChipSize};
 pub use look::Mark;
 pub use segmented::{SegmentOption, Segmented, SegmentedSize};
+pub use swatches::{ColorSwatches, Swatch};
 pub use switch::{Switch, SwitchSize};
 pub use tiles::{OptionTiles, Tile, columns};
 
