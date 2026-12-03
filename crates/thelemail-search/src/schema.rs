@@ -29,7 +29,7 @@ CREATE TABLE search_participants (
     address TEXT NOT NULL,
     domain TEXT NOT NULL
 );
-CREATE INDEX search_participants_source ON search_participants (source);
+CREATE INDEX search_participants_source ON search_participants (source, role, address);
 CREATE INDEX search_participants_address ON search_participants (address, role);
 CREATE INDEX search_participants_domain ON search_participants (domain, role);
 

@@ -4,19 +4,31 @@ use rusqlite::types::Value;
 use rusqlite::{Connection, OptionalExtension, params, params_from_iter};
 
 use crate::compile::{
-    Fragment, FtsTable, Grouping, Plan, QueryContext, Resolution, Sort, Step, compile,
-    coverage_fragments, quote, render, universe_fragment, used_dimensions, weight,
+    Expr, Fragment, FtsTable, Grouping, Plan, QueryContext, Resolution, Sort, Step, compile, quote,
+    render, universe_fragment, used_dimensions, weight,
 };
 use crate::excerpt::{Excerpt, ExcerptPart, Highlight, Span, highlight};
 use crate::functions::{bounded, compare_code_points, edit_distance, near_within};
 use crate::query::{ParsedQuery, QueryError, Range};
 use crate::suggest::{MAX_SUGGESTIONS, allowed_edits};
 use crate::text::{code_points, normalize, trim};
-use crate::types::{COLLECTION_LABEL, SourceKey, field, kind, role};
+use crate::types::{COLLECTION_LABEL, SourceKey, coverage, field, kind, role};
 
 type Proximity = (Vec<String>, Vec<String>, usize);
 
 pub const PAGE_SIZE: usize = 50;
+const INCOMPLETE: &[i64] = &[
+    coverage::PENDING,
+    coverage::PROCESSING,
+    coverage::UNSUPPORTED,
+    coverage::LOCKED,
+    coverage::FAILED,
+    coverage::RESOURCE_LIMITED,
+    coverage::DELETED,
+    coverage::PASSWORD_REQUIRED,
+    coverage::PARTIAL,
+    coverage::TIMEOUT,
+];
 pub const SELECTIVE: i64 = 2000;
 const PART_CHARS: i64 = 100_000;
 const RECIPIENTS: usize = 3;
@@ -217,6 +229,31 @@ fn group_key(group: Grouping) -> String {
     }
 }
 
+fn driver(expr: &Expr, tables: &[String], sizes: &[i64]) -> Option<(String, i64)> {
+    match expr {
+        Expr::Leaf(k) => Some((format!("SELECT source FROM {}", tables[*k]), sizes[*k])),
+        Expr::And(children) => children
+            .iter()
+            .filter_map(|c| driver(c, tables, sizes))
+            .min_by_key(|(_, n)| *n),
+        Expr::Or(children) => {
+            let sets = children
+                .iter()
+                .map(|c| driver(c, tables, sizes))
+                .collect::<Option<Vec<_>>>()?;
+            let total = sets.iter().map(|(_, n)| n).sum();
+            Some((
+                sets.into_iter()
+                    .map(|(sql, _)| sql)
+                    .collect::<Vec<_>>()
+                    .join(" UNION "),
+                total,
+            ))
+        }
+        _ => None,
+    }
+}
+
 fn placeholders(n: usize) -> String {
     vec!["?"; n].join(", ")
 }
@@ -412,10 +449,26 @@ impl Engine {
             ),
             None => "search_sources s WHERE s.id BETWEEN ? AND ?".to_owned(),
         };
+        let mut sizes = Vec::with_capacity(leaf_tables.len());
+        for table in &leaf_tables {
+            sizes.push(
+                conn.query_row(&format!("SELECT count(*) FROM {table}"), [], |r| {
+                    r.get::<_, i64>(0)
+                })?,
+            );
+        }
+        let driven = match driver(&plan.expr, &leaf_tables, &sizes) {
+            Some((set, _)) => {
+                format!(
+                    "({set}) d CROSS JOIN search_sources s ON s.id = d.source WHERE d.source BETWEEN ? AND ?"
+                )
+            }
+            None => from.clone(),
+        };
         let insert_matches = format!(
             "INSERT INTO {matches} (source, grp, thread, tier, score, date, kind, sid)
              SELECT s.id, {}, CASE WHEN s.kind = {} THEN s.thread_id END, {tier}, tl_sig({score}), s.date, s.kind, s.source_id
-             FROM {from} AND {} AND {}",
+             FROM {driven} AND {} AND {}",
             group_key(options.group),
             kind::MESSAGE,
             universe.sql,
@@ -445,18 +498,21 @@ impl Engine {
         let dims = used_dimensions(plan);
         let (mut incomplete, mut excluded) = (0, 0);
         if !dims.is_empty() {
-            let coverage = coverage_fragments(&dims);
-            let sql = format!(
-                "SELECT coalesce(sum({}), 0), coalesce(sum({}), 0) FROM {from} AND {}",
-                coverage.incomplete.sql, coverage.excluded.sql, filters.sql
-            );
-            let mut values = coverage.incomplete.params.clone();
-            values.extend(coverage.excluded.params);
-            values.extend([Value::Integer(scope.0), Value::Integer(scope.1)]);
-            values.extend(filters.params.iter().cloned());
-            (incomplete, excluded) = conn.query_row(&sql, params_from_iter(values), |r| {
-                Ok((r.get(0)?, r.get(1)?))
-            })?;
+            let dim_list = placeholders(dims.len());
+            let count = |states: &[i64]| -> rusqlite::Result<i64> {
+                let sql = format!(
+                    "SELECT count(*) FROM {from} AND s.id IN (SELECT c.source FROM search_coverage c WHERE c.dimension IN ({dim_list}) AND c.state IN ({})) AND {}",
+                    placeholders(states.len()),
+                    filters.sql
+                );
+                let mut values = vec![Value::Integer(scope.0), Value::Integer(scope.1)];
+                values.extend(dims.iter().map(|d| Value::Integer(*d)));
+                values.extend(states.iter().map(|v| Value::Integer(*v)));
+                values.extend(filters.params.iter().cloned());
+                conn.query_row(&sql, params_from_iter(values), |r| r.get(0))
+            };
+            incomplete = count(INCOMPLETE)?;
+            excluded = count(&[coverage::EXCLUDED_BY_USER])?;
         }
 
         let group_count: i64 =
@@ -502,35 +558,69 @@ impl Engine {
                 let restrict = candidates
                     .map(|c| format!(" AND x.source IN (SELECT source FROM {c})"))
                     .unwrap_or_default();
+                let in_fields = fields
+                    .iter()
+                    .map(i64::to_string)
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                let by_role = wanted
+                    .map(|r| format!(" AND x.locator = {r}"))
+                    .unwrap_or_default();
+                let text = if verify.is_some() || near.is_some() {
+                    "x.text"
+                } else {
+                    "NULL"
+                };
                 let sql = match fts {
                     FtsTable::Parts => format!(
-                        "SELECT x.source, x.field, -bm25(search_parts_fts), x.locator, x.text
+                        "SELECT x.source, x.field, -bm25(search_parts_fts), {text}
                          FROM search_parts_fts JOIN search_parts x ON x.id = search_parts_fts.rowid
-                         WHERE search_parts_fts MATCH ?{restrict}"
+                         WHERE search_parts_fts MATCH ? AND x.field IN ({in_fields}){by_role}{restrict}"
                     ),
                     FtsTable::Literals => format!(
-                        "SELECT x.source, x.field, -bm25(search_literals_fts), NULL, NULL
+                        "SELECT x.source, x.field, -bm25(search_literals_fts), NULL
                          FROM search_literals_fts JOIN search_literals x ON x.id = search_literals_fts.rowid
-                         WHERE search_literals_fts MATCH ?{restrict}"
+                         WHERE search_literals_fts MATCH ? AND x.field IN ({in_fields}){restrict}"
                     ),
                 };
+                if verify.is_none() && near.is_none() {
+                    let (rank, from) = match fts {
+                        FtsTable::Parts => (
+                            "bm25(search_parts_fts)",
+                            "search_parts_fts JOIN search_parts x ON x.id = search_parts_fts.rowid",
+                        ),
+                        FtsTable::Literals => (
+                            "bm25(search_literals_fts)",
+                            "search_literals_fts JOIN search_literals x ON x.id = search_literals_fts.rowid",
+                        ),
+                    };
+                    let fts_table = from.split(' ').next().unwrap_or_default();
+                    let weights = fields
+                        .iter()
+                        .map(|f| format!("WHEN {f} THEN {:?}", weight(*f)))
+                        .collect::<Vec<_>>()
+                        .join(" ");
+                    conn.execute(
+                        &format!(
+                            "WITH hits AS MATERIALIZED (
+                               SELECT x.source AS source, -{rank} * CASE x.field {weights} ELSE 0.0 END AS score FROM {from}
+                               WHERE {fts_table} MATCH ? AND x.field IN ({in_fields}){by_role}{restrict})
+                             INSERT INTO {table} (source, score)
+                             SELECT source, sum(score) FROM hits WHERE true GROUP BY source
+                             ON CONFLICT (source) DO UPDATE SET score = score + excluded.score"
+                        ),
+                        [query],
+                    )?;
+                    return Ok(());
+                }
                 let mut scores: Vec<(i64, f64)> = Vec::new();
                 let mut index: HashMap<i64, usize> = HashMap::new();
                 let mut stmt = conn.prepare(&sql)?;
                 let mut rows = stmt.query([query])?;
                 while let Some(row) = rows.next()? {
                     let f: i64 = row.get(1)?;
-                    if !fields.contains(&f) {
-                        continue;
-                    }
-                    if let Some(wanted) = wanted {
-                        let locator: Option<i64> = row.get(3)?;
-                        if locator != Some(*wanted) {
-                            continue;
-                        }
-                    }
                     if verify.is_some() || near.is_some() {
-                        let text: Option<String> = row.get(4)?;
+                        let text: Option<String> = row.get(3)?;
                         if let Some(needle) = verify
                             && !bounded(text.as_deref(), needle)
                         {

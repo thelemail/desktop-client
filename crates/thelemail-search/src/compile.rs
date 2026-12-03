@@ -967,34 +967,3 @@ pub fn used_dimensions(plan: &Plan) -> Vec<i64> {
     dims.sort_unstable();
     dims
 }
-
-pub struct CoverageFragments {
-    pub incomplete: Fragment,
-    pub excluded: Fragment,
-}
-
-pub fn coverage_fragments(dims: &[i64]) -> CoverageFragments {
-    let list = placeholders(dims.len());
-    let dim_params = || dims.iter().map(|d| Value::Integer(*d)).collect::<Vec<_>>();
-    let mut incomplete = dim_params();
-    incomplete.extend([
-        Value::Integer(coverage::COMPLETE),
-        Value::Integer(coverage::EXCLUDED_BY_USER),
-    ]);
-    let mut excluded = dim_params();
-    excluded.push(Value::Integer(coverage::EXCLUDED_BY_USER));
-    CoverageFragments {
-        incomplete: Fragment::new(
-            format!(
-                "EXISTS (SELECT 1 FROM search_coverage c WHERE c.source = s.id AND c.dimension IN ({list}) AND c.state NOT IN (?, ?))"
-            ),
-            incomplete,
-        ),
-        excluded: Fragment::new(
-            format!(
-                "EXISTS (SELECT 1 FROM search_coverage c WHERE c.source = s.id AND c.dimension IN ({list}) AND c.state = ?)"
-            ),
-            excluded,
-        ),
-    }
-}
