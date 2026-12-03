@@ -6,6 +6,9 @@ use thelemail_render::{
     split_quoted_text,
 };
 
+use thelemail_mime::ical::Invite;
+
+use super::invite::parse_invites;
 use crate::Core;
 use crate::api::ApiError;
 use crate::mirror::{ReaderFault, reader_body};
@@ -16,6 +19,7 @@ const RETRY_DELAYS: [Duration; 2] = [Duration::from_millis(800), Duration::from_
 pub struct Body {
     pub rendered: Arc<RenderedBody>,
     pub text: Arc<QuoteSplit>,
+    pub invites: Arc<Vec<Invite>>,
     pub cached: bool,
 }
 
@@ -55,6 +59,7 @@ async fn render(
         let text =
             thelemail_mime::extract(&mime, thelemail_mime::DEFAULT_MAX_TEXT_BYTES).plain_text;
         Body {
+            invites: Arc::new(parse_invites(&rendered.calendar)),
             rendered: Arc::new(rendered),
             text: Arc::new(split_quoted_text(&text)),
             cached,
