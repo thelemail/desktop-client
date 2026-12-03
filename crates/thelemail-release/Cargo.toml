@@ -6,11 +6,29 @@ rust-version.workspace = true
 license.workspace = true
 publish = false
 
+[features]
+sign = ["dep:minisign"]
+
 [[bin]]
 name = "verify-update"
 path = "src/main.rs"
 
+[[bin]]
+name = "sign-manifest"
+path = "src/sign_main.rs"
+required-features = ["sign"]
+
 [dependencies]
 base64.workspace = true
-minisign-verify = "0.2.5"
+hex.workspace = true
+jiff.workspace = true
+minisign = { version = "0.10.0", optional = true }
+minisign-verify = "0.3.0"
+semver = "1"
+serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+minisign = "0.10.0"

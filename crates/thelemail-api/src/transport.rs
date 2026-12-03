@@ -309,7 +309,7 @@ async fn read_body(
     Ok(out)
 }
 
-fn user_agent() -> String {
+pub fn user_agent() -> String {
     format!("Thelemail/{} (macOS)", env!("CARGO_PKG_VERSION"))
 }
 

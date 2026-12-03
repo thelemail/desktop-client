@@ -2,6 +2,12 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use minisign_verify::{PublicKey, Signature};
 
+pub mod manifest;
+#[cfg(any(feature = "sign", test))]
+pub mod sign;
+
+pub const PUBKEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENFODEyOTgyM0NBNDY0MApSV1JBUnNvam1CTG9ES2dvZUo4RnZBTEYvOVJzdENCYlFORFdyQm1NK2VTNUY1c1o2WEl3WGFrTQo=";
+
 pub fn pubkey_from_config(config: &str) -> Result<String, String> {
     let parsed: serde_json::Value = serde_json::from_str(config).map_err(|e| e.to_string())?;
     let key = parsed
@@ -14,7 +20,7 @@ pub fn pubkey_from_config(config: &str) -> Result<String, String> {
     Ok(key.to_owned())
 }
 
-fn decode_text(label: &str, encoded: &str) -> Result<String, String> {
+pub(crate) fn decode_text(label: &str, encoded: &str) -> Result<String, String> {
     let bytes = STANDARD
         .decode(encoded.trim())
         .map_err(|e| format!("{label} is not base64: {e}"))?;
@@ -34,12 +40,12 @@ pub fn verify(pubkey: &str, archive: &[u8], signature: &str) -> Result<(), Strin
 mod tests {
     use super::*;
 
-    const PUBKEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDlFODQ0RUZFOUNGNTU1ODcKUldTSFZmV2MvazZFbm00Q1NlRWhuNkc3MEJkSlVWQjRDdEJXYXQzUE9sMjk4OXBlcGpxUWlKakMK";
+    const TAURI_TEST_PUBKEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDlFODQ0RUZFOUNGNTU1ODcKUldTSFZmV2MvazZFbm00Q1NlRWhuNkc3MEJkSlVWQjRDdEJXYXQzUE9sMjk4OXBlcGpxUWlKakMK";
     const SIGNATURE: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSFZmV2MvazZFbmxYWlNnU1l0MjZhc2h5YzNDV0FscFNweDdTYjQ1MzJqTmpoVnY0WDJXU1R3eEdpVDJ1R09vaWxoSTgxQ1Z1U1RBMVVhRlRrUEpxaTF5cUNmOWlaVWdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzg5NTg1NDg0CWZpbGU6cGF5bG9hZAoydVIrNUZSNUMza0tCeUMwZmQ2NmhjWXhOTGRmZUgvbXUydjN1cXcxa1FjQ0Uwdmw1QnlaMzdmaWlGK2JocEtGc01PZkNSRGVOaVBVMENRZWluVXFEdz09Cg==";
 
     #[test]
     fn a_correctly_signed_archive_verifies() {
-        assert!(verify(PUBKEY, b"test", SIGNATURE).is_ok());
+        assert!(verify(TAURI_TEST_PUBKEY, b"test", SIGNATURE).is_ok());
     }
 
     #[test]
@@ -52,7 +58,15 @@ mod tests {
 
     #[test]
     fn a_tampered_archive_is_refused() {
-        assert!(verify(PUBKEY, b"tesT", SIGNATURE).is_err());
+        assert!(verify(TAURI_TEST_PUBKEY, b"tesT", SIGNATURE).is_err());
+    }
+
+    #[test]
+    fn the_pinned_key_is_the_one_the_tauri_app_ships() {
+        assert_eq!(
+            pubkey_from_config(include_str!("../../../src-tauri/tauri.conf.json")).as_deref(),
+            Ok(super::PUBKEY)
+        );
     }
 
     #[test]
