@@ -8,6 +8,7 @@ license.workspace = true
 [dependencies]
 thelemail-render = { path = "../thelemail-render" }
 unicode-segmentation.workspace = true
+whatlang.workspace = true
 
 [dev-dependencies]
 serde.workspace = true
