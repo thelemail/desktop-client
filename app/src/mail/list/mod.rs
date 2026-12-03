@@ -7,6 +7,7 @@ pub mod keys;
 mod row;
 mod search_strip;
 mod selection;
+mod spam;
 
 pub use row::when_long;
 
@@ -128,6 +129,7 @@ pub struct MessageList {
     job: Option<bulk::Job>,
     bulk_picker: Option<bulk::BulkPicker>,
     bulk_delete: Option<Vec<String>>,
+    consent: Option<spam::Consent>,
     spin_until: Option<Instant>,
     auto_flush: Option<bool>,
     overlay: Option<DayBucket>,
@@ -222,6 +224,7 @@ impl MessageList {
             previous_top: Vec::new(),
             snooze_dismissed: false,
             deleting: None,
+            consent: None,
             acting: None,
             selection: Selection::default(),
             count: None,
@@ -745,6 +748,10 @@ impl MessageList {
             return;
         };
         self.acting = Some((id.clone(), action));
+        if action == QuickAction::Spam {
+            self.request_spam(spam::SpamTarget::One(row.id.clone()), window, cx);
+            return;
+        }
         let (verb, failed, toast): (Verb, &'static str, Option<String>) = match action {
             QuickAction::Delete => {
                 self.deleting = Some(row.id.clone());
@@ -1480,6 +1487,7 @@ impl Render for MessageList {
         });
         let many = self.bulk_delete.as_ref().map_or(0, Vec::len);
         let list = cx.entity().downgrade();
+        let consent = spam::consent_dialog(self, theme, cx);
         let confirm_many = ConfirmDialog::new(
             "mail-delete-forever-many",
             m::mail_delete_title_many(many),
@@ -1526,5 +1534,6 @@ impl Render for MessageList {
             )
             .child(confirm)
             .child(confirm_many)
+            .children(consent)
     }
 }

@@ -163,3 +163,27 @@ pub async fn report_and_spam(
         undo,
     })
 }
+
+const REPORT_PARALLEL: usize = 8;
+
+pub async fn report_and_spam_many(
+    core: &Arc<Core>,
+    account_id: &str,
+    ids: &[String],
+    kind: ReportKind,
+    include_headers: bool,
+) -> (usize, usize) {
+    use futures_util::{StreamExt, stream};
+    let jobs: Vec<_> = ids
+        .iter()
+        .cloned()
+        .map(|id| async move {
+            report_and_spam(core, account_id, &id, kind, include_headers)
+                .await
+                .is_ok()
+        })
+        .collect();
+    let results: Vec<bool> = stream::iter(jobs).buffered(REPORT_PARALLEL).collect().await;
+    let ok = results.iter().filter(|done| **done).count();
+    (ok, results.len() - ok)
+}
