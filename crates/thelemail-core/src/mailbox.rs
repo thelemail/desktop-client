@@ -1,4 +1,5 @@
 mod actions;
+pub mod block;
 pub mod body;
 pub mod buckets;
 pub mod headers;
