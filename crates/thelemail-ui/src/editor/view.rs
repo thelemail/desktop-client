@@ -58,10 +58,11 @@ pub enum EditorEvent {
     Changed,
     LinkRequested(Option<SharedString>),
     Pasted(super::paste::Pasted),
-    Converted(SharedString),
+    PastedMarkup {
+        html: Option<SharedString>,
+        text: SharedString,
+    },
 }
-
-pub type TextConverter = Arc<dyn Fn(&str) -> Option<String>>;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum DragUnit {
@@ -97,7 +98,7 @@ pub struct RichEditor {
     seen_doc: u64,
     accepts_attachments: bool,
     pub(super) read_only: bool,
-    converter: Option<TextConverter>,
+    intercept_paste: bool,
     pub(super) frame_work: Duration,
     pub(super) spell: Spell,
 }
@@ -145,7 +146,7 @@ impl RichEditor {
             seen_doc: 0,
             accepts_attachments: false,
             read_only: false,
-            converter: None,
+            intercept_paste: false,
             frame_work: Duration::ZERO,
             spell: Spell::default(),
         };
@@ -195,12 +196,19 @@ impl RichEditor {
         self.read_only = read_only;
     }
 
-    pub fn set_text_converter(&mut self, converter: TextConverter) {
-        self.converter = Some(converter);
+    pub fn set_intercept_paste(&mut self, intercept: bool) {
+        self.intercept_paste = intercept;
     }
 
     pub fn paste_plain_text(&mut self, text: &str, cx: &mut Context<Self>) {
         self.edit(cx, |editor| editor.paste_text(text));
+    }
+
+    pub fn paste_html(&mut self, html: &str, cx: &mut Context<Self>) {
+        let nodes = nodes_from_html(html);
+        if !nodes.is_empty() {
+            self.edit(cx, |editor| editor.paste_nodes(&nodes));
+        }
     }
 
     pub fn set_image_source(&mut self, resolver: ImageResolver) {
@@ -831,6 +839,19 @@ impl RichEditor {
             .try_global::<ClipboardGlobal>()
             .map(|clipboard| clipboard.0.clone())
             .and_then(|clipboard| clipboard.read_html());
+        if self.intercept_paste {
+            let text = cx
+                .read_from_clipboard()
+                .and_then(|item| item.text())
+                .unwrap_or_default();
+            if html.is_some() || !text.is_empty() {
+                cx.emit(EditorEvent::PastedMarkup {
+                    html: html.map(SharedString::from),
+                    text: text.into(),
+                });
+            }
+            return;
+        }
         if let Some(html) = html {
             let nodes = nodes_from_html(&html);
             if !nodes.is_empty() {
@@ -845,14 +866,6 @@ impl RichEditor {
         let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) else {
             return;
         };
-        if let Some(html) = self.converter.as_ref().and_then(|convert| convert(&text)) {
-            let nodes = nodes_from_html(&html);
-            if !nodes.is_empty() {
-                self.edit(cx, |editor| editor.paste_nodes(&nodes));
-                cx.emit(EditorEvent::Converted(text.into()));
-                return;
-            }
-        }
         self.edit(cx, |editor| editor.paste_text(&text));
     }
 

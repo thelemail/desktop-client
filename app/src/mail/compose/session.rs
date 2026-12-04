@@ -306,7 +306,7 @@ impl Compose {
                         this.attachments.update(cx, |a, cx| a.add_paths(paths, cx));
                     }
                     EditorEvent::Pasted(Pasted::Image(image)) => this.paste_image(image, cx),
-                    EditorEvent::Converted(_) => {}
+                    EditorEvent::PastedMarkup { .. } => {}
                 },
             ),
             cx.subscribe(
