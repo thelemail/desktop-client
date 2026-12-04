@@ -1,3 +1,4 @@
+pub mod draft;
 pub mod plans;
 pub mod settings;
 pub(crate) mod store;

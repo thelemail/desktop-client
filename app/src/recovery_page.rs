@@ -66,7 +66,7 @@ impl Saved {
     }
 }
 
-fn setup_message(err: SetupError) -> SharedString {
+pub fn setup_message(err: SetupError) -> SharedString {
     match err {
         SetupError::ConfirmNeeded => m::recovery_start_confirm_needed().into(),
         SetupError::Locked => m::settings_ceremony_recovery_err_locked().into(),
@@ -208,20 +208,9 @@ impl RecoveryPage {
     }
 
     fn kit(&self) -> Option<Zeroizing<Vec<u8>>> {
-        let setup = self.setup.as_ref()?;
-        let style = DateStyle::current(DateFormat::Dmy, TimeFormat::H24);
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_millis() as i64)
-            .unwrap_or_default();
-        let created = format_date_spelled(now, &style);
-        let text = KitText::current();
-        Some(kit::build(&KitInput {
-            words: setup.words(),
-            email: &self.email,
-            created: &created,
-            text: &text,
-        }))
+        self.setup
+            .as_ref()
+            .map(|setup| kit_bytes(setup, &self.email))
     }
 
     fn run(&mut self, way: Way, window: &mut Window, cx: &mut Context<Self>) {
@@ -583,6 +572,22 @@ impl RecoveryPage {
             .when_some(body, |el, body| el.child(body))
             .into_any_element()
     }
+}
+
+pub fn kit_bytes(setup: &Setup, email: &str) -> Zeroizing<Vec<u8>> {
+    let style = DateStyle::current(DateFormat::Dmy, TimeFormat::H24);
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or_default();
+    let created = format_date_spelled(now, &style);
+    let text = KitText::current();
+    kit::build(&KitInput {
+        words: setup.words(),
+        email,
+        created: &created,
+        text: &text,
+    })
 }
 
 pub fn new(

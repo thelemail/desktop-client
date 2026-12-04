@@ -94,4 +94,4 @@ dataview = "1.1"
 pelite = "0.10.0"
 tempfile = "3"
 thelemail-trust = { path = "../thelemail-trust", features = ["testkit", "devroot"] }
-tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time", "net", "io-util"] }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time", "net", "io-util", "test-util"] }

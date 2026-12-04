@@ -2,8 +2,8 @@ use std::time::SystemTime;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AppContext as _, Context, Entity, FontWeight, IntoElement, ParentElement, Render, SharedString,
-    Styled, Subscription, Window, div, px,
+    AppContext as _, Context, Entity, IntoElement, ParentElement, Render, SharedString, Styled,
+    Subscription, Window, div, px,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::mirror::{self, ALL_MAIL};
@@ -22,7 +22,6 @@ use crate::services::Services;
 
 const ALL: &str = "all";
 const RECENT: &str = "recent";
-const WIDTH: f32 = 560.0;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Floor {
@@ -88,10 +87,6 @@ impl OfflineSection {
         };
         section.load(cx);
         section
-    }
-
-    pub fn is_for(&self, account_id: &str) -> bool {
-        self.account_id == account_id
     }
 
     fn load(&mut self, cx: &mut Context<Self>) {
@@ -317,44 +312,31 @@ impl Render for OfflineSection {
                 )
         });
 
-        div().size_full().flex().justify_center().child(
-            div()
-                .w_full()
-                .max_w(px(WIDTH))
-                .pt(px(40.0))
-                .px(px(24.0))
-                .flex()
-                .flex_col()
-                .gap(px(16.0))
-                .child(
-                    div()
-                        .text_lg()
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(theme.color(ColorToken::FgStrong))
-                        .child(m::desktop_offline_title()),
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(16.0))
+            .child(
+                div()
+                    .text_sm()
+                    .text_color(theme.color(ColorToken::FgMuted))
+                    .child(m::desktop_offline_body()),
+            )
+            .when(ready, |el| {
+                let on_change = this.clone();
+                el.child(
+                    RadioGroup::new("offline-scope", items)
+                        .value(choice(shown.as_deref()))
+                        .label(m::desktop_offline_title())
+                        .disabled(self.pending.is_some())
+                        .theme(theme)
+                        .on_change(move |value, _, cx| {
+                            let _ = on_change.update(cx, |this, cx| this.choose(&value, cx));
+                        }),
                 )
-                .child(
-                    div()
-                        .text_sm()
-                        .text_color(theme.color(ColorToken::FgMuted))
-                        .child(m::desktop_offline_body()),
-                )
-                .when(ready, |el| {
-                    let on_change = this.clone();
-                    el.child(
-                        RadioGroup::new("offline-scope", items)
-                            .value(choice(shown.as_deref()))
-                            .label(m::desktop_offline_title())
-                            .disabled(self.pending.is_some())
-                            .theme(theme)
-                            .on_change(move |value, _, cx| {
-                                let _ = on_change.update(cx, |this, cx| this.choose(&value, cx));
-                            }),
-                    )
-                })
-                .children(progress)
-                .children(failure),
-        )
+            })
+            .children(progress)
+            .children(failure)
     }
 }
 

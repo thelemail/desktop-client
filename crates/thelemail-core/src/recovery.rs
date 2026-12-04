@@ -267,6 +267,49 @@ pub async fn verify_two_factor(
     let core = pending.held.core.clone();
     let verified =
         recovery::verify_two_factor(core.api(), kind, &pending.pending_token, &code).await;
+    settle(pending, verified)
+}
+
+pub async fn key_challenge(pending: &mut Pending) -> Result<serde_json::Value, RecoveryError> {
+    if pending.is_spent() {
+        pending.held.release();
+        return Err(RecoveryError::ChallengeExpired);
+    }
+    let core = pending.held.core.clone();
+    match crate::api::twofactor::webauthn_login_init(core.api(), &pending.pending_token).await {
+        Ok(options) => Ok(options.public_key),
+        Err(ApiError::NotFound(_) | ApiError::Status { status: 410, .. }) => {
+            pending.held.release();
+            Err(RecoveryError::ChallengeExpired)
+        }
+        Err(_) => Err(RecoveryError::CodeFailed),
+    }
+}
+
+pub async fn verify_two_factor_key(
+    pending: &mut Pending,
+    credential: &serde_json::Value,
+) -> Result<Ready, RecoveryError> {
+    if pending.is_spent() {
+        pending.held.release();
+        return Err(RecoveryError::ChallengeExpired);
+    }
+    let core = pending.held.core.clone();
+    let verified = crate::api::twofactor::webauthn_login_verify(
+        core.api(),
+        &pending.pending_token,
+        credential,
+        false,
+    )
+    .await;
+    settle(pending, verified)
+}
+
+fn settle(
+    pending: &mut Pending,
+    verified: Result<recovery::RecoveryGrant, ApiError>,
+) -> Result<Ready, RecoveryError> {
+    let core = pending.held.core.clone();
     let grant = match verified {
         Ok(grant) => grant,
         Err(ApiError::Unauthorized(_)) => {

@@ -8,7 +8,8 @@ use gpui_kit::{
     SharedString, Styled, Subscription, Window, div, px,
 };
 use thelemail_core::api::ReauthHandler;
-use thelemail_core::api::session::{self, CodeKind, CodeProof, TwoFactorMethod};
+use thelemail_core::api::session::{self, TwoFactorMethod};
+use thelemail_core::api::twofactor::{self, Proof};
 use thelemail_core::signin::{self, StepUpError};
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size};
@@ -21,6 +22,7 @@ use tokio::sync::oneshot;
 use zeroize::Zeroizing;
 
 use crate::services::Services;
+use crate::webauthn;
 
 const TOTP_LENGTH: usize = 6;
 const BACKUP_MAX: usize = 48;
@@ -78,7 +80,7 @@ pub fn normalize_code(mode: Mode, raw: &str) -> String {
     }
 }
 
-fn error_text(err: StepUpError) -> &'static str {
+pub fn error_text(err: StepUpError) -> &'static str {
     match err {
         StepUpError::Upgrade => m::settings_ceremony_twofa_err_upgrade(),
         StepUpError::Password => m::settings_ceremony_twofa_err_password(),
@@ -310,12 +312,11 @@ impl Reauth {
         let Methods::Loaded(factors) = &prompt.methods else {
             return;
         };
-        let kind = match prompt.mode {
-            Mode::Totp => CodeKind::Totp,
-            Mode::Backup => CodeKind::Backup,
-        };
         let code = Zeroizing::new(self.code.read(cx).value().to_string());
-        let proof = factors.needs_factor().then(|| CodeProof::new(kind, &code));
+        let proof = factors.needs_factor().then(|| match prompt.mode {
+            Mode::Totp => Proof::totp(&code),
+            Mode::Backup => Proof::backup(&code),
+        });
         drop(code);
         let password = Zeroizing::new(self.password.read(cx).state().read(cx).value().to_string());
         prompt.busy = true;
@@ -338,6 +339,93 @@ impl Reauth {
             };
             let _ = this.update_in(cx, |this, window, cx| {
                 this.confirmed(&account_id, result, window, cx);
+            });
+        })
+        .detach();
+    }
+
+    fn key_ready(&self, cx: &App) -> bool {
+        let Some(prompt) = &self.prompt else {
+            return false;
+        };
+        let Methods::Loaded(factors) = &prompt.methods else {
+            return false;
+        };
+        factors.key
+            && webauthn::supported()
+            && !prompt.busy
+            && !self.password.read(cx).state().read(cx).value().is_empty()
+    }
+
+    fn confirm_key(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.key_ready(cx) {
+            return;
+        }
+        let anchor = match webauthn::anchor(window) {
+            Ok(anchor) => anchor,
+            Err(err) => {
+                if let Some(prompt) = &mut self.prompt {
+                    prompt.error = webauthn::message(&err).map(SharedString::from);
+                }
+                cx.notify();
+                return;
+            }
+        };
+        let Some(prompt) = &mut self.prompt else {
+            return;
+        };
+        let password = Zeroizing::new(self.password.read(cx).state().read(cx).value().to_string());
+        prompt.busy = true;
+        prompt.error = None;
+        let account_id = prompt.account_id.clone();
+        self.password.update(cx, |p, cx| p.set_disabled(true, cx));
+        cx.notify();
+        let core = cx.global::<Services>().core().clone();
+        let runtime = cx.global::<Services>().runtime().clone();
+        let (tx, rx) = async_channel::bounded(1);
+        let asked = account_id.clone();
+        runtime.spawn(async move {
+            let result = async {
+                let challenge = twofactor::webauthn_proof_init(core.api(), &asked)
+                    .await
+                    .map_err(|err| {
+                        tracing::warn!("reauth: key proof init failed: {err}");
+                        Some(error_text(StepUpError::Network))
+                    })?;
+                let credential = webauthn::get(&challenge.public_key, anchor)
+                    .await
+                    .map_err(|err| webauthn::message(&err))?;
+                let proof = Proof::webauthn(&challenge.registration_id, credential);
+                signin::step_up(&core, &asked, &password, Some(proof))
+                    .await
+                    .map_err(|err| {
+                        tracing::warn!("reauth: step-up failed: {err}");
+                        Some(error_text(err))
+                    })
+            }
+            .await;
+            let _ = tx.send(result).await;
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok(result) = rx.recv().await else {
+                return;
+            };
+            let _ = this.update_in(cx, |this, window, cx| {
+                this.password.update(cx, |p, cx| p.set_disabled(false, cx));
+                let Some(prompt) = &mut this.prompt else {
+                    return;
+                };
+                if prompt.account_id != account_id {
+                    return;
+                }
+                prompt.busy = false;
+                match result {
+                    Ok(()) => this.settle(true, window, cx),
+                    Err(text) => {
+                        prompt.error = text.map(SharedString::from);
+                        cx.notify();
+                    }
+                }
             });
         })
         .detach();
@@ -472,9 +560,28 @@ impl Render for Reauth {
                 );
             }
         }
-        let stranded = factors
-            .as_ref()
-            .is_some_and(|f| f.needs_factor() && !f.needs_code());
+        let keys = factors.as_ref().is_some_and(|f| f.key) && webauthn::supported();
+        if keys {
+            let key = this.clone();
+            body = body.child(
+                div().child(
+                    Button::new("reauth-key")
+                        .ghost()
+                        .size(Size::Sm)
+                        .icon(IconName::Fingerprint)
+                        .label(m::settings_ceremony_twofa_use_security_key())
+                        .disabled(!self.key_ready(cx))
+                        .theme(theme)
+                        .on_click(move |_, window, cx| {
+                            key.update(cx, |this, cx| this.confirm_key(window, cx)).ok();
+                        }),
+                ),
+            );
+        }
+        let stranded = !keys
+            && factors
+                .as_ref()
+                .is_some_and(|f| f.needs_factor() && !f.needs_code());
         let (tone, text): (Tone, SharedString) = match (&prompt.error, stranded) {
             (Some(error), _) => (Tone::Bad, error.clone()),
             (None, true) => (Tone::Hint, m::desktop_reauth_no_method().into()),

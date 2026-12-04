@@ -28,12 +28,14 @@ pub mod router;
 mod screens;
 mod secure;
 pub mod services;
+mod settings;
 mod shell;
 mod slot;
 mod spell;
 mod switcher;
 mod tray;
 mod updater;
+mod webauthn;
 mod webview_import;
 pub mod window;
 

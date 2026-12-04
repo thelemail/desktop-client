@@ -425,6 +425,18 @@ pub async fn accept_key_change(
         .map_err(|_| AcceptStop::Unreachable)
 }
 
+pub async fn sender_key_changed(
+    core: &Arc<Core>,
+    account_id: &str,
+    address: &str,
+) -> Result<usize, String> {
+    let address = js_trim(address).to_lowercase();
+    let ids = core.mirror().with_conn(account_id, |conn| {
+        sender_messages(conn, &address).map_err(|e| e.to_string())
+    })?;
+    rederive(core, account_id, &ids, &mut Lookups::default()).await
+}
+
 async fn accept_directory_key(
     core: &Arc<Core>,
     account_id: &str,

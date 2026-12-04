@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
+use super::twofactor::Proof;
 use super::wire::wire_enum;
 use super::{Api, ApiError, Call};
 
@@ -225,35 +226,12 @@ pub async fn step_up_init(
 
 #[derive(Serialize, Zeroize, ZeroizeOnDrop)]
 #[serde(rename_all = "camelCase")]
-pub struct CodeProof {
-    #[zeroize(skip)]
-    method: &'static str,
-    code: String,
-}
-
-impl CodeProof {
-    pub fn new(kind: CodeKind, code: &str) -> Self {
-        match kind {
-            CodeKind::Totp => Self {
-                method: "totp",
-                code: code.to_owned(),
-            },
-            CodeKind::Backup => Self {
-                method: "backupCode",
-                code: code.trim().to_owned(),
-            },
-        }
-    }
-}
-
-#[derive(Serialize, Zeroize, ZeroizeOnDrop)]
-#[serde(rename_all = "camelCase")]
 struct StepUpConfirmRequest<'a> {
     challenge_id: String,
     ke3: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[zeroize(skip)]
-    proof: Option<&'a CodeProof>,
+    proof: Option<&'a Proof>,
 }
 
 #[derive(Debug, Deserialize, Zeroize, ZeroizeOnDrop)]
@@ -271,7 +249,7 @@ pub async fn step_up_confirm(
     account_id: &str,
     challenge_id: &str,
     ke3: &str,
-    proof: Option<&CodeProof>,
+    proof: Option<&Proof>,
 ) -> Result<Rotated, ApiError> {
     let request = StepUpConfirmRequest {
         challenge_id: challenge_id.to_owned(),
@@ -409,20 +387,6 @@ mod tests {
         let opaque: LoginInit =
             serde_json::from_str(r#"{"challengeId":"c","accountId":"a","ke2":"k"}"#).unwrap();
         assert_eq!(opaque.opaque(), Some(("a", "k")));
-    }
-
-    #[test]
-    fn a_backup_code_proof_is_trimmed() {
-        let proof = CodeProof::new(CodeKind::Backup, "  ABCD-EFGH \n");
-        assert_eq!(
-            serde_json::to_value(&proof).unwrap(),
-            serde_json::json!({"method": "backupCode", "code": "ABCD-EFGH"})
-        );
-        let totp = CodeProof::new(CodeKind::Totp, "123456");
-        assert_eq!(
-            serde_json::to_value(&totp).unwrap(),
-            serde_json::json!({"method": "totp", "code": "123456"})
-        );
     }
 
     #[test]

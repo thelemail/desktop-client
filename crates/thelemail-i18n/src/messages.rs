@@ -1,8 +1,8 @@
 use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
-pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3960;
+pub const SOURCE_TAG: &str = "v0.53.0";
+pub const KEY_COUNT: usize = 4037;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -15524,6 +15524,54 @@ pub fn mail_alerts_storage_upgrade() -> &'static str {
         Locale::Pt => "Mudar para um plano superior",
     }
 }
+pub fn mail_alerts_update_detail() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This version of Thelemail can no longer send mail. Reload the tab to get the current version."
+        }
+        Locale::De => {
+            "Diese Version von Thelemail kann keine E-Mails mehr senden. Laden Sie den Tab neu, um die aktuelle Version zu erhalten."
+        }
+        Locale::Fr => {
+            "Cette version de Thelemail ne peut plus envoyer de messages. Rechargez l’onglet pour obtenir la version actuelle."
+        }
+        Locale::Pt => {
+            "Esta versão do Thelemail já não consegue enviar mensagens. Recarregue o separador para obter a versão atual."
+        }
+    }
+}
+pub fn mail_alerts_update_detail_desktop() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This version of Thelemail can no longer send mail. Install the latest update."
+        }
+        Locale::De => {
+            "Diese Version von Thelemail kann keine E-Mails mehr senden. Installieren Sie das neueste Update."
+        }
+        Locale::Fr => {
+            "Cette version de Thelemail ne peut plus envoyer de messages. Installez la dernière mise à jour."
+        }
+        Locale::Pt => {
+            "Esta versão do Thelemail já não consegue enviar mensagens. Instale a atualização mais recente."
+        }
+    }
+}
+pub fn mail_alerts_update_reload() -> &'static str {
+    match locale() {
+        Locale::En => "Reload",
+        Locale::De => "Neu laden",
+        Locale::Fr => "Recharger",
+        Locale::Pt => "Recarregar",
+    }
+}
+pub fn mail_alerts_update_title() -> &'static str {
+    match locale() {
+        Locale::En => "Update to keep sending.",
+        Locale::De => "Aktualisieren, um weiter zu senden.",
+        Locale::Fr => "Mettez à jour pour continuer à envoyer.",
+        Locale::Pt => "Atualize para continuar a enviar.",
+    }
+}
 pub fn mail_attach_count(count: u64) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
     match locale() {
@@ -17444,6 +17492,38 @@ pub fn mail_compose_save_failed() -> &'static str {
         Locale::Pt => "Não foi possível guardar este rascunho. Tudo o que escreveu continua aqui.",
     }
 }
+pub fn mail_compose_save_failed_device() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This device couldn’t encrypt the draft, so it isn’t saved yet. Everything you wrote is still here. Reloading the tab usually fixes it."
+        }
+        Locale::De => {
+            "Dieses Gerät konnte den Entwurf nicht verschlüsseln, daher ist er noch nicht gespeichert. Alles, was du geschrieben hast, ist noch da. Ein Neuladen des Tabs behebt das meist."
+        }
+        Locale::Fr => {
+            "Cet appareil n’a pas pu chiffrer le brouillon, il n’est donc pas encore enregistré. Tout ce que vous avez écrit est toujours là. Recharger l’onglet règle généralement le problème."
+        }
+        Locale::Pt => {
+            "Este dispositivo não conseguiu criptografar o rascunho, então ele ainda não foi salvo. Tudo o que você escreveu continua aqui. Recarregar a aba costuma resolver."
+        }
+    }
+}
+pub fn mail_compose_save_failed_network() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Couldn’t reach the server, so this draft isn’t saved yet. Everything you wrote is still here."
+        }
+        Locale::De => {
+            "Der Server war nicht erreichbar, daher ist dieser Entwurf noch nicht gespeichert. Alles, was du geschrieben hast, ist noch da."
+        }
+        Locale::Fr => {
+            "Impossible de joindre le serveur, ce brouillon n’est donc pas encore enregistré. Tout ce que vous avez écrit est toujours là."
+        }
+        Locale::Pt => {
+            "Não foi possível acessar o servidor, então este rascunho ainda não foi salvo. Tudo o que você escreveu continua aqui."
+        }
+    }
+}
 pub fn mail_compose_saving() -> &'static str {
     match locale() {
         Locale::En => "Saving…",
@@ -17881,6 +17961,22 @@ pub fn mail_dirfail_plain_fingerprint_mismatch() -> &'static str {
         }
     }
 }
+pub fn mail_dirfail_plain_key_material_mismatch() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "The key the server handed back has the right fingerprint, but its subkeys or signatures differ from the key this recipient's account signed for. That is what a key-substitution attack looks like."
+        }
+        Locale::De => {
+            "Der vom Server gelieferte Schlüssel hat den richtigen Fingerabdruck, aber seine Unterschlüssel oder Signaturen weichen von dem Schlüssel ab, den das Konto dieses Empfängers signiert hat. Dies deutet auf einen Schlüsselaustauschangriff hin."
+        }
+        Locale::Fr => {
+            "La clé renvoyée par le serveur a la bonne empreinte, mais ses sous-clés ou ses signatures diffèrent de la clé signée par le compte de ce destinataire. C’est un signe d’attaque par substitution de clé."
+        }
+        Locale::Pt => {
+            "A chave devolvida pelo servidor tem a impressão digital correta, mas as subchaves ou assinaturas diferem da chave que a conta deste destinatário assinou. É um sinal de ataque por substituição de chave."
+        }
+    }
+}
 pub fn mail_dirfail_plain_key_transition_invalid() -> &'static str {
     match locale() {
         Locale::En => {
@@ -17894,6 +17990,38 @@ pub fn mail_dirfail_plain_key_transition_invalid() -> &'static str {
         }
         Locale::Pt => {
             "Segundo o diretório, a chave deste destinatário foi substituída e assinada pela chave anterior, mas essa assinatura não é válida. Um diretório a funcionar corretamente nunca publica isto."
+        }
+    }
+}
+pub fn mail_dirfail_plain_mail_identity_invalid() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This recipient's account-signed record of its mail key didn't check out, so your client can't confirm the key belongs to them."
+        }
+        Locale::De => {
+            "Der vom Konto dieses Empfängers signierte Eintrag für seinen E-Mail-Schlüssel ließ sich nicht prüfen. Ihr Client kann daher nicht bestätigen, dass der Schlüssel zu diesem Empfänger gehört."
+        }
+        Locale::Fr => {
+            "L’entrée de clé de messagerie signée par le compte de ce destinataire n’a pas pu être validée. Votre client ne peut donc pas confirmer que la clé lui appartient."
+        }
+        Locale::Pt => {
+            "O registo da chave de correio assinado pela conta deste destinatário não foi validado, por isso o seu cliente não consegue confirmar que a chave lhe pertence."
+        }
+    }
+}
+pub fn mail_dirfail_plain_mail_identity_rolled_back() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "The server left out this recipient's account-signed key record, or offered an older one than this device has already verified. That can mean a replay or rollback."
+        }
+        Locale::De => {
+            "Der Server hat den vom Konto signierten Schlüsseleintrag dieses Empfängers weggelassen oder einen älteren angeboten als den bereits auf diesem Gerät verifizierten. Das kann auf einen Replay-Angriff oder ein Zurücksetzen hinweisen."
+        }
+        Locale::Fr => {
+            "Le serveur a omis l’entrée de clé signée par le compte de ce destinataire, ou en propose une plus ancienne que celle déjà vérifiée par cet appareil. Cela peut indiquer une attaque par rejeu ou un retour en arrière."
+        }
+        Locale::Pt => {
+            "O servidor omitiu o registo de chave assinado pela conta deste destinatário, ou forneceu um mais antigo do que um que este dispositivo já verificou. Pode indicar repetição ou reversão de registo."
         }
     }
 }
@@ -20168,12 +20296,38 @@ pub fn mail_scheduled_no_preview() -> &'static str {
         Locale::Pt => "Sem pré-visualização",
     }
 }
+pub fn mail_scheduled_not_sent() -> &'static str {
+    match locale() {
+        Locale::En => "Not sent",
+        Locale::De => "Nicht gesendet",
+        Locale::Fr => "Non envoyé",
+        Locale::Pt => "Não enviado",
+    }
+}
+pub fn mail_scheduled_not_sent_detail() -> &'static str {
+    match locale() {
+        Locale::En => "This message was not sent. Remove it and write it again.",
+        Locale::De => {
+            "Diese Nachricht wurde nicht gesendet. Entfernen Sie sie und schreiben Sie sie neu."
+        }
+        Locale::Fr => "Ce message n’a pas été envoyé. Supprimez-le et rédigez-le à nouveau.",
+        Locale::Pt => "Esta mensagem não foi enviada. Remova-a e escreva-a de novo.",
+    }
+}
 pub fn mail_scheduled_page_title() -> &'static str {
     match locale() {
         Locale::En => "Thelemail · Scheduled",
         Locale::De => "Thelemail · Geplant",
         Locale::Fr => "Thelemail · Envois programmés",
         Locale::Pt => "Thelemail · Agendadas",
+    }
+}
+pub fn mail_scheduled_removed() -> &'static str {
+    match locale() {
+        Locale::En => "Removed from Scheduled",
+        Locale::De => "Aus „Geplant“ entfernt",
+        Locale::Fr => "Retiré des envois programmés",
+        Locale::Pt => "Removido de Agendados",
     }
 }
 pub fn mail_scheduled_side() -> &'static str {
@@ -20269,6 +20423,30 @@ pub fn mail_scope_query(count: impl std::fmt::Display, view: impl std::fmt::Disp
         Locale::De => fill("Gilt für alle {count} Unterhaltungen in {view}.", args),
         Locale::Fr => fill("S'applique aux {count} conversations de {view}.", args),
         Locale::Pt => fill("Aplica-se a todas as {count} conversas em {view}.", args),
+    }
+}
+pub fn mail_search_channel_both() -> &'static str {
+    match locale() {
+        Locale::En => "Both",
+        Locale::De => "Beides",
+        Locale::Fr => "Les deux",
+        Locale::Pt => "Ambos",
+    }
+}
+pub fn mail_search_channel_meaning() -> &'static str {
+    match locale() {
+        Locale::En => "Similar meaning",
+        Locale::De => "Ähnliche Bedeutung",
+        Locale::Fr => "Sens proche",
+        Locale::Pt => "Significado semelhante",
+    }
+}
+pub fn mail_search_channel_words() -> &'static str {
+    match locale() {
+        Locale::En => "Words matched",
+        Locale::De => "Wörter gefunden",
+        Locale::Fr => "Mots trouvés",
+        Locale::Pt => "Palavras encontradas",
     }
 }
 pub fn mail_search_chip_remove(chip: impl std::fmt::Display) -> String {
@@ -20913,6 +21091,126 @@ pub fn mail_search_quota() -> &'static str {
         }
     }
 }
+pub fn mail_search_related_busy() -> &'static str {
+    match locale() {
+        Locale::En => "Similar results are in use in another tab.",
+        Locale::De => "Ähnliche Ergebnisse werden gerade in einem anderen Tab verwendet.",
+        Locale::Fr => "Les résultats proches sont utilisés dans un autre onglet.",
+        Locale::Pt => "Os resultados semelhantes estão a ser usados noutro separador.",
+    }
+}
+pub fn mail_search_related_capped() -> &'static str {
+    match locale() {
+        Locale::En => "Similar results cover your most recent mail.",
+        Locale::De => "Ähnliche Ergebnisse umfassen Ihre neuesten E-Mails.",
+        Locale::Fr => "Les résultats proches portent sur vos messages les plus récents.",
+        Locale::Pt => "Os resultados semelhantes abrangem as suas mensagens mais recentes.",
+    }
+}
+pub fn mail_search_related_empty() -> &'static str {
+    match locale() {
+        Locale::En => "Nothing similar found.",
+        Locale::De => "Nichts Ähnliches gefunden.",
+        Locale::Fr => "Rien de proche trouvé.",
+        Locale::Pt => "Nada semelhante encontrado.",
+    }
+}
+pub fn mail_search_related_failed() -> &'static str {
+    match locale() {
+        Locale::En => "Couldn’t look for similar mail.",
+        Locale::De => "Ähnliche E-Mails konnten nicht gesucht werden.",
+        Locale::Fr => "Impossible de rechercher des messages proches.",
+        Locale::Pt => "Não foi possível procurar mensagens semelhantes.",
+    }
+}
+pub fn mail_search_related_incomplete() -> &'static str {
+    match locale() {
+        Locale::En => "Some older mail isn’t ready for similar results yet.",
+        Locale::De => "Einige ältere E-Mails sind noch nicht für ähnliche Ergebnisse bereit.",
+        Locale::Fr => {
+            "Certains anciens messages ne sont pas encore prêts pour les résultats proches."
+        }
+        Locale::Pt => {
+            "Algumas mensagens antigas ainda não estão prontas para resultados semelhantes."
+        }
+    }
+}
+pub fn mail_search_related_loading() -> &'static str {
+    match locale() {
+        Locale::En => "Looking for similar mail…",
+        Locale::De => "Ähnliche E-Mails werden gesucht…",
+        Locale::Fr => "Recherche de messages proches…",
+        Locale::Pt => "A procurar mensagens semelhantes…",
+    }
+}
+pub fn mail_search_related_no_exact() -> &'static str {
+    match locale() {
+        Locale::En => "No exact matches",
+        Locale::De => "Keine exakten Treffer",
+        Locale::Fr => "Aucun résultat exact",
+        Locale::Pt => "Sem correspondências exatas",
+    }
+}
+pub fn mail_search_related_note() -> &'static str {
+    match locale() {
+        Locale::En => "Similar mail follows the exact matches. Its wording may differ.",
+        Locale::De => {
+            "Nach den exakten Treffern folgen ähnliche E-Mails. Die Wörter können abweichen."
+        }
+        Locale::Fr => {
+            "Des messages proches suivent les résultats exacts. Les mots peuvent différer."
+        }
+        Locale::Pt => {
+            "Depois das correspondências exatas vêm mensagens semelhantes. As palavras podem ser diferentes."
+        }
+    }
+}
+pub fn mail_search_related_preparing() -> &'static str {
+    match locale() {
+        Locale::En => "Similar results are getting ready on this device.",
+        Locale::De => "Ähnliche Ergebnisse werden auf diesem Gerät vorbereitet.",
+        Locale::Fr => "Les résultats proches se préparent sur cet appareil.",
+        Locale::Pt => "Os resultados semelhantes estão a ser preparados neste dispositivo.",
+    }
+}
+pub fn mail_search_related_rebuilding() -> &'static str {
+    match locale() {
+        Locale::En => "Similar results are being updated and may be incomplete.",
+        Locale::De => "Ähnliche Ergebnisse werden aktualisiert und können unvollständig sein.",
+        Locale::Fr => {
+            "Les résultats proches sont en cours de mise à jour et peuvent être incomplets."
+        }
+        Locale::Pt => {
+            "Os resultados semelhantes estão a ser atualizados e podem estar incompletos."
+        }
+    }
+}
+pub fn mail_search_related_similar() -> &'static str {
+    match locale() {
+        Locale::En => "Here is mail with a similar meaning. The wording may differ.",
+        Locale::De => "Hier sind E-Mails mit ähnlicher Bedeutung. Die Wörter können abweichen.",
+        Locale::Fr => "Voici des messages au sens proche. Les mots peuvent différer.",
+        Locale::Pt => {
+            "Eis mensagens com um significado semelhante. As palavras podem ser diferentes."
+        }
+    }
+}
+pub fn mail_search_related_too_long() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This search is too long to look for similar mail. Shorten it to see related results."
+        }
+        Locale::De => {
+            "Diese Suche ist zu lang für ähnliche E-Mails. Kürzen Sie sie, um ähnliche Ergebnisse zu sehen."
+        }
+        Locale::Fr => {
+            "Cette recherche est trop longue pour trouver des messages proches. Raccourcissez-la pour voir des résultats proches."
+        }
+        Locale::Pt => {
+            "Esta pesquisa é demasiado longa para procurar mensagens semelhantes. Encurte-a para ver resultados relacionados."
+        }
+    }
+}
 pub fn mail_search_row_matches(count: u64, shown: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count), ("shown", &shown)];
     match locale() {
@@ -21383,6 +21681,14 @@ pub fn mail_send_err_got_it() -> &'static str {
         Locale::Pt => "Entendido",
     }
 }
+pub fn mail_send_err_key_changed_title() -> &'static str {
+    match locale() {
+        Locale::En => "Your key changed",
+        Locale::De => "Dein Schlüssel hat sich geändert",
+        Locale::Fr => "Votre clé a changé",
+        Locale::Pt => "Sua chave mudou",
+    }
+}
 pub fn mail_send_err_key_invalid_text() -> &'static str {
     match locale() {
         Locale::En => {
@@ -21405,6 +21711,22 @@ pub fn mail_send_err_key_invalid_title() -> &'static str {
         Locale::De => "Empfängerschlüssel konnte nicht gelesen werden",
         Locale::Fr => "Impossible de lire la clé du destinataire",
         Locale::Pt => "Não foi possível ler a chave do destinatário",
+    }
+}
+pub fn mail_send_err_key_paused_title() -> &'static str {
+    match locale() {
+        Locale::En => "Sending is paused on this device",
+        Locale::De => "Senden ist auf diesem Gerät pausiert",
+        Locale::Fr => "L'envoi est suspendu sur cet appareil",
+        Locale::Pt => "O envio está pausado neste dispositivo",
+    }
+}
+pub fn mail_send_err_key_unchecked_title() -> &'static str {
+    match locale() {
+        Locale::En => "Couldn't confirm your key",
+        Locale::De => "Dein Schlüssel konnte nicht bestätigt werden",
+        Locale::Fr => "Impossible de confirmer votre clé",
+        Locale::Pt => "Não foi possível confirmar sua chave",
     }
 }
 pub fn mail_send_err_locked_text() -> &'static str {
@@ -21690,6 +22012,46 @@ pub fn mail_send_err_unsupported_title() -> &'static str {
         Locale::De => "Der Schlüssel dieses Empfängers ist zu alt",
         Locale::Fr => "La clé de ce destinataire est trop ancienne",
         Locale::Pt => "A chave deste destinatário é demasiado antiga",
+    }
+}
+pub fn mail_send_err_update_text() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This version of Thelemail can no longer send mail. Reload the tab to get the current version, then send again."
+        }
+        Locale::De => {
+            "Diese Version von Thelemail kann keine E-Mails mehr senden. Laden Sie den Tab neu, um die aktuelle Version zu erhalten, und senden Sie dann erneut."
+        }
+        Locale::Fr => {
+            "Cette version de Thelemail ne peut plus envoyer de messages. Rechargez l’onglet pour obtenir la version actuelle, puis renvoyez."
+        }
+        Locale::Pt => {
+            "Esta versão do Thelemail já não consegue enviar mensagens. Recarregue o separador para obter a versão atual e envie novamente."
+        }
+    }
+}
+pub fn mail_send_err_update_text_desktop() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This version of Thelemail can no longer send mail. Install the latest update, then send again."
+        }
+        Locale::De => {
+            "Diese Version von Thelemail kann keine E-Mails mehr senden. Installieren Sie das neueste Update und senden Sie dann erneut."
+        }
+        Locale::Fr => {
+            "Cette version de Thelemail ne peut plus envoyer de messages. Installez la dernière mise à jour, puis renvoyez."
+        }
+        Locale::Pt => {
+            "Esta versão do Thelemail já não consegue enviar mensagens. Instale a atualização mais recente e envie novamente."
+        }
+    }
+}
+pub fn mail_send_err_update_title() -> &'static str {
+    match locale() {
+        Locale::En => "Update to keep sending",
+        Locale::De => "Aktualisieren, um weiter zu senden",
+        Locale::Fr => "Mettez à jour pour continuer à envoyer",
+        Locale::Pt => "Atualize para continuar a enviar",
     }
 }
 pub fn mail_send_err_wait_hours(count: u64) -> String {
@@ -23036,6 +23398,14 @@ pub fn mail_update_blocked(blockers: impl std::fmt::Display) -> String {
             args,
         ),
         Locale::Pt => fill("{blockers} Conclua a operação e depois instale.", args),
+    }
+}
+pub fn mail_update_check() -> &'static str {
+    match locale() {
+        Locale::En => "Check for updates",
+        Locale::De => "Nach Updates suchen",
+        Locale::Fr => "Rechercher des mises à jour",
+        Locale::Pt => "Procurar atualizações",
     }
 }
 pub fn mail_update_detail() -> &'static str {
@@ -24574,6 +24944,27 @@ pub fn send_error_encryption_downgrade(address: impl std::fmt::Display) -> Strin
         ),
     }
 }
+pub fn send_error_encryption_unsupported(address: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("address", &address)];
+    match locale() {
+        Locale::En => fill(
+            "{address} uses an older encryption key that Thelemail doesn't send to yet. Nothing was sent.",
+            args,
+        ),
+        Locale::De => fill(
+            "{address} verwendet einen älteren Verschlüsselungsschlüssel, an den Thelemail noch nicht sendet. Es wurde nichts gesendet.",
+            args,
+        ),
+        Locale::Fr => fill(
+            "{address} utilise une clé de chiffrement plus ancienne vers laquelle Thelemail n’envoie pas encore. Rien n’a été envoyé.",
+            args,
+        ),
+        Locale::Pt => fill(
+            "{address} usa uma chave de cifragem mais antiga para a qual o Thelemail ainda não envia. Nada foi enviado.",
+            args,
+        ),
+    }
+}
 pub fn send_error_external_failed() -> &'static str {
     match locale() {
         Locale::En => "External send failed",
@@ -24601,6 +24992,16 @@ pub fn send_error_http(reason: impl std::fmt::Display, status: impl std::fmt::Di
         Locale::De => fill("{reason} (HTTP {status})", args),
         Locale::Fr => fill("{reason} (HTTP {status})", args),
         Locale::Pt => fill("{reason} (HTTP {status})", args),
+    }
+}
+pub fn send_error_key_generation_changed() -> &'static str {
+    match locale() {
+        Locale::En => "A key changed while this was being sent. Try sending again.",
+        Locale::De => {
+            "Während des Sendens hat sich ein Schlüssel geändert. Senden Sie die Nachricht noch einmal."
+        }
+        Locale::Fr => "Une clé a changé pendant l’envoi. Réessayez l’envoi.",
+        Locale::Pt => "Uma chave mudou durante o envio. Tente enviar novamente.",
     }
 }
 pub fn send_error_key_lookup_failed() -> &'static str {
@@ -24768,6 +25169,22 @@ pub fn send_error_sending_not_verified() -> &'static str {
         }
         Locale::Pt => {
             "Este endereço só pode enviar para endereços Thelemail até os registos de envio do seu domínio serem verificados."
+        }
+    }
+}
+pub fn send_error_update_required() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This version of Thelemail can no longer send mail. Update it, then send again."
+        }
+        Locale::De => {
+            "Diese Version von Thelemail kann keine E-Mails mehr senden. Aktualisieren Sie sie und senden Sie dann erneut."
+        }
+        Locale::Fr => {
+            "Cette version de Thelemail ne peut plus envoyer de messages. Mettez-la à jour, puis renvoyez."
+        }
+        Locale::Pt => {
+            "Esta versão do Thelemail já não consegue enviar mensagens. Atualize-a e envie novamente."
         }
     }
 }
@@ -27011,6 +27428,22 @@ pub fn settings_ceremony_alias_domain_unverified() -> &'static str {
         }
         Locale::Pt => {
             "Os endereços podem ser adicionados assim que os registos de envio deste domínio forem verificados."
+        }
+    }
+}
+pub fn settings_ceremony_alias_done_classic() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This address uses classic encryption until every member has a post-quantum key."
+        }
+        Locale::De => {
+            "Diese Adresse nutzt klassische Verschlüsselung, bis alle zugeordneten Personen einen Post-Quanten-Schlüssel haben."
+        }
+        Locale::Fr => {
+            "Cette adresse utilise le chiffrement classique tant que tous ses membres n’ont pas de clé post-quantique."
+        }
+        Locale::Pt => {
+            "Este endereço usa encriptação clássica até todos os membros terem uma chave pós-quântica."
         }
     }
 }
@@ -33367,6 +33800,14 @@ pub fn settings_forwarding_badge_active() -> &'static str {
         Locale::Pt => "Reencaminhamento",
     }
 }
+pub fn settings_forwarding_badge_classical() -> &'static str {
+    match locale() {
+        Locale::En => "Classical copy",
+        Locale::De => "Klassische Kopie",
+        Locale::Fr => "Copie classique",
+        Locale::Pt => "Cópia clássica",
+    }
+}
 pub fn settings_forwarding_badge_off() -> &'static str {
     match locale() {
         Locale::En => "Turned off",
@@ -33397,6 +33838,22 @@ pub fn settings_forwarding_badge_plain() -> &'static str {
         Locale::De => "Nur Text",
         Locale::Fr => "Texte en clair",
         Locale::Pt => "Texto simples",
+    }
+}
+pub fn settings_forwarding_classical_note() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Your new mail is post-quantum, but this destination’s key is classical, so its copy is not."
+        }
+        Locale::De => {
+            "Ihre neuen Nachrichten sind post-quanten-geschützt, doch der Schlüssel dieses Ziels ist klassisch, daher ist seine Kopie es nicht."
+        }
+        Locale::Fr => {
+            "Vos nouveaux messages sont post-quantiques, mais la clé de cette destination est classique : sa copie ne l’est donc pas."
+        }
+        Locale::Pt => {
+            "As suas mensagens novas são pós-quânticas, mas a chave deste destino é clássica, por isso a cópia dele não o é."
+        }
     }
 }
 pub fn settings_forwarding_copy_failed() -> &'static str {
@@ -38243,6 +38700,267 @@ pub fn settings_security_password_title() -> &'static str {
         Locale::Pt => "Alterar palavra-passe",
     }
 }
+pub fn settings_security_pq_app_android() -> &'static str {
+    match locale() {
+        Locale::En => "Android app",
+        Locale::De => "Android-App",
+        Locale::Fr => "Application Android",
+        Locale::Pt => "Aplicação para Android",
+    }
+}
+pub fn settings_security_pq_app_desktop() -> &'static str {
+    match locale() {
+        Locale::En => "Desktop app",
+        Locale::De => "Desktop-App",
+        Locale::Fr => "Application de bureau",
+        Locale::Pt => "Aplicação de computador",
+    }
+}
+pub fn settings_security_pq_app_ios() -> &'static str {
+    match locale() {
+        Locale::En => "iPhone app",
+        Locale::De => "iPhone-App",
+        Locale::Fr => "Application iPhone",
+        Locale::Pt => "Aplicação para iPhone",
+    }
+}
+pub fn settings_security_pq_app_mobile() -> &'static str {
+    match locale() {
+        Locale::En => "Mobile app",
+        Locale::De => "Mobile App",
+        Locale::Fr => "Application mobile",
+        Locale::Pt => "Aplicação móvel",
+    }
+}
+pub fn settings_security_pq_app_web() -> &'static str {
+    match locale() {
+        Locale::En => "Web",
+        Locale::De => "Web",
+        Locale::Fr => "Web",
+        Locale::Pt => "Web",
+    }
+}
+pub fn settings_security_pq_failed() -> &'static str {
+    match locale() {
+        Locale::En => "Could not turn it on. Try again.",
+        Locale::De => "Konnte nicht eingeschaltet werden. Versuchen Sie es erneut.",
+        Locale::Fr => "Impossible de l’activer. Réessayez.",
+        Locale::Pt => "Não foi possível ativar. Tente novamente.",
+    }
+}
+pub fn settings_security_pq_fingerprint() -> &'static str {
+    match locale() {
+        Locale::En => "Post-quantum key",
+        Locale::De => "Post-Quanten-Schlüssel",
+        Locale::Fr => "Clé post-quantique",
+        Locale::Pt => "Chave pós-quântica",
+    }
+}
+pub fn settings_security_pq_fingerprint_desc() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Thelemail apps encrypt mail between accounts to this key. Other mail apps keep using the key above."
+        }
+        Locale::De => {
+            "Thelemail-Apps verschlüsseln E-Mails zwischen Konten mit diesem Schlüssel. Andere E-Mail-Programme verwenden weiterhin den Schlüssel oben."
+        }
+        Locale::Fr => {
+            "Les apps Thelemail chiffrent les e-mails entre comptes avec cette clé. Les autres applications de messagerie continuent d’utiliser la clé ci-dessus."
+        }
+        Locale::Pt => {
+            "As apps Thelemail cifram o correio entre contas com esta chave. As outras aplicações de correio continuam a usar a chave acima."
+        }
+    }
+}
+pub fn settings_security_pq_outdated() -> &'static str {
+    match locale() {
+        Locale::En => "Update Thelemail on these signed-in devices first:",
+        Locale::De => "Aktualisieren Sie zuerst Thelemail auf diesen angemeldeten Geräten:",
+        Locale::Fr => "Mettez d’abord à jour Thelemail sur ces appareils connectés :",
+        Locale::Pt => "Atualize primeiro o Thelemail nestes dispositivos com sessão iniciada:",
+    }
+}
+pub fn settings_security_pq_outdated_this_device() -> &'static str {
+    match locale() {
+        Locale::En => "This device needs an update too. Reload the page or update the app.",
+        Locale::De => {
+            "Auch dieses Gerät braucht ein Update. Lade die Seite neu oder aktualisiere die App."
+        }
+        Locale::Fr => {
+            "Cet appareil doit aussi être mis à jour. Rechargez la page ou mettez l’app à jour."
+        }
+        Locale::Pt => {
+            "Este dispositivo também precisa de atualização. Recarregue a página ou atualize o app."
+        }
+    }
+}
+pub fn settings_security_pq_password_caveat() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Post-quantum protection covers how new mail is sealed. Your keys still unlock with your password, so a long, unique password matters as much as before."
+        }
+        Locale::De => {
+            "Post-Quanten-Schutz betrifft, wie neue Nachrichten verschlüsselt werden. Ihre Schlüssel werden weiterhin mit Ihrem Passwort entsperrt, daher ist ein langes, einzigartiges Passwort so wichtig wie zuvor."
+        }
+        Locale::Fr => {
+            "La protection post-quantique concerne la façon dont les nouveaux messages sont chiffrés. Vos clés se déverrouillent toujours avec votre mot de passe : un mot de passe long et unique compte autant qu’avant."
+        }
+        Locale::Pt => {
+            "A proteção pós-quântica abrange a forma como as mensagens novas são cifradas. As suas chaves continuam a ser desbloqueadas com a palavra-passe, por isso uma palavra-passe longa e única é tão importante como antes."
+        }
+    }
+}
+pub fn settings_security_pq_paused() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Post-quantum protection is paused for now. Your mail stays protected as it is."
+        }
+        Locale::De => {
+            "Post-Quanten-Schutz ist vorerst pausiert. Ihre Nachrichten bleiben so geschützt wie bisher."
+        }
+        Locale::Fr => {
+            "La protection post-quantique est suspendue pour le moment. Vos messages restent protégés comme avant."
+        }
+        Locale::Pt => {
+            "A proteção pós-quântica está suspensa por agora. As suas mensagens continuam protegidas como até aqui."
+        }
+    }
+}
+pub fn settings_security_pq_profile_classic() -> &'static str {
+    match locale() {
+        Locale::En => "Classical",
+        Locale::De => "Klassisch",
+        Locale::Fr => "Classique",
+        Locale::Pt => "Clássica",
+    }
+}
+pub fn settings_security_pq_profile_pq() -> &'static str {
+    match locale() {
+        Locale::En => "Post-quantum",
+        Locale::De => "Post-Quanten",
+        Locale::Fr => "Post-quantique",
+        Locale::Pt => "Pós-quântica",
+    }
+}
+pub fn settings_security_pq_profile_unconfirmed() -> &'static str {
+    match locale() {
+        Locale::En => "Not confirmed",
+        Locale::De => "Nicht bestätigt",
+        Locale::Fr => "Non confirmé",
+        Locale::Pt => "Não confirmada",
+    }
+}
+pub fn settings_security_pq_ready() -> &'static str {
+    match locale() {
+        Locale::En => "Your account can switch to post-quantum protection for new mail.",
+        Locale::De => "Ihr Konto kann für neue Nachrichten auf Post-Quanten-Schutz umstellen.",
+        Locale::Fr => {
+            "Votre compte peut passer à la protection post-quantique pour les nouveaux messages."
+        }
+        Locale::Pt => "A sua conta pode passar para a proteção pós-quântica nas mensagens novas.",
+    }
+}
+pub fn settings_security_pq_sign_out_desc(app: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("app", &app)];
+    match locale() {
+        Locale::En => fill(
+            "{app} will be signed out. Sign in there again once it is updated.",
+            args,
+        ),
+        Locale::De => fill(
+            "{app} wird abgemeldet. Melde dich dort wieder an, sobald es aktualisiert ist.",
+            args,
+        ),
+        Locale::Fr => fill(
+            "{app} sera déconnecté. Reconnectez-vous dessus une fois la mise à jour faite.",
+            args,
+        ),
+        Locale::Pt => fill(
+            "{app} será desconectado. Entre nele de novo depois de atualizar.",
+            args,
+        ),
+    }
+}
+pub fn settings_security_pq_sign_out_failed() -> &'static str {
+    match locale() {
+        Locale::En => "Could not sign that device out. Try again.",
+        Locale::De => "Das Gerät konnte nicht abgemeldet werden. Versuch es noch einmal.",
+        Locale::Fr => "Impossible de déconnecter cet appareil. Réessayez.",
+        Locale::Pt => "Não foi possível desconectar esse dispositivo. Tente de novo.",
+    }
+}
+pub fn settings_security_pq_sign_out_title() -> &'static str {
+    match locale() {
+        Locale::En => "Sign out this device?",
+        Locale::De => "Dieses Gerät abmelden?",
+        Locale::Fr => "Déconnecter cet appareil ?",
+        Locale::Pt => "Sair deste dispositivo?",
+    }
+}
+pub fn settings_security_pq_title() -> &'static str {
+    match locale() {
+        Locale::En => "New mail protection",
+        Locale::De => "Schutz neuer Nachrichten",
+        Locale::Fr => "Protection des nouveaux messages",
+        Locale::Pt => "Proteção das mensagens novas",
+    }
+}
+pub fn settings_security_pq_turn_on() -> &'static str {
+    match locale() {
+        Locale::En => "Turn on",
+        Locale::De => "Einschalten",
+        Locale::Fr => "Activer",
+        Locale::Pt => "Ativar",
+    }
+}
+pub fn settings_security_pq_turn_on_elsewhere() -> &'static str {
+    match locale() {
+        Locale::En => "You can turn it on in your account settings.",
+        Locale::De => "Sie können ihn in Ihren Kontoeinstellungen einschalten.",
+        Locale::Fr => "Vous pouvez l’activer dans les paramètres de votre compte.",
+        Locale::Pt => "Pode ativá-la nas definições da sua conta.",
+    }
+}
+pub fn settings_security_pq_turning_on() -> &'static str {
+    match locale() {
+        Locale::En => "Turning on…",
+        Locale::De => "Wird eingeschaltet…",
+        Locale::Fr => "Activation…",
+        Locale::Pt => "A ativar…",
+    }
+}
+pub fn settings_security_pq_unavailable() -> &'static str {
+    match locale() {
+        Locale::En => "Post-quantum protection is not available for this account yet.",
+        Locale::De => "Post-Quanten-Schutz ist für dieses Konto noch nicht verfügbar.",
+        Locale::Fr => "La protection post-quantique n’est pas encore disponible pour ce compte.",
+        Locale::Pt => "A proteção pós-quântica ainda não está disponível para esta conta.",
+    }
+}
+pub fn settings_security_pq_unconfirmed() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Your account seals new mail with post-quantum protection, but this device has not confirmed its post-quantum key with the key directory yet."
+        }
+        Locale::De => {
+            "Ihr Konto schützt neue Mails post-quanten-sicher, aber dieses Gerät hat seinen Post-Quanten-Schlüssel noch nicht mit dem Schlüsselverzeichnis bestätigt."
+        }
+        Locale::Fr => {
+            "Votre compte protège les nouveaux messages avec le post-quantique, mais cet appareil n’a pas encore confirmé sa clé post-quantique auprès de l’annuaire des clés."
+        }
+        Locale::Pt => {
+            "A sua conta protege o correio novo com proteção pós-quântica, mas este dispositivo ainda não confirmou a sua chave pós-quântica no diretório de chaves."
+        }
+    }
+}
+pub fn settings_security_pq_version_unknown() -> &'static str {
+    match locale() {
+        Locale::En => "version unknown",
+        Locale::De => "Version unbekannt",
+        Locale::Fr => "version inconnue",
+        Locale::Pt => "versão desconhecida",
+    }
+}
 pub fn settings_security_privacy() -> &'static str {
     match locale() {
         Locale::En => "Privacy",
@@ -39883,6 +40601,22 @@ pub fn trust_explain_sender_matches_delivery() -> &'static str {
         Locale::Pt => "A Thelemail confirmou na entrega que a mensagem veio do endereço mostrado.",
     }
 }
+pub fn trust_explain_signature_pq_missing() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This sender signs new mail with a classical and a post-quantum key. This message carries only the classical signature, so it may have been changed on the way."
+        }
+        Locale::De => {
+            "Dieser Absender signiert neue Nachrichten mit einem klassischen und einem Post-Quanten-Schlüssel. Diese Nachricht trägt nur die klassische Signatur und wurde möglicherweise unterwegs verändert."
+        }
+        Locale::Fr => {
+            "Cet expéditeur signe ses nouveaux messages avec une clé classique et une clé post-quantique. Ce message ne porte que la signature classique : il a peut-être été modifié en chemin."
+        }
+        Locale::Pt => {
+            "Este remetente assina as mensagens novas com uma chave clássica e uma chave pós-quântica. Esta mensagem traz apenas a assinatura clássica, por isso pode ter sido alterada pelo caminho."
+        }
+    }
+}
 pub fn trust_explain_signed_with_their_previous_key() -> &'static str {
     match locale() {
         Locale::En => {
@@ -40507,6 +41241,54 @@ pub fn trust_failure_key_transition_invalid() -> &'static str {
         Locale::Pt => "A alteração de chave deste remetente não está assinada corretamente.",
     }
 }
+pub fn trust_failure_pq_key_changed() -> &'static str {
+    match locale() {
+        Locale::En => "The sender’s post-quantum key changed without their approval",
+        Locale::De => {
+            "Der Post-Quanten-Schlüssel des Absenders hat sich ohne seine Bestätigung geändert"
+        }
+        Locale::Fr => "La clé post-quantique de l’expéditeur a changé sans son accord",
+        Locale::Pt => "A chave pós-quântica do remetente mudou sem a sua aprovação",
+    }
+}
+pub fn trust_failure_pq_key_removed() -> &'static str {
+    match locale() {
+        Locale::En => "The sender’s post-quantum key is missing from the directory",
+        Locale::De => "Der Post-Quanten-Schlüssel des Absenders fehlt im Verzeichnis",
+        Locale::Fr => "La clé post-quantique de l’expéditeur a disparu de l’annuaire",
+        Locale::Pt => "A chave pós-quântica do remetente desapareceu do diretório",
+    }
+}
+pub fn trust_failure_pq_key_unbound() -> &'static str {
+    match locale() {
+        Locale::En => "The sender’s post-quantum key is not confirmed by their account key",
+        Locale::De => {
+            "Der Post-Quanten-Schlüssel des Absenders ist nicht durch seinen Kontoschlüssel bestätigt"
+        }
+        Locale::Fr => {
+            "La clé post-quantique de l’expéditeur n’est pas confirmée par sa clé de compte"
+        }
+        Locale::Pt => "A chave pós-quântica do remetente não está confirmada pela chave da conta",
+    }
+}
+pub fn trust_failure_scope_mismatch() -> &'static str {
+    match locale() {
+        Locale::En => "The directory served different keys than its signed record lists",
+        Locale::De => {
+            "Das Verzeichnis hat andere Schlüssel geliefert, als sein signierter Eintrag nennt"
+        }
+        Locale::Fr => "L’annuaire a fourni d’autres clés que celles de son enregistrement signé",
+        Locale::Pt => "O diretório forneceu chaves diferentes das do seu registo assinado",
+    }
+}
+pub fn trust_failure_scope_profile() -> &'static str {
+    match locale() {
+        Locale::En => "The directory listed a key of the wrong type for this sender",
+        Locale::De => "Das Verzeichnis nennt für diesen Absender einen Schlüssel des falschen Typs",
+        Locale::Fr => "L’annuaire indique une clé du mauvais type pour cet expéditeur",
+        Locale::Pt => "O diretório indica uma chave do tipo errado para este remetente",
+    }
+}
 pub fn trust_failure_signature_invalid() -> &'static str {
     match locale() {
         Locale::En => "Sender identity could not be verified",
@@ -40947,6 +41729,14 @@ pub fn trust_official() -> &'static str {
         Locale::Pt => "Oficial",
     }
 }
+pub fn trust_pq_signature_missing_headline() -> &'static str {
+    match locale() {
+        Locale::En => "This message is missing the sender’s post-quantum signature",
+        Locale::De => "Dieser Nachricht fehlt die Post-Quanten-Signatur des Absenders",
+        Locale::Fr => "Il manque à ce message la signature post-quantique de l’expéditeur",
+        Locale::Pt => "Falta a esta mensagem a assinatura pós-quântica do remetente",
+    }
+}
 pub fn trust_protected_in_transit_where_supported() -> &'static str {
     match locale() {
         Locale::En => "Protected in transit where supported",
@@ -41115,6 +41905,14 @@ pub fn trust_row_service() -> &'static str {
         Locale::Pt => "Serviço",
     }
 }
+pub fn trust_row_signature_kind() -> &'static str {
+    match locale() {
+        Locale::En => "Signature kind",
+        Locale::De => "Signaturart",
+        Locale::Fr => "Type de signature",
+        Locale::Pt => "Tipo de assinatura",
+    }
+}
 pub fn trust_row_signed_at() -> &'static str {
     match locale() {
         Locale::En => "Signed at",
@@ -41265,6 +42063,30 @@ pub fn trust_signature_is_valid() -> &'static str {
         Locale::De => "Signatur ist gültig",
         Locale::Fr => "La signature est valide",
         Locale::Pt => "A assinatura é válida",
+    }
+}
+pub fn trust_signature_kind_classical() -> &'static str {
+    match locale() {
+        Locale::En => "Classical only",
+        Locale::De => "Nur klassisch",
+        Locale::Fr => "Classique uniquement",
+        Locale::Pt => "Apenas clássica",
+    }
+}
+pub fn trust_signature_kind_dual() -> &'static str {
+    match locale() {
+        Locale::En => "Classical and post-quantum",
+        Locale::De => "Klassisch und Post-Quanten",
+        Locale::Fr => "Classique et post-quantique",
+        Locale::Pt => "Clássica e pós-quântica",
+    }
+}
+pub fn trust_signature_pq_missing() -> &'static str {
+    match locale() {
+        Locale::En => "Post-quantum signature is missing",
+        Locale::De => "Post-Quanten-Signatur fehlt",
+        Locale::Fr => "Signature post-quantique manquante",
+        Locale::Pt => "Falta a assinatura pós-quântica",
     }
 }
 pub fn trust_signature_was_not_checked() -> &'static str {

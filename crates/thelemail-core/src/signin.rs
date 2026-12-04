@@ -347,9 +347,46 @@ pub async fn verify_two_factor(
         code,
         pending.remember,
     )
-    .await
-    .map_err(|err| SignInError::from_two_factor(&err));
-    let grant = match grant {
+    .await;
+    settle(pending, grant).await
+}
+
+pub async fn key_challenge(pending: &mut Pending) -> Result<serde_json::Value, SignInError> {
+    if pending.spent || pending.is_expired() {
+        pending.spend();
+        return Err(SignInError::ChallengeExpired);
+    }
+    let core = pending.core.clone();
+    crate::api::twofactor::webauthn_login_init(core.api(), &pending.pending_token)
+        .await
+        .map(|options| options.public_key)
+        .map_err(|err| SignInError::from_two_factor(&err))
+}
+
+pub async fn verify_two_factor_key(
+    pending: &mut Pending,
+    credential: &serde_json::Value,
+) -> Result<SignedIn, SignInError> {
+    if pending.spent || pending.is_expired() {
+        pending.spend();
+        return Err(SignInError::ChallengeExpired);
+    }
+    let core = pending.core.clone();
+    let grant = crate::api::twofactor::webauthn_login_verify::<SessionGrant>(
+        core.api(),
+        &pending.pending_token,
+        credential,
+        pending.remember,
+    )
+    .await;
+    settle(pending, grant).await
+}
+
+async fn settle(
+    pending: &mut Pending,
+    grant: Result<SessionGrant, ApiError>,
+) -> Result<SignedIn, SignInError> {
+    let grant = match grant.map_err(|err| SignInError::from_two_factor(&err)) {
         Ok(grant) => grant,
         Err(SignInError::CodeRejected) => return Err(SignInError::CodeRejected),
         Err(err) => {
@@ -357,6 +394,7 @@ pub async fn verify_two_factor(
             return Err(err);
         }
     };
+    let core = pending.core.clone();
     let result = finish(
         &core,
         &grant,
@@ -591,7 +629,7 @@ pub async fn step_up(
     core: &Arc<Core>,
     account_id: &str,
     password: &Zeroizing<String>,
-    proof: Option<session::CodeProof>,
+    proof: Option<crate::api::twofactor::Proof>,
 ) -> Result<(), StepUpError> {
     let opaque = crate::keystore::status(core)
         .accounts

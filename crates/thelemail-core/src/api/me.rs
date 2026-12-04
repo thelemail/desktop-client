@@ -84,6 +84,17 @@ pub struct Me {
     pub mail_write_profile: Option<String>,
     #[serde(default)]
     pub pq_admission_blocker: Option<String>,
+    #[serde(default)]
+    pub pq_outdated_sessions: Vec<PqOutdatedSession>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PqOutdatedSession {
+    pub id: String,
+    pub app: String,
+    #[serde(default)]
+    pub version: Option<String>,
 }
 
 impl Me {

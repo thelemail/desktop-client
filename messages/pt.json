@@ -42,8 +42,6 @@
 	"desktop_attach_show_in_folder": "Mostrar na pasta",
 	"desktop_compose_att_unreadable": "Não foi possível ler {name}.",
 	"desktop_compose_pasted_image": "Imagem colada",
-	"mail_send_err_unsupported_title": "A chave deste destinatário é demasiado antiga",
-	"mail_send_err_unsupported_text": "<code>{email}</code> usa um tipo de chave de cifragem mais antigo para o qual o Thelemail ainda não envia, por isso nada foi enviado. Remova o destinatário ou envie para outro endereço.",
 	"desktop_update_send_title": "Atualize para continuar a enviar",
 	"desktop_update_send_text": "Esta versão do Thelemail já não consegue enviar mensagens. Instale a atualização mais recente e envie novamente.",
 	"desktop_update_banner_title": "Atualize para continuar a enviar.",

@@ -27,6 +27,7 @@ require APPLE_API_KEY_ID
 require APPLE_API_ISSUER
 require TAURI_SIGNING_PRIVATE_KEY
 require TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+require APPLE_PROVISIONING_PROFILE_PATH
 export APPLE_TEAM_ID
 signing_key="$TAURI_SIGNING_PRIVATE_KEY"
 signing_password="$TAURI_SIGNING_PRIVATE_KEY_PASSWORD"
@@ -43,6 +44,21 @@ python3 -c "import json,sys;sys.exit(0 if json.load(open('src-tauri/tauri.conf.j
 
 [[ -f "$APPLE_API_KEY_PATH" ]] || { echo "release-macos: no key at $APPLE_API_KEY_PATH" >&2; exit 1; }
 
+entitlements="app/macos/thelemail.entitlements"
+[[ -f "$APPLE_PROVISIONING_PROFILE_PATH" ]] \
+	|| { echo "release-macos: no provisioning profile at $APPLE_PROVISIONING_PROFILE_PATH" >&2; exit 1; }
+security cms -D -i "$APPLE_PROVISIONING_PROFILE_PATH" | python3 -c '
+import plistlib, sys
+granted = plistlib.loads(sys.stdin.buffer.read())["Entitlements"]
+wanted = plistlib.load(open(sys.argv[1], "rb"))
+key = "com.apple.application-identifier"
+missing = [name for name in wanted if name not in granted]
+if missing:
+    sys.exit("release-macos: the provisioning profile does not grant " + ", ".join(missing))
+if granted[key] != wanted[key]:
+    sys.exit("release-macos: the provisioning profile is for " + granted[key] + ", not " + wanted[key])
+' "$entitlements"
+
 THELEMAIL_RELEASE=1 node scripts/build-frontend.mjs
 npx --yes "@tauri-apps/cli@${TAURI_CLI_VERSION:-2.12.4}" build --target universal-apple-darwin
 
@@ -56,11 +72,15 @@ if grep -qa ThelemailTestkit "$binary"; then
 fi
 
 mkdir -p target/release
+cp "$APPLE_PROVISIONING_PROFILE_PATH" "$app/Contents/embedded.provisionprofile"
 codesign --force --options runtime --timestamp \
+	--entitlements "$entitlements" \
 	--sign "$APPLE_SIGNING_IDENTITY" \
 	"$app"
 
 codesign --verify --strict --verbose=2 "$app"
+codesign -d --entitlements - --xml "$app" | grep -q "webcredentials:thelemail.com" \
+	|| { echo "release-macos: $app is not signed with the associated domains entitlement" >&2; exit 1; }
 
 rm -f "$app_zip"
 ditto -c -k --keepParent "$app" "$app_zip"
