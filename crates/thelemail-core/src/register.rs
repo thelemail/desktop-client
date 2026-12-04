@@ -1,3 +1,4 @@
+pub mod checkout;
 pub mod plans;
 
 use std::sync::{Arc, Mutex};
