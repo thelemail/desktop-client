@@ -311,3 +311,14 @@ async fn a_locked_signature_ignores_edits() {
     assert!(fake.signatures().is_empty());
     assert!(profile.signature("a1").unwrap().locked);
 }
+
+#[tokio::test(start_paused = true)]
+async fn syncing_the_same_profile_does_not_notify() {
+    let (_, _, profile) = setup().await;
+    let mut changes = profile.subscribe();
+    changes.mark_unchanged();
+    profile.sync_me(&me("Orla Finch", Some("r1")));
+    assert!(!changes.has_changed().unwrap());
+    profile.sync_me(&me("Orla Calloway", Some("r1")));
+    assert!(changes.has_changed().unwrap());
+}

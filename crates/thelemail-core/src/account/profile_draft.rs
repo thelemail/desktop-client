@@ -167,12 +167,18 @@ impl ProfileDraft {
     }
 
     pub fn sync_me(&self, me: &Me) {
-        {
+        let changed = {
             let mut inner = self.lock();
-            inner.server_name = Some(me.full_name.clone());
-            inner.server_reply = me.default_reply_address_id.clone();
+            let name = Some(me.full_name.clone());
+            let reply = me.default_reply_address_id.clone();
+            let changed = inner.server_name != name || inner.server_reply != reply;
+            inner.server_name = name;
+            inner.server_reply = reply;
+            changed
+        };
+        if changed {
+            self.changed();
         }
-        self.changed();
     }
 
     pub fn sync_signatures(&self, signatures: EditableSignatures) {
