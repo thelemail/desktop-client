@@ -1,0 +1,463 @@
+pub mod data;
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::{
+    AnyElement, App, AppContext as _, Context, Entity, FontWeight, InteractiveElement as _,
+    IntoElement, ParentElement, Render, ScrollHandle, SharedString, Styled, Subscription, Task,
+    Window, div, px, relative,
+};
+use thelemail_core::CoreEvent;
+use thelemail_core::account::draft::{Draft, SaveState};
+use thelemail_i18n::m;
+use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::feedback::Link;
+use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::nav_row::NavRow;
+use thelemail_ui::overlay::{Toast, Toasts};
+use thelemail_ui::rich::Spans;
+use thelemail_ui::scroll_area::ScrollArea;
+use thelemail_ui::settings::{CONTENT_MAX, CONTENT_PAD_BOTTOM, CONTENT_PAD_TOP, CONTENT_PAD_X};
+use thelemail_ui::spinner::Spinner;
+use thelemail_ui::theme::{ActiveTokens, Theme};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+
+use self::data::{Group, domain_of, groups, label, nav_section};
+use crate::bridge::{Hub, HubEvent};
+use crate::nav::navigator;
+use crate::offline_scope::{self, OfflineSection};
+use crate::router::{AccountPage, Route, SettingsSection};
+use crate::services::Services;
+
+const NAV_WIDTH: f32 = 250.0;
+const NARROW: f32 = 900.0;
+const COMPACT: f32 = 760.0;
+const HEADER_HEIGHT: f32 = 52.0;
+const HEADER_HEIGHT_COMPACT: f32 = 46.0;
+const STATUS_ICON: f32 = 14.0;
+
+pub struct Settings {
+    account_id: String,
+    slot: u8,
+    section: SettingsSection,
+    draft: Arc<Draft>,
+    scrolls: HashMap<SettingsSection, ScrollHandle>,
+    offline: Option<Entity<OfflineSection>>,
+    failures_seen: u64,
+    runtime: tokio::runtime::Handle,
+    _subscriptions: Vec<Subscription>,
+    _watch: Task<()>,
+}
+
+pub fn new(
+    account_id: String,
+    slot: u8,
+    section: SettingsSection,
+    window: &mut Window,
+    cx: &mut App,
+) -> Entity<Settings> {
+    cx.new(|cx| Settings::new(account_id, slot, section, window, cx))
+}
+
+impl Settings {
+    fn new(
+        account_id: String,
+        slot: u8,
+        section: SettingsSection,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let services = cx.global::<Services>();
+        let core = services.core().clone();
+        let runtime = services.runtime().clone();
+        let draft = {
+            let _guard = runtime.enter();
+            Draft::for_core(&core, account_id.clone())
+        };
+        runtime.spawn({
+            let draft = draft.clone();
+            async move { draft.hydrate().await }
+        });
+        let mut changes = draft.subscribe();
+        let watch = cx.spawn(async move |this, cx| {
+            while changes.changed().await.is_ok() {
+                if this.update(cx, |_, cx| cx.notify()).is_err() {
+                    break;
+                }
+            }
+        });
+        let hub = cx.global::<Hub>().0.clone();
+        let events = cx.subscribe(&hub, |this: &mut Self, _, event, _| {
+            if let HubEvent::Core(CoreEvent::SettingsChanged { account_id }) = event
+                && *account_id == this.account_id
+            {
+                let _guard = this.runtime.enter();
+                this.draft.sync();
+            }
+        });
+        let failures_seen = draft.snapshot().failures;
+        Self {
+            account_id,
+            slot,
+            section,
+            draft,
+            scrolls: HashMap::new(),
+            offline: None,
+            failures_seen,
+            runtime,
+            _subscriptions: vec![events],
+            _watch: watch,
+        }
+    }
+
+    pub fn is_for(&self, account_id: &str, slot: u8) -> bool {
+        self.account_id == account_id && self.slot == slot
+    }
+
+    pub fn show(&mut self, section: SettingsSection, cx: &mut Context<Self>) {
+        if self.section == section {
+            return;
+        }
+        self.flush();
+        self.section = section;
+        cx.notify();
+    }
+
+    fn flush(&self) {
+        let _guard = self.runtime.enter();
+        self.draft.flush_pending();
+    }
+
+    pub fn retry(&self) {
+        let _guard = self.runtime.enter();
+        self.draft.retry();
+    }
+
+    fn open(&self, section: SettingsSection, cx: &mut App) {
+        let slot = self.slot;
+        navigator(cx).update(cx, |nav, cx| {
+            nav.push(
+                Route::Account {
+                    slot,
+                    page: AccountPage::Settings(section),
+                },
+                cx,
+            )
+        });
+    }
+
+    fn back_to_mail(&self, cx: &mut App) {
+        let slot = self.slot;
+        navigator(cx).update(cx, |nav, cx| {
+            let route = nav.mail_route(slot);
+            nav.push(route, cx);
+        });
+    }
+
+    fn email(&self, cx: &App) -> String {
+        cx.global::<Services>()
+            .core()
+            .accounts()
+            .list()
+            .into_iter()
+            .find(|r| r.account_id == self.account_id)
+            .map(|r| r.email)
+            .unwrap_or_default()
+    }
+
+    fn body(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        match &self.section {
+            SettingsSection::Offline => {
+                let section = match &self.offline {
+                    Some(section) => section.clone(),
+                    None => {
+                        let section = offline_scope::new(self.account_id.clone(), cx);
+                        self.offline = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
+            other => placeholder(other, cx.tokens()).into_any_element(),
+        }
+    }
+
+    fn nav(&self, narrow: bool, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
+        let current = nav_section(&self.section);
+        let this = cx.weak_entity();
+        let row = |item: data::Item| {
+            let this = this.clone();
+            let section = item.section.clone();
+            NavRow::new(
+                SharedString::from(format!("settings-nav-{}", label(&item.section))),
+                item.icon,
+                label(&item.section),
+            )
+            .active(item.section == current)
+            .theme(theme)
+            .on_click(move |_, _, cx| {
+                let section = section.clone();
+                let _ = this.update(cx, |this, cx| this.open(section, cx));
+            })
+        };
+        let back = {
+            let this = this.clone();
+            Button::new("settings-back")
+                .variant(Variant::Ghost)
+                .size(Size::Sm)
+                .icon(IconName::ArrowLeft)
+                .accessibility_label(m::settings_nav_back_to_inbox())
+                .when(!narrow, |b| {
+                    b.label(m::settings_nav_back_to_inbox()).block()
+                })
+                .theme(theme)
+                .on_click(move |_, _, cx| {
+                    let _ = this.update(cx, |this, cx| this.back_to_mail(cx));
+                })
+        };
+        if narrow {
+            let items = groups().into_iter().enumerate().map(|(i, group)| {
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(2.0))
+                    .px(px(6.0))
+                    .when(i > 0, |el| {
+                        el.border_l_1()
+                            .border_color(theme.color(ColorToken::BorderSoft))
+                    })
+                    .children(group.items.into_iter().map(&row))
+            });
+            return div()
+                .flex_none()
+                .w_full()
+                .flex()
+                .items_center()
+                .gap(px(6.0))
+                .px(px(10.0))
+                .py(px(6.0))
+                .border_b_1()
+                .border_color(theme.color(ColorToken::BorderSoft))
+                .child(back)
+                .child(
+                    ScrollArea::horizontal("settings-nav-strip")
+                        .flex_1()
+                        .min_w_0()
+                        .content(|c| c.flex().items_center())
+                        .theme(theme)
+                        .children(items),
+                )
+                .into_any_element();
+        }
+        let email = self.email(cx);
+        let footer = div()
+            .flex_none()
+            .pt(px(12.0))
+            .border_t_1()
+            .border_color(theme.color(ColorToken::BorderSoft))
+            .font_family(FONT_SANS.name)
+            .text_size(px(11.5 * FONT_SANS.size_adjust))
+            .line_height(relative(1.5))
+            .text_color(theme.color(ColorToken::FgMuted))
+            .child(Spans::new(&m::settings_nav_signed_in_as(&email)).styled(&theme))
+            .child(div().child(domain_of(&email).to_string()));
+        let group_view = |group: Group| {
+            div()
+                .id(SharedString::from(group.id.element_id()))
+                .flex()
+                .flex_col()
+                .gap(px(2.0))
+                .child(
+                    div()
+                        .px(px(9.0))
+                        .pb(px(6.0))
+                        .font_family(FONT_MONO.name)
+                        .text_size(px(10.0 * FONT_MONO.size_adjust))
+                        .text_color(theme.color(ColorToken::FgFaint))
+                        .child(SharedString::from(group.id.label().to_uppercase())),
+                )
+                .children(group.items.into_iter().map(&row))
+        };
+        div()
+            .flex_none()
+            .w(px(NAV_WIDTH))
+            .h_full()
+            .flex()
+            .flex_col()
+            .gap(px(14.0))
+            .pt(px(20.0))
+            .px(px(14.0))
+            .pb(px(14.0))
+            .border_r_1()
+            .border_color(theme.color(ColorToken::BorderSoft))
+            .child(back)
+            .child(
+                ScrollArea::vertical("settings-nav-groups")
+                    .flex_1()
+                    .min_h_0()
+                    .content(|c| c.flex().flex_col().gap(px(18.0)))
+                    .theme(theme)
+                    .children(groups().into_iter().map(group_view)),
+            )
+            .child(footer)
+            .into_any_element()
+    }
+
+    fn status(&self, compact: bool, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
+        let state = self.draft.state();
+        let text = |t: &'static str| (!compact).then(|| div().child(t));
+        let row = div()
+            .id("settings-autosave")
+            .flex_none()
+            .ml_auto()
+            .flex()
+            .items_center()
+            .gap(px(7.0))
+            .font_family(FONT_SANS.name)
+            .text_size(px(12.5 * FONT_SANS.size_adjust));
+        match state {
+            SaveState::Idle => row.into_any_element(),
+            SaveState::Saving => row
+                .text_color(theme.color(ColorToken::FgMuted))
+                .child(Spinner::new(
+                    "settings-autosave-spin",
+                    13.0,
+                    theme.color(ColorToken::FgMuted),
+                ))
+                .children(text(m::settings_autosave_saving()))
+                .into_any_element(),
+            SaveState::Saved => row
+                .text_color(theme.color(ColorToken::Success700))
+                .child(
+                    Icon::hidden(IconName::Check)
+                        .size(STATUS_ICON)
+                        .color(theme.color(ColorToken::Success700)),
+                )
+                .children(text(m::settings_autosave_saved()))
+                .into_any_element(),
+            SaveState::Error => {
+                let this = cx.weak_entity();
+                row.text_color(theme.color(ColorToken::Danger700))
+                    .child(
+                        Icon::hidden(IconName::CircleExclamation)
+                            .size(STATUS_ICON)
+                            .color(theme.color(ColorToken::Danger700)),
+                    )
+                    .children(text(m::settings_autosave_failed()))
+                    .child(
+                        Link::new("settings-autosave-retry", m::common_retry())
+                            .theme(theme)
+                            .on_click(move |_, _, cx| {
+                                let _ = this.update(cx, |this, _| this.retry());
+                            }),
+                    )
+                    .into_any_element()
+            }
+        }
+    }
+}
+
+impl Drop for Settings {
+    fn drop(&mut self) {
+        self.flush();
+    }
+}
+
+fn placeholder(section: &SettingsSection, theme: &Theme) -> impl IntoElement {
+    div()
+        .text_size(px(13.0 * FONT_SANS.size_adjust))
+        .text_color(theme.color(ColorToken::FgFaint))
+        .child(SharedString::from(label(section)))
+}
+
+impl Render for Settings {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let theme = *cx.tokens();
+        let width = f32::from(window.viewport_size().width);
+        let narrow = width <= NARROW;
+        let compact = width <= COMPACT;
+        let failures = self.draft.snapshot().failures;
+        if failures > self.failures_seen {
+            self.failures_seen = failures;
+            window.defer(cx, |window, cx| {
+                Toasts::push(window, cx, Toast::error(m::settings_save_failed()));
+            });
+        }
+        let nav = self.nav(narrow, theme, cx);
+        let status = self.status(compact, theme, cx);
+        let body = self.body(window, cx);
+        let handle = self
+            .scrolls
+            .entry(self.section.clone())
+            .or_default()
+            .clone();
+        let header = div()
+            .flex_none()
+            .min_h(px(if compact {
+                HEADER_HEIGHT_COMPACT
+            } else {
+                HEADER_HEIGHT
+            }))
+            .px(px(if compact { 18.0 } else { CONTENT_PAD_X }))
+            .flex()
+            .items_center()
+            .gap(px(12.0))
+            .border_b_1()
+            .border_color(theme.color(ColorToken::BorderSoft))
+            .bg(theme.color(ColorToken::BgRaised))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .overflow_hidden()
+                    .text_ellipsis()
+                    .whitespace_nowrap()
+                    .font_family(FONT_SANS.name)
+                    .text_size(px(15.0 * FONT_SANS.size_adjust))
+                    .font_weight(FontWeight(550.0))
+                    .text_color(theme.color(ColorToken::FgStrong))
+                    .child(label(&self.section)),
+            )
+            .child(status);
+        let pad_x = if compact { 14.0 } else { CONTENT_PAD_X };
+        let pad_top = if compact { 22.0 } else { CONTENT_PAD_TOP };
+        let pad_bottom = if compact { 110.0 } else { CONTENT_PAD_BOTTOM };
+        let scroll_id = SharedString::from(format!("settings-scroll-{:?}", self.section));
+        let column = div()
+            .flex_1()
+            .min_w_0()
+            .min_h_0()
+            .flex()
+            .flex_col()
+            .child(header)
+            .child(
+                ScrollArea::vertical(scroll_id)
+                    .flex_1()
+                    .min_h_0()
+                    .track(&handle)
+                    .content(move |c| c.w_full().flex().justify_center())
+                    .theme(theme)
+                    .child(
+                        div()
+                            .w_full()
+                            .max_w(px(CONTENT_MAX))
+                            .pt(px(pad_top))
+                            .px(px(pad_x))
+                            .pb(px(pad_bottom))
+                            .child(body),
+                    ),
+            );
+        div()
+            .id("settings")
+            .relative()
+            .size_full()
+            .flex()
+            .when(narrow, |el| el.flex_col())
+            .bg(theme.color(ColorToken::Bg))
+            .text_color(theme.color(ColorToken::Fg))
+            .child(nav)
+            .child(column)
+    }
+}

@@ -274,7 +274,7 @@ pub enum AuthPage {
     NotificationEmailConfirm,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum SettingsSection {
     About,
     Account,
@@ -332,6 +332,7 @@ impl SettingsSection {
 
     fn parse(rest: &[&str]) -> Option<Self> {
         match rest {
+            [] => Some(Self::Profile),
             ["addresses", id] => Some(Self::Address((*id).to_string())),
             ["domains", "new"] => Some(Self::NewDomain),
             ["domains", id] => Some(Self::Domain((*id).to_string())),
@@ -946,6 +947,14 @@ mod tests {
     }
 
     #[test]
+    fn bare_settings_is_the_profile() {
+        assert_eq!(
+            Route::parse("/u/0/settings"),
+            Some(settings(SettingsSection::Profile))
+        );
+    }
+
+    #[test]
     fn bare_mail_is_the_inbox() {
         assert_eq!(Route::parse("/u/2/mail"), Some(Route::inbox(2)));
     }
@@ -975,7 +984,6 @@ mod tests {
             "/u/999/mail",
             "/u/0/mail/outbox",
             "/u/0/mail/f-not-a-uuid",
-            "/u/0/settings",
             "/u/0/settings/nope",
             "/u/0/calendar",
             "/u/0/lifecycle",

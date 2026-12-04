@@ -31,18 +31,18 @@ use crate::mirror_scope::ScopePrompt;
 #[cfg(debug_assertions)]
 use crate::motion_gallery::MotionGallery;
 use crate::nav::{Navigator, navigator};
-use crate::offline_scope::{self, OfflineSection};
 #[cfg(debug_assertions)]
 use crate::overlay_gallery::OverlayGallery;
 use crate::reauth::Reauth;
 use crate::recover::{self, Recover};
 use crate::recovery_page::{self, RecoveryPage};
-use crate::router::{AccountPage, AuthPage, Route, SettingsSection};
+use crate::router::{AccountPage, AuthPage, Route};
 #[cfg(debug_assertions)]
 use crate::router::{DebugPage, GalleryTab};
 use crate::screens;
 #[cfg(debug_assertions)]
 use crate::send_gallery::SendGallery;
+use crate::settings::{self, Settings};
 #[cfg(debug_assertions)]
 use crate::states_gallery::StatesGallery;
 use crate::switcher::{self, AccountSwitcher};
@@ -62,7 +62,7 @@ pub struct Shell {
     scope: Entity<ScopePrompt>,
     switcher: Option<Entity<AccountSwitcher>>,
     mail: Option<Entity<MailShell>>,
-    offline: Option<Entity<OfflineSection>>,
+    settings: Option<Entity<Settings>>,
     mail_timed: bool,
     timed: Option<u64>,
     frame: FrameSaver,
@@ -124,7 +124,7 @@ impl Shell {
             scope,
             switcher: None,
             mail: None,
-            offline: None,
+            settings: None,
             mail_timed: false,
             timed: None,
             frame: FrameSaver::default(),
@@ -386,35 +386,39 @@ impl Render for Shell {
             shell.into_any_element()
         } else if let (
             Route::Account {
-                page: AccountPage::Settings(SettingsSection::Offline),
-                ..
+                slot,
+                page: AccountPage::Settings(section),
             },
             Some(account_id),
         ) = (&route, self.gate.read(cx).active().map(str::to_string))
         {
             self.chooser = None;
-            let section = match &self.offline {
-                Some(section) if section.read(cx).is_for(&account_id) => section.clone(),
+            let page = match &self.settings {
+                Some(page) if page.read(cx).is_for(&account_id, *slot) => {
+                    let section = section.clone();
+                    page.update(cx, |page, cx| page.show(section, cx));
+                    page.clone()
+                }
                 _ => {
-                    let section = offline_scope::new(account_id, cx);
-                    self.offline = Some(section.clone());
-                    section
+                    let page = settings::new(account_id, *slot, section.clone(), window, cx);
+                    self.settings = Some(page.clone());
+                    page
                 }
             };
-            section.into_any_element()
+            page.into_any_element()
         } else {
             self.chooser = None;
             screens::render(&route, cx)
         };
-        let on_offline = matches!(
+        let on_settings = matches!(
             &route,
             Route::Account {
-                page: AccountPage::Settings(SettingsSection::Offline),
+                page: AccountPage::Settings(_),
                 ..
             }
         );
-        if !on_offline || phase != Phase::Open {
-            self.offline = None;
+        if !on_settings || phase != Phase::Open {
+            self.settings = None;
         }
         if !screens::is_mail(&route) || phase != Phase::Open {
             self.mail = None;

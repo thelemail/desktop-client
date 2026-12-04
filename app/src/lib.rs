@@ -28,6 +28,7 @@ pub mod router;
 mod screens;
 mod secure;
 pub mod services;
+mod settings;
 mod shell;
 mod slot;
 mod spell;
