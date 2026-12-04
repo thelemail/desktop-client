@@ -17,6 +17,7 @@ pub enum Kind {
     BackupCodes,
     Recovery,
     Keys,
+    ImportKey,
 }
 
 impl Kind {
@@ -27,6 +28,7 @@ impl Kind {
             Self::BackupCodes => None,
             Self::Recovery => Some(m::store_ceremony_done_recovery()),
             Self::Keys => Some(m::store_ceremony_done_keys()),
+            Self::ImportKey => None,
         }
     }
 }

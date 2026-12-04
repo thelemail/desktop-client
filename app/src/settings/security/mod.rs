@@ -1,4 +1,5 @@
 pub mod codes;
+pub mod contact;
 pub mod keys;
 pub mod log;
 pub mod password;
@@ -25,6 +26,7 @@ use thelemail_ui::settings::{GROUP_GAP, SettingsGroup};
 use thelemail_ui::theme::ActiveTokens;
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
+use self::contact::ImportKey;
 use self::keys::Keys;
 use self::log::Log;
 use self::password::PasswordCeremony;
@@ -50,6 +52,7 @@ pub enum Launch {
     TwoFactor(Option<Method>),
     Recovery,
     Keys,
+    ImportKey,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -97,6 +100,11 @@ impl Ctx {
                 let view = cx.new(|cx| KeysCeremony::new(account_id, cx));
                 self.host
                     .update(cx, |host, cx| host.launch(Kind::Keys, view, cx));
+            }
+            Launch::ImportKey => {
+                let view = cx.new(|cx| ImportKey::new(account_id, window, cx));
+                self.host
+                    .update(cx, |host, cx| host.launch(Kind::ImportKey, view, cx));
             }
         }
     }
@@ -251,7 +259,13 @@ impl Render for Security {
             .child(group(
                 "sec-encryption",
                 m::settings_security_group_encryption(),
-                vec![self.keys.clone().into_any_element()],
+                vec![self.keys.clone().into_any_element(), {
+                    let ctx = self.ctx.clone();
+                    contact::card(theme, move |window, cx| {
+                        ctx.launch(Launch::ImportKey, window, cx)
+                    })
+                    .into_any_element()
+                }],
             ))
             .child(group(
                 "sec-privacy",
