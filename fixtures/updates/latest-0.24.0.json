@@ -1,0 +1,19 @@
+{
+  "version": "0.24.0",
+  "notes": "Thelemail 0.24.0",
+  "pub_date": "2026-11-25T15:06:51Z",
+  "platforms": {
+    "darwin-aarch64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQVJzb2ptQkxvRE9VMEhNcW12RkhMVGZpdW9FWDR3WWo2MEZyb2wvb0UxMzRvUEx6TDlock96MnVHZGxOcXRxQlEzQmpubHM5YkNpWENLSFhhQTlVSFFPZUxOY0ZpNVEwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1NjE5MTMwCWZpbGU6VGhlbGVtYWlsXzAuMjQuMF91bml2ZXJzYWwuYXBwLnRhci5negpmUGpOcnl1TzJqa3JMazF5V3FOZGdjeUdOdE5kNGVwUW1Rcm1nRStVYVZLUmE3aWJtRzB2NXNqRmFpSDMvUmxxUEFBM3IvcHhqQzJJWTdRUVUrdW9BUT09Cg==",
+      "url": "https://github.com/thelemail/desktop-client/releases/download/v0.24.0/Thelemail_0.24.0_universal.app.tar.gz"
+    },
+    "darwin-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQVJzb2ptQkxvRE9VMEhNcW12RkhMVGZpdW9FWDR3WWo2MEZyb2wvb0UxMzRvUEx6TDlock96MnVHZGxOcXRxQlEzQmpubHM5YkNpWENLSFhhQTlVSFFPZUxOY0ZpNVEwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1NjE5MTMwCWZpbGU6VGhlbGVtYWlsXzAuMjQuMF91bml2ZXJzYWwuYXBwLnRhci5negpmUGpOcnl1TzJqa3JMazF5V3FOZGdjeUdOdE5kNGVwUW1Rcm1nRStVYVZLUmE3aWJtRzB2NXNqRmFpSDMvUmxxUEFBM3IvcHhqQzJJWTdRUVUrdW9BUT09Cg==",
+      "url": "https://github.com/thelemail/desktop-client/releases/download/v0.24.0/Thelemail_0.24.0_universal.app.tar.gz"
+    },
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQVJzb2ptQkxvRFBPSHRENWhnR3FWQmpsdS9jU2dHajU3Qk80a1ozSXNyMVR2aFIveThsZS83VzlVa0RUbmdBdVVuSktvUEVVcUYrZy8xanlFTU5lcUNkY0dXbGtHZHdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1NjE4NTMzCWZpbGU6VGhlbGVtYWlsXzAuMjQuMF94NjQtc2V0dXAuZXhlCnFaR0lGUHBLUEttL3VhNXNxVUpDbFl2MC96MU9JU2piTHFrMVlhdE1zdnhhaTdybE1EU3lBOXEzNE1hbXRmMXBuQ0RxY3R5RjZTUmZZT0pQNEp3QURnPT0K",
+      "url": "https://github.com/thelemail/desktop-client/releases/download/v0.24.0/Thelemail_0.24.0_x64-setup.exe"
+    }
+  }
+}

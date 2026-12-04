@@ -786,6 +786,60 @@ mod tests {
             .expect("parses")
     }
 
+    const TAURI_MANIFEST: &str = include_str!("../../../fixtures/updates/latest-0.24.0.json");
+
+    #[test]
+    fn the_last_tauri_manifest_parses_once_it_carries_the_signed_fields() {
+        assert_eq!(
+            thelemail_release::manifest::parse(TAURI_MANIFEST.as_bytes())
+                .unwrap_err()
+                .code(),
+            "malformed",
+            "a manifest without channel, hash and size is never trusted"
+        );
+
+        let mut body: serde_json::Value = serde_json::from_str(TAURI_MANIFEST).expect("json");
+        body["channel"] = "stable".into();
+        let mac = (
+            "6bcba0665b451ab797a041aed770e3f6f78371229d7666462e8cdf30a14e08a6",
+            35_473_850u64,
+        );
+        let windows = (
+            "74576de453a98d046f6b03cd4128adc37b5f655841ce94a9c42f041b1417a601",
+            15_728_011u64,
+        );
+        for (key, (sha256, size)) in [
+            ("darwin-aarch64", mac),
+            ("darwin-x86_64", mac),
+            ("windows-x86_64", windows),
+        ] {
+            body["platforms"][key]["sha256"] = sha256.into();
+            body["platforms"][key]["size"] = size.into();
+        }
+        let verified =
+            thelemail_release::manifest::parse(&serde_json::to_vec(&body).expect("json"))
+                .expect("parses");
+        assert_eq!(verified.manifest.version, "0.24.0");
+        assert_eq!(verified.manifest.pub_date, "2026-11-25T15:06:51Z");
+
+        for platform in verified.manifest.platforms.values() {
+            let err =
+                thelemail_release::verify(thelemail_release::PUBKEY, b"x", &platform.signature)
+                    .unwrap_err();
+            assert!(
+                err.contains("does not match"),
+                "the shipped signature must decode under the pinned key: {err}"
+            );
+        }
+
+        assert!(Offer::from_manifest(&verified, "0.24.0").is_none());
+        if let Some(key) = manifest::platform_key() {
+            let offer = Offer::from_manifest(&verified, "0.23.0").expect("offer");
+            assert_eq!(offer.platform, verified.manifest.platforms[key]);
+            assert_eq!(offer.available.notes.as_deref(), Some("Thelemail 0.24.0"));
+        }
+    }
+
     #[cfg(target_os = "macos")]
     #[test]
     fn a_relaunched_app_waits_for_the_previous_process_to_exit() {
