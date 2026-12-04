@@ -403,6 +403,81 @@ impl Updates {
     }
 }
 
+pub struct Updater {
+    updates: Updates,
+    endpoint: Endpoint,
+    client: Option<reqwest::Client>,
+}
+
+impl Updater {
+    pub fn new(dir: &Path) -> Self {
+        let endpoint = Endpoint::current();
+        let client = endpoint
+            .client()
+            .inspect_err(|err| tracing::warn!("updates: no client: {}", err.code()))
+            .ok();
+        Self {
+            updates: Updates::new(dir),
+            endpoint,
+            client,
+        }
+    }
+
+    pub fn updates(&self) -> &Updates {
+        &self.updates
+    }
+
+    pub async fn check(&self) -> Option<Notice> {
+        let client = self.client.as_ref()?;
+        self.updates
+            .check(&self.endpoint, client, &manifest::Keychain)
+            .await
+    }
+
+    #[cfg(any(target_os = "macos", windows))]
+    pub async fn install(&self, version: &str) -> Result<platform::Staged, UpdateError> {
+        let client = self
+            .client
+            .as_ref()
+            .ok_or_else(|| UpdateError::new("download", "no client"))?;
+        self.updates.install(version, &self.endpoint, client).await
+    }
+
+    #[cfg(any(target_os = "macos", windows))]
+    pub fn complete(&self, staged: platform::Staged) -> Result<(), UpdateError> {
+        self.updates.complete(staged)
+    }
+}
+
+pub fn await_previous(args: impl IntoIterator<Item = String>) {
+    let mut args = args.into_iter();
+    while let Some(arg) = args.next() {
+        if arg != AFTER_UPDATE_ARG {
+            continue;
+        }
+        if let Some(pid) = args.next().and_then(|p| p.parse::<u32>().ok()) {
+            wait_for_exit(pid);
+        }
+        return;
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn wait_for_exit(pid: u32) {
+    let Ok(pid) = libc::pid_t::try_from(pid) else {
+        return;
+    };
+    for _ in 0..100 {
+        if unsafe { libc::kill(pid, 0) } != 0 {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn wait_for_exit(_pid: u32) {}
+
 #[cfg(any(target_os = "macos", windows))]
 async fn prepare(
     offer: Offer,
@@ -709,6 +784,30 @@ mod tests {
         });
         thelemail_release::manifest::parse(&serde_json::to_vec(&body).expect("json"))
             .expect("parses")
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn a_relaunched_app_waits_for_the_previous_process_to_exit() {
+        let mut child = std::process::Command::new("/bin/sleep")
+            .arg("0.5")
+            .spawn()
+            .expect("spawn");
+        let pid = child.id();
+        let reaper = std::thread::spawn(move || child.wait());
+        let started = std::time::Instant::now();
+        await_previous([
+            "thelemail".to_owned(),
+            AFTER_UPDATE_ARG.to_owned(),
+            pid.to_string(),
+        ]);
+        assert!(started.elapsed() >= std::time::Duration::from_millis(400));
+        reaper.join().expect("join").expect("wait");
+
+        let started = std::time::Instant::now();
+        await_previous(["thelemail".to_owned()]);
+        await_previous([AFTER_UPDATE_ARG.to_owned(), "nope".to_owned()]);
+        assert!(started.elapsed() < std::time::Duration::from_millis(100));
     }
 
     #[test]
