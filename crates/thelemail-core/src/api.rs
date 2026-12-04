@@ -15,6 +15,7 @@ pub mod me;
 pub mod messages;
 pub mod password;
 pub mod recovery;
+pub mod register;
 pub mod scheduled;
 pub mod security_events;
 pub mod send;

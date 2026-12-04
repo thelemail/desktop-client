@@ -79,6 +79,7 @@ error_codes! {
     ProofInvalid => "proof_invalid",
     ProofExpired => "proof_expired",
     ProofReused => "proof_reused",
+    AddressTaken => "address_taken",
     StepUpRequired => "step_up_required",
     ReauthenticationRequired => "reauthentication_required",
     UnsubscribeTagInvalid => "unsubscribe_tag_invalid",

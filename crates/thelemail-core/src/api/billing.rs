@@ -1,4 +1,4 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use super::wire::wire_enum;
 use super::{Api, ApiError, Call};
@@ -115,4 +115,52 @@ pub async fn plans(api: Api<'_>) -> Result<PlanCatalog, ApiError> {
 pub async fn subscription(api: Api<'_>, account_id: &str) -> Result<Subscription, ApiError> {
     api.json(account_id, Call::get("/v1/billing/subscription"))
         .await
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Checkout<'a> {
+    pub plan_code: &'a PlanCode,
+    pub interval: &'a BillingInterval,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub seats: Option<u32>,
+    pub success_url: &'a str,
+    pub cancel_url: &'a str,
+}
+
+#[derive(Deserialize)]
+struct CheckoutSession {
+    url: String,
+}
+
+pub async fn checkout_session(
+    api: Api<'_>,
+    account_id: &str,
+    checkout: &Checkout<'_>,
+) -> Result<String, ApiError> {
+    let session: CheckoutSession = api
+        .json(
+            account_id,
+            Call::post("/v1/billing/checkout-session").json(checkout),
+        )
+        .await?;
+    Ok(session.url)
+}
+
+#[derive(Serialize)]
+struct WorkspaceTypeRequest<'a> {
+    #[serde(rename = "type")]
+    kind: &'a WorkspaceType,
+}
+
+pub async fn change_workspace_type(
+    api: Api<'_>,
+    account_id: &str,
+    kind: &WorkspaceType,
+) -> Result<(), ApiError> {
+    api.empty(
+        account_id,
+        Call::patch("/v1/me/workspace").json(&WorkspaceTypeRequest { kind }),
+    )
+    .await
 }
