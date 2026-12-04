@@ -16,6 +16,7 @@ pub enum Kind {
     TwoFactor,
     BackupCodes,
     Recovery,
+    Keys,
 }
 
 impl Kind {
@@ -25,6 +26,7 @@ impl Kind {
             Self::TwoFactor => Some(m::store_ceremony_done_twofa()),
             Self::BackupCodes => None,
             Self::Recovery => Some(m::store_ceremony_done_recovery()),
+            Self::Keys => Some(m::store_ceremony_done_keys()),
         }
     }
 }

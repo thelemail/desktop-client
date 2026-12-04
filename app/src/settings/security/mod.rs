@@ -1,8 +1,10 @@
 pub mod codes;
+pub mod keys;
 pub mod log;
 pub mod password;
 pub mod privacy;
 pub mod recovery;
+pub mod rotate;
 pub mod sessions;
 pub mod signin;
 pub mod twofactor;
@@ -23,9 +25,11 @@ use thelemail_ui::settings::{GROUP_GAP, SettingsGroup};
 use thelemail_ui::theme::ActiveTokens;
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
+use self::keys::Keys;
 use self::log::Log;
 use self::password::PasswordCeremony;
 use self::recovery::RecoveryCeremony;
+use self::rotate::KeysCeremony;
 use self::sessions::Sessions;
 use self::signin::SignIn;
 use self::twofactor::TwoFactorCeremony;
@@ -45,6 +49,7 @@ pub enum Launch {
     Password,
     TwoFactor(Option<Method>),
     Recovery,
+    Keys,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -87,6 +92,11 @@ impl Ctx {
                     cx.new(|cx| RecoveryCeremony::new(account_id, email, regenerating, window, cx));
                 self.host
                     .update(cx, |host, cx| host.launch(Kind::Recovery, view, cx));
+            }
+            Launch::Keys => {
+                let view = cx.new(|cx| KeysCeremony::new(account_id, cx));
+                self.host
+                    .update(cx, |host, cx| host.launch(Kind::Keys, view, cx));
             }
         }
     }
@@ -136,6 +146,7 @@ pub struct Security {
     signin: Entity<SignIn>,
     sessions: Entity<Sessions>,
     log: Entity<Log>,
+    keys: Entity<Keys>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -148,12 +159,14 @@ impl Security {
         let signin = cx.new(|cx| SignIn::new(ctx.clone(), window, cx));
         let sessions = cx.new(|cx| Sessions::new(ctx.account_id.clone(), cx));
         let log = cx.new(|cx| Log::new(ctx.account_id.clone(), cx));
+        let keys = cx.new(|cx| Keys::new(ctx.clone(), cx));
         let touched = cx.subscribe(&signin, |this: &mut Self, _, _: &SecurityEvent, cx| {
             this.touched(cx);
         });
         let done = cx.subscribe(&ctx.host, |this: &mut Self, _, event: &HostEvent, cx| {
             let HostEvent::Completed(_) = event;
             this.signin.update(cx, |signin, cx| signin.load(cx));
+            this.keys.update(cx, |keys, cx| keys.load(cx));
             this.touched(cx);
         });
         let hub = cx.global::<Hub>().0.clone();
@@ -161,6 +174,7 @@ impl Security {
             if let HubEvent::Core(CoreEvent::ProfileChanged { account_id }) = event
                 && *account_id == this.ctx.account_id
             {
+                this.keys.update(cx, |_, cx| cx.notify());
                 cx.notify();
             }
         });
@@ -174,6 +188,7 @@ impl Security {
             signin,
             sessions,
             log,
+            keys,
             _subscriptions: vec![touched, done, profile],
         }
     }
@@ -232,6 +247,11 @@ impl Render for Security {
                     self.signin.clone().into_any_element(),
                     self.sessions.clone().into_any_element(),
                 ],
+            ))
+            .child(group(
+                "sec-encryption",
+                m::settings_security_group_encryption(),
+                vec![self.keys.clone().into_any_element()],
             ))
             .child(group(
                 "sec-privacy",
