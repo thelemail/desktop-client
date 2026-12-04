@@ -47,6 +47,8 @@ fn context(case: &Value, domains: &[CustomDomain]) -> AddressContext {
         platform_domains: serde_json::from_value(c["platformDomains"].clone()).unwrap(),
         shared_aliases: serde_json::from_value(c["sharedAliases"].clone()).unwrap(),
         full_name: c["fullName"].as_str().map(str::to_owned),
+        delegations: serde_json::from_value(c["delegations"].clone()).expect("delegations"),
+        forwardings: serde_json::from_value(c["forwardings"].clone()).expect("forwardings"),
     }
 }
 
@@ -72,6 +74,9 @@ fn row_json(row: &AddressRow) -> Value {
         "rotationRequired": row.rotation_required,
         "health": row.health.as_str(),
         "usedBy": row.used_by,
+        "signerSummary": row.signer_summary,
+        "forwardSummary": row.forward_summary,
+        "pendingSummary": row.pending_summary,
         "canPromote": row.can_promote,
         "canRename": row.can_rename,
         "canRemove": row.can_remove,
@@ -79,15 +84,6 @@ fn row_json(row: &AddressRow) -> Value {
         "canDelegate": row.can_delegate,
         "canForward": row.can_forward,
     })
-}
-
-fn web_row(row: &Value) -> Value {
-    let mut row = row.clone();
-    let obj = row.as_object_mut().unwrap();
-    for key in ["signerSummary", "forwardSummary", "pendingSummary"] {
-        assert_eq!(obj.remove(key), Some(json!("")), "{key}");
-    }
-    row
 }
 
 fn tone(t: BadgeTone) -> &'static str {
@@ -110,7 +106,7 @@ fn rows_notes_and_blocks_match_the_web() {
         for (address, want) in addresses.iter().zip(case["rows"].as_array().unwrap()) {
             let row = build_row(&ctx, address);
             let label = format!("{name} {}", address.id);
-            assert_eq!(row_json(&row), web_row(&want["row"]), "{label}");
+            assert_eq!(row_json(&row), want["row"], "{label}");
             assert_eq!(lede_for(&ctx, &row), want["lede"], "{label}");
             assert_eq!(
                 json!(setup_blocked_note(&row)),

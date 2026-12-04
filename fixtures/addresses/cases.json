@@ -691,7 +691,155 @@
 				"platformDomains": [
 					"temail.org",
 					"thelemail.com"
-				]
+				],
+				"delegations": {
+					"a-own-alias": [
+						{
+							"id": "Billing",
+							"addressId": "",
+							"address": "",
+							"label": "Billing",
+							"signerFingerprint": "abababababababababababababababababababababababababababababababab",
+							"keyAlgorithm": "ed25519",
+							"publicKeyArmored": "",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"notAfter": "2027-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z"
+						},
+						{
+							"id": "Old",
+							"addressId": "",
+							"address": "",
+							"label": "Old",
+							"signerFingerprint": "abababababababababababababababababababababababababababababababab",
+							"keyAlgorithm": "ed25519",
+							"publicKeyArmored": "",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"notAfter": "2027-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"revokedAt": "2026-09-01T00:00:00Z"
+						},
+						{
+							"id": "Receipts",
+							"addressId": "",
+							"address": "",
+							"label": "Receipts",
+							"signerFingerprint": "abababababababababababababababababababababababababababababababab",
+							"keyAlgorithm": "ed25519",
+							"publicKeyArmored": "",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"notAfter": "2026-01-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z"
+						}
+					],
+					"a-own-primary": [
+						{
+							"id": "Gone",
+							"addressId": "",
+							"address": "",
+							"label": "Gone",
+							"signerFingerprint": "abababababababababababababababababababababababababababababababab",
+							"keyAlgorithm": "ed25519",
+							"publicKeyArmored": "",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"notAfter": "2027-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"revokedAt": "2026-09-01T00:00:00Z"
+						}
+					]
+				},
+				"forwardings": {
+					"a-own-alias": [
+						{
+							"id": "rd-Helpdesk",
+							"addressId": "",
+							"address": "",
+							"label": "Helpdesk",
+							"destination": "helpdesk@helpdesk.example",
+							"mode": "encrypted",
+							"state": "active",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						},
+						{
+							"id": "rd-Archive",
+							"addressId": "",
+							"address": "",
+							"label": "Archive",
+							"destination": "archive@helpdesk.example",
+							"mode": "plain",
+							"state": "paused",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						},
+						{
+							"id": "rd-Crm",
+							"addressId": "",
+							"address": "",
+							"label": "Crm",
+							"destination": "crm@helpdesk.example",
+							"mode": "encrypted",
+							"state": "pending_verification",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						},
+						{
+							"id": "rd-Ledger",
+							"addressId": "",
+							"address": "",
+							"label": "Ledger",
+							"destination": "ledger@helpdesk.example",
+							"mode": "encrypted",
+							"state": "pending_verification",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						},
+						{
+							"id": "rd-Retired",
+							"addressId": "",
+							"address": "",
+							"label": "Retired",
+							"destination": "retired@helpdesk.example",
+							"mode": "encrypted",
+							"state": "revoked",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						}
+					],
+					"a-own-primary": [
+						{
+							"id": "rd-Inbox",
+							"addressId": "",
+							"address": "",
+							"label": "Inbox",
+							"destination": "inbox@helpdesk.example",
+							"mode": "encrypted",
+							"state": "pending_verification",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						}
+					],
+					"a-shared": [
+						{
+							"id": "rd-Desk",
+							"addressId": "",
+							"address": "",
+							"label": "Desk",
+							"destination": "desk@helpdesk.example",
+							"mode": "encrypted",
+							"state": "active",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						}
+					]
+				}
 			},
 			"rows": [
 				{
@@ -874,9 +1022,9 @@
 						"rotationRequired": false,
 						"health": "live",
 						"usedBy": "You",
-						"signerSummary": "",
-						"forwardSummary": "",
-						"pendingSummary": "",
+						"signerSummary": "2 services may sign",
+						"forwardSummary": "Forwards to Helpdesk, Archive",
+						"pendingSummary": "2 destinations unconfirmed",
 						"canPromote": true,
 						"canRename": true,
 						"canRemove": true,
@@ -915,7 +1063,7 @@
 						"usedBy": "You",
 						"signerSummary": "",
 						"forwardSummary": "",
-						"pendingSummary": "",
+						"pendingSummary": "1 destination unconfirmed",
 						"canPromote": false,
 						"canRename": true,
 						"canRemove": false,
@@ -1231,7 +1379,7 @@
 						"health": "live",
 						"usedBy": "You and 1 other",
 						"signerSummary": "",
-						"forwardSummary": "",
+						"forwardSummary": "Forwards to Desk",
 						"pendingSummary": "",
 						"canPromote": false,
 						"canRename": true,
@@ -1429,7 +1577,7 @@
 							"usedBy": "You",
 							"signerSummary": "",
 							"forwardSummary": "",
-							"pendingSummary": "",
+							"pendingSummary": "1 destination unconfirmed",
 							"canPromote": false,
 							"canRename": true,
 							"canRemove": false,
@@ -1520,9 +1668,9 @@
 							"rotationRequired": false,
 							"health": "live",
 							"usedBy": "You",
-							"signerSummary": "",
-							"forwardSummary": "",
-							"pendingSummary": "",
+							"signerSummary": "2 services may sign",
+							"forwardSummary": "Forwards to Helpdesk, Archive",
+							"pendingSummary": "2 destinations unconfirmed",
 							"canPromote": true,
 							"canRename": true,
 							"canRemove": true,
@@ -1592,7 +1740,7 @@
 							"health": "live",
 							"usedBy": "You and 1 other",
 							"signerSummary": "",
-							"forwardSummary": "",
+							"forwardSummary": "Forwards to Desk",
 							"pendingSummary": "",
 							"canPromote": false,
 							"canRename": true,
@@ -2293,7 +2441,155 @@
 				"platformDomains": [
 					"temail.org",
 					"thelemail.com"
-				]
+				],
+				"delegations": {
+					"a-own-alias": [
+						{
+							"id": "Billing",
+							"addressId": "",
+							"address": "",
+							"label": "Billing",
+							"signerFingerprint": "abababababababababababababababababababababababababababababababab",
+							"keyAlgorithm": "ed25519",
+							"publicKeyArmored": "",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"notAfter": "2027-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z"
+						},
+						{
+							"id": "Old",
+							"addressId": "",
+							"address": "",
+							"label": "Old",
+							"signerFingerprint": "abababababababababababababababababababababababababababababababab",
+							"keyAlgorithm": "ed25519",
+							"publicKeyArmored": "",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"notAfter": "2027-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"revokedAt": "2026-09-01T00:00:00Z"
+						},
+						{
+							"id": "Receipts",
+							"addressId": "",
+							"address": "",
+							"label": "Receipts",
+							"signerFingerprint": "abababababababababababababababababababababababababababababababab",
+							"keyAlgorithm": "ed25519",
+							"publicKeyArmored": "",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"notAfter": "2026-01-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z"
+						}
+					],
+					"a-own-primary": [
+						{
+							"id": "Gone",
+							"addressId": "",
+							"address": "",
+							"label": "Gone",
+							"signerFingerprint": "abababababababababababababababababababababababababababababababab",
+							"keyAlgorithm": "ed25519",
+							"publicKeyArmored": "",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"notAfter": "2027-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"revokedAt": "2026-09-01T00:00:00Z"
+						}
+					]
+				},
+				"forwardings": {
+					"a-own-alias": [
+						{
+							"id": "rd-Helpdesk",
+							"addressId": "",
+							"address": "",
+							"label": "Helpdesk",
+							"destination": "helpdesk@helpdesk.example",
+							"mode": "encrypted",
+							"state": "active",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						},
+						{
+							"id": "rd-Archive",
+							"addressId": "",
+							"address": "",
+							"label": "Archive",
+							"destination": "archive@helpdesk.example",
+							"mode": "plain",
+							"state": "paused",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						},
+						{
+							"id": "rd-Crm",
+							"addressId": "",
+							"address": "",
+							"label": "Crm",
+							"destination": "crm@helpdesk.example",
+							"mode": "encrypted",
+							"state": "pending_verification",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						},
+						{
+							"id": "rd-Ledger",
+							"addressId": "",
+							"address": "",
+							"label": "Ledger",
+							"destination": "ledger@helpdesk.example",
+							"mode": "encrypted",
+							"state": "pending_verification",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						},
+						{
+							"id": "rd-Retired",
+							"addressId": "",
+							"address": "",
+							"label": "Retired",
+							"destination": "retired@helpdesk.example",
+							"mode": "encrypted",
+							"state": "revoked",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						}
+					],
+					"a-own-primary": [
+						{
+							"id": "rd-Inbox",
+							"addressId": "",
+							"address": "",
+							"label": "Inbox",
+							"destination": "inbox@helpdesk.example",
+							"mode": "encrypted",
+							"state": "pending_verification",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						}
+					],
+					"a-shared": [
+						{
+							"id": "rd-Desk",
+							"addressId": "",
+							"address": "",
+							"label": "Desk",
+							"destination": "desk@helpdesk.example",
+							"mode": "encrypted",
+							"state": "active",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						}
+					]
+				}
 			},
 			"rows": [
 				{
@@ -2476,9 +2772,9 @@
 						"rotationRequired": false,
 						"health": "live",
 						"usedBy": "You",
-						"signerSummary": "",
-						"forwardSummary": "",
-						"pendingSummary": "",
+						"signerSummary": "2 services may sign",
+						"forwardSummary": "Forwards to Helpdesk, Archive",
+						"pendingSummary": "2 destinations unconfirmed",
 						"canPromote": true,
 						"canRename": true,
 						"canRemove": true,
@@ -2517,7 +2813,7 @@
 						"usedBy": "You",
 						"signerSummary": "",
 						"forwardSummary": "",
-						"pendingSummary": "",
+						"pendingSummary": "1 destination unconfirmed",
 						"canPromote": false,
 						"canRename": true,
 						"canRemove": false,
@@ -2822,7 +3118,7 @@
 						"health": "live",
 						"usedBy": "",
 						"signerSummary": "",
-						"forwardSummary": "",
+						"forwardSummary": "Forwards to Desk",
 						"pendingSummary": "",
 						"canPromote": false,
 						"canRename": false,
@@ -3020,7 +3316,7 @@
 							"usedBy": "You",
 							"signerSummary": "",
 							"forwardSummary": "",
-							"pendingSummary": "",
+							"pendingSummary": "1 destination unconfirmed",
 							"canPromote": false,
 							"canRename": true,
 							"canRemove": false,
@@ -3111,9 +3407,9 @@
 							"rotationRequired": false,
 							"health": "live",
 							"usedBy": "You",
-							"signerSummary": "",
-							"forwardSummary": "",
-							"pendingSummary": "",
+							"signerSummary": "2 services may sign",
+							"forwardSummary": "Forwards to Helpdesk, Archive",
+							"pendingSummary": "2 destinations unconfirmed",
 							"canPromote": true,
 							"canRename": true,
 							"canRemove": true,
@@ -3172,7 +3468,7 @@
 							"health": "live",
 							"usedBy": "",
 							"signerSummary": "",
-							"forwardSummary": "",
+							"forwardSummary": "Forwards to Desk",
 							"pendingSummary": "",
 							"canPromote": false,
 							"canRename": false,
@@ -3913,7 +4209,155 @@
 				"platformDomains": [
 					"temail.org",
 					"thelemail.com"
-				]
+				],
+				"delegations": {
+					"a-own-alias": [
+						{
+							"id": "Billing",
+							"addressId": "",
+							"address": "",
+							"label": "Billing",
+							"signerFingerprint": "abababababababababababababababababababababababababababababababab",
+							"keyAlgorithm": "ed25519",
+							"publicKeyArmored": "",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"notAfter": "2027-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z"
+						},
+						{
+							"id": "Old",
+							"addressId": "",
+							"address": "",
+							"label": "Old",
+							"signerFingerprint": "abababababababababababababababababababababababababababababababab",
+							"keyAlgorithm": "ed25519",
+							"publicKeyArmored": "",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"notAfter": "2027-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"revokedAt": "2026-09-01T00:00:00Z"
+						},
+						{
+							"id": "Receipts",
+							"addressId": "",
+							"address": "",
+							"label": "Receipts",
+							"signerFingerprint": "abababababababababababababababababababababababababababababababab",
+							"keyAlgorithm": "ed25519",
+							"publicKeyArmored": "",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"notAfter": "2026-01-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z"
+						}
+					],
+					"a-own-primary": [
+						{
+							"id": "Gone",
+							"addressId": "",
+							"address": "",
+							"label": "Gone",
+							"signerFingerprint": "abababababababababababababababababababababababababababababababab",
+							"keyAlgorithm": "ed25519",
+							"publicKeyArmored": "",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"notAfter": "2027-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"revokedAt": "2026-09-01T00:00:00Z"
+						}
+					]
+				},
+				"forwardings": {
+					"a-own-alias": [
+						{
+							"id": "rd-Helpdesk",
+							"addressId": "",
+							"address": "",
+							"label": "Helpdesk",
+							"destination": "helpdesk@helpdesk.example",
+							"mode": "encrypted",
+							"state": "active",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						},
+						{
+							"id": "rd-Archive",
+							"addressId": "",
+							"address": "",
+							"label": "Archive",
+							"destination": "archive@helpdesk.example",
+							"mode": "plain",
+							"state": "paused",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						},
+						{
+							"id": "rd-Crm",
+							"addressId": "",
+							"address": "",
+							"label": "Crm",
+							"destination": "crm@helpdesk.example",
+							"mode": "encrypted",
+							"state": "pending_verification",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						},
+						{
+							"id": "rd-Ledger",
+							"addressId": "",
+							"address": "",
+							"label": "Ledger",
+							"destination": "ledger@helpdesk.example",
+							"mode": "encrypted",
+							"state": "pending_verification",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						},
+						{
+							"id": "rd-Retired",
+							"addressId": "",
+							"address": "",
+							"label": "Retired",
+							"destination": "retired@helpdesk.example",
+							"mode": "encrypted",
+							"state": "revoked",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						}
+					],
+					"a-own-primary": [
+						{
+							"id": "rd-Inbox",
+							"addressId": "",
+							"address": "",
+							"label": "Inbox",
+							"destination": "inbox@helpdesk.example",
+							"mode": "encrypted",
+							"state": "pending_verification",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						}
+					],
+					"a-shared": [
+						{
+							"id": "rd-Desk",
+							"addressId": "",
+							"address": "",
+							"label": "Desk",
+							"destination": "desk@helpdesk.example",
+							"mode": "encrypted",
+							"state": "active",
+							"notBefore": "2026-09-01T00:00:00Z",
+							"createdAt": "2026-09-01T00:00:00Z",
+							"recent": []
+						}
+					]
+				}
 			},
 			"rows": [
 				{
@@ -4096,9 +4540,9 @@
 						"rotationRequired": false,
 						"health": "live",
 						"usedBy": "Another member",
-						"signerSummary": "",
-						"forwardSummary": "",
-						"pendingSummary": "",
+						"signerSummary": "2 services may sign",
+						"forwardSummary": "Forwards to Helpdesk, Archive",
+						"pendingSummary": "2 destinations unconfirmed",
 						"canPromote": false,
 						"canRename": false,
 						"canRemove": true,
@@ -4137,7 +4581,7 @@
 						"usedBy": "Another member",
 						"signerSummary": "",
 						"forwardSummary": "",
-						"pendingSummary": "",
+						"pendingSummary": "1 destination unconfirmed",
 						"canPromote": false,
 						"canRename": false,
 						"canRemove": false,
@@ -4453,7 +4897,7 @@
 						"health": "live",
 						"usedBy": "You and 1 other",
 						"signerSummary": "",
-						"forwardSummary": "",
+						"forwardSummary": "Forwards to Desk",
 						"pendingSummary": "",
 						"canPromote": false,
 						"canRename": true,
@@ -4709,9 +5153,9 @@
 							"rotationRequired": false,
 							"health": "live",
 							"usedBy": "Another member",
-							"signerSummary": "",
-							"forwardSummary": "",
-							"pendingSummary": "",
+							"signerSummary": "2 services may sign",
+							"forwardSummary": "Forwards to Helpdesk, Archive",
+							"pendingSummary": "2 destinations unconfirmed",
 							"canPromote": false,
 							"canRename": false,
 							"canRemove": true,
@@ -4781,7 +5225,7 @@
 							"health": "live",
 							"usedBy": "You and 1 other",
 							"signerSummary": "",
-							"forwardSummary": "",
+							"forwardSummary": "Forwards to Desk",
 							"pendingSummary": "",
 							"canPromote": false,
 							"canRename": true,
@@ -4881,7 +5325,7 @@
 							"usedBy": "Another member",
 							"signerSummary": "",
 							"forwardSummary": "",
-							"pendingSummary": "",
+							"pendingSummary": "1 destination unconfirmed",
 							"canPromote": false,
 							"canRename": false,
 							"canRemove": false,
