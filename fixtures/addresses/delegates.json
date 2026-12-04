@@ -1,0 +1,296 @@
+{
+	"authorizations": [
+		{
+			"input": {
+				"accountId": "6d2b1f0e-3c4a-4e1b-9f7d-2a8c5e6b4d10",
+				"address": "Hello@Abbaye.Example",
+				"destination": " Support@Helpdesk.Example ",
+				"encryptionKeyFingerprint": "ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789",
+				"issuedAt": "2026-12-04T15:36:54Z",
+				"signerKeyFingerprint": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF",
+				"permission": "decrypt-forwarded"
+			},
+			"canonical": "{\"accountId\":\"6d2b1f0e-3c4a-4e1b-9f7d-2a8c5e6b4d10\",\"address\":\"hello@abbaye.example\",\"destination\":\"support@helpdesk.example\",\"encryptionKeyFingerprint\":\"abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789\",\"issuedAt\":\"2026-12-04T15:36:54Z\",\"permissions\":[\"decrypt-forwarded\"],\"signerKeyFingerprint\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"type\":\"thelemail-read-delegation/v1\"}"
+		},
+		{
+			"input": {
+				"accountId": "6d2b1f0e-3c4a-4e1b-9f7d-2a8c5e6b4d10",
+				"address": "hello@abbaye.example",
+				"destination": "zoë@exämple.test",
+				"encryptionKeyFingerprint": "",
+				"issuedAt": "2026-12-04T15:36:54Z",
+				"signerKeyFingerprint": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+				"permission": "forward-plaintext"
+			},
+			"canonical": "{\"accountId\":\"6d2b1f0e-3c4a-4e1b-9f7d-2a8c5e6b4d10\",\"address\":\"hello@abbaye.example\",\"destination\":\"zoë@exämple.test\",\"encryptionKeyFingerprint\":\"\",\"issuedAt\":\"2026-12-04T15:36:54Z\",\"permissions\":[\"forward-plaintext\"],\"signerKeyFingerprint\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"type\":\"thelemail-read-delegation/v1\"}"
+		},
+		{
+			"input": {
+				"accountId": "acct \"quoted\" \\ back",
+				"address": "a@b.example",
+				"destination": "c@d.example",
+				"encryptionKeyFingerprint": "ff",
+				"issuedAt": "2026-01-01T00:00:00Z",
+				"signerKeyFingerprint": "EE",
+				"permission": "decrypt-forwarded"
+			},
+			"canonical": "{\"accountId\":\"acct \\\"quoted\\\" \\\\ back\",\"address\":\"a@b.example\",\"destination\":\"c@d.example\",\"encryptionKeyFingerprint\":\"ff\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"permissions\":[\"decrypt-forwarded\"],\"signerKeyFingerprint\":\"ee\",\"type\":\"thelemail-read-delegation/v1\"}"
+		}
+	],
+	"timestamps": [
+		{
+			"millis": 0,
+			"text": "1970-01-01T00:00:00Z"
+		},
+		{
+			"millis": 999,
+			"text": "1970-01-01T00:00:00Z"
+		},
+		{
+			"millis": 1000,
+			"text": "1970-01-01T00:00:01Z"
+		},
+		{
+			"millis": 1764862614000,
+			"text": "2025-12-04T15:36:54Z"
+		},
+		{
+			"millis": 1764862614999,
+			"text": "2025-12-04T15:36:54Z"
+		},
+		{
+			"millis": 1764862614001,
+			"text": "2025-12-04T15:36:54Z"
+		}
+	],
+	"statuses": [
+		{
+			"revokedAt": null,
+			"notAfter": "2027-01-01T00:00:00Z",
+			"now": 1796385600000,
+			"status": "active"
+		},
+		{
+			"revokedAt": "2026-11-01T00:00:00Z",
+			"notAfter": "2027-01-01T00:00:00Z",
+			"now": 1796385600000,
+			"status": "revoked"
+		},
+		{
+			"revokedAt": null,
+			"notAfter": "2026-12-04T12:00:00Z",
+			"now": 1796385600000,
+			"status": "expired"
+		},
+		{
+			"revokedAt": null,
+			"notAfter": "2026-12-04T11:59:59.999Z",
+			"now": 1796385600000,
+			"status": "expired"
+		},
+		{
+			"revokedAt": null,
+			"notAfter": "2026-12-04T12:00:00.001Z",
+			"now": 1796385600000,
+			"status": "active"
+		},
+		{
+			"revokedAt": "",
+			"notAfter": "2020-01-01T00:00:00Z",
+			"now": 1796385600000,
+			"status": "expired"
+		},
+		{
+			"revokedAt": null,
+			"notAfter": "not a date",
+			"now": 1796385600000,
+			"status": "active"
+		}
+	],
+	"labels": [
+		{
+			"status": "pending",
+			"label": "Sending",
+			"tone": "neutral"
+		},
+		{
+			"status": "sending",
+			"label": "Sending",
+			"tone": "neutral"
+		},
+		{
+			"status": "queued",
+			"label": "Sending",
+			"tone": "neutral"
+		},
+		{
+			"status": "delivered",
+			"label": "Delivered",
+			"tone": "ok"
+		},
+		{
+			"status": "failed",
+			"label": "Not delivered",
+			"tone": "warn"
+		},
+		{
+			"status": "not_forwarded_encrypted",
+			"label": "Not forwarded: it arrived encrypted to this address alone",
+			"tone": "warn"
+		},
+		{
+			"status": "not_forwarded_missing_copy",
+			"label": "Not forwarded: the sender's app did not include a copy",
+			"tone": "warn"
+		},
+		{
+			"status": "not_forwarded_needs_key",
+			"label": "Not forwarded: it was encrypted, and this destination has no key",
+			"tone": "warn"
+		},
+		{
+			"status": "not_forwarded_spam",
+			"label": "Not forwarded: held as spam",
+			"tone": "warn"
+		},
+		{
+			"status": "loop_suppressed",
+			"label": "Not forwarded: it would have looped back",
+			"tone": "warn"
+		},
+		{
+			"status": "something_new",
+			"label": "something_new",
+			"tone": "warn"
+		}
+	],
+	"summaries": [
+		{
+			"recent": [],
+			"summary": {
+				"delivered": 0,
+				"skipped": 0,
+				"failed": 0,
+				"latest": null
+			}
+		},
+		{
+			"recent": [
+				{
+					"id": "fd-0",
+					"source": "inbound",
+					"status": "delivered",
+					"attempts": 1,
+					"createdAt": "2026-12-01T00:00:00Z"
+				}
+			],
+			"summary": {
+				"delivered": 1,
+				"skipped": 0,
+				"failed": 0,
+				"latest": {
+					"id": "fd-0",
+					"source": "inbound",
+					"status": "delivered",
+					"attempts": 1,
+					"createdAt": "2026-12-01T00:00:00Z"
+				}
+			}
+		},
+		{
+			"recent": [
+				{
+					"id": "fd-0",
+					"source": "inbound",
+					"status": "failed",
+					"attempts": 1,
+					"createdAt": "2026-12-01T00:00:00Z"
+				},
+				{
+					"id": "fd-1",
+					"source": "inbound",
+					"status": "delivered",
+					"attempts": 1,
+					"createdAt": "2026-12-01T00:00:00Z"
+				},
+				{
+					"id": "fd-2",
+					"source": "inbound",
+					"status": "delivered",
+					"attempts": 1,
+					"createdAt": "2026-12-01T00:00:00Z"
+				}
+			],
+			"summary": {
+				"delivered": 2,
+				"skipped": 0,
+				"failed": 1,
+				"latest": {
+					"id": "fd-0",
+					"source": "inbound",
+					"status": "failed",
+					"attempts": 1,
+					"createdAt": "2026-12-01T00:00:00Z"
+				}
+			}
+		},
+		{
+			"recent": [
+				{
+					"id": "fd-0",
+					"source": "inbound",
+					"status": "not_forwarded_spam",
+					"attempts": 1,
+					"createdAt": "2026-12-01T00:00:00Z"
+				},
+				{
+					"id": "fd-1",
+					"source": "inbound",
+					"status": "sending",
+					"attempts": 1,
+					"createdAt": "2026-12-01T00:00:00Z"
+				},
+				{
+					"id": "fd-2",
+					"source": "inbound",
+					"status": "loop_suppressed",
+					"attempts": 1,
+					"createdAt": "2026-12-01T00:00:00Z"
+				},
+				{
+					"id": "fd-3",
+					"source": "inbound",
+					"status": "failed",
+					"attempts": 1,
+					"createdAt": "2026-12-01T00:00:00Z"
+				},
+				{
+					"id": "fd-4",
+					"source": "inbound",
+					"status": "queued",
+					"attempts": 1,
+					"createdAt": "2026-12-01T00:00:00Z"
+				},
+				{
+					"id": "fd-5",
+					"source": "inbound",
+					"status": "something_new",
+					"attempts": 1,
+					"createdAt": "2026-12-01T00:00:00Z"
+				}
+			],
+			"summary": {
+				"delivered": 0,
+				"skipped": 3,
+				"failed": 1,
+				"latest": {
+					"id": "fd-0",
+					"source": "inbound",
+					"status": "not_forwarded_spam",
+					"attempts": 1,
+					"createdAt": "2026-12-01T00:00:00Z"
+				}
+			}
+		}
+	]
+}
