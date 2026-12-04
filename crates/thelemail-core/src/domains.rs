@@ -2,6 +2,9 @@ use thelemail_i18n::m;
 
 use crate::api::domains::{CheckResult, CheckStage, CheckState, CustomDomain, DomainStatus};
 
+pub mod errors;
+pub mod input;
+
 #[cfg(test)]
 mod tests;
 
