@@ -23,6 +23,7 @@ pub mod queue_row;
 pub mod rich;
 pub mod scroll_area;
 pub mod separator;
+pub mod settings;
 pub mod shape;
 pub mod skeleton;
 pub mod spinner;
