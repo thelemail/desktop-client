@@ -362,7 +362,10 @@ async fn a_new_account_is_registered_and_signed_in() {
             .is_some_and(|k| k.contains("PUBLIC KEY"))
     );
     assert!(f.core.auth().has_token(&f.account));
-    assert_eq!(f.core.accounts().active().as_deref(), Some(f.account.as_str()));
+    assert_eq!(
+        f.core.accounts().active().as_deref(),
+        Some(f.account.as_str())
+    );
 }
 
 #[tokio::test]
