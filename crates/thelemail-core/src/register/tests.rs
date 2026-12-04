@@ -7,7 +7,7 @@ use super::plans::{self, Order, Period, Product, Selection};
 use super::*;
 use crate::api::billing::{BillingInterval, PlanCatalog, WorkspaceType};
 use crate::opaque_server::Server;
-use crate::stub::{ACCOUNT, Seen, Stub, error, json as reply};
+use crate::stub::{Seen, Stub, error, json as reply};
 
 const EMAIL: &str = "nora.vale@temail.test";
 const PASSWORD: &str = "a long and sturdy passphrase";
@@ -214,6 +214,7 @@ type Extra = dyn Fn(&Seen, usize) -> Option<String> + Send + Sync;
 struct Fixture {
     core: Arc<Core>,
     stub: Stub,
+    account: String,
     _server: Arc<Server>,
 }
 
@@ -222,6 +223,8 @@ async fn fixture(
 ) -> Fixture {
     let server = Arc::new(Server::start());
     let answering = server.clone();
+    let account = uuid::Uuid::new_v4().to_string();
+    let id = account.clone();
     let registered: Arc<Mutex<Option<Value>>> = Arc::default();
     let extra: Arc<Extra> = Arc::new(extra);
     let stub = Stub::start(move |seen, hit| {
@@ -232,12 +235,12 @@ async fn fixture(
             "/v1/auth/registration/challenge" => reply("200 OK", &challenge().to_string()),
             "/v1/auth/registration/init" => {
                 let response = answering.ask(json!({
-                    "op": "register", "accountId": ACCOUNT,
+                    "op": "register", "accountId": id,
                     "message": body(seen)["registrationRequest"], "recovery": false
                 }));
                 reply(
                     "200 OK",
-                    &json!({"registrationId": "r1", "accountId": ACCOUNT, "registrationResponse": response, "ttlSeconds": 600}).to_string(),
+                    &json!({"registrationId": "r1", "accountId": id, "registrationResponse": response, "ttlSeconds": 600}).to_string(),
                 )
             }
             "/v1/auth/register" => {
@@ -249,12 +252,12 @@ async fn fixture(
                     return error("401 Unauthorized", "invalid_credentials");
                 };
                 let ke2 = answering.ask(json!({
-                    "op": "login", "accountId": ACCOUNT, "message": body(seen)["ke1"],
+                    "op": "login", "accountId": id, "message": body(seen)["ke1"],
                     "record": account["opaqueRecord"], "recovery": false
                 }));
                 reply(
                     "200 OK",
-                    &json!({"challengeId": "c1", "challengeTtlSeconds": 60, "accountId": ACCOUNT, "ke2": ke2}).to_string(),
+                    &json!({"challengeId": "c1", "challengeTtlSeconds": 60, "accountId": id, "ke2": ke2}).to_string(),
                 )
             }
             "/v1/auth/login/complete" => {
@@ -263,7 +266,7 @@ async fn fixture(
                     "200 OK",
                     &json!({
                         "accessToken": "access", "tokenType": "Bearer", "expiresInSeconds": 900,
-                        "accountId": ACCOUNT, "csrfToken": "csrf",
+                        "accountId": id, "csrfToken": "csrf",
                         "encryptedPrivateKey": account["encryptedPrivateKey"],
                         "wrappedMasterKey": account["wrappedMasterKey"],
                         "masterKeyId": account["masterKeyId"],
@@ -275,7 +278,7 @@ async fn fixture(
             "/v1/me" => reply(
                 "200 OK",
                 &json!({
-                    "accountId": ACCOUNT, "email": EMAIL, "fullName": "Nora Vale",
+                    "accountId": id, "email": EMAIL, "fullName": "Nora Vale",
                     "status": "active", "createdAt": "t", "keyFingerprint": "ab", "keyVersion": 1
                 })
                 .to_string(),
@@ -290,6 +293,7 @@ async fn fixture(
     Fixture {
         core,
         stub,
+        account,
         _server: server,
     }
 }
@@ -337,7 +341,7 @@ async fn a_new_account_is_registered_and_signed_in() {
     let Ok(Created::SignedIn(signed)) = outcome else {
         panic!("expected a signed-in account, got {outcome:?}");
     };
-    assert_eq!(signed.account_id, ACCOUNT);
+    assert_eq!(signed.account_id, f.account);
     assert_eq!(stages, [Stage::Keys, Stage::Account, Stage::Opening]);
     let init = body(&last(&f.stub, "/v1/auth/registration/init"));
     assert_eq!(init["email"], EMAIL);
@@ -357,8 +361,8 @@ async fn a_new_account_is_registered_and_signed_in() {
             .as_str()
             .is_some_and(|k| k.contains("PUBLIC KEY"))
     );
-    assert!(f.core.auth().has_token(ACCOUNT));
-    assert_eq!(f.core.accounts().active().as_deref(), Some(ACCOUNT));
+    assert!(f.core.auth().has_token(&f.account));
+    assert_eq!(f.core.accounts().active().as_deref(), Some(f.account.as_str()));
 }
 
 #[tokio::test]
@@ -420,7 +424,7 @@ async fn a_silently_refused_signup_asks_to_sign_in() {
     .await;
     let (outcome, _) = run(&f, None).await;
     assert_eq!(outcome, Ok(Created::SignIn));
-    assert!(!f.core.auth().has_token(ACCOUNT));
+    assert!(!f.core.auth().has_token(&f.account));
 }
 
 #[tokio::test]
