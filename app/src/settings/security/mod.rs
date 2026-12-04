@@ -111,7 +111,7 @@ pub fn fmt_date(iso: Option<&str>, style: &DateStyle) -> String {
 }
 
 pub fn keys_supported() -> bool {
-    false
+    crate::webauthn::supported()
 }
 
 pub struct Security {

@@ -35,6 +35,7 @@ mod spell;
 mod switcher;
 mod tray;
 mod updater;
+mod webauthn;
 mod webview_import;
 pub mod window;
 

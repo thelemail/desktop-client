@@ -10,24 +10,27 @@ use thelemail_core::api::ApiError;
 use thelemail_core::api::ErrorCode;
 use thelemail_core::api::twofactor::{self, EnrollAction, Proof, Status};
 use thelemail_core::security;
+use thelemail_core::signin::StepUpError;
 use thelemail_i18n::m;
 use thelemail_ui::auth::{CodeCells, CodeEvent, CodeState};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::{OptionTiles, Tile};
 use thelemail_ui::feedback::{Status as StatusLine, Tone};
 use thelemail_ui::field::{FieldLabel, PasswordField, TextField};
-use thelemail_ui::icons::IconName;
+use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
 use zeroize::Zeroizing;
 
 use super::Method;
 use super::codes::{Codes, leave_confirm};
-use super::keys_supported;
+use super::{date_style, keys_supported};
 use crate::reauth::{Factors, Mode, code_ready, error_text, normalize_code};
 use crate::services::Services;
 use crate::settings::ceremony::{CeremonyEvent, done_screen, error_line, pane, shell};
 use crate::settings::task;
+use crate::webauthn::{self, Attachment};
 use thelemail_core::api::session::TwoFactorMethod;
 
 const TOTP_LENGTH: usize = 6;
@@ -72,6 +75,31 @@ fn step_up_expired(err: &ApiError) -> bool {
     matches!(err.code(), Some(ErrorCode::StepUpRequired))
 }
 
+enum Failure {
+    Api(ApiError),
+    Key(webauthn::Error),
+}
+
+enum Refused {
+    StepUp(StepUpError),
+    Shown(&'static str),
+    Silent,
+}
+
+fn key_refusal(err: &webauthn::Error) -> Refused {
+    webauthn::message(err).map_or(Refused::Silent, Refused::Shown)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ProofSource {
+    Code,
+    Key,
+}
+
+fn now_millis() -> i64 {
+    jiff::Timestamp::now().as_millisecond()
+}
+
 struct Qr {
     image: Arc<Image>,
     secret: Zeroizing<String>,
@@ -90,6 +118,7 @@ pub struct TwoFactorCeremony {
     grant: Option<(EnrollAction, Zeroizing<String>)>,
     qr: Option<Qr>,
     totp: Entity<CodeState>,
+    key_name: Entity<InputState>,
     codes: Option<Entity<Codes>>,
     busy: bool,
     confirm_error: Option<&'static str>,
@@ -115,6 +144,7 @@ impl TwoFactorCeremony {
         });
         let proof_code = cx.new(|cx| InputState::new(window, cx));
         let totp = cx.new(|cx| CodeState::new(window, cx));
+        let key_name = cx.new(|cx| InputState::new(window, cx));
         let password_state = password.read(cx).state().clone();
         let subscriptions = vec![
             cx.subscribe_in(
@@ -153,6 +183,18 @@ impl TwoFactorCeremony {
                     CodeEvent::Enter => this.activate_totp(window, cx),
                 },
             ),
+            cx.subscribe_in(
+                &key_name,
+                window,
+                |this, _, event: &InputEvent, window, cx| match event {
+                    InputEvent::PressEnter { .. } => this.register_key(window, cx),
+                    InputEvent::Change => {
+                        this.setup_error = None;
+                        cx.notify();
+                    }
+                    _ => {}
+                },
+            ),
         ];
         let method = initial.unwrap_or(if keys_supported() {
             Method::Device
@@ -176,6 +218,7 @@ impl TwoFactorCeremony {
             grant: None,
             qr: None,
             totp,
+            key_name,
             codes: None,
             busy: false,
             confirm_error: None,
@@ -185,6 +228,7 @@ impl TwoFactorCeremony {
         };
         this.load_status(cx);
         if this.step == Step::Setup {
+            this.reset_key_name(window, cx);
             this.focus_password(window, cx);
         }
         this
@@ -256,12 +300,37 @@ impl TwoFactorCeremony {
         cx.notify();
     }
 
+    fn reset_key_name(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.method == Method::Totp {
+            return;
+        }
+        let style = date_style(&self.account_id, cx);
+        let name = webauthn::default_key_name(self.method == Method::Key, now_millis(), &style);
+        self.key_name
+            .update(cx, |s, cx| s.set_value(name, window, cx));
+    }
+
+    fn key_name_value(&self, cx: &Context<Self>) -> String {
+        self.key_name.read(cx).value().trim().to_owned()
+    }
+
+    fn key_name_ok(&self, cx: &Context<Self>) -> bool {
+        let name = self.key_name_value(cx);
+        !name.is_empty() && name.chars().count() <= webauthn::KEY_NAME_MAX_LENGTH
+    }
+
+    fn can_use_key(&self, cx: &Context<Self>) -> bool {
+        let password = !self.password.read(cx).state().read(cx).value().is_empty();
+        !self.busy && password && keys_supported() && self.factors().is_some_and(|f| f.key)
+    }
+
     fn begin(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.busy {
             return;
         }
         self.setup_error = None;
         self.step = Step::Setup;
+        self.reset_key_name(window, cx);
         if self.unlocked() {
             self.load_totp(window, cx);
         } else {
@@ -282,17 +351,37 @@ impl TwoFactorCeremony {
     }
 
     fn confirm_identity(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.step != Step::Setup || self.unlocked() || !self.can_confirm(cx) {
+        self.confirm_with(ProofSource::Code, window, cx);
+    }
+
+    fn confirm_with(&mut self, source: ProofSource, window: &mut Window, cx: &mut Context<Self>) {
+        let ready = match source {
+            ProofSource::Code => self.can_confirm(cx),
+            ProofSource::Key => self.can_use_key(cx),
+        };
+        if self.step != Step::Setup || self.unlocked() || !ready {
             return;
         }
         let Some(factors) = self.factors() else {
             return;
         };
+        let anchor = match source {
+            ProofSource::Key => match webauthn::anchor(window) {
+                Ok(anchor) => Some(anchor),
+                Err(err) => {
+                    self.confirm_error = webauthn::message(&err);
+                    cx.notify();
+                    return;
+                }
+            },
+            ProofSource::Code => None,
+        };
         let code = Zeroizing::new(self.proof_code.read(cx).value().to_string());
-        let proof = factors.needs_factor().then(|| match self.mode {
-            Mode::Totp => Proof::totp(&code),
-            Mode::Backup => Proof::backup(&code),
-        });
+        let proof =
+            (source == ProofSource::Code && factors.needs_factor()).then(|| match self.mode {
+                Mode::Totp => Proof::totp(&code),
+                Mode::Backup => Proof::backup(&code),
+            });
         drop(code);
         let password = Zeroizing::new(self.password.read(cx).state().read(cx).value().to_string());
         let action = self.action();
@@ -305,16 +394,49 @@ impl TwoFactorCeremony {
         task::run_in(
             window,
             cx,
-            async move { security::enroll_grant(&core, &account_id, &password, action, proof).await },
+            async move {
+                let proof = match anchor {
+                    Some(anchor) => {
+                        let challenge = twofactor::webauthn_proof_init(core.api(), &account_id)
+                            .await
+                            .map_err(|err| {
+                                tracing::warn!("twofa: key proof init failed: {err}");
+                                Refused::Shown(m::settings_ceremony_twofa_err_network())
+                            })?;
+                        let credential = webauthn::get(&challenge.public_key, anchor)
+                            .await
+                            .map_err(|err| key_refusal(&err))?;
+                        Some(Proof::webauthn(&challenge.registration_id, credential))
+                    }
+                    None => proof,
+                };
+                security::enroll_grant(&core, &account_id, &password, action, proof)
+                    .await
+                    .map_err(Refused::StepUp)
+            },
             move |this, result, window, cx| {
                 this.busy = false;
                 this.password.update(cx, |f, cx| f.set_disabled(false, cx));
+                let result = match result {
+                    Ok(grant) => Ok(grant),
+                    Err(Refused::StepUp(err)) => Err(err),
+                    Err(Refused::Shown(text)) => {
+                        this.confirm_error = Some(text);
+                        cx.notify();
+                        return;
+                    }
+                    Err(Refused::Silent) => {
+                        cx.notify();
+                        return;
+                    }
+                };
                 match result {
                     Ok(grant) => {
                         this.grant = Some((action, grant));
                         let state = this.password.read(cx).state().clone();
                         state.update(cx, |s, cx| s.set_value("", window, cx));
-                        this.proof_code.update(cx, |s, cx| s.set_value("", window, cx));
+                        this.proof_code
+                            .update(cx, |s, cx| s.set_value("", window, cx));
                         if this.method == Method::Totp {
                             this.load_totp(window, cx);
                         }
@@ -322,8 +444,9 @@ impl TwoFactorCeremony {
                     Err(err) => {
                         tracing::warn!("twofa: step-up failed: {err}");
                         this.confirm_error = Some(error_text(err));
-                        if err == thelemail_core::signin::StepUpError::NotVerified {
-                            this.proof_code.update(cx, |s, cx| s.set_value("", window, cx));
+                        if err == StepUpError::NotVerified {
+                            this.proof_code
+                                .update(cx, |s, cx| s.set_value("", window, cx));
                         }
                     }
                 }
@@ -426,6 +549,166 @@ impl TwoFactorCeremony {
             },
         )
         .detach();
+    }
+
+    fn register_key(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.busy || self.method == Method::Totp || !self.key_name_ok(cx) {
+            return;
+        }
+        let Some((_, grant)) = self.grant.clone() else {
+            return;
+        };
+        let anchor = match webauthn::anchor(window) {
+            Ok(anchor) => anchor,
+            Err(err) => {
+                self.setup_error = webauthn::message(&err);
+                cx.notify();
+                return;
+            }
+        };
+        let attachment = match self.method {
+            Method::Device => Attachment::Platform,
+            _ => Attachment::CrossPlatform,
+        };
+        let name = self.key_name_value(cx);
+        self.busy = true;
+        self.setup_error = None;
+        cx.notify();
+        let core = cx.global::<Services>().core().clone();
+        let account_id = self.account_id.clone();
+        task::run_in(
+            window,
+            cx,
+            async move {
+                let api = core.api();
+                let registration = twofactor::webauthn_init(api, &account_id, &grant)
+                    .await
+                    .map_err(Failure::Api)?;
+                let credential = webauthn::create(&registration.public_key, attachment, anchor)
+                    .await
+                    .map_err(Failure::Key)?;
+                let activated = twofactor::webauthn_activate(
+                    api,
+                    &account_id,
+                    &registration.registration_id,
+                    &credential,
+                    &name,
+                    &grant,
+                )
+                .await
+                .map_err(Failure::Api)?;
+                security::adopt(&core, &account_id, &activated.session);
+                Ok(activated.backup_codes.clone())
+            },
+            |this, result, window, cx| {
+                this.busy = false;
+                match result {
+                    Ok(codes) => this.finish_activation(codes, window, cx),
+                    Err(Failure::Key(err)) => this.setup_error = webauthn::message(&err),
+                    Err(Failure::Api(err)) if step_up_expired(&err) => this.relock(),
+                    Err(Failure::Api(err)) => {
+                        tracing::warn!("twofa: webauthn activate failed: {err}");
+                        this.setup_error = Some(match err.status() {
+                            Some(409) => m::settings_ceremony_twofa_err_key_registered(),
+                            Some(401) => m::settings_ceremony_twofa_err_key_not_verified(),
+                            _ => m::settings_ceremony_twofa_err_register(),
+                        });
+                    }
+                }
+                cx.notify();
+            },
+        )
+        .detach();
+    }
+
+    fn key_pane(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
+        let is_key = self.method == Method::Key;
+        let name_ok = self.key_name_ok(cx);
+        let this = cx.weak_entity();
+        let center = |text: &'static str| {
+            div()
+                .w_full()
+                .text_center()
+                .text_color(theme.color(ColorToken::Fg))
+                .child(text)
+        };
+        pane()
+            .items_center()
+            .child(
+                div()
+                    .size(px(72.0))
+                    .rounded_full()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .bg(theme.color(ColorToken::Pine100))
+                    .child(
+                        Icon::hidden(if is_key {
+                            IconName::UsbDrive
+                        } else {
+                            IconName::Fingerprint
+                        })
+                        .size(40.0)
+                        .color(theme.color(ColorToken::Pine700)),
+                    ),
+            )
+            .child(center(if is_key {
+                m::settings_ceremony_twofa_key_instruct()
+            } else {
+                m::settings_ceremony_twofa_device_instruct()
+            }))
+            .when(is_key, |el| {
+                el.child(center(m::settings_ceremony_twofa_key_chooser()))
+            })
+            .child(
+                div().w_full().child(
+                    FieldLabel::new(m::settings_ceremony_twofa_key_name_label())
+                        .theme(theme)
+                        .control(
+                            TextField::new("tfc-key-name", &self.key_name)
+                                .label(m::settings_ceremony_twofa_key_name_label())
+                                .invalid(!name_ok)
+                                .disabled(self.busy)
+                                .theme(theme),
+                        ),
+                ),
+            )
+            .child(
+                StatusLine::new("tfc-key-name-hint")
+                    .tone(if name_ok { Tone::Hint } else { Tone::Bad })
+                    .text(if name_ok {
+                        m::settings_ceremony_twofa_key_name_hint()
+                    } else {
+                        m::settings_ceremony_twofa_key_name_required()
+                    })
+                    .theme(theme),
+            )
+            .child(
+                Button::new("tfc-key-go")
+                    .tonal()
+                    .icon(if is_key {
+                        IconName::ArrowPointer
+                    } else {
+                        IconName::FaceViewfinder
+                    })
+                    .label(if self.busy {
+                        m::settings_ceremony_twofa_waiting()
+                    } else if is_key {
+                        m::settings_ceremony_twofa_touch_key()
+                    } else {
+                        m::settings_ceremony_twofa_use_touch_id()
+                    })
+                    .disabled(self.busy || !name_ok)
+                    .theme(theme)
+                    .on_click(move |_, window, cx| {
+                        let _ = this.update(cx, |this, cx| this.register_key(window, cx));
+                    }),
+            )
+            .children(
+                self.setup_error
+                    .map(|text| error_line("tfc-setup-error", text, theme)),
+            )
+            .into_any_element()
     }
 
     fn finish_activation(
@@ -611,9 +894,31 @@ impl TwoFactorCeremony {
                 },
             )
             .when(
-                factors
-                    .as_ref()
-                    .is_some_and(|f| f.needs_factor() && !f.needs_code()),
+                factors.as_ref().is_some_and(|f| f.key) && keys_supported(),
+                |el| {
+                    let key = this.clone();
+                    el.child(
+                        div().child(
+                            Button::new("tfc-use-key")
+                                .ghost()
+                                .size(Size::Sm)
+                                .icon(IconName::Fingerprint)
+                                .label(m::settings_ceremony_twofa_use_security_key())
+                                .disabled(!self.can_use_key(cx))
+                                .theme(theme)
+                                .on_click(move |_, window, cx| {
+                                    let _ = key.update(cx, |this, cx| {
+                                        this.confirm_with(ProofSource::Key, window, cx)
+                                    });
+                                }),
+                        ),
+                    )
+                },
+            )
+            .when(
+                factors.as_ref().is_some_and(|f| {
+                    f.needs_factor() && !f.needs_code() && !(f.key && keys_supported())
+                }),
                 |el| {
                     el.child(
                         StatusLine::new("tfc-no-method")
@@ -730,24 +1035,46 @@ impl TwoFactorCeremony {
             Step::Setup if !self.unlocked() => self.identity(theme, cx),
             Step::Setup => match self.method {
                 Method::Totp => self.totp_pane(theme, cx),
-                Method::Device | Method::Key => pane()
-                    .children(
-                        self.setup_error
-                            .map(|text| error_line("tfc-setup-error", text, theme)),
-                    )
-                    .into_any_element(),
+                Method::Device | Method::Key => self.key_pane(theme, cx),
             },
-            Step::Backup => pane()
-                .child(div().child(m::settings_ceremony_twofa_backup_instruct_totp()))
-                .children(self.codes.clone())
-                .into_any_element(),
-            Step::Done => done_screen(
-                IconName::ShieldCheck,
-                m::settings_ceremony_twofa_on_totp(),
-                m::settings_ceremony_twofa_done_desc_totp(),
-                theme,
-            )
-            .into_any_element(),
+            Step::Backup => {
+                let (registered, instruct) = match self.method {
+                    Method::Totp => (None, m::settings_ceremony_twofa_backup_instruct_totp()),
+                    Method::Key => (
+                        Some(m::settings_ceremony_twofa_key_registered()),
+                        m::settings_ceremony_twofa_backup_instruct_key(),
+                    ),
+                    Method::Device => (
+                        Some(m::settings_ceremony_twofa_device_registered()),
+                        m::settings_ceremony_twofa_backup_instruct_device(),
+                    ),
+                };
+                pane()
+                    .child(
+                        div()
+                            .children(registered.map(|rich| Spans::new(&rich).styled(&theme)))
+                            .child(instruct),
+                    )
+                    .children(self.codes.clone())
+                    .into_any_element()
+            }
+            Step::Done => {
+                let (title, desc) = match self.method {
+                    Method::Totp => (
+                        m::settings_ceremony_twofa_on_totp(),
+                        m::settings_ceremony_twofa_done_desc_totp(),
+                    ),
+                    Method::Key => (
+                        m::settings_ceremony_twofa_on_key(),
+                        m::settings_ceremony_twofa_done_desc_key(),
+                    ),
+                    Method::Device => (
+                        m::settings_ceremony_twofa_on_device(),
+                        m::settings_ceremony_twofa_done_desc_device(),
+                    ),
+                };
+                done_screen(IconName::ShieldCheck, title, desc, theme).into_any_element()
+            }
         }
     }
 

@@ -24,8 +24,6 @@ use super::{Ctx, Launch, Method, SecurityEvent, date_style, declined, fmt_date, 
 use crate::settings::ceremony::Kind;
 use crate::settings::task;
 
-pub const KEY_NAME_MAX: usize = 64;
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Action {
     DisableTotp,
@@ -55,7 +53,9 @@ impl EventEmitter<SecurityEvent> for SignIn {}
 
 pub fn rename_ready(original: &str, value: &str) -> bool {
     let trimmed = value.trim();
-    !trimmed.is_empty() && trimmed != original && trimmed.chars().count() <= KEY_NAME_MAX
+    !trimmed.is_empty()
+        && trimmed != original
+        && trimmed.chars().count() <= crate::webauthn::KEY_NAME_MAX_LENGTH
 }
 
 impl SignIn {
@@ -667,6 +667,9 @@ mod tests {
         assert!(rename_ready("Mac", "Work Mac"));
         assert!(!rename_ready("Mac", "  Mac "));
         assert!(!rename_ready("Mac", "   "));
-        assert!(!rename_ready("Mac", &"x".repeat(KEY_NAME_MAX + 1)));
+        assert!(!rename_ready(
+            "Mac",
+            &"x".repeat(crate::webauthn::KEY_NAME_MAX_LENGTH + 1)
+        ));
     }
 }

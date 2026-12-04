@@ -9267,6 +9267,7 @@ dependencies = [
  "thelemail-render",
  "thelemail-search",
  "thelemail-ui",
+ "thelemail-webauthn",
  "tokio",
  "tokio-util",
  "tracing",
