@@ -132,6 +132,15 @@ fn legacy_sign_in(core: &Core, account_id: &str) -> bool {
         .any(|a| a.account_id == account_id && a.auth_scheme == AuthScheme::SrpV1)
 }
 
+pub async fn post_quantum_confirmed(core: &Arc<Core>, account_id: &str) -> bool {
+    matches!(
+        core.keystore().get_pq_public_key(account_id),
+        GetPublicKeyResponse::Ok { .. }
+    ) && crate::keystore::confirm_own_key(core, account_id)
+        .await
+        .is_ok()
+}
+
 pub async fn overview(core: &Arc<Core>, account_id: &str) -> Overview {
     let server = reload(core, account_id).await;
     let incomplete = server.is_err();

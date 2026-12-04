@@ -19,6 +19,8 @@ pub enum Kind {
     Keys,
     ImportKey,
     Alias,
+    Delegation,
+    Forwarding,
 }
 
 impl Kind {
@@ -31,6 +33,7 @@ impl Kind {
             Self::Keys => Some(m::store_ceremony_done_keys()),
             Self::ImportKey => None,
             Self::Alias => Some(m::store_ceremony_done_alias()),
+            Self::Delegation | Self::Forwarding => None,
         }
     }
 }
@@ -113,7 +116,7 @@ pub fn shell(
     id: &'static str,
     icon: IconName,
     eyebrow: &'static str,
-    title: &'static str,
+    title: impl Into<SharedString>,
     steps: Option<(Vec<&'static str>, usize)>,
     theme: Theme,
 ) -> Dialog {

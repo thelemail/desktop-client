@@ -9430,6 +9430,7 @@ version = "0.25.0"
 dependencies = [
  "base64 0.22.1",
  "hex",
+ "jiff",
  "reqwest",
  "serde",
  "serde_json",

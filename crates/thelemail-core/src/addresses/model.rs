@@ -1,15 +1,18 @@
 use std::cmp::Ordering;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 use icu_collator::options::CollatorOptions;
 use icu_collator::{CollatorBorrowed, CollatorPreferences};
 use thelemail_i18n::{ListType, format_list, m};
 
+use super::delegates;
 use crate::account::plans::{allows_custom_domains, allows_shared_domain_alias};
 use crate::api::addresses::{AliasMember, SharedAlias};
 use crate::api::billing::PlanCode;
+use crate::api::delegations::SigningDelegation;
 use crate::api::domains::CustomDomain;
+use crate::api::read_delegations::ReadDelegation;
 use crate::api::workspaces::Member;
 use crate::compose::identities::AccountAddress;
 use crate::domains::{BadgeKind, can_send, domain_badge, is_dormant, ownership_lapsing, usable};
@@ -109,6 +112,9 @@ pub struct AddressRow {
     pub rotation_required: bool,
     pub health: AddressHealth,
     pub used_by: String,
+    pub signer_summary: String,
+    pub forward_summary: String,
+    pub pending_summary: String,
     pub can_promote: bool,
     pub can_rename: bool,
     pub can_remove: bool,
@@ -135,6 +141,8 @@ pub struct AddressContext {
     pub platform_domains: Vec<String>,
     pub shared_aliases: Vec<SharedAlias>,
     pub full_name: Option<String>,
+    pub delegations: HashMap<String, Vec<SigningDelegation>>,
+    pub forwardings: HashMap<String, Vec<ReadDelegation>>,
 }
 
 static COLLATOR: LazyLock<CollatorBorrowed<'static>> = LazyLock::new(|| {
@@ -367,6 +375,21 @@ pub fn build_row(ctx: &AddressContext, address: &AccountAddress) -> AddressRow {
         rotation_required: alias.is_some_and(|a| a.rotation_required),
         health: address_health(address, &ctx.domains),
         used_by: String::new(),
+        signer_summary: ctx
+            .delegations
+            .get(&address.id)
+            .map(|d| delegates::signer_summary(d))
+            .unwrap_or_default(),
+        forward_summary: ctx
+            .forwardings
+            .get(&address.id)
+            .map(|f| delegates::forward_summary(f))
+            .unwrap_or_default(),
+        pending_summary: ctx
+            .forwardings
+            .get(&address.id)
+            .map(|f| delegates::pending_summary(f))
+            .unwrap_or_default(),
         can_promote: false,
         can_rename: own || (shared && ctx.manage),
         can_remove: (own_domain || shared)

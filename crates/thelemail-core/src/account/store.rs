@@ -104,6 +104,20 @@ impl<T: Clone> Store<T> {
         }
     }
 
+    pub(crate) fn forget_where(&self, matches: impl Fn(&str) -> bool) {
+        let keys: Vec<String> = self
+            .cells
+            .lock()
+            .expect("resource cells")
+            .keys()
+            .filter(|k| matches(k))
+            .cloned()
+            .collect();
+        for key in keys {
+            self.forget(&key);
+        }
+    }
+
     pub fn forget_all(&self) {
         let keys: Vec<String> = self
             .cells

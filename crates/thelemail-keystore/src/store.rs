@@ -51,6 +51,40 @@ fn trust<T: DeserializeOwned>(family: Family, request: &impl Serialize) -> Resul
     thelemail_trust::call(family, request)
 }
 
+fn delegate_email(email: &str) -> bool {
+    email
+        .trim()
+        .split_once('@')
+        .is_some_and(|(local, domain)| !local.is_empty() && !domain.is_empty())
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct GeneratedKeyPair {
+    public_key_armored: String,
+    private_key_armored: String,
+    key_fingerprint_hex: String,
+}
+
+impl From<GeneratedKeyPair> for DelegateKey {
+    fn from(pair: GeneratedKeyPair) -> Self {
+        DelegateKey {
+            public_key_armored: pair.public_key_armored,
+            private_key_armored: Zeroizing::new(pair.private_key_armored),
+            key_fingerprint_hex: pair.key_fingerprint_hex,
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct GeneratedDelegateKey {
+    #[serde(flatten)]
+    key: GeneratedKeyPair,
+    revoked_public_key_armored: Option<String>,
+    not_after: Option<String>,
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct PasswordRequest<'a> {
@@ -1495,6 +1529,63 @@ impl Keystore {
             grants,
             classic_until_all_post_quantum: generated.profile_reason.as_deref()
                 == Some("recipient_not_pq"),
+        }
+    }
+
+    pub fn create_signing_delegation_key(
+        &self,
+        args: CreateSigningDelegationKeyArgs,
+        clock_offset_ms: i64,
+    ) -> CreateSigningDelegationKeyResponse {
+        if !self.unlocked(&args.account_id) {
+            return CreateSigningDelegationKeyResponse::Err("locked");
+        }
+        if !delegate_email(&args.email) {
+            return CreateSigningDelegationKeyResponse::Err("invalid_address");
+        }
+        match trust::<GeneratedDelegateKey>(
+            Family::Keys,
+            &json!({
+                "op": "generateSigningDelegationKey",
+                "email": args.email,
+                "validForDays": args.valid_for_days,
+                "serverClockOffsetMs": clock_offset_ms,
+            }),
+        ) {
+            Ok(GeneratedDelegateKey {
+                key,
+                revoked_public_key_armored: Some(revoked),
+                not_after: Some(not_after),
+            }) => CreateSigningDelegationKeyResponse::Ok {
+                key: key.into(),
+                revoked_public_key_armored: revoked,
+                not_after,
+            },
+            _ => CreateSigningDelegationKeyResponse::Err("unknown"),
+        }
+    }
+
+    pub fn generate_forwarding_key(
+        &self,
+        args: GenerateForwardingKeyArgs,
+        clock_offset_ms: i64,
+    ) -> GenerateForwardingKeyResponse {
+        if !self.unlocked(&args.account_id) {
+            return GenerateForwardingKeyResponse::Err("locked");
+        }
+        if !delegate_email(&args.email) {
+            return GenerateForwardingKeyResponse::Err("invalid_address");
+        }
+        match trust::<GeneratedDelegateKey>(
+            Family::Keys,
+            &json!({
+                "op": "generateForwardingKey",
+                "email": args.email,
+                "serverClockOffsetMs": clock_offset_ms,
+            }),
+        ) {
+            Ok(generated) => GenerateForwardingKeyResponse::Ok(generated.key.into()),
+            Err(_) => GenerateForwardingKeyResponse::Err("unknown"),
         }
     }
 

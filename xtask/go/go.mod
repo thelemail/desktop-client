@@ -6,7 +6,7 @@ require (
 	github.com/bytemare/ecc v0.9.0
 	github.com/bytemare/opaque v0.18.0
 	github.com/google/uuid v1.6.0
-	github.com/thelemail/trust v0.22.0
+	github.com/thelemail/trust v0.23.0
 )
 
 require (

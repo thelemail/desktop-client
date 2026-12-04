@@ -160,6 +160,51 @@ const member = (accountId, email, fullName, role = 'member') => ({
 
 const members = [member(ME, 'zoe@thelemail.com', 'Zoe Calloway', 'owner'), member(OTHER, 'panurge@abbaye.example', '')];
 
+const signing = (id, over = {}) => ({
+	id,
+	addressId: '',
+	address: '',
+	label: id,
+	signerFingerprint: 'ab'.repeat(32),
+	keyAlgorithm: 'ed25519',
+	publicKeyArmored: '',
+	notBefore: AT,
+	notAfter: '2027-09-01T00:00:00Z',
+	createdAt: AT,
+	...over
+});
+
+const forwarding = (label, state, over = {}) => ({
+	id: `rd-${label}`,
+	addressId: '',
+	address: '',
+	label,
+	destination: `${label.toLowerCase()}@helpdesk.example`,
+	mode: 'encrypted',
+	state,
+	notBefore: AT,
+	createdAt: AT,
+	recent: [],
+	...over
+});
+
+const delegations = {
+	'a-own-alias': [signing('Billing'), signing('Old', { revokedAt: AT }), signing('Receipts', { notAfter: '2026-01-01T00:00:00Z' })],
+	'a-own-primary': [signing('Gone', { revokedAt: AT })]
+};
+
+const forwardings = {
+	'a-own-alias': [
+		forwarding('Helpdesk', 'active'),
+		forwarding('Archive', 'paused', { mode: 'plain' }),
+		forwarding('Crm', 'pending_verification'),
+		forwarding('Ledger', 'pending_verification'),
+		forwarding('Retired', 'revoked')
+	],
+	'a-own-primary': [forwarding('Inbox', 'pending_verification')],
+	'a-shared': [forwarding('Desk', 'active')]
+};
+
 const contexts = [
 	{ name: 'manager', accountId: ME, manage: true, fullName: 'Zoe Calloway', members, sharedAliases },
 	{ name: 'member', accountId: ME, manage: false, fullName: null, members, sharedAliases: sharedAliases.slice(2) },
@@ -168,11 +213,11 @@ const contexts = [
 	...c,
 	domains,
 	platformDomains: ['temail.org', 'thelemail.com'],
-	delegationsFor: () => [],
-	forwardingFor: () => []
+	delegationsFor: (id) => delegations[id] ?? [],
+	forwardingFor: (id) => forwardings[id] ?? []
 }));
 
-const plain = ({ name, delegationsFor, forwardingFor, ...rest }) => rest;
+const plain = ({ name, delegationsFor, forwardingFor, ...rest }) => ({ ...rest, delegations, forwardings });
 
 const contextCases = contexts.map((ctx) => {
 	const rows = addresses.map((a) => model.buildRow(ctx, a));

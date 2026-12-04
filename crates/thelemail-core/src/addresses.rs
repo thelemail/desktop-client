@@ -15,6 +15,8 @@ pub struct Addresses {
     store: Store<Vec<AccountAddress>>,
     shared: Mutex<HashMap<String, Vec<SharedAlias>>>,
     settings: Store<manage::AddressSettings>,
+    signing: Store<Vec<crate::api::delegations::SigningDelegation>>,
+    forwarding: Store<Vec<crate::api::read_delegations::ReadDelegation>>,
 }
 
 impl Addresses {
@@ -63,6 +65,7 @@ impl Addresses {
     pub fn forget(&self, account_id: &str) {
         self.store.forget(account_id);
         self.settings.forget(account_id);
+        self.forget_delegates(account_id);
         self.shared
             .lock()
             .expect("shared aliases")
@@ -72,6 +75,7 @@ impl Addresses {
     pub fn forget_all(&self) {
         self.store.forget_all();
         self.settings.forget_all();
+        self.forget_all_delegates();
         self.shared.lock().expect("shared aliases").clear();
     }
 }
@@ -133,6 +137,7 @@ pub async fn load(core: &Arc<Core>, account_id: &str) {
     }
 }
 
+pub mod delegates;
 pub mod manage;
 pub mod model;
 

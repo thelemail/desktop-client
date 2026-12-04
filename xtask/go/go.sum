@@ -20,8 +20,8 @@ github.com/gtank/ristretto255 v0.2.0 h1:LeOuWr6giplWkkMizx2emfG03SRPJqKt1nfIHLVH
 github.com/gtank/ristretto255 v0.2.0/go.mod h1:OJ1ox/dWcp7sJ5grYDcZ+kkHYuj5nelW5aaL7ESVXBw=
 github.com/thelemail/go-crypto v0.3.0 h1:knKbHqE+cZNfvLkchacFNMgfL63wOBSLS9JPbil1lso=
 github.com/thelemail/go-crypto v0.3.0/go.mod h1:gVSDqgLW4IW98Wyg7w6w30JCZKQ9xu1yWoMWEWEjNhk=
-github.com/thelemail/trust v0.22.0 h1:DxCHvTV2Sfg82hL8J03tdlyHeM1cm9BTg54wcvNARH4=
-github.com/thelemail/trust v0.22.0/go.mod h1:BtBXDnYpm+KBI+J83c9gJAaa9NIkculhRi3AYc+h8Tg=
+github.com/thelemail/trust v0.23.0 h1:BMF7d7NmSrEpncvlDIoinIFCZ+sley56ksDIcNGc9fg=
+github.com/thelemail/trust v0.23.0/go.mod h1:BtBXDnYpm+KBI+J83c9gJAaa9NIkculhRi3AYc+h8Tg=
 golang.org/x/crypto v0.58.0 h1:COkYLr4k7nDI4r6QtMML2AfzeIswWHAJthLS6K/M/54=
 golang.org/x/crypto v0.58.0/go.mod h1:Xh+kl5A+M0gMiWDytH2Hhr5Z7WbNCpv/eB/EFgfSk+w=
 golang.org/x/mod v0.42.0 h1:ICeL3t2L30ljSPHHxDnR4fqVcBt/zR2zJAb9juavmQg=

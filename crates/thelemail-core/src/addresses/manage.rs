@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use base64::Engine as _;
@@ -128,7 +129,7 @@ pub fn view(
         .map(|me| me.full_name.clone());
     let manage = settings.can_manage(account_id);
     let mine = core.addresses().my_shared_aliases(account_id);
-    let context = AddressContext {
+    let mut context = AddressContext {
         account_id: Some(account_id.to_owned()),
         manage,
         members: settings.members.clone(),
@@ -136,12 +137,22 @@ pub fn view(
         platform_domains: settings.platform_hosted.clone(),
         shared_aliases: visible_shared_aliases(manage, &settings.workspace_aliases, &mine),
         full_name,
+        delegations: HashMap::new(),
+        forwardings: HashMap::new(),
     };
     let source = if manage {
         dedupe_addresses(&[&own, &settings.workspace_addresses])
     } else {
         dedupe_addresses(&[&own])
     };
+    for address in &source {
+        if let Some(list) = core.addresses().signing(account_id, &address.id) {
+            context.delegations.insert(address.id.clone(), list);
+        }
+        if let Some(list) = core.addresses().forwarding(account_id, &address.id) {
+            context.forwardings.insert(address.id.clone(), list);
+        }
+    }
     let shared_slot_domain = source
         .iter()
         .map(|a| build_row(&context, a))

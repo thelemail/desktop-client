@@ -20,6 +20,8 @@ use thelemail_ui::settings::{GROUP_GAP, SettingsCard, SettingsNote, SettingsRow}
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, RADIUS_SURFACE};
 
+use super::delegations::{self, Delegations};
+use super::forwarding::{self, Forwarding};
 use super::{Ctx, chip, current, launch_alias, load, mono, person_avatar, row_badges, text, watch};
 use crate::router::SettingsSection;
 use crate::services::Services;
@@ -41,6 +43,8 @@ pub struct Detail {
     removing: bool,
     removal_busy: bool,
     removal_error: Option<SharedString>,
+    delegations: Option<Entity<Delegations>>,
+    forwarding: Option<Entity<Forwarding>>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -94,6 +98,8 @@ impl Detail {
             removing: false,
             removal_busy: false,
             removal_error: None,
+            delegations: None,
+            forwarding: None,
             _subscriptions: subscriptions,
         }
     }
@@ -669,6 +675,24 @@ impl Render for Detail {
         let identity = self.identity(&view, &row, theme, cx);
         let people = self.people(&row, theme, cx);
         let own_domain = row.custom_domain_id.is_some();
+        if row.can_delegate && self.delegations.is_none() {
+            self.delegations = Some(delegations::new(
+                self.ctx.clone(),
+                self.address_id.clone(),
+                window,
+                cx,
+            ));
+        }
+        if row.can_forward && self.forwarding.is_none() {
+            self.forwarding = Some(forwarding::new(
+                self.ctx.clone(),
+                self.address_id.clone(),
+                window,
+                cx,
+            ));
+        }
+        let signing = self.delegations.clone().filter(|_| row.can_delegate);
+        let forwards = self.forwarding.clone().filter(|_| row.can_forward);
         let danger = self.danger(&row, theme, cx);
         let removal = self.removal(&row, theme, cx);
         div()
@@ -686,6 +710,8 @@ impl Render for Detail {
                         .child(m::settings_address_own_domain_only(&row.domain)),
                 )
             })
+            .children(signing)
+            .children(forwards)
             .children(danger)
             .children(removal)
             .into_any_element()

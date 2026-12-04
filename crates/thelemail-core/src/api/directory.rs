@@ -39,6 +39,10 @@ pub struct SigningDelegation {
     #[serde(default)]
     pub revoked_at: Option<String>,
     #[serde(default)]
+    pub revocation_serve_until: Option<String>,
+    #[serde(default)]
+    pub created_at: String,
+    #[serde(default)]
     pub statement: Option<String>,
     #[serde(default)]
     pub statement_signature: Option<String>,
