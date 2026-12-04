@@ -82,6 +82,7 @@ pub struct Strip {
     tone: StripTone,
     icon: IconName,
     text: SharedString,
+    secondary: Option<(SharedString, Click)>,
     action: Option<(SharedString, Click)>,
     dismiss: Option<(SharedString, Click)>,
     on_click: Option<Click>,
@@ -100,6 +101,7 @@ impl Strip {
             tone,
             icon,
             text: text.into(),
+            secondary: None,
             action: None,
             dismiss: None,
             on_click: None,
@@ -113,6 +115,15 @@ impl Strip {
         f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     ) -> Self {
         self.action = Some((label.into(), Rc::new(f)));
+        self
+    }
+
+    pub fn secondary(
+        mut self,
+        label: impl Into<SharedString>,
+        f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.secondary = Some((label.into(), Rc::new(f)));
         self
     }
 
@@ -159,24 +170,37 @@ impl RenderOnce for Strip {
             window,
             cx,
         );
-        let action = self.action.clone().map(|(label, f)| {
+        let link = |id: ElementId, label: SharedString, f: Click, color: Hsla| {
             div()
-                .id(self.child_id("action"))
+                .id(id)
                 .flex_none()
-                .ml_auto()
                 .px(px(4.0))
                 .py(px(2.0))
                 .rounded(px(RADIUS_CONTROL_COMPACT))
                 .font_weight(FontWeight(600.0))
-                .text_color(theme.color(ColorToken::Pine700))
+                .text_color(color)
                 .cursor_pointer()
                 .hover(|el| el.bg(theme.color(ColorToken::BorderSoft)))
                 .role(Role::Button)
                 .on_click(move |e, w, cx| f(e, w, cx))
                 .child(label)
+        };
+        let secondary = self
+            .secondary
+            .clone()
+            .map(|(label, f)| link(self.child_id("secondary"), label, f, look.fg).ml_auto());
+        let action = self.action.clone().map(|(label, f)| {
+            link(
+                self.child_id("action"),
+                label,
+                f,
+                theme.color(ColorToken::Pine700),
+            )
+            .when(self.secondary.is_none(), |el| el.ml_auto())
         });
+        let lead_free = self.secondary.is_none() && self.action.is_none();
         let dismiss = self.dismiss.clone().map(|(label, f)| {
-            div().flex_none().ml_auto().child(
+            div().flex_none().when(lead_free, |el| el.ml_auto()).child(
                 Button::new(self.child_id("dismiss"))
                     .ghost()
                     .size(Size::IconXs)
@@ -224,6 +248,7 @@ impl RenderOnce for Strip {
                     .min_w_0()
                     .child(self.text),
             )
+            .children(secondary)
             .children(action)
             .children(dismiss)
     }
