@@ -39,6 +39,7 @@ pub fn adopt(core: &Core, account_id: &str, rotated: &Rotated) -> bool {
         Duration::from_secs(rotated.expires_in_seconds),
         rotated.csrf_token.as_deref(),
     );
+    crate::session::sync_persisted(core.net(), account_id);
     true
 }
 
@@ -288,6 +289,7 @@ pub async fn change_password(
     account_id: &str,
     token: &ChangeToken,
     new_password: &Zeroizing<String>,
+    progress: impl Fn(usize) + Send + Sync,
 ) -> Result<(), ChangeError> {
     if token.expired() {
         return Err(ChangeError::Expired);
@@ -307,6 +309,7 @@ pub async fn change_password(
     else {
         return Err(ChangeError::Locked);
     };
+    progress(2);
     let abandon = || core.keystore().abandon_password_change();
     let response =
         match password::registration_init(core.api(), account_id, &registration_request).await {
@@ -353,6 +356,7 @@ pub async fn change_password(
         abandon();
         return Err(error);
     }
+    progress(3);
     let committed = core
         .keystore()
         .opaque_password_change_commit(OpaquePasswordChangeCommitArgs {
@@ -362,6 +366,7 @@ pub async fn change_password(
     if matches!(committed, OpaquePasswordChangeCommitResponse::Err { .. }) {
         crate::keystore::forget_persisted(core, account_id);
     }
+    progress(4);
     Ok(())
 }
 

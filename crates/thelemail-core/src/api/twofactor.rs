@@ -204,6 +204,13 @@ pub struct TotpSetup {
 }
 
 impl TotpSetup {
+    pub fn qr_png(&self) -> Option<Vec<u8>> {
+        use base64::Engine as _;
+        base64::engine::general_purpose::STANDARD
+            .decode(self.qr_png_base64.trim().as_bytes())
+            .ok()
+    }
+
     pub fn secret(&self) -> Option<Zeroizing<String>> {
         let url = url::Url::parse(&self.otpauth_url).ok()?;
         url.query_pairs()

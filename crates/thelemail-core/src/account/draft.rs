@@ -286,6 +286,16 @@ impl Draft {
         self.lock().state
     }
 
+    pub fn server(&self) -> Server {
+        if self.lock().synced {
+            return Server::Loaded(self.values());
+        }
+        match self.backend.server(&self.account_id) {
+            Server::Loaded(_) => Server::Pending,
+            other => other,
+        }
+    }
+
     pub fn close(&self) {
         let mut inner = self.lock();
         inner.closed = true;
