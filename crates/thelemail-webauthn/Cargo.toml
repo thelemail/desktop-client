@@ -22,3 +22,6 @@ objc2-authentication-services = "0.3.2"
 objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "CFArray", "CFString"] }
 objc2-foundation = { version = "0.3.2", features = ["NSArray", "NSData", "NSError", "NSObject", "NSProcessInfo", "NSString"] }
 objc2-security = { version = "0.3.2", default-features = false, features = ["std", "objc2", "SecTask"] }
+
+[target."cfg(windows)".dependencies]
+windows = { version = "0.61", features = ["Win32_Foundation", "Win32_Networking_WindowsWebServices"] }

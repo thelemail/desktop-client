@@ -2,6 +2,8 @@
 mod macos;
 mod options;
 mod response;
+#[cfg(windows)]
+mod win32;
 
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use serde_json::Value;
@@ -96,6 +98,9 @@ pub async fn get(options: &Value, anchor: Anchor) -> Result<Value, Error> {
 
 #[cfg(target_os = "macos")]
 use macos as sys;
+
+#[cfg(windows)]
+use win32 as sys;
 
 #[cfg(not(any(target_os = "macos", windows)))]
 mod sys {
