@@ -75,6 +75,34 @@ pub fn create_alias_key(core: &Core, args: CreateAliasKeyArgs) -> CreateAliasKey
         .create_alias_key(args, core.net().clock_offset_ms())
 }
 
+pub async fn create_signing_delegation_key(
+    core: &Arc<Core>,
+    args: CreateSigningDelegationKeyArgs,
+) -> Result<CreateSigningDelegationKeyResponse, KeystoreError> {
+    let clock_offset_ms = core.net().clock_offset_ms();
+    let core = core.clone();
+    tokio::task::spawn_blocking(move || {
+        core.keystore()
+            .create_signing_delegation_key(args, clock_offset_ms)
+    })
+    .await
+    .map_err(|_| KeystoreError::Protocol)
+}
+
+pub async fn generate_forwarding_key(
+    core: &Arc<Core>,
+    args: GenerateForwardingKeyArgs,
+) -> Result<GenerateForwardingKeyResponse, KeystoreError> {
+    let clock_offset_ms = core.net().clock_offset_ms();
+    let core = core.clone();
+    tokio::task::spawn_blocking(move || {
+        core.keystore()
+            .generate_forwarding_key(args, clock_offset_ms)
+    })
+    .await
+    .map_err(|_| KeystoreError::Protocol)
+}
+
 pub async fn load_account_keys(
     core: &Arc<Core>,
     args: LoadAccountKeysArgs,
