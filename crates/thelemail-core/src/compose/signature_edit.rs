@@ -253,6 +253,22 @@ pub async fn upload_image(
     Ok(committed.object_key)
 }
 
+pub fn image_type(bytes: &[u8]) -> Option<&'static str> {
+    if bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {
+        return Some("image/jpeg");
+    }
+    if bytes.starts_with(&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A]) {
+        return Some("image/png");
+    }
+    if bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a") {
+        return Some("image/gif");
+    }
+    if bytes.len() >= 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WEBP" {
+        return Some("image/webp");
+    }
+    None
+}
+
 fn decode_data_uri(src: &str) -> Option<(Vec<u8>, String)> {
     let rest = src.get(..5).filter(|p| p.eq_ignore_ascii_case("data:"))?;
     let rest = &src[rest.len()..];
@@ -426,6 +442,14 @@ mod tests {
         assert_eq!(decode_data_uri("data:image/png,raw"), None);
         assert_eq!(decode_data_uri("data:;base64,AA"), None);
         assert_eq!(decode_data_uri("https://x.test/i.png"), None);
+    }
+
+    #[test]
+    fn image_type_reads_the_magic_bytes() {
+        assert_eq!(image_type(&[0xFF, 0xD8, 0xFF, 0xE0]), Some("image/jpeg"));
+        assert_eq!(image_type(b"GIF89a.."), Some("image/gif"));
+        assert_eq!(image_type(b"RIFF\0\0\0\0WEBPVP8 "), Some("image/webp"));
+        assert_eq!(image_type(b"<svg xmlns"), None);
     }
 
     #[test]

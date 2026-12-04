@@ -33,6 +33,23 @@ pub struct FromChoice {
     pub unavailable: Option<String>,
 }
 
+pub fn identity_label(name: Option<&str>, email: &str) -> String {
+    match name.map(str::trim).filter(|n| !n.is_empty()) {
+        Some(name) => format!("{name} <{email}>"),
+        None => email.to_owned(),
+    }
+}
+
+pub fn reply_choices<'a>(
+    addresses: &'a [AccountAddress],
+    keep: Option<&str>,
+) -> Vec<&'a AccountAddress> {
+    addresses
+        .iter()
+        .filter(|a| !a.shared && (!a.suspended || Some(a.id.as_str()) == keep))
+        .collect()
+}
+
 pub fn send_identity_of(a: &AccountAddress, full_name: Option<&str>) -> SendIdentity {
     let label = if a.shared {
         a.name.clone().unwrap_or_else(|| a.email.clone())
