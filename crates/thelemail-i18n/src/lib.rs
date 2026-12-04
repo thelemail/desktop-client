@@ -3,6 +3,7 @@ mod list;
 mod locale;
 pub mod messages;
 pub mod plural;
+pub mod relative;
 pub mod rich;
 
 pub use dates::{DateFormat, DateStyle, TimeFormat};
