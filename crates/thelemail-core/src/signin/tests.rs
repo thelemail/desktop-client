@@ -478,7 +478,7 @@ async fn a_step_up_rotates_the_session() {
     let f = fixture(|_, _, _| None).await;
     signed_in(&f).await;
     let password = Zeroizing::new(PASSWORD.to_owned());
-    let proof = session::CodeProof::new(CodeKind::Totp, "123456");
+    let proof = crate::api::twofactor::Proof::totp("123456");
     assert_eq!(
         step_up(&f.core, ACCOUNT, &password, Some(proof)).await,
         Ok(())
@@ -521,7 +521,7 @@ async fn step_up_refusals_map_to_their_messages() {
         .await;
         signed_in(&f).await;
         let password = Zeroizing::new(PASSWORD.to_owned());
-        let proof = with_code.then(|| session::CodeProof::new(CodeKind::Backup, "AAAA-BBBB"));
+        let proof = with_code.then(|| crate::api::twofactor::Proof::backup("AAAA-BBBB"));
         assert_eq!(
             step_up(&f.core, ACCOUNT, &password, proof).await,
             Err(expected),

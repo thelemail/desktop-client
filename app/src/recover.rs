@@ -27,6 +27,7 @@ use zeroize::Zeroizing;
 use crate::nav::navigator;
 use crate::router::{AuthPage, Entry, Route};
 use crate::services::Services;
+use crate::webauthn;
 
 const BACKUP_MIN: usize = 8;
 const BACKUP_MAX: usize = 48;
@@ -46,21 +47,31 @@ enum Step {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Method {
+    Key,
     App,
     Backup,
 }
 
 impl Method {
-    fn kind(self) -> CodeKind {
+    fn kind(self) -> Option<CodeKind> {
         match self {
-            Self::App => CodeKind::Totp,
-            Self::Backup => CodeKind::Backup,
+            Self::App => Some(CodeKind::Totp),
+            Self::Backup => Some(CodeKind::Backup),
+            Self::Key => None,
         }
     }
 }
 
-fn available(methods: &[TwoFactorMethod]) -> Vec<Method> {
+enum KeyFailure {
+    Recovery(RecoveryError),
+    Key(webauthn::Error),
+}
+
+fn available(methods: &[TwoFactorMethod], keys: bool) -> Vec<Method> {
     let mut out = Vec::new();
+    if keys && methods.contains(&TwoFactorMethod::Webauthn) {
+        out.push(Method::Key);
+    }
     if methods.contains(&TwoFactorMethod::Totp) {
         out.push(Method::App);
     }
@@ -111,6 +122,7 @@ struct Challenge {
     error: Option<SharedString>,
     edited: bool,
     busy: bool,
+    key_notice: Option<&'static str>,
     _expiry: Task<()>,
 }
 
@@ -454,7 +466,7 @@ impl Recover {
     }
 
     fn open_challenge(&mut self, pending: Pending, window: &mut Window, cx: &mut Context<Self>) {
-        let methods = available(pending.methods());
+        let methods = available(pending.methods(), webauthn::supported());
         let method = methods[0];
         let wait = pending
             .expires_at()
@@ -488,9 +500,13 @@ impl Recover {
             error: None,
             edited: false,
             busy: false,
+            key_notice: None,
             _expiry: expiry,
         });
         self.focus_code(window, cx);
+        if method == Method::Key {
+            self.verify_key(window, cx);
+        }
     }
 
     fn focus_code(&self, window: &mut Window, cx: &mut Context<Self>) {
@@ -498,6 +514,7 @@ impl Recover {
             match challenge.method {
                 Method::App => self.code.update(cx, |c, cx| c.focus(window, cx)),
                 Method::Backup => self.backup.update(cx, |s, cx| s.focus(window, cx)),
+                Method::Key => {}
             }
         }
     }
@@ -515,6 +532,7 @@ impl Recover {
         Zeroizing::new(match method {
             Method::App => self.code.read(cx).value(cx).to_string(),
             Method::Backup => self.backup.read(cx).value().trim().to_owned(),
+            Method::Key => String::new(),
         })
     }
 
@@ -522,6 +540,7 @@ impl Recover {
         match method {
             Method::App => code.chars().count() == CODE_LENGTH,
             Method::Backup => code.trim().chars().count() >= BACKUP_MIN,
+            Method::Key => false,
         }
     }
 
@@ -533,6 +552,10 @@ impl Recover {
             return;
         }
         let method = challenge.method;
+        let Some(kind) = method.kind() else {
+            self.verify_key(window, cx);
+            return;
+        };
         let code = self.code_value(method, cx);
         if !Self::code_ready(method, &code) {
             return;
@@ -555,7 +578,7 @@ impl Recover {
         let runtime = cx.global::<Services>().runtime().clone();
         let (done_tx, done_rx) = async_channel::bounded(1);
         runtime.spawn(async move {
-            let result = recovery::verify_two_factor(&mut pending, method.kind(), &code).await;
+            let result = recovery::verify_two_factor(&mut pending, kind, &code).await;
             drop(code);
             let _ = done_tx.send((pending, result)).await;
         });
@@ -568,6 +591,82 @@ impl Recover {
                     return;
                 }
                 this.verified(pending, result, window, cx);
+            });
+        })
+        .detach();
+    }
+
+    fn verify_key(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(challenge) = &self.challenge else {
+            return;
+        };
+        if challenge.busy || challenge.choosing || challenge.method != Method::Key {
+            return;
+        }
+        let anchor = match webauthn::anchor(window) {
+            Ok(anchor) => anchor,
+            Err(err) => {
+                if let Some(challenge) = &mut self.challenge {
+                    challenge.key_notice = webauthn::message(&err);
+                }
+                cx.notify();
+                return;
+            }
+        };
+        let Some(challenge) = &mut self.challenge else {
+            return;
+        };
+        let Some(mut pending) = challenge.pending.take() else {
+            return;
+        };
+        if pending.is_spent() {
+            drop(pending);
+            self.back_to_phrase(Some(m::auth_recover_2fa_expired().into()), window, cx);
+            return;
+        }
+        challenge.busy = true;
+        challenge.error = None;
+        challenge.key_notice = None;
+        challenge.edited = true;
+        cx.notify();
+        let token = self.attempt.begin();
+        let runtime = cx.global::<Services>().runtime().clone();
+        let (done_tx, done_rx) = async_channel::bounded(1);
+        runtime.spawn(async move {
+            let result = async {
+                let options = recovery::key_challenge(&mut pending)
+                    .await
+                    .map_err(KeyFailure::Recovery)?;
+                let credential = webauthn::get(&options, anchor)
+                    .await
+                    .map_err(KeyFailure::Key)?;
+                recovery::verify_two_factor_key(&mut pending, &credential)
+                    .await
+                    .map_err(KeyFailure::Recovery)
+            }
+            .await;
+            let _ = done_tx.send((pending, result)).await;
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok((pending, result)) = done_rx.recv().await else {
+                return;
+            };
+            let _ = this.update_in(cx, |this, window, cx| {
+                if !this.attempt.is_current(token) {
+                    return;
+                }
+                match result {
+                    Ok(ready) => this.verified(pending, Ok(ready), window, cx),
+                    Err(KeyFailure::Recovery(err)) => this.verified(pending, Err(err), window, cx),
+                    Err(KeyFailure::Key(err)) => {
+                        if let Some(challenge) = &mut this.challenge {
+                            challenge.busy = false;
+                            challenge.pending = Some(pending);
+                            challenge.key_notice = webauthn::message(&err);
+                        }
+                        cx.notify();
+                    }
+                }
             });
         })
         .detach();
@@ -620,10 +719,14 @@ impl Recover {
             challenge.choosing = false;
             challenge.error = None;
             challenge.edited = true;
+            challenge.key_notice = None;
         }
         self.code.update(cx, |c, cx| c.clear(window, cx));
         self.backup.update(cx, |s, cx| s.set_value("", window, cx));
         self.focus_code(window, cx);
+        if method == Method::Key {
+            self.verify_key(window, cx);
+        }
         cx.notify();
     }
 
@@ -968,7 +1071,17 @@ impl Recover {
         let theme = *theme;
         let this = cx.entity().downgrade();
         let bad = challenge.error.is_some() && !challenge.edited;
-        let (tone, text): (Tone, SharedString) = if bad {
+        let (tone, text): (Tone, SharedString) = if challenge.method == Method::Key {
+            if challenge.busy {
+                (Tone::Busy, m::auth_2fa_key_busy().plain().into())
+            } else if bad {
+                (Tone::Bad, challenge.error.clone().unwrap_or_default())
+            } else if let Some(notice) = challenge.key_notice {
+                (Tone::Bad, notice.into())
+            } else {
+                (Tone::Hint, m::auth_2fa_key_waiting().plain().into())
+            }
+        } else if bad {
             (Tone::Bad, challenge.error.clone().unwrap_or_default())
         } else if challenge.method == Method::App {
             (Tone::Hint, m::auth_2fa_code_refresh().into())
@@ -1009,6 +1122,12 @@ impl Recover {
                     "recover-verify-backup",
                 )
             }
+            Method::Key => (
+                div().into_any_element(),
+                true,
+                m::auth_2fa_key_start(),
+                "recover-verify-key",
+            ),
         };
         let verify = this.clone();
         let mut links = row(&theme);
@@ -1095,6 +1214,12 @@ impl Recover {
                         m::auth_2fa_method_backup(),
                         m::auth_2fa_method_backup_pick(),
                         "recover-2fa-pick-backup",
+                    ),
+                    Method::Key => (
+                        IconName::Fingerprint,
+                        m::auth_2fa_method_key(),
+                        m::auth_2fa_method_key_pick(),
+                        "recover-2fa-pick-key",
                     ),
                 };
                 let this = this.clone();

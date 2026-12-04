@@ -236,13 +236,39 @@ pub async fn password_second_factor(
     pending: &str,
     code: &str,
 ) -> Result<ChangeToken, CodeError> {
-    let response = password::verify_code(core.api(), kind, pending, code)
+    change_token(password::verify_code(core.api(), kind, pending, code).await)
+}
+
+pub async fn password_key_challenge(
+    core: &Arc<Core>,
+    pending: &str,
+) -> Result<serde_json::Value, CodeError> {
+    twofactor::webauthn_login_init(core.api(), pending)
         .await
-        .map_err(|err| match err {
-            ApiError::Unauthorized(_) | ApiError::Validation { .. } => CodeError::Rejected,
-            ApiError::RateLimited { .. } => CodeError::Locked,
-            _ => CodeError::Network,
-        })?;
+        .map(|options| options.public_key)
+        .map_err(|err| code_error(&err))
+}
+
+pub async fn password_second_factor_key(
+    core: &Arc<Core>,
+    pending: &str,
+    credential: &serde_json::Value,
+) -> Result<ChangeToken, CodeError> {
+    change_token(twofactor::webauthn_login_verify(core.api(), pending, credential, false).await)
+}
+
+fn code_error(err: &ApiError) -> CodeError {
+    match err {
+        ApiError::Unauthorized(_) | ApiError::Validation { .. } => CodeError::Rejected,
+        ApiError::RateLimited { .. } => CodeError::Locked,
+        _ => CodeError::Network,
+    }
+}
+
+fn change_token(
+    response: Result<password::SecondFactor, ApiError>,
+) -> Result<ChangeToken, CodeError> {
+    let response = response.map_err(|err| code_error(&err))?;
     match (&response.change_token, response.scope.as_str()) {
         (Some(token), "password_change") => Ok(ChangeToken::new(
             token,

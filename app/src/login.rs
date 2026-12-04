@@ -28,6 +28,7 @@ use crate::gate::gate;
 use crate::nav::navigator;
 use crate::router::{AuthPage, Entry, Route, resolve_return_to};
 use crate::services::Services;
+use crate::webauthn;
 
 const MAX_CODE_FAILURES: u32 = 5;
 const BACKUP_MIN: usize = 8;
@@ -43,21 +44,31 @@ enum Step {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Method {
+    Key,
     App,
     Backup,
 }
 
 impl Method {
-    fn kind(self) -> CodeKind {
+    fn kind(self) -> Option<CodeKind> {
         match self {
-            Self::App => CodeKind::Totp,
-            Self::Backup => CodeKind::Backup,
+            Self::App => Some(CodeKind::Totp),
+            Self::Backup => Some(CodeKind::Backup),
+            Self::Key => None,
         }
     }
 }
 
-fn available(methods: &[TwoFactorMethod]) -> Vec<Method> {
+enum KeyFailure {
+    Sign(SignInError),
+    Key(webauthn::Error),
+}
+
+fn available(methods: &[TwoFactorMethod], keys: bool) -> Vec<Method> {
     let mut out = Vec::new();
+    if keys && methods.contains(&TwoFactorMethod::Webauthn) {
+        out.push(Method::Key);
+    }
     if methods.contains(&TwoFactorMethod::Totp) {
         out.push(Method::App);
     }
@@ -107,6 +118,7 @@ struct Challenge {
     rejected: bool,
     edited: bool,
     busy: bool,
+    key_notice: Option<&'static str>,
     _expiry: Task<()>,
 }
 
@@ -252,6 +264,7 @@ impl Login {
             match challenge.method {
                 Method::App => self.code.update(cx, |c, cx| c.focus(window, cx)),
                 Method::Backup => self.backup.update(cx, |s, cx| s.focus(window, cx)),
+                Method::Key => {}
             }
             return;
         }
@@ -440,7 +453,7 @@ impl Login {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let methods = available(pending.methods());
+        let methods = available(pending.methods(), webauthn::supported());
         let method = methods[0];
         let wait = pending
             .expires_at()
@@ -481,9 +494,13 @@ impl Login {
             rejected: false,
             edited: false,
             busy: false,
+            key_notice: None,
             _expiry: expiry,
         });
         self.focus(window, cx);
+        if method == Method::Key {
+            self.verify_key(window, cx);
+        }
     }
 
     fn back_to_password(
@@ -514,6 +531,7 @@ impl Login {
         Zeroizing::new(match method {
             Method::App => self.code.read(cx).value(cx).to_string(),
             Method::Backup => self.backup.read(cx).value().trim().to_owned(),
+            Method::Key => String::new(),
         })
     }
 
@@ -525,10 +543,15 @@ impl Login {
             return;
         }
         let method = challenge.method;
+        let Some(kind) = method.kind() else {
+            self.verify_key(window, cx);
+            return;
+        };
         let code = self.code_value(method, cx);
         let ready = match method {
             Method::App => code.chars().count() == thelemail_ui::auth::CODE_LENGTH,
             Method::Backup => backup_ready(&code),
+            Method::Key => false,
         };
         if !ready {
             return;
@@ -552,7 +575,7 @@ impl Login {
         let runtime = cx.global::<Services>().runtime().clone();
         let (done_tx, done_rx) = async_channel::bounded(1);
         runtime.spawn(async move {
-            let result = signin::verify_two_factor(&mut pending, method.kind(), &code).await;
+            let result = signin::verify_two_factor(&mut pending, kind, &code).await;
             drop(code);
             let _ = done_tx.send((pending, result)).await;
         });
@@ -565,6 +588,83 @@ impl Login {
                     return;
                 }
                 this.verified(pending, result, window, cx);
+            });
+        })
+        .detach();
+    }
+
+    fn verify_key(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(challenge) = &self.challenge else {
+            return;
+        };
+        if challenge.busy || challenge.choosing || self.sealed || challenge.method != Method::Key {
+            return;
+        }
+        let anchor = match webauthn::anchor(window) {
+            Ok(anchor) => anchor,
+            Err(err) => {
+                if let Some(challenge) = &mut self.challenge {
+                    challenge.key_notice = webauthn::message(&err);
+                }
+                cx.notify();
+                return;
+            }
+        };
+        let Some(challenge) = &mut self.challenge else {
+            return;
+        };
+        let Some(mut pending) = challenge.pending.take() else {
+            return;
+        };
+        if pending.is_expired() {
+            drop(pending);
+            self.back_to_password(Some(m::auth_login_2fa_expired().into()), window, cx);
+            return;
+        }
+        challenge.busy = true;
+        challenge.error = None;
+        challenge.key_notice = None;
+        challenge.rejected = false;
+        challenge.edited = true;
+        cx.notify();
+        let token = self.attempt.begin();
+        let runtime = cx.global::<Services>().runtime().clone();
+        let (done_tx, done_rx) = async_channel::bounded(1);
+        runtime.spawn(async move {
+            let result = async {
+                let options = signin::key_challenge(&mut pending)
+                    .await
+                    .map_err(KeyFailure::Sign)?;
+                let credential = webauthn::get(&options, anchor)
+                    .await
+                    .map_err(KeyFailure::Key)?;
+                signin::verify_two_factor_key(&mut pending, &credential)
+                    .await
+                    .map_err(KeyFailure::Sign)
+            }
+            .await;
+            let _ = done_tx.send((pending, result)).await;
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok((pending, result)) = done_rx.recv().await else {
+                return;
+            };
+            let _ = this.update_in(cx, |this, window, cx| {
+                if !this.attempt.is_current(token) {
+                    return;
+                }
+                match result {
+                    Ok(signed) => this.verified(pending, Ok(signed), window, cx),
+                    Err(KeyFailure::Sign(err)) => this.verified(pending, Err(err), window, cx),
+                    Err(KeyFailure::Key(err)) => {
+                        if let Some(challenge) = &mut this.challenge {
+                            challenge.busy = false;
+                            challenge.pending = Some(pending);
+                            challenge.key_notice = webauthn::message(&err);
+                        }
+                        cx.notify();
+                    }
+                }
             });
         })
         .detach();
@@ -599,6 +699,7 @@ impl Login {
                 challenge.error = Some(match challenge.method {
                     Method::App => m::auth_2fa_code_mismatch().into(),
                     Method::Backup => m::auth_2fa_backup_invalid().into(),
+                    Method::Key => SharedString::default(),
                 });
             }
             Err(SignInError::ChallengeExpired) => {
@@ -623,10 +724,14 @@ impl Login {
             challenge.error = None;
             challenge.rejected = false;
             challenge.edited = true;
+            challenge.key_notice = None;
         }
         self.code.update(cx, |c, cx| c.clear(window, cx));
         self.backup.update(cx, |s, cx| s.set_value("", window, cx));
         self.focus(window, cx);
+        if method == Method::Key {
+            self.verify_key(window, cx);
+        }
         cx.notify();
     }
 
@@ -865,6 +970,9 @@ impl Login {
                 .styled(&theme)
                 .into_any_element(),
             Method::Backup => m::auth_2fa_backup_hint().into_any_element(),
+            Method::Key => Spans::new(&m::auth_2fa_key_lede(&challenge.email))
+                .styled(&theme)
+                .into_any_element(),
         };
         let bad = challenge.error.is_some() && !challenge.edited;
         let busy = challenge.busy && !self.sealed;
@@ -885,6 +993,9 @@ impl Login {
                 .theme(theme)
                 .child(Spans::new(&m::auth_login_2fa_again_lede(&challenge.email)).styled(&theme));
             card = card.children(unfold("login-2fa-again-unfold", true, note, window, cx));
+        }
+        if challenge.method == Method::Key {
+            return self.key_card(card, challenge, bad, busy, theme, cx);
         }
         let (field, ready, label, id): (AnyElement, bool, &str, &str) = match challenge.method {
             Method::App => {
@@ -920,6 +1031,7 @@ impl Login {
                     "login-verify-backup",
                 )
             }
+            Method::Key => unreachable!(),
         };
         let verify = this.clone();
         card = card
@@ -944,6 +1056,69 @@ impl Login {
                         verify.update(cx, |this, cx| this.verify(window, cx)).ok();
                     }),
             );
+        card.child(self.challenge_links(challenge, theme, cx))
+            .into_any_element()
+    }
+
+    fn key_card(
+        &self,
+        card: AuthCard,
+        challenge: &Challenge,
+        bad: bool,
+        busy: bool,
+        theme: Theme,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let this = cx.entity().downgrade();
+        let status = if self.sealed {
+            Status::new("login-2fa-status")
+                .tone(Tone::Ok)
+                .text(m::auth_login_signed_in())
+                .theme(theme)
+        } else {
+            let (tone, rich) = if busy {
+                (Tone::Busy, m::auth_2fa_key_busy())
+            } else if bad {
+                (Tone::Bad, m::auth_2fa_key_failed())
+            } else if let Some(notice) = challenge.key_notice {
+                (Tone::Bad, m::auth_2fa_key_notice(notice))
+            } else {
+                (Tone::Hint, m::auth_2fa_key_waiting())
+            };
+            Status::new("login-2fa-status")
+                .tone(tone)
+                .text(rich.plain())
+                .theme(theme)
+        };
+        let start = this.clone();
+        card.child(status)
+            .child(
+                Button::new("login-verify-key")
+                    .primary()
+                    .size(Size::Lg)
+                    .block()
+                    .label(m::auth_2fa_key_start())
+                    .busy(busy)
+                    .busy_label(m::auth_2fa_checking())
+                    .disabled(self.sealed)
+                    .theme(theme)
+                    .on_click(move |_, window, cx| {
+                        start
+                            .update(cx, |this, cx| this.verify_key(window, cx))
+                            .ok();
+                    }),
+            )
+            .child(self.challenge_links(challenge, theme, cx))
+            .into_any_element()
+    }
+
+    fn challenge_links(
+        &self,
+        challenge: &Challenge,
+        theme: Theme,
+        cx: &mut Context<Self>,
+    ) -> gpui_kit::Div {
+        let this = cx.entity().downgrade();
         let mut links = row(&theme);
         if challenge.methods.len() > 1 {
             let other = this.clone();
@@ -973,7 +1148,7 @@ impl Login {
                         .ok();
                 }),
         );
-        card.child(links).into_any_element()
+        links
     }
 
     fn switch_card(
@@ -1002,6 +1177,12 @@ impl Login {
                         m::auth_2fa_method_backup(),
                         m::auth_2fa_method_backup_pick(),
                         "login-2fa-pick-backup",
+                    ),
+                    Method::Key => (
+                        IconName::Fingerprint,
+                        m::auth_2fa_method_key(),
+                        m::auth_2fa_method_key_pick(),
+                        "login-2fa-pick-key",
                     ),
                 };
                 let this = this.clone();
@@ -1073,19 +1254,25 @@ mod tests {
 
     #[test]
     fn two_factor_offers_what_the_desktop_can_answer() {
+        let all = [
+            TwoFactorMethod::Webauthn,
+            TwoFactorMethod::Totp,
+            TwoFactorMethod::BackupCode,
+        ];
         assert_eq!(
-            available(&[
-                TwoFactorMethod::Webauthn,
-                TwoFactorMethod::Totp,
-                TwoFactorMethod::BackupCode
-            ]),
-            vec![Method::App, Method::Backup]
+            available(&all, true),
+            vec![Method::Key, Method::App, Method::Backup]
+        );
+        assert_eq!(available(&all, false), vec![Method::App, Method::Backup]);
+        assert_eq!(
+            available(&[TwoFactorMethod::Webauthn], true),
+            vec![Method::Key]
         );
         assert_eq!(
-            available(&[TwoFactorMethod::Webauthn]),
+            available(&[TwoFactorMethod::Webauthn], false),
             vec![Method::Backup]
         );
-        assert_eq!(available(&[]), vec![Method::Backup]);
+        assert_eq!(available(&[], true), vec![Method::Backup]);
     }
 
     #[test]

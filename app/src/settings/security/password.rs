@@ -22,6 +22,7 @@ use crate::reauth::{Mode, code_ready, normalize_code};
 use crate::services::Services;
 use crate::settings::ceremony::{CeremonyEvent, done_screen, error_line, pane, shell};
 use crate::settings::task;
+use crate::webauthn;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Phase {
@@ -299,6 +300,55 @@ impl PasswordCeremony {
         .detach();
     }
 
+    fn submit_key(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.busy || !self.has(&TwoFactorMethod::Webauthn) || !webauthn::supported() {
+            return;
+        }
+        let Some((pending, _)) = &self.pending else {
+            return;
+        };
+        let pending = pending.clone();
+        let anchor = match webauthn::anchor(window) {
+            Ok(anchor) => anchor,
+            Err(err) => {
+                self.error = webauthn::message(&err);
+                cx.notify();
+                return;
+            }
+        };
+        self.busy = true;
+        self.error = None;
+        cx.notify();
+        let core = cx.global::<Services>().core().clone();
+        task::run_in(
+            window,
+            cx,
+            async move {
+                let options = security::password_key_challenge(&core, &pending)
+                    .await
+                    .map_err(|err| Some(code_message(err)))?;
+                let credential = webauthn::get(&options, anchor)
+                    .await
+                    .map_err(|err| webauthn::message(&err))?;
+                security::password_second_factor_key(&core, &pending, &credential)
+                    .await
+                    .map_err(|err| {
+                        tracing::warn!("password change: key verify failed: {err}");
+                        Some(code_message(err))
+                    })
+            },
+            |this, result, window, cx| {
+                this.busy = false;
+                match result {
+                    Ok(token) => this.accept(token, window, cx),
+                    Err(text) => this.error = text,
+                }
+                cx.notify();
+            },
+        )
+        .detach();
+    }
+
     fn toggle_mode(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.mode = match self.mode {
             Mode::Totp => Mode::Backup,
@@ -449,6 +499,27 @@ impl PasswordCeremony {
                             ),
                         )
                     })
+                    .when(
+                        self.has(&TwoFactorMethod::Webauthn) && webauthn::supported(),
+                        |el| {
+                            let key = this.clone();
+                            el.child(
+                                div().child(
+                                    Button::new("pwc-key")
+                                        .ghost()
+                                        .size(thelemail_ui::button::Size::Sm)
+                                        .icon(IconName::Fingerprint)
+                                        .label(m::settings_ceremony_password_use_security_key())
+                                        .disabled(self.busy)
+                                        .theme(theme)
+                                        .on_click(move |_, window, cx| {
+                                            let _ = key
+                                                .update(cx, |this, cx| this.submit_key(window, cx));
+                                        }),
+                                ),
+                            )
+                        },
+                    )
                     .when(has_totp && has_backup, |el| {
                         let toggle = this.clone();
                         el.child(

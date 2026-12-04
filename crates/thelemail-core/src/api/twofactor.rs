@@ -464,6 +464,18 @@ mod tests {
     }
 
     #[test]
+    fn a_backup_code_proof_is_trimmed() {
+        assert_eq!(
+            serde_json::to_value(Proof::backup("  ABCD-EFGH \n")).unwrap(),
+            serde_json::json!({"method": "backupCode", "code": "ABCD-EFGH"})
+        );
+        assert_eq!(
+            serde_json::to_value(Proof::totp("123456")).unwrap(),
+            serde_json::json!({"method": "totp", "code": "123456"})
+        );
+    }
+
+    #[test]
     fn proofs_serialize_like_the_web() {
         assert_eq!(
             serde_json::to_value(Proof::backup(" ab12-cd34 ")).unwrap(),
