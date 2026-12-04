@@ -82,6 +82,65 @@ pub fn place_signature_images(html: &str, cid_for: impl Fn(&str) -> Option<Strin
     dom.inner_html(wrapper)
 }
 
+pub fn has_renderable_html(html: &str) -> bool {
+    if html.trim().is_empty() {
+        return false;
+    }
+    let dom = dom::parse(html);
+    let Some(body) = body(&dom) else {
+        return false;
+    };
+    if !dom.text_content(body).trim().is_empty() {
+        return true;
+    }
+    dom.descendants(body).into_iter().any(|id| {
+        ["img", "table", "hr", "video", "audio"]
+            .iter()
+            .any(|tag| dom.is_html(id, tag))
+    })
+}
+
+fn unhosted_images(dom: &Dom, root: NodeId) -> Vec<NodeId> {
+    dom.descendants(root)
+        .into_iter()
+        .filter(|&id| dom.is_html(id, "img") && dom.attr(id, SIGNATURE_IMAGE_ATTR).is_none())
+        .collect()
+}
+
+pub fn unhosted_image_sources(html: &str) -> Vec<String> {
+    let Some((dom, wrapper)) = wrapped(html) else {
+        return Vec::new();
+    };
+    unhosted_images(&dom, wrapper)
+        .into_iter()
+        .map(|img| dom.attr(img, "src").unwrap_or("").to_owned())
+        .collect()
+}
+
+pub fn host_signature_images(html: &str, key_for: impl Fn(&str) -> Option<String>) -> String {
+    let Some((mut dom, wrapper)) = wrapped(html) else {
+        return html.to_owned();
+    };
+    let pending = unhosted_images(&dom, wrapper);
+    if pending.is_empty() {
+        return html.to_owned();
+    }
+    for img in pending {
+        let src = dom.attr(img, "src").unwrap_or("").to_owned();
+        match key_for(&src) {
+            Some(key) => {
+                dom.set_attr(img, SIGNATURE_IMAGE_ATTR, &key);
+                dom.set_attr(img, "src", "");
+                if let Some(attrs) = dom.attrs_mut(img) {
+                    attrs.retain(|a| a.name != "srcset");
+                }
+            }
+            None => dom.detach(img),
+        }
+    }
+    dom.inner_html(wrapper)
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::HashMap;
@@ -144,5 +203,36 @@ mod tests {
             });
             assert_eq!(Some(packed), case.body_html, "{}", case.input);
         }
+    }
+
+    #[test]
+    fn renderable_html_matches_the_web_rule() {
+        assert!(!has_renderable_html(""));
+        assert!(!has_renderable_html("<p></p>"));
+        assert!(!has_renderable_html("<p> <br> </p>"));
+        assert!(has_renderable_html("<p>Ada</p>"));
+        assert!(has_renderable_html(
+            "<p><img data-thelemail-sig-image=\"k\" src=\"\"></p>"
+        ));
+        assert!(has_renderable_html("<hr>"));
+    }
+
+    #[test]
+    fn unhosted_images_are_hosted_or_dropped() {
+        let html = "<p>Ada <img src=\"data:image/png;base64,AA\" srcset=\"x 2x\" alt=\"a\"><img data-thelemail-sig-image=\"done\" src=\"\"><img src=\"https://x.test/i.png\"></p>";
+        assert_eq!(
+            unhosted_image_sources(html),
+            vec![
+                "data:image/png;base64,AA".to_owned(),
+                "https://x.test/i.png".to_owned()
+            ]
+        );
+        let out = host_signature_images(html, |src| {
+            src.starts_with("data:").then(|| "k1".to_owned())
+        });
+        assert_eq!(
+            out,
+            "<p>Ada <img src=\"\" alt=\"a\" data-thelemail-sig-image=\"k1\"><img data-thelemail-sig-image=\"done\" src=\"\"></p>"
+        );
     }
 }

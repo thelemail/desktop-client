@@ -50,7 +50,8 @@ pub use quote::{
 pub use quote_split::{QuoteSplit, SplitKind, split_quoted_html, split_quoted_text};
 pub use sanitize::{MAX_ELEMENT_DEPTH, SanitizeOptions, sanitize_html, sanitize_signature_html};
 pub use signature::{
-    SIGNATURE_ATTR, SIGNATURE_IMAGE_ATTR, place_signature_images, signature_image_keys,
+    SIGNATURE_ATTR, SIGNATURE_IMAGE_ATTR, has_renderable_html, host_signature_images,
+    place_signature_images, signature_image_keys, unhosted_image_sources,
     unwrap_signature_sentinel,
 };
 pub use text::{count_matches, is_designed_doc, visible_text};
