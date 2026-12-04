@@ -178,6 +178,16 @@ pub fn close_active(cx: &mut App) {
     });
 }
 
+#[cfg(debug_assertions)]
+fn background() -> bool {
+    std::env::args().any(|arg| arg == "--background")
+}
+
+#[cfg(not(debug_assertions))]
+fn background() -> bool {
+    false
+}
+
 pub fn open_main(cx: &mut App) {
     let options = WindowOptions {
         titlebar: Some(TitlebarOptions {
@@ -187,6 +197,7 @@ pub fn open_main(cx: &mut App) {
         window_bounds: Some(initial_bounds(cx)),
         window_min_size: Some(size(px(MIN_SIZE.0), px(MIN_SIZE.1))),
         app_id: Some("com.thelemail.desktop".into()),
+        focus: !background(),
         ..Default::default()
     };
     match open_window(options, cx, |window, cx| {
