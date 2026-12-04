@@ -1,12 +1,18 @@
+pub mod codes;
+pub mod password;
 pub mod privacy;
 pub mod sessions;
+pub mod signin;
+pub mod twofactor;
 
 use std::sync::Arc;
 
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement, Render, Styled,
-    Window, div, px,
+    AnyElement, App, AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement,
+    Render, Styled, Subscription, Window, div, px,
 };
+use thelemail_core::CoreEvent;
+use thelemail_core::account;
 use thelemail_core::account::draft::Draft;
 use thelemail_core::api::{ApiError, ErrorCode};
 use thelemail_i18n::dates::{DateStyle, format_date_spelled};
@@ -15,13 +21,58 @@ use thelemail_ui::settings::{GROUP_GAP, SettingsGroup};
 use thelemail_ui::theme::ActiveTokens;
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
+use self::password::PasswordCeremony;
 use self::sessions::Sessions;
+use self::signin::SignIn;
+use self::twofactor::TwoFactorCeremony;
+use super::ceremony::{CeremonyHost, HostEvent, Kind};
+use crate::bridge::{Hub, HubEvent};
 use crate::services::Services;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Method {
+    Device,
+    Key,
+    Totp,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Launch {
+    Password,
+    TwoFactor(Option<Method>),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SecurityEvent {
+    Touched,
+}
 
 #[derive(Clone)]
 pub struct Ctx {
     pub account_id: String,
+    pub email: String,
+    pub host: Entity<CeremonyHost>,
     pub draft: Arc<Draft>,
+}
+
+impl Ctx {
+    pub fn launch(&self, launch: Launch, window: &mut Window, cx: &mut App) {
+        let account_id = self.account_id.clone();
+        let email = self.email.clone();
+        match launch {
+            Launch::Password => {
+                let view = cx.new(|cx| PasswordCeremony::new(account_id, window, cx));
+                self.host
+                    .update(cx, |host, cx| host.launch(Kind::Password, view, cx));
+            }
+            Launch::TwoFactor(method) => {
+                let view =
+                    cx.new(|cx| TwoFactorCeremony::new(account_id, email, method, window, cx));
+                self.host
+                    .update(cx, |host, cx| host.launch(Kind::TwoFactor, view, cx));
+            }
+        }
+    }
 }
 
 pub fn declined(err: &ApiError) -> bool {
@@ -59,9 +110,15 @@ pub fn fmt_date(iso: Option<&str>, style: &DateStyle) -> String {
         .unwrap_or_default()
 }
 
+pub fn keys_supported() -> bool {
+    false
+}
+
 pub struct Security {
     ctx: Ctx,
+    signin: Entity<SignIn>,
     sessions: Entity<Sessions>,
+    _subscriptions: Vec<Subscription>,
 }
 
 pub fn new(ctx: Ctx, window: &mut Window, cx: &mut App) -> Entity<Security> {
@@ -69,11 +126,44 @@ pub fn new(ctx: Ctx, window: &mut Window, cx: &mut App) -> Entity<Security> {
 }
 
 impl Security {
-    fn new(ctx: Ctx, _window: &mut Window, cx: &mut Context<Self>) -> Self {
+    fn new(ctx: Ctx, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let signin = cx.new(|cx| SignIn::new(ctx.clone(), window, cx));
         let sessions = cx.new(|cx| Sessions::new(ctx.account_id.clone(), cx));
-        Self { ctx, sessions }
+        let touched = cx.subscribe(&signin, |this: &mut Self, _, _: &SecurityEvent, cx| {
+            this.touched(cx);
+        });
+        let done = cx.subscribe(&ctx.host, |this: &mut Self, _, event: &HostEvent, cx| {
+            let HostEvent::Completed(_) = event;
+            this.signin.update(cx, |signin, cx| signin.load(cx));
+            this.touched(cx);
+        });
+        let hub = cx.global::<Hub>().0.clone();
+        let profile = cx.subscribe(&hub, |this: &mut Self, _, event, cx| {
+            if let HubEvent::Core(CoreEvent::ProfileChanged { account_id }) = event
+                && *account_id == this.ctx.account_id
+            {
+                cx.notify();
+            }
+        });
+        let core = cx.global::<Services>().core().clone();
+        let account_id = ctx.account_id.clone();
+        cx.global::<Services>()
+            .runtime()
+            .spawn(async move { account::load_profile(&core, &account_id).await });
+        Self {
+            ctx,
+            signin,
+            sessions,
+            _subscriptions: vec![touched, done, profile],
+        }
+    }
+
+    fn touched(&mut self, cx: &mut Context<Self>) {
+        self.sessions.update(cx, |sessions, cx| sessions.load(cx));
     }
 }
+
+impl EventEmitter<SecurityEvent> for Security {}
 
 fn group(id: &'static str, heading: &'static str, cards: Vec<AnyElement>) -> SettingsGroup {
     SettingsGroup::new(id).heading(heading).children(cards)
@@ -96,7 +186,10 @@ impl Render for Security {
             .child(group(
                 "sec-access",
                 m::settings_security_group_access(),
-                vec![self.sessions.clone().into_any_element()],
+                vec![
+                    self.signin.clone().into_any_element(),
+                    self.sessions.clone().into_any_element(),
+                ],
             ))
             .child(group(
                 "sec-privacy",

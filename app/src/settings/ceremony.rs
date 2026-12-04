@@ -1,0 +1,181 @@
+use gpui_kit::{
+    AnyView, App, AppContext as _, Context, Entity, EventEmitter, FontWeight, IntoElement,
+    ParentElement, Render, SharedString, Styled, Subscription, Window, div, px,
+};
+use thelemail_i18n::m;
+use thelemail_ui::feedback::{Status, Tone};
+use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::overlay::{Dialog, DialogSize, Toast, Toasts};
+use thelemail_ui::settings::CeremonySteps;
+use thelemail_ui::theme::Theme;
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Password,
+    TwoFactor,
+    BackupCodes,
+}
+
+impl Kind {
+    pub fn done(self) -> Option<&'static str> {
+        match self {
+            Self::Password => Some(m::store_ceremony_done_password()),
+            Self::TwoFactor => Some(m::store_ceremony_done_twofa()),
+            Self::BackupCodes => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CeremonyEvent {
+    Closed,
+    Completed,
+}
+
+pub trait Ceremony: Render + EventEmitter<CeremonyEvent> {}
+
+impl<T: Render + EventEmitter<CeremonyEvent>> Ceremony for T {}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HostEvent {
+    Completed(Kind),
+}
+
+struct Open {
+    kind: Kind,
+    view: AnyView,
+    _subscription: Subscription,
+}
+
+#[derive(Default)]
+pub struct CeremonyHost {
+    open: Option<Open>,
+}
+
+impl EventEmitter<HostEvent> for CeremonyHost {}
+
+pub fn new(cx: &mut App) -> Entity<CeremonyHost> {
+    cx.new(|_| CeremonyHost::default())
+}
+
+impl CeremonyHost {
+    pub fn kind(&self) -> Option<Kind> {
+        self.open.as_ref().map(|o| o.kind)
+    }
+
+    pub fn launch<V: Ceremony>(&mut self, kind: Kind, view: Entity<V>, cx: &mut Context<Self>) {
+        let subscription = cx.subscribe(
+            &view,
+            |this: &mut Self, _, event: &CeremonyEvent, cx: &mut Context<Self>| {
+                let Some(kind) = this.kind() else {
+                    return;
+                };
+                this.open = None;
+                if *event == CeremonyEvent::Completed {
+                    cx.emit(HostEvent::Completed(kind));
+                }
+                cx.notify();
+            },
+        );
+        self.open = Some(Open {
+            kind,
+            view: view.into(),
+            _subscription: subscription,
+        });
+        cx.notify();
+    }
+}
+
+pub fn announce_done(kind: Kind, window: &mut Window, cx: &mut App) {
+    let text = kind.done().unwrap_or(m::common_done());
+    Toasts::push(window, cx, Toast::success(text));
+}
+
+impl Render for CeremonyHost {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        match &self.open {
+            Some(open) => open.view.clone().into_any_element(),
+            None => div().into_any_element(),
+        }
+    }
+}
+
+pub fn shell(
+    id: &'static str,
+    icon: IconName,
+    eyebrow: &'static str,
+    title: &'static str,
+    steps: Option<(Vec<&'static str>, usize)>,
+    theme: Theme,
+) -> Dialog {
+    let mut dialog = Dialog::new(id)
+        .open(true)
+        .size(DialogSize::Wide)
+        .icon(icon)
+        .eyebrow(eyebrow)
+        .title(title)
+        .theme(theme);
+    if let Some((labels, current)) = steps {
+        dialog = dialog.child(
+            div().pb(px(6.0)).child(
+                CeremonySteps::new(SharedString::from(format!("{id}-steps")), labels, current)
+                    .theme(theme),
+            ),
+        );
+    }
+    dialog
+}
+
+pub fn pane() -> gpui_kit::Div {
+    div().flex().flex_col().gap(px(14.0))
+}
+
+pub fn done_screen(
+    icon: IconName,
+    title: &'static str,
+    desc: &'static str,
+    theme: Theme,
+) -> impl IntoElement {
+    div()
+        .flex()
+        .flex_col()
+        .items_center()
+        .gap(px(10.0))
+        .py(px(18.0))
+        .text_center()
+        .child(
+            div()
+                .size(px(56.0))
+                .rounded_full()
+                .bg(theme.color(ColorToken::Success100))
+                .flex()
+                .items_center()
+                .justify_center()
+                .child(
+                    Icon::hidden(icon)
+                        .size(24.0)
+                        .color(theme.color(ColorToken::Success700)),
+                ),
+        )
+        .child(
+            div()
+                .font_family(FONT_SANS.name)
+                .text_size(px(17.0 * FONT_SANS.size_adjust))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(theme.color(ColorToken::FgStrong))
+                .child(title),
+        )
+        .child(
+            div()
+                .max_w(px(400.0))
+                .font_family(FONT_SANS.name)
+                .text_size(px(13.0 * FONT_SANS.size_adjust))
+                .text_color(theme.color(ColorToken::FgMuted))
+                .child(desc),
+        )
+}
+
+pub fn error_line(id: &'static str, text: impl Into<SharedString>, theme: Theme) -> Status {
+    Status::new(id).tone(Tone::Bad).text(text).theme(theme)
+}

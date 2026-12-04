@@ -1,3 +1,4 @@
+pub mod ceremony;
 pub mod data;
 pub mod security;
 pub mod task;
@@ -26,6 +27,7 @@ use thelemail_ui::spinner::Spinner;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
 
+use self::ceremony::{CeremonyHost, HostEvent};
 use self::data::{Group, domain_of, groups, label, nav_section};
 use crate::bridge::{Hub, HubEvent};
 use crate::nav::navigator;
@@ -48,6 +50,7 @@ pub struct Settings {
     scrolls: HashMap<SettingsSection, ScrollHandle>,
     offline: Option<Entity<OfflineSection>>,
     security: Option<Entity<security::Security>>,
+    ceremonies: Entity<CeremonyHost>,
     failures_seen: u64,
     runtime: tokio::runtime::Handle,
     _subscriptions: Vec<Subscription>,
@@ -69,7 +72,7 @@ impl Settings {
         account_id: String,
         slot: u8,
         section: SettingsSection,
-        _window: &mut Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
         let services = cx.global::<Services>();
@@ -100,6 +103,11 @@ impl Settings {
                 this.draft.sync();
             }
         });
+        let ceremonies = ceremony::new(cx);
+        let done = cx.subscribe_in(&ceremonies, window, |_, _, event, window, cx| {
+            let HostEvent::Completed(kind) = *event;
+            ceremony::announce_done(kind, window, cx);
+        });
         let failures_seen = draft.snapshot().failures;
         Self {
             account_id,
@@ -109,9 +117,10 @@ impl Settings {
             scrolls: HashMap::new(),
             offline: None,
             security: None,
+            ceremonies,
             failures_seen,
             runtime,
-            _subscriptions: vec![events],
+            _subscriptions: vec![events, done],
             _watch: watch,
         }
     }
@@ -179,6 +188,8 @@ impl Settings {
                     None => {
                         let ctx = security::Ctx {
                             account_id: self.account_id.clone(),
+                            email: self.email(cx),
+                            host: self.ceremonies.clone(),
                             draft: self.draft.clone(),
                         };
                         let section = security::new(ctx, window, cx);
@@ -478,5 +489,6 @@ impl Render for Settings {
             .text_color(theme.color(ColorToken::Fg))
             .child(nav)
             .child(column)
+            .child(self.ceremonies.clone())
     }
 }

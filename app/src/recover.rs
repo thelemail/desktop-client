@@ -93,7 +93,7 @@ fn phrase_message(err: RecoveryError) -> SharedString {
     }
 }
 
-fn strength_label(strength: Strength, requirements: Requirements) -> SharedString {
+pub fn strength_label(strength: Strength, requirements: Requirements) -> SharedString {
     match strength {
         Strength::None => SharedString::default(),
         Strength::Weak if requirements.long_enough => m::auth_password_strength_weak().into(),

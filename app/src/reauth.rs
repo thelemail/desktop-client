@@ -78,7 +78,7 @@ pub fn normalize_code(mode: Mode, raw: &str) -> String {
     }
 }
 
-fn error_text(err: StepUpError) -> &'static str {
+pub fn error_text(err: StepUpError) -> &'static str {
     match err {
         StepUpError::Upgrade => m::settings_ceremony_twofa_err_upgrade(),
         StepUpError::Password => m::settings_ceremony_twofa_err_password(),
