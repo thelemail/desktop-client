@@ -1,4 +1,5 @@
 pub mod codes;
+pub mod log;
 pub mod password;
 pub mod privacy;
 pub mod sessions;
@@ -15,12 +16,13 @@ use thelemail_core::CoreEvent;
 use thelemail_core::account;
 use thelemail_core::account::draft::Draft;
 use thelemail_core::api::{ApiError, ErrorCode};
-use thelemail_i18n::dates::{DateStyle, format_date_spelled};
+use thelemail_i18n::dates::{DateStyle, format_date_long};
 use thelemail_i18n::m;
 use thelemail_ui::settings::{GROUP_GAP, SettingsGroup};
 use thelemail_ui::theme::ActiveTokens;
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
+use self::log::Log;
 use self::password::PasswordCeremony;
 use self::sessions::Sessions;
 use self::signin::SignIn;
@@ -106,7 +108,7 @@ pub fn date_style(account_id: &str, cx: &App) -> DateStyle {
 
 pub fn fmt_date(iso: Option<&str>, style: &DateStyle) -> String {
     iso.and_then(millis)
-        .map(|ms| format_date_spelled(ms, style))
+        .map(|ms| format_date_long(ms, style))
         .unwrap_or_default()
 }
 
@@ -118,6 +120,7 @@ pub struct Security {
     ctx: Ctx,
     signin: Entity<SignIn>,
     sessions: Entity<Sessions>,
+    log: Entity<Log>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -129,6 +132,7 @@ impl Security {
     fn new(ctx: Ctx, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let signin = cx.new(|cx| SignIn::new(ctx.clone(), window, cx));
         let sessions = cx.new(|cx| Sessions::new(ctx.account_id.clone(), cx));
+        let log = cx.new(|cx| Log::new(ctx.account_id.clone(), cx));
         let touched = cx.subscribe(&signin, |this: &mut Self, _, _: &SecurityEvent, cx| {
             this.touched(cx);
         });
@@ -154,12 +158,14 @@ impl Security {
             ctx,
             signin,
             sessions,
+            log,
             _subscriptions: vec![touched, done, profile],
         }
     }
 
     fn touched(&mut self, cx: &mut Context<Self>) {
         self.sessions.update(cx, |sessions, cx| sessions.load(cx));
+        self.log.update(cx, |log, cx| log.load(cx));
     }
 }
 
@@ -194,7 +200,10 @@ impl Render for Security {
             .child(group(
                 "sec-privacy",
                 m::settings_security_group_privacy(),
-                vec![privacy::card(&self.ctx.draft, theme).into_any_element()],
+                vec![
+                    privacy::card(&self.ctx.draft, theme).into_any_element(),
+                    self.log.clone().into_any_element(),
+                ],
             ))
     }
 }

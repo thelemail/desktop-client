@@ -38,7 +38,17 @@ pub fn client_name(client: &Client) -> &'static str {
     }
 }
 
-fn now_millis() -> i64 {
+pub fn client_name_of(client: &str) -> SharedString {
+    match client {
+        "web" => m::settings_security_client_web().into(),
+        "mobile" => m::settings_security_client_mobile().into(),
+        "desktop" => m::settings_security_client_desktop().into(),
+        "migrator" => m::settings_security_client_migrator().into(),
+        other => SharedString::from(other.to_owned()),
+    }
+}
+
+pub fn now_millis() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX))
