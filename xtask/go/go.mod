@@ -1,10 +1,12 @@
 module thelemail.local/desktop-xtask
 
-go 1.26
+go 1.27.4
 
 require (
 	github.com/bytemare/ecc v0.9.0
 	github.com/bytemare/opaque v0.18.0
+	github.com/google/uuid v1.6.0
+	github.com/thelemail/trust v0.22.0
 )
 
 require (
@@ -15,6 +17,7 @@ require (
 	github.com/bytemare/ksf v0.5.0 // indirect
 	github.com/bytemare/secp256k1 v0.3.0 // indirect
 	github.com/gtank/ristretto255 v0.2.0 // indirect
-	golang.org/x/crypto v0.49.0 // indirect
-	golang.org/x/sys v0.42.0 // indirect
+	github.com/thelemail/go-crypto v0.3.0 // indirect
+	golang.org/x/crypto v0.58.0 // indirect
+	golang.org/x/sys v0.49.0 // indirect
 )

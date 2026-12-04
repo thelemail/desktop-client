@@ -184,6 +184,7 @@ fn address(
         is_primary: primary,
         shared_alias_id: None,
         suspended,
+        ..Default::default()
     }
 }
 

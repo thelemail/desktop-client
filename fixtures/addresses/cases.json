@@ -1,0 +1,5694 @@
+{
+	"domains": [
+		{
+			"id": "dom-live",
+			"workspaceId": "ws",
+			"domain": "abbaye.example",
+			"status": "active",
+			"addressCount": 2,
+			"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+			"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+			"spfVerifiedAt": "2026-09-01T00:00:00Z",
+			"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+			"mxVerifiedAt": "2026-09-01T00:00:00Z",
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "dom-dormant",
+			"workspaceId": "ws",
+			"domain": "dormant.example",
+			"status": "active",
+			"addressCount": 2,
+			"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+			"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+			"spfVerifiedAt": "2026-09-01T00:00:00Z",
+			"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+			"mxVerifiedAt": "2026-09-01T00:00:00Z",
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z",
+			"dormantAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "dom-sending",
+			"workspaceId": "ws",
+			"domain": "sending.example",
+			"status": "active",
+			"addressCount": 2,
+			"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+			"dkimVerifiedAt": null,
+			"spfVerifiedAt": "2026-09-01T00:00:00Z",
+			"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+			"mxVerifiedAt": "2026-09-01T00:00:00Z",
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "dom-lapsing",
+			"workspaceId": "ws",
+			"domain": "lapsing.example",
+			"status": "active",
+			"addressCount": 2,
+			"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+			"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+			"spfVerifiedAt": "2026-09-01T00:00:00Z",
+			"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+			"mxVerifiedAt": "2026-09-01T00:00:00Z",
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z",
+			"ownershipMissingSince": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "dom-routing",
+			"workspaceId": "ws",
+			"domain": "routing.example",
+			"status": "active",
+			"addressCount": 0,
+			"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+			"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+			"spfVerifiedAt": "2026-09-01T00:00:00Z",
+			"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+			"mxVerifiedAt": null,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "dom-pending",
+			"workspaceId": "ws",
+			"domain": "pending.example",
+			"status": "pending",
+			"addressCount": 0,
+			"ownershipVerifiedAt": null,
+			"dkimVerifiedAt": null,
+			"spfVerifiedAt": null,
+			"dmarcVerifiedAt": null,
+			"mxVerifiedAt": null,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "dom-check",
+			"workspaceId": "ws",
+			"domain": "check.example",
+			"status": "active",
+			"addressCount": 2,
+			"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+			"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+			"spfVerifiedAt": "2026-09-01T00:00:00Z",
+			"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+			"mxVerifiedAt": null,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z",
+			"check": {
+				"stage": "routing",
+				"state": "running",
+				"startedAt": "2026-09-01T00:00:00Z",
+				"deadlineAt": "2026-09-01T00:00:00Z",
+				"attempts": 1
+			}
+		},
+		{
+			"id": "dom-expired",
+			"workspaceId": "ws",
+			"domain": "expired.example",
+			"status": "active",
+			"addressCount": 2,
+			"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+			"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+			"spfVerifiedAt": "2026-09-01T00:00:00Z",
+			"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+			"mxVerifiedAt": null,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z",
+			"check": {
+				"stage": "sending",
+				"state": "expired",
+				"startedAt": "2026-09-01T00:00:00Z",
+				"deadlineAt": "2026-09-01T00:00:00Z",
+				"attempts": 3
+			}
+		},
+		{
+			"id": "dom-failed",
+			"workspaceId": "ws",
+			"domain": "failed.example",
+			"status": "failed",
+			"addressCount": 0,
+			"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+			"dkimVerifiedAt": null,
+			"spfVerifiedAt": "2026-09-01T00:00:00Z",
+			"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+			"mxVerifiedAt": null,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "dom-owned",
+			"workspaceId": "ws",
+			"domain": "owned.example",
+			"status": "active",
+			"addressCount": 0,
+			"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+			"dkimVerifiedAt": null,
+			"spfVerifiedAt": "2026-09-01T00:00:00Z",
+			"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+			"mxVerifiedAt": "2026-09-01T00:00:00Z",
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "dom-ready",
+			"workspaceId": "ws",
+			"domain": "ready.example",
+			"status": "active",
+			"addressCount": 0,
+			"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+			"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+			"spfVerifiedAt": "2026-09-01T00:00:00Z",
+			"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+			"mxVerifiedAt": null,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "dom-noreceive",
+			"workspaceId": "ws",
+			"domain": "noreceive.example",
+			"status": "active",
+			"addressCount": 2,
+			"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+			"dkimVerifiedAt": null,
+			"spfVerifiedAt": "2026-09-01T00:00:00Z",
+			"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+			"mxVerifiedAt": null,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		}
+	],
+	"addresses": [
+		{
+			"id": "a-primary",
+			"accountId": "acct-me",
+			"email": "zoe@thelemail.com",
+			"localPart": "zoe",
+			"customDomainId": null,
+			"name": null,
+			"isPrimary": true,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "a-temail",
+			"accountId": "acct-me",
+			"email": "zoe@temail.org",
+			"localPart": "zoe",
+			"customDomainId": null,
+			"name": null,
+			"isPrimary": false,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "a-abuse",
+			"accountId": "acct-me",
+			"email": "abuse@temail.org",
+			"localPart": "abuse",
+			"customDomainId": null,
+			"name": null,
+			"isPrimary": false,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "a-named",
+			"accountId": "acct-me",
+			"email": "named@thelemail.com",
+			"localPart": "named",
+			"customDomainId": null,
+			"name": "Zoe Named",
+			"isPrimary": false,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "a-own-alias",
+			"accountId": "acct-me",
+			"email": "hello@abbaye.example",
+			"localPart": "hello",
+			"customDomainId": "dom-live",
+			"name": null,
+			"isPrimary": false,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "a-own-primary",
+			"accountId": "acct-me",
+			"email": "zoe@abbaye.example",
+			"localPart": "zoe",
+			"customDomainId": "dom-live",
+			"name": null,
+			"isPrimary": true,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "a-other-alias",
+			"accountId": "acct-other",
+			"email": "panurge@abbaye.example",
+			"localPart": "panurge",
+			"customDomainId": "dom-live",
+			"name": null,
+			"isPrimary": false,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "a-stranger",
+			"accountId": "acct-stranger",
+			"email": "who@abbaye.example",
+			"localPart": "who",
+			"customDomainId": "dom-live",
+			"name": null,
+			"isPrimary": false,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "a-dormant",
+			"accountId": "acct-me",
+			"email": "a@dormant.example",
+			"localPart": "a",
+			"customDomainId": "dom-dormant",
+			"name": null,
+			"isPrimary": false,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z",
+			"suspended": true
+		},
+		{
+			"id": "a-suspended",
+			"accountId": "acct-me",
+			"email": "b@abbaye.example",
+			"localPart": "b",
+			"customDomainId": "dom-live",
+			"name": null,
+			"isPrimary": false,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z",
+			"suspended": true
+		},
+		{
+			"id": "a-sending",
+			"accountId": "acct-me",
+			"email": "c@sending.example",
+			"localPart": "c",
+			"customDomainId": "dom-sending",
+			"name": null,
+			"isPrimary": false,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "a-lapsing",
+			"accountId": "acct-me",
+			"email": "d@lapsing.example",
+			"localPart": "d",
+			"customDomainId": "dom-lapsing",
+			"name": null,
+			"isPrimary": false,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "a-missing",
+			"accountId": "acct-me",
+			"email": "e@gone.example",
+			"localPart": "e",
+			"customDomainId": "dom-gone",
+			"name": null,
+			"isPrimary": false,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "a-shared",
+			"accountId": "acct-me",
+			"email": "support@abbaye.example",
+			"localPart": "support",
+			"customDomainId": "dom-live",
+			"name": null,
+			"isPrimary": false,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z",
+			"shared": true,
+			"sharedAliasId": "al-1"
+		},
+		{
+			"id": "a-shared-by-address",
+			"accountId": "acct-me",
+			"email": "team@abbaye.example",
+			"localPart": "team",
+			"customDomainId": "dom-live",
+			"name": null,
+			"isPrimary": false,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		},
+		{
+			"id": "a-shared-unknown",
+			"accountId": "acct-me",
+			"email": "ghost@abbaye.example",
+			"localPart": "ghost",
+			"customDomainId": "dom-live",
+			"name": null,
+			"isPrimary": false,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z",
+			"shared": true,
+			"sharedAliasId": "al-missing"
+		},
+		{
+			"id": "a-shared-platform",
+			"accountId": "acct-me",
+			"email": "family@thelemail.com",
+			"localPart": "family",
+			"customDomainId": null,
+			"name": null,
+			"isPrimary": false,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z",
+			"shared": true,
+			"sharedAliasId": "al-3"
+		},
+		{
+			"id": "a-routing",
+			"accountId": "acct-me",
+			"email": "f@routing.example",
+			"localPart": "f",
+			"customDomainId": "dom-routing",
+			"name": null,
+			"isPrimary": false,
+			"createdAt": "2026-09-01T00:00:00Z",
+			"updatedAt": "2026-09-01T00:00:00Z"
+		}
+	],
+	"contexts": [
+		{
+			"name": "manager",
+			"context": {
+				"accountId": "acct-me",
+				"manage": true,
+				"fullName": "Zoe Calloway",
+				"members": [
+					{
+						"workspaceId": "ws",
+						"accountId": "acct-me",
+						"email": "zoe@thelemail.com",
+						"fullName": "Zoe Calloway",
+						"role": "owner",
+						"joinedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"workspaceId": "ws",
+						"accountId": "acct-other",
+						"email": "panurge@abbaye.example",
+						"fullName": "",
+						"role": "member",
+						"joinedAt": "2026-09-01T00:00:00Z"
+					}
+				],
+				"sharedAliases": [
+					{
+						"id": "al-1",
+						"workspaceId": "ws",
+						"addressId": "a-shared",
+						"customDomainId": "dom-live",
+						"email": "support@abbaye.example",
+						"localPart": "support",
+						"name": "Support",
+						"keyVersion": 1,
+						"aliasPublicKeyArmored": "",
+						"keyAlgorithm": "openpgp-ed25519",
+						"memberCount": 0,
+						"rotationRequired": true,
+						"members": [
+							{
+								"accountId": "acct-me",
+								"email": "zoe@abbaye.example",
+								"fullName": "Zoe",
+								"canSend": true,
+								"grantedKeyVersion": 1
+							},
+							{
+								"accountId": "acct-other",
+								"email": "panurge@abbaye.example",
+								"fullName": "",
+								"canSend": true,
+								"grantedKeyVersion": 1
+							}
+						],
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "al-2",
+						"workspaceId": "ws",
+						"addressId": "a-shared-by-address",
+						"customDomainId": "dom-live",
+						"email": "team@abbaye.example",
+						"localPart": "team",
+						"name": "",
+						"keyVersion": 1,
+						"aliasPublicKeyArmored": "",
+						"keyAlgorithm": "openpgp-ed25519",
+						"memberCount": 0,
+						"rotationRequired": false,
+						"members": [
+							{
+								"accountId": "acct-other",
+								"email": "panurge@abbaye.example",
+								"fullName": "Panurge",
+								"canSend": true,
+								"grantedKeyVersion": 1
+							}
+						],
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "al-3",
+						"workspaceId": "ws",
+						"addressId": "a-shared-platform",
+						"customDomainId": null,
+						"email": "family@thelemail.com",
+						"localPart": "family",
+						"name": "Family",
+						"keyVersion": 1,
+						"aliasPublicKeyArmored": "",
+						"keyAlgorithm": "openpgp-ed25519",
+						"memberCount": 0,
+						"rotationRequired": false,
+						"members": [
+							{
+								"accountId": "acct-me",
+								"email": "zoe@thelemail.com",
+								"fullName": "Zoe",
+								"canSend": true,
+								"grantedKeyVersion": 1
+							}
+						],
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					}
+				],
+				"domains": [
+					{
+						"id": "dom-live",
+						"workspaceId": "ws",
+						"domain": "abbaye.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": "2026-09-01T00:00:00Z",
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-dormant",
+						"workspaceId": "ws",
+						"domain": "dormant.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": "2026-09-01T00:00:00Z",
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z",
+						"dormantAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-sending",
+						"workspaceId": "ws",
+						"domain": "sending.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": null,
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": "2026-09-01T00:00:00Z",
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-lapsing",
+						"workspaceId": "ws",
+						"domain": "lapsing.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": "2026-09-01T00:00:00Z",
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z",
+						"ownershipMissingSince": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-routing",
+						"workspaceId": "ws",
+						"domain": "routing.example",
+						"status": "active",
+						"addressCount": 0,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-pending",
+						"workspaceId": "ws",
+						"domain": "pending.example",
+						"status": "pending",
+						"addressCount": 0,
+						"ownershipVerifiedAt": null,
+						"dkimVerifiedAt": null,
+						"spfVerifiedAt": null,
+						"dmarcVerifiedAt": null,
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-check",
+						"workspaceId": "ws",
+						"domain": "check.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z",
+						"check": {
+							"stage": "routing",
+							"state": "running",
+							"startedAt": "2026-09-01T00:00:00Z",
+							"deadlineAt": "2026-09-01T00:00:00Z",
+							"attempts": 1
+						}
+					},
+					{
+						"id": "dom-expired",
+						"workspaceId": "ws",
+						"domain": "expired.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z",
+						"check": {
+							"stage": "sending",
+							"state": "expired",
+							"startedAt": "2026-09-01T00:00:00Z",
+							"deadlineAt": "2026-09-01T00:00:00Z",
+							"attempts": 3
+						}
+					},
+					{
+						"id": "dom-failed",
+						"workspaceId": "ws",
+						"domain": "failed.example",
+						"status": "failed",
+						"addressCount": 0,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": null,
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-owned",
+						"workspaceId": "ws",
+						"domain": "owned.example",
+						"status": "active",
+						"addressCount": 0,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": null,
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": "2026-09-01T00:00:00Z",
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-ready",
+						"workspaceId": "ws",
+						"domain": "ready.example",
+						"status": "active",
+						"addressCount": 0,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-noreceive",
+						"workspaceId": "ws",
+						"domain": "noreceive.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": null,
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					}
+				],
+				"platformDomains": [
+					"temail.org",
+					"thelemail.com"
+				]
+			},
+			"rows": [
+				{
+					"row": {
+						"id": "a-primary",
+						"sharedAliasId": null,
+						"email": "zoe@thelemail.com",
+						"localPart": "zoe",
+						"domain": "thelemail.com",
+						"customDomainId": null,
+						"title": "Zoe Calloway",
+						"kind": "mailbox",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": true,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "Your mailbox address on thelemail.com.",
+					"setupBlockedNote": null,
+					"primaryBlock": "already",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-temail",
+						"sharedAliasId": null,
+						"email": "zoe@temail.org",
+						"localPart": "zoe",
+						"domain": "temail.org",
+						"customDomainId": null,
+						"title": "Zoe Calloway",
+						"kind": "mailbox",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": true,
+						"canRename": true,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "Your mailbox address on temail.org.",
+					"setupBlockedNote": null,
+					"primaryBlock": null,
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-abuse",
+						"sharedAliasId": null,
+						"email": "abuse@temail.org",
+						"localPart": "abuse",
+						"domain": "temail.org",
+						"customDomainId": null,
+						"title": "Zoe Calloway",
+						"kind": "mailbox",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": true,
+						"canRename": true,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "Your mailbox address on temail.org.",
+					"setupBlockedNote": null,
+					"primaryBlock": null,
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-named",
+						"sharedAliasId": null,
+						"email": "named@thelemail.com",
+						"localPart": "named",
+						"domain": "thelemail.com",
+						"customDomainId": null,
+						"title": "Zoe Named",
+						"kind": "mailbox",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": true,
+						"canRename": true,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "Your mailbox address on thelemail.com.",
+					"setupBlockedNote": null,
+					"primaryBlock": null,
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-own-alias",
+						"sharedAliasId": null,
+						"email": "hello@abbaye.example",
+						"localPart": "hello",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "Zoe Calloway",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": true,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "An alias on abbaye.example that belongs to you. It lands in your mailbox and only you can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": null,
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-own-primary",
+						"sharedAliasId": null,
+						"email": "zoe@abbaye.example",
+						"localPart": "zoe",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "Zoe Calloway",
+						"kind": "mailbox",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": true,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "Your mailbox address on abbaye.example.",
+					"setupBlockedNote": null,
+					"primaryBlock": "already",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-other-alias",
+						"sharedAliasId": null,
+						"email": "panurge@abbaye.example",
+						"localPart": "panurge",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "panurge",
+						"kind": "alias",
+						"ownerAccountId": "acct-other",
+						"people": [
+							{
+								"accountId": "acct-other",
+								"name": "panurge@abbaye.example",
+								"email": "panurge@abbaye.example"
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "panurge@abbaye.example",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on abbaye.example that belongs to panurge@abbaye.example. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-stranger",
+						"sharedAliasId": null,
+						"email": "who@abbaye.example",
+						"localPart": "who",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "who",
+						"kind": "alias",
+						"ownerAccountId": "acct-stranger",
+						"people": [
+							{
+								"accountId": "acct-stranger",
+								"name": "Another member",
+								"email": ""
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "Another member",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on abbaye.example that belongs to Another member. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-dormant",
+						"sharedAliasId": null,
+						"email": "a@dormant.example",
+						"localPart": "a",
+						"domain": "dormant.example",
+						"customDomainId": "dom-dormant",
+						"title": "Zoe Calloway",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "paused",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "An alias on dormant.example that belongs to you. It lands in your mailbox and only you can write from it.",
+					"setupBlockedNote": "Signing and forwarding cannot be set up while dormant.example is paused.",
+					"primaryBlock": "paused",
+					"primaryBlockNote": "This can't be your primary address while dormant.example is paused."
+				},
+				{
+					"row": {
+						"id": "a-suspended",
+						"sharedAliasId": null,
+						"email": "b@abbaye.example",
+						"localPart": "b",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "Zoe Calloway",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "suspended",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "An alias on abbaye.example that belongs to you. It lands in your mailbox and only you can write from it.",
+					"setupBlockedNote": "New signing and forwarding can be set up once abbaye.example is verified again.",
+					"primaryBlock": "suspended",
+					"primaryBlockNote": "This can be your primary address once abbaye.example is verified again."
+				},
+				{
+					"row": {
+						"id": "a-sending",
+						"sharedAliasId": null,
+						"email": "c@sending.example",
+						"localPart": "c",
+						"domain": "sending.example",
+						"customDomainId": "dom-sending",
+						"title": "Zoe Calloway",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "sending_off",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "An alias on sending.example that belongs to you. It lands in your mailbox and only you can write from it.",
+					"setupBlockedNote": "Signing and forwarding can be set up once the sending records of sending.example are verified.",
+					"primaryBlock": "sending_off",
+					"primaryBlockNote": "This can be your primary address once the sending records of sending.example are verified."
+				},
+				{
+					"row": {
+						"id": "a-lapsing",
+						"sharedAliasId": null,
+						"email": "d@lapsing.example",
+						"localPart": "d",
+						"domain": "lapsing.example",
+						"customDomainId": "dom-lapsing",
+						"title": "Zoe Calloway",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "lapsing",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "An alias on lapsing.example that belongs to you. It lands in your mailbox and only you can write from it.",
+					"setupBlockedNote": "Signing and forwarding can be set up again once the ownership record of lapsing.example is restored.",
+					"primaryBlock": "lapsing",
+					"primaryBlockNote": "This can be your primary address again once the ownership record of lapsing.example is restored."
+				},
+				{
+					"row": {
+						"id": "a-missing",
+						"sharedAliasId": null,
+						"email": "e@gone.example",
+						"localPart": "e",
+						"domain": "gone.example",
+						"customDomainId": "dom-gone",
+						"title": "Zoe Calloway",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": true,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "An alias on gone.example that belongs to you. It lands in your mailbox and only you can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": null,
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-shared",
+						"sharedAliasId": "al-1",
+						"email": "support@abbaye.example",
+						"localPart": "support",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "Support",
+						"kind": "shared",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe",
+								"email": "zoe@abbaye.example"
+							},
+							{
+								"accountId": "acct-other",
+								"name": "panurge@abbaye.example",
+								"email": "panurge@abbaye.example"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": false,
+						"rotationRequired": true,
+						"health": "live",
+						"usedBy": "You and 1 other",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": true,
+						"canDelegate": false,
+						"canForward": true
+					},
+					"lede": "Shared alias on abbaye.example. Everyone on it receives a copy of its mail and can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "shared",
+					"primaryBlockNote": "Shared addresses can't be your primary address."
+				},
+				{
+					"row": {
+						"id": "a-shared-by-address",
+						"sharedAliasId": "al-2",
+						"email": "team@abbaye.example",
+						"localPart": "team",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "Zoe Calloway",
+						"kind": "shared",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-other",
+								"name": "Panurge",
+								"email": "panurge@abbaye.example"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "1 person",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": true,
+						"canDelegate": false,
+						"canForward": true
+					},
+					"lede": "Shared alias on abbaye.example. Everyone on it receives a copy of its mail and can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "shared",
+					"primaryBlockNote": "Shared addresses can't be your primary address."
+				},
+				{
+					"row": {
+						"id": "a-shared-unknown",
+						"sharedAliasId": "al-missing",
+						"email": "ghost@abbaye.example",
+						"localPart": "ghost",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "Zoe Calloway",
+						"kind": "shared",
+						"ownerAccountId": "acct-me",
+						"people": [],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": true,
+						"canDelegate": false,
+						"canForward": true
+					},
+					"lede": "Shared alias on abbaye.example. Everyone on it receives a copy of its mail and can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "shared",
+					"primaryBlockNote": "Shared addresses can't be your primary address."
+				},
+				{
+					"row": {
+						"id": "a-shared-platform",
+						"sharedAliasId": "al-3",
+						"email": "family@thelemail.com",
+						"localPart": "family",
+						"domain": "thelemail.com",
+						"customDomainId": null,
+						"title": "Family",
+						"kind": "shared",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "Only you",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": true,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "Shared alias on thelemail.com. Everyone on it receives a copy of its mail and can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "shared",
+					"primaryBlockNote": "Shared addresses can't be your primary address."
+				},
+				{
+					"row": {
+						"id": "a-routing",
+						"sharedAliasId": null,
+						"email": "f@routing.example",
+						"localPart": "f",
+						"domain": "routing.example",
+						"customDomainId": "dom-routing",
+						"title": "Zoe Calloway",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": true,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "An alias on routing.example that belongs to you. It lands in your mailbox and only you can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": null,
+					"primaryBlockNote": null
+				}
+			],
+			"groups": [
+				{
+					"domain": "abbaye.example",
+					"ownDomain": true,
+					"badge": "Live",
+					"badgeTone": "brand",
+					"count": "8 addresses",
+					"rows": [
+						{
+							"id": "a-own-primary",
+							"sharedAliasId": null,
+							"email": "zoe@abbaye.example",
+							"localPart": "zoe",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "Zoe Calloway",
+							"kind": "mailbox",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": true,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						},
+						{
+							"id": "a-suspended",
+							"sharedAliasId": null,
+							"email": "b@abbaye.example",
+							"localPart": "b",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "Zoe Calloway",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "suspended",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						},
+						{
+							"id": "a-shared-unknown",
+							"sharedAliasId": "al-missing",
+							"email": "ghost@abbaye.example",
+							"localPart": "ghost",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "Zoe Calloway",
+							"kind": "shared",
+							"ownerAccountId": "acct-me",
+							"people": [],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": true,
+							"canDelegate": false,
+							"canForward": true
+						},
+						{
+							"id": "a-own-alias",
+							"sharedAliasId": null,
+							"email": "hello@abbaye.example",
+							"localPart": "hello",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "Zoe Calloway",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": true,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						},
+						{
+							"id": "a-other-alias",
+							"sharedAliasId": null,
+							"email": "panurge@abbaye.example",
+							"localPart": "panurge",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "panurge",
+							"kind": "alias",
+							"ownerAccountId": "acct-other",
+							"people": [
+								{
+									"accountId": "acct-other",
+									"name": "panurge@abbaye.example",
+									"email": "panurge@abbaye.example"
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "panurge@abbaye.example",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-shared",
+							"sharedAliasId": "al-1",
+							"email": "support@abbaye.example",
+							"localPart": "support",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "Support",
+							"kind": "shared",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe",
+									"email": "zoe@abbaye.example"
+								},
+								{
+									"accountId": "acct-other",
+									"name": "panurge@abbaye.example",
+									"email": "panurge@abbaye.example"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": false,
+							"rotationRequired": true,
+							"health": "live",
+							"usedBy": "You and 1 other",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": true,
+							"canDelegate": false,
+							"canForward": true
+						},
+						{
+							"id": "a-shared-by-address",
+							"sharedAliasId": "al-2",
+							"email": "team@abbaye.example",
+							"localPart": "team",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "Zoe Calloway",
+							"kind": "shared",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-other",
+									"name": "Panurge",
+									"email": "panurge@abbaye.example"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "1 person",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": true,
+							"canDelegate": false,
+							"canForward": true
+						},
+						{
+							"id": "a-stranger",
+							"sharedAliasId": null,
+							"email": "who@abbaye.example",
+							"localPart": "who",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "who",
+							"kind": "alias",
+							"ownerAccountId": "acct-stranger",
+							"people": [
+								{
+									"accountId": "acct-stranger",
+									"name": "Another member",
+									"email": ""
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "Another member",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						}
+					]
+				},
+				{
+					"domain": "dormant.example",
+					"ownDomain": true,
+					"badge": "Paused",
+					"badgeTone": "warning",
+					"count": "1 address",
+					"rows": [
+						{
+							"id": "a-dormant",
+							"sharedAliasId": null,
+							"email": "a@dormant.example",
+							"localPart": "a",
+							"domain": "dormant.example",
+							"customDomainId": "dom-dormant",
+							"title": "Zoe Calloway",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "paused",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						}
+					]
+				},
+				{
+					"domain": "lapsing.example",
+					"ownDomain": true,
+					"badge": "Ownership record missing",
+					"badgeTone": "warning",
+					"count": "1 address",
+					"rows": [
+						{
+							"id": "a-lapsing",
+							"sharedAliasId": null,
+							"email": "d@lapsing.example",
+							"localPart": "d",
+							"domain": "lapsing.example",
+							"customDomainId": "dom-lapsing",
+							"title": "Zoe Calloway",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "lapsing",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						}
+					]
+				},
+				{
+					"domain": "routing.example",
+					"ownDomain": true,
+					"badge": "Not receiving mail",
+					"badgeTone": "warning",
+					"count": "1 address",
+					"rows": [
+						{
+							"id": "a-routing",
+							"sharedAliasId": null,
+							"email": "f@routing.example",
+							"localPart": "f",
+							"domain": "routing.example",
+							"customDomainId": "dom-routing",
+							"title": "Zoe Calloway",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": true,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						}
+					]
+				},
+				{
+					"domain": "sending.example",
+					"ownDomain": true,
+					"badge": "Not receiving mail",
+					"badgeTone": "warning",
+					"count": "1 address",
+					"rows": [
+						{
+							"id": "a-sending",
+							"sharedAliasId": null,
+							"email": "c@sending.example",
+							"localPart": "c",
+							"domain": "sending.example",
+							"customDomainId": "dom-sending",
+							"title": "Zoe Calloway",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "sending_off",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						}
+					]
+				},
+				{
+					"domain": "temail.org and thelemail.com",
+					"ownDomain": false,
+					"badge": "Included with your plan",
+					"badgeTone": "neutral",
+					"count": "5 addresses",
+					"rows": [
+						{
+							"id": "a-primary",
+							"sharedAliasId": null,
+							"email": "zoe@thelemail.com",
+							"localPart": "zoe",
+							"domain": "thelemail.com",
+							"customDomainId": null,
+							"title": "Zoe Calloway",
+							"kind": "mailbox",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": true,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-temail",
+							"sharedAliasId": null,
+							"email": "zoe@temail.org",
+							"localPart": "zoe",
+							"domain": "temail.org",
+							"customDomainId": null,
+							"title": "Zoe Calloway",
+							"kind": "mailbox",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": true,
+							"canRename": true,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-abuse",
+							"sharedAliasId": null,
+							"email": "abuse@temail.org",
+							"localPart": "abuse",
+							"domain": "temail.org",
+							"customDomainId": null,
+							"title": "Zoe Calloway",
+							"kind": "mailbox",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": true,
+							"canRename": true,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-shared-platform",
+							"sharedAliasId": "al-3",
+							"email": "family@thelemail.com",
+							"localPart": "family",
+							"domain": "thelemail.com",
+							"customDomainId": null,
+							"title": "Family",
+							"kind": "shared",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "Only you",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": true,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-named",
+							"sharedAliasId": null,
+							"email": "named@thelemail.com",
+							"localPart": "named",
+							"domain": "thelemail.com",
+							"customDomainId": null,
+							"title": "Zoe Named",
+							"kind": "mailbox",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": true,
+							"canRename": true,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						}
+					]
+				},
+				{
+					"domain": "gone.example",
+					"ownDomain": true,
+					"count": "1 address",
+					"rows": [
+						{
+							"id": "a-missing",
+							"sharedAliasId": null,
+							"email": "e@gone.example",
+							"localPart": "e",
+							"domain": "gone.example",
+							"customDomainId": "dom-gone",
+							"title": "Zoe Calloway",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": true,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "member",
+			"context": {
+				"accountId": "acct-me",
+				"manage": false,
+				"fullName": null,
+				"members": [
+					{
+						"workspaceId": "ws",
+						"accountId": "acct-me",
+						"email": "zoe@thelemail.com",
+						"fullName": "Zoe Calloway",
+						"role": "owner",
+						"joinedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"workspaceId": "ws",
+						"accountId": "acct-other",
+						"email": "panurge@abbaye.example",
+						"fullName": "",
+						"role": "member",
+						"joinedAt": "2026-09-01T00:00:00Z"
+					}
+				],
+				"sharedAliases": [
+					{
+						"id": "al-3",
+						"workspaceId": "ws",
+						"addressId": "a-shared-platform",
+						"customDomainId": null,
+						"email": "family@thelemail.com",
+						"localPart": "family",
+						"name": "Family",
+						"keyVersion": 1,
+						"aliasPublicKeyArmored": "",
+						"keyAlgorithm": "openpgp-ed25519",
+						"memberCount": 0,
+						"rotationRequired": false,
+						"members": [
+							{
+								"accountId": "acct-me",
+								"email": "zoe@thelemail.com",
+								"fullName": "Zoe",
+								"canSend": true,
+								"grantedKeyVersion": 1
+							}
+						],
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					}
+				],
+				"domains": [
+					{
+						"id": "dom-live",
+						"workspaceId": "ws",
+						"domain": "abbaye.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": "2026-09-01T00:00:00Z",
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-dormant",
+						"workspaceId": "ws",
+						"domain": "dormant.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": "2026-09-01T00:00:00Z",
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z",
+						"dormantAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-sending",
+						"workspaceId": "ws",
+						"domain": "sending.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": null,
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": "2026-09-01T00:00:00Z",
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-lapsing",
+						"workspaceId": "ws",
+						"domain": "lapsing.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": "2026-09-01T00:00:00Z",
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z",
+						"ownershipMissingSince": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-routing",
+						"workspaceId": "ws",
+						"domain": "routing.example",
+						"status": "active",
+						"addressCount": 0,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-pending",
+						"workspaceId": "ws",
+						"domain": "pending.example",
+						"status": "pending",
+						"addressCount": 0,
+						"ownershipVerifiedAt": null,
+						"dkimVerifiedAt": null,
+						"spfVerifiedAt": null,
+						"dmarcVerifiedAt": null,
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-check",
+						"workspaceId": "ws",
+						"domain": "check.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z",
+						"check": {
+							"stage": "routing",
+							"state": "running",
+							"startedAt": "2026-09-01T00:00:00Z",
+							"deadlineAt": "2026-09-01T00:00:00Z",
+							"attempts": 1
+						}
+					},
+					{
+						"id": "dom-expired",
+						"workspaceId": "ws",
+						"domain": "expired.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z",
+						"check": {
+							"stage": "sending",
+							"state": "expired",
+							"startedAt": "2026-09-01T00:00:00Z",
+							"deadlineAt": "2026-09-01T00:00:00Z",
+							"attempts": 3
+						}
+					},
+					{
+						"id": "dom-failed",
+						"workspaceId": "ws",
+						"domain": "failed.example",
+						"status": "failed",
+						"addressCount": 0,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": null,
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-owned",
+						"workspaceId": "ws",
+						"domain": "owned.example",
+						"status": "active",
+						"addressCount": 0,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": null,
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": "2026-09-01T00:00:00Z",
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-ready",
+						"workspaceId": "ws",
+						"domain": "ready.example",
+						"status": "active",
+						"addressCount": 0,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-noreceive",
+						"workspaceId": "ws",
+						"domain": "noreceive.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": null,
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					}
+				],
+				"platformDomains": [
+					"temail.org",
+					"thelemail.com"
+				]
+			},
+			"rows": [
+				{
+					"row": {
+						"id": "a-primary",
+						"sharedAliasId": null,
+						"email": "zoe@thelemail.com",
+						"localPart": "zoe",
+						"domain": "thelemail.com",
+						"customDomainId": null,
+						"title": "zoe",
+						"kind": "mailbox",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": true,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "Your mailbox address on thelemail.com.",
+					"setupBlockedNote": null,
+					"primaryBlock": "already",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-temail",
+						"sharedAliasId": null,
+						"email": "zoe@temail.org",
+						"localPart": "zoe",
+						"domain": "temail.org",
+						"customDomainId": null,
+						"title": "zoe",
+						"kind": "mailbox",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": true,
+						"canRename": true,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "Your mailbox address on temail.org.",
+					"setupBlockedNote": null,
+					"primaryBlock": null,
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-abuse",
+						"sharedAliasId": null,
+						"email": "abuse@temail.org",
+						"localPart": "abuse",
+						"domain": "temail.org",
+						"customDomainId": null,
+						"title": "abuse",
+						"kind": "mailbox",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": true,
+						"canRename": true,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "Your mailbox address on temail.org.",
+					"setupBlockedNote": null,
+					"primaryBlock": null,
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-named",
+						"sharedAliasId": null,
+						"email": "named@thelemail.com",
+						"localPart": "named",
+						"domain": "thelemail.com",
+						"customDomainId": null,
+						"title": "Zoe Named",
+						"kind": "mailbox",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": true,
+						"canRename": true,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "Your mailbox address on thelemail.com.",
+					"setupBlockedNote": null,
+					"primaryBlock": null,
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-own-alias",
+						"sharedAliasId": null,
+						"email": "hello@abbaye.example",
+						"localPart": "hello",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "hello",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": true,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "An alias on abbaye.example that belongs to you. It lands in your mailbox and only you can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": null,
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-own-primary",
+						"sharedAliasId": null,
+						"email": "zoe@abbaye.example",
+						"localPart": "zoe",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "zoe",
+						"kind": "mailbox",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": true,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "Your mailbox address on abbaye.example.",
+					"setupBlockedNote": null,
+					"primaryBlock": "already",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-other-alias",
+						"sharedAliasId": null,
+						"email": "panurge@abbaye.example",
+						"localPart": "panurge",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "panurge",
+						"kind": "alias",
+						"ownerAccountId": "acct-other",
+						"people": [
+							{
+								"accountId": "acct-other",
+								"name": "panurge@abbaye.example",
+								"email": "panurge@abbaye.example"
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "panurge@abbaye.example",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on abbaye.example that belongs to panurge@abbaye.example. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-stranger",
+						"sharedAliasId": null,
+						"email": "who@abbaye.example",
+						"localPart": "who",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "who",
+						"kind": "alias",
+						"ownerAccountId": "acct-stranger",
+						"people": [
+							{
+								"accountId": "acct-stranger",
+								"name": "Another member",
+								"email": ""
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "Another member",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on abbaye.example that belongs to Another member. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-dormant",
+						"sharedAliasId": null,
+						"email": "a@dormant.example",
+						"localPart": "a",
+						"domain": "dormant.example",
+						"customDomainId": "dom-dormant",
+						"title": "a",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "paused",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "An alias on dormant.example that belongs to you. It lands in your mailbox and only you can write from it.",
+					"setupBlockedNote": "Signing and forwarding cannot be set up while dormant.example is paused.",
+					"primaryBlock": "paused",
+					"primaryBlockNote": "This can't be your primary address while dormant.example is paused."
+				},
+				{
+					"row": {
+						"id": "a-suspended",
+						"sharedAliasId": null,
+						"email": "b@abbaye.example",
+						"localPart": "b",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "b",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "suspended",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "An alias on abbaye.example that belongs to you. It lands in your mailbox and only you can write from it.",
+					"setupBlockedNote": "New signing and forwarding can be set up once abbaye.example is verified again.",
+					"primaryBlock": "suspended",
+					"primaryBlockNote": "This can be your primary address once abbaye.example is verified again."
+				},
+				{
+					"row": {
+						"id": "a-sending",
+						"sharedAliasId": null,
+						"email": "c@sending.example",
+						"localPart": "c",
+						"domain": "sending.example",
+						"customDomainId": "dom-sending",
+						"title": "c",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "sending_off",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "An alias on sending.example that belongs to you. It lands in your mailbox and only you can write from it.",
+					"setupBlockedNote": "Signing and forwarding can be set up once the sending records of sending.example are verified.",
+					"primaryBlock": "sending_off",
+					"primaryBlockNote": "This can be your primary address once the sending records of sending.example are verified."
+				},
+				{
+					"row": {
+						"id": "a-lapsing",
+						"sharedAliasId": null,
+						"email": "d@lapsing.example",
+						"localPart": "d",
+						"domain": "lapsing.example",
+						"customDomainId": "dom-lapsing",
+						"title": "d",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "lapsing",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "An alias on lapsing.example that belongs to you. It lands in your mailbox and only you can write from it.",
+					"setupBlockedNote": "Signing and forwarding can be set up again once the ownership record of lapsing.example is restored.",
+					"primaryBlock": "lapsing",
+					"primaryBlockNote": "This can be your primary address again once the ownership record of lapsing.example is restored."
+				},
+				{
+					"row": {
+						"id": "a-missing",
+						"sharedAliasId": null,
+						"email": "e@gone.example",
+						"localPart": "e",
+						"domain": "gone.example",
+						"customDomainId": "dom-gone",
+						"title": "e",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": true,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "An alias on gone.example that belongs to you. It lands in your mailbox and only you can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": null,
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-shared",
+						"sharedAliasId": "al-1",
+						"email": "support@abbaye.example",
+						"localPart": "support",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "support",
+						"kind": "shared",
+						"ownerAccountId": "acct-me",
+						"people": [],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "Shared alias on abbaye.example. Everyone on it receives a copy of its mail and can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "shared",
+					"primaryBlockNote": "Shared addresses can't be your primary address."
+				},
+				{
+					"row": {
+						"id": "a-shared-by-address",
+						"sharedAliasId": null,
+						"email": "team@abbaye.example",
+						"localPart": "team",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "team",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": true,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "An alias on abbaye.example that belongs to you. It lands in your mailbox and only you can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": null,
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-shared-unknown",
+						"sharedAliasId": "al-missing",
+						"email": "ghost@abbaye.example",
+						"localPart": "ghost",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "ghost",
+						"kind": "shared",
+						"ownerAccountId": "acct-me",
+						"people": [],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "Shared alias on abbaye.example. Everyone on it receives a copy of its mail and can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "shared",
+					"primaryBlockNote": "Shared addresses can't be your primary address."
+				},
+				{
+					"row": {
+						"id": "a-shared-platform",
+						"sharedAliasId": "al-3",
+						"email": "family@thelemail.com",
+						"localPart": "family",
+						"domain": "thelemail.com",
+						"customDomainId": null,
+						"title": "Family",
+						"kind": "shared",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "Only you",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "Shared alias on thelemail.com. Everyone on it receives a copy of its mail and can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "shared",
+					"primaryBlockNote": "Shared addresses can't be your primary address."
+				},
+				{
+					"row": {
+						"id": "a-routing",
+						"sharedAliasId": null,
+						"email": "f@routing.example",
+						"localPart": "f",
+						"domain": "routing.example",
+						"customDomainId": "dom-routing",
+						"title": "f",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe Calloway",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": true,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "An alias on routing.example that belongs to you. It lands in your mailbox and only you can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": null,
+					"primaryBlockNote": null
+				}
+			],
+			"groups": [
+				{
+					"domain": "abbaye.example",
+					"ownDomain": true,
+					"badge": "Live",
+					"badgeTone": "brand",
+					"count": "8 addresses",
+					"rows": [
+						{
+							"id": "a-own-primary",
+							"sharedAliasId": null,
+							"email": "zoe@abbaye.example",
+							"localPart": "zoe",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "zoe",
+							"kind": "mailbox",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": true,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						},
+						{
+							"id": "a-suspended",
+							"sharedAliasId": null,
+							"email": "b@abbaye.example",
+							"localPart": "b",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "b",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "suspended",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						},
+						{
+							"id": "a-shared-unknown",
+							"sharedAliasId": "al-missing",
+							"email": "ghost@abbaye.example",
+							"localPart": "ghost",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "ghost",
+							"kind": "shared",
+							"ownerAccountId": "acct-me",
+							"people": [],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-own-alias",
+							"sharedAliasId": null,
+							"email": "hello@abbaye.example",
+							"localPart": "hello",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "hello",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": true,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						},
+						{
+							"id": "a-other-alias",
+							"sharedAliasId": null,
+							"email": "panurge@abbaye.example",
+							"localPart": "panurge",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "panurge",
+							"kind": "alias",
+							"ownerAccountId": "acct-other",
+							"people": [
+								{
+									"accountId": "acct-other",
+									"name": "panurge@abbaye.example",
+									"email": "panurge@abbaye.example"
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "panurge@abbaye.example",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-shared",
+							"sharedAliasId": "al-1",
+							"email": "support@abbaye.example",
+							"localPart": "support",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "support",
+							"kind": "shared",
+							"ownerAccountId": "acct-me",
+							"people": [],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-shared-by-address",
+							"sharedAliasId": null,
+							"email": "team@abbaye.example",
+							"localPart": "team",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "team",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": true,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						},
+						{
+							"id": "a-stranger",
+							"sharedAliasId": null,
+							"email": "who@abbaye.example",
+							"localPart": "who",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "who",
+							"kind": "alias",
+							"ownerAccountId": "acct-stranger",
+							"people": [
+								{
+									"accountId": "acct-stranger",
+									"name": "Another member",
+									"email": ""
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "Another member",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						}
+					]
+				},
+				{
+					"domain": "dormant.example",
+					"ownDomain": true,
+					"badge": "Paused",
+					"badgeTone": "warning",
+					"count": "1 address",
+					"rows": [
+						{
+							"id": "a-dormant",
+							"sharedAliasId": null,
+							"email": "a@dormant.example",
+							"localPart": "a",
+							"domain": "dormant.example",
+							"customDomainId": "dom-dormant",
+							"title": "a",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "paused",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						}
+					]
+				},
+				{
+					"domain": "lapsing.example",
+					"ownDomain": true,
+					"badge": "Ownership record missing",
+					"badgeTone": "warning",
+					"count": "1 address",
+					"rows": [
+						{
+							"id": "a-lapsing",
+							"sharedAliasId": null,
+							"email": "d@lapsing.example",
+							"localPart": "d",
+							"domain": "lapsing.example",
+							"customDomainId": "dom-lapsing",
+							"title": "d",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "lapsing",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						}
+					]
+				},
+				{
+					"domain": "routing.example",
+					"ownDomain": true,
+					"badge": "Not receiving mail",
+					"badgeTone": "warning",
+					"count": "1 address",
+					"rows": [
+						{
+							"id": "a-routing",
+							"sharedAliasId": null,
+							"email": "f@routing.example",
+							"localPart": "f",
+							"domain": "routing.example",
+							"customDomainId": "dom-routing",
+							"title": "f",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": true,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						}
+					]
+				},
+				{
+					"domain": "sending.example",
+					"ownDomain": true,
+					"badge": "Not receiving mail",
+					"badgeTone": "warning",
+					"count": "1 address",
+					"rows": [
+						{
+							"id": "a-sending",
+							"sharedAliasId": null,
+							"email": "c@sending.example",
+							"localPart": "c",
+							"domain": "sending.example",
+							"customDomainId": "dom-sending",
+							"title": "c",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "sending_off",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						}
+					]
+				},
+				{
+					"domain": "temail.org and thelemail.com",
+					"ownDomain": false,
+					"badge": "Included with your plan",
+					"badgeTone": "neutral",
+					"count": "5 addresses",
+					"rows": [
+						{
+							"id": "a-primary",
+							"sharedAliasId": null,
+							"email": "zoe@thelemail.com",
+							"localPart": "zoe",
+							"domain": "thelemail.com",
+							"customDomainId": null,
+							"title": "zoe",
+							"kind": "mailbox",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": true,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-temail",
+							"sharedAliasId": null,
+							"email": "zoe@temail.org",
+							"localPart": "zoe",
+							"domain": "temail.org",
+							"customDomainId": null,
+							"title": "zoe",
+							"kind": "mailbox",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": true,
+							"canRename": true,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-abuse",
+							"sharedAliasId": null,
+							"email": "abuse@temail.org",
+							"localPart": "abuse",
+							"domain": "temail.org",
+							"customDomainId": null,
+							"title": "abuse",
+							"kind": "mailbox",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": true,
+							"canRename": true,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-shared-platform",
+							"sharedAliasId": "al-3",
+							"email": "family@thelemail.com",
+							"localPart": "family",
+							"domain": "thelemail.com",
+							"customDomainId": null,
+							"title": "Family",
+							"kind": "shared",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "Only you",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-named",
+							"sharedAliasId": null,
+							"email": "named@thelemail.com",
+							"localPart": "named",
+							"domain": "thelemail.com",
+							"customDomainId": null,
+							"title": "Zoe Named",
+							"kind": "mailbox",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": true,
+							"canRename": true,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						}
+					]
+				},
+				{
+					"domain": "gone.example",
+					"ownDomain": true,
+					"count": "1 address",
+					"rows": [
+						{
+							"id": "a-missing",
+							"sharedAliasId": null,
+							"email": "e@gone.example",
+							"localPart": "e",
+							"domain": "gone.example",
+							"customDomainId": "dom-gone",
+							"title": "e",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe Calloway",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": true,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "other",
+			"context": {
+				"accountId": "acct-other",
+				"manage": true,
+				"fullName": "Panurge",
+				"members": [],
+				"sharedAliases": [
+					{
+						"id": "al-1",
+						"workspaceId": "ws",
+						"addressId": "a-shared",
+						"customDomainId": "dom-live",
+						"email": "support@abbaye.example",
+						"localPart": "support",
+						"name": "Support",
+						"keyVersion": 1,
+						"aliasPublicKeyArmored": "",
+						"keyAlgorithm": "openpgp-ed25519",
+						"memberCount": 0,
+						"rotationRequired": true,
+						"members": [
+							{
+								"accountId": "acct-me",
+								"email": "zoe@abbaye.example",
+								"fullName": "Zoe",
+								"canSend": true,
+								"grantedKeyVersion": 1
+							},
+							{
+								"accountId": "acct-other",
+								"email": "panurge@abbaye.example",
+								"fullName": "",
+								"canSend": true,
+								"grantedKeyVersion": 1
+							}
+						],
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "al-2",
+						"workspaceId": "ws",
+						"addressId": "a-shared-by-address",
+						"customDomainId": "dom-live",
+						"email": "team@abbaye.example",
+						"localPart": "team",
+						"name": "",
+						"keyVersion": 1,
+						"aliasPublicKeyArmored": "",
+						"keyAlgorithm": "openpgp-ed25519",
+						"memberCount": 0,
+						"rotationRequired": false,
+						"members": [
+							{
+								"accountId": "acct-other",
+								"email": "panurge@abbaye.example",
+								"fullName": "Panurge",
+								"canSend": true,
+								"grantedKeyVersion": 1
+							}
+						],
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "al-3",
+						"workspaceId": "ws",
+						"addressId": "a-shared-platform",
+						"customDomainId": null,
+						"email": "family@thelemail.com",
+						"localPart": "family",
+						"name": "Family",
+						"keyVersion": 1,
+						"aliasPublicKeyArmored": "",
+						"keyAlgorithm": "openpgp-ed25519",
+						"memberCount": 0,
+						"rotationRequired": false,
+						"members": [
+							{
+								"accountId": "acct-me",
+								"email": "zoe@thelemail.com",
+								"fullName": "Zoe",
+								"canSend": true,
+								"grantedKeyVersion": 1
+							}
+						],
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					}
+				],
+				"domains": [
+					{
+						"id": "dom-live",
+						"workspaceId": "ws",
+						"domain": "abbaye.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": "2026-09-01T00:00:00Z",
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-dormant",
+						"workspaceId": "ws",
+						"domain": "dormant.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": "2026-09-01T00:00:00Z",
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z",
+						"dormantAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-sending",
+						"workspaceId": "ws",
+						"domain": "sending.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": null,
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": "2026-09-01T00:00:00Z",
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-lapsing",
+						"workspaceId": "ws",
+						"domain": "lapsing.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": "2026-09-01T00:00:00Z",
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z",
+						"ownershipMissingSince": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-routing",
+						"workspaceId": "ws",
+						"domain": "routing.example",
+						"status": "active",
+						"addressCount": 0,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-pending",
+						"workspaceId": "ws",
+						"domain": "pending.example",
+						"status": "pending",
+						"addressCount": 0,
+						"ownershipVerifiedAt": null,
+						"dkimVerifiedAt": null,
+						"spfVerifiedAt": null,
+						"dmarcVerifiedAt": null,
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-check",
+						"workspaceId": "ws",
+						"domain": "check.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z",
+						"check": {
+							"stage": "routing",
+							"state": "running",
+							"startedAt": "2026-09-01T00:00:00Z",
+							"deadlineAt": "2026-09-01T00:00:00Z",
+							"attempts": 1
+						}
+					},
+					{
+						"id": "dom-expired",
+						"workspaceId": "ws",
+						"domain": "expired.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z",
+						"check": {
+							"stage": "sending",
+							"state": "expired",
+							"startedAt": "2026-09-01T00:00:00Z",
+							"deadlineAt": "2026-09-01T00:00:00Z",
+							"attempts": 3
+						}
+					},
+					{
+						"id": "dom-failed",
+						"workspaceId": "ws",
+						"domain": "failed.example",
+						"status": "failed",
+						"addressCount": 0,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": null,
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-owned",
+						"workspaceId": "ws",
+						"domain": "owned.example",
+						"status": "active",
+						"addressCount": 0,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": null,
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": "2026-09-01T00:00:00Z",
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-ready",
+						"workspaceId": "ws",
+						"domain": "ready.example",
+						"status": "active",
+						"addressCount": 0,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": "2026-09-01T00:00:00Z",
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					},
+					{
+						"id": "dom-noreceive",
+						"workspaceId": "ws",
+						"domain": "noreceive.example",
+						"status": "active",
+						"addressCount": 2,
+						"ownershipVerifiedAt": "2026-09-01T00:00:00Z",
+						"dkimVerifiedAt": null,
+						"spfVerifiedAt": "2026-09-01T00:00:00Z",
+						"dmarcVerifiedAt": "2026-09-01T00:00:00Z",
+						"mxVerifiedAt": null,
+						"createdAt": "2026-09-01T00:00:00Z",
+						"updatedAt": "2026-09-01T00:00:00Z"
+					}
+				],
+				"platformDomains": [
+					"temail.org",
+					"thelemail.com"
+				]
+			},
+			"rows": [
+				{
+					"row": {
+						"id": "a-primary",
+						"sharedAliasId": null,
+						"email": "zoe@thelemail.com",
+						"localPart": "zoe",
+						"domain": "thelemail.com",
+						"customDomainId": null,
+						"title": "zoe",
+						"kind": "mailbox",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Another member",
+								"email": ""
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "Another member",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on thelemail.com that belongs to Another member. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-temail",
+						"sharedAliasId": null,
+						"email": "zoe@temail.org",
+						"localPart": "zoe",
+						"domain": "temail.org",
+						"customDomainId": null,
+						"title": "zoe",
+						"kind": "mailbox",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Another member",
+								"email": ""
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "Another member",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on temail.org that belongs to Another member. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-abuse",
+						"sharedAliasId": null,
+						"email": "abuse@temail.org",
+						"localPart": "abuse",
+						"domain": "temail.org",
+						"customDomainId": null,
+						"title": "abuse",
+						"kind": "mailbox",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Another member",
+								"email": ""
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "Another member",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on temail.org that belongs to Another member. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-named",
+						"sharedAliasId": null,
+						"email": "named@thelemail.com",
+						"localPart": "named",
+						"domain": "thelemail.com",
+						"customDomainId": null,
+						"title": "Zoe Named",
+						"kind": "mailbox",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Another member",
+								"email": ""
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "Another member",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on thelemail.com that belongs to Another member. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-own-alias",
+						"sharedAliasId": null,
+						"email": "hello@abbaye.example",
+						"localPart": "hello",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "hello",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Another member",
+								"email": ""
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "Another member",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on abbaye.example that belongs to Another member. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-own-primary",
+						"sharedAliasId": null,
+						"email": "zoe@abbaye.example",
+						"localPart": "zoe",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "zoe",
+						"kind": "mailbox",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Another member",
+								"email": ""
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "Another member",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": false,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on abbaye.example that belongs to Another member. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-other-alias",
+						"sharedAliasId": null,
+						"email": "panurge@abbaye.example",
+						"localPart": "panurge",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "Panurge",
+						"kind": "alias",
+						"ownerAccountId": "acct-other",
+						"people": [
+							{
+								"accountId": "acct-other",
+								"name": "Panurge",
+								"email": ""
+							}
+						],
+						"isPrimary": false,
+						"isMine": true,
+						"isOwnPersonal": true,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "You",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": true,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": true,
+						"canForward": true
+					},
+					"lede": "An alias on abbaye.example that belongs to you. It lands in your mailbox and only you can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": null,
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-stranger",
+						"sharedAliasId": null,
+						"email": "who@abbaye.example",
+						"localPart": "who",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "who",
+						"kind": "alias",
+						"ownerAccountId": "acct-stranger",
+						"people": [
+							{
+								"accountId": "acct-stranger",
+								"name": "Another member",
+								"email": ""
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "Another member",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on abbaye.example that belongs to Another member. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-dormant",
+						"sharedAliasId": null,
+						"email": "a@dormant.example",
+						"localPart": "a",
+						"domain": "dormant.example",
+						"customDomainId": "dom-dormant",
+						"title": "a",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Another member",
+								"email": ""
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "paused",
+						"usedBy": "Another member",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on dormant.example that belongs to Another member. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": "Signing and forwarding cannot be set up while dormant.example is paused.",
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-suspended",
+						"sharedAliasId": null,
+						"email": "b@abbaye.example",
+						"localPart": "b",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "b",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Another member",
+								"email": ""
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "suspended",
+						"usedBy": "Another member",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on abbaye.example that belongs to Another member. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": "New signing and forwarding can be set up once abbaye.example is verified again.",
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-sending",
+						"sharedAliasId": null,
+						"email": "c@sending.example",
+						"localPart": "c",
+						"domain": "sending.example",
+						"customDomainId": "dom-sending",
+						"title": "c",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Another member",
+								"email": ""
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "sending_off",
+						"usedBy": "Another member",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on sending.example that belongs to Another member. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": "Signing and forwarding can be set up once the sending records of sending.example are verified.",
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-lapsing",
+						"sharedAliasId": null,
+						"email": "d@lapsing.example",
+						"localPart": "d",
+						"domain": "lapsing.example",
+						"customDomainId": "dom-lapsing",
+						"title": "d",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Another member",
+								"email": ""
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "lapsing",
+						"usedBy": "Another member",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on lapsing.example that belongs to Another member. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": "Signing and forwarding can be set up again once the ownership record of lapsing.example is restored.",
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-missing",
+						"sharedAliasId": null,
+						"email": "e@gone.example",
+						"localPart": "e",
+						"domain": "gone.example",
+						"customDomainId": "dom-gone",
+						"title": "e",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Another member",
+								"email": ""
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "Another member",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on gone.example that belongs to Another member. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				},
+				{
+					"row": {
+						"id": "a-shared",
+						"sharedAliasId": "al-1",
+						"email": "support@abbaye.example",
+						"localPart": "support",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "Support",
+						"kind": "shared",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe",
+								"email": "zoe@abbaye.example"
+							},
+							{
+								"accountId": "acct-other",
+								"name": "panurge@abbaye.example",
+								"email": "panurge@abbaye.example"
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": true,
+						"health": "live",
+						"usedBy": "You and 1 other",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": true,
+						"canDelegate": false,
+						"canForward": true
+					},
+					"lede": "Shared alias on abbaye.example. Everyone on it receives a copy of its mail and can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "shared",
+					"primaryBlockNote": "Shared addresses can't be your primary address."
+				},
+				{
+					"row": {
+						"id": "a-shared-by-address",
+						"sharedAliasId": "al-2",
+						"email": "team@abbaye.example",
+						"localPart": "team",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "team",
+						"kind": "shared",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-other",
+								"name": "Panurge",
+								"email": "panurge@abbaye.example"
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "Only you",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": true,
+						"canDelegate": false,
+						"canForward": true
+					},
+					"lede": "Shared alias on abbaye.example. Everyone on it receives a copy of its mail and can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "shared",
+					"primaryBlockNote": "Shared addresses can't be your primary address."
+				},
+				{
+					"row": {
+						"id": "a-shared-unknown",
+						"sharedAliasId": "al-missing",
+						"email": "ghost@abbaye.example",
+						"localPart": "ghost",
+						"domain": "abbaye.example",
+						"customDomainId": "dom-live",
+						"title": "ghost",
+						"kind": "shared",
+						"ownerAccountId": "acct-me",
+						"people": [],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": true,
+						"canDelegate": false,
+						"canForward": true
+					},
+					"lede": "Shared alias on abbaye.example. Everyone on it receives a copy of its mail and can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "shared",
+					"primaryBlockNote": "Shared addresses can't be your primary address."
+				},
+				{
+					"row": {
+						"id": "a-shared-platform",
+						"sharedAliasId": "al-3",
+						"email": "family@thelemail.com",
+						"localPart": "family",
+						"domain": "thelemail.com",
+						"customDomainId": null,
+						"title": "Family",
+						"kind": "shared",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Zoe",
+								"email": "zoe@thelemail.com"
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "1 person",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": true,
+						"canRemove": true,
+						"canManagePeople": true,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "Shared alias on thelemail.com. Everyone on it receives a copy of its mail and can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "shared",
+					"primaryBlockNote": "Shared addresses can't be your primary address."
+				},
+				{
+					"row": {
+						"id": "a-routing",
+						"sharedAliasId": null,
+						"email": "f@routing.example",
+						"localPart": "f",
+						"domain": "routing.example",
+						"customDomainId": "dom-routing",
+						"title": "f",
+						"kind": "alias",
+						"ownerAccountId": "acct-me",
+						"people": [
+							{
+								"accountId": "acct-me",
+								"name": "Another member",
+								"email": ""
+							}
+						],
+						"isPrimary": false,
+						"isMine": false,
+						"isOwnPersonal": false,
+						"rotationRequired": false,
+						"health": "live",
+						"usedBy": "Another member",
+						"signerSummary": "",
+						"forwardSummary": "",
+						"pendingSummary": "",
+						"canPromote": false,
+						"canRename": false,
+						"canRemove": true,
+						"canManagePeople": false,
+						"canDelegate": false,
+						"canForward": false
+					},
+					"lede": "An alias on routing.example that belongs to Another member. It lands in their mailbox and only they can write from it.",
+					"setupBlockedNote": null,
+					"primaryBlock": "not_mine",
+					"primaryBlockNote": null
+				}
+			],
+			"groups": [
+				{
+					"domain": "abbaye.example",
+					"ownDomain": true,
+					"badge": "Live",
+					"badgeTone": "brand",
+					"count": "8 addresses",
+					"rows": [
+						{
+							"id": "a-suspended",
+							"sharedAliasId": null,
+							"email": "b@abbaye.example",
+							"localPart": "b",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "b",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Another member",
+									"email": ""
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "suspended",
+							"usedBy": "Another member",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-shared-unknown",
+							"sharedAliasId": "al-missing",
+							"email": "ghost@abbaye.example",
+							"localPart": "ghost",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "ghost",
+							"kind": "shared",
+							"ownerAccountId": "acct-me",
+							"people": [],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": true,
+							"canDelegate": false,
+							"canForward": true
+						},
+						{
+							"id": "a-own-alias",
+							"sharedAliasId": null,
+							"email": "hello@abbaye.example",
+							"localPart": "hello",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "hello",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Another member",
+									"email": ""
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "Another member",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-other-alias",
+							"sharedAliasId": null,
+							"email": "panurge@abbaye.example",
+							"localPart": "panurge",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "Panurge",
+							"kind": "alias",
+							"ownerAccountId": "acct-other",
+							"people": [
+								{
+									"accountId": "acct-other",
+									"name": "Panurge",
+									"email": ""
+								}
+							],
+							"isPrimary": false,
+							"isMine": true,
+							"isOwnPersonal": true,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "You",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": true,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": true,
+							"canForward": true
+						},
+						{
+							"id": "a-shared",
+							"sharedAliasId": "al-1",
+							"email": "support@abbaye.example",
+							"localPart": "support",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "Support",
+							"kind": "shared",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe",
+									"email": "zoe@abbaye.example"
+								},
+								{
+									"accountId": "acct-other",
+									"name": "panurge@abbaye.example",
+									"email": "panurge@abbaye.example"
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": true,
+							"health": "live",
+							"usedBy": "You and 1 other",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": true,
+							"canDelegate": false,
+							"canForward": true
+						},
+						{
+							"id": "a-shared-by-address",
+							"sharedAliasId": "al-2",
+							"email": "team@abbaye.example",
+							"localPart": "team",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "team",
+							"kind": "shared",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-other",
+									"name": "Panurge",
+									"email": "panurge@abbaye.example"
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "Only you",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": true,
+							"canDelegate": false,
+							"canForward": true
+						},
+						{
+							"id": "a-stranger",
+							"sharedAliasId": null,
+							"email": "who@abbaye.example",
+							"localPart": "who",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "who",
+							"kind": "alias",
+							"ownerAccountId": "acct-stranger",
+							"people": [
+								{
+									"accountId": "acct-stranger",
+									"name": "Another member",
+									"email": ""
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "Another member",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-own-primary",
+							"sharedAliasId": null,
+							"email": "zoe@abbaye.example",
+							"localPart": "zoe",
+							"domain": "abbaye.example",
+							"customDomainId": "dom-live",
+							"title": "zoe",
+							"kind": "mailbox",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Another member",
+									"email": ""
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "Another member",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						}
+					]
+				},
+				{
+					"domain": "dormant.example",
+					"ownDomain": true,
+					"badge": "Paused",
+					"badgeTone": "warning",
+					"count": "1 address",
+					"rows": [
+						{
+							"id": "a-dormant",
+							"sharedAliasId": null,
+							"email": "a@dormant.example",
+							"localPart": "a",
+							"domain": "dormant.example",
+							"customDomainId": "dom-dormant",
+							"title": "a",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Another member",
+									"email": ""
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "paused",
+							"usedBy": "Another member",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						}
+					]
+				},
+				{
+					"domain": "lapsing.example",
+					"ownDomain": true,
+					"badge": "Ownership record missing",
+					"badgeTone": "warning",
+					"count": "1 address",
+					"rows": [
+						{
+							"id": "a-lapsing",
+							"sharedAliasId": null,
+							"email": "d@lapsing.example",
+							"localPart": "d",
+							"domain": "lapsing.example",
+							"customDomainId": "dom-lapsing",
+							"title": "d",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Another member",
+									"email": ""
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "lapsing",
+							"usedBy": "Another member",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						}
+					]
+				},
+				{
+					"domain": "routing.example",
+					"ownDomain": true,
+					"badge": "Not receiving mail",
+					"badgeTone": "warning",
+					"count": "1 address",
+					"rows": [
+						{
+							"id": "a-routing",
+							"sharedAliasId": null,
+							"email": "f@routing.example",
+							"localPart": "f",
+							"domain": "routing.example",
+							"customDomainId": "dom-routing",
+							"title": "f",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Another member",
+									"email": ""
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "Another member",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						}
+					]
+				},
+				{
+					"domain": "sending.example",
+					"ownDomain": true,
+					"badge": "Not receiving mail",
+					"badgeTone": "warning",
+					"count": "1 address",
+					"rows": [
+						{
+							"id": "a-sending",
+							"sharedAliasId": null,
+							"email": "c@sending.example",
+							"localPart": "c",
+							"domain": "sending.example",
+							"customDomainId": "dom-sending",
+							"title": "c",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Another member",
+									"email": ""
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "sending_off",
+							"usedBy": "Another member",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						}
+					]
+				},
+				{
+					"domain": "temail.org and thelemail.com",
+					"ownDomain": false,
+					"badge": "Included with your plan",
+					"badgeTone": "neutral",
+					"count": "5 addresses",
+					"rows": [
+						{
+							"id": "a-abuse",
+							"sharedAliasId": null,
+							"email": "abuse@temail.org",
+							"localPart": "abuse",
+							"domain": "temail.org",
+							"customDomainId": null,
+							"title": "abuse",
+							"kind": "mailbox",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Another member",
+									"email": ""
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "Another member",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-shared-platform",
+							"sharedAliasId": "al-3",
+							"email": "family@thelemail.com",
+							"localPart": "family",
+							"domain": "thelemail.com",
+							"customDomainId": null,
+							"title": "Family",
+							"kind": "shared",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Zoe",
+									"email": "zoe@thelemail.com"
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "1 person",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": true,
+							"canRemove": true,
+							"canManagePeople": true,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-named",
+							"sharedAliasId": null,
+							"email": "named@thelemail.com",
+							"localPart": "named",
+							"domain": "thelemail.com",
+							"customDomainId": null,
+							"title": "Zoe Named",
+							"kind": "mailbox",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Another member",
+									"email": ""
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "Another member",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-temail",
+							"sharedAliasId": null,
+							"email": "zoe@temail.org",
+							"localPart": "zoe",
+							"domain": "temail.org",
+							"customDomainId": null,
+							"title": "zoe",
+							"kind": "mailbox",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Another member",
+									"email": ""
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "Another member",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						},
+						{
+							"id": "a-primary",
+							"sharedAliasId": null,
+							"email": "zoe@thelemail.com",
+							"localPart": "zoe",
+							"domain": "thelemail.com",
+							"customDomainId": null,
+							"title": "zoe",
+							"kind": "mailbox",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Another member",
+									"email": ""
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "Another member",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": false,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						}
+					]
+				},
+				{
+					"domain": "gone.example",
+					"ownDomain": true,
+					"count": "1 address",
+					"rows": [
+						{
+							"id": "a-missing",
+							"sharedAliasId": null,
+							"email": "e@gone.example",
+							"localPart": "e",
+							"domain": "gone.example",
+							"customDomainId": "dom-gone",
+							"title": "e",
+							"kind": "alias",
+							"ownerAccountId": "acct-me",
+							"people": [
+								{
+									"accountId": "acct-me",
+									"name": "Another member",
+									"email": ""
+								}
+							],
+							"isPrimary": false,
+							"isMine": false,
+							"isOwnPersonal": false,
+							"rotationRequired": false,
+							"health": "live",
+							"usedBy": "Another member",
+							"signerSummary": "",
+							"forwardSummary": "",
+							"pendingSummary": "",
+							"canPromote": false,
+							"canRename": false,
+							"canRemove": true,
+							"canManagePeople": false,
+							"canDelegate": false,
+							"canForward": false
+						}
+					]
+				}
+			]
+		}
+	],
+	"health": [
+		{
+			"address": "a-primary",
+			"health": "live"
+		},
+		{
+			"address": "a-temail",
+			"health": "live"
+		},
+		{
+			"address": "a-abuse",
+			"health": "live"
+		},
+		{
+			"address": "a-named",
+			"health": "live"
+		},
+		{
+			"address": "a-own-alias",
+			"health": "live"
+		},
+		{
+			"address": "a-own-primary",
+			"health": "live"
+		},
+		{
+			"address": "a-other-alias",
+			"health": "live"
+		},
+		{
+			"address": "a-stranger",
+			"health": "live"
+		},
+		{
+			"address": "a-dormant",
+			"health": "paused"
+		},
+		{
+			"address": "a-suspended",
+			"health": "suspended"
+		},
+		{
+			"address": "a-sending",
+			"health": "sending_off"
+		},
+		{
+			"address": "a-lapsing",
+			"health": "lapsing"
+		},
+		{
+			"address": "a-missing",
+			"health": "live"
+		},
+		{
+			"address": "a-shared",
+			"health": "live"
+		},
+		{
+			"address": "a-shared-by-address",
+			"health": "live"
+		},
+		{
+			"address": "a-shared-unknown",
+			"health": "live"
+		},
+		{
+			"address": "a-shared-platform",
+			"health": "live"
+		},
+		{
+			"address": "a-routing",
+			"health": "live"
+		}
+	],
+	"domainCases": [
+		{
+			"id": "dom-live",
+			"canSend": true,
+			"usable": true,
+			"inboundLive": true,
+			"ownershipLapsing": false,
+			"resumeStep": "done",
+			"badge": {
+				"state": "live",
+				"label": "Live",
+				"kind": "success"
+			}
+		},
+		{
+			"id": "dom-dormant",
+			"canSend": false,
+			"usable": false,
+			"inboundLive": false,
+			"ownershipLapsing": false,
+			"resumeStep": "done",
+			"badge": {
+				"state": "paused",
+				"label": "Paused",
+				"kind": "warning"
+			}
+		},
+		{
+			"id": "dom-sending",
+			"canSend": false,
+			"usable": false,
+			"inboundLive": false,
+			"ownershipLapsing": false,
+			"resumeStep": "sending",
+			"badge": {
+				"state": "not_receiving",
+				"label": "Not receiving mail",
+				"kind": "warning"
+			}
+		},
+		{
+			"id": "dom-lapsing",
+			"canSend": true,
+			"usable": false,
+			"inboundLive": true,
+			"ownershipLapsing": true,
+			"resumeStep": "ownership",
+			"badge": {
+				"state": "lapsing",
+				"label": "Ownership record missing",
+				"kind": "warning"
+			}
+		},
+		{
+			"id": "dom-routing",
+			"canSend": true,
+			"usable": true,
+			"inboundLive": false,
+			"ownershipLapsing": false,
+			"resumeStep": "recipients",
+			"badge": {
+				"state": "ready",
+				"label": "Ready to send",
+				"kind": "info"
+			}
+		},
+		{
+			"id": "dom-pending",
+			"canSend": false,
+			"usable": false,
+			"inboundLive": false,
+			"ownershipLapsing": false,
+			"resumeStep": "ownership",
+			"badge": {
+				"state": "not_started",
+				"label": "Not started",
+				"kind": "neutral"
+			}
+		},
+		{
+			"id": "dom-check",
+			"canSend": true,
+			"usable": true,
+			"inboundLive": false,
+			"ownershipLapsing": false,
+			"resumeStep": "routing",
+			"badge": {
+				"state": "verifying",
+				"label": "Verifying MX",
+				"kind": "info"
+			}
+		},
+		{
+			"id": "dom-expired",
+			"canSend": true,
+			"usable": true,
+			"inboundLive": false,
+			"ownershipLapsing": false,
+			"resumeStep": "routing",
+			"badge": {
+				"state": "expired",
+				"label": "Check expired",
+				"kind": "warning"
+			}
+		},
+		{
+			"id": "dom-failed",
+			"canSend": false,
+			"usable": false,
+			"inboundLive": false,
+			"ownershipLapsing": false,
+			"resumeStep": "sending",
+			"badge": {
+				"state": "failed",
+				"label": "Needs attention",
+				"kind": "warning"
+			}
+		},
+		{
+			"id": "dom-owned",
+			"canSend": false,
+			"usable": false,
+			"inboundLive": false,
+			"ownershipLapsing": false,
+			"resumeStep": "sending",
+			"badge": {
+				"state": "owned",
+				"label": "Ownership verified",
+				"kind": "info"
+			}
+		},
+		{
+			"id": "dom-ready",
+			"canSend": true,
+			"usable": true,
+			"inboundLive": false,
+			"ownershipLapsing": false,
+			"resumeStep": "recipients",
+			"badge": {
+				"state": "ready",
+				"label": "Ready to send",
+				"kind": "info"
+			}
+		},
+		{
+			"id": "dom-noreceive",
+			"canSend": false,
+			"usable": false,
+			"inboundLive": false,
+			"ownershipLapsing": false,
+			"resumeStep": "sending",
+			"badge": {
+				"state": "not_receiving",
+				"label": "Not receiving mail",
+				"kind": "warning"
+			}
+		}
+	],
+	"plans": [
+		{
+			"code": null,
+			"used": false,
+			"note": null
+		},
+		{
+			"code": null,
+			"used": true,
+			"note": null
+		},
+		{
+			"code": "free",
+			"used": false,
+			"note": null
+		},
+		{
+			"code": "free",
+			"used": true,
+			"note": null
+		},
+		{
+			"code": "free_family",
+			"used": false,
+			"note": "Your plan includes one shared alias on thelemail.com."
+		},
+		{
+			"code": "free_family",
+			"used": true,
+			"note": "Your plan includes one shared alias on thelemail.com, and it is in use."
+		},
+		{
+			"code": "personal",
+			"used": false,
+			"note": "Unlimited aliases on any domain you own."
+		},
+		{
+			"code": "personal",
+			"used": true,
+			"note": "Unlimited aliases on any domain you own."
+		},
+		{
+			"code": "personal_plus",
+			"used": false,
+			"note": "Unlimited aliases on any domain you own."
+		},
+		{
+			"code": "personal_plus",
+			"used": true,
+			"note": "Unlimited aliases on any domain you own."
+		},
+		{
+			"code": "family",
+			"used": false,
+			"note": "Unlimited aliases on any domain you own. Your plan also includes one shared alias on thelemail.com."
+		},
+		{
+			"code": "family",
+			"used": true,
+			"note": "Unlimited aliases on any domain you own. Your plan includes one shared alias on thelemail.com, and it is in use."
+		},
+		{
+			"code": "family_plus",
+			"used": false,
+			"note": "Unlimited aliases on any domain you own. Your plan also includes one shared alias on thelemail.com."
+		},
+		{
+			"code": "family_plus",
+			"used": true,
+			"note": "Unlimited aliases on any domain you own. Your plan includes one shared alias on thelemail.com, and it is in use."
+		},
+		{
+			"code": "team",
+			"used": false,
+			"note": "Unlimited aliases on any domain you own. Your plan also includes one shared alias on thelemail.com."
+		},
+		{
+			"code": "team",
+			"used": true,
+			"note": "Unlimited aliases on any domain you own. Your plan includes one shared alias on thelemail.com, and it is in use."
+		},
+		{
+			"code": "business",
+			"used": false,
+			"note": "Unlimited aliases on any domain you own. Your plan also includes one shared alias on thelemail.com."
+		},
+		{
+			"code": "business",
+			"used": true,
+			"note": "Unlimited aliases on any domain you own. Your plan includes one shared alias on thelemail.com, and it is in use."
+		}
+	],
+	"initials": [
+		{
+			"fullName": "Zoe Calloway",
+			"email": "zoe@thelemail.com",
+			"initials": "ZC"
+		},
+		{
+			"fullName": "",
+			"email": "zoe.calloway@thelemail.com",
+			"initials": "ZC"
+		},
+		{
+			"fullName": "",
+			"email": "zoe@thelemail.com",
+			"initials": "ZT"
+		},
+		{
+			"fullName": "  ",
+			"email": "x",
+			"initials": ""
+		},
+		{
+			"fullName": "Émile",
+			"email": "",
+			"initials": "É"
+		},
+		{
+			"fullName": "",
+			"email": "",
+			"initials": ""
+		},
+		{
+			"fullName": "a",
+			"email": "",
+			"initials": "A"
+		}
+	],
+	"localParts": [
+		{
+			"value": "support",
+			"valid": true
+		},
+		{
+			"value": "a",
+			"valid": true
+		},
+		{
+			"value": "a.b",
+			"valid": true
+		},
+		{
+			"value": "a-b_c",
+			"valid": true
+		},
+		{
+			"value": ".a",
+			"valid": false
+		},
+		{
+			"value": "a.",
+			"valid": false
+		},
+		{
+			"value": "-a",
+			"valid": false
+		},
+		{
+			"value": "a b",
+			"valid": false
+		},
+		{
+			"value": " padded ",
+			"valid": true
+		},
+		{
+			"value": "ÜBER",
+			"valid": false
+		},
+		{
+			"value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"valid": true
+		},
+		{
+			"value": "",
+			"valid": false
+		},
+		{
+			"value": "A1",
+			"valid": true
+		}
+	]
+}

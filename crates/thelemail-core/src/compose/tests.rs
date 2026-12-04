@@ -304,6 +304,7 @@ fn address(a: &WireAddress) -> AccountAddress {
         is_primary: a.is_primary,
         shared_alias_id: a.shared_alias_id.clone(),
         suspended: false,
+        ..Default::default()
     }
 }
 
@@ -605,6 +606,7 @@ fn identity_options_fall_back_to_the_account_and_hide_suspended_addresses() {
             is_primary: true,
             shared_alias_id: None,
             suspended: false,
+            ..Default::default()
         },
         AccountAddress {
             id: "a2".into(),
@@ -614,6 +616,7 @@ fn identity_options_fall_back_to_the_account_and_hide_suspended_addresses() {
             is_primary: false,
             shared_alias_id: None,
             suspended: true,
+            ..Default::default()
         },
     ];
     let options = super::identities::identity_options(&list, None, "orla@thelemail.test");
@@ -634,6 +637,7 @@ fn own(id: &str, shared: bool, suspended: bool) -> AccountAddress {
         is_primary: false,
         shared_alias_id: None,
         suspended,
+        ..Default::default()
     }
 }
 

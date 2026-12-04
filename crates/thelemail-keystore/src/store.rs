@@ -185,6 +185,17 @@ struct Endorsement {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
+struct Rebuilt {
+    #[serde(default)]
+    unchanged: bool,
+    #[serde(default)]
+    public_key: Option<String>,
+    #[serde(default)]
+    encrypted_private_key: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct PreparedRotation {
     public_key_armored: String,
     encrypted_private_key: String,
@@ -257,6 +268,8 @@ struct GeneratedAlias {
     public_key_armored: String,
     fingerprint_hex: String,
     grants: HashMap<String, String>,
+    #[serde(default)]
+    profile_reason: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -1480,14 +1493,52 @@ impl Keystore {
             public_key_armored: generated.public_key_armored,
             key_fingerprint_hex: generated.fingerprint_hex,
             grants,
+            classic_until_all_post_quantum: generated.profile_reason.as_deref()
+                == Some("recipient_not_pq"),
         }
     }
 
-    pub fn commit_reformatted_key(&self, args: CommitReformattedKeyArgs) -> PlainOkResponse {
+    pub fn reformat_key_with_uids(
+        &self,
+        args: ReformatKeyWithUidsArgs,
+    ) -> ReformatKeyWithUidsResponse {
         if !self.unlocked(&args.account_id) {
-            return PlainOkResponse::err("locked");
+            return ReformatKeyWithUidsResponse::Err("locked");
         }
-        PlainOkResponse::err("invalid")
+        if args.emails.iter().all(|e| e.trim().is_empty()) {
+            return ReformatKeyWithUidsResponse::Err("no_emails");
+        }
+        if args.history_events.is_empty() {
+            return ReformatKeyWithUidsResponse::Err("no_history");
+        }
+        let rebuilt = trust::<Rebuilt>(
+            Family::Session,
+            &json!({
+                "op": "rebuild",
+                "accountId": args.account_id,
+                "scope": args.scope,
+                "emails": args.emails,
+                "historyEvents": args.history_events,
+            }),
+        );
+        match rebuilt {
+            Ok(Rebuilt {
+                unchanged: true, ..
+            }) => ReformatKeyWithUidsResponse::Unchanged,
+            Ok(Rebuilt {
+                public_key: Some(public_key_armored),
+                encrypted_private_key: Some(encrypted_private_key),
+                ..
+            }) => ReformatKeyWithUidsResponse::Rebuilt {
+                public_key_armored,
+                encrypted_private_key,
+            },
+            Ok(_) => ReformatKeyWithUidsResponse::Err("unknown"),
+            Err(_) if !self.unlocked(&args.account_id) => {
+                ReformatKeyWithUidsResponse::Err("locked")
+            }
+            Err(_) => ReformatKeyWithUidsResponse::Err("unknown"),
+        }
     }
 
     pub fn abandon(&self, operation_id: &str) {

@@ -13,7 +13,8 @@ use crate::{Core, CoreEvent};
 #[derive(Default)]
 pub struct Addresses {
     store: Store<Vec<AccountAddress>>,
-    members: Mutex<HashMap<String, HashMap<String, Vec<AliasMember>>>>,
+    shared: Mutex<HashMap<String, Vec<SharedAlias>>>,
+    settings: Store<manage::AddressSettings>,
 }
 
 impl Addresses {
@@ -27,46 +28,66 @@ impl Addresses {
         alias_id: &str,
         member_account_id: &str,
     ) -> Option<AliasMember> {
-        self.members
+        self.shared
             .lock()
-            .expect("alias members")
+            .expect("shared aliases")
             .get(account_id)?
-            .get(alias_id)?
+            .iter()
+            .find(|a| a.id == alias_id)?
+            .members
             .iter()
             .find(|m| m.account_id == member_account_id)
             .cloned()
     }
 
-    fn keep_members(&self, account_id: &str, shared: &[SharedAlias]) {
-        let members = shared
-            .iter()
-            .map(|a| (a.id.clone(), a.members.clone()))
-            .collect();
-        self.members
+    pub fn my_shared_aliases(&self, account_id: &str) -> Vec<SharedAlias> {
+        self.shared
             .lock()
-            .expect("alias members")
-            .insert(account_id.to_owned(), members);
+            .expect("shared aliases")
+            .get(account_id)
+            .cloned()
+            .unwrap_or_default()
+    }
+
+    pub fn settings(&self, account_id: &str) -> Resource<manage::AddressSettings, ApiError> {
+        self.settings.get(account_id)
+    }
+
+    fn keep_shared(&self, account_id: &str, shared: &[SharedAlias]) {
+        self.shared
+            .lock()
+            .expect("shared aliases")
+            .insert(account_id.to_owned(), shared.to_vec());
     }
 
     pub fn forget(&self, account_id: &str) {
         self.store.forget(account_id);
-        self.members
+        self.settings.forget(account_id);
+        self.shared
             .lock()
-            .expect("alias members")
+            .expect("shared aliases")
             .remove(account_id);
     }
 
     pub fn forget_all(&self) {
         self.store.forget_all();
-        self.members.lock().expect("alias members").clear();
+        self.settings.forget_all();
+        self.shared.lock().expect("shared aliases").clear();
     }
 }
 
-pub(crate) fn merge(own: Vec<WireAddress>, shared: Vec<SharedAlias>) -> Vec<AccountAddress> {
+pub(crate) fn merge(
+    account_id: &str,
+    own: Vec<WireAddress>,
+    shared: Vec<SharedAlias>,
+) -> Vec<AccountAddress> {
     own.into_iter()
         .map(|a| AccountAddress {
             id: a.id,
+            account_id: a.account_id,
             email: a.email,
+            local_part: a.local_part,
+            custom_domain_id: a.custom_domain_id,
             name: a.name,
             shared: a.shared,
             is_primary: a.is_primary,
@@ -75,7 +96,10 @@ pub(crate) fn merge(own: Vec<WireAddress>, shared: Vec<SharedAlias>) -> Vec<Acco
         })
         .chain(shared.into_iter().map(|a| AccountAddress {
             id: a.address_id,
+            account_id: account_id.to_owned(),
             email: a.email,
+            local_part: a.local_part,
+            custom_domain_id: a.custom_domain_id,
             name: Some(a.name),
             shared: true,
             is_primary: false,
@@ -95,8 +119,8 @@ pub async fn load(core: &Arc<Core>, account_id: &str) {
                 addresses::list_shared(core.api(), account_id),
             );
             let shared = shared.unwrap_or_default();
-            core.addresses().keep_members(account_id, &shared);
-            Ok(merge(own?, shared))
+            core.addresses().keep_shared(account_id, &shared);
+            Ok(merge(account_id, own?, shared))
         })
         .await;
     if matches!(loaded, Some(Loaded::Changed)) {
@@ -104,7 +128,13 @@ pub async fn load(core: &Arc<Core>, account_id: &str) {
             account_id: account_id.to_owned(),
         });
     }
+    if let Some(list) = core.addresses().get(account_id).data() {
+        crate::uid_sync::spawn(core, account_id, list);
+    }
 }
+
+pub mod manage;
+pub mod model;
 
 #[cfg(test)]
 mod tests;

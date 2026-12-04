@@ -40,3 +40,7 @@ macro_rules! wire_enum {
 }
 
 pub(crate) use wire_enum;
+
+pub(crate) fn segment(value: &str) -> String {
+    url::form_urlencoded::byte_serialize(value.as_bytes()).collect()
+}

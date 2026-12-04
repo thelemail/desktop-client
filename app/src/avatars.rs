@@ -91,3 +91,24 @@ pub fn own_avatar(
     let picture = lookup.image().map(|i| Picture::Photo(image(cx, i)));
     Avatar::of(id, who).picture(picture).label(who.from.clone())
 }
+
+pub fn person_avatar(
+    cx: &mut App,
+    id: impl Into<ElementId>,
+    account_id: &str,
+    name: &str,
+    email: &str,
+    initials: &str,
+) -> Avatar {
+    let mut who = sender(name, email, None);
+    who.initials = initials.to_owned();
+    let lookup = cx
+        .global::<Services>()
+        .core()
+        .avatars()
+        .person(account_id, email);
+    let picture = lookup.image().map(|i| Picture::Photo(image(cx, i)));
+    Avatar::of(id, &who)
+        .picture(picture)
+        .label(who.from.clone())
+}

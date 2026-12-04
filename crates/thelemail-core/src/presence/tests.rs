@@ -15,6 +15,7 @@ fn member(account: &str, email: &str, full_name: &str) -> AliasMember {
         account_id: account.into(),
         email: email.into(),
         full_name: full_name.into(),
+        ..Default::default()
     }
 }
 

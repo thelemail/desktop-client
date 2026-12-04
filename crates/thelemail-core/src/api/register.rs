@@ -90,15 +90,17 @@ pub async fn platform_domains(api: Api<'_>) -> Result<PlatformDomains, ApiError>
 pub async fn address_available(
     api: Api<'_>,
     local_part: &str,
-    session: &str,
+    session: Option<&str>,
 ) -> Result<bool, ApiError> {
     let path = format!(
         "/v1/auth/address-available?localPart={}",
         url::form_urlencoded::byte_serialize(local_part.as_bytes()).collect::<String>()
     );
-    let reply: Availability = api
-        .public(Call::get(path).header(SIGNUP_SESSION, session))
-        .await?;
+    let call = match session {
+        Some(session) => Call::get(path).header(SIGNUP_SESSION, session),
+        None => Call::get(path),
+    };
+    let reply: Availability = api.public(call).await?;
     Ok(reply.available)
 }
 

@@ -11,6 +11,7 @@ pub mod compose;
 pub mod contact_keys;
 pub mod counts;
 pub mod directory;
+pub mod domains;
 pub mod drafts;
 pub mod guard;
 pub mod ids;
@@ -46,6 +47,7 @@ pub mod signin;
 pub(crate) mod stub;
 pub mod time_presets;
 pub mod trust;
+pub mod uid_sync;
 pub mod updates;
 pub mod webview_import;
 

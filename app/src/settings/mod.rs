@@ -1,3 +1,4 @@
+pub mod addresses;
 pub mod ceremony;
 pub mod data;
 pub mod profile;
@@ -33,7 +34,7 @@ use self::data::{Group, domain_of, groups, label, nav_section};
 use crate::bridge::{Hub, HubEvent};
 use crate::nav::navigator;
 use crate::offline_scope::{self, OfflineSection};
-use crate::router::{AccountPage, Route, SettingsSection};
+use crate::router::{AccountPage, LifecyclePage, Route, SettingsSection};
 use crate::services::Services;
 
 const NAV_WIDTH: f32 = 250.0;
@@ -52,6 +53,8 @@ pub struct Settings {
     offline: Option<Entity<OfflineSection>>,
     security: Option<Entity<security::Security>>,
     profile: Option<Entity<profile::Profile>>,
+    addresses: Option<Entity<addresses::Addresses>>,
+    address: Option<Entity<addresses::Detail>>,
     ceremonies: Entity<CeremonyHost>,
     failures_seen: u64,
     runtime: tokio::runtime::Handle,
@@ -120,6 +123,8 @@ impl Settings {
             offline: None,
             security: None,
             profile: None,
+            addresses: None,
+            address: None,
             ceremonies,
             failures_seen,
             runtime,
@@ -170,6 +175,69 @@ impl Settings {
             let route = nav.mail_route(slot);
             nav.push(route, cx);
         });
+    }
+
+    fn address_ctx(&self, cx: &mut Context<Self>) -> addresses::Ctx {
+        let open = cx.weak_entity();
+        let slot = self.slot;
+        addresses::Ctx {
+            account_id: self.account_id.clone(),
+            host: self.ceremonies.clone(),
+            open: std::rc::Rc::new(move |section, cx| {
+                let _ = open.update(cx, |this, cx| this.open(section, cx));
+            }),
+            upgrade: std::rc::Rc::new(move |cx| {
+                navigator(cx).update(cx, |nav, cx| {
+                    nav.push(
+                        Route::Account {
+                            slot,
+                            page: AccountPage::Lifecycle(LifecyclePage::BillingChoose),
+                        },
+                        cx,
+                    )
+                });
+            }),
+        }
+    }
+
+    fn title(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
+        let SettingsSection::Address(id) = &self.section else {
+            return div().child(label(&self.section)).into_any_element();
+        };
+        let email = addresses::current(cx, &self.account_id)
+            .and_then(|view| view.row(id))
+            .map(|row| row.email);
+        let back = cx.weak_entity();
+        div()
+            .flex()
+            .items_center()
+            .gap(px(6.0))
+            .min_w_0()
+            .child(
+                Link::new("settings-address-crumb", m::settings_address_breadcrumb())
+                    .quiet()
+                    .theme(theme)
+                    .on_click(move |_, _, cx| {
+                        let _ =
+                            back.update(cx, |this, cx| this.open(SettingsSection::Addresses, cx));
+                    }),
+            )
+            .when_some(email, |el, email| {
+                el.child(
+                    div()
+                        .text_color(theme.color(ColorToken::FgFaint))
+                        .child("/"),
+                )
+                .child(
+                    div()
+                        .min_w_0()
+                        .overflow_hidden()
+                        .text_ellipsis()
+                        .whitespace_nowrap()
+                        .child(email),
+                )
+            })
+            .into_any_element()
     }
 
     fn email(&self, cx: &App) -> String {
@@ -230,6 +298,29 @@ impl Settings {
                     None => {
                         let section = offline_scope::new(self.account_id.clone(), cx);
                         self.offline = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
+            SettingsSection::Addresses => {
+                let section = match &self.addresses {
+                    Some(section) => section.clone(),
+                    None => {
+                        let section = addresses::new(self.address_ctx(cx), window, cx);
+                        self.addresses = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
+            SettingsSection::Address(id) => {
+                let id = id.clone();
+                let section = match &self.address {
+                    Some(section) if section.read(cx).is_for(&id) => section.clone(),
+                    _ => {
+                        let section = addresses::detail(self.address_ctx(cx), id, window, cx);
+                        self.address = Some(section.clone());
                         section
                     }
                 };
@@ -443,6 +534,7 @@ impl Render for Settings {
         let nav = self.nav(narrow, theme, cx);
         let status = self.status(compact, theme, cx);
         let body = self.body(window, cx);
+        let title = self.title(theme, cx);
         let handle = self
             .scrolls
             .entry(self.section.clone())
@@ -473,7 +565,7 @@ impl Render for Settings {
                     .text_size(px(15.0 * FONT_SANS.size_adjust))
                     .font_weight(FontWeight(550.0))
                     .text_color(theme.color(ColorToken::FgStrong))
-                    .child(label(&self.section)),
+                    .child(title),
             )
             .child(status);
         let pad_x = if compact { 14.0 } else { CONTENT_PAD_X };

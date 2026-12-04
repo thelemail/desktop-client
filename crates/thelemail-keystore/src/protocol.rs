@@ -677,6 +677,8 @@ pub enum CreateAliasKeyResponse {
         #[serde(rename = "keyFingerprintHex")]
         key_fingerprint_hex: String,
         grants: Vec<CreatedAliasKeyGrant>,
+        #[serde(rename = "classicUntilAllPostQuantum")]
+        classic_until_all_post_quantum: bool,
     },
     Err {
         ok: bool,
@@ -690,11 +692,22 @@ impl CreateAliasKeyResponse {
     }
 }
 
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct CommitReformattedKeyArgs {
+#[derive(Debug, Clone)]
+pub struct ReformatKeyWithUidsArgs {
     pub account_id: String,
-    pub encrypted_private_key: String,
+    pub scope: String,
+    pub emails: Vec<String>,
+    pub history_events: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ReformatKeyWithUidsResponse {
+    Unchanged,
+    Rebuilt {
+        public_key_armored: String,
+        encrypted_private_key: String,
+    },
+    Err(&'static str),
 }
 
 #[derive(Debug, Serialize, Deserialize)]

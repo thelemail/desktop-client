@@ -134,6 +134,7 @@ fn contacts_rank_by_count_then_recency_and_skip_own_addresses() {
             is_primary: false,
             shared_alias_id: Some("s1".into()),
             suspended: false,
+            ..Default::default()
         }],
     );
     let ranked = rank(&received, &sent, &own);

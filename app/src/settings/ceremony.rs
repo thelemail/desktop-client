@@ -18,6 +18,7 @@ pub enum Kind {
     Recovery,
     Keys,
     ImportKey,
+    Alias,
 }
 
 impl Kind {
@@ -29,6 +30,7 @@ impl Kind {
             Self::Recovery => Some(m::store_ceremony_done_recovery()),
             Self::Keys => Some(m::store_ceremony_done_keys()),
             Self::ImportKey => None,
+            Self::Alias => Some(m::store_ceremony_done_alias()),
         }
     }
 }
