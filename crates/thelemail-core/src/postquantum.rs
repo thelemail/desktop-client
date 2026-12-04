@@ -32,6 +32,7 @@ struct AddKey<'a> {
 }
 
 pub async fn activate(core: &Arc<Core>, account_id: &str) -> Activation {
+    let _guard = crate::account_keys::key_lock(account_id).await;
     let Ok(profile) = me::get(core.api(), account_id).await else {
         return Activation::Failed;
     };
