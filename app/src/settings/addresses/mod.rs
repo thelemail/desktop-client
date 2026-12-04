@@ -1,6 +1,11 @@
 mod alias;
 mod catch_all;
+mod delegation_ceremony;
+mod delegations;
 mod detail;
+mod forwarding;
+mod forwarding_ceremony;
+mod key_reveal;
 
 use std::rc::Rc;
 
@@ -63,6 +68,7 @@ pub(crate) fn load(cx: &App, account_id: &str) {
             account::load_billing(&core, &id),
             account::load_profile(&core, &id),
         );
+        addresses::delegates::load_for_view(&core, &id).await;
     });
 }
 
@@ -70,9 +76,10 @@ fn reload(cx: &App, account_id: &str) {
     let services = cx.global::<Services>();
     let core = services.core().clone();
     let id = account_id.to_owned();
-    services
-        .runtime()
-        .spawn(async move { manage::refresh(&core, &id).await });
+    services.runtime().spawn(async move {
+        manage::refresh(&core, &id).await;
+        addresses::delegates::load_for_view(&core, &id).await;
+    });
 }
 
 pub(crate) fn current(cx: &App, account_id: &str) -> Option<AddressView> {
@@ -171,6 +178,51 @@ pub(crate) fn chip(kind: AddressKind, size: f32, theme: Theme) -> gpui_kit::Div 
             .size(size * 0.47)
             .color(theme.color(ColorToken::Pine700)),
         )
+}
+
+fn summary_part(icon: IconName, line: String, color: ColorToken, theme: Theme) -> AnyElement {
+    div()
+        .flex()
+        .items_center()
+        .gap(px(5.0))
+        .child(Icon::hidden(icon).size(12.0).color(theme.color(color)))
+        .child(text(12.0, color, theme).child(line))
+        .into_any_element()
+}
+
+fn summary_line(row: &AddressRow, theme: Theme) -> Option<AnyElement> {
+    let mut parts = Vec::new();
+    if row.health == AddressHealth::Suspended {
+        parts.push(summary_part(
+            IconName::CircleExclamation,
+            m::settings_address_suspended_line(&row.domain),
+            ColorToken::Warning700,
+            theme,
+        ));
+    }
+    for (icon, line, color) in [
+        (IconName::Key, &row.signer_summary, ColorToken::FgMuted),
+        (IconName::Share, &row.forward_summary, ColorToken::FgMuted),
+        (IconName::Clock, &row.pending_summary, ColorToken::Info700),
+    ] {
+        if !line.is_empty() {
+            parts.push(summary_part(icon, line.clone(), color, theme));
+        }
+    }
+    if parts.is_empty() {
+        return None;
+    }
+    Some(
+        div()
+            .mt(px(4.0))
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap_x(px(14.0))
+            .gap_y(px(5.0))
+            .children(parts)
+            .into_any_element(),
+    )
 }
 
 pub(crate) fn row_badges(row: &AddressRow, shared: bool, theme: Theme) -> Vec<AnyElement> {
@@ -402,23 +454,7 @@ impl Addresses {
                             .children(row_badges(row, false, theme)),
                     )
                     .child(mono(12.0, ColorToken::FgMuted, theme).child(row.email.clone()))
-                    .when(row.health == AddressHealth::Suspended, |el| {
-                        el.child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .gap(px(5.0))
-                                .child(
-                                    Icon::hidden(IconName::CircleExclamation)
-                                        .size(12.0)
-                                        .color(theme.color(ColorToken::Warning700)),
-                                )
-                                .child(
-                                    text(12.0, ColorToken::Warning700, theme)
-                                        .child(m::settings_address_suspended_line(&row.domain)),
-                                ),
-                        )
-                    }),
+                    .when_some(summary_line(row, theme), |el, line| el.child(line)),
             );
         let people: Vec<AnyElement> = row
             .people
