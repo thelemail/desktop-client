@@ -24,7 +24,7 @@ const MEMORY_MAX: usize = 400;
 const MEMORY_KEEP: usize = 300;
 const DISK_MAX: usize = 2000;
 
-pub use normalize::EDGE;
+pub use normalize::{EDGE, UPLOAD_EDGE, UPLOAD_MAX, UploadError, upload_photo};
 
 #[derive(Debug, Clone)]
 pub struct AvatarImage {
