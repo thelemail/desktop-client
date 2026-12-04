@@ -1,5 +1,6 @@
 use thelemail_core::guard::encode_uri_component;
 use thelemail_core::notify::NotificationTarget;
+use thelemail_core::register::plans::Order;
 
 pub use thelemail_core::api::messages::Sort as MailSort;
 use thelemail_core::mailbox::query::collection_id;
@@ -354,13 +355,12 @@ pub enum LifecyclePage {
     Downgrade,
     DeletionPending,
     BillingChoose,
-    BillingStart,
     BillingReturn,
     BillingCancel,
 }
 
 impl LifecyclePage {
-    const ALL: [(&'static str, Self); 10] = [
+    const ALL: [(&'static str, Self); 9] = [
         ("lifecycle/suspended", Self::Suspended),
         ("lifecycle/expired", Self::Expired),
         ("lifecycle/restore", Self::Restore),
@@ -368,7 +368,6 @@ impl LifecyclePage {
         ("lifecycle/downgrade", Self::Downgrade),
         ("deletion-pending", Self::DeletionPending),
         ("billing/choose", Self::BillingChoose),
-        ("billing/start", Self::BillingStart),
         ("billing/return", Self::BillingReturn),
         ("billing/cancel", Self::BillingCancel),
     ];
@@ -399,6 +398,7 @@ pub enum AccountPage {
     },
     Settings(SettingsSection),
     Lifecycle(LifecyclePage),
+    Checkout(Option<Order>),
     Recovery {
         redirect: Option<String>,
     },
@@ -540,6 +540,16 @@ impl Route {
                     format!("/u/{slot}/settings/{}", section.path())
                 }
                 AccountPage::Lifecycle(page) => format!("/u/{slot}/{}", page.path()),
+                AccountPage::Checkout(order) => format!(
+                    "/u/{slot}/billing/start{}",
+                    query_string(
+                        order
+                            .iter()
+                            .flat_map(Order::query)
+                            .map(|(k, v)| format!("{k}={}", encode_uri_component(&v)))
+                            .collect()
+                    )
+                ),
                 AccountPage::Recovery { redirect } => {
                     format!("/u/{slot}/recovery{}", redirect_query(redirect))
                 }
@@ -625,6 +635,9 @@ impl Route {
                     }
                     ["settings", section @ ..] => {
                         AccountPage::Settings(SettingsSection::parse(section)?)
+                    }
+                    ["billing", "start"] => {
+                        AccountPage::Checkout(Order::from_query(|k| query.get(k)))
                     }
                     ["recovery"] => AccountPage::Recovery {
                         redirect: query.get("redirect").map(str::to_string),
@@ -861,6 +874,8 @@ mod tests {
             "/u/0/recovery",
             "/u/0/billing/choose",
             "/u/0/billing/start",
+            "/u/0/billing/start?plan=team&interval=month&type=business&seats=7",
+            "/u/0/billing/start?plan=personal_plus&interval=year&type=personal",
             "/u/0/billing/return",
             "/u/0/billing/cancel",
         ];
