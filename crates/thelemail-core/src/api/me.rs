@@ -1,4 +1,4 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use super::wire::wire_enum;
 use super::{Api, ApiError, Call};
@@ -112,6 +112,97 @@ pub async fn get(api: Api<'_>, account_id: &str) -> Result<Me, ApiError> {
     api.json(account_id, Call::get("/v1/me")).await
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct UpdateMe {
+    pub full_name: Option<String>,
+    pub default_reply: Option<Option<String>>,
+}
+
+impl UpdateMe {
+    pub fn is_empty(&self) -> bool {
+        self.full_name.is_none() && self.default_reply.is_none()
+    }
+}
+
+impl Serialize for UpdateMe {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeMap;
+        let mut map = s.serialize_map(None)?;
+        if let Some(name) = &self.full_name {
+            map.serialize_entry("fullName", name)?;
+        }
+        match &self.default_reply {
+            Some(Some(id)) => map.serialize_entry("defaultReplyAddressId", id)?,
+            Some(None) => {
+                map.serialize_entry("clearDefaultReply", &true)?;
+                map.serialize_entry("defaultReplyAddressId", &())?;
+            }
+            None => {}
+        }
+        map.end()
+    }
+}
+
+pub async fn update(api: Api<'_>, account_id: &str, input: &UpdateMe) -> Result<Me, ApiError> {
+    api.json(account_id, Call::patch("/v1/me").json(input))
+        .await
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AvatarUploadRequest {
+    pub size_bytes: u64,
+    pub sha256: String,
+    pub content_type: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AvatarUploadGrant {
+    pub upload_path: String,
+    pub object_key: String,
+    #[serde(default)]
+    pub expires_at: Option<String>,
+    #[serde(default)]
+    pub max_bytes: Option<u64>,
+    #[serde(default)]
+    pub accepted_content_types: Vec<String>,
+}
+
+pub async fn avatar_upload_url(
+    api: Api<'_>,
+    account_id: &str,
+    input: &AvatarUploadRequest,
+) -> Result<AvatarUploadGrant, ApiError> {
+    api.json(
+        account_id,
+        Call::post("/v1/me/avatar/upload-url").json(input),
+    )
+    .await
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct CommitAvatar<'a> {
+    object_key: &'a str,
+}
+
+pub async fn commit_avatar(
+    api: Api<'_>,
+    account_id: &str,
+    object_key: &str,
+) -> Result<Me, ApiError> {
+    api.json(
+        account_id,
+        Call::post("/v1/me/avatar").json(&CommitAvatar { object_key }),
+    )
+    .await
+}
+
+pub async fn delete_avatar(api: Api<'_>, account_id: &str) -> Result<Me, ApiError> {
+    api.json(account_id, Call::delete("/v1/me/avatar")).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -128,6 +219,34 @@ mod tests {
         assert_eq!(me.recovery_enabled, None);
         assert_eq!(me.lifecycle, None);
         assert_eq!(me.key_rotation_blocker, None);
+    }
+
+    #[test]
+    fn update_me_sends_only_what_changed() {
+        let name = UpdateMe {
+            full_name: Some("Ada".into()),
+            default_reply: None,
+        };
+        assert_eq!(
+            serde_json::to_value(&name).unwrap(),
+            serde_json::json!({"fullName": "Ada"})
+        );
+        let set = UpdateMe {
+            full_name: None,
+            default_reply: Some(Some("r1".into())),
+        };
+        assert_eq!(
+            serde_json::to_value(&set).unwrap(),
+            serde_json::json!({"defaultReplyAddressId": "r1"})
+        );
+        let clear = UpdateMe {
+            full_name: None,
+            default_reply: Some(None),
+        };
+        assert_eq!(
+            serde_json::to_value(&clear).unwrap(),
+            serde_json::json!({"clearDefaultReply": true, "defaultReplyAddressId": null})
+        );
     }
 
     #[test]
