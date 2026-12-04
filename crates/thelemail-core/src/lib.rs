@@ -32,6 +32,7 @@ pub mod recipient;
 pub mod recovery;
 pub mod scheduled;
 pub mod search;
+pub mod security;
 pub mod send;
 pub mod sender;
 pub mod session;
