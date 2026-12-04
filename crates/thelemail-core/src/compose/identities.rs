@@ -7,10 +7,13 @@ pub enum IdentityKind {
     Alias,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct AccountAddress {
     pub id: String,
+    pub account_id: String,
     pub email: String,
+    pub local_part: String,
+    pub custom_domain_id: Option<String>,
     pub name: Option<String>,
     pub shared: bool,
     pub is_primary: bool,

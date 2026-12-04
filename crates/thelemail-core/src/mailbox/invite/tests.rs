@@ -19,6 +19,7 @@ fn address(email: &str, primary: bool, alias: Option<&str>) -> AccountAddress {
         is_primary: primary,
         shared_alias_id: alias.map(str::to_owned),
         suspended: false,
+        ..Default::default()
     }
 }
 

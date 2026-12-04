@@ -62,11 +62,18 @@ impl Addresses {
     }
 }
 
-pub(crate) fn merge(own: Vec<WireAddress>, shared: Vec<SharedAlias>) -> Vec<AccountAddress> {
+pub(crate) fn merge(
+    account_id: &str,
+    own: Vec<WireAddress>,
+    shared: Vec<SharedAlias>,
+) -> Vec<AccountAddress> {
     own.into_iter()
         .map(|a| AccountAddress {
             id: a.id,
+            account_id: a.account_id,
             email: a.email,
+            local_part: a.local_part,
+            custom_domain_id: a.custom_domain_id,
             name: a.name,
             shared: a.shared,
             is_primary: a.is_primary,
@@ -75,7 +82,10 @@ pub(crate) fn merge(own: Vec<WireAddress>, shared: Vec<SharedAlias>) -> Vec<Acco
         })
         .chain(shared.into_iter().map(|a| AccountAddress {
             id: a.address_id,
+            account_id: account_id.to_owned(),
             email: a.email,
+            local_part: a.local_part,
+            custom_domain_id: a.custom_domain_id,
             name: Some(a.name),
             shared: true,
             is_primary: false,
@@ -96,7 +106,7 @@ pub async fn load(core: &Arc<Core>, account_id: &str) {
             );
             let shared = shared.unwrap_or_default();
             core.addresses().keep_members(account_id, &shared);
-            Ok(merge(own?, shared))
+            Ok(merge(account_id, own?, shared))
         })
         .await;
     if matches!(loaded, Some(Loaded::Changed)) {

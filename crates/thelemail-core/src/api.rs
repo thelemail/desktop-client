@@ -8,6 +8,7 @@ pub mod blocked_senders;
 mod client;
 pub mod collections;
 pub mod directory;
+pub mod domains;
 pub mod drafts;
 mod error;
 pub mod external_keys;

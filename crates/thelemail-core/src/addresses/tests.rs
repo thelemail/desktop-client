@@ -47,7 +47,10 @@ async fn own_addresses_come_first_and_shared_aliases_follow_as_aliases() {
         items[2],
         AccountAddress {
             id: "a9".into(),
+            account_id: ACCOUNT.into(),
             email: "team@thelemail.test".into(),
+            local_part: "team".into(),
+            custom_domain_id: None,
             name: Some("Team".into()),
             shared: true,
             is_primary: false,

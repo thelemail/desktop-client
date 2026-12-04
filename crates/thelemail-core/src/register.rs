@@ -79,7 +79,7 @@ pub enum HandleCheck {
 }
 
 pub async fn check_handle(core: &Arc<Core>, handle: &str, session: &str) -> HandleCheck {
-    match api::address_available(core.api(), handle, session).await {
+    match api::address_available(core.api(), handle, Some(session)).await {
         Ok(true) => HandleCheck::Available,
         Ok(false) => {
             let candidates: Vec<String> = suggestions(handle)
@@ -87,7 +87,7 @@ pub async fn check_handle(core: &Arc<Core>, handle: &str, session: &str) -> Hand
                 .filter(|c| is_valid_handle(c))
                 .collect();
             let checks = candidates.iter().map(|c| async move {
-                api::address_available(core.api(), c, session)
+                api::address_available(core.api(), c, Some(session))
                     .await
                     .unwrap_or(false)
             });
