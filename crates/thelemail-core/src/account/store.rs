@@ -89,6 +89,15 @@ impl<T: Clone> Store<T> {
         true
     }
 
+    pub(crate) fn put(&self, key: &str, value: T) {
+        let mut cells = self.cells.lock().expect("resource cells");
+        let cell = cells.entry(key.to_owned()).or_default();
+        cell.latest.invalidate();
+        cell.running = None;
+        cell.again = false;
+        cell.value = Resource::Loaded(value);
+    }
+
     pub fn forget(&self, key: &str) {
         let mut cells = self.cells.lock().expect("resource cells");
         if let Some(mut cell) = cells.remove(key) {

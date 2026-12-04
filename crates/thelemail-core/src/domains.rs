@@ -4,6 +4,8 @@ use crate::api::domains::{CheckResult, CheckStage, CheckState, CustomDomain, Dom
 
 pub mod errors;
 pub mod input;
+pub mod poll;
+pub mod store;
 
 #[cfg(test)]
 mod tests;
