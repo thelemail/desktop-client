@@ -1,0 +1,354 @@
+[
+	{
+		"tag": "en",
+		"type": "conjunction",
+		"items": [],
+		"text": ""
+	},
+	{
+		"tag": "en",
+		"type": "conjunction",
+		"items": [
+			"a"
+		],
+		"text": "a"
+	},
+	{
+		"tag": "en",
+		"type": "conjunction",
+		"items": [
+			"a",
+			"b"
+		],
+		"text": "a and b"
+	},
+	{
+		"tag": "en",
+		"type": "conjunction",
+		"items": [
+			"a",
+			"b",
+			"c"
+		],
+		"text": "a, b, and c"
+	},
+	{
+		"tag": "en",
+		"type": "conjunction",
+		"items": [
+			"a",
+			"b",
+			"c",
+			"d"
+		],
+		"text": "a, b, c, and d"
+	},
+	{
+		"tag": "en",
+		"type": "disjunction",
+		"items": [],
+		"text": ""
+	},
+	{
+		"tag": "en",
+		"type": "disjunction",
+		"items": [
+			"a"
+		],
+		"text": "a"
+	},
+	{
+		"tag": "en",
+		"type": "disjunction",
+		"items": [
+			"a",
+			"b"
+		],
+		"text": "a or b"
+	},
+	{
+		"tag": "en",
+		"type": "disjunction",
+		"items": [
+			"a",
+			"b",
+			"c"
+		],
+		"text": "a, b, or c"
+	},
+	{
+		"tag": "en",
+		"type": "disjunction",
+		"items": [
+			"a",
+			"b",
+			"c",
+			"d"
+		],
+		"text": "a, b, c, or d"
+	},
+	{
+		"tag": "de",
+		"type": "conjunction",
+		"items": [],
+		"text": ""
+	},
+	{
+		"tag": "de",
+		"type": "conjunction",
+		"items": [
+			"a"
+		],
+		"text": "a"
+	},
+	{
+		"tag": "de",
+		"type": "conjunction",
+		"items": [
+			"a",
+			"b"
+		],
+		"text": "a und b"
+	},
+	{
+		"tag": "de",
+		"type": "conjunction",
+		"items": [
+			"a",
+			"b",
+			"c"
+		],
+		"text": "a, b und c"
+	},
+	{
+		"tag": "de",
+		"type": "conjunction",
+		"items": [
+			"a",
+			"b",
+			"c",
+			"d"
+		],
+		"text": "a, b, c und d"
+	},
+	{
+		"tag": "de",
+		"type": "disjunction",
+		"items": [],
+		"text": ""
+	},
+	{
+		"tag": "de",
+		"type": "disjunction",
+		"items": [
+			"a"
+		],
+		"text": "a"
+	},
+	{
+		"tag": "de",
+		"type": "disjunction",
+		"items": [
+			"a",
+			"b"
+		],
+		"text": "a oder b"
+	},
+	{
+		"tag": "de",
+		"type": "disjunction",
+		"items": [
+			"a",
+			"b",
+			"c"
+		],
+		"text": "a, b oder c"
+	},
+	{
+		"tag": "de",
+		"type": "disjunction",
+		"items": [
+			"a",
+			"b",
+			"c",
+			"d"
+		],
+		"text": "a, b, c oder d"
+	},
+	{
+		"tag": "fr",
+		"type": "conjunction",
+		"items": [],
+		"text": ""
+	},
+	{
+		"tag": "fr",
+		"type": "conjunction",
+		"items": [
+			"a"
+		],
+		"text": "a"
+	},
+	{
+		"tag": "fr",
+		"type": "conjunction",
+		"items": [
+			"a",
+			"b"
+		],
+		"text": "a et b"
+	},
+	{
+		"tag": "fr",
+		"type": "conjunction",
+		"items": [
+			"a",
+			"b",
+			"c"
+		],
+		"text": "a, b et c"
+	},
+	{
+		"tag": "fr",
+		"type": "conjunction",
+		"items": [
+			"a",
+			"b",
+			"c",
+			"d"
+		],
+		"text": "a, b, c et d"
+	},
+	{
+		"tag": "fr",
+		"type": "disjunction",
+		"items": [],
+		"text": ""
+	},
+	{
+		"tag": "fr",
+		"type": "disjunction",
+		"items": [
+			"a"
+		],
+		"text": "a"
+	},
+	{
+		"tag": "fr",
+		"type": "disjunction",
+		"items": [
+			"a",
+			"b"
+		],
+		"text": "a ou b"
+	},
+	{
+		"tag": "fr",
+		"type": "disjunction",
+		"items": [
+			"a",
+			"b",
+			"c"
+		],
+		"text": "a, b ou c"
+	},
+	{
+		"tag": "fr",
+		"type": "disjunction",
+		"items": [
+			"a",
+			"b",
+			"c",
+			"d"
+		],
+		"text": "a, b, c ou d"
+	},
+	{
+		"tag": "pt-PT",
+		"type": "conjunction",
+		"items": [],
+		"text": ""
+	},
+	{
+		"tag": "pt-PT",
+		"type": "conjunction",
+		"items": [
+			"a"
+		],
+		"text": "a"
+	},
+	{
+		"tag": "pt-PT",
+		"type": "conjunction",
+		"items": [
+			"a",
+			"b"
+		],
+		"text": "a e b"
+	},
+	{
+		"tag": "pt-PT",
+		"type": "conjunction",
+		"items": [
+			"a",
+			"b",
+			"c"
+		],
+		"text": "a, b e c"
+	},
+	{
+		"tag": "pt-PT",
+		"type": "conjunction",
+		"items": [
+			"a",
+			"b",
+			"c",
+			"d"
+		],
+		"text": "a, b, c e d"
+	},
+	{
+		"tag": "pt-PT",
+		"type": "disjunction",
+		"items": [],
+		"text": ""
+	},
+	{
+		"tag": "pt-PT",
+		"type": "disjunction",
+		"items": [
+			"a"
+		],
+		"text": "a"
+	},
+	{
+		"tag": "pt-PT",
+		"type": "disjunction",
+		"items": [
+			"a",
+			"b"
+		],
+		"text": "a ou b"
+	},
+	{
+		"tag": "pt-PT",
+		"type": "disjunction",
+		"items": [
+			"a",
+			"b",
+			"c"
+		],
+		"text": "a, b ou c"
+	},
+	{
+		"tag": "pt-PT",
+		"type": "disjunction",
+		"items": [
+			"a",
+			"b",
+			"c",
+			"d"
+		],
+		"text": "a, b, c ou d"
+	}
+]
