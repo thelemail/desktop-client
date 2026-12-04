@@ -139,10 +139,7 @@ pub fn record_list(
     theme: Theme,
 ) -> AnyElement {
     let rows = records.iter().enumerate().map(|(i, record)| {
-        let first_of_kind = records
-            .iter()
-            .position(|r| r.kind == record.kind && r.host == record.host)
-            == Some(i);
+        let first_of_kind = records.iter().position(|r| r.kind == record.kind) == Some(i);
         let (status, icon, label) = chip(record, missing_fail);
         let key = record_key(record);
         let done = copied == Some(key.as_str());

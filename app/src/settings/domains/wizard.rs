@@ -67,8 +67,8 @@ fn load_detail(cx: &App, account_id: &str, domain_id: &str) {
 }
 
 fn bold(rich: &thelemail_i18n::Rich, color: ColorToken, theme: Theme) -> AnyElement {
-    div()
-        .text_color(theme.color(color))
+    text(13.0, color, theme)
+        .line_height(relative(1.55))
         .child(Spans::new(rich).styled(&theme))
         .into_any_element()
 }
