@@ -1,5 +1,6 @@
 use base64::Engine as _;
 use serde::{Deserialize, Serialize};
+use zeroize::Zeroizing;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -690,6 +691,50 @@ impl CreateAliasKeyResponse {
     pub fn err(code: &'static str) -> Self {
         Self::Err { ok: false, code }
     }
+}
+
+#[derive(Debug, Clone)]
+pub struct CreateSigningDelegationKeyArgs {
+    pub account_id: String,
+    pub email: String,
+    pub valid_for_days: u32,
+}
+
+#[derive(Debug, Clone)]
+pub struct GenerateForwardingKeyArgs {
+    pub account_id: String,
+    pub email: String,
+}
+
+#[derive(Clone, PartialEq, Eq)]
+pub struct DelegateKey {
+    pub public_key_armored: String,
+    pub private_key_armored: Zeroizing<String>,
+    pub key_fingerprint_hex: String,
+}
+
+impl std::fmt::Debug for DelegateKey {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DelegateKey")
+            .field("key_fingerprint_hex", &self.key_fingerprint_hex)
+            .finish_non_exhaustive()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CreateSigningDelegationKeyResponse {
+    Ok {
+        key: DelegateKey,
+        revoked_public_key_armored: String,
+        not_after: String,
+    },
+    Err(&'static str),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum GenerateForwardingKeyResponse {
+    Ok(DelegateKey),
+    Err(&'static str),
 }
 
 #[derive(Debug, Clone)]

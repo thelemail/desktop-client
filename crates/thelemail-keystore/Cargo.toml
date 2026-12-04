@@ -16,6 +16,7 @@ tokio = { workspace = true, features = ["sync", "rt"] }
 zeroize.workspace = true
 
 [dev-dependencies]
+jiff.workspace = true
 thelemail-trust = { path = "../thelemail-trust", features = ["testkit"] }
 uuid.workspace = true
 reqwest = { workspace = true, features = ["blocking", "json"] }
