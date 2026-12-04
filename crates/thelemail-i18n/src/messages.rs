@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.52.0";
-pub const KEY_COUNT: usize = 3957;
+pub const KEY_COUNT: usize = 3960;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11748,12 +11748,44 @@ pub fn desktop_update_banner_title() -> &'static str {
         Locale::Pt => "Atualize para continuar a enviar.",
     }
 }
+pub fn desktop_update_cant_check() -> &'static str {
+    match locale() {
+        Locale::En => "Thelemail can’t check for updates right now.",
+        Locale::De => "Thelemail kann gerade nicht nach Updates suchen.",
+        Locale::Fr => "Thelemail ne peut pas rechercher de mises à jour pour le moment.",
+        Locale::Pt => "O Thelemail não consegue procurar atualizações neste momento.",
+    }
+}
 pub fn desktop_update_download() -> &'static str {
     match locale() {
         Locale::En => "Download update",
         Locale::De => "Update herunterladen",
         Locale::Fr => "Télécharger la mise à jour",
         Locale::Pt => "Transferir atualização",
+    }
+}
+pub fn desktop_update_other_volume() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Thelemail runs from a different disk than its data, so it can’t replace itself. Download the new version from the release page instead."
+        }
+        Locale::De => {
+            "Thelemail läuft von einem anderen Laufwerk als seine Daten und kann sich deshalb nicht selbst ersetzen. Laden Sie die neue Version stattdessen von der Release-Seite herunter."
+        }
+        Locale::Fr => {
+            "Thelemail s’exécute depuis un autre disque que ses données et ne peut donc pas se remplacer. Téléchargez plutôt la nouvelle version depuis la page des versions."
+        }
+        Locale::Pt => {
+            "O Thelemail está num disco diferente dos seus dados e por isso não se consegue substituir. Transfira a nova versão a partir da página de versões."
+        }
+    }
+}
+pub fn desktop_update_restart() -> &'static str {
+    match locale() {
+        Locale::En => "Restart to update",
+        Locale::De => "Neu starten und aktualisieren",
+        Locale::Fr => "Redémarrer pour mettre à jour",
+        Locale::Pt => "Reiniciar para atualizar",
     }
 }
 pub fn desktop_update_send_text() -> &'static str {
