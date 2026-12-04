@@ -23,6 +23,7 @@ pub fn run() {
         }
     };
 
+    thelemail_core::updates::await_previous(std::env::args());
     let listener = match runtime.block_on(instance::claim()) {
         Ok(Claim::Running) => {
             tracing::info!("boot: already running, handed over");
@@ -102,6 +103,7 @@ pub fn run() {
         window::init(cx);
         menus::init(cx);
         tray::init(cx);
+        crate::updater::init(cx);
 
         {
             let _enter = handle.enter();

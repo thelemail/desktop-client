@@ -70,23 +70,21 @@ pub struct Net {
 impl Net {
     pub fn new(config: ApiConfig) -> Result<Self, TransportError> {
         let cookies = Arc::new(CookieStoreMutex::default());
-        let api = Client::builder()
+        let api = client_builder()
             .cookie_provider(Arc::clone(&cookies))
             .redirect(reqwest::redirect::Policy::none())
             .timeout(std::time::Duration::from_secs(60))
-            .user_agent(user_agent())
             .build()
             .map_err(|_| TransportError::Network)?;
-        let blob = Client::builder()
+        let blob = client_builder()
             .redirect(reqwest::redirect::Policy::none())
             .timeout(std::time::Duration::from_secs(300))
-            .user_agent(user_agent())
             .build()
             .map_err(|_| TransportError::Network)?;
         Ok(Self {
             api,
             blob,
-            uploads: Uploads::new(&user_agent())?,
+            uploads: Uploads::new()?,
             cookies,
             config,
             clock_offset_ms: AtomicI64::new(0),
@@ -284,29 +282,38 @@ impl Net {
 }
 
 async fn read_body(
-    mut resp: reqwest::Response,
+    resp: reqwest::Response,
     limit: Option<usize>,
 ) -> Result<Vec<u8>, TransportError> {
-    let Some(limit) = limit else {
-        return Ok(resp
+    match limit {
+        Some(limit) => read_capped(resp, limit as u64).await,
+        None => Ok(resp
             .bytes()
             .await
             .map_err(|_| TransportError::Network)?
-            .to_vec());
-    };
-    if let Some(len) = resp.content_length()
-        && len > limit as u64
-    {
+            .to_vec()),
+    }
+}
+
+pub async fn read_capped(
+    mut resp: reqwest::Response,
+    limit: u64,
+) -> Result<Vec<u8>, TransportError> {
+    if resp.content_length().is_some_and(|len| len > limit) {
         return Err(TransportError::ResponseTooLarge);
     }
     let mut out = Vec::new();
     while let Some(chunk) = resp.chunk().await.map_err(|_| TransportError::Network)? {
-        if out.len() + chunk.len() > limit {
+        if out.len() as u64 + chunk.len() as u64 > limit {
             return Err(TransportError::ResponseTooLarge);
         }
         out.extend_from_slice(&chunk);
     }
     Ok(out)
+}
+
+pub fn client_builder() -> reqwest::ClientBuilder {
+    Client::builder().user_agent(user_agent())
 }
 
 pub fn user_agent() -> String {

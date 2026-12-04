@@ -715,6 +715,7 @@ impl Render for MailShell {
                     .flex_col()
                     .child(top)
                     .children(outdated)
+                    .children(crate::updater::render(theme, cx))
                     .child(
                         div()
                             .relative()
