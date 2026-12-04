@@ -1,8 +1,8 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Entity, EventEmitter, FontWeight, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, Window, div, px,
+    AnyElement, App, AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement,
+    Render, SharedString, Styled, Subscription, Window, div, px,
 };
 use thelemail_core::api::ApiError;
 use thelemail_core::api::me::Me;
@@ -11,6 +11,7 @@ use thelemail_core::recovery::phrase::{self, answered};
 use thelemail_core::recovery::{self, Setup, SetupError};
 use thelemail_i18n::m;
 use thelemail_ui::auth::{PhraseWord, phrase_grid};
+use thelemail_ui::badge::{Badge, BadgeTone};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::Checkbox;
 use thelemail_ui::feedback::{Status as StatusLine, Tone};
@@ -90,7 +91,7 @@ pub fn card(
                             .items_center()
                             .gap(px(8.0))
                             .child(m::settings_security_recovery_title())
-                            .child(badge(m::settings_security_on(), Tone::Ok, theme)),
+                            .child(badge(m::settings_security_on(), BadgeTone::Success, theme)),
                     )
                     .description(m::settings_security_recovery_desc_set())
                     .control(
@@ -129,7 +130,7 @@ pub fn card(
                                     .child(m::settings_security_recovery_title())
                                     .child(badge(
                                         m::settings_security_recovery_not_set(),
-                                        Tone::Bad,
+                                        BadgeTone::Warning,
                                         theme,
                                     )),
                             ),
@@ -150,21 +151,8 @@ pub fn card(
     }
 }
 
-fn badge(text: &'static str, tone: Tone, theme: Theme) -> impl IntoElement {
-    let (bg, fg) = match tone {
-        Tone::Ok => (ColorToken::Success100, ColorToken::Success700),
-        _ => (ColorToken::Warning100, ColorToken::Warning700),
-    };
-    div()
-        .px(px(7.0))
-        .py(px(1.0))
-        .rounded(px(RADIUS_MD))
-        .bg(theme.color(bg))
-        .text_color(theme.color(fg))
-        .font_family(FONT_MONO.name)
-        .text_size(px(10.5 * FONT_MONO.size_adjust))
-        .font_weight(FontWeight::MEDIUM)
-        .child(text)
+fn badge(text: &'static str, tone: BadgeTone, theme: Theme) -> Badge {
+    Badge::new("recovery-badge", text).tone(tone).theme(theme)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
