@@ -42,8 +42,6 @@
 	"desktop_attach_show_in_folder": "Im Ordner zeigen",
 	"desktop_compose_att_unreadable": "{name} kann nicht gelesen werden.",
 	"desktop_compose_pasted_image": "Eingefügtes Bild",
-	"mail_send_err_unsupported_title": "Der Schlüssel dieses Empfängers ist zu alt",
-	"mail_send_err_unsupported_text": "<code>{email}</code> verwendet einen älteren Schlüsseltyp, an den Thelemail noch nicht verschlüsselt sendet. Es wurde nichts gesendet. Entfernen Sie den Empfänger oder senden Sie an eine andere Adresse.",
 	"desktop_update_send_title": "Aktualisieren, um weiter zu senden",
 	"desktop_update_send_text": "Diese Version von Thelemail kann keine E-Mails mehr senden. Installieren Sie das neueste Update und senden Sie dann erneut.",
 	"desktop_update_banner_title": "Aktualisieren, um weiter zu senden.",
