@@ -1,6 +1,7 @@
 pub mod draft;
 pub mod plans;
 pub mod profile;
+pub mod profile_draft;
 pub mod settings;
 pub(crate) mod store;
 

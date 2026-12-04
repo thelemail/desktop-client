@@ -94,6 +94,7 @@ pub enum Saved {
         enabled: bool,
         append_on_reply: bool,
         body_html: String,
+        images: Vec<(String, OpenedImage)>,
     },
     Removed,
 }
@@ -381,6 +382,7 @@ pub async fn save(
 ) -> Result<Saved, EditError> {
     let hosted = host_images(core, target, &draft.body_html).await;
     let body_html = hosted.html;
+    let images = hosted.images;
     if !has_renderable_html(&body_html) && exists {
         signatures::delete(core.api(), target.account_id, target.address_id).await?;
         return Ok(Saved::Removed);
@@ -407,6 +409,7 @@ pub async fn save(
         enabled: record.enabled,
         append_on_reply: record.append_on_reply,
         body_html,
+        images,
     })
 }
 
