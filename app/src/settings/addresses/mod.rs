@@ -54,6 +54,7 @@ pub struct Ctx {
     pub account_id: String,
     pub host: Entity<CeremonyHost>,
     pub open: Open,
+    pub replace: Open,
     pub upgrade: Rc<dyn Fn(&mut App)>,
 }
 
@@ -137,6 +138,13 @@ pub(crate) fn launch_alias(
 ) {
     let view =
         cx.new(|cx| AliasCeremony::new(ctx.account_id.clone(), members_of, None, window, cx));
+    ctx.host
+        .update(cx, |host, cx| host.launch(Kind::Alias, view, cx));
+}
+
+pub(crate) fn launch_alias_on(ctx: &Ctx, domain_id: String, window: &mut Window, cx: &mut App) {
+    let view =
+        cx.new(|cx| AliasCeremony::new(ctx.account_id.clone(), None, Some(domain_id), window, cx));
     ctx.host
         .update(cx, |host, cx| host.launch(Kind::Alias, view, cx));
 }

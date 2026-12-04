@@ -1,6 +1,7 @@
 pub mod addresses;
 pub mod ceremony;
 pub mod data;
+pub mod domains;
 pub mod profile;
 pub mod security;
 pub mod task;
@@ -55,6 +56,9 @@ pub struct Settings {
     profile: Option<Entity<profile::Profile>>,
     addresses: Option<Entity<addresses::Addresses>>,
     address: Option<Entity<addresses::Detail>>,
+    domains: Option<Entity<domains::Domains>>,
+    new_domain: Option<Entity<domains::NewDomain>>,
+    domain: Option<Entity<domains::Wizard>>,
     ceremonies: Entity<CeremonyHost>,
     failures_seen: u64,
     runtime: tokio::runtime::Handle,
@@ -125,6 +129,9 @@ impl Settings {
             profile: None,
             addresses: None,
             address: None,
+            domains: None,
+            new_domain: None,
+            domain: None,
             ceremonies,
             failures_seen,
             runtime,
@@ -142,6 +149,9 @@ impl Settings {
             return;
         }
         self.flush();
+        if self.section == SettingsSection::NewDomain {
+            self.new_domain = None;
+        }
         self.section = section;
         cx.notify();
     }
@@ -169,6 +179,19 @@ impl Settings {
         });
     }
 
+    fn replace(&self, section: SettingsSection, cx: &mut App) {
+        let slot = self.slot;
+        navigator(cx).update(cx, |nav, cx| {
+            nav.replace(
+                Route::Account {
+                    slot,
+                    page: AccountPage::Settings(section),
+                },
+                cx,
+            )
+        });
+    }
+
     fn back_to_mail(&self, cx: &mut App) {
         let slot = self.slot;
         navigator(cx).update(cx, |nav, cx| {
@@ -179,12 +202,16 @@ impl Settings {
 
     fn address_ctx(&self, cx: &mut Context<Self>) -> addresses::Ctx {
         let open = cx.weak_entity();
+        let replace = cx.weak_entity();
         let slot = self.slot;
         addresses::Ctx {
             account_id: self.account_id.clone(),
             host: self.ceremonies.clone(),
             open: std::rc::Rc::new(move |section, cx| {
                 let _ = open.update(cx, |this, cx| this.open(section, cx));
+            }),
+            replace: std::rc::Rc::new(move |section, cx| {
+                let _ = replace.update(cx, |this, cx| this.replace(section, cx));
             }),
             upgrade: std::rc::Rc::new(move |cx| {
                 navigator(cx).update(cx, |nav, cx| {
@@ -201,12 +228,30 @@ impl Settings {
     }
 
     fn title(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
-        let SettingsSection::Address(id) = &self.section else {
-            return div().child(label(&self.section)).into_any_element();
+        let (crumb, parent, leaf) = match &self.section {
+            SettingsSection::Address(id) => (
+                m::settings_address_breadcrumb(),
+                SettingsSection::Addresses,
+                addresses::current(cx, &self.account_id)
+                    .and_then(|view| view.row(id))
+                    .map(|row| row.email),
+            ),
+            SettingsSection::Domain(id) => (
+                m::settings_domains_wizard_all_domains(),
+                SettingsSection::Domains,
+                cx.global::<Services>()
+                    .core()
+                    .domains()
+                    .domain(&self.account_id, id)
+                    .map(|d| d.domain),
+            ),
+            SettingsSection::NewDomain => (
+                m::settings_domains_wizard_all_domains(),
+                SettingsSection::Domains,
+                Some(m::settings_domains_add().to_owned()),
+            ),
+            _ => return div().child(label(&self.section)).into_any_element(),
         };
-        let email = addresses::current(cx, &self.account_id)
-            .and_then(|view| view.row(id))
-            .map(|row| row.email);
         let back = cx.weak_entity();
         div()
             .flex()
@@ -214,15 +259,15 @@ impl Settings {
             .gap(px(6.0))
             .min_w_0()
             .child(
-                Link::new("settings-address-crumb", m::settings_address_breadcrumb())
+                Link::new("settings-crumb", crumb)
                     .quiet()
                     .theme(theme)
                     .on_click(move |_, _, cx| {
-                        let _ =
-                            back.update(cx, |this, cx| this.open(SettingsSection::Addresses, cx));
+                        let parent = parent.clone();
+                        let _ = back.update(cx, |this, cx| this.open(parent, cx));
                     }),
             )
-            .when_some(email, |el, email| {
+            .when_some(leaf, |el, email| {
                 el.child(
                     div()
                         .text_color(theme.color(ColorToken::FgFaint))
@@ -321,6 +366,40 @@ impl Settings {
                     _ => {
                         let section = addresses::detail(self.address_ctx(cx), id, window, cx);
                         self.address = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
+            SettingsSection::Domains => {
+                let section = match &self.domains {
+                    Some(section) => section.clone(),
+                    None => {
+                        let section = domains::new(self.address_ctx(cx), window, cx);
+                        self.domains = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
+            SettingsSection::NewDomain => {
+                let section = match &self.new_domain {
+                    Some(section) => section.clone(),
+                    None => {
+                        let section = domains::new_domain(self.address_ctx(cx), window, cx);
+                        self.new_domain = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
+            SettingsSection::Domain(id) => {
+                let id = id.clone();
+                let section = match &self.domain {
+                    Some(section) if section.read(cx).is_for(&id) => section.clone(),
+                    _ => {
+                        let section = domains::wizard(self.address_ctx(cx), id, window, cx);
+                        self.domain = Some(section.clone());
                         section
                     }
                 };
