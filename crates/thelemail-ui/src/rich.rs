@@ -9,8 +9,8 @@ use thelemail_i18n::Rich;
 use crate::theme::Theme;
 use crate::tokens::{ColorToken, FONT_MONO};
 
-const LINKS: [&str; 5] = ["link", "a", "retry", "terms", "privacy"];
-const MONO: [&str; 3] = ["mono", "code", "addr"];
+const LINKS: [&str; 6] = ["link", "a", "retry", "terms", "privacy", "free"];
+const MONO: [&str; 5] = ["mono", "code", "addr", "domain", "address"];
 const WORD_JOINER: char = '\u{2060}';
 
 fn unbreakable(text: &str) -> String {

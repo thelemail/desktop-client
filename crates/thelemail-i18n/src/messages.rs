@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4037;
+pub const KEY_COUNT: usize = 4040;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10892,6 +10892,22 @@ pub fn desktop_attach_show_in_folder() -> &'static str {
         Locale::Pt => "Mostrar na pasta",
     }
 }
+pub fn desktop_billing_return_confirming_body() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Finish paying in your browser. This window moves on by itself as soon as the payment is confirmed."
+        }
+        Locale::De => {
+            "Schließen Sie die Zahlung in Ihrem Browser ab. Dieses Fenster geht von selbst weiter, sobald die Zahlung bestätigt ist."
+        }
+        Locale::Fr => {
+            "Terminez le paiement dans votre navigateur. Cette fenêtre continue d’elle-même dès que le paiement est confirmé."
+        }
+        Locale::Pt => {
+            "Conclua o pagamento no seu navegador. Esta janela avança sozinha assim que o pagamento for confirmado."
+        }
+    }
+}
 pub fn desktop_block_move_existing_detail() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10905,6 +10921,22 @@ pub fn desktop_block_move_existing_detail() -> &'static str {
         }
         Locale::Pt => {
             "Aplica-se às mensagens deste remetente já decifradas neste dispositivo. As mensagens mais antigas ficam onde estão até abrir a pasta que as contém."
+        }
+    }
+}
+pub fn desktop_checkout_lede() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Checkout opens in your browser, on our payment provider’s secure page. This window continues by itself once the payment is confirmed."
+        }
+        Locale::De => {
+            "Die Kasse öffnet sich in Ihrem Browser auf der sicheren Seite unseres Zahlungsanbieters. Dieses Fenster macht von selbst weiter, sobald die Zahlung bestätigt ist."
+        }
+        Locale::Fr => {
+            "Le paiement s’ouvre dans votre navigateur, sur la page sécurisée de notre prestataire. Cette fenêtre continue d’elle-même dès que le paiement est confirmé."
+        }
+        Locale::Pt => {
+            "O pagamento abre no seu navegador, na página segura do nosso prestador de pagamentos. Esta janela continua sozinha assim que o pagamento for confirmado."
         }
     }
 }
@@ -11578,6 +11610,22 @@ pub fn desktop_reauth_no_method() -> &'static str {
         }
         Locale::Pt => {
             "As chaves de segurança ainda não funcionam aqui. Adicione uma aplicação de autenticação ou códigos de recuperação na web."
+        }
+    }
+}
+pub fn desktop_register_side_keys() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Your encryption keys are made on this device and sealed with your password. We never see either."
+        }
+        Locale::De => {
+            "Ihre Schlüssel werden auf diesem Gerät erzeugt und mit Ihrem Passwort versiegelt. Wir sehen weder das eine noch das andere."
+        }
+        Locale::Fr => {
+            "Vos clés de chiffrement sont créées sur cet appareil et scellées par votre mot de passe. Nous ne voyons ni l’un ni l’autre."
+        }
+        Locale::Pt => {
+            "As suas chaves de cifra são criadas neste dispositivo e seladas com a sua palavra-passe. Nunca vemos nenhuma delas."
         }
     }
 }

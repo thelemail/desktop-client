@@ -2,9 +2,10 @@ use std::rc::Rc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, Div, ElementId, FocusHandle, Hsla, InteractiveElement, IntoElement, ParentElement,
-    PathBuilder, RenderOnce, Role, SharedString, Stateful, StatefulInteractiveElement, Styled,
-    Toggled, Window, accesskit, canvas, div, point, px, relative,
+    AnyElement, App, Div, ElementId, FocusHandle, Hsla, InteractiveElement, IntoElement,
+    ParentElement, PathBuilder, RenderOnce, Role, SharedString, Stateful,
+    StatefulInteractiveElement, Styled, Toggled, Window, accesskit, canvas, div, point, px,
+    relative,
 };
 
 use super::look::{self, DISABLED_OPACITY, Mark};
@@ -78,6 +79,7 @@ fn tick(scale: f32, color: Hsla) -> impl IntoElement {
 struct Chrome {
     id: ElementId,
     label: Option<SharedString>,
+    content: Option<AnyElement>,
     hint: Option<SharedString>,
     disabled: bool,
     theme: Theme,
@@ -129,7 +131,10 @@ impl Chrome {
                             .text_size(px(LABEL_FONT * FONT_SANS.size_adjust))
                             .line_height(relative(1.3))
                             .text_color(self.theme.color(ColorToken::Fg))
-                            .child(label)
+                            .map(|el| match self.content {
+                                Some(content) => el.child(content),
+                                None => el.child(label),
+                            })
                             .when_some(hint, |el, hint| {
                                 el.child(
                                     div()
@@ -151,6 +156,7 @@ pub struct Checkbox {
     id: ElementId,
     mark: Mark,
     label: Option<SharedString>,
+    content: Option<AnyElement>,
     hint: Option<SharedString>,
     accessibility_label: Option<SharedString>,
     disabled: bool,
@@ -165,6 +171,7 @@ impl Checkbox {
             id: id.into(),
             mark: Mark::Off,
             label: None,
+            content: None,
             hint: None,
             accessibility_label: None,
             disabled: false,
@@ -186,6 +193,16 @@ impl Checkbox {
 
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
+        self
+    }
+
+    pub fn label_content(
+        mut self,
+        label: impl Into<SharedString>,
+        content: impl IntoElement,
+    ) -> Self {
+        self.label = Some(label.into());
+        self.content = Some(content.into_any_element());
         self
     }
 
@@ -293,6 +310,7 @@ impl RenderOnce for Checkbox {
         Chrome {
             id: self.id,
             label: self.label,
+            content: self.content,
             hint: self.hint,
             disabled,
             theme,
@@ -452,6 +470,7 @@ impl RenderOnce for Radio {
         Chrome {
             id: self.id,
             label: self.label,
+            content: None,
             hint: self.hint,
             disabled,
             theme,

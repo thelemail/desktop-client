@@ -250,6 +250,10 @@ pub const PULSE_DIM: f32 = 0.55;
 
 const PULSE_CURVE: Curve = Curve::Bezier(Bezier::new(0.25, 0.1, 0.25, 1.0));
 
+pub const TRAVEL_PERIOD: Duration = Duration::from_millis(1200);
+
+const TRAVEL_CURVE: Curve = Curve::Bezier(Bezier::new(0.45, 0.0, 0.2, 1.0));
+
 pub const NAMED: [(&str, Toggle); 11] = [
     ("card_in", CARD_IN),
     ("dialog", DIALOG),
@@ -318,6 +322,19 @@ pub fn pulse(id: impl Into<ElementId>, window: &mut Window, cx: &mut App) -> f32
     ])
     .expect("three ordered keyframes");
     let timing = Timing::new(PULSE_PERIOD).iterations(IterationCount::Infinite);
+    animate_keyframes(id.into(), &keyframes, timing, window, cx).value
+}
+
+pub fn travel(id: impl Into<ElementId>, window: &mut Window, cx: &mut App) -> f32 {
+    if cx.reduce_motion() {
+        return 0.0;
+    }
+    let keyframes = Keyframes::try_new([
+        Keyframe::new(0.0, 0.0_f32).ease(TRAVEL_CURVE.easing()),
+        Keyframe::new(1.0, 1.0),
+    ])
+    .expect("two endpoint keyframes");
+    let timing = Timing::new(TRAVEL_PERIOD).iterations(IterationCount::Infinite);
     animate_keyframes(id.into(), &keyframes, timing, window, cx).value
 }
 

@@ -11,7 +11,7 @@ pub use driver::{Motion, Reduced, Sample, Spec};
 pub use live::{MotionHandle, animate, animate_from};
 pub use named::{
     CARD_IN, COMPOSE_IN, CROSSFADE, DIALOG, Look, MENU, Moving, NAMED, OVERLAY, Offset, PULSE_DIM,
-    PULSE_PERIOD, READER_CONTENT_IN, ROW_ARRIVE, SHEET, SHIMMER_PERIOD, TOAST_IN, TOOLTIP, Toggle,
-    ToggleHandle, UNFOLD, height_auto, pulse, shimmer, unfold,
+    PULSE_PERIOD, READER_CONTENT_IN, ROW_ARRIVE, SHEET, SHIMMER_PERIOD, TOAST_IN, TOOLTIP,
+    TRAVEL_PERIOD, Toggle, ToggleHandle, UNFOLD, height_auto, pulse, shimmer, travel, unfold,
 };
 pub use once::{once, progress};

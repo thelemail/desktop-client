@@ -1,6 +1,7 @@
 mod card;
 mod code_cells;
 mod done_mark;
+mod handoff;
 mod language;
 mod option;
 mod password_checks;
@@ -10,9 +11,10 @@ mod step_pills;
 mod strip;
 mod work_steps;
 
-pub use card::{AuthCard, CARD_WIDTH};
+pub use card::{AuthCard, CARD_WIDTH, WIDE_CARD_WIDTH};
 pub use code_cells::{CODE_LENGTH, CodeCells, CodeEvent, CodeState, accept};
 pub use done_mark::DoneMark;
+pub use handoff::{HandoffCard, SLOW_AFTER, Secure};
 pub use language::LanguageTrigger;
 pub use option::AuthOption;
 pub use password_checks::PasswordChecks;

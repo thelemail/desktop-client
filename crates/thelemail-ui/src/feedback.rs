@@ -10,6 +10,7 @@ use gpui_kit::{
 
 use crate::icons::{IconName, glyph};
 use crate::motion::{BASE, EASE_OUT, MotionHandle, Spec, ease_color};
+use crate::rich::Spans;
 use crate::spinner::{STATUS_PERIOD, Spinner};
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_SANS, RADIUS_LG};
@@ -81,6 +82,7 @@ pub struct Status {
     id: ElementId,
     tone: Tone,
     text: SharedString,
+    spans: Option<Spans>,
     theme: Option<Theme>,
 }
 
@@ -90,8 +92,15 @@ impl Status {
             id: id.into(),
             tone: Tone::default(),
             text: SharedString::default(),
+            spans: None,
             theme: None,
         }
+    }
+
+    pub fn rich(mut self, rich: &thelemail_i18n::Rich) -> Self {
+        self.text = rich.plain().into();
+        self.spans = Some(Spans::new(rich));
+        self
     }
 
     pub fn tone(mut self, tone: Tone) -> Self {
@@ -125,6 +134,10 @@ impl RenderOnce for Status {
             cx,
         );
         let text = self.text.clone();
+        let body = match &self.spans {
+            Some(spans) => spans.styled(&theme).into_any_element(),
+            None => text.clone().into_any_element(),
+        };
         let arrival = window.use_keyed_state(self.child_id("arrive"), cx, |_, _| Arrival {
             text: text.clone(),
             rise: MotionHandle::at(1.0),
@@ -186,7 +199,7 @@ impl RenderOnce for Status {
                         .top(px(lifted * (1.0 - shown)))
                         .opacity(shown)
                         .children(mark.map(|mark| div().flex_none().mt(px(2.0)).child(mark)))
-                        .child(div().flex_1().min_w_0().child(text)),
+                        .child(div().flex_1().min_w_0().child(body)),
                 )
             })
     }

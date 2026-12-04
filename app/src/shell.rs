@@ -10,6 +10,7 @@ use thelemail_ui::tokens::ColorToken;
 
 #[cfg(debug_assertions)]
 use crate::avatar_gallery::AvatarGallery;
+use crate::billing::{self, BillingReturn, Checkout};
 #[cfg(debug_assertions)]
 use crate::brand_gallery::BrandGallery;
 #[cfg(debug_assertions)]
@@ -36,7 +37,8 @@ use crate::overlay_gallery::OverlayGallery;
 use crate::reauth::Reauth;
 use crate::recover::{self, Recover};
 use crate::recovery_page::{self, RecoveryPage};
-use crate::router::{AccountPage, AuthPage, Route};
+use crate::register::{self, Register};
+use crate::router::{AccountPage, AuthPage, LifecyclePage, Route};
 #[cfg(debug_assertions)]
 use crate::router::{DebugPage, GalleryTab};
 use crate::screens;
@@ -57,6 +59,9 @@ pub struct Shell {
     login: Option<Entity<Login>>,
     recover: Option<Entity<Recover>>,
     recovery: Option<Entity<RecoveryPage>>,
+    register: Option<Entity<Register>>,
+    checkout: Option<Entity<Checkout>>,
+    billing_return: Option<Entity<BillingReturn>>,
     reauth: Entity<Reauth>,
     leave: Entity<Leave>,
     scope: Entity<ScopePrompt>,
@@ -119,6 +124,9 @@ impl Shell {
             login: None,
             recover: None,
             recovery: None,
+            register: None,
+            checkout: None,
+            billing_return: None,
             reauth: reauth.clone(),
             leave,
             scope,
@@ -309,6 +317,29 @@ impl Render for Shell {
         if !on_recovery || phase != Phase::Open {
             self.recovery = None;
         }
+        if !matches!(&route, Route::Auth(AuthPage::Register(_))) || phase != Phase::Open {
+            self.register = None;
+        }
+        if !matches!(
+            &route,
+            Route::Account {
+                page: AccountPage::Checkout(_),
+                ..
+            }
+        ) || phase != Phase::Open
+        {
+            self.checkout = None;
+        }
+        if !matches!(
+            &route,
+            Route::Account {
+                page: AccountPage::Lifecycle(LifecyclePage::BillingReturn),
+                ..
+            }
+        ) || phase != Phase::Open
+        {
+            self.billing_return = None;
+        }
         let body: AnyElement = if phase != Phase::Open {
             self.chooser = None;
             splash().into_any_element()
@@ -323,6 +354,47 @@ impl Render for Shell {
                 }
             };
             login.into_any_element()
+        } else if let Route::Auth(AuthPage::Register(entry)) = &route {
+            self.chooser = None;
+            let page = match &self.register {
+                Some(page) if page.read(cx).entry() == entry => page.clone(),
+                _ => {
+                    let page = register::new(entry.clone(), window, cx);
+                    self.register = Some(page.clone());
+                    page
+                }
+            };
+            page.into_any_element()
+        } else if let Route::Account {
+            slot,
+            page: AccountPage::Checkout(order),
+        } = &route
+        {
+            self.chooser = None;
+            let page = match &self.checkout {
+                Some(page) if page.read(cx).is_for(*slot, order) => page.clone(),
+                _ => {
+                    let page = billing::checkout(*slot, order.clone(), window, cx);
+                    self.checkout = Some(page.clone());
+                    page
+                }
+            };
+            page.into_any_element()
+        } else if let Route::Account {
+            slot,
+            page: AccountPage::Lifecycle(LifecyclePage::BillingReturn),
+        } = &route
+        {
+            self.chooser = None;
+            let page = match &self.billing_return {
+                Some(page) if page.read(cx).slot() == *slot => page.clone(),
+                _ => {
+                    let page = billing::billing_return(*slot, window, cx);
+                    self.billing_return = Some(page.clone());
+                    page
+                }
+            };
+            page.into_any_element()
         } else if let Route::Auth(AuthPage::Recover { email }) = &route {
             self.chooser = None;
             let recover = match &self.recover {

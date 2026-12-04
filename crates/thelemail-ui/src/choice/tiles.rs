@@ -3,9 +3,9 @@ use std::rc::Rc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement, RenderOnce, Role,
-    SharedString, StatefulInteractiveElement, Styled, Toggled, Window, accesskit, canvas, div, px,
-    relative,
+    AnyElement, App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Toggled, Window, accesskit,
+    canvas, div, px, relative,
 };
 
 use super::look::{self, TILE_DISABLED_OPACITY};
@@ -23,6 +23,7 @@ const MIN_WIDTH: f32 = 170.0;
 const PAD_Y: f32 = 13.0;
 const PAD_X: f32 = 14.0;
 const HEAD_GAP: f32 = 11.0;
+const BODY_GAP: f32 = 8.0;
 const TEXT_GAP: f32 = 3.0;
 const ICON: f32 = 18.0;
 const NUDGE: f32 = 1.0;
@@ -95,6 +96,8 @@ impl Tile {
     }
 }
 
+type Body = Rc<dyn Fn(&SharedString, bool, &mut Window, &mut App) -> AnyElement>;
+
 #[derive(IntoElement)]
 pub struct OptionTiles {
     id: ElementId,
@@ -106,6 +109,7 @@ pub struct OptionTiles {
     label: Option<SharedString>,
     disabled: bool,
     theme: Option<Theme>,
+    body: Option<Body>,
     on_change: Option<Handler<SharedString>>,
 }
 
@@ -121,8 +125,17 @@ impl OptionTiles {
             label: None,
             disabled: false,
             theme: None,
+            body: None,
             on_change: None,
         }
+    }
+
+    pub fn body(
+        mut self,
+        body: impl Fn(&SharedString, bool, &mut Window, &mut App) -> AnyElement + 'static,
+    ) -> Self {
+        self.body = Some(Rc::new(body));
+        self
     }
 
     pub fn value(mut self, value: Option<impl Into<SharedString>>) -> Self {
@@ -317,13 +330,26 @@ impl RenderOnce for OptionTiles {
                     )
                 });
 
+            let extra = self
+                .body
+                .as_ref()
+                .map(|body| body(&tile.value, checked, window, cx));
+            let head = div()
+                .flex()
+                .items_start()
+                .gap(px(HEAD_GAP))
+                .when_some(tile.icon, |el, icon| {
+                    el.child(glyph(icon, px(ICON), icon_color).mt(px(NUDGE)))
+                })
+                .child(text)
+                .child(mark);
             tiles.push(
                 div()
                     .id(tile_id)
                     .relative()
                     .flex()
-                    .items_start()
-                    .gap(px(HEAD_GAP))
+                    .flex_col()
+                    .gap(px(BODY_GAP))
                     .py(px(PAD_Y))
                     .px(px(PAD_X))
                     .rounded(px(RADIUS_SURFACE))
@@ -360,11 +386,8 @@ impl RenderOnce for OptionTiles {
                             pick(ix, window, cx);
                         }
                     })
-                    .when_some(tile.icon, |el, icon| {
-                        el.child(glyph(icon, px(ICON), icon_color).mt(px(NUDGE)))
-                    })
-                    .child(text)
-                    .child(mark)
+                    .child(head)
+                    .children(extra)
                     .when(keyboard, |el| {
                         el.child(ring(1.0, RADIUS_SURFACE, ring_color))
                     })

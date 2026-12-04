@@ -33,6 +33,16 @@ impl Rich {
         &self.runs
     }
 
+    pub fn slot(mut self, tag: &str, text: impl Display) -> Self {
+        let text = text.to_string();
+        for run in &mut self.runs {
+            if run.tag == Some(tag) && run.text.is_empty() {
+                run.text.clone_from(&text);
+            }
+        }
+        self
+    }
+
     pub fn plain(&self) -> String {
         self.runs.iter().map(|run| run.text.as_str()).collect()
     }
@@ -119,6 +129,14 @@ fn tagged(source: &str, start: usize) -> Option<(&str, &str, usize)> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn an_empty_tag_takes_the_slot_text_and_keeps_its_tag() {
+        let rich = Rich::parse("If <address></address> was new, sign in.")
+            .slot("address", "ada@thelemail.test");
+        assert_eq!(rich.plain(), "If ada@thelemail.test was new, sign in.");
+        assert_eq!(rich.runs()[1].tag, Some("address"));
+    }
+
     use super::*;
 
     fn runs(rich: &Rich) -> Vec<(&str, Option<&str>)> {

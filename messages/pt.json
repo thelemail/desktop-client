@@ -164,5 +164,8 @@
 	"desktop_offline_since": "Guardadas desde {date}",
 	"desktop_offline_downloading": "A transferir mensagens, {done} de {total}",
 	"desktop_offline_save_failed": "Não foi possível alterar o correio offline. Tente novamente.",
-	"desktop_offline_sync_failed": "Não foi possível transferir algumas mensagens."
+	"desktop_offline_sync_failed": "Não foi possível transferir algumas mensagens.",
+	"desktop_register_side_keys": "As suas chaves de cifra são criadas neste dispositivo e seladas com a sua palavra-passe. Nunca vemos nenhuma delas.",
+	"desktop_checkout_lede": "O pagamento abre no seu navegador, na página segura do nosso prestador de pagamentos. Esta janela continua sozinha assim que o pagamento for confirmado.",
+	"desktop_billing_return_confirming_body": "Conclua o pagamento no seu navegador. Esta janela avança sozinha assim que o pagamento for confirmado."
 }

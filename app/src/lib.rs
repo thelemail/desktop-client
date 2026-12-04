@@ -24,6 +24,7 @@ mod offline_scope;
 mod reauth;
 mod recover;
 mod recovery_page;
+mod register;
 pub mod router;
 mod screens;
 mod secure;
@@ -44,6 +45,7 @@ pub use boot::run;
 #[cfg(debug_assertions)]
 mod avatar_gallery;
 mod avatars;
+mod billing;
 mod boot;
 #[cfg(debug_assertions)]
 mod brand_gallery;

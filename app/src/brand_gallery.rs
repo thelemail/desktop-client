@@ -2,7 +2,9 @@ use gpui_kit::{
     AnyElement, AppContext, Context, ElementId, Entity, IntoElement, ParentElement, Render,
     SharedString, Styled, Subscription, WeakEntity, Window, div, px,
 };
-use thelemail_ui::auth::{CodeCells, CodeEvent, CodeState, DoneMark, StepPills, WorkSteps};
+use thelemail_ui::auth::{
+    CodeCells, CodeEvent, CodeState, DoneMark, HandoffCard, StepPills, WorkSteps,
+};
 use thelemail_ui::brand::{Logo, Mark, Wordmark};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::theme::{ActiveTokens, Appearance, Theme};
@@ -150,6 +152,7 @@ impl BrandGallery {
             .child(section("Done mark", self.done(&theme, this), &theme))
             .child(section("Code cells", self.code(&theme, this), &theme))
             .child(section("Work steps", self.work(&theme, this), &theme))
+            .child(section("Hand-off", self.handoff(&theme, this), &theme))
             .into_any_element()
     }
 
@@ -218,6 +221,24 @@ impl BrandGallery {
                 ),
                 theme,
             ))
+            .into_any_element()
+    }
+
+    fn handoff(&self, theme: &Theme, this: &WeakEntity<Self>) -> AnyElement {
+        row()
+            .child(
+                HandoffCard::new(
+                    id(theme, format!("handoff-{}", self.done_runs)),
+                    "Taking you to checkout",
+                    "Your browser opens the payment page.",
+                )
+                .route("Thelemail", "Secure checkout")
+                .theme(*theme)
+                .on_retry(|_, _| {}),
+            )
+            .child(button(theme, this, "handoff-replay", "Replay", |g| {
+                g.done_runs += 1
+            }))
             .into_any_element()
     }
 

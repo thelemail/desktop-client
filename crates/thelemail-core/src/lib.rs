@@ -32,6 +32,7 @@ pub mod readiness;
 pub mod realtime;
 pub mod recipient;
 pub mod recovery;
+pub mod register;
 pub mod scheduled;
 pub mod search;
 pub mod security;

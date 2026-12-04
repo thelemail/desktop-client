@@ -134,6 +134,7 @@ fn glows(theme: Theme) -> impl IntoElement {
 #[derive(IntoElement)]
 pub struct AuthShell {
     id: ElementId,
+    view: SharedString,
     switch: Option<(SharedString, AnyElement)>,
     strip: Option<AnyElement>,
     language: Option<AnyElement>,
@@ -146,6 +147,7 @@ impl AuthShell {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
+            view: SharedString::new_static("scroll"),
             switch: None,
             strip: None,
             language: None,
@@ -153,6 +155,11 @@ impl AuthShell {
             overlays: Vec::new(),
             theme: None,
         }
+    }
+
+    pub fn view(mut self, view: impl Into<SharedString>) -> Self {
+        self.view = view.into();
+        self
     }
 
     pub fn switch(mut self, lead: impl Into<SharedString>, action: impl IntoElement) -> Self {
@@ -202,7 +209,7 @@ impl RenderOnce for AuthShell {
         let height = f32::from(viewport.height);
         let terms_id = self.child_id("terms");
         let privacy_id = self.child_id("privacy");
-        let scroll_id = self.child_id("scroll");
+        let scroll_id = ElementId::NamedChild(self.id.clone().into(), self.view.clone());
         let topbar = div()
             .flex()
             .flex_none()
