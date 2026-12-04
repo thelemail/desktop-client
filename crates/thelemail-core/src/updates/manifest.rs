@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use reqwest::redirect;
 use serde::{Deserialize, Serialize};
+use thelemail_api::TransportError;
 use thelemail_release::manifest::{
     self as release, MANIFEST_LIMIT, Platform, SIGNATURE_LIMIT, Verified,
 };
@@ -120,7 +121,7 @@ impl Endpoint {
 
     pub fn client(&self) -> Result<reqwest::Client, Refusal> {
         let policy = self.clone();
-        reqwest::Client::builder()
+        thelemail_api::client_builder()
             .https_only(self.https)
             .redirect(redirect::Policy::custom(move |attempt| {
                 if attempt.previous().len() >= MAX_REDIRECTS {
@@ -133,7 +134,6 @@ impl Endpoint {
             }))
             .connect_timeout(CONNECT_TIMEOUT)
             .read_timeout(READ_TIMEOUT)
-            .user_agent(thelemail_api::user_agent())
             .build()
             .map_err(|e| Refusal::Local(e.to_string()))
     }
@@ -152,21 +152,16 @@ impl Endpoint {
         if let Some(timeout) = timeout {
             request = request.timeout(timeout);
         }
-        let mut response = request.send().await.map_err(transport)?;
+        let response = request.send().await.map_err(transport)?;
         if !response.status().is_success() {
             return Err(Refusal::Status(response.status().as_u16()));
         }
-        if response.content_length().is_some_and(|len| len > limit) {
-            return Err(Refusal::Integrity("too_large"));
-        }
-        let mut body = Vec::new();
-        while let Some(chunk) = response.chunk().await.map_err(transport)? {
-            if body.len() as u64 + chunk.len() as u64 > limit {
-                return Err(Refusal::Integrity("too_large"));
-            }
-            body.extend_from_slice(&chunk);
-        }
-        Ok(body)
+        thelemail_api::read_capped(response, limit)
+            .await
+            .map_err(|err| match err {
+                TransportError::ResponseTooLarge => Refusal::Integrity("too_large"),
+                other => Refusal::Network(other.to_string()),
+            })
     }
 
     pub async fn fetch(

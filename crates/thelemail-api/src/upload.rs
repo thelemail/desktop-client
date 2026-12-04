@@ -52,12 +52,11 @@ pub struct Uploads {
 }
 
 impl Uploads {
-    pub fn new(user_agent: &str) -> Result<Self, TransportError> {
-        let client = Client::builder()
+    pub fn new() -> Result<Self, TransportError> {
+        let client = crate::transport::client_builder()
             .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(Duration::from_secs(30))
             .read_timeout(Duration::from_secs(120))
-            .user_agent(user_agent)
             .build()
             .map_err(|_| TransportError::Network)?;
         Ok(Self {
