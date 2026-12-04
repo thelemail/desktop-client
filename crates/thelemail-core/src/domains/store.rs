@@ -92,6 +92,14 @@ fn changed(core: &Core, account_id: &str) {
     });
 }
 
+fn mirror(core: &Core, account_id: &str, domain: &CustomDomain) {
+    if core.addresses().keep_domain(account_id, domain) {
+        core.emit(CoreEvent::AddressesChanged {
+            account_id: account_id.to_owned(),
+        });
+    }
+}
+
 async fn workspace_id(core: &Core, account_id: &str) -> Result<String, ApiError> {
     if let Some(list) = core.domains().list.data(account_id) {
         return Ok(list.workspace_id);
@@ -120,9 +128,21 @@ pub async fn load(core: &Arc<Core>, account_id: &str) {
             })
         })
         .await;
-    if matches!(loaded, Some(Loaded::Changed)) {
-        changed(core, account_id);
+    if !matches!(loaded, Some(Loaded::Changed)) {
+        return;
     }
+    if let Some(list) = core.domains().list.data(account_id) {
+        let mut mirrored = false;
+        for domain in &list.domains {
+            mirrored |= core.addresses().keep_domain(account_id, domain);
+        }
+        if mirrored {
+            core.emit(CoreEvent::AddressesChanged {
+                account_id: account_id.to_owned(),
+            });
+        }
+    }
+    changed(core, account_id);
 }
 
 pub async fn load_detail(core: &Arc<Core>, account_id: &str, domain_id: &str) {
@@ -142,10 +162,14 @@ pub async fn load_detail(core: &Arc<Core>, account_id: &str, domain_id: &str) {
         Resource::Failed {
             error: ApiError::NotFound(_),
             ..
-        } => core.domains().drop_domain(account_id, domain_id),
+        } => {
+            core.domains().drop_domain(account_id, domain_id);
+            core.addresses().drop_domain(account_id, domain_id);
+        }
         resource => {
             if let Some(detail) = resource.data() {
                 core.domains().upsert(account_id, &detail.domain);
+                mirror(core, account_id, &detail.domain);
             }
         }
     }
@@ -178,6 +202,7 @@ pub async fn start_check(
     let workspace_id = workspace_id(core, account_id).await?;
     match domains::start_check(core.api(), account_id, &workspace_id, domain_id, stage).await {
         Ok(detail) => {
+            mirror(core, account_id, &detail.domain);
             core.domains().keep(account_id, detail);
             changed(core, account_id);
             Ok(())
