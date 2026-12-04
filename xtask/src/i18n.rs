@@ -421,8 +421,8 @@ fn category(value: &str) -> Result<&'static str, String> {
 
 fn emit(out: &mut String, message: &Message) -> Result<(), String> {
     let inputs = inputs_of(message)?;
-    let rich =
-        !message.key.ends_with("_html") && message.texts.iter().flat_map(all_texts).any(has_tags);
+    let rich = !(message.key.ends_with("_html") || message.key.contains("_html_"))
+        && message.texts.iter().flat_map(all_texts).any(has_tags);
     let kind = if rich {
         Kind::Rich
     } else if inputs.is_empty() {

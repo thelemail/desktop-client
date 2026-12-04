@@ -412,6 +412,7 @@ pub struct TextArea {
     invalid: bool,
     disabled: bool,
     read_only: bool,
+    mono: bool,
     label: Option<SharedString>,
     theme: Option<Theme>,
 }
@@ -425,6 +426,7 @@ impl TextArea {
             invalid: false,
             disabled: false,
             read_only: false,
+            mono: false,
             label: None,
             theme: None,
         }
@@ -447,6 +449,11 @@ impl TextArea {
 
     pub fn read_only(mut self, read_only: bool) -> Self {
         self.read_only = read_only;
+        self
+    }
+
+    pub fn mono(mut self) -> Self {
+        self.mono = true;
         self
     }
 
@@ -477,6 +484,7 @@ impl RenderOnce for TextArea {
             FieldSize::Sm => KitSize::Medium,
             FieldSize::Md | FieldSize::Lg => KitSize::Large,
         };
+        let family = if self.mono { &FONT_MONO } else { &FONT_SANS };
         let area = Textarea::new(&self.state)
             .appearance(false)
             .with_size(kit_size)
@@ -484,8 +492,8 @@ impl RenderOnce for TextArea {
             .readonly(self.read_only)
             .when_some(self.label.clone(), |area, label| area.aria_label(label))
             .w_full()
-            .font_family(FONT_SANS.name)
-            .text_size(px(metrics.font * FONT_SANS.size_adjust))
+            .font_family(family.name)
+            .text_size(px(metrics.font * family.size_adjust))
             .line_height(relative(TEXTAREA_LINE_HEIGHT));
         Frame {
             id: self.id.clone(),

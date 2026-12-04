@@ -58,6 +58,10 @@ pub enum EditorEvent {
     Changed,
     LinkRequested(Option<SharedString>),
     Pasted(super::paste::Pasted),
+    PastedMarkup {
+        html: Option<SharedString>,
+        text: SharedString,
+    },
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -93,6 +97,8 @@ pub struct RichEditor {
     context: Option<RenderContext>,
     seen_doc: u64,
     accepts_attachments: bool,
+    pub(super) read_only: bool,
+    intercept_paste: bool,
     pub(super) frame_work: Duration,
     pub(super) spell: Spell,
 }
@@ -139,6 +145,8 @@ impl RichEditor {
             context: None,
             seen_doc: 0,
             accepts_attachments: false,
+            read_only: false,
+            intercept_paste: false,
             frame_work: Duration::ZERO,
             spell: Spell::default(),
         };
@@ -182,6 +190,25 @@ impl RichEditor {
 
     pub fn set_accepts_attachments(&mut self, accepts: bool) {
         self.accepts_attachments = accepts;
+    }
+
+    pub fn set_read_only(&mut self, read_only: bool) {
+        self.read_only = read_only;
+    }
+
+    pub fn set_intercept_paste(&mut self, intercept: bool) {
+        self.intercept_paste = intercept;
+    }
+
+    pub fn paste_plain_text(&mut self, text: &str, cx: &mut Context<Self>) {
+        self.edit(cx, |editor| editor.paste_text(text));
+    }
+
+    pub fn paste_html(&mut self, html: &str, cx: &mut Context<Self>) {
+        let nodes = nodes_from_html(html);
+        if !nodes.is_empty() {
+            self.edit(cx, |editor| editor.paste_nodes(&nodes));
+        }
     }
 
     pub fn set_image_source(&mut self, resolver: ImageResolver) {
@@ -812,6 +839,19 @@ impl RichEditor {
             .try_global::<ClipboardGlobal>()
             .map(|clipboard| clipboard.0.clone())
             .and_then(|clipboard| clipboard.read_html());
+        if self.intercept_paste {
+            let text = cx
+                .read_from_clipboard()
+                .and_then(|item| item.text())
+                .unwrap_or_default();
+            if html.is_some() || !text.is_empty() {
+                cx.emit(EditorEvent::PastedMarkup {
+                    html: html.map(SharedString::from),
+                    text: text.into(),
+                });
+            }
+            return;
+        }
         if let Some(html) = html {
             let nodes = nodes_from_html(&html);
             if !nodes.is_empty() {
@@ -1017,10 +1057,12 @@ impl Render for RichEditor {
             .id("rich-editor-bar")
             .mode(mode())
             .styles(move |_| styles(&theme));
+        let read_only = self.read_only;
         let root = div()
             .id("rich-editor")
-            .key_context(CONTEXT)
-            .track_focus(&self.focus)
+            .when(!read_only, |el| {
+                el.key_context(CONTEXT).track_focus(&self.focus)
+            })
             .role(Role::MultilineTextInput)
             .when(!self.label.is_empty(), |el| {
                 el.aria_label(self.label.clone())
@@ -1036,15 +1078,21 @@ impl Render for RichEditor {
             .text_size(px(TEXT_SIZE * FONT_SANS.size_adjust))
             .line_height(px(LINE_HEIGHT))
             .text_color(theme.color(ColorToken::Fg));
-        let placeholder =
-            (!self.placeholder.is_empty() && self.editor.is_empty() && !self.editor.is_composing())
-                .then(|| self.placeholder.clone());
+        let placeholder = (!read_only
+            && !self.placeholder.is_empty()
+            && self.editor.is_empty()
+            && !self.editor.is_composing())
+        .then(|| self.placeholder.clone());
         let menu_id = SharedString::from(format!("rich-editor-menu-{}", cx.entity_id()));
         let entries = self.menu_entries(cx);
         let key_point = self.caret_rect().map(|caret| caret.bottom_left());
         let toggled = cx.entity().downgrade();
-        let body = self
-            .actions(root, cx)
+        let root = if read_only {
+            root
+        } else {
+            self.actions(root, cx)
+        };
+        let body = root
             .child(
                 div()
                     .size_full()
@@ -1067,6 +1115,9 @@ impl Render for RichEditor {
                 )
             })
             .child(div().absolute().inset_0().child(bar));
+        if read_only {
+            return body.into_any_element();
+        }
         ContextMenu::new(menu_id, body)
             .fill()
             .theme(theme)
@@ -1077,5 +1128,6 @@ impl Render for RichEditor {
                     .update(cx, |editor, cx| editor.menu_toggled(open, cx))
                     .ok();
             })
+            .into_any_element()
     }
 }

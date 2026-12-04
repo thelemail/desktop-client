@@ -5,6 +5,7 @@ pub mod identities;
 pub mod reply;
 pub mod reply_recipients;
 pub mod signature;
+pub mod signature_edit;
 pub mod signatures;
 pub mod subjects;
 pub mod threading;

@@ -5,7 +5,8 @@ use thelemail_mime::Party;
 
 use super::forward::{AddressedMessage, addressed_identity, forward_fallback_text, forward_source};
 use super::identities::{
-    AccountAddress, IdentityKind, SendIdentity, choose_from, from_needs_choice, send_identity_of,
+    AccountAddress, IdentityKind, SendIdentity, choose_from, from_needs_choice, identity_label,
+    reply_choices, send_identity_of,
 };
 use super::reply_recipients::{
     ReplyLists, ReplyMode, ReplySeed, ReplyToParty, drop_reply_to, effective_reply_to,
@@ -621,5 +622,46 @@ fn identity_options_fall_back_to_the_account_and_hide_suspended_addresses() {
     assert_eq!(
         super::identities::address_by_email(&list, " OLD@thelemail.test ").map(|a| a.id.as_str()),
         Some("a2")
+    );
+}
+
+fn own(id: &str, shared: bool, suspended: bool) -> AccountAddress {
+    AccountAddress {
+        id: id.to_owned(),
+        email: format!("{id}@thelemail.test"),
+        name: None,
+        shared,
+        is_primary: false,
+        shared_alias_id: None,
+        suspended,
+    }
+}
+
+#[test]
+fn reply_choices_skip_shared_and_suspended_unless_kept() {
+    let all = [
+        own("a", false, false),
+        own("b", true, false),
+        own("c", false, true),
+    ];
+    let ids = |keep| -> Vec<String> {
+        reply_choices(&all, keep)
+            .into_iter()
+            .map(|a| a.id.clone())
+            .collect()
+    };
+    assert_eq!(ids(None), vec!["a"]);
+    assert_eq!(ids(Some("c")), vec!["a", "c"]);
+}
+
+#[test]
+fn identity_label_wraps_a_name() {
+    assert_eq!(
+        identity_label(Some(" Ada "), "ada@thelemail.test"),
+        "Ada <ada@thelemail.test>"
+    );
+    assert_eq!(
+        identity_label(Some("  "), "ada@thelemail.test"),
+        "ada@thelemail.test"
     );
 }

@@ -1,5 +1,6 @@
 pub mod ceremony;
 pub mod data;
+pub mod profile;
 pub mod security;
 pub mod task;
 
@@ -50,6 +51,7 @@ pub struct Settings {
     scrolls: HashMap<SettingsSection, ScrollHandle>,
     offline: Option<Entity<OfflineSection>>,
     security: Option<Entity<security::Security>>,
+    profile: Option<Entity<profile::Profile>>,
     ceremonies: Entity<CeremonyHost>,
     failures_seen: u64,
     runtime: tokio::runtime::Handle,
@@ -117,6 +119,7 @@ impl Settings {
             scrolls: HashMap::new(),
             offline: None,
             security: None,
+            profile: None,
             ceremonies,
             failures_seen,
             runtime,
@@ -194,6 +197,28 @@ impl Settings {
                         };
                         let section = security::new(ctx, window, cx);
                         self.security = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
+            SettingsSection::Profile => {
+                let section = match &self.profile {
+                    Some(section) => section.clone(),
+                    None => {
+                        let this = cx.weak_entity();
+                        let ctx = profile::Ctx {
+                            account_id: self.account_id.clone(),
+                            email: self.email(cx),
+                            draft: self.draft.clone(),
+                            open_addresses: std::rc::Rc::new(move |cx| {
+                                let _ = this.update(cx, |this, cx| {
+                                    this.open(SettingsSection::Addresses, cx)
+                                });
+                            }),
+                        };
+                        let section = profile::new(ctx, window, cx);
+                        self.profile = Some(section.clone());
                         section
                     }
                 };

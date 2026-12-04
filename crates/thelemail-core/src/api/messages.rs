@@ -776,3 +776,36 @@ pub async fn unsubscribe(
     )
     .await
 }
+
+#[derive(Serialize)]
+struct FetchImages<'a> {
+    urls: &'a [String],
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FetchedImage {
+    pub url: String,
+    pub content_type: String,
+    pub data_base64: String,
+}
+
+#[derive(Deserialize)]
+struct FetchedImages {
+    #[serde(default)]
+    images: Vec<FetchedImage>,
+}
+
+pub async fn fetch_remote_images(
+    api: Api<'_>,
+    account_id: &str,
+    urls: &[String],
+) -> Result<Vec<FetchedImage>, ApiError> {
+    let resp: FetchedImages = api
+        .json(
+            account_id,
+            Call::post("/v1/images/fetch").json(&FetchImages { urls }),
+        )
+        .await?;
+    Ok(resp.images)
+}

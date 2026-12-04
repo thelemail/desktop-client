@@ -26,6 +26,7 @@ pub struct EditorToolbar {
     editor: Entity<RichEditor>,
     signature: Option<SignatureToggle>,
     extra: Option<AnyElement>,
+    inline_only: bool,
 }
 
 fn keys(key: &str, shift: bool) -> SharedString {
@@ -43,11 +44,17 @@ impl EditorToolbar {
             editor,
             signature: None,
             extra: None,
+            inline_only: false,
         }
     }
 
     pub fn signature(mut self, signature: SignatureToggle) -> Self {
         self.signature = Some(signature);
+        self
+    }
+
+    pub fn inline_only(mut self) -> Self {
+        self.inline_only = true;
         self
     }
 
@@ -155,28 +162,30 @@ impl RenderOnce for EditorToolbar {
                 (m::mail_toolbar_italic(), Some(keys("I", false))),
                 mark(MarkKind::Italic),
             ))
-            .child(self.button(
-                "underline",
-                (IconName::Underline, IconName::UnderlineSolid),
-                active.underline,
-                (m::mail_toolbar_underline(), Some(keys("U", false))),
-                mark(MarkKind::Underline),
-            ))
-            .child(separator(cx))
-            .child(self.button(
-                "bulleted",
-                (IconName::ListUl, IconName::ListUlSolid),
-                active.bullet_list,
-                (m::mail_toolbar_bulleted(), Some(keys("8", true))),
-                list(ListKind::Bullet),
-            ))
-            .child(self.button(
-                "numbered",
-                (IconName::ListOl, IconName::ListOlSolid),
-                active.ordered_list,
-                (m::mail_toolbar_numbered(), Some(keys("7", true))),
-                list(ListKind::Ordered),
-            ))
+            .when(!self.inline_only, |row| {
+                row.child(self.button(
+                    "underline",
+                    (IconName::Underline, IconName::UnderlineSolid),
+                    active.underline,
+                    (m::mail_toolbar_underline(), Some(keys("U", false))),
+                    mark(MarkKind::Underline),
+                ))
+                .child(separator(cx))
+                .child(self.button(
+                    "bulleted",
+                    (IconName::ListUl, IconName::ListUlSolid),
+                    active.bullet_list,
+                    (m::mail_toolbar_bulleted(), Some(keys("8", true))),
+                    list(ListKind::Bullet),
+                ))
+                .child(self.button(
+                    "numbered",
+                    (IconName::ListOl, IconName::ListOlSolid),
+                    active.ordered_list,
+                    (m::mail_toolbar_numbered(), Some(keys("7", true))),
+                    list(ListKind::Ordered),
+                ))
+            })
             .child(self.button(
                 "link",
                 (IconName::Link, IconName::LinkSolid),
@@ -184,17 +193,19 @@ impl RenderOnce for EditorToolbar {
                 (m::mail_toolbar_link(), Some(keys("K", false))),
                 |editor, cx| editor.request_link(cx),
             ))
-            .child(self.button(
-                "quote",
-                (IconName::QuoteLeft, IconName::QuoteLeftSolid),
-                active.quote,
-                (m::mail_toolbar_quote(), Some(keys("B", true))),
-                |editor, cx| {
-                    editor.edit(cx, |e| {
-                        e.toggle_quote();
-                    })
-                },
-            ))
+            .when(!self.inline_only, |row| {
+                row.child(self.button(
+                    "quote",
+                    (IconName::QuoteLeft, IconName::QuoteLeftSolid),
+                    active.quote,
+                    (m::mail_toolbar_quote(), Some(keys("B", true))),
+                    |editor, cx| {
+                        editor.edit(cx, |e| {
+                            e.toggle_quote();
+                        })
+                    },
+                ))
+            })
             .when_some(signature, |row, button| {
                 row.child(separator(cx)).child(button)
             })

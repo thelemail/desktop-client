@@ -188,6 +188,11 @@ pub enum Server {
     Failed,
 }
 
+pub trait Participant: Send + Sync + 'static {
+    fn dirty(&self) -> bool;
+    fn save(&self) -> BoxFuture<'static, Result<(), ApiError>>;
+}
+
 pub trait Backend: Send + Sync + 'static {
     fn server(&self, account_id: &str) -> Server;
     fn load(&self, account_id: &str) -> BoxFuture<'static, ()>;
@@ -238,6 +243,7 @@ pub struct Draft {
     account_id: String,
     backend: Arc<dyn Backend>,
     inner: Mutex<Inner>,
+    participants: Mutex<Vec<Arc<dyn Participant>>>,
     version: watch::Sender<u64>,
 }
 
@@ -251,6 +257,7 @@ impl Draft {
                 retry_delay: RETRY_BASE_DELAY,
                 ..Inner::default()
             }),
+            participants: Mutex::default(),
             version,
         });
         draft.sync();
@@ -306,6 +313,27 @@ impl Draft {
 
     fn lock(&self) -> MutexGuard<'_, Inner> {
         self.inner.lock().expect("settings draft")
+    }
+
+    pub fn attach(&self, participant: Arc<dyn Participant>) {
+        self.participants
+            .lock()
+            .expect("draft participants")
+            .push(participant);
+    }
+
+    fn dirty_participants(&self) -> Vec<Arc<dyn Participant>> {
+        self.participants
+            .lock()
+            .expect("draft participants")
+            .iter()
+            .filter(|p| p.dirty())
+            .cloned()
+            .collect()
+    }
+
+    fn has_pending(&self, inner: &Inner) -> bool {
+        !inner.edited.is_empty() || !self.dirty_participants().is_empty()
     }
 
     fn changed(&self) {
@@ -389,7 +417,7 @@ impl Draft {
     pub fn flush_pending(self: &Arc<Self>) {
         {
             let mut inner = self.lock();
-            if inner.edited.is_empty() || inner.closed {
+            if inner.closed || !self.has_pending(&inner) {
                 return;
             }
             inner.save_timer += 1;
@@ -426,6 +454,7 @@ impl Draft {
 
     pub async fn flush(self: &Arc<Self>) {
         let server = self.backend.server(&self.account_id);
+        let participants = self.dirty_participants();
         let jobs = {
             let mut inner = self.lock();
             if inner.closed {
@@ -439,7 +468,7 @@ impl Draft {
                 Server::Loaded(server) => take_jobs(&mut inner, &server),
                 _ => Vec::new(),
             };
-            if jobs.is_empty() {
+            if jobs.is_empty() && participants.is_empty() {
                 if !inner.edited.is_empty() {
                     if server == Server::Failed {
                         inner.state = SaveState::Error;
@@ -457,17 +486,19 @@ impl Draft {
             jobs
         };
         self.changed();
-        let results = join_all(
-            jobs.iter()
-                .map(|(job, _)| self.backend.persist(&self.account_id, *job)),
-        )
-        .await;
+        let (results, saved) = futures_util::join!(
+            join_all(
+                jobs.iter()
+                    .map(|(job, _)| self.backend.persist(&self.account_id, *job)),
+            ),
+            join_all(participants.iter().map(|p| p.save()))
+        );
         let (failed, again) = {
             let mut inner = self.lock();
             if inner.closed {
                 return;
             }
-            let mut failed = false;
+            let mut failed = saved.iter().any(Result::is_err);
             for ((_, keys), result) in jobs.iter().zip(&results) {
                 for key in keys {
                     inner.in_flight.remove(key);
@@ -498,7 +529,7 @@ impl Draft {
             inner.retry_timer += 1;
             inner.retry_delay = RETRY_BASE_DELAY;
             inner.failing = false;
-            if !inner.edited.is_empty() {
+            if self.has_pending(&inner) {
                 None
             } else {
                 inner.state = SaveState::Saved;
@@ -547,7 +578,7 @@ impl Draft {
             tokio::time::sleep(delay).await;
             let due = {
                 let inner = this.lock();
-                inner.retry_timer == generation && !inner.edited.is_empty() && !inner.closed
+                inner.retry_timer == generation && !inner.closed && this.has_pending(&inner)
             };
             if due {
                 this.flush().await;

@@ -126,6 +126,17 @@ impl Select {
         cx.notify();
     }
 
+    pub fn set_options(&mut self, options: Vec<SelectOption>, cx: &mut Context<Self>) {
+        if options == self.options {
+            return;
+        }
+        let selected = self.selected_value().cloned();
+        self.options = options;
+        self.selected = selected.and_then(|v| self.options.iter().position(|o| o.value == v));
+        self.highlighted = self.highlighted.min(self.options.len().saturating_sub(1));
+        cx.notify();
+    }
+
     pub fn set_invalid(&mut self, invalid: bool, cx: &mut Context<Self>) {
         self.invalid = invalid;
         cx.notify();

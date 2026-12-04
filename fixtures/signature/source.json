@@ -1,0 +1,1303 @@
+{
+	"markdown": [
+		{
+			"input": "",
+			"html": "",
+			"rendered": ""
+		},
+		{
+			"input": "   ",
+			"html": "",
+			"rendered": ""
+		},
+		{
+			"input": "Ada Calloway",
+			"html": "<p>Ada Calloway</p>\n",
+			"rendered": "<p>Ada Calloway</p>\n"
+		},
+		{
+			"input": "Ada Calloway\nFounder, Calloway & Co",
+			"html": "<p>Ada Calloway<br>Founder, Calloway &amp; Co</p>\n",
+			"rendered": "<p>Ada Calloway<br>Founder, Calloway &amp; Co</p>\n"
+		},
+		{
+			"input": "Ada Calloway  \nFounder",
+			"html": "<p>Ada Calloway<br>Founder</p>\n",
+			"rendered": "<p>Ada Calloway<br>Founder</p>\n"
+		},
+		{
+			"input": "First paragraph\n\nSecond paragraph",
+			"html": "<p>First paragraph</p>\n<p>Second paragraph</p>\n",
+			"rendered": "<p>First paragraph</p>\n<p>Second paragraph</p>\n"
+		},
+		{
+			"input": "First\n\n\n\nSecond",
+			"html": "<p>First</p>\n<p>Second</p>\n",
+			"rendered": "<p>First</p>\n<p>Second</p>\n"
+		},
+		{
+			"input": "**Ada Calloway**\n*Founder*",
+			"html": "<p><strong>Ada Calloway</strong><br><em>Founder</em></p>\n",
+			"rendered": "<p><strong>Ada Calloway</strong><br><em>Founder</em></p>\n"
+		},
+		{
+			"input": "__Ada__ _Calloway_",
+			"html": "<p><strong>Ada</strong> <em>Calloway</em></p>\n",
+			"rendered": "<p><strong>Ada</strong> <em>Calloway</em></p>\n"
+		},
+		{
+			"input": "***both***",
+			"html": "<p><em><strong>both</strong></em></p>\n",
+			"rendered": "<p><em><strong>both</strong></em></p>\n"
+		},
+		{
+			"input": "~~gone~~ and ~single~",
+			"html": "<p><del>gone</del> and <del>single</del></p>\n",
+			"rendered": "<p><del>gone</del> and <del>single</del></p>\n"
+		},
+		{
+			"input": "`code` and ``co`de``",
+			"html": "<p><code>code</code> and <code>co`de</code></p>\n",
+			"rendered": "<p><code>code</code> and <code>co`de</code></p>\n"
+		},
+		{
+			"input": "# Heading one",
+			"html": "<h1>Heading one</h1>\n",
+			"rendered": "<h1>Heading one</h1>\n"
+		},
+		{
+			"input": "## Heading two\nfollowed by text",
+			"html": "<h2>Heading two</h2>\n<p>followed by text</p>\n",
+			"rendered": "<h2>Heading two</h2>\n<p>followed by text</p>\n"
+		},
+		{
+			"input": "###### Six",
+			"html": "<h6>Six</h6>\n",
+			"rendered": "<h6>Six</h6>\n"
+		},
+		{
+			"input": "####### Seven",
+			"html": "<p>####### Seven</p>\n",
+			"rendered": "<p>####### Seven</p>\n"
+		},
+		{
+			"input": "Setext\n===",
+			"html": "<h1>Setext</h1>\n",
+			"rendered": "<h1>Setext</h1>\n"
+		},
+		{
+			"input": "Setext two\n---",
+			"html": "<h2>Setext two</h2>\n",
+			"rendered": "<h2>Setext two</h2>\n"
+		},
+		{
+			"input": "[Calloway](https://calloway.thelemail.test)",
+			"html": "<p><a href=\"https://calloway.thelemail.test\">Calloway</a></p>\n",
+			"rendered": "<p><a href=\"https://calloway.thelemail.test\">Calloway</a></p>\n"
+		},
+		{
+			"input": "[Titled](https://calloway.thelemail.test \"The title\")",
+			"html": "<p><a href=\"https://calloway.thelemail.test\" title=\"The title\">Titled</a></p>\n",
+			"rendered": "<p><a href=\"https://calloway.thelemail.test\" title=\"The title\">Titled</a></p>\n"
+		},
+		{
+			"input": "<https://calloway.thelemail.test>",
+			"html": "<p><a href=\"https://calloway.thelemail.test\">https://calloway.thelemail.test</a></p>\n",
+			"rendered": "<p><a href=\"https://calloway.thelemail.test\">https://calloway.thelemail.test</a></p>\n"
+		},
+		{
+			"input": "Visit https://calloway.thelemail.test today",
+			"html": "<p>Visit <a href=\"https://calloway.thelemail.test\">https://calloway.thelemail.test</a> today</p>\n",
+			"rendered": "<p>Visit <a href=\"https://calloway.thelemail.test\">https://calloway.thelemail.test</a> today</p>\n"
+		},
+		{
+			"input": "Mail ada@thelemail.test now",
+			"html": "<p>Mail <a href=\"mailto:ada@thelemail.test\">ada@thelemail.test</a> now</p>\n",
+			"rendered": "<p>Mail <a href=\"mailto:ada@thelemail.test\">ada@thelemail.test</a> now</p>\n"
+		},
+		{
+			"input": "www.calloway.thelemail.test",
+			"html": "<p><a href=\"http://www.calloway.thelemail.test\">www.calloway.thelemail.test</a></p>\n",
+			"rendered": "<p><a href=\"http://www.calloway.thelemail.test\">www.calloway.thelemail.test</a></p>\n"
+		},
+		{
+			"input": "![Logo](https://calloway.thelemail.test/logo.png)",
+			"html": "<p><img src=\"https://calloway.thelemail.test/logo.png\" alt=\"Logo\"></p>\n",
+			"rendered": "<p><img src=\"https://calloway.thelemail.test/logo.png\" alt=\"Logo\"></p>\n"
+		},
+		{
+			"input": "![Logo](https://calloway.thelemail.test/logo.png \"Logo title\")",
+			"html": "<p><img src=\"https://calloway.thelemail.test/logo.png\" alt=\"Logo\" title=\"Logo title\"></p>\n",
+			"rendered": "<p><img src=\"https://calloway.thelemail.test/logo.png\" alt=\"Logo\" title=\"Logo title\"></p>\n"
+		},
+		{
+			"input": "[![Logo](https://calloway.thelemail.test/l.png)](https://calloway.thelemail.test)",
+			"html": "<p><a href=\"https://calloway.thelemail.test\"><img src=\"https://calloway.thelemail.test/l.png\" alt=\"Logo\"></a></p>\n",
+			"rendered": "<p><a href=\"https://calloway.thelemail.test\"><img src=\"https://calloway.thelemail.test/l.png\" alt=\"Logo\"></a></p>\n"
+		},
+		{
+			"input": "- one\n- two\n- three",
+			"html": "<ul>\n<li>one</li>\n<li>two</li>\n<li>three</li>\n</ul>\n",
+			"rendered": "<ul>\n<li>one</li>\n<li>two</li>\n<li>three</li>\n</ul>\n"
+		},
+		{
+			"input": "* star\n* list",
+			"html": "<ul>\n<li>star</li>\n<li>list</li>\n</ul>\n",
+			"rendered": "<ul>\n<li>star</li>\n<li>list</li>\n</ul>\n"
+		},
+		{
+			"input": "+ plus\n+ list",
+			"html": "<ul>\n<li>plus</li>\n<li>list</li>\n</ul>\n",
+			"rendered": "<ul>\n<li>plus</li>\n<li>list</li>\n</ul>\n"
+		},
+		{
+			"input": "1. one\n2. two",
+			"html": "<ol>\n<li>one</li>\n<li>two</li>\n</ol>\n",
+			"rendered": "<ol>\n<li>one</li>\n<li>two</li>\n</ol>\n"
+		},
+		{
+			"input": "3. three\n4. four",
+			"html": "<ol start=\"3\">\n<li>three</li>\n<li>four</li>\n</ol>\n",
+			"rendered": "<ol start=\"3\">\n<li>three</li>\n<li>four</li>\n</ol>\n"
+		},
+		{
+			"input": "1) paren\n2) list",
+			"html": "<ol>\n<li>paren</li>\n<li>list</li>\n</ol>\n",
+			"rendered": "<ol>\n<li>paren</li>\n<li>list</li>\n</ol>\n"
+		},
+		{
+			"input": "- outer\n  - inner\n  - inner two\n- outer two",
+			"html": "<ul>\n<li>outer<ul>\n<li>inner</li>\n<li>inner two</li>\n</ul>\n</li>\n<li>outer two</li>\n</ul>\n",
+			"rendered": "<ul>\n<li>outer<ul>\n<li>inner</li>\n<li>inner two</li>\n</ul>\n</li>\n<li>outer two</li>\n</ul>\n"
+		},
+		{
+			"input": "- loose\n\n- list",
+			"html": "<ul>\n<li><p>loose</p>\n</li>\n<li><p>list</p>\n</li>\n</ul>\n",
+			"rendered": "<ul>\n<li><p>loose</p>\n</li>\n<li><p>list</p>\n</li>\n</ul>\n"
+		},
+		{
+			"input": "- [ ] todo\n- [x] done",
+			"html": "<ul>\n<li><input disabled=\"\" type=\"checkbox\"> todo</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> done</li>\n</ul>\n",
+			"rendered": "<ul>\n<li><input disabled=\"\" type=\"checkbox\"> todo</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> done</li>\n</ul>\n"
+		},
+		{
+			"input": "> quoted line\n> second",
+			"html": "<blockquote>\n<p>quoted line<br>second</p>\n</blockquote>\n",
+			"rendered": "<blockquote>\n<p>quoted line<br>second</p>\n</blockquote>\n"
+		},
+		{
+			"input": "> outer\n>> inner",
+			"html": "<blockquote>\n<p>outer</p>\n<blockquote>\n<p>inner</p>\n</blockquote>\n</blockquote>\n",
+			"rendered": "<blockquote>\n<p>outer</p>\n<blockquote>\n<p>inner</p>\n</blockquote>\n</blockquote>\n"
+		},
+		{
+			"input": "```\nfenced\ncode\n```",
+			"html": "<pre><code>fenced\ncode\n</code></pre>\n",
+			"rendered": "<pre><code>fenced\ncode\n</code></pre>\n"
+		},
+		{
+			"input": "```js\nconst a = 1 < 2;\n```",
+			"html": "<pre><code class=\"language-js\">const a = 1 &lt; 2;\n</code></pre>\n",
+			"rendered": "<pre><code class=\"language-js\">const a = 1 &lt; 2;\n</code></pre>\n"
+		},
+		{
+			"input": "    indented code",
+			"html": "<pre><code>indented code\n</code></pre>\n",
+			"rendered": "<pre><code>indented code\n</code></pre>\n"
+		},
+		{
+			"input": "| Name | Role |\n| --- | :---: |\n| Ada | Founder |",
+			"html": "<table>\n<thead>\n<tr>\n<th>Name</th>\n<th align=\"center\">Role</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Ada</td>\n<td align=\"center\">Founder</td>\n</tr>\n</tbody></table>\n",
+			"rendered": "<table>\n<thead>\n<tr>\n<th>Name</th>\n<th align=\"center\">Role</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Ada</td>\n<td align=\"center\">Founder</td>\n</tr>\n</tbody></table>\n"
+		},
+		{
+			"input": "| a |\n|---|\n| b |\n| c |",
+			"html": "<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>b</td>\n</tr>\n<tr>\n<td>c</td>\n</tr>\n</tbody></table>\n",
+			"rendered": "<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>b</td>\n</tr>\n<tr>\n<td>c</td>\n</tr>\n</tbody></table>\n"
+		},
+		{
+			"input": "***",
+			"html": "<hr>\n",
+			"rendered": "<hr>\n"
+		},
+		{
+			"input": "Text\n\n---\n\nMore",
+			"html": "<p>Text</p>\n<hr>\n<p>More</p>\n",
+			"rendered": "<p>Text</p>\n<hr>\n<p>More</p>\n"
+		},
+		{
+			"input": "Line with <b>inline html</b>",
+			"html": "<p>Line with <b>inline html</b></p>\n",
+			"rendered": "<p>Line with <b>inline html</b></p>\n"
+		},
+		{
+			"input": "<div align=\"center\">block html</div>\n\nafter",
+			"html": "<div align=\"center\">block html</div><p>after</p>\n",
+			"rendered": "<div align=\"center\">block html</div><p>after</p>\n"
+		},
+		{
+			"input": "<img data-thelemail-sig-image=\"obj-logo\" src=\"\" alt=\"\">",
+			"html": "<img data-thelemail-sig-image=\"obj-logo\" src=\"\" alt=\"\">",
+			"rendered": "<img data-thelemail-sig-image=\"obj-logo\" src=\"\" alt=\"\">"
+		},
+		{
+			"input": "Ada\n<img data-thelemail-sig-image=\"obj-logo\" src=\"\" alt=\"\">",
+			"html": "<p>Ada<br><img data-thelemail-sig-image=\"obj-logo\" src=\"\" alt=\"\"></p>\n",
+			"rendered": "<p>Ada<br><img data-thelemail-sig-image=\"obj-logo\" src=\"\" alt=\"\"></p>\n"
+		},
+		{
+			"input": "Escapes \\*not em\\* and \\# not heading",
+			"html": "<p>Escapes *not em* and # not heading</p>\n",
+			"rendered": "<p>Escapes *not em* and # not heading</p>\n"
+		},
+		{
+			"input": "Entities &amp; &copy; &#169; &nbsp;x",
+			"html": "<p>Entities &amp; &copy; &#169; &nbsp;x</p>\n",
+			"rendered": "<p>Entities &amp; © © &nbsp;x</p>\n"
+		},
+		{
+			"input": "Tom & Jerry < 3 > 2 \"quoted\"",
+			"html": "<p>Tom &amp; Jerry &lt; 3 &gt; 2 &quot;quoted&quot;</p>\n",
+			"rendered": "<p>Tom &amp; Jerry &lt; 3 &gt; 2 \"quoted\"</p>\n"
+		},
+		{
+			"input": "Trailing spaces   ",
+			"html": "<p>Trailing spaces   </p>\n",
+			"rendered": "<p>Trailing spaces   </p>\n"
+		},
+		{
+			"input": "Hard\\\nbreak",
+			"html": "<p>Hard<br>break</p>\n",
+			"rendered": "<p>Hard<br>break</p>\n"
+		},
+		{
+			"input": "Café — “smart” quotes…",
+			"html": "<p>Café — “smart” quotes…</p>\n",
+			"rendered": "<p>Café — “smart” quotes…</p>\n"
+		},
+		{
+			"input": "Ада Каллоуэй\nОснователь",
+			"html": "<p>Ада Каллоуэй<br>Основатель</p>\n",
+			"rendered": "<p>Ада Каллоуэй<br>Основатель</p>\n"
+		},
+		{
+			"input": "**bold with [link](https://x.test)**",
+			"html": "<p><strong>bold with <a href=\"https://x.test\">link</a></strong></p>\n",
+			"rendered": "<p><strong>bold with <a href=\"https://x.test\">link</a></strong></p>\n"
+		},
+		{
+			"input": "*em with `code`*",
+			"html": "<p><em>em with <code>code</code></em></p>\n",
+			"rendered": "<p><em>em with <code>code</code></em></p>\n"
+		},
+		{
+			"input": "snake_case_word and 2*3*4",
+			"html": "<p>snake_case_word and 2<em>3</em>4</p>\n",
+			"rendered": "<p>snake_case_word and 2<em>3</em>4</p>\n"
+		},
+		{
+			"input": "[ref link][1]\n\n[1]: https://calloway.thelemail.test",
+			"html": "<p><a href=\"https://calloway.thelemail.test\">ref link</a></p>\n",
+			"rendered": "<p><a href=\"https://calloway.thelemail.test\">ref link</a></p>\n"
+		},
+		{
+			"input": "Footnote[^1]\n\n[^1]: note",
+			"html": "<p>Footnote<a href=\"note\">^1</a></p>\n",
+			"rendered": "<p>Footnote<a href=\"note\">^1</a></p>\n"
+		},
+		{
+			"input": "Phone: +1 555 0100 | Fax: +1 555 0101",
+			"html": "<p>Phone: +1 555 0100 | Fax: +1 555 0101</p>\n",
+			"rendered": "<p>Phone: +1 555 0100 | Fax: +1 555 0101</p>\n"
+		},
+		{
+			"input": "Ada Calloway | Founder | [calloway.thelemail.test](https://calloway.thelemail.test)",
+			"html": "<p>Ada Calloway | Founder | <a href=\"https://calloway.thelemail.test\">calloway.thelemail.test</a></p>\n",
+			"rendered": "<p>Ada Calloway | Founder | <a href=\"https://calloway.thelemail.test\">calloway.thelemail.test</a></p>\n"
+		},
+		{
+			"input": "--\nAda",
+			"html": "<p>--<br>Ada</p>\n",
+			"rendered": "<p>--<br>Ada</p>\n"
+		},
+		{
+			"input": "-- \nAda Calloway\nFounder",
+			"html": "<p>--<br>Ada Calloway<br>Founder</p>\n",
+			"rendered": "<p>--<br>Ada Calloway<br>Founder</p>\n"
+		},
+		{
+			"input": "<script>alert(1)</script>Ada",
+			"html": "<script>alert(1)</script>Ada",
+			"rendered": "Ada"
+		},
+		{
+			"input": "[x](javascript:alert(1))",
+			"html": "<p><a href=\"javascript:alert(1)\">x</a></p>\n",
+			"rendered": "<p><a>x</a></p>\n"
+		},
+		{
+			"input": "<p style=\"color:red\">styled</p>",
+			"html": "<p style=\"color:red\">styled</p>",
+			"rendered": "<p style=\"color:red\">styled</p>"
+		},
+		{
+			"input": "Line one\nLine two\nLine three",
+			"html": "<p>Line one<br>Line two<br>Line three</p>\n",
+			"rendered": "<p>Line one<br>Line two<br>Line three</p>\n"
+		}
+	],
+	"html": [
+		{
+			"input": "",
+			"rendered": ""
+		},
+		{
+			"input": "<p>Ada Calloway</p>",
+			"rendered": "<p>Ada Calloway</p>"
+		},
+		{
+			"input": "<p>Ada Calloway<br>Founder</p>",
+			"rendered": "<p>Ada Calloway<br>Founder</p>"
+		},
+		{
+			"input": "<p>One</p><p>Two</p>",
+			"rendered": "<p>One</p><p>Two</p>"
+		},
+		{
+			"input": "<p><strong>Ada</strong> <em>Calloway</em></p>",
+			"rendered": "<p><strong>Ada</strong> <em>Calloway</em></p>"
+		},
+		{
+			"input": "<p><b>Ada</b> <i>Calloway</i> <u>under</u></p>",
+			"rendered": "<p><b>Ada</b> <i>Calloway</i> <u>under</u></p>"
+		},
+		{
+			"input": "<p><s>gone</s> <del>del</del></p>",
+			"rendered": "<p><s>gone</s> <del>del</del></p>"
+		},
+		{
+			"input": "<p><code>code</code></p>",
+			"rendered": "<p><code>code</code></p>"
+		},
+		{
+			"input": "<h1>Heading</h1><h2>Two</h2><h6>Six</h6>",
+			"rendered": "<h1>Heading</h1><h2>Two</h2><h6>Six</h6>"
+		},
+		{
+			"input": "<p><a href=\"https://calloway.thelemail.test\">Calloway</a></p>",
+			"rendered": "<p><a href=\"https://calloway.thelemail.test\">Calloway</a></p>"
+		},
+		{
+			"input": "<p><a href=\"https://calloway.thelemail.test\" title=\"T\">Titled</a></p>",
+			"rendered": "<p><a href=\"https://calloway.thelemail.test\" title=\"T\">Titled</a></p>"
+		},
+		{
+			"input": "<p><a href=\"mailto:ada@thelemail.test\">ada@thelemail.test</a></p>",
+			"rendered": "<p><a href=\"mailto:ada@thelemail.test\">ada@thelemail.test</a></p>"
+		},
+		{
+			"input": "<p><a href=\"https://calloway.thelemail.test\">https://calloway.thelemail.test</a></p>",
+			"rendered": "<p><a href=\"https://calloway.thelemail.test\">https://calloway.thelemail.test</a></p>"
+		},
+		{
+			"input": "<p><a>no href</a></p>",
+			"rendered": "<p><a>no href</a></p>"
+		},
+		{
+			"input": "<p><img src=\"https://calloway.thelemail.test/logo.png\" alt=\"Logo\"></p>",
+			"rendered": "<p><img src=\"https://calloway.thelemail.test/logo.png\" alt=\"Logo\"></p>"
+		},
+		{
+			"input": "<p><img src=\"https://calloway.thelemail.test/logo.png\" alt=\"Logo\" title=\"T\"></p>",
+			"rendered": "<p><img src=\"https://calloway.thelemail.test/logo.png\" alt=\"Logo\" title=\"T\"></p>"
+		},
+		{
+			"input": "<p><img data-thelemail-sig-image=\"obj-logo\" src=\"\" alt=\"\"></p>",
+			"rendered": "<p><img data-thelemail-sig-image=\"obj-logo\" src=\"\" alt=\"\"></p>"
+		},
+		{
+			"input": "<p>Ada <img data-thelemail-sig-image=\"obj-logo\" src=\"\" alt=\"Logo\" width=\"40\"></p>",
+			"rendered": "<p>Ada <img data-thelemail-sig-image=\"obj-logo\" src=\"\" alt=\"Logo\" width=\"40\"></p>"
+		},
+		{
+			"input": "<ul><li>one</li><li>two</li></ul>",
+			"rendered": "<ul><li>one</li><li>two</li></ul>"
+		},
+		{
+			"input": "<ol><li>one</li><li>two</li></ol>",
+			"rendered": "<ol><li>one</li><li>two</li></ol>"
+		},
+		{
+			"input": "<ol start=\"3\"><li>three</li><li>four</li></ol>",
+			"rendered": "<ol start=\"3\"><li>three</li><li>four</li></ol>"
+		},
+		{
+			"input": "<ul><li>outer<ul><li>inner</li></ul></li><li>two</li></ul>",
+			"rendered": "<ul><li>outer<ul><li>inner</li></ul></li><li>two</li></ul>"
+		},
+		{
+			"input": "<ul><li><p>para item</p></li><li><p>second</p></li></ul>",
+			"rendered": "<ul><li><p>para item</p></li><li><p>second</p></li></ul>"
+		},
+		{
+			"input": "<blockquote><p>quoted</p></blockquote>",
+			"rendered": "<blockquote><p>quoted</p></blockquote>"
+		},
+		{
+			"input": "<blockquote><p>a</p><blockquote><p>b</p></blockquote></blockquote>",
+			"rendered": "<blockquote><p>a</p><blockquote><p>b</p></blockquote></blockquote>"
+		},
+		{
+			"input": "<pre><code>fenced\ncode</code></pre>",
+			"rendered": "<pre><code>fenced\ncode</code></pre>"
+		},
+		{
+			"input": "<pre><code class=\"language-js\">const a = 1;</code></pre>",
+			"rendered": "<pre><code class=\"language-js\">const a = 1;</code></pre>"
+		},
+		{
+			"input": "<hr>",
+			"rendered": "<hr>"
+		},
+		{
+			"input": "<p>a</p><hr><p>b</p>",
+			"rendered": "<p>a</p><hr><p>b</p>"
+		},
+		{
+			"input": "<table><tr><td>Ada</td><td>Founder</td></tr></table>",
+			"rendered": "<table><tbody><tr><td>Ada</td><td>Founder</td></tr></tbody></table>"
+		},
+		{
+			"input": "<div>Ada</div><div>Founder</div>",
+			"rendered": "<div>Ada</div><div>Founder</div>"
+		},
+		{
+			"input": "<div><span style=\"color:#336699\">Ada</span> Calloway</div>",
+			"rendered": "<div><span style=\"color:#336699\">Ada</span> Calloway</div>"
+		},
+		{
+			"input": "<p>Tom &amp; Jerry &lt; 3 &gt; 2 \"quoted\"</p>",
+			"rendered": "<p>Tom &amp; Jerry &lt; 3 &gt; 2 \"quoted\"</p>"
+		},
+		{
+			"input": "<p>*stars* _under_ # hash 1. one - dash + plus</p>",
+			"rendered": "<p>*stars* _under_ # hash 1. one - dash + plus</p>"
+		},
+		{
+			"input": "<p>back\\slash and `tick` [brackets]</p>",
+			"rendered": "<p>back\\slash and `tick` [brackets]</p>"
+		},
+		{
+			"input": "<p>  leading   and   inner   spaces  </p>",
+			"rendered": "<p>  leading   and   inner   spaces  </p>"
+		},
+		{
+			"input": "<p>Café — “smart” quotes…&nbsp;nbsp</p>",
+			"rendered": "<p>Café — “smart” quotes…&nbsp;nbsp</p>"
+		},
+		{
+			"input": "<p>Ада Каллоуэй</p>",
+			"rendered": "<p>Ада Каллоуэй</p>"
+		},
+		{
+			"input": "<p></p>",
+			"rendered": "<p></p>"
+		},
+		{
+			"input": "<p><br></p>",
+			"rendered": "<p><br></p>"
+		},
+		{
+			"input": "<p>line<br><br>gap</p>",
+			"rendered": "<p>line<br><br>gap</p>"
+		},
+		{
+			"input": "<p><strong>bold <a href=\"https://x.test\">link</a></strong></p>",
+			"rendered": "<p><strong>bold <a href=\"https://x.test\">link</a></strong></p>"
+		},
+		{
+			"input": "<p><em>em <code>code</code></em></p>",
+			"rendered": "<p><em>em <code>code</code></em></p>"
+		},
+		{
+			"input": "<p><strong> spaced </strong>word</p>",
+			"rendered": "<p><strong> spaced </strong>word</p>"
+		},
+		{
+			"input": "Ada<br>Founder",
+			"rendered": "Ada<br>Founder"
+		},
+		{
+			"input": "plain text only",
+			"rendered": "plain text only"
+		},
+		{
+			"input": "<p>Ada Calloway | Founder | <a href=\"https://calloway.thelemail.test\">calloway.thelemail.test</a></p>",
+			"rendered": "<p>Ada Calloway | Founder | <a href=\"https://calloway.thelemail.test\">calloway.thelemail.test</a></p>"
+		},
+		{
+			"input": "<p>-- <br>Ada</p>",
+			"rendered": "<p>-- <br>Ada</p>"
+		},
+		{
+			"input": "<h3>Ada Calloway</h3><p><em>Founder</em><br><a href=\"tel:+15550100\">+1 555 0100</a></p>",
+			"rendered": "<h3>Ada Calloway</h3><p><em>Founder</em><br><a href=\"tel:+15550100\">+1 555 0100</a></p>"
+		},
+		{
+			"input": "<p># not heading</p>",
+			"rendered": "<p># not heading</p>"
+		},
+		{
+			"input": "<p>1. not list</p>",
+			"rendered": "<p>1. not list</p>"
+		},
+		{
+			"input": "<p>+ plus start</p>",
+			"rendered": "<p>+ plus start</p>"
+		},
+		{
+			"input": "<p>- dash start</p>",
+			"rendered": "<p>- dash start</p>"
+		},
+		{
+			"input": "<p>> not quote</p>",
+			"rendered": "<p>&gt; not quote</p>"
+		},
+		{
+			"input": "<p>=== equals</p>",
+			"rendered": "<p>=== equals</p>"
+		},
+		{
+			"input": "<p>~~~ tildes</p>",
+			"rendered": "<p>~~~ tildes</p>"
+		},
+		{
+			"input": "<p>a &lt;b&gt; tag &amp;amp; entity</p>",
+			"rendered": "<p>a &lt;b&gt; tag &amp;amp; entity</p>"
+		},
+		{
+			"input": "<p>Wow! [x](y) a|b ~strike~ 50% $5 {braces} (parens)</p>",
+			"rendered": "<p>Wow! [x](y) a|b ~strike~ 50% $5 {braces} (parens)</p>"
+		},
+		{
+			"input": "<p>under_score_word and snake_case</p>",
+			"rendered": "<p>under_score_word and snake_case</p>"
+		},
+		{
+			"input": "<p>2*3*4 and **not bold**</p>",
+			"rendered": "<p>2*3*4 and **not bold**</p>"
+		},
+		{
+			"input": "<div><p>nested</p><div>deeper <b>bold</b></div></div>",
+			"rendered": "<div><p>nested</p><div>deeper <b>bold</b></div></div>"
+		},
+		{
+			"input": "<p>text<br>\n  more</p>",
+			"rendered": "<p>text<br>\n  more</p>"
+		},
+		{
+			"input": "<p>tab\tchar and\nnewline</p>",
+			"rendered": "<p>tab\tchar and\nnewline</p>"
+		},
+		{
+			"input": "<span>inline only</span> <b>bold</b>",
+			"rendered": "<span>inline only</span> <b>bold</b>"
+		},
+		{
+			"input": "<p><a href=\"https://x.test\"><img src=\"https://x.test/i.png\" alt=\"i\"></a></p>",
+			"rendered": "<p><a href=\"https://x.test\"><img src=\"https://x.test/i.png\" alt=\"i\"></a></p>"
+		},
+		{
+			"input": "<p><a href=\"https://x.test\"><img data-thelemail-sig-image=\"k\" src=\"\" alt=\"\"></a></p>",
+			"rendered": "<p><a href=\"https://x.test\"><img data-thelemail-sig-image=\"k\" src=\"\" alt=\"\"></a></p>"
+		},
+		{
+			"input": "<ul><li>one<br>two</li></ul>",
+			"rendered": "<ul><li>one<br>two</li></ul>"
+		},
+		{
+			"input": "<ol><li><p>a</p><p>b</p></li></ol>",
+			"rendered": "<ol><li><p>a</p><p>b</p></li></ol>"
+		},
+		{
+			"input": "<p><em>a</em><em>b</em></p>",
+			"rendered": "<p><em>a</em><em>b</em></p>"
+		},
+		{
+			"input": "<p><strong></strong>empty</p>",
+			"rendered": "<p><strong></strong>empty</p>"
+		},
+		{
+			"input": "<p><font color=\"red\">font</font> <small>small</small> <sup>sup</sup></p>",
+			"rendered": "<p><font color=\"red\">font</font> <small>small</small> <sup>sup</sup></p>"
+		},
+		{
+			"input": "<center>centered</center>",
+			"rendered": "<center>centered</center>"
+		},
+		{
+			"input": "<table><thead><tr><th>Name</th></tr></thead><tbody><tr><td>Ada</td></tr></tbody></table>",
+			"rendered": "<table><thead><tr><th>Name</th></tr></thead><tbody><tr><td>Ada</td></tr></tbody></table>"
+		}
+	],
+	"plain": [
+		{
+			"input": "",
+			"html": "",
+			"rendered": ""
+		},
+		{
+			"input": "Ada Calloway",
+			"html": "<p>Ada Calloway</p>",
+			"rendered": "<p>Ada Calloway</p>"
+		},
+		{
+			"input": "Ada Calloway\nFounder",
+			"html": "<p>Ada Calloway<br>Founder</p>",
+			"rendered": "<p>Ada Calloway<br>Founder</p>"
+		},
+		{
+			"input": "One\n\nTwo",
+			"html": "<p>One</p><p>Two</p>",
+			"rendered": "<p>One</p><p>Two</p>"
+		},
+		{
+			"input": "One\n\n\n\nTwo",
+			"html": "<p>One</p><p>Two</p>",
+			"rendered": "<p>One</p><p>Two</p>"
+		},
+		{
+			"input": "  padded  \n\n  second  ",
+			"html": "<p>padded</p><p>second</p>",
+			"rendered": "<p>padded</p><p>second</p>"
+		},
+		{
+			"input": "Tom & Jerry <tag> \"q\"",
+			"html": "<p>Tom &amp; Jerry &lt;tag&gt; &quot;q&quot;</p>",
+			"rendered": "<p>Tom &amp; Jerry &lt;tag&gt; \"q\"</p>"
+		},
+		{
+			"input": "Ada <ada@thelemail.test>",
+			"html": "<p>Ada &lt;ada@thelemail.test&gt;</p>",
+			"rendered": "<p>Ada &lt;ada@thelemail.test&gt;</p>"
+		}
+	],
+	"detect": [
+		{
+			"input": "",
+			"kind": "plain"
+		},
+		{
+			"input": "   ",
+			"kind": "plain"
+		},
+		{
+			"input": "Ada Calloway",
+			"kind": "plain"
+		},
+		{
+			"input": "Ada Calloway\nFounder, Calloway & Co",
+			"kind": "plain"
+		},
+		{
+			"input": "Ada Calloway  \nFounder",
+			"kind": "plain"
+		},
+		{
+			"input": "First paragraph\n\nSecond paragraph",
+			"kind": "plain"
+		},
+		{
+			"input": "First\n\n\n\nSecond",
+			"kind": "plain"
+		},
+		{
+			"input": "**Ada Calloway**\n*Founder*",
+			"kind": "markdown"
+		},
+		{
+			"input": "__Ada__ _Calloway_",
+			"kind": "plain"
+		},
+		{
+			"input": "***both***",
+			"kind": "markdown"
+		},
+		{
+			"input": "~~gone~~ and ~single~",
+			"kind": "plain"
+		},
+		{
+			"input": "`code` and ``co`de``",
+			"kind": "plain"
+		},
+		{
+			"input": "# Heading one",
+			"kind": "markdown"
+		},
+		{
+			"input": "## Heading two\nfollowed by text",
+			"kind": "markdown"
+		},
+		{
+			"input": "###### Six",
+			"kind": "markdown"
+		},
+		{
+			"input": "####### Seven",
+			"kind": "plain"
+		},
+		{
+			"input": "Setext\n===",
+			"kind": "plain"
+		},
+		{
+			"input": "Setext two\n---",
+			"kind": "plain"
+		},
+		{
+			"input": "[Calloway](https://calloway.thelemail.test)",
+			"kind": "markdown"
+		},
+		{
+			"input": "[Titled](https://calloway.thelemail.test \"The title\")",
+			"kind": "markdown"
+		},
+		{
+			"input": "<https://calloway.thelemail.test>",
+			"kind": "plain"
+		},
+		{
+			"input": "Visit https://calloway.thelemail.test today",
+			"kind": "plain"
+		},
+		{
+			"input": "Mail ada@thelemail.test now",
+			"kind": "plain"
+		},
+		{
+			"input": "www.calloway.thelemail.test",
+			"kind": "plain"
+		},
+		{
+			"input": "![Logo](https://calloway.thelemail.test/logo.png)",
+			"kind": "markdown"
+		},
+		{
+			"input": "![Logo](https://calloway.thelemail.test/logo.png \"Logo title\")",
+			"kind": "markdown"
+		},
+		{
+			"input": "[![Logo](https://calloway.thelemail.test/l.png)](https://calloway.thelemail.test)",
+			"kind": "markdown"
+		},
+		{
+			"input": "- one\n- two\n- three",
+			"kind": "markdown"
+		},
+		{
+			"input": "* star\n* list",
+			"kind": "markdown"
+		},
+		{
+			"input": "+ plus\n+ list",
+			"kind": "markdown"
+		},
+		{
+			"input": "1. one\n2. two",
+			"kind": "markdown"
+		},
+		{
+			"input": "3. three\n4. four",
+			"kind": "markdown"
+		},
+		{
+			"input": "1) paren\n2) list",
+			"kind": "plain"
+		},
+		{
+			"input": "- outer\n  - inner\n  - inner two\n- outer two",
+			"kind": "markdown"
+		},
+		{
+			"input": "- loose\n\n- list",
+			"kind": "markdown"
+		},
+		{
+			"input": "- [ ] todo\n- [x] done",
+			"kind": "markdown"
+		},
+		{
+			"input": "> quoted line\n> second",
+			"kind": "markdown"
+		},
+		{
+			"input": "> outer\n>> inner",
+			"kind": "markdown"
+		},
+		{
+			"input": "```\nfenced\ncode\n```",
+			"kind": "markdown"
+		},
+		{
+			"input": "```js\nconst a = 1 < 2;\n```",
+			"kind": "markdown"
+		},
+		{
+			"input": "    indented code",
+			"kind": "plain"
+		},
+		{
+			"input": "| Name | Role |\n| --- | :---: |\n| Ada | Founder |",
+			"kind": "markdown"
+		},
+		{
+			"input": "| a |\n|---|\n| b |\n| c |",
+			"kind": "markdown"
+		},
+		{
+			"input": "***",
+			"kind": "plain"
+		},
+		{
+			"input": "Text\n\n---\n\nMore",
+			"kind": "plain"
+		},
+		{
+			"input": "Line with <b>inline html</b>",
+			"kind": "html"
+		},
+		{
+			"input": "<div align=\"center\">block html</div>\n\nafter",
+			"kind": "html"
+		},
+		{
+			"input": "<img data-thelemail-sig-image=\"obj-logo\" src=\"\" alt=\"\">",
+			"kind": "html"
+		},
+		{
+			"input": "Ada\n<img data-thelemail-sig-image=\"obj-logo\" src=\"\" alt=\"\">",
+			"kind": "html"
+		},
+		{
+			"input": "Escapes \\*not em\\* and \\# not heading",
+			"kind": "plain"
+		},
+		{
+			"input": "Entities &amp; &copy; &#169; &nbsp;x",
+			"kind": "plain"
+		},
+		{
+			"input": "Tom & Jerry < 3 > 2 \"quoted\"",
+			"kind": "plain"
+		},
+		{
+			"input": "Trailing spaces   ",
+			"kind": "plain"
+		},
+		{
+			"input": "Hard\\\nbreak",
+			"kind": "plain"
+		},
+		{
+			"input": "Café — “smart” quotes…",
+			"kind": "plain"
+		},
+		{
+			"input": "Ада Каллоуэй\nОснователь",
+			"kind": "plain"
+		},
+		{
+			"input": "**bold with [link](https://x.test)**",
+			"kind": "markdown"
+		},
+		{
+			"input": "*em with `code`*",
+			"kind": "plain"
+		},
+		{
+			"input": "snake_case_word and 2*3*4",
+			"kind": "plain"
+		},
+		{
+			"input": "[ref link][1]\n\n[1]: https://calloway.thelemail.test",
+			"kind": "plain"
+		},
+		{
+			"input": "Footnote[^1]\n\n[^1]: note",
+			"kind": "plain"
+		},
+		{
+			"input": "Phone: +1 555 0100 | Fax: +1 555 0101",
+			"kind": "plain"
+		},
+		{
+			"input": "Ada Calloway | Founder | [calloway.thelemail.test](https://calloway.thelemail.test)",
+			"kind": "markdown"
+		},
+		{
+			"input": "--\nAda",
+			"kind": "plain"
+		},
+		{
+			"input": "-- \nAda Calloway\nFounder",
+			"kind": "plain"
+		},
+		{
+			"input": "<script>alert(1)</script>Ada",
+			"kind": "plain"
+		},
+		{
+			"input": "[x](javascript:alert(1))",
+			"kind": "markdown"
+		},
+		{
+			"input": "<p style=\"color:red\">styled</p>",
+			"kind": "html"
+		},
+		{
+			"input": "Line one\nLine two\nLine three",
+			"kind": "plain"
+		},
+		{
+			"input": "<p>Ada Calloway</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>Ada Calloway<br>Founder</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>One</p><p>Two</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><strong>Ada</strong> <em>Calloway</em></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><b>Ada</b> <i>Calloway</i> <u>under</u></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><s>gone</s> <del>del</del></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><code>code</code></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<h1>Heading</h1><h2>Two</h2><h6>Six</h6>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><a href=\"https://calloway.thelemail.test\">Calloway</a></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><a href=\"https://calloway.thelemail.test\" title=\"T\">Titled</a></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><a href=\"mailto:ada@thelemail.test\">ada@thelemail.test</a></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><a href=\"https://calloway.thelemail.test\">https://calloway.thelemail.test</a></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><a>no href</a></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><img src=\"https://calloway.thelemail.test/logo.png\" alt=\"Logo\"></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><img src=\"https://calloway.thelemail.test/logo.png\" alt=\"Logo\" title=\"T\"></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><img data-thelemail-sig-image=\"obj-logo\" src=\"\" alt=\"\"></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>Ada <img data-thelemail-sig-image=\"obj-logo\" src=\"\" alt=\"Logo\" width=\"40\"></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<ul><li>one</li><li>two</li></ul>",
+			"kind": "html"
+		},
+		{
+			"input": "<ol><li>one</li><li>two</li></ol>",
+			"kind": "html"
+		},
+		{
+			"input": "<ol start=\"3\"><li>three</li><li>four</li></ol>",
+			"kind": "html"
+		},
+		{
+			"input": "<ul><li>outer<ul><li>inner</li></ul></li><li>two</li></ul>",
+			"kind": "html"
+		},
+		{
+			"input": "<ul><li><p>para item</p></li><li><p>second</p></li></ul>",
+			"kind": "html"
+		},
+		{
+			"input": "<blockquote><p>quoted</p></blockquote>",
+			"kind": "html"
+		},
+		{
+			"input": "<blockquote><p>a</p><blockquote><p>b</p></blockquote></blockquote>",
+			"kind": "html"
+		},
+		{
+			"input": "<pre><code>fenced\ncode</code></pre>",
+			"kind": "plain"
+		},
+		{
+			"input": "<pre><code class=\"language-js\">const a = 1;</code></pre>",
+			"kind": "plain"
+		},
+		{
+			"input": "<hr>",
+			"kind": "plain"
+		},
+		{
+			"input": "<p>a</p><hr><p>b</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<table><tr><td>Ada</td><td>Founder</td></tr></table>",
+			"kind": "html"
+		},
+		{
+			"input": "<div>Ada</div><div>Founder</div>",
+			"kind": "html"
+		},
+		{
+			"input": "<div><span style=\"color:#336699\">Ada</span> Calloway</div>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>Tom &amp; Jerry &lt; 3 &gt; 2 \"quoted\"</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>*stars* _under_ # hash 1. one - dash + plus</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>back\\slash and `tick` [brackets]</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>  leading   and   inner   spaces  </p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>Café — “smart” quotes…&nbsp;nbsp</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>Ада Каллоуэй</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><br></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>line<br><br>gap</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><strong>bold <a href=\"https://x.test\">link</a></strong></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><em>em <code>code</code></em></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><strong> spaced </strong>word</p>",
+			"kind": "html"
+		},
+		{
+			"input": "Ada<br>Founder",
+			"kind": "html"
+		},
+		{
+			"input": "plain text only",
+			"kind": "plain"
+		},
+		{
+			"input": "<p>Ada Calloway | Founder | <a href=\"https://calloway.thelemail.test\">calloway.thelemail.test</a></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>-- <br>Ada</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<h3>Ada Calloway</h3><p><em>Founder</em><br><a href=\"tel:+15550100\">+1 555 0100</a></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p># not heading</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>1. not list</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>+ plus start</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>- dash start</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>> not quote</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>=== equals</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>~~~ tildes</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>a &lt;b&gt; tag &amp;amp; entity</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>Wow! [x](y) a|b ~strike~ 50% $5 {braces} (parens)</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>under_score_word and snake_case</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>2*3*4 and **not bold**</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<div><p>nested</p><div>deeper <b>bold</b></div></div>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>text<br>\n  more</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p>tab\tchar and\nnewline</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<span>inline only</span> <b>bold</b>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><a href=\"https://x.test\"><img src=\"https://x.test/i.png\" alt=\"i\"></a></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><a href=\"https://x.test\"><img data-thelemail-sig-image=\"k\" src=\"\" alt=\"\"></a></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<ul><li>one<br>two</li></ul>",
+			"kind": "html"
+		},
+		{
+			"input": "<ol><li><p>a</p><p>b</p></li></ol>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><em>a</em><em>b</em></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><strong></strong>empty</p>",
+			"kind": "html"
+		},
+		{
+			"input": "<p><font color=\"red\">font</font> <small>small</small> <sup>sup</sup></p>",
+			"kind": "html"
+		},
+		{
+			"input": "<center>centered</center>",
+			"kind": "plain"
+		},
+		{
+			"input": "<table><thead><tr><th>Name</th></tr></thead><tbody><tr><td>Ada</td></tr></tbody></table>",
+			"kind": "html"
+		},
+		{
+			"input": "Ada Calloway\nFounder",
+			"kind": "plain"
+		},
+		{
+			"input": "One\n\nTwo",
+			"kind": "plain"
+		},
+		{
+			"input": "One\n\n\n\nTwo",
+			"kind": "plain"
+		},
+		{
+			"input": "  padded  \n\n  second  ",
+			"kind": "plain"
+		},
+		{
+			"input": "Tom & Jerry <tag> \"q\"",
+			"kind": "plain"
+		},
+		{
+			"input": "Ada <ada@thelemail.test>",
+			"kind": "plain"
+		},
+		{
+			"input": "Ada <ada@example.com>",
+			"kind": "plain"
+		},
+		{
+			"input": "<em>x</em>",
+			"kind": "html"
+		},
+		{
+			"input": "1.5 hours",
+			"kind": "plain"
+		},
+		{
+			"input": "- ",
+			"kind": "plain"
+		},
+		{
+			"input": ">quote",
+			"kind": "plain"
+		},
+		{
+			"input": "**",
+			"kind": "plain"
+		},
+		{
+			"input": "| no end",
+			"kind": "plain"
+		}
+	]
+}

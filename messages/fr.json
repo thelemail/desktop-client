@@ -167,5 +167,8 @@
   "desktop_offline_sync_failed": "Certains messages n’ont pas pu être téléchargés.",
   "desktop_register_side_keys": "Vos clés de chiffrement sont créées sur cet appareil et scellées par votre mot de passe. Nous ne voyons ni l’un ni l’autre.",
   "desktop_checkout_lede": "Le paiement s’ouvre dans votre navigateur, sur la page sécurisée de notre prestataire. Cette fenêtre continue d’elle-même dès que le paiement est confirmé.",
-  "desktop_billing_return_confirming_body": "Terminez le paiement dans votre navigateur. Cette fenêtre continue d’elle-même dès que le paiement est confirmé."
+  "desktop_billing_return_confirming_body": "Terminez le paiement dans votre navigateur. Cette fenêtre continue d’elle-même dès que le paiement est confirmé.",
+  "desktop_profile_avatar_size": "Utilisez une image de moins de {size} Mo.",
+  "desktop_profile_choose_photo": "Choisir une photo",
+  "desktop_signature_choose_image": "Choisir une image"
 }
