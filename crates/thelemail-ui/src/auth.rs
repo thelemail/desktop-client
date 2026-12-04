@@ -11,7 +11,7 @@ mod step_pills;
 mod strip;
 mod work_steps;
 
-pub use card::{AuthCard, CARD_WIDTH};
+pub use card::{AuthCard, CARD_WIDTH, WIDE_CARD_WIDTH};
 pub use code_cells::{CODE_LENGTH, CodeCells, CodeEvent, CodeState, accept};
 pub use done_mark::DoneMark;
 pub use handoff::{HandoffCard, SLOW_AFTER, Secure};
