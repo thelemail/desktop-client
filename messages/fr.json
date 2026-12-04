@@ -164,5 +164,8 @@
   "desktop_offline_since": "Conservés depuis le {date}",
   "desktop_offline_downloading": "Téléchargement des messages, {done} sur {total}",
   "desktop_offline_save_failed": "Impossible de modifier le courrier hors ligne. Réessayez.",
-  "desktop_offline_sync_failed": "Certains messages n’ont pas pu être téléchargés."
+  "desktop_offline_sync_failed": "Certains messages n’ont pas pu être téléchargés.",
+  "desktop_register_side_keys": "Vos clés de chiffrement sont créées sur cet appareil et scellées par votre mot de passe. Nous ne voyons ni l’un ni l’autre.",
+  "desktop_checkout_lede": "Le paiement s’ouvre dans votre navigateur, sur la page sécurisée de notre prestataire. Cette fenêtre continue d’elle-même dès que le paiement est confirmé.",
+  "desktop_billing_return_confirming_body": "Terminez le paiement dans votre navigateur. Cette fenêtre continue d’elle-même dès que le paiement est confirmé."
 }

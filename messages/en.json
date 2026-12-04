@@ -164,5 +164,8 @@
 	"desktop_offline_since": "Kept since {date}",
 	"desktop_offline_downloading": "Downloading messages, {done} of {total}",
 	"desktop_offline_save_failed": "Couldn’t change offline mail. Try again.",
-	"desktop_offline_sync_failed": "Some messages couldn’t be downloaded."
+	"desktop_offline_sync_failed": "Some messages couldn’t be downloaded.",
+	"desktop_register_side_keys": "Your encryption keys are made on this device and sealed with your password. We never see either.",
+	"desktop_checkout_lede": "Checkout opens in your browser, on our payment provider’s secure page. This window continues by itself once the payment is confirmed.",
+	"desktop_billing_return_confirming_body": "Finish paying in your browser. This window moves on by itself as soon as the payment is confirmed."
 }
