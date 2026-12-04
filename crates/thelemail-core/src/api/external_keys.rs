@@ -36,6 +36,29 @@ struct AcceptBody<'a> {
     key_fingerprint: &'a str,
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ImportBody<'a> {
+    address: &'a str,
+    armored_key: &'a str,
+}
+
+pub async fn import(
+    api: Api<'_>,
+    account_id: &str,
+    address: &str,
+    armored_key: &str,
+) -> Result<ExternalKeyTrust, ApiError> {
+    api.json(
+        account_id,
+        Call::post("/v1/external-keys").json(&ImportBody {
+            address,
+            armored_key,
+        }),
+    )
+    .await
+}
+
 pub async fn lookup(
     api: Api<'_>,
     account_id: &str,

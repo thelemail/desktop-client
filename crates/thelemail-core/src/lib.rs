@@ -8,6 +8,7 @@ pub mod avatars;
 pub mod boot;
 pub mod collections;
 pub mod compose;
+pub mod contact_keys;
 pub mod counts;
 pub mod directory;
 pub mod drafts;
