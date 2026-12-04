@@ -39803,13 +39803,13 @@ pub fn settings_signature_placeholder_html(
         ),
     }
 }
-pub fn settings_signature_placeholder_html_noname(email: impl std::fmt::Display) -> Rich {
+pub fn settings_signature_placeholder_html_noname(email: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
     match locale() {
-        Locale::En => Rich::template("<p><a href=\"mailto:{email}\">{email}</a></p>", args),
-        Locale::De => Rich::template("<p><a href=\"mailto:{email}\">{email}</a></p>", args),
-        Locale::Fr => Rich::template("<p><a href=\"mailto:{email}\">{email}</a></p>", args),
-        Locale::Pt => Rich::template("<p><a href=\"mailto:{email}\">{email}</a></p>", args),
+        Locale::En => fill("<p><a href=\"mailto:{email}\">{email}</a></p>", args),
+        Locale::De => fill("<p><a href=\"mailto:{email}\">{email}</a></p>", args),
+        Locale::Fr => fill("<p><a href=\"mailto:{email}\">{email}</a></p>", args),
+        Locale::Pt => fill("<p><a href=\"mailto:{email}\">{email}</a></p>", args),
     }
 }
 pub fn settings_signature_placeholder_markdown(
