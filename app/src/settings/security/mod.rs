@@ -2,6 +2,7 @@ pub mod codes;
 pub mod log;
 pub mod password;
 pub mod privacy;
+pub mod recovery;
 pub mod sessions;
 pub mod signin;
 pub mod twofactor;
@@ -24,6 +25,7 @@ use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use self::log::Log;
 use self::password::PasswordCeremony;
+use self::recovery::RecoveryCeremony;
 use self::sessions::Sessions;
 use self::signin::SignIn;
 use self::twofactor::TwoFactorCeremony;
@@ -42,6 +44,7 @@ pub enum Method {
 pub enum Launch {
     Password,
     TwoFactor(Option<Method>),
+    Recovery,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -72,6 +75,18 @@ impl Ctx {
                     cx.new(|cx| TwoFactorCeremony::new(account_id, email, method, window, cx));
                 self.host
                     .update(cx, |host, cx| host.launch(Kind::TwoFactor, view, cx));
+            }
+            Launch::Recovery => {
+                let regenerating = recovery::state_of(
+                    &cx.global::<Services>()
+                        .core()
+                        .account()
+                        .profile(&account_id),
+                ) == recovery::State::Set;
+                let view =
+                    cx.new(|cx| RecoveryCeremony::new(account_id, email, regenerating, window, cx));
+                self.host
+                    .update(cx, |host, cx| host.launch(Kind::Recovery, view, cx));
             }
         }
     }
@@ -178,6 +193,26 @@ fn group(id: &'static str, heading: &'static str, cards: Vec<AnyElement>) -> Set
 impl Render for Security {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.tokens();
+        let state = recovery::state_of(
+            &cx.global::<Services>()
+                .core()
+                .account()
+                .profile(&self.ctx.account_id),
+        );
+        let launch = self.ctx.clone();
+        let reload = self.ctx.account_id.clone();
+        let recovery = recovery::card(
+            state,
+            theme,
+            move |window, cx| launch.launch(Launch::Recovery, window, cx),
+            move |cx| {
+                let core = cx.global::<Services>().core().clone();
+                let account_id = reload.clone();
+                cx.global::<Services>()
+                    .runtime()
+                    .spawn(async move { account::load_profile(&core, &account_id).await });
+            },
+        );
         div()
             .flex()
             .flex_col()
@@ -193,6 +228,7 @@ impl Render for Security {
                 "sec-access",
                 m::settings_security_group_access(),
                 vec![
+                    recovery,
                     self.signin.clone().into_any_element(),
                     self.sessions.clone().into_any_element(),
                 ],

@@ -95,8 +95,36 @@ pub fn is_valid(phrase: &str) -> bool {
     bits[16] >> 4 == Sha256::digest(&bits[..16])[0] >> 4
 }
 
+pub const QUIZ: usize = 3;
+
+pub fn quiz() -> Vec<usize> {
+    let mut picked = rand::seq::index::sample(&mut rand::rngs::OsRng, WORDS, QUIZ).into_vec();
+    picked.sort_unstable();
+    picked
+}
+
+pub fn answered(word: &str, answer: &str) -> bool {
+    answer.trim().to_lowercase() == word
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_quiz_asks_three_distinct_words_in_order() {
+        for _ in 0..50 {
+            let picked = quiz();
+            assert_eq!(picked.len(), QUIZ);
+            assert!(picked.windows(2).all(|w| w[0] < w[1]));
+            assert!(picked.iter().all(|&i| i < WORDS));
+        }
+    }
+
+    #[test]
+    fn quiz_answers_ignore_case_and_spaces() {
+        assert!(answered("ranch", " Ranch "));
+        assert!(!answered("ranch", "ranc"));
+    }
+
     use super::*;
 
     const VALID: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";

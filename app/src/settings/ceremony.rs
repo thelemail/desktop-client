@@ -15,6 +15,7 @@ pub enum Kind {
     Password,
     TwoFactor,
     BackupCodes,
+    Recovery,
 }
 
 impl Kind {
@@ -23,6 +24,7 @@ impl Kind {
             Self::Password => Some(m::store_ceremony_done_password()),
             Self::TwoFactor => Some(m::store_ceremony_done_twofa()),
             Self::BackupCodes => None,
+            Self::Recovery => Some(m::store_ceremony_done_recovery()),
         }
     }
 }
@@ -136,7 +138,7 @@ pub fn done_screen(
     title: &'static str,
     desc: &'static str,
     theme: Theme,
-) -> impl IntoElement {
+) -> gpui_kit::Div {
     div()
         .flex()
         .flex_col()
