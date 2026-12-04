@@ -3,6 +3,9 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::{Deserialize, Serialize};
+use thelemail_release::manifest::{Platform, Verified};
+
+use manifest::{AcceptedStore, Endpoint, Refusal};
 
 #[cfg(target_os = "macos")]
 pub mod macos;
@@ -23,6 +26,7 @@ const STALLED_AFTER_SECS: i64 = 14 * 24 * 60 * 60;
 pub const NOTES_LIMIT: usize = 4000;
 pub const AFTER_UPDATE_ARG: &str = "--after-update";
 
+const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 const RELEASES_URL: &str = "https://github.com/thelemail/desktop-client/releases";
 const STATE_FILE: &str = "updates.json";
 
@@ -160,6 +164,30 @@ impl Available {
     }
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct Offer {
+    pub available: Available,
+    platform: Platform,
+}
+
+impl Offer {
+    pub fn from_manifest(verified: &Verified, current: &str) -> Option<Self> {
+        let current = semver::Version::parse(current).ok()?;
+        if verified.version <= current {
+            return None;
+        }
+        let platform = verified
+            .manifest
+            .platforms
+            .get(manifest::platform_key()?)?
+            .clone();
+        Some(Self {
+            available: Available::from_manifest(verified),
+            platform,
+        })
+    }
+}
+
 pub fn release_url(version: &str) -> String {
     format!("{RELEASES_URL}/tag/v{version}")
 }
@@ -186,7 +214,7 @@ pub struct Status {
 pub struct Updates {
     path: PathBuf,
     persisted: Mutex<Persisted>,
-    offered: Mutex<Option<Available>>,
+    offered: Mutex<Option<Offer>>,
     announced: Mutex<Option<String>>,
     stall_announced: AtomicBool,
     installing: AtomicBool,
@@ -217,8 +245,12 @@ impl Updates {
         }
     }
 
-    fn offered(&self) -> Option<Available> {
+    fn offer(&self) -> Option<Offer> {
         self.offered.lock().expect("updates offer").clone()
+    }
+
+    fn offered(&self) -> Option<Available> {
+        self.offer().map(|offer| offer.available)
     }
 
     pub fn due(&self) -> bool {
@@ -229,7 +261,7 @@ impl Updates {
         self.installing.load(Ordering::SeqCst)
     }
 
-    pub fn checked(&self, found: Option<Available>) {
+    pub fn checked(&self, found: Option<Offer>) {
         let none = found.is_none();
         self.change(|p| {
             p.last_check = Some(now_unix());
@@ -277,12 +309,12 @@ impl Updates {
         *self.announced.lock().expect("updates announced") = None;
     }
 
-    pub fn begin_install(&self, version: &str) -> Result<Available, UpdateError> {
+    pub fn begin_install(&self, version: &str) -> Result<Offer, UpdateError> {
         if self.installing.swap(true, Ordering::SeqCst) {
             return Err(UpdateError::new("busy", "an update is already installing"));
         }
         self.change(|p| p.last_failure = None);
-        match self.offered().filter(|u| u.version == version) {
+        match self.offer().filter(|u| u.available.version == version) {
             Some(update) => Ok(update),
             None => {
                 self.installing.store(false, Ordering::SeqCst);
@@ -299,13 +331,64 @@ impl Updates {
         self.installing.store(false, Ordering::SeqCst);
     }
 
+    pub fn abandon(&self) {
+        self.installing.store(false, Ordering::SeqCst);
+    }
+
+    pub async fn check(
+        &self,
+        endpoint: &Endpoint,
+        client: &reqwest::Client,
+        store: &dyn AcceptedStore,
+    ) -> Option<Notice> {
+        match endpoint.fetch(client, store).await {
+            Ok(verified) => {
+                let notice = self.manifest_checked(None);
+                self.checked(Offer::from_manifest(&verified, CURRENT_VERSION));
+                notice
+            }
+            Err(refusal) => {
+                tracing::info!("updates: no manifest accepted: {}", refusal.code());
+                let notice = self.manifest_checked(Some(&refusal));
+                self.change(|p| p.last_check = Some(now_unix()));
+                notice
+            }
+        }
+    }
+
+    #[cfg(any(target_os = "macos", windows))]
+    pub async fn install(
+        &self,
+        version: &str,
+        endpoint: &Endpoint,
+        client: &reqwest::Client,
+    ) -> Result<platform::Staged, UpdateError> {
+        let offer = self.begin_install(version)?;
+        let result = prepare(offer, endpoint, client).await;
+        if let Err(err) = &result {
+            tracing::warn!("updates: installing {version} stopped: {}", err.detail);
+            self.install_failed(err);
+        }
+        result
+    }
+
+    #[cfg(any(target_os = "macos", windows))]
+    pub fn complete(&self, staged: platform::Staged) -> Result<(), UpdateError> {
+        let result = finish(staged);
+        if let Err(err) = &result {
+            tracing::warn!("updates: the swap did not happen: {}", err.detail);
+            self.install_failed(err);
+        }
+        result
+    }
+
     pub fn status(&self) -> Status {
         let persisted = self.persisted();
         let offered = self.offered();
         let check_stalled = persisted.stalled();
         Status {
             check_stalled,
-            current_version: env!("CARGO_PKG_VERSION").to_owned(),
+            current_version: CURRENT_VERSION.to_owned(),
             snoozed: offered
                 .as_ref()
                 .is_some_and(|u| persisted.hides(&u.version, now_unix())),
@@ -319,6 +402,60 @@ impl Updates {
         }
     }
 }
+
+#[cfg(any(target_os = "macos", windows))]
+async fn prepare(
+    offer: Offer,
+    endpoint: &Endpoint,
+    client: &reqwest::Client,
+) -> Result<platform::Staged, UpdateError> {
+    platform::preflight()?;
+    let installed =
+        platform::installed().ok_or_else(|| UpdateError::new("unbundled", "not installed"))?;
+    if let Some(problem) = platform::location_problem(&installed) {
+        return Err(UpdateError::new(problem, installed.display()));
+    }
+    let bytes =
+        endpoint
+            .download(client, &offer.platform)
+            .await
+            .map_err(|refusal| match refusal {
+                Refusal::Integrity(code) => UpdateError::new("verify", code),
+                other => UpdateError::new("download", other.code()),
+            })?;
+    let sha256 = offer.platform.sha256.clone();
+    let version = offer.available.version.clone();
+    tokio::task::spawn_blocking(move || platform::stage(&bytes, &sha256, &version, CURRENT_VERSION))
+        .await
+        .map_err(|e| UpdateError::new("install", e))?
+}
+
+#[cfg(target_os = "macos")]
+fn finish(staged: platform::Staged) -> Result<(), UpdateError> {
+    let bundle =
+        platform::installed().ok_or_else(|| UpdateError::new("unbundled", "not installed"))?;
+    platform::finish(staged, &bundle)?;
+    if let Err(err) = platform::relaunch(&bundle, std::process::id()) {
+        tracing::warn!("updates: the new version did not start: {err}");
+    }
+    Ok(())
+}
+
+#[cfg(windows)]
+fn finish(staged: platform::Staged) -> Result<(), UpdateError> {
+    platform::finish(staged)
+}
+
+#[cfg(any(target_os = "macos", windows))]
+pub fn sweep() {
+    stage::sweep(&stage::root());
+    if let Some(installed) = platform::installed() {
+        platform::sweep(&installed);
+    }
+}
+
+#[cfg(not(any(target_os = "macos", windows)))]
+pub fn sweep() {}
 
 #[cfg(any(target_os = "macos", windows))]
 fn blocked() -> Option<&'static str> {
@@ -536,13 +673,58 @@ mod tests {
         assert_eq!(offer.release_url, release_url("0.25.0"));
     }
 
-    fn offer(version: &str) -> Available {
-        Available {
-            version: version.to_owned(),
-            notes: None,
-            published_at: None,
-            release_url: release_url(version),
+    fn offer(version: &str) -> Offer {
+        Offer {
+            available: Available {
+                version: version.to_owned(),
+                notes: None,
+                published_at: None,
+                release_url: release_url(version),
+            },
+            platform: Platform {
+                url: "https://github.com/x".to_owned(),
+                signature: "c2ln".to_owned(),
+                sha256: "a".repeat(64),
+                size: 1,
+            },
         }
+    }
+
+    fn verified(version: &str) -> Verified {
+        let platforms: serde_json::Map<String, serde_json::Value> =
+            ["darwin-aarch64", "darwin-x86_64", "windows-x86_64"]
+                .into_iter()
+                .map(|key| {
+                    (
+                        key.to_owned(),
+                        serde_json::json!({"url": "https://github.com/x", "signature": "c2ln", "sha256": "a".repeat(64), "size": 1}),
+                    )
+                })
+                .collect();
+        let body = serde_json::json!({
+            "version": version,
+            "pub_date": "2026-12-01T10:00:00Z",
+            "channel": "stable",
+            "platforms": platforms,
+        });
+        thelemail_release::manifest::parse(&serde_json::to_vec(&body).expect("json"))
+            .expect("parses")
+    }
+
+    #[test]
+    fn a_signed_manifest_offers_only_a_newer_version_for_this_platform() {
+        assert!(Offer::from_manifest(&verified("0.25.0"), "0.24.1").is_some());
+        assert!(
+            Offer::from_manifest(&verified("0.24.1"), "0.24.1").is_none(),
+            "the running version is not offered again"
+        );
+        assert!(
+            Offer::from_manifest(&verified("0.23.0"), "0.24.1").is_none(),
+            "a signed older release is not offered"
+        );
+        let mut other = verified("0.25.0");
+        other.manifest.platforms.clear();
+        assert!(Offer::from_manifest(&other, "0.24.1").is_none());
     }
 
     #[test]

@@ -125,18 +125,21 @@ struct Release {
 }
 
 fn release(server: &Server, key: &Key, version: &str, date: &str, artefact: &[u8]) -> Release {
+    let entry = serde_json::json!({
+        "signature": artefact_signature(key, artefact),
+        "url": server.url("/artefact.tar.gz"),
+        "sha256": hex::encode(Sha256::digest(artefact)),
+        "size": artefact.len()
+    });
     let body = serde_json::to_vec(&serde_json::json!({
         "version": version,
         "notes": "<b>Thelemail</b> [link](https://example.com)",
         "pub_date": date,
         "channel": "stable",
         "platforms": {
-            "darwin-aarch64": {
-                "signature": artefact_signature(key, artefact),
-                "url": server.url("/artefact.tar.gz"),
-                "sha256": hex::encode(Sha256::digest(artefact)),
-                "size": artefact.len()
-            }
+            "darwin-aarch64": entry,
+            "darwin-x86_64": entry,
+            "windows-x86_64": entry
         }
     }))
     .expect("json");
@@ -520,4 +523,88 @@ fn each_supported_target_maps_to_a_manifest_platform() {
         assert!(key.is_some());
     }
     assert!(key.is_none_or(|k| ["darwin-aarch64", "darwin-x86_64", "windows-x86_64"].contains(&k)));
+}
+
+#[tokio::test]
+async fn a_bit_flipped_artefact_signature_is_refused() {
+    let server = Server::start();
+    let key = new_key();
+    let release = release(&server, &key, "0.25.0", DATE, ARTEFACT);
+    publish(&server, &release);
+    server.route("/artefact.tar.gz", Reply::Body(200, ARTEFACT.to_vec()));
+    let endpoint = server.endpoint(&key);
+    let client = endpoint.client().expect("client");
+    let verified = endpoint
+        .fetch(&client, &Memory::default())
+        .await
+        .expect("accepted");
+    let platform = verified.manifest.platforms["darwin-aarch64"].clone();
+
+    let text = String::from_utf8(STANDARD.decode(&platform.signature).expect("b64")).expect("utf8");
+    let mut lines: Vec<String> = text.lines().map(str::to_owned).collect();
+    let mut raw = STANDARD.decode(&lines[1]).expect("sig b64");
+    let last = raw.len() - 1;
+    raw[last] ^= 1;
+    lines[1] = STANDARD.encode(raw);
+    let tampered = Platform {
+        signature: STANDARD.encode(lines.join("\n") + "\n"),
+        ..platform
+    };
+    assert_eq!(
+        endpoint.download(&client, &tampered).await.unwrap_err(),
+        Refusal::Integrity("signature")
+    );
+}
+
+#[tokio::test]
+async fn a_check_offers_a_signed_newer_release_and_nothing_else() {
+    let server = Server::start();
+    let key = new_key();
+    let endpoint = server.endpoint(&key);
+    let client = endpoint.client().expect("client");
+    let dir = tempfile::tempdir().expect("tempdir");
+    let updates = crate::updates::Updates::new(dir.path());
+    let store = Memory::default();
+
+    let current = env!("CARGO_PKG_VERSION");
+    let newer = semver::Version::parse(current).expect("version");
+    let newer = format!("{}.{}.{}", newer.major, newer.minor + 1, 0);
+    publish(&server, &release(&server, &key, &newer, DATE, ARTEFACT));
+    assert_eq!(updates.check(&endpoint, &client, &store).await, None);
+    if platform_key().is_some() {
+        assert_eq!(
+            updates.status().available.map(|a| a.version),
+            Some(newer.clone())
+        );
+    }
+
+    let fresh = crate::updates::Updates::new(&dir.path().join("fresh"));
+    publish(&server, &release(&server, &key, current, DATE, ARTEFACT));
+    assert_eq!(
+        fresh.check(&endpoint, &client, &Memory::default()).await,
+        None
+    );
+    assert!(
+        fresh.status().available.is_none(),
+        "the running version is never offered"
+    );
+
+    let other = new_key();
+    publish(
+        &server,
+        &release(&server, &other, &newer, "2026-12-03T10:00:00Z", ARTEFACT),
+    );
+    assert_eq!(
+        updates.check(&endpoint, &client, &store).await,
+        Some(crate::updates::Notice::Refused("signature"))
+    );
+    let untouched = crate::updates::Updates::new(&dir.path().join("untouched"));
+    untouched
+        .check(&endpoint, &client, &Memory::default())
+        .await;
+    assert!(
+        untouched.status().available.is_none(),
+        "a forged manifest offers nothing"
+    );
+    assert!(untouched.status().last_check.is_some());
 }
