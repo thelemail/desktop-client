@@ -48,8 +48,16 @@ pub fn init(cx: &mut App) {
     runtime.spawn_blocking(updates::sweep);
     cx.spawn(async move |cx| {
         cx.background_executor().timer(FIRST_CHECK).await;
+        let mut launched = true;
         loop {
-            if updater.updates().due() {
+            let updates = updater.updates();
+            let due = if launched {
+                !updates.installing()
+            } else {
+                updates.due()
+            };
+            launched = false;
+            if due {
                 let (tx, rx) = async_channel::bounded(1);
                 let checking = updater.clone();
                 runtime.spawn(async move {
