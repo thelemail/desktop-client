@@ -668,7 +668,7 @@ impl Register {
                         .color(ColorToken::FgFaint),
                 ),
             )
-            .child(m::auth_payment_card_note());
+            .child(div().min_w_0().child(m::auth_payment_card_note()));
         let renews = match selection.period {
             Period::Month => m::auth_payment_renews_monthly(),
             Period::Year => m::auth_payment_renews_yearly(),
