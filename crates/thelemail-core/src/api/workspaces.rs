@@ -51,7 +51,10 @@ pub async fn members(
 
 pub async fn my_role(api: Api<'_>, account_id: &str) -> Result<Option<MemberRole>, ApiError> {
     let workspace = mine(api, account_id).await?;
-    if !matches!(workspace.kind, WorkspaceType::Family | WorkspaceType::Business) {
+    if !matches!(
+        workspace.kind,
+        WorkspaceType::Family | WorkspaceType::Business
+    ) {
         return Ok(None);
     }
     let members = members(api, account_id, &workspace.id).await?;

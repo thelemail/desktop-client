@@ -24,8 +24,8 @@ pub mod sessions;
 pub mod signatures;
 pub mod submission;
 pub mod twofactor;
-pub mod workspaces;
 pub(crate) mod wire;
+pub mod workspaces;
 
 pub use auth::{Auth, REFRESH_SKEW, ReauthHandler, Token};
 pub use client::{
