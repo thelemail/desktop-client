@@ -21,6 +21,7 @@ const CHECK_EVERY_SECS: i64 = 6 * 60 * 60;
 const SNOOZE_SECS: i64 = 3 * 24 * 60 * 60;
 const STALLED_AFTER_SECS: i64 = 14 * 24 * 60 * 60;
 pub const NOTES_LIMIT: usize = 4000;
+pub const AFTER_UPDATE_ARG: &str = "--after-update";
 
 const RELEASES_URL: &str = "https://github.com/thelemail/desktop-client/releases";
 const STATE_FILE: &str = "updates.json";
