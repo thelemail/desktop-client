@@ -322,3 +322,15 @@ async fn syncing_the_same_profile_does_not_notify() {
     profile.sync_me(&me("Orla Calloway", Some("r1")));
     assert!(changes.has_changed().unwrap());
 }
+
+#[tokio::test(start_paused = true)]
+async fn resending_the_stored_signature_sends_nothing() {
+    let (fake, draft, profile) = setup().await;
+    let stored = profile.signature("a1").unwrap().draft;
+    profile.set_signature(address("a1"), sig("<p>Other</p>"));
+    profile.set_signature(address("a1"), stored);
+    wait(1000).await;
+    assert!(fake.signatures().is_empty());
+    assert!(!profile.signature("a1").unwrap().unsaved);
+    assert_ne!(draft.state(), SaveState::Error);
+}

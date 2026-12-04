@@ -296,6 +296,19 @@ impl ProfileDraft {
             if locked {
                 return;
             }
+            let stored = inner
+                .server_signatures
+                .as_ref()
+                .and_then(|s| s.get(&address.id))
+                .map(draft_of);
+            if stored.as_ref() == Some(&draft) {
+                let had = inner.signatures.remove(&address.id).is_some();
+                drop(inner);
+                if had {
+                    self.changed();
+                }
+                return;
+            }
             let generation = inner.next();
             inner.signatures.insert(
                 address.id.clone(),
