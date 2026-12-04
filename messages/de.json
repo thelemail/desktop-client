@@ -167,5 +167,8 @@
 	"desktop_offline_sync_failed": "Einige Nachrichten konnten nicht geladen werden.",
 	"desktop_register_side_keys": "Ihre Schlüssel werden auf diesem Gerät erzeugt und mit Ihrem Passwort versiegelt. Wir sehen weder das eine noch das andere.",
 	"desktop_checkout_lede": "Die Kasse öffnet sich in Ihrem Browser auf der sicheren Seite unseres Zahlungsanbieters. Dieses Fenster macht von selbst weiter, sobald die Zahlung bestätigt ist.",
-	"desktop_billing_return_confirming_body": "Schließen Sie die Zahlung in Ihrem Browser ab. Dieses Fenster geht von selbst weiter, sobald die Zahlung bestätigt ist."
+	"desktop_billing_return_confirming_body": "Schließen Sie die Zahlung in Ihrem Browser ab. Dieses Fenster geht von selbst weiter, sobald die Zahlung bestätigt ist.",
+	"desktop_profile_avatar_size": "Verwenden Sie ein Bild unter {size} MB.",
+	"desktop_profile_choose_photo": "Foto auswählen",
+	"desktop_signature_choose_image": "Bild auswählen"
 }

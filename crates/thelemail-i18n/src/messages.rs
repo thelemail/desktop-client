@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4040;
+pub const KEY_COUNT: usize = 4043;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11597,6 +11597,23 @@ pub fn desktop_print_date() -> &'static str {
         Locale::Pt => "Data",
     }
 }
+pub fn desktop_profile_avatar_size(size: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("size", &size)];
+    match locale() {
+        Locale::En => fill("Use an image smaller than {size} MB.", args),
+        Locale::De => fill("Verwenden Sie ein Bild unter {size} MB.", args),
+        Locale::Fr => fill("Utilisez une image de moins de {size} Mo.", args),
+        Locale::Pt => fill("Utilize uma imagem com menos de {size} MB.", args),
+    }
+}
+pub fn desktop_profile_choose_photo() -> &'static str {
+    match locale() {
+        Locale::En => "Choose a photo",
+        Locale::De => "Foto auswählen",
+        Locale::Fr => "Choisir une photo",
+        Locale::Pt => "Escolher uma fotografia",
+    }
+}
 pub fn desktop_reauth_no_method() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11664,6 +11681,14 @@ pub fn desktop_report_headers_detail_sender(sender: impl std::fmt::Display) -> S
             "Anexa à denúncia o bloco de cabeçalhos decifrado e {sender}, para podermos rastrear o percurso da mensagem e treinar o filtro de spam. Nada sai deste dispositivo sem assinalar esta opção.",
             args,
         ),
+    }
+}
+pub fn desktop_signature_choose_image() -> &'static str {
+    match locale() {
+        Locale::En => "Choose an image",
+        Locale::De => "Bild auswählen",
+        Locale::Fr => "Choisir une image",
+        Locale::Pt => "Escolher uma imagem",
     }
 }
 pub fn desktop_spell_ignore() -> &'static str {
