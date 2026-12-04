@@ -1,7 +1,10 @@
+use std::rc::Rc;
+
+use gpui_kit::base::Link as LinkRoot;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, SharedString, Styled, Window, div, px, relative,
+    AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, InteractiveElement,
+    IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window, div, px, relative,
 };
 
 use crate::icons::{IconName, glyph};
@@ -486,5 +489,130 @@ impl RenderOnce for SettingsNote {
                     .child(glyph(self.icon, px(13.0), theme.color(fg))),
             )
             .child(div().flex_1().min_w_0().children(self.children))
+    }
+}
+
+type Activate = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+
+#[derive(IntoElement)]
+pub struct UpgradeNudge {
+    id: ElementId,
+    title: SharedString,
+    description: SharedString,
+    theme: Option<Theme>,
+    on_click: Option<Activate>,
+}
+
+impl UpgradeNudge {
+    pub fn new(
+        id: impl Into<ElementId>,
+        title: impl Into<SharedString>,
+        description: impl Into<SharedString>,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            title: title.into(),
+            description: description.into(),
+            theme: None,
+            on_click: None,
+        }
+    }
+
+    pub fn theme(mut self, theme: Theme) -> Self {
+        self.theme = Some(theme);
+        self
+    }
+
+    pub fn on_click(
+        mut self,
+        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_click = Some(Rc::new(handler));
+        self
+    }
+}
+
+impl RenderOnce for UpgradeNudge {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = self.theme.unwrap_or(*cx.tokens());
+        let focus: FocusHandle = window
+            .use_keyed_state(self.id.clone(), cx, |_, cx| cx.focus_handle())
+            .read(cx)
+            .clone();
+        let ring = focus.is_focused(window) && window.last_input_was_keyboard();
+        let (edge, lift) = (
+            theme.color(ColorToken::Pine500),
+            theme.color(ColorToken::BgRaised),
+        );
+        let group = SharedString::from(format!("{}-nudge", self.id));
+        let arrow = theme.color(ColorToken::Pine700);
+        LinkRoot::new(self.id)
+            .group(group.clone())
+            .accessibility_label(self.title.clone())
+            .when_some(self.on_click, |link, on_click| {
+                link.on_activate(move |event, window, cx| on_click(event, window, cx))
+            })
+            .cursor_pointer()
+            .w_full()
+            .flex()
+            .items_center()
+            .gap(px(14.0))
+            .px(px(18.0))
+            .py(px(15.0))
+            .rounded(px(RADIUS_SURFACE))
+            .border_1()
+            .border_color(theme.color(if ring {
+                ColorToken::FocusRing
+            } else {
+                ColorToken::Border
+            }))
+            .bg(theme.color(ColorToken::Surface))
+            .hover(move |style| style.border_color(edge).bg(lift))
+            .child(
+                div()
+                    .flex_none()
+                    .size(px(TILE))
+                    .rounded(px(RADIUS_MD))
+                    .bg(theme.color(ColorToken::Pine100))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(glyph(
+                        IconName::Sparkles,
+                        px(TILE_ICON),
+                        theme.color(ColorToken::Pine700),
+                    )),
+            )
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .flex()
+                    .flex_col()
+                    .gap(px(2.0))
+                    .font_family(FONT_SANS.name)
+                    .child(
+                        div()
+                            .text_size(sized(13.5))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(theme.color(ColorToken::FgStrong))
+                            .child(self.title),
+                    )
+                    .child(
+                        div()
+                            .text_size(sized(12.0))
+                            .line_height(relative(1.5))
+                            .text_color(theme.color(ColorToken::FgMuted))
+                            .child(self.description),
+                    ),
+            )
+            .child(
+                glyph(
+                    IconName::ArrowRight,
+                    px(16.0),
+                    theme.color(ColorToken::FgFaint),
+                )
+                .group_hover(group, move |style| style.text_color(arrow)),
+            )
     }
 }
