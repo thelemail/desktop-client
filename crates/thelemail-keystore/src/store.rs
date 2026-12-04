@@ -268,6 +268,8 @@ struct GeneratedAlias {
     public_key_armored: String,
     fingerprint_hex: String,
     grants: HashMap<String, String>,
+    #[serde(default)]
+    profile_reason: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -1491,6 +1493,8 @@ impl Keystore {
             public_key_armored: generated.public_key_armored,
             key_fingerprint_hex: generated.fingerprint_hex,
             grants,
+            classic_until_all_post_quantum: generated.profile_reason.as_deref()
+                == Some("recipient_not_pq"),
         }
     }
 

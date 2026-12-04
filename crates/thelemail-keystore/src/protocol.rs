@@ -677,6 +677,8 @@ pub enum CreateAliasKeyResponse {
         #[serde(rename = "keyFingerprintHex")]
         key_fingerprint_hex: String,
         grants: Vec<CreatedAliasKeyGrant>,
+        #[serde(rename = "classicUntilAllPostQuantum")]
+        classic_until_all_post_quantum: bool,
     },
     Err {
         ok: bool,
