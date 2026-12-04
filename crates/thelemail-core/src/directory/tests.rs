@@ -198,7 +198,7 @@ pub(crate) async fn rig(
     rig_as(route, uuid::Uuid::new_v4().to_string()).await
 }
 
-async fn rig_as(
+pub(crate) async fn rig_as(
     route: impl Fn(&crate::stub::Seen, usize) -> String + Send + Sync + 'static,
     account: String,
 ) -> (Stub, Arc<Core>, String) {

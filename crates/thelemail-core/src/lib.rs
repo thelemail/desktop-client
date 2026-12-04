@@ -47,6 +47,7 @@ pub mod signin;
 pub(crate) mod stub;
 pub mod time_presets;
 pub mod trust;
+pub mod uid_sync;
 pub mod updates;
 pub mod webview_import;
 

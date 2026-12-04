@@ -114,6 +114,9 @@ pub async fn load(core: &Arc<Core>, account_id: &str) {
             account_id: account_id.to_owned(),
         });
     }
+    if let Some(list) = core.addresses().get(account_id).data() {
+        crate::uid_sync::spawn(core, account_id, list);
+    }
 }
 
 pub mod model;
