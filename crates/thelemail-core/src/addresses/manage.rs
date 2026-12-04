@@ -422,14 +422,12 @@ struct Keyed {
     classic: bool,
 }
 
-async fn alias_key(
+async fn verified(
     core: &Arc<Core>,
     account_id: &str,
-    email: &str,
-    display_name: &str,
     people: &[Person],
     progress: &(dyn Fn(AliasStep) + Send + Sync),
-) -> Result<Keyed, AliasError> {
+) -> Result<Vec<CreateAliasKeyRecipient>, AliasError> {
     let mut recipients = Vec::with_capacity(people.len());
     for person in people {
         progress(AliasStep::Verifying(person.email.clone()));
@@ -438,6 +436,17 @@ async fn alias_key(
             public_key_armored: member_key(core, account_id, person).await?,
         });
     }
+    Ok(recipients)
+}
+
+async fn alias_key(
+    core: &Arc<Core>,
+    account_id: &str,
+    email: &str,
+    display_name: &str,
+    recipients: Vec<CreateAliasKeyRecipient>,
+    progress: &(dyn Fn(AliasStep) + Send + Sync),
+) -> Result<Keyed, AliasError> {
     progress(AliasStep::CreatingKey);
     let args = CreateAliasKeyArgs {
         account_id: account_id.to_owned(),
@@ -494,17 +503,14 @@ pub async fn create_shared_alias(
     let local_part = local_part.trim().to_lowercase();
     let name = name.trim();
     let email = format!("{local_part}@{}", domain.name());
-    for person in people {
-        progress(AliasStep::Verifying(person.email.clone()));
-        member_key(core, account_id, person).await?;
-    }
+    let recipients = verified(core, account_id, people, progress).await?;
     if matches!(domain, AliasDomain::Platform { .. }) {
         progress(AliasStep::Checking);
         if !register::address_available(core.api(), &local_part, None).await? {
             return Err(AliasError::Taken);
         }
     }
-    let keyed = alias_key(core, account_id, &email, name, people, progress).await?;
+    let keyed = alias_key(core, account_id, &email, name, recipients, progress).await?;
     progress(AliasStep::Saving);
     let (custom_domain_id, platform) = match domain {
         AliasDomain::Custom { id, .. } => (Some(id.clone()), None),
@@ -537,12 +543,13 @@ pub async fn change_people(
         return Err(AliasError::NoPeople);
     }
     let ws = workspace_id(core, account_id).ok_or(AliasError::NoWorkspace)?;
+    let recipients = verified(core, account_id, people, progress).await?;
     let keyed = alias_key(
         core,
         account_id,
         &alias.email,
         &alias.name,
-        people,
+        recipients,
         progress,
     )
     .await?;
