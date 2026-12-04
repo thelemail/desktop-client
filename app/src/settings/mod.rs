@@ -1,4 +1,6 @@
 pub mod data;
+pub mod security;
+pub mod task;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -45,6 +47,7 @@ pub struct Settings {
     draft: Arc<Draft>,
     scrolls: HashMap<SettingsSection, ScrollHandle>,
     offline: Option<Entity<OfflineSection>>,
+    security: Option<Entity<security::Security>>,
     failures_seen: u64,
     runtime: tokio::runtime::Handle,
     _subscriptions: Vec<Subscription>,
@@ -105,6 +108,7 @@ impl Settings {
             draft,
             scrolls: HashMap::new(),
             offline: None,
+            security: None,
             failures_seen,
             runtime,
             _subscriptions: vec![events],
@@ -167,8 +171,23 @@ impl Settings {
             .unwrap_or_default()
     }
 
-    fn body(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+    fn body(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         match &self.section {
+            SettingsSection::Security => {
+                let section = match &self.security {
+                    Some(section) => section.clone(),
+                    None => {
+                        let ctx = security::Ctx {
+                            account_id: self.account_id.clone(),
+                            draft: self.draft.clone(),
+                        };
+                        let section = security::new(ctx, window, cx);
+                        self.security = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
             SettingsSection::Offline => {
                 let section = match &self.offline {
                     Some(section) => section.clone(),
