@@ -42,6 +42,19 @@ enum Step {
     Submitted,
 }
 
+impl Step {
+    fn view(self) -> &'static str {
+        match self {
+            Step::Address => "address",
+            Step::Details => "details",
+            Step::Plan => "plan",
+            Step::Payment => "payment",
+            Step::Working => "working",
+            Step::Submitted => "submitted",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Check {
     Idle,
@@ -682,7 +695,9 @@ impl Render for Register {
             Step::Working => self.working_card(&theme, window, cx),
             Step::Submitted => self.submitted_card(&theme, cx),
         };
-        crate::auth_shell::shell(&page, theme, cx).child(card)
+        crate::auth_shell::shell(&page, theme, cx)
+            .view(self.step.view())
+            .child(card)
     }
 }
 
