@@ -13,12 +13,16 @@ mod error;
 pub mod external_keys;
 pub mod me;
 pub mod messages;
+pub mod password;
 pub mod recovery;
 pub mod scheduled;
+pub mod security_events;
 pub mod send;
 pub mod session;
+pub mod sessions;
 pub mod signatures;
 pub mod submission;
+pub mod twofactor;
 pub(crate) mod wire;
 
 pub use auth::{Auth, REFRESH_SKEW, ReauthHandler, Token};
