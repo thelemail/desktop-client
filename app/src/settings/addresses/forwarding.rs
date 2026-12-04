@@ -51,7 +51,7 @@ pub fn new(ctx: Ctx, address_id: String, window: &mut Window, cx: &mut App) -> E
 }
 
 fn refusal(err: &ApiError) -> Option<SharedString> {
-    if !err.is_refusal() {
+    if !err.is_refusal() && !matches!(err, ApiError::RateLimited { .. }) {
         return None;
     }
     err.body()

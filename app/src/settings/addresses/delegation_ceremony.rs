@@ -5,6 +5,7 @@ use gpui_kit::{
     SharedString, Styled, Subscription, Window, div, px,
 };
 use thelemail_core::addresses::delegates::{self, DelegateError};
+use thelemail_core::api::ApiError;
 use thelemail_core::keystore::OwnKeyBlock;
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Variant};
@@ -44,11 +45,14 @@ pub(super) fn error_text(err: &DelegateError, fallback: &'static str) -> SharedS
         DelegateError::Sign => m::settings_forwarding_err_sign().into(),
         DelegateError::Unconfirmed(OwnKeyBlock::Unverified) => m::account_key_unverified().into(),
         DelegateError::Unconfirmed(OwnKeyBlock::Unreachable) => m::account_key_unchecked().into(),
-        DelegateError::Api(api) if api.is_refusal() => api
-            .body()
-            .map(|b| b.message.trim())
-            .filter(|t| !t.is_empty())
-            .map_or_else(|| fallback.into(), |t| t.to_owned().into()),
+        DelegateError::Api(api)
+            if api.is_refusal() || matches!(api, ApiError::RateLimited { .. }) =>
+        {
+            api.body()
+                .map(|b| b.message.trim())
+                .filter(|t| !t.is_empty())
+                .map_or_else(|| fallback.into(), |t| t.to_owned().into())
+        }
         _ => fallback.into(),
     }
 }
