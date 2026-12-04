@@ -106,6 +106,12 @@ impl Element for EditorElement {
         let started = Instant::now();
         let theme = *cx.tokens();
         let focus = self.view.read(cx).focus.clone();
+        if self.view.read(cx).read_only {
+            self.child.paint(window, cx);
+            let work = self.work + started.elapsed();
+            self.view.update(cx, |view, _| view.frame_work = work);
+            return;
+        }
         let focused = focus.is_focused(window);
         window.handle_input(
             &focus,

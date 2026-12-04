@@ -13,7 +13,9 @@ use gpui_kit::{App, KeyBinding, actions};
 pub use paste::{Pasted, pasted};
 pub use spell::{SpellChecker, set_spell_checker};
 pub use toolbar::{EditorToolbar, SignatureToggle};
-pub use view::{EditorEvent, ImageResolver, RichClipboard, RichEditor, set_rich_clipboard};
+pub use view::{
+    EditorEvent, ImageResolver, RichClipboard, RichEditor, TextConverter, set_rich_clipboard,
+};
 
 pub const CONTEXT: &str = "RichEditor";
 
