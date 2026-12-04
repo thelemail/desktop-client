@@ -484,3 +484,40 @@ async fn an_unreachable_host_is_a_network_failure_not_a_refusal() {
     assert!(matches!(refused, Refusal::Network(_)));
     assert!(!refused.reached_host());
 }
+
+#[cfg(debug_assertions)]
+#[test]
+fn a_debug_override_points_only_at_its_own_host() {
+    let key = new_key();
+    unsafe {
+        std::env::set_var(
+            "THELEMAIL_UPDATE_ENDPOINT",
+            "http://127.0.0.1:9/latest.json",
+        );
+        std::env::remove_var("THELEMAIL_UPDATE_PUBKEY");
+    }
+    assert_eq!(Endpoint::current(), Endpoint::release());
+    unsafe {
+        std::env::set_var("THELEMAIL_UPDATE_PUBKEY", &key.pubkey);
+    }
+    let local = Endpoint::current();
+    unsafe {
+        std::env::remove_var("THELEMAIL_UPDATE_ENDPOINT");
+        std::env::remove_var("THELEMAIL_UPDATE_PUBKEY");
+    }
+    assert_eq!(local.pubkey, key.pubkey);
+    assert!(local.allows(&Url::parse("http://127.0.0.1:9/a").expect("url")));
+    assert!(!local.allows(&Url::parse("https://github.com/a").expect("url")));
+}
+
+#[test]
+fn each_supported_target_maps_to_a_manifest_platform() {
+    let key = platform_key();
+    if cfg!(any(
+        target_os = "macos",
+        all(windows, target_arch = "x86_64")
+    )) {
+        assert!(key.is_some());
+    }
+    assert!(key.is_none_or(|k| ["darwin-aarch64", "darwin-x86_64", "windows-x86_64"].contains(&k)));
+}

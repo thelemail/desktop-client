@@ -8,6 +8,18 @@ pub mod sign;
 
 pub const PUBKEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENFODEyOTgyM0NBNDY0MApSV1JBUnNvam1CTG9ES2dvZUo4RnZBTEYvOVJzdENCYlFORFdyQm1NK2VTNUY1c1o2WEl3WGFrTQo=";
 
+#[cfg(debug_assertions)]
+pub fn update_override() -> Option<(String, String)> {
+    let endpoint = std::env::var("THELEMAIL_UPDATE_ENDPOINT").ok()?;
+    let pubkey = std::env::var("THELEMAIL_UPDATE_PUBKEY").ok()?;
+    Some((endpoint, pubkey))
+}
+
+#[cfg(not(debug_assertions))]
+pub fn update_override() -> Option<(String, String)> {
+    None
+}
+
 pub fn pubkey_from_config(config: &str) -> Result<String, String> {
     let parsed: serde_json::Value = serde_json::from_str(config).map_err(|e| e.to_string())?;
     let key = parsed
@@ -67,6 +79,56 @@ mod tests {
             pubkey_from_config(include_str!("../../../src-tauri/tauri.conf.json")).as_deref(),
             Ok(super::PUBKEY)
         );
+    }
+
+    #[cfg(not(debug_assertions))]
+    #[test]
+    fn a_release_build_has_no_update_override() {
+        let names = [
+            ["THELEMAIL", "UPDATE", "ENDPOINT"].join("_"),
+            ["THELEMAIL", "UPDATE", "PUBKEY"].join("_"),
+        ];
+        unsafe {
+            std::env::set_var(&names[0], "http://127.0.0.1:1/latest.json");
+            std::env::set_var(&names[1], TAURI_TEST_PUBKEY);
+        }
+        assert_eq!(update_override(), None);
+        let binary = std::fs::read(std::env::current_exe().expect("exe")).expect("read");
+        for name in &names {
+            assert!(
+                !binary
+                    .windows(name.len())
+                    .any(|window| window == name.as_bytes()),
+                "{name} is compiled into a release build"
+            );
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    #[test]
+    fn a_debug_build_takes_an_override_only_with_both_values() {
+        unsafe {
+            std::env::set_var(
+                "THELEMAIL_UPDATE_ENDPOINT",
+                "http://127.0.0.1:9/latest.json",
+            );
+            std::env::remove_var("THELEMAIL_UPDATE_PUBKEY");
+        }
+        assert_eq!(update_override(), None);
+        unsafe {
+            std::env::set_var("THELEMAIL_UPDATE_PUBKEY", TAURI_TEST_PUBKEY);
+        }
+        assert_eq!(
+            update_override(),
+            Some((
+                "http://127.0.0.1:9/latest.json".to_owned(),
+                TAURI_TEST_PUBKEY.to_owned()
+            ))
+        );
+        unsafe {
+            std::env::remove_var("THELEMAIL_UPDATE_ENDPOINT");
+            std::env::remove_var("THELEMAIL_UPDATE_PUBKEY");
+        }
     }
 
     #[test]

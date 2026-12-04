@@ -73,7 +73,7 @@ impl AcceptedStore for Keychain {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Endpoint {
     manifest: Url,
     hosts: Vec<String>,
@@ -91,7 +91,23 @@ impl Endpoint {
         }
     }
 
-    #[cfg(test)]
+    pub fn current() -> Self {
+        #[cfg(debug_assertions)]
+        if let Some(endpoint) = Self::overridden() {
+            return endpoint;
+        }
+        Self::release()
+    }
+
+    #[cfg(debug_assertions)]
+    fn overridden() -> Option<Self> {
+        let (manifest, pubkey) = thelemail_release::update_override()?;
+        let manifest = Url::parse(&manifest).ok()?;
+        let host = manifest.host_str()?.to_owned();
+        Some(Self::local(manifest, &[&host], &pubkey))
+    }
+
+    #[cfg(any(test, debug_assertions))]
     pub(crate) fn local(manifest: Url, hosts: &[&str], pubkey: &str) -> Self {
         Self {
             manifest,
@@ -216,6 +232,15 @@ impl Endpoint {
         thelemail_release::verify(&self.pubkey, &bytes, &platform.signature)
             .map_err(|_| Refusal::Integrity("signature"))?;
         Ok(bytes)
+    }
+}
+
+pub fn platform_key() -> Option<&'static str> {
+    match (std::env::consts::OS, std::env::consts::ARCH) {
+        ("macos", "aarch64") => Some("darwin-aarch64"),
+        ("macos", "x86_64") => Some("darwin-x86_64"),
+        ("windows", "x86_64") => Some("windows-x86_64"),
+        _ => None,
     }
 }
 

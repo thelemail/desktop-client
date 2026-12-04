@@ -66,6 +66,8 @@ jobs:
 
       - run: cargo test --workspace
 
+      - run: cargo test --release -p thelemail-release
+
 
   windows:
     if: github.event_name != 'pull_request'
@@ -131,3 +133,5 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
 
       - run: cargo test --workspace
+
+      - run: cargo test --release -p thelemail-release
