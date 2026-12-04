@@ -116,5 +116,7 @@ pub async fn load(core: &Arc<Core>, account_id: &str) {
     }
 }
 
+pub mod model;
+
 #[cfg(test)]
 mod tests;

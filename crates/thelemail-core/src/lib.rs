@@ -11,6 +11,7 @@ pub mod compose;
 pub mod contact_keys;
 pub mod counts;
 pub mod directory;
+pub mod domains;
 pub mod drafts;
 pub mod guard;
 pub mod ids;
