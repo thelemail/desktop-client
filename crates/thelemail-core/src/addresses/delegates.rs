@@ -25,6 +25,8 @@ pub const AUTHORIZATION_TYPE: &str = "thelemail-read-delegation/v1";
 
 pub const VALIDITY_DAYS: [u32; 3] = [90, 365, 730];
 
+pub const PQ_KEY_ALGORITHM: &str = "openpgp-mldsa65-mlkem768-v6";
+
 fn cell(account_id: &str, address_id: &str) -> String {
     format!("{account_id}\u{0}{address_id}")
 }
@@ -132,6 +134,13 @@ pub async fn load_all(
         futures_util::future::join_all(forwarding),
     )
     .await;
+}
+
+pub async fn load_for_view(core: &Arc<Core>, account_id: &str) {
+    let Some(view) = super::manage::current_view(core, account_id) else {
+        return;
+    };
+    load_all(core, account_id, view.manage, &view.source).await;
 }
 
 fn put_signing(core: &Core, account_id: &str, address_id: &str, next: SigningDelegation) {
@@ -263,6 +272,13 @@ pub fn summarise(d: &ReadDelegation) -> DeliverySummary {
         }
     }
     out
+}
+
+pub fn classical_copy(post_quantum: bool, d: &ReadDelegation) -> bool {
+    post_quantum
+        && d.mode != ForwardingMode::Plain
+        && d.state != ForwardingState::Revoked
+        && d.key_algorithm.as_deref() != Some(PQ_KEY_ALGORITHM)
 }
 
 pub fn signer_summary(items: &[SigningDelegation]) -> String {

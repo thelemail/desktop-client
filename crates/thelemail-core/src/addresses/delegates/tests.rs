@@ -75,25 +75,7 @@ fn delivery_labels_and_tones_match_the_web() {
 fn delivery_summaries_match_the_web() {
     for case in fixture()["summaries"].as_array().unwrap() {
         let recent: Vec<ForwardDelivery> = serde_json::from_value(case["recent"].clone()).unwrap();
-        let delegation = ReadDelegation {
-            id: "rd".into(),
-            address_id: String::new(),
-            address: String::new(),
-            label: String::new(),
-            destination: String::new(),
-            mode: ForwardingMode::Encrypted,
-            state: ForwardingState::Active,
-            encryption_key_fingerprint: None,
-            key_algorithm: None,
-            public_key_armored: None,
-            not_before: String::new(),
-            destination_verified_at: None,
-            paused_at: None,
-            revoked_at: None,
-            replaces_id: None,
-            created_at: String::new(),
-            recent,
-        };
+        let delegation = ReadDelegation { recent, ..blank() };
         let got = summarise(&delegation);
         let want = &case["summary"];
         assert_eq!(
@@ -110,5 +92,52 @@ fn delivery_summaries_match_the_web() {
                 "latest": want["latest"]["id"],
             })
         );
+    }
+}
+
+#[test]
+fn only_live_encrypted_classical_keys_are_flagged_once_post_quantum_is_confirmed() {
+    let encrypted = ReadDelegation {
+        key_algorithm: Some("openpgp-ed25519-x25519-v6".into()),
+        ..blank()
+    };
+    assert!(classical_copy(true, &encrypted));
+    assert!(!classical_copy(false, &encrypted));
+    let pq = ReadDelegation {
+        key_algorithm: Some(PQ_KEY_ALGORITHM.into()),
+        ..blank()
+    };
+    assert!(!classical_copy(true, &pq));
+    let plain = ReadDelegation {
+        mode: ForwardingMode::Plain,
+        ..blank()
+    };
+    assert!(!classical_copy(true, &plain));
+    let revoked = ReadDelegation {
+        state: ForwardingState::Revoked,
+        ..encrypted
+    };
+    assert!(!classical_copy(true, &revoked));
+}
+
+fn blank() -> ReadDelegation {
+    ReadDelegation {
+        id: "rd".into(),
+        address_id: String::new(),
+        address: String::new(),
+        label: String::new(),
+        destination: String::new(),
+        mode: ForwardingMode::Encrypted,
+        state: ForwardingState::Active,
+        encryption_key_fingerprint: None,
+        key_algorithm: None,
+        public_key_armored: None,
+        not_before: String::new(),
+        destination_verified_at: None,
+        paused_at: None,
+        revoked_at: None,
+        replaces_id: None,
+        created_at: String::new(),
+        recent: Vec::new(),
     }
 }
