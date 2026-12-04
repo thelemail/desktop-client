@@ -13,7 +13,8 @@ use crate::{Core, CoreEvent};
 #[derive(Default)]
 pub struct Addresses {
     store: Store<Vec<AccountAddress>>,
-    members: Mutex<HashMap<String, HashMap<String, Vec<AliasMember>>>>,
+    shared: Mutex<HashMap<String, Vec<SharedAlias>>>,
+    settings: Store<manage::AddressSettings>,
 }
 
 impl Addresses {
@@ -27,38 +28,51 @@ impl Addresses {
         alias_id: &str,
         member_account_id: &str,
     ) -> Option<AliasMember> {
-        self.members
+        self.shared
             .lock()
-            .expect("alias members")
+            .expect("shared aliases")
             .get(account_id)?
-            .get(alias_id)?
+            .iter()
+            .find(|a| a.id == alias_id)?
+            .members
             .iter()
             .find(|m| m.account_id == member_account_id)
             .cloned()
     }
 
-    fn keep_members(&self, account_id: &str, shared: &[SharedAlias]) {
-        let members = shared
-            .iter()
-            .map(|a| (a.id.clone(), a.members.clone()))
-            .collect();
-        self.members
+    pub fn my_shared_aliases(&self, account_id: &str) -> Vec<SharedAlias> {
+        self.shared
             .lock()
-            .expect("alias members")
-            .insert(account_id.to_owned(), members);
+            .expect("shared aliases")
+            .get(account_id)
+            .cloned()
+            .unwrap_or_default()
+    }
+
+    pub fn settings(&self, account_id: &str) -> Resource<manage::AddressSettings, ApiError> {
+        self.settings.get(account_id)
+    }
+
+    fn keep_shared(&self, account_id: &str, shared: &[SharedAlias]) {
+        self.shared
+            .lock()
+            .expect("shared aliases")
+            .insert(account_id.to_owned(), shared.to_vec());
     }
 
     pub fn forget(&self, account_id: &str) {
         self.store.forget(account_id);
-        self.members
+        self.settings.forget(account_id);
+        self.shared
             .lock()
-            .expect("alias members")
+            .expect("shared aliases")
             .remove(account_id);
     }
 
     pub fn forget_all(&self) {
         self.store.forget_all();
-        self.members.lock().expect("alias members").clear();
+        self.settings.forget_all();
+        self.shared.lock().expect("shared aliases").clear();
     }
 }
 
@@ -105,7 +119,7 @@ pub async fn load(core: &Arc<Core>, account_id: &str) {
                 addresses::list_shared(core.api(), account_id),
             );
             let shared = shared.unwrap_or_default();
-            core.addresses().keep_members(account_id, &shared);
+            core.addresses().keep_shared(account_id, &shared);
             Ok(merge(account_id, own?, shared))
         })
         .await;
@@ -119,6 +133,7 @@ pub async fn load(core: &Arc<Core>, account_id: &str) {
     }
 }
 
+pub mod manage;
 pub mod model;
 
 #[cfg(test)]
