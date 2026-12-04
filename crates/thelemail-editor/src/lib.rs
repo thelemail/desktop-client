@@ -8,6 +8,7 @@ pub mod html;
 mod linkify;
 mod model;
 mod outline;
+pub mod source;
 pub mod spell;
 mod step;
 #[cfg(test)]

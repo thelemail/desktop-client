@@ -6,6 +6,9 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+htmd = "0.7.0"
+pulldown-cmark = { version = "0.13.6", default-features = false }
+regex.workspace = true
 thelemail-render = { path = "../thelemail-render" }
 unicode-segmentation.workspace = true
 whatlang.workspace = true
