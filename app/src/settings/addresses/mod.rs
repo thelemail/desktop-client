@@ -135,7 +135,8 @@ pub(crate) fn launch_alias(
     window: &mut Window,
     cx: &mut App,
 ) {
-    let view = cx.new(|cx| AliasCeremony::new(ctx.account_id.clone(), members_of, window, cx));
+    let view =
+        cx.new(|cx| AliasCeremony::new(ctx.account_id.clone(), members_of, None, window, cx));
     ctx.host
         .update(cx, |host, cx| host.launch(Kind::Alias, view, cx));
 }
