@@ -25,6 +25,7 @@ use tokio::sync::watch;
 use zeroize::Zeroizing;
 
 use crate::gate::gate;
+use crate::language;
 use crate::nav::navigator;
 use crate::router::{AuthPage, Entry, Route, resolve_return_to};
 use crate::services::Services;
@@ -149,6 +150,9 @@ impl Login {
             PasswordField::new("login-password", window, cx)
                 .size(FieldSize::Lg)
                 .label(m::common_password())
+        });
+        language::follow(&password, window, cx, |p, _, cx| {
+            p.set_label(m::common_password(), cx)
         });
         let code = cx.new(|cx| CodeState::new(window, cx));
         let backup = cx.new(|cx| InputState::new(window, cx).placeholder(BACKUP_PLACEHOLDER));

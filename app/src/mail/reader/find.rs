@@ -15,6 +15,7 @@ use thelemail_ui::tokens::{ColorToken, FONT_MONO};
 use super::Reader;
 use super::surface::SurfaceKey;
 use super::web_body;
+use crate::language;
 
 #[derive(Debug, Clone, PartialEq)]
 enum Hit {
@@ -40,6 +41,9 @@ impl Reader {
         if self.find.is_none() {
             let input =
                 cx.new(|cx| InputState::new(window, cx).placeholder(m::desktop_find_placeholder()));
+            language::follow(&input, window, cx, |i, window, cx| {
+                i.set_placeholder(m::desktop_find_placeholder(), window, cx)
+            });
             let sub = cx.subscribe_in(&input, window, |this, _, event: &InputEvent, window, cx| {
                 match event {
                     InputEvent::Change => this.run_find(window, cx),

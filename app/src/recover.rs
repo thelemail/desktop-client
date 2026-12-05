@@ -24,6 +24,7 @@ use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use tokio::sync::watch;
 use zeroize::Zeroizing;
 
+use crate::language;
 use crate::nav::navigator;
 use crate::router::{AuthPage, Entry, Route};
 use crate::services::Services;
@@ -165,6 +166,12 @@ impl Recover {
             PasswordField::new("recover-confirm", window, cx)
                 .size(FieldSize::Lg)
                 .label(m::auth_recover_confirm_label())
+        });
+        language::follow(&password, window, cx, |p, _, cx| {
+            p.set_label(m::auth_recover_new_password_label(), cx)
+        });
+        language::follow(&confirm, window, cx, |p, _, cx| {
+            p.set_label(m::auth_recover_confirm_label(), cx)
         });
         let mut subscriptions = vec![
             cx.subscribe_in(

@@ -37,6 +37,7 @@ use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
 use self::ceremony::{CeremonyHost, HostEvent};
 use self::data::{Group, domain_of, groups, label, nav_section};
 use crate::bridge::{Hub, HubEvent};
+use crate::language::Language;
 use crate::nav::navigator;
 use crate::offline_scope::{self, OfflineSection};
 use crate::router::{AccountPage, LifecyclePage, Route, SettingsSection};
@@ -123,6 +124,10 @@ impl Settings {
                 this.draft.sync();
             }
         });
+        let relabel = cx.observe_global::<Language>(|this: &mut Self, cx| {
+            this.forget_hidden_pages();
+            cx.notify();
+        });
         let ceremonies = ceremony::new(cx);
         let done = cx.subscribe_in(&ceremonies, window, |_, _, event, window, cx| {
             let HostEvent::Completed(kind) = *event;
@@ -153,7 +158,7 @@ impl Settings {
             ceremonies,
             failures_seen,
             runtime,
-            _subscriptions: vec![events, done],
+            _subscriptions: vec![events, done, relabel],
             _watch: watch,
         }
     }
@@ -172,6 +177,53 @@ impl Settings {
         }
         self.section = section;
         cx.notify();
+    }
+
+    fn forget_hidden_pages(&mut self) {
+        let shown = &self.section;
+        let keep = |section: SettingsSection| *shown == section;
+        if !keep(SettingsSection::Offline) {
+            self.offline = None;
+        }
+        if !keep(SettingsSection::Security) {
+            self.security = None;
+        }
+        if !keep(SettingsSection::Profile) {
+            self.profile = None;
+        }
+        if !keep(SettingsSection::Addresses) {
+            self.addresses = None;
+        }
+        if !matches!(shown, SettingsSection::Address(_)) {
+            self.address = None;
+        }
+        if !keep(SettingsSection::Domains) {
+            self.domains = None;
+        }
+        if !keep(SettingsSection::NewDomain) {
+            self.new_domain = None;
+        }
+        if !matches!(shown, SettingsSection::Domain(_)) {
+            self.domain = None;
+        }
+        if !keep(SettingsSection::Account) {
+            self.account = None;
+        }
+        if !keep(SettingsSection::Reading) {
+            self.reading = None;
+        }
+        if !keep(SettingsSection::Blocked) {
+            self.blocked = None;
+        }
+        if !keep(SettingsSection::Collections) {
+            self.collections = None;
+        }
+        if !keep(SettingsSection::Import) {
+            self.import = None;
+        }
+        if !keep(SettingsSection::Notify) {
+            self.notify = None;
+        }
     }
 
     fn flush(&self) {

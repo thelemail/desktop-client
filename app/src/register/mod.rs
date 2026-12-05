@@ -24,6 +24,7 @@ use tokio::sync::watch;
 use zeroize::Zeroizing;
 
 use crate::gate::gate;
+use crate::language;
 use crate::nav::navigator;
 use crate::router::{AccountPage, AuthPage, Entry, Route, resolve_return_to};
 use crate::services::Services;
@@ -110,6 +111,15 @@ impl Register {
             PasswordField::new("register-confirm", window, cx)
                 .size(FieldSize::Lg)
                 .label(m::auth_register_confirm_label())
+        });
+        language::follow(&handle, window, cx, |h, window, cx| {
+            h.set_placeholder(m::auth_s_handle_placeholder(), window, cx)
+        });
+        language::follow(&password, window, cx, |p, _, cx| {
+            p.set_label(m::common_password(), cx)
+        });
+        language::follow(&confirm, window, cx, |p, _, cx| {
+            p.set_label(m::auth_register_confirm_label(), cx)
         });
         let mut subscriptions = vec![
             cx.subscribe_in(

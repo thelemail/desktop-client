@@ -133,7 +133,6 @@ pub struct MessageList {
     overlay: Option<DayBucket>,
     asked_more: bool,
     entered: Option<Instant>,
-    buckets: [SharedString; 3],
     style: DateStyle,
     now_ms: i64,
     day: DayBounds,
@@ -233,7 +232,6 @@ impl MessageList {
             asked_more: false,
             entered: None,
             style: Localization::default().style(),
-            buckets: bucket_labels(),
             now_ms: now,
             day: day_bounds(now, &jiff::tz::TimeZone::system()),
             focus: cx.focus_handle(),
@@ -947,9 +945,7 @@ impl MessageList {
         let mut out = Vec::with_capacity(range.len());
         for ix in range {
             let element = match self.layout.items.get(ix).copied() {
-                Some(Item::Header(bucket)) => {
-                    day_header(self.buckets[bucket_index(bucket)].clone(), theme)
-                }
+                Some(Item::Header(bucket)) => day_header(bucket_label(bucket), theme),
                 Some(Item::Row(source)) => self.row_element(source, caps, theme, &list, window, cx),
                 Some(Item::Foot) => self.foot_element(theme, window, cx),
                 None => div().into_any_element(),
@@ -1244,10 +1240,7 @@ impl MessageList {
                     linear_color_stop(bg, 0.72),
                     linear_color_stop(clear, 1.0),
                 ))
-                .child(day_header(
-                    self.buckets[bucket_index(bucket)].clone(),
-                    theme,
-                ))
+                .child(day_header(bucket_label(bucket), theme))
         });
         let bar = Scrollbar::new(&self.scroll)
             .id("mail-list-bar")
@@ -1380,21 +1373,13 @@ pub fn restored_toast(row: &MailRow, folder_name: &dyn Fn(&str) -> Option<String
     }
 }
 
-fn bucket_labels() -> [SharedString; 3] {
-    [
-        m::mailbox_bucket_today(),
-        m::mailbox_bucket_this_week(),
-        m::mailbox_bucket_earlier(),
-    ]
-    .map(|label| SharedString::from(label.to_uppercase()))
-}
-
-fn bucket_index(bucket: DayBucket) -> usize {
-    match bucket {
-        DayBucket::Today => 0,
-        DayBucket::ThisWeek => 1,
-        DayBucket::Earlier => 2,
-    }
+fn bucket_label(bucket: DayBucket) -> SharedString {
+    let label = match bucket {
+        DayBucket::Today => m::mailbox_bucket_today(),
+        DayBucket::ThisWeek => m::mailbox_bucket_this_week(),
+        DayBucket::Earlier => m::mailbox_bucket_earlier(),
+    };
+    label.to_uppercase().into()
 }
 
 fn day_header(label: SharedString, theme: Theme) -> AnyElement {
