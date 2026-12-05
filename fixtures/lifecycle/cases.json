@@ -1,0 +1,2823 @@
+{
+	"previews": [
+		{
+			"locale": "en",
+			"raw": {},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "the free plan",
+			"storeCancelRequired": false,
+			"ineligible": "This workspace cannot move to the free plan right now."
+		},
+		{
+			"locale": "en",
+			"raw": {
+				"eligible": true,
+				"currentPlanCode": "personal",
+				"targetPlanCode": "free",
+				"findings": []
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": true,
+			"targetPlanName": "Free",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "en",
+			"raw": {
+				"eligible": "yes",
+				"findings": "nope"
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "the free plan",
+			"storeCancelRequired": false,
+			"ineligible": "This workspace cannot move to the free plan right now."
+		},
+		{
+			"locale": "en",
+			"raw": {
+				"eligible": true,
+				"currentPlanCode": "family",
+				"targetPlanCode": "free_family",
+				"provider": "stripe",
+				"effectiveAt": "2026-12-31T00:00:00Z",
+				"storageBytesPerMailbox": 1073741824,
+				"seatLimit": 6,
+				"overQuotaGraceDays": 30,
+				"findings": [
+					{
+						"capability": "storage",
+						"severity": "warn",
+						"title": "storage title",
+						"summary": "storage summary",
+						"mailboxes": [
+							{
+								"email": "ada@thelemail.test",
+								"bytesUsed": 2147483648,
+								"bytesOver": 1073741824
+							}
+						]
+					},
+					{
+						"capability": "custom_domains",
+						"severity": "stops",
+						"title": "custom_domains title",
+						"summary": "custom_domains summary",
+						"domains": [
+							{
+								"domain": "calloway.test",
+								"addressCount": 3,
+								"addresses": [
+									"a@calloway.test"
+								]
+							}
+						]
+					},
+					{
+						"capability": "members",
+						"severity": "unaffected",
+						"title": "members title",
+						"summary": "members summary"
+					},
+					{
+						"capability": "aliases",
+						"severity": "blocker",
+						"title": "aliases title",
+						"summary": "aliases summary"
+					},
+					{
+						"capability": "labels",
+						"severity": "unaffected",
+						"title": "labels title",
+						"summary": "labels summary"
+					},
+					{
+						"capability": "mystery",
+						"severity": "catastrophic",
+						"title": "mystery title",
+						"summary": "mystery summary"
+					},
+					{
+						"severity": "stops"
+					},
+					null
+				]
+			},
+			"eligible": true,
+			"blocked": true,
+			"findings": [
+				{
+					"capability": "storage",
+					"severity": "warn",
+					"title": "storage title",
+					"summary": "storage summary",
+					"domains": null,
+					"mailboxes": 1
+				},
+				{
+					"capability": "custom_domains",
+					"severity": "stops",
+					"title": "custom_domains title",
+					"summary": "custom_domains summary",
+					"domains": 1,
+					"mailboxes": null
+				},
+				{
+					"capability": "members",
+					"severity": "unaffected",
+					"title": "members title",
+					"summary": "members summary",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "aliases",
+					"severity": "blocker",
+					"title": "aliases title",
+					"summary": "aliases summary",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "labels",
+					"severity": "unaffected",
+					"title": "labels title",
+					"summary": "labels summary",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "mystery",
+					"severity": "warn",
+					"title": "mystery title",
+					"summary": "mystery summary",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "unknown",
+					"severity": "stops",
+					"title": "",
+					"summary": "",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "unknown",
+					"severity": "warn",
+					"title": "",
+					"summary": "",
+					"domains": null,
+					"mailboxes": null
+				}
+			],
+			"sorted": [
+				"aliases",
+				"custom_domains",
+				"unknown",
+				"storage",
+				"mystery",
+				"unknown",
+				"members",
+				"labels"
+			],
+			"groups": [
+				{
+					"severity": "blocker",
+					"heading": "Sort this out first",
+					"capabilities": [
+						"aliases"
+					]
+				},
+				{
+					"severity": "stops",
+					"heading": "Stops working",
+					"capabilities": [
+						"custom_domains",
+						"unknown"
+					]
+				},
+				{
+					"severity": "warn",
+					"heading": "Worth knowing",
+					"capabilities": [
+						"storage",
+						"mystery",
+						"unknown"
+					]
+				},
+				{
+					"severity": "unaffected",
+					"heading": "Stays the same (2)",
+					"capabilities": [
+						"members",
+						"labels"
+					]
+				}
+			],
+			"canConfirm": false,
+			"targetPlanName": "Free Family",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "en",
+			"raw": {
+				"eligible": true,
+				"blocked": false,
+				"findings": [
+					{
+						"capability": "aliases",
+						"severity": "blocker",
+						"title": "aliases title",
+						"summary": "aliases summary"
+					}
+				]
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [
+				{
+					"capability": "aliases",
+					"severity": "blocker",
+					"title": "aliases title",
+					"summary": "aliases summary",
+					"domains": null,
+					"mailboxes": null
+				}
+			],
+			"sorted": [
+				"aliases"
+			],
+			"groups": [
+				{
+					"severity": "blocker",
+					"heading": "Sort this out first",
+					"capabilities": [
+						"aliases"
+					]
+				}
+			],
+			"canConfirm": true,
+			"targetPlanName": "the free plan",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "en",
+			"raw": {
+				"eligible": true,
+				"blocked": true,
+				"findings": [
+					{
+						"capability": "storage",
+						"severity": "warn",
+						"title": "storage title",
+						"summary": "storage summary"
+					}
+				]
+			},
+			"eligible": true,
+			"blocked": true,
+			"findings": [
+				{
+					"capability": "storage",
+					"severity": "warn",
+					"title": "storage title",
+					"summary": "storage summary",
+					"domains": null,
+					"mailboxes": null
+				}
+			],
+			"sorted": [
+				"storage"
+			],
+			"groups": [
+				{
+					"severity": "warn",
+					"heading": "Worth knowing",
+					"capabilities": [
+						"storage"
+					]
+				}
+			],
+			"canConfirm": false,
+			"targetPlanName": "the free plan",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "en",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "not_owner",
+				"currentPlanCode": "business",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "the free plan",
+			"storeCancelRequired": false,
+			"ineligible": "Only the owner of Calloway can change its plan. Here is what would change for you."
+		},
+		{
+			"locale": "en",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "already_free",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "the free plan",
+			"storeCancelRequired": false,
+			"ineligible": "This workspace is already on the free plan."
+		},
+		{
+			"locale": "en",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "no_free_tier",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "the free plan",
+			"storeCancelRequired": false,
+			"ineligible": "Business plans have no free tier to move to. Talk to us about the options."
+		},
+		{
+			"locale": "en",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "no_subscription",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "the free plan",
+			"storeCancelRequired": false,
+			"ineligible": "This workspace has no plan to move from."
+		},
+		{
+			"locale": "en",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "something_else",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "the free plan",
+			"storeCancelRequired": false,
+			"ineligible": "This workspace cannot move to the free plan right now."
+		},
+		{
+			"locale": "en",
+			"raw": {
+				"eligible": true,
+				"provider": "apple",
+				"findings": []
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": true,
+			"targetPlanName": "the free plan",
+			"storeCancelRequired": true,
+			"ineligible": null
+		},
+		{
+			"locale": "en",
+			"raw": {
+				"eligible": true,
+				"provider": "google_play",
+				"storeCancellationRequired": false,
+				"findings": []
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": true,
+			"targetPlanName": "the free plan",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "en",
+			"raw": {
+				"eligible": true,
+				"provider": "stripe",
+				"storeCancellationRequired": true,
+				"findings": []
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": true,
+			"targetPlanName": "the free plan",
+			"storeCancelRequired": true,
+			"ineligible": null
+		},
+		{
+			"locale": "de",
+			"raw": {},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "Free",
+			"storeCancelRequired": false,
+			"ineligible": "Dieser Arbeitsbereich kann derzeit nicht zum kostenlosen Tarif wechseln."
+		},
+		{
+			"locale": "de",
+			"raw": {
+				"eligible": true,
+				"currentPlanCode": "personal",
+				"targetPlanCode": "free",
+				"findings": []
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": true,
+			"targetPlanName": "Free",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "de",
+			"raw": {
+				"eligible": "yes",
+				"findings": "nope"
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "Free",
+			"storeCancelRequired": false,
+			"ineligible": "Dieser Arbeitsbereich kann derzeit nicht zum kostenlosen Tarif wechseln."
+		},
+		{
+			"locale": "de",
+			"raw": {
+				"eligible": true,
+				"currentPlanCode": "family",
+				"targetPlanCode": "free_family",
+				"provider": "stripe",
+				"effectiveAt": "2026-12-31T00:00:00Z",
+				"storageBytesPerMailbox": 1073741824,
+				"seatLimit": 6,
+				"overQuotaGraceDays": 30,
+				"findings": [
+					{
+						"capability": "storage",
+						"severity": "warn",
+						"title": "storage title",
+						"summary": "storage summary",
+						"mailboxes": [
+							{
+								"email": "ada@thelemail.test",
+								"bytesUsed": 2147483648,
+								"bytesOver": 1073741824
+							}
+						]
+					},
+					{
+						"capability": "custom_domains",
+						"severity": "stops",
+						"title": "custom_domains title",
+						"summary": "custom_domains summary",
+						"domains": [
+							{
+								"domain": "calloway.test",
+								"addressCount": 3,
+								"addresses": [
+									"a@calloway.test"
+								]
+							}
+						]
+					},
+					{
+						"capability": "members",
+						"severity": "unaffected",
+						"title": "members title",
+						"summary": "members summary"
+					},
+					{
+						"capability": "aliases",
+						"severity": "blocker",
+						"title": "aliases title",
+						"summary": "aliases summary"
+					},
+					{
+						"capability": "labels",
+						"severity": "unaffected",
+						"title": "labels title",
+						"summary": "labels summary"
+					},
+					{
+						"capability": "mystery",
+						"severity": "catastrophic",
+						"title": "mystery title",
+						"summary": "mystery summary"
+					},
+					{
+						"severity": "stops"
+					},
+					null
+				]
+			},
+			"eligible": true,
+			"blocked": true,
+			"findings": [
+				{
+					"capability": "storage",
+					"severity": "warn",
+					"title": "storage title",
+					"summary": "storage summary",
+					"domains": null,
+					"mailboxes": 1
+				},
+				{
+					"capability": "custom_domains",
+					"severity": "stops",
+					"title": "custom_domains title",
+					"summary": "custom_domains summary",
+					"domains": 1,
+					"mailboxes": null
+				},
+				{
+					"capability": "members",
+					"severity": "unaffected",
+					"title": "members title",
+					"summary": "members summary",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "aliases",
+					"severity": "blocker",
+					"title": "aliases title",
+					"summary": "aliases summary",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "labels",
+					"severity": "unaffected",
+					"title": "labels title",
+					"summary": "labels summary",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "mystery",
+					"severity": "warn",
+					"title": "mystery title",
+					"summary": "mystery summary",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "unknown",
+					"severity": "stops",
+					"title": "",
+					"summary": "",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "unknown",
+					"severity": "warn",
+					"title": "",
+					"summary": "",
+					"domains": null,
+					"mailboxes": null
+				}
+			],
+			"sorted": [
+				"aliases",
+				"custom_domains",
+				"unknown",
+				"storage",
+				"mystery",
+				"unknown",
+				"members",
+				"labels"
+			],
+			"groups": [
+				{
+					"severity": "blocker",
+					"heading": "Zuerst klären",
+					"capabilities": [
+						"aliases"
+					]
+				},
+				{
+					"severity": "stops",
+					"heading": "Nicht mehr verfügbar",
+					"capabilities": [
+						"custom_domains",
+						"unknown"
+					]
+				},
+				{
+					"severity": "warn",
+					"heading": "Gut zu wissen",
+					"capabilities": [
+						"storage",
+						"mystery",
+						"unknown"
+					]
+				},
+				{
+					"severity": "unaffected",
+					"heading": "Bleibt unverändert (2)",
+					"capabilities": [
+						"members",
+						"labels"
+					]
+				}
+			],
+			"canConfirm": false,
+			"targetPlanName": "Free Family",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "de",
+			"raw": {
+				"eligible": true,
+				"blocked": false,
+				"findings": [
+					{
+						"capability": "aliases",
+						"severity": "blocker",
+						"title": "aliases title",
+						"summary": "aliases summary"
+					}
+				]
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [
+				{
+					"capability": "aliases",
+					"severity": "blocker",
+					"title": "aliases title",
+					"summary": "aliases summary",
+					"domains": null,
+					"mailboxes": null
+				}
+			],
+			"sorted": [
+				"aliases"
+			],
+			"groups": [
+				{
+					"severity": "blocker",
+					"heading": "Zuerst klären",
+					"capabilities": [
+						"aliases"
+					]
+				}
+			],
+			"canConfirm": true,
+			"targetPlanName": "Free",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "de",
+			"raw": {
+				"eligible": true,
+				"blocked": true,
+				"findings": [
+					{
+						"capability": "storage",
+						"severity": "warn",
+						"title": "storage title",
+						"summary": "storage summary"
+					}
+				]
+			},
+			"eligible": true,
+			"blocked": true,
+			"findings": [
+				{
+					"capability": "storage",
+					"severity": "warn",
+					"title": "storage title",
+					"summary": "storage summary",
+					"domains": null,
+					"mailboxes": null
+				}
+			],
+			"sorted": [
+				"storage"
+			],
+			"groups": [
+				{
+					"severity": "warn",
+					"heading": "Gut zu wissen",
+					"capabilities": [
+						"storage"
+					]
+				}
+			],
+			"canConfirm": false,
+			"targetPlanName": "Free",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "de",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "not_owner",
+				"currentPlanCode": "business",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "Free",
+			"storeCancelRequired": false,
+			"ineligible": "Nur wer Calloway besitzt, kann den Tarif ändern. Hier sehen Sie, was sich für Sie ändern würde."
+		},
+		{
+			"locale": "de",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "already_free",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "Free",
+			"storeCancelRequired": false,
+			"ineligible": "Dieser Arbeitsbereich verwendet bereits den kostenlosen Tarif."
+		},
+		{
+			"locale": "de",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "no_free_tier",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "Free",
+			"storeCancelRequired": false,
+			"ineligible": "Für Business-Tarife gibt es keine kostenlose Stufe. Sprechen Sie mit uns über Ihre Möglichkeiten."
+		},
+		{
+			"locale": "de",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "no_subscription",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "Free",
+			"storeCancelRequired": false,
+			"ineligible": "Dieser Arbeitsbereich hat keinen Tarif, von dem gewechselt werden kann."
+		},
+		{
+			"locale": "de",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "something_else",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "Free",
+			"storeCancelRequired": false,
+			"ineligible": "Dieser Arbeitsbereich kann derzeit nicht zum kostenlosen Tarif wechseln."
+		},
+		{
+			"locale": "de",
+			"raw": {
+				"eligible": true,
+				"provider": "apple",
+				"findings": []
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": true,
+			"targetPlanName": "Free",
+			"storeCancelRequired": true,
+			"ineligible": null
+		},
+		{
+			"locale": "de",
+			"raw": {
+				"eligible": true,
+				"provider": "google_play",
+				"storeCancellationRequired": false,
+				"findings": []
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": true,
+			"targetPlanName": "Free",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "de",
+			"raw": {
+				"eligible": true,
+				"provider": "stripe",
+				"storeCancellationRequired": true,
+				"findings": []
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": true,
+			"targetPlanName": "Free",
+			"storeCancelRequired": true,
+			"ineligible": null
+		},
+		{
+			"locale": "fr",
+			"raw": {},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "l’offre gratuite",
+			"storeCancelRequired": false,
+			"ineligible": "Cet espace de travail ne peut pas passer à l’offre gratuite pour le moment."
+		},
+		{
+			"locale": "fr",
+			"raw": {
+				"eligible": true,
+				"currentPlanCode": "personal",
+				"targetPlanCode": "free",
+				"findings": []
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": true,
+			"targetPlanName": "Free",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "fr",
+			"raw": {
+				"eligible": "yes",
+				"findings": "nope"
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "l’offre gratuite",
+			"storeCancelRequired": false,
+			"ineligible": "Cet espace de travail ne peut pas passer à l’offre gratuite pour le moment."
+		},
+		{
+			"locale": "fr",
+			"raw": {
+				"eligible": true,
+				"currentPlanCode": "family",
+				"targetPlanCode": "free_family",
+				"provider": "stripe",
+				"effectiveAt": "2026-12-31T00:00:00Z",
+				"storageBytesPerMailbox": 1073741824,
+				"seatLimit": 6,
+				"overQuotaGraceDays": 30,
+				"findings": [
+					{
+						"capability": "storage",
+						"severity": "warn",
+						"title": "storage title",
+						"summary": "storage summary",
+						"mailboxes": [
+							{
+								"email": "ada@thelemail.test",
+								"bytesUsed": 2147483648,
+								"bytesOver": 1073741824
+							}
+						]
+					},
+					{
+						"capability": "custom_domains",
+						"severity": "stops",
+						"title": "custom_domains title",
+						"summary": "custom_domains summary",
+						"domains": [
+							{
+								"domain": "calloway.test",
+								"addressCount": 3,
+								"addresses": [
+									"a@calloway.test"
+								]
+							}
+						]
+					},
+					{
+						"capability": "members",
+						"severity": "unaffected",
+						"title": "members title",
+						"summary": "members summary"
+					},
+					{
+						"capability": "aliases",
+						"severity": "blocker",
+						"title": "aliases title",
+						"summary": "aliases summary"
+					},
+					{
+						"capability": "labels",
+						"severity": "unaffected",
+						"title": "labels title",
+						"summary": "labels summary"
+					},
+					{
+						"capability": "mystery",
+						"severity": "catastrophic",
+						"title": "mystery title",
+						"summary": "mystery summary"
+					},
+					{
+						"severity": "stops"
+					},
+					null
+				]
+			},
+			"eligible": true,
+			"blocked": true,
+			"findings": [
+				{
+					"capability": "storage",
+					"severity": "warn",
+					"title": "storage title",
+					"summary": "storage summary",
+					"domains": null,
+					"mailboxes": 1
+				},
+				{
+					"capability": "custom_domains",
+					"severity": "stops",
+					"title": "custom_domains title",
+					"summary": "custom_domains summary",
+					"domains": 1,
+					"mailboxes": null
+				},
+				{
+					"capability": "members",
+					"severity": "unaffected",
+					"title": "members title",
+					"summary": "members summary",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "aliases",
+					"severity": "blocker",
+					"title": "aliases title",
+					"summary": "aliases summary",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "labels",
+					"severity": "unaffected",
+					"title": "labels title",
+					"summary": "labels summary",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "mystery",
+					"severity": "warn",
+					"title": "mystery title",
+					"summary": "mystery summary",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "unknown",
+					"severity": "stops",
+					"title": "",
+					"summary": "",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "unknown",
+					"severity": "warn",
+					"title": "",
+					"summary": "",
+					"domains": null,
+					"mailboxes": null
+				}
+			],
+			"sorted": [
+				"aliases",
+				"custom_domains",
+				"unknown",
+				"storage",
+				"mystery",
+				"unknown",
+				"members",
+				"labels"
+			],
+			"groups": [
+				{
+					"severity": "blocker",
+					"heading": "À résoudre d’abord",
+					"capabilities": [
+						"aliases"
+					]
+				},
+				{
+					"severity": "stops",
+					"heading": "Cesse de fonctionner",
+					"capabilities": [
+						"custom_domains",
+						"unknown"
+					]
+				},
+				{
+					"severity": "warn",
+					"heading": "À savoir",
+					"capabilities": [
+						"storage",
+						"mystery",
+						"unknown"
+					]
+				},
+				{
+					"severity": "unaffected",
+					"heading": "Reste identique (2)",
+					"capabilities": [
+						"members",
+						"labels"
+					]
+				}
+			],
+			"canConfirm": false,
+			"targetPlanName": "Free Family",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "fr",
+			"raw": {
+				"eligible": true,
+				"blocked": false,
+				"findings": [
+					{
+						"capability": "aliases",
+						"severity": "blocker",
+						"title": "aliases title",
+						"summary": "aliases summary"
+					}
+				]
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [
+				{
+					"capability": "aliases",
+					"severity": "blocker",
+					"title": "aliases title",
+					"summary": "aliases summary",
+					"domains": null,
+					"mailboxes": null
+				}
+			],
+			"sorted": [
+				"aliases"
+			],
+			"groups": [
+				{
+					"severity": "blocker",
+					"heading": "À résoudre d’abord",
+					"capabilities": [
+						"aliases"
+					]
+				}
+			],
+			"canConfirm": true,
+			"targetPlanName": "l’offre gratuite",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "fr",
+			"raw": {
+				"eligible": true,
+				"blocked": true,
+				"findings": [
+					{
+						"capability": "storage",
+						"severity": "warn",
+						"title": "storage title",
+						"summary": "storage summary"
+					}
+				]
+			},
+			"eligible": true,
+			"blocked": true,
+			"findings": [
+				{
+					"capability": "storage",
+					"severity": "warn",
+					"title": "storage title",
+					"summary": "storage summary",
+					"domains": null,
+					"mailboxes": null
+				}
+			],
+			"sorted": [
+				"storage"
+			],
+			"groups": [
+				{
+					"severity": "warn",
+					"heading": "À savoir",
+					"capabilities": [
+						"storage"
+					]
+				}
+			],
+			"canConfirm": false,
+			"targetPlanName": "l’offre gratuite",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "fr",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "not_owner",
+				"currentPlanCode": "business",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "l’offre gratuite",
+			"storeCancelRequired": false,
+			"ineligible": "Seul le propriétaire de Calloway peut changer son offre. Voici ce qui changerait pour vous."
+		},
+		{
+			"locale": "fr",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "already_free",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "l’offre gratuite",
+			"storeCancelRequired": false,
+			"ineligible": "Cet espace de travail utilise déjà l’offre gratuite."
+		},
+		{
+			"locale": "fr",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "no_free_tier",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "l’offre gratuite",
+			"storeCancelRequired": false,
+			"ineligible": "Les offres Business ne proposent pas de version gratuite. Contactez-nous pour connaître les possibilités."
+		},
+		{
+			"locale": "fr",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "no_subscription",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "l’offre gratuite",
+			"storeCancelRequired": false,
+			"ineligible": "Cet espace de travail n’a aucune offre à remplacer."
+		},
+		{
+			"locale": "fr",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "something_else",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "l’offre gratuite",
+			"storeCancelRequired": false,
+			"ineligible": "Cet espace de travail ne peut pas passer à l’offre gratuite pour le moment."
+		},
+		{
+			"locale": "fr",
+			"raw": {
+				"eligible": true,
+				"provider": "apple",
+				"findings": []
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": true,
+			"targetPlanName": "l’offre gratuite",
+			"storeCancelRequired": true,
+			"ineligible": null
+		},
+		{
+			"locale": "fr",
+			"raw": {
+				"eligible": true,
+				"provider": "google_play",
+				"storeCancellationRequired": false,
+				"findings": []
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": true,
+			"targetPlanName": "l’offre gratuite",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "fr",
+			"raw": {
+				"eligible": true,
+				"provider": "stripe",
+				"storeCancellationRequired": true,
+				"findings": []
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": true,
+			"targetPlanName": "l’offre gratuite",
+			"storeCancelRequired": true,
+			"ineligible": null
+		},
+		{
+			"locale": "pt",
+			"raw": {},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "o plano gratuito",
+			"storeCancelRequired": false,
+			"ineligible": "Este espaço de trabalho não pode mudar para o plano gratuito neste momento."
+		},
+		{
+			"locale": "pt",
+			"raw": {
+				"eligible": true,
+				"currentPlanCode": "personal",
+				"targetPlanCode": "free",
+				"findings": []
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": true,
+			"targetPlanName": "Free",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "pt",
+			"raw": {
+				"eligible": "yes",
+				"findings": "nope"
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "o plano gratuito",
+			"storeCancelRequired": false,
+			"ineligible": "Este espaço de trabalho não pode mudar para o plano gratuito neste momento."
+		},
+		{
+			"locale": "pt",
+			"raw": {
+				"eligible": true,
+				"currentPlanCode": "family",
+				"targetPlanCode": "free_family",
+				"provider": "stripe",
+				"effectiveAt": "2026-12-31T00:00:00Z",
+				"storageBytesPerMailbox": 1073741824,
+				"seatLimit": 6,
+				"overQuotaGraceDays": 30,
+				"findings": [
+					{
+						"capability": "storage",
+						"severity": "warn",
+						"title": "storage title",
+						"summary": "storage summary",
+						"mailboxes": [
+							{
+								"email": "ada@thelemail.test",
+								"bytesUsed": 2147483648,
+								"bytesOver": 1073741824
+							}
+						]
+					},
+					{
+						"capability": "custom_domains",
+						"severity": "stops",
+						"title": "custom_domains title",
+						"summary": "custom_domains summary",
+						"domains": [
+							{
+								"domain": "calloway.test",
+								"addressCount": 3,
+								"addresses": [
+									"a@calloway.test"
+								]
+							}
+						]
+					},
+					{
+						"capability": "members",
+						"severity": "unaffected",
+						"title": "members title",
+						"summary": "members summary"
+					},
+					{
+						"capability": "aliases",
+						"severity": "blocker",
+						"title": "aliases title",
+						"summary": "aliases summary"
+					},
+					{
+						"capability": "labels",
+						"severity": "unaffected",
+						"title": "labels title",
+						"summary": "labels summary"
+					},
+					{
+						"capability": "mystery",
+						"severity": "catastrophic",
+						"title": "mystery title",
+						"summary": "mystery summary"
+					},
+					{
+						"severity": "stops"
+					},
+					null
+				]
+			},
+			"eligible": true,
+			"blocked": true,
+			"findings": [
+				{
+					"capability": "storage",
+					"severity": "warn",
+					"title": "storage title",
+					"summary": "storage summary",
+					"domains": null,
+					"mailboxes": 1
+				},
+				{
+					"capability": "custom_domains",
+					"severity": "stops",
+					"title": "custom_domains title",
+					"summary": "custom_domains summary",
+					"domains": 1,
+					"mailboxes": null
+				},
+				{
+					"capability": "members",
+					"severity": "unaffected",
+					"title": "members title",
+					"summary": "members summary",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "aliases",
+					"severity": "blocker",
+					"title": "aliases title",
+					"summary": "aliases summary",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "labels",
+					"severity": "unaffected",
+					"title": "labels title",
+					"summary": "labels summary",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "mystery",
+					"severity": "warn",
+					"title": "mystery title",
+					"summary": "mystery summary",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "unknown",
+					"severity": "stops",
+					"title": "",
+					"summary": "",
+					"domains": null,
+					"mailboxes": null
+				},
+				{
+					"capability": "unknown",
+					"severity": "warn",
+					"title": "",
+					"summary": "",
+					"domains": null,
+					"mailboxes": null
+				}
+			],
+			"sorted": [
+				"aliases",
+				"custom_domains",
+				"unknown",
+				"storage",
+				"mystery",
+				"unknown",
+				"members",
+				"labels"
+			],
+			"groups": [
+				{
+					"severity": "blocker",
+					"heading": "Resolva primeiro esta questão",
+					"capabilities": [
+						"aliases"
+					]
+				},
+				{
+					"severity": "stops",
+					"heading": "Deixa de funcionar",
+					"capabilities": [
+						"custom_domains",
+						"unknown"
+					]
+				},
+				{
+					"severity": "warn",
+					"heading": "Convém saber",
+					"capabilities": [
+						"storage",
+						"mystery",
+						"unknown"
+					]
+				},
+				{
+					"severity": "unaffected",
+					"heading": "Mantém-se igual (2)",
+					"capabilities": [
+						"members",
+						"labels"
+					]
+				}
+			],
+			"canConfirm": false,
+			"targetPlanName": "Free Family",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "pt",
+			"raw": {
+				"eligible": true,
+				"blocked": false,
+				"findings": [
+					{
+						"capability": "aliases",
+						"severity": "blocker",
+						"title": "aliases title",
+						"summary": "aliases summary"
+					}
+				]
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [
+				{
+					"capability": "aliases",
+					"severity": "blocker",
+					"title": "aliases title",
+					"summary": "aliases summary",
+					"domains": null,
+					"mailboxes": null
+				}
+			],
+			"sorted": [
+				"aliases"
+			],
+			"groups": [
+				{
+					"severity": "blocker",
+					"heading": "Resolva primeiro esta questão",
+					"capabilities": [
+						"aliases"
+					]
+				}
+			],
+			"canConfirm": true,
+			"targetPlanName": "o plano gratuito",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "pt",
+			"raw": {
+				"eligible": true,
+				"blocked": true,
+				"findings": [
+					{
+						"capability": "storage",
+						"severity": "warn",
+						"title": "storage title",
+						"summary": "storage summary"
+					}
+				]
+			},
+			"eligible": true,
+			"blocked": true,
+			"findings": [
+				{
+					"capability": "storage",
+					"severity": "warn",
+					"title": "storage title",
+					"summary": "storage summary",
+					"domains": null,
+					"mailboxes": null
+				}
+			],
+			"sorted": [
+				"storage"
+			],
+			"groups": [
+				{
+					"severity": "warn",
+					"heading": "Convém saber",
+					"capabilities": [
+						"storage"
+					]
+				}
+			],
+			"canConfirm": false,
+			"targetPlanName": "o plano gratuito",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "pt",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "not_owner",
+				"currentPlanCode": "business",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "o plano gratuito",
+			"storeCancelRequired": false,
+			"ineligible": "Só o proprietário de Calloway pode alterar o plano. Eis o que mudaria para si."
+		},
+		{
+			"locale": "pt",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "already_free",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "o plano gratuito",
+			"storeCancelRequired": false,
+			"ineligible": "Este espaço de trabalho já tem o plano gratuito."
+		},
+		{
+			"locale": "pt",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "no_free_tier",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "o plano gratuito",
+			"storeCancelRequired": false,
+			"ineligible": "Os planos Business não têm uma versão gratuita. Fale connosco sobre as opções."
+		},
+		{
+			"locale": "pt",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "no_subscription",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "o plano gratuito",
+			"storeCancelRequired": false,
+			"ineligible": "Este espaço de trabalho não tem um plano para alterar."
+		},
+		{
+			"locale": "pt",
+			"raw": {
+				"eligible": false,
+				"ineligibleReason": "something_else",
+				"findings": []
+			},
+			"eligible": false,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": false,
+			"targetPlanName": "o plano gratuito",
+			"storeCancelRequired": false,
+			"ineligible": "Este espaço de trabalho não pode mudar para o plano gratuito neste momento."
+		},
+		{
+			"locale": "pt",
+			"raw": {
+				"eligible": true,
+				"provider": "apple",
+				"findings": []
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": true,
+			"targetPlanName": "o plano gratuito",
+			"storeCancelRequired": true,
+			"ineligible": null
+		},
+		{
+			"locale": "pt",
+			"raw": {
+				"eligible": true,
+				"provider": "google_play",
+				"storeCancellationRequired": false,
+				"findings": []
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": true,
+			"targetPlanName": "o plano gratuito",
+			"storeCancelRequired": false,
+			"ineligible": null
+		},
+		{
+			"locale": "pt",
+			"raw": {
+				"eligible": true,
+				"provider": "stripe",
+				"storeCancellationRequired": true,
+				"findings": []
+			},
+			"eligible": true,
+			"blocked": false,
+			"findings": [],
+			"sorted": [],
+			"groups": [],
+			"canConfirm": true,
+			"targetPlanName": "o plano gratuito",
+			"storeCancelRequired": true,
+			"ineligible": null
+		}
+	],
+	"subscriptions": [
+		{
+			"locale": "en",
+			"sub": null,
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "en",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false
+			},
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "en",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "personal",
+				"downgradeEligible": true
+			},
+			"entryPointVisible": true,
+			"scheduledLine": null
+		},
+		{
+			"locale": "en",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "personal",
+				"downgradeEligible": false
+			},
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "en",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "free",
+				"downgradeEligible": true
+			},
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "en",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "free_family",
+				"downgradeEligible": true
+			},
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "en",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "family",
+				"downgradeEligible": true,
+				"pendingPlanCode": "free_family",
+				"pendingPlanEffectiveAt": "2027-01-15T10:00:00Z"
+			},
+			"entryPointVisible": true,
+			"scheduledLine": "Moving to Free Family on January 15, 2027."
+		},
+		{
+			"locale": "en",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "personal",
+				"downgradeEligible": true,
+				"pendingPlanCode": "free"
+			},
+			"entryPointVisible": true,
+			"scheduledLine": "Moving to Free when this period ends."
+		},
+		{
+			"locale": "en",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "personal",
+				"pendingPlanCode": "free",
+				"pendingPlanEffectiveAt": "not a date"
+			},
+			"entryPointVisible": false,
+			"scheduledLine": "Moving to Free when this period ends."
+		},
+		{
+			"locale": "en",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "business",
+				"downgradeEligible": true,
+				"pendingPlanCode": "free",
+				"pendingPlanEffectiveAt": "2026-03-01T23:30:00Z"
+			},
+			"entryPointVisible": true,
+			"scheduledLine": "Moving to Free on March 1, 2026."
+		},
+		{
+			"locale": "de",
+			"sub": null,
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "de",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false
+			},
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "de",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "personal",
+				"downgradeEligible": true
+			},
+			"entryPointVisible": true,
+			"scheduledLine": null
+		},
+		{
+			"locale": "de",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "personal",
+				"downgradeEligible": false
+			},
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "de",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "free",
+				"downgradeEligible": true
+			},
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "de",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "free_family",
+				"downgradeEligible": true
+			},
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "de",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "family",
+				"downgradeEligible": true,
+				"pendingPlanCode": "free_family",
+				"pendingPlanEffectiveAt": "2027-01-15T10:00:00Z"
+			},
+			"entryPointVisible": true,
+			"scheduledLine": "Wechsel zu Free Family am 15. Januar 2027."
+		},
+		{
+			"locale": "de",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "personal",
+				"downgradeEligible": true,
+				"pendingPlanCode": "free"
+			},
+			"entryPointVisible": true,
+			"scheduledLine": "Wechsel zu Free am Ende dieses Zeitraums."
+		},
+		{
+			"locale": "de",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "personal",
+				"pendingPlanCode": "free",
+				"pendingPlanEffectiveAt": "not a date"
+			},
+			"entryPointVisible": false,
+			"scheduledLine": "Wechsel zu Free am Ende dieses Zeitraums."
+		},
+		{
+			"locale": "de",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "business",
+				"downgradeEligible": true,
+				"pendingPlanCode": "free",
+				"pendingPlanEffectiveAt": "2026-03-01T23:30:00Z"
+			},
+			"entryPointVisible": true,
+			"scheduledLine": "Wechsel zu Free am 1. März 2026."
+		},
+		{
+			"locale": "fr",
+			"sub": null,
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "fr",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false
+			},
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "fr",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "personal",
+				"downgradeEligible": true
+			},
+			"entryPointVisible": true,
+			"scheduledLine": null
+		},
+		{
+			"locale": "fr",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "personal",
+				"downgradeEligible": false
+			},
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "fr",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "free",
+				"downgradeEligible": true
+			},
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "fr",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "free_family",
+				"downgradeEligible": true
+			},
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "fr",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "family",
+				"downgradeEligible": true,
+				"pendingPlanCode": "free_family",
+				"pendingPlanEffectiveAt": "2027-01-15T10:00:00Z"
+			},
+			"entryPointVisible": true,
+			"scheduledLine": "Passage à Free Family le 15 janvier 2027."
+		},
+		{
+			"locale": "fr",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "personal",
+				"downgradeEligible": true,
+				"pendingPlanCode": "free"
+			},
+			"entryPointVisible": true,
+			"scheduledLine": "Passage à Free à la fin de cette période."
+		},
+		{
+			"locale": "fr",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "personal",
+				"pendingPlanCode": "free",
+				"pendingPlanEffectiveAt": "not a date"
+			},
+			"entryPointVisible": false,
+			"scheduledLine": "Passage à Free à la fin de cette période."
+		},
+		{
+			"locale": "fr",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "business",
+				"downgradeEligible": true,
+				"pendingPlanCode": "free",
+				"pendingPlanEffectiveAt": "2026-03-01T23:30:00Z"
+			},
+			"entryPointVisible": true,
+			"scheduledLine": "Passage à Free le 1 mars 2026."
+		},
+		{
+			"locale": "pt",
+			"sub": null,
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "pt",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false
+			},
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "pt",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "personal",
+				"downgradeEligible": true
+			},
+			"entryPointVisible": true,
+			"scheduledLine": null
+		},
+		{
+			"locale": "pt",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "personal",
+				"downgradeEligible": false
+			},
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "pt",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "free",
+				"downgradeEligible": true
+			},
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "pt",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "free_family",
+				"downgradeEligible": true
+			},
+			"entryPointVisible": false,
+			"scheduledLine": null
+		},
+		{
+			"locale": "pt",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "family",
+				"downgradeEligible": true,
+				"pendingPlanCode": "free_family",
+				"pendingPlanEffectiveAt": "2027-01-15T10:00:00Z"
+			},
+			"entryPointVisible": true,
+			"scheduledLine": "Mudança para Free Family em 15 de janeiro de 2027."
+		},
+		{
+			"locale": "pt",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "personal",
+				"downgradeEligible": true,
+				"pendingPlanCode": "free"
+			},
+			"entryPointVisible": true,
+			"scheduledLine": "Mudança para Free no fim deste período."
+		},
+		{
+			"locale": "pt",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "personal",
+				"pendingPlanCode": "free",
+				"pendingPlanEffectiveAt": "not a date"
+			},
+			"entryPointVisible": false,
+			"scheduledLine": "Mudança para Free no fim deste período."
+		},
+		{
+			"locale": "pt",
+			"sub": {
+				"status": "active",
+				"entitled": true,
+				"cancelAtPeriodEnd": false,
+				"planCode": "business",
+				"downgradeEligible": true,
+				"pendingPlanCode": "free",
+				"pendingPlanEffectiveAt": "2026-03-01T23:30:00Z"
+			},
+			"entryPointVisible": true,
+			"scheduledLine": "Mudança para Free em 1 de março de 2026."
+		}
+	],
+	"bytes": [
+		{
+			"locale": "en",
+			"bytes": 0,
+			"text": "0 bytes"
+		},
+		{
+			"locale": "en",
+			"bytes": 1,
+			"text": "1 bytes"
+		},
+		{
+			"locale": "en",
+			"bytes": 512,
+			"text": "512 bytes"
+		},
+		{
+			"locale": "en",
+			"bytes": 1023,
+			"text": "1023 bytes"
+		},
+		{
+			"locale": "en",
+			"bytes": 1024,
+			"text": "1 KB"
+		},
+		{
+			"locale": "en",
+			"bytes": 1536,
+			"text": "1.5 KB"
+		},
+		{
+			"locale": "en",
+			"bytes": 2048,
+			"text": "2 KB"
+		},
+		{
+			"locale": "en",
+			"bytes": 10239,
+			"text": "10 KB"
+		},
+		{
+			"locale": "en",
+			"bytes": 1048575,
+			"text": "1024 KB"
+		},
+		{
+			"locale": "en",
+			"bytes": 1048576,
+			"text": "1 MB"
+		},
+		{
+			"locale": "en",
+			"bytes": 1572864,
+			"text": "1.5 MB"
+		},
+		{
+			"locale": "en",
+			"bytes": 5242880,
+			"text": "5 MB"
+		},
+		{
+			"locale": "en",
+			"bytes": 1073741823,
+			"text": "1024 MB"
+		},
+		{
+			"locale": "en",
+			"bytes": 1073741824,
+			"text": "1 GB"
+		},
+		{
+			"locale": "en",
+			"bytes": 1610612736,
+			"text": "1.5 GB"
+		},
+		{
+			"locale": "en",
+			"bytes": 4294967296,
+			"text": "4 GB"
+		},
+		{
+			"locale": "en",
+			"bytes": 16106127360,
+			"text": "15 GB"
+		},
+		{
+			"locale": "en",
+			"bytes": 107374182400,
+			"text": "100 GB"
+		},
+		{
+			"locale": "de",
+			"bytes": 0,
+			"text": "0 Byte"
+		},
+		{
+			"locale": "de",
+			"bytes": 1,
+			"text": "1 Byte"
+		},
+		{
+			"locale": "de",
+			"bytes": 512,
+			"text": "512 Byte"
+		},
+		{
+			"locale": "de",
+			"bytes": 1023,
+			"text": "1023 Byte"
+		},
+		{
+			"locale": "de",
+			"bytes": 1024,
+			"text": "1 KB"
+		},
+		{
+			"locale": "de",
+			"bytes": 1536,
+			"text": "1.5 KB"
+		},
+		{
+			"locale": "de",
+			"bytes": 2048,
+			"text": "2 KB"
+		},
+		{
+			"locale": "de",
+			"bytes": 10239,
+			"text": "10 KB"
+		},
+		{
+			"locale": "de",
+			"bytes": 1048575,
+			"text": "1024 KB"
+		},
+		{
+			"locale": "de",
+			"bytes": 1048576,
+			"text": "1 MB"
+		},
+		{
+			"locale": "de",
+			"bytes": 1572864,
+			"text": "1.5 MB"
+		},
+		{
+			"locale": "de",
+			"bytes": 5242880,
+			"text": "5 MB"
+		},
+		{
+			"locale": "de",
+			"bytes": 1073741823,
+			"text": "1024 MB"
+		},
+		{
+			"locale": "de",
+			"bytes": 1073741824,
+			"text": "1 GB"
+		},
+		{
+			"locale": "de",
+			"bytes": 1610612736,
+			"text": "1.5 GB"
+		},
+		{
+			"locale": "de",
+			"bytes": 4294967296,
+			"text": "4 GB"
+		},
+		{
+			"locale": "de",
+			"bytes": 16106127360,
+			"text": "15 GB"
+		},
+		{
+			"locale": "de",
+			"bytes": 107374182400,
+			"text": "100 GB"
+		},
+		{
+			"locale": "fr",
+			"bytes": 0,
+			"text": "0 octet"
+		},
+		{
+			"locale": "fr",
+			"bytes": 1,
+			"text": "1 octet"
+		},
+		{
+			"locale": "fr",
+			"bytes": 512,
+			"text": "512 octets"
+		},
+		{
+			"locale": "fr",
+			"bytes": 1023,
+			"text": "1023 octets"
+		},
+		{
+			"locale": "fr",
+			"bytes": 1024,
+			"text": "1 Ko"
+		},
+		{
+			"locale": "fr",
+			"bytes": 1536,
+			"text": "1.5 Ko"
+		},
+		{
+			"locale": "fr",
+			"bytes": 2048,
+			"text": "2 Ko"
+		},
+		{
+			"locale": "fr",
+			"bytes": 10239,
+			"text": "10 Ko"
+		},
+		{
+			"locale": "fr",
+			"bytes": 1048575,
+			"text": "1024 Ko"
+		},
+		{
+			"locale": "fr",
+			"bytes": 1048576,
+			"text": "1 Mo"
+		},
+		{
+			"locale": "fr",
+			"bytes": 1572864,
+			"text": "1.5 Mo"
+		},
+		{
+			"locale": "fr",
+			"bytes": 5242880,
+			"text": "5 Mo"
+		},
+		{
+			"locale": "fr",
+			"bytes": 1073741823,
+			"text": "1024 Mo"
+		},
+		{
+			"locale": "fr",
+			"bytes": 1073741824,
+			"text": "1 Go"
+		},
+		{
+			"locale": "fr",
+			"bytes": 1610612736,
+			"text": "1.5 Go"
+		},
+		{
+			"locale": "fr",
+			"bytes": 4294967296,
+			"text": "4 Go"
+		},
+		{
+			"locale": "fr",
+			"bytes": 16106127360,
+			"text": "15 Go"
+		},
+		{
+			"locale": "fr",
+			"bytes": 107374182400,
+			"text": "100 Go"
+		},
+		{
+			"locale": "pt",
+			"bytes": 0,
+			"text": "0 bytes"
+		},
+		{
+			"locale": "pt",
+			"bytes": 1,
+			"text": "1 byte"
+		},
+		{
+			"locale": "pt",
+			"bytes": 512,
+			"text": "512 bytes"
+		},
+		{
+			"locale": "pt",
+			"bytes": 1023,
+			"text": "1023 bytes"
+		},
+		{
+			"locale": "pt",
+			"bytes": 1024,
+			"text": "1 KB"
+		},
+		{
+			"locale": "pt",
+			"bytes": 1536,
+			"text": "1.5 KB"
+		},
+		{
+			"locale": "pt",
+			"bytes": 2048,
+			"text": "2 KB"
+		},
+		{
+			"locale": "pt",
+			"bytes": 10239,
+			"text": "10 KB"
+		},
+		{
+			"locale": "pt",
+			"bytes": 1048575,
+			"text": "1024 KB"
+		},
+		{
+			"locale": "pt",
+			"bytes": 1048576,
+			"text": "1 MB"
+		},
+		{
+			"locale": "pt",
+			"bytes": 1572864,
+			"text": "1.5 MB"
+		},
+		{
+			"locale": "pt",
+			"bytes": 5242880,
+			"text": "5 MB"
+		},
+		{
+			"locale": "pt",
+			"bytes": 1073741823,
+			"text": "1024 MB"
+		},
+		{
+			"locale": "pt",
+			"bytes": 1073741824,
+			"text": "1 GB"
+		},
+		{
+			"locale": "pt",
+			"bytes": 1610612736,
+			"text": "1.5 GB"
+		},
+		{
+			"locale": "pt",
+			"bytes": 4294967296,
+			"text": "4 GB"
+		},
+		{
+			"locale": "pt",
+			"bytes": 16106127360,
+			"text": "15 GB"
+		},
+		{
+			"locale": "pt",
+			"bytes": 107374182400,
+			"text": "100 GB"
+		}
+	],
+	"ladders": [
+		{
+			"now": 1790380800000,
+			"end": 1790812800000,
+			"suspend": 1793404800000,
+			"remove": 1798588800000,
+			"day": 0,
+			"toSuspend": 35,
+			"toDelete": 95
+		},
+		{
+			"now": 1790812799999,
+			"end": 1790812800000,
+			"suspend": 1793404800000,
+			"remove": 1798588800000,
+			"day": 0,
+			"toSuspend": 30,
+			"toDelete": 90
+		},
+		{
+			"now": 1790812800000,
+			"end": 1790812800000,
+			"suspend": 1793404800000,
+			"remove": 1798588800000,
+			"day": 0,
+			"toSuspend": 30,
+			"toDelete": 90
+		},
+		{
+			"now": 1790812800001,
+			"end": 1790812800000,
+			"suspend": 1793404800000,
+			"remove": 1798588800000,
+			"day": 0,
+			"toSuspend": 29,
+			"toDelete": 89
+		},
+		{
+			"now": 1790899199999,
+			"end": 1790812800000,
+			"suspend": 1793404800000,
+			"remove": 1798588800000,
+			"day": 0,
+			"toSuspend": 29,
+			"toDelete": 89
+		},
+		{
+			"now": 1790899200000,
+			"end": 1790812800000,
+			"suspend": 1793404800000,
+			"remove": 1798588800000,
+			"day": 1,
+			"toSuspend": 29,
+			"toDelete": 89
+		},
+		{
+			"now": 1791676800005,
+			"end": 1790812800000,
+			"suspend": 1793404800000,
+			"remove": 1798588800000,
+			"day": 10,
+			"toSuspend": 19,
+			"toDelete": 79
+		},
+		{
+			"now": 1793361600000,
+			"end": 1790812800000,
+			"suspend": 1793404800000,
+			"remove": 1798588800000,
+			"day": 29,
+			"toSuspend": 0,
+			"toDelete": 60
+		},
+		{
+			"now": 1793404800000,
+			"end": 1790812800000,
+			"suspend": 1793404800000,
+			"remove": 1798588800000,
+			"day": 30,
+			"toSuspend": 0,
+			"toDelete": 60
+		},
+		{
+			"now": 1794700800000,
+			"end": 1790812800000,
+			"suspend": 1793404800000,
+			"remove": 1798588800000,
+			"day": 45,
+			"toSuspend": 0,
+			"toDelete": 45
+		},
+		{
+			"now": 1798588800000,
+			"end": 1790812800000,
+			"suspend": 1793404800000,
+			"remove": 1798588800000,
+			"day": 90,
+			"toSuspend": 0,
+			"toDelete": 0
+		},
+		{
+			"now": 1801180800000,
+			"end": 1790812800000,
+			"suspend": 1793404800000,
+			"remove": 1798588800000,
+			"day": 120,
+			"toSuspend": 0,
+			"toDelete": 0
+		}
+	],
+	"between": [
+		{
+			"from": 0,
+			"to": 0,
+			"days": 0
+		},
+		{
+			"from": 86400000,
+			"to": 0,
+			"days": 1
+		},
+		{
+			"from": 86399999,
+			"to": 0,
+			"days": 0
+		},
+		{
+			"from": -1,
+			"to": 0,
+			"days": -1
+		},
+		{
+			"from": -86400000,
+			"to": 0,
+			"days": -1
+		},
+		{
+			"from": -86400001,
+			"to": 0,
+			"days": -2
+		},
+		{
+			"from": 7776000007,
+			"to": 3,
+			"days": 90
+		}
+	]
+}
