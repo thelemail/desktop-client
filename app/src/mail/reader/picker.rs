@@ -34,6 +34,9 @@ impl Reader {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if crate::lifecycle::grace::blocked(&self.account_id, window, cx) {
+            return;
+        }
         let Some(open) = &self.open else {
             return;
         };

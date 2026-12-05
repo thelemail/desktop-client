@@ -184,3 +184,51 @@ pub async fn portal_session(
         .await?;
     Ok(session.url)
 }
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlanChange<'a> {
+    pub plan_code: &'a PlanCode,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub interval: Option<&'a BillingInterval>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub seats: Option<u32>,
+}
+
+pub async fn change_plan(
+    api: Api<'_>,
+    account_id: &str,
+    change: &PlanChange<'_>,
+) -> Result<Subscription, ApiError> {
+    api.json(
+        account_id,
+        Call::post("/v1/billing/change-plan").json(change),
+    )
+    .await
+}
+
+pub async fn cancel(api: Api<'_>, account_id: &str) -> Result<Subscription, ApiError> {
+    api.json(account_id, Call::post("/v1/billing/cancel")).await
+}
+
+pub async fn resume(api: Api<'_>, account_id: &str) -> Result<Subscription, ApiError> {
+    api.json(account_id, Call::post("/v1/billing/resume")).await
+}
+
+pub async fn downgrade_preview(
+    api: Api<'_>,
+    account_id: &str,
+) -> Result<serde_json::Value, ApiError> {
+    api.json(account_id, Call::get("/v1/billing/downgrade"))
+        .await
+}
+
+pub async fn request_downgrade(api: Api<'_>, account_id: &str) -> Result<Subscription, ApiError> {
+    api.json(account_id, Call::post("/v1/billing/downgrade"))
+        .await
+}
+
+pub async fn cancel_downgrade(api: Api<'_>, account_id: &str) -> Result<Subscription, ApiError> {
+    api.json(account_id, Call::delete("/v1/billing/downgrade"))
+        .await
+}

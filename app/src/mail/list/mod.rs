@@ -735,6 +735,11 @@ impl MessageList {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if action != QuickAction::Read
+            && crate::lifecycle::grace::blocked(&self.account_id, window, cx)
+        {
+            return;
+        }
         let Some(row) = self.find(id, cx) else {
             return;
         };

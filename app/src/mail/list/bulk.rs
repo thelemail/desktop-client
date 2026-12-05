@@ -195,6 +195,11 @@ impl MessageList {
     }
 
     pub fn bulk(&mut self, action: BulkAction, window: &mut Window, cx: &mut Context<Self>) {
+        if action != BulkAction::Read
+            && crate::lifecycle::grace::blocked(&self.account_id, window, cx)
+        {
+            return;
+        }
         if self.selection.matching().is_some() {
             match action {
                 BulkAction::Archive => {
@@ -380,6 +385,9 @@ impl MessageList {
     }
 
     pub fn confirm_bulk_delete(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if crate::lifecycle::grace::blocked(&self.account_id, window, cx) {
+            return;
+        }
         let Some(ids) = self.bulk_delete.take() else {
             return;
         };

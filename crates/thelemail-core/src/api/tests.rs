@@ -769,3 +769,89 @@ async fn a_deletion_confirm_carries_the_second_factor_and_is_never_retried() {
         r#"{"challengeId":"c1","ke3":"k3","proof":{"method":"totp","code":"123456"}}"#
     );
 }
+
+#[tokio::test]
+async fn plan_changes_and_lifecycle_steps_hit_their_routes() {
+    let sub =
+        r#"{"status":"active","entitled":true,"cancelAtPeriodEnd":true,"planCode":"personal"}"#;
+    let rig = Rig::new(move |s, _| match (s.method.as_str(), s.path.as_str()) {
+        ("GET", "/v1/billing/downgrade") => json(
+            "200 OK",
+            r#"{"eligible":true,"blocked":false,"currentPlanCode":"personal","findings":[]}"#,
+        ),
+        ("GET", "/v1/me/notification-email") => json(
+            "200 OK",
+            r#"{"email":"ada@calloway.test","verified":false}"#,
+        ),
+        ("POST", "/v1/lifecycle/expiry-shown")
+        | ("PUT", "/v1/me/notification-email")
+        | ("DELETE", "/v1/me/deletion") => no_content(),
+        _ => json("200 OK", sub),
+    })
+    .await
+    .signed_in("t");
+    let api = rig.api();
+    let changed = billing::change_plan(
+        api,
+        ACCOUNT,
+        &billing::PlanChange {
+            plan_code: &billing::PlanCode::Personal,
+            interval: None,
+            seats: None,
+        },
+    )
+    .await
+    .expect("change");
+    assert!(changed.cancel_at_period_end);
+    billing::cancel(api, ACCOUNT).await.expect("cancel");
+    billing::resume(api, ACCOUNT).await.expect("resume");
+    let preview = billing::downgrade_preview(api, ACCOUNT)
+        .await
+        .expect("preview");
+    assert_eq!(preview["eligible"], serde_json::Value::Bool(true));
+    billing::request_downgrade(api, ACCOUNT)
+        .await
+        .expect("downgrade");
+    billing::cancel_downgrade(api, ACCOUNT).await.expect("undo");
+    lifecycle::mark_expiry_shown(api, ACCOUNT)
+        .await
+        .expect("shown");
+    let email = lifecycle::notification_email(api, ACCOUNT)
+        .await
+        .expect("email");
+    assert_eq!(email.email.as_deref(), Some("ada@calloway.test"));
+    lifecycle::set_notification_email(api, ACCOUNT, "ada@calloway.test")
+        .await
+        .expect("set");
+    deletion::cancel(api, ACCOUNT).await.expect("keep");
+    let seen: Vec<_> = rig
+        .stub
+        .requests()
+        .into_iter()
+        .map(|s| (s.method, s.path, s.body))
+        .collect();
+    let want = [
+        (
+            "POST",
+            "/v1/billing/change-plan",
+            r#"{"planCode":"personal"}"#,
+        ),
+        ("POST", "/v1/billing/cancel", ""),
+        ("POST", "/v1/billing/resume", ""),
+        ("GET", "/v1/billing/downgrade", ""),
+        ("POST", "/v1/billing/downgrade", ""),
+        ("DELETE", "/v1/billing/downgrade", ""),
+        ("POST", "/v1/lifecycle/expiry-shown", ""),
+        ("GET", "/v1/me/notification-email", ""),
+        (
+            "PUT",
+            "/v1/me/notification-email",
+            r#"{"email":"ada@calloway.test"}"#,
+        ),
+        ("DELETE", "/v1/me/deletion", ""),
+    ];
+    assert_eq!(seen.len(), want.len());
+    for ((method, path, body), (m, p, b)) in seen.iter().zip(want) {
+        assert_eq!((method.as_str(), path.as_str(), body.as_str()), (m, p, b));
+    }
+}

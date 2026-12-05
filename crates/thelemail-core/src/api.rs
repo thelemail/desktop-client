@@ -16,6 +16,7 @@ mod error;
 pub mod external_keys;
 pub mod import;
 pub mod keys;
+pub mod lifecycle;
 pub mod me;
 pub mod messages;
 pub mod password;

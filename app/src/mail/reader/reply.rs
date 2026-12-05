@@ -67,7 +67,9 @@ fn save_pane(on: bool, cx: &mut App) {
 
 impl Reader {
     pub fn reply(&mut self, mode: ReplyMode, window: &mut Window, cx: &mut Context<Self>) {
-        if !present::caps_for(&self.folder).reply {
+        if !present::caps_for(&self.folder).reply
+            || crate::lifecycle::grace::blocked(&self.account_id, window, cx)
+        {
             return;
         }
         let Some(open) = self.open.as_mut() else {

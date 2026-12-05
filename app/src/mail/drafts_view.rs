@@ -90,6 +90,9 @@ impl DraftsView {
     }
 
     fn discard(&self, id: String, window: &mut Window, cx: &mut Context<Self>) {
+        if crate::lifecycle::grace::blocked(&self.account_id, window, cx) {
+            return;
+        }
         self.compose
             .update(cx, |host, cx| host.close_draft(&id, cx));
         let core = core(cx);

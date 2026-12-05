@@ -58,3 +58,7 @@ pub async fn opaque_confirm(
         .without_reauth();
     api.json(account_id, call).await
 }
+
+pub async fn cancel(api: Api<'_>, account_id: &str) -> Result<(), ApiError> {
+    api.empty(account_id, Call::delete("/v1/me/deletion")).await
+}

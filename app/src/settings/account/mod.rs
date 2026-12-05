@@ -19,10 +19,11 @@ use thelemail_core::api::billing::{
 use thelemail_core::api::domains::CustomDomain;
 use thelemail_core::domains::{self, store};
 use thelemail_core::members::{self, Membership, rules};
-use thelemail_core::{CoreEvent, shell};
+use thelemail_core::{CoreEvent, lifecycle, shell};
 use thelemail_i18n::m;
 use thelemail_ui::badge::{Badge, BadgeTone};
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::settings::{GROUP_GAP, SettingsCard, SettingsRow, UpgradeNudge};
@@ -42,6 +43,7 @@ use super::domains::warn_line;
 use super::security::{date_style, declined, fmt_date};
 use super::task;
 use crate::bridge::{Hub, HubEvent};
+use crate::router::LifecyclePage;
 use crate::services::Services;
 
 const PLAN_WAIT: f32 = 200.0;
@@ -634,6 +636,7 @@ impl Account {
                     theme,
                 ))
             }))
+            .children(self.pending_line(sub, theme, cx))
             .into_any_element()
     }
 
@@ -687,6 +690,10 @@ impl Account {
             None => m::settings_account_manage_billing().into(),
         };
         let this = cx.weak_entity();
+        let slot = self.slot(cx);
+        let free = slot.filter(|_| lifecycle::entry_point_visible(Some(sub)));
+        let cancel =
+            slot.filter(|_| sub.status == SubscriptionStatus::Active && !sub.cancel_at_period_end);
         Some(
             column
                 .when(sub.status == SubscriptionStatus::Active, |el| {
@@ -714,6 +721,70 @@ impl Account {
                             let store = store.clone();
                             let _ = this.update(cx, |this, cx| this.open_portal(store, cx));
                         }),
+                )
+                .when_some(free, |el, slot| {
+                    el.child(
+                        Button::new("account-move-to-free")
+                            .ghost()
+                            .size(Size::Sm)
+                            .label(m::settings_account_move_to_free())
+                            .on_inverse()
+                            .theme(theme)
+                            .on_click(move |_, _, cx| {
+                                crate::lifecycle::go(slot, LifecyclePage::Downgrade, cx)
+                            }),
+                    )
+                })
+                .when_some(cancel, |el, slot| {
+                    el.child(
+                        Button::new("account-cancel-plan")
+                            .ghost()
+                            .size(Size::Sm)
+                            .label(m::settings_account_cancel_plan())
+                            .on_inverse()
+                            .theme(theme)
+                            .on_click(move |_, _, cx| {
+                                crate::lifecycle::go(slot, LifecyclePage::BillingCancel, cx)
+                            }),
+                    )
+                })
+                .into_any_element(),
+        )
+    }
+
+    fn slot(&self, cx: &App) -> Option<u8> {
+        cx.global::<Services>()
+            .core()
+            .accounts()
+            .by_id(&self.ctx.account_id)
+            .map(|record| record.slot)
+    }
+
+    fn pending_line(
+        &self,
+        sub: Option<&billing_api::Subscription>,
+        theme: Theme,
+        cx: &App,
+    ) -> Option<AnyElement> {
+        let style = date_style(&self.ctx.account_id, cx);
+        let line = lifecycle::scheduled_line(sub, &style)?;
+        let slot = self.slot(cx)?;
+        Some(
+            div()
+                .px(px(18.0))
+                .py(px(12.0))
+                .flex()
+                .flex_col()
+                .gap(px(6.0))
+                .child(warn_line("account-pending", line, theme))
+                .child(
+                    div().pl(px(12.0)).child(
+                        Link::new("account-see-changes", m::settings_account_see_changes())
+                            .theme(theme)
+                            .on_click(move |_, _, cx| {
+                                crate::lifecycle::go(slot, LifecyclePage::Downgrade, cx)
+                            }),
+                    ),
                 )
                 .into_any_element(),
         )
