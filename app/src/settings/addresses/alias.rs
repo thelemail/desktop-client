@@ -31,6 +31,7 @@ const SHARED: &str = "shared";
 pub struct AliasCeremony {
     account_id: String,
     members_of: Option<String>,
+    preset_domain: Option<String>,
     step: usize,
     name: Entity<InputState>,
     local: Entity<InputState>,
@@ -47,15 +48,16 @@ pub struct AliasCeremony {
 
 impl EventEmitter<CeremonyEvent> for AliasCeremony {}
 
-fn domain_options(view: &AddressView) -> Vec<AliasDomain> {
+fn domain_options(view: &AddressView, preset: Option<&str>) -> Vec<AliasDomain> {
     let mut out: Vec<AliasDomain> = usable_domains(&view.settings.domains)
         .into_iter()
+        .filter(|d| preset.is_none_or(|id| d.id == id))
         .map(|d| AliasDomain::Custom {
             id: d.id.clone(),
             domain: d.domain.clone(),
         })
         .collect();
-    if view.shared_slot_free {
+    if view.shared_slot_free && preset.is_none() {
         out.extend(
             view.settings
                 .platform_list
@@ -119,6 +121,7 @@ impl AliasCeremony {
     pub fn new(
         account_id: String,
         members_of: Option<String>,
+        preset_domain: Option<String>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -148,6 +151,7 @@ impl AliasCeremony {
             account_id,
             shared_picked: members_of.is_some(),
             members_of,
+            preset_domain,
             step: 0,
             name,
             local,
@@ -195,7 +199,7 @@ impl AliasCeremony {
         let Some(view) = current(cx, &self.account_id) else {
             return;
         };
-        let domains = domain_options(&view);
+        let domains = domain_options(&view, self.preset_domain.as_deref());
         let first = domains
             .first()
             .map(|d| d.name().to_owned())
@@ -217,7 +221,7 @@ impl AliasCeremony {
             .as_deref()
             .and_then(|id| view.alias(id))
             .cloned();
-        let options = domain_options(&view);
+        let options = domain_options(&view, self.preset_domain.as_deref());
         let selected = self
             .picked_domain
             .as_deref()

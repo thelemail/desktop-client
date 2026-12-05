@@ -7,6 +7,7 @@ use crate::account::Store;
 use crate::account::store::Loaded;
 use crate::api::ApiError;
 use crate::api::addresses::{self, AliasMember, SharedAlias, WireAddress};
+use crate::api::domains::CustomDomain;
 use crate::compose::identities::AccountAddress;
 use crate::{Core, CoreEvent};
 
@@ -53,6 +54,21 @@ impl Addresses {
 
     pub fn settings(&self, account_id: &str) -> Resource<manage::AddressSettings, ApiError> {
         self.settings.get(account_id)
+    }
+
+    pub(crate) fn keep_domain(&self, account_id: &str, domain: &CustomDomain) -> bool {
+        self.settings.update(account_id, |settings| {
+            match settings.domains.iter_mut().find(|d| d.id == domain.id) {
+                Some(slot) => *slot = domain.clone(),
+                None => settings.domains.push(domain.clone()),
+            }
+        })
+    }
+
+    pub(crate) fn drop_domain(&self, account_id: &str, domain_id: &str) -> bool {
+        self.settings.update(account_id, |settings| {
+            settings.domains.retain(|d| d.id != domain_id);
+        })
     }
 
     fn keep_shared(&self, account_id: &str, shared: &[SharedAlias]) {

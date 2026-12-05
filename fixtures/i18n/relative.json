@@ -1,0 +1,6133 @@
+{
+	"icu": "78.3",
+	"cases": {
+		"en": {
+			"minute": [
+				[
+					-60,
+					"60 minutes ago"
+				],
+				[
+					-59,
+					"59 minutes ago"
+				],
+				[
+					-58,
+					"58 minutes ago"
+				],
+				[
+					-57,
+					"57 minutes ago"
+				],
+				[
+					-56,
+					"56 minutes ago"
+				],
+				[
+					-55,
+					"55 minutes ago"
+				],
+				[
+					-54,
+					"54 minutes ago"
+				],
+				[
+					-53,
+					"53 minutes ago"
+				],
+				[
+					-52,
+					"52 minutes ago"
+				],
+				[
+					-51,
+					"51 minutes ago"
+				],
+				[
+					-50,
+					"50 minutes ago"
+				],
+				[
+					-49,
+					"49 minutes ago"
+				],
+				[
+					-48,
+					"48 minutes ago"
+				],
+				[
+					-47,
+					"47 minutes ago"
+				],
+				[
+					-46,
+					"46 minutes ago"
+				],
+				[
+					-45,
+					"45 minutes ago"
+				],
+				[
+					-44,
+					"44 minutes ago"
+				],
+				[
+					-43,
+					"43 minutes ago"
+				],
+				[
+					-42,
+					"42 minutes ago"
+				],
+				[
+					-41,
+					"41 minutes ago"
+				],
+				[
+					-40,
+					"40 minutes ago"
+				],
+				[
+					-39,
+					"39 minutes ago"
+				],
+				[
+					-38,
+					"38 minutes ago"
+				],
+				[
+					-37,
+					"37 minutes ago"
+				],
+				[
+					-36,
+					"36 minutes ago"
+				],
+				[
+					-35,
+					"35 minutes ago"
+				],
+				[
+					-34,
+					"34 minutes ago"
+				],
+				[
+					-33,
+					"33 minutes ago"
+				],
+				[
+					-32,
+					"32 minutes ago"
+				],
+				[
+					-31,
+					"31 minutes ago"
+				],
+				[
+					-30,
+					"30 minutes ago"
+				],
+				[
+					-29,
+					"29 minutes ago"
+				],
+				[
+					-28,
+					"28 minutes ago"
+				],
+				[
+					-27,
+					"27 minutes ago"
+				],
+				[
+					-26,
+					"26 minutes ago"
+				],
+				[
+					-25,
+					"25 minutes ago"
+				],
+				[
+					-24,
+					"24 minutes ago"
+				],
+				[
+					-23,
+					"23 minutes ago"
+				],
+				[
+					-22,
+					"22 minutes ago"
+				],
+				[
+					-21,
+					"21 minutes ago"
+				],
+				[
+					-20,
+					"20 minutes ago"
+				],
+				[
+					-19,
+					"19 minutes ago"
+				],
+				[
+					-18,
+					"18 minutes ago"
+				],
+				[
+					-17,
+					"17 minutes ago"
+				],
+				[
+					-16,
+					"16 minutes ago"
+				],
+				[
+					-15,
+					"15 minutes ago"
+				],
+				[
+					-14,
+					"14 minutes ago"
+				],
+				[
+					-13,
+					"13 minutes ago"
+				],
+				[
+					-12,
+					"12 minutes ago"
+				],
+				[
+					-11,
+					"11 minutes ago"
+				],
+				[
+					-10,
+					"10 minutes ago"
+				],
+				[
+					-9,
+					"9 minutes ago"
+				],
+				[
+					-8,
+					"8 minutes ago"
+				],
+				[
+					-7,
+					"7 minutes ago"
+				],
+				[
+					-6,
+					"6 minutes ago"
+				],
+				[
+					-5,
+					"5 minutes ago"
+				],
+				[
+					-4,
+					"4 minutes ago"
+				],
+				[
+					-3,
+					"3 minutes ago"
+				],
+				[
+					-2,
+					"2 minutes ago"
+				],
+				[
+					-1,
+					"1 minute ago"
+				],
+				[
+					0,
+					"this minute"
+				],
+				[
+					1,
+					"in 1 minute"
+				],
+				[
+					2,
+					"in 2 minutes"
+				],
+				[
+					3,
+					"in 3 minutes"
+				],
+				[
+					4,
+					"in 4 minutes"
+				],
+				[
+					5,
+					"in 5 minutes"
+				],
+				[
+					6,
+					"in 6 minutes"
+				],
+				[
+					7,
+					"in 7 minutes"
+				],
+				[
+					8,
+					"in 8 minutes"
+				],
+				[
+					9,
+					"in 9 minutes"
+				],
+				[
+					10,
+					"in 10 minutes"
+				],
+				[
+					11,
+					"in 11 minutes"
+				],
+				[
+					12,
+					"in 12 minutes"
+				],
+				[
+					13,
+					"in 13 minutes"
+				],
+				[
+					14,
+					"in 14 minutes"
+				],
+				[
+					15,
+					"in 15 minutes"
+				],
+				[
+					16,
+					"in 16 minutes"
+				],
+				[
+					17,
+					"in 17 minutes"
+				],
+				[
+					18,
+					"in 18 minutes"
+				],
+				[
+					19,
+					"in 19 minutes"
+				],
+				[
+					20,
+					"in 20 minutes"
+				],
+				[
+					21,
+					"in 21 minutes"
+				],
+				[
+					22,
+					"in 22 minutes"
+				],
+				[
+					23,
+					"in 23 minutes"
+				],
+				[
+					24,
+					"in 24 minutes"
+				],
+				[
+					25,
+					"in 25 minutes"
+				],
+				[
+					26,
+					"in 26 minutes"
+				],
+				[
+					27,
+					"in 27 minutes"
+				],
+				[
+					28,
+					"in 28 minutes"
+				],
+				[
+					29,
+					"in 29 minutes"
+				],
+				[
+					30,
+					"in 30 minutes"
+				],
+				[
+					31,
+					"in 31 minutes"
+				],
+				[
+					32,
+					"in 32 minutes"
+				],
+				[
+					33,
+					"in 33 minutes"
+				],
+				[
+					34,
+					"in 34 minutes"
+				],
+				[
+					35,
+					"in 35 minutes"
+				],
+				[
+					36,
+					"in 36 minutes"
+				],
+				[
+					37,
+					"in 37 minutes"
+				],
+				[
+					38,
+					"in 38 minutes"
+				],
+				[
+					39,
+					"in 39 minutes"
+				],
+				[
+					40,
+					"in 40 minutes"
+				],
+				[
+					41,
+					"in 41 minutes"
+				],
+				[
+					42,
+					"in 42 minutes"
+				],
+				[
+					43,
+					"in 43 minutes"
+				],
+				[
+					44,
+					"in 44 minutes"
+				],
+				[
+					45,
+					"in 45 minutes"
+				],
+				[
+					46,
+					"in 46 minutes"
+				],
+				[
+					47,
+					"in 47 minutes"
+				],
+				[
+					48,
+					"in 48 minutes"
+				],
+				[
+					49,
+					"in 49 minutes"
+				],
+				[
+					50,
+					"in 50 minutes"
+				],
+				[
+					51,
+					"in 51 minutes"
+				],
+				[
+					52,
+					"in 52 minutes"
+				],
+				[
+					53,
+					"in 53 minutes"
+				],
+				[
+					54,
+					"in 54 minutes"
+				],
+				[
+					55,
+					"in 55 minutes"
+				],
+				[
+					56,
+					"in 56 minutes"
+				],
+				[
+					57,
+					"in 57 minutes"
+				],
+				[
+					58,
+					"in 58 minutes"
+				],
+				[
+					59,
+					"in 59 minutes"
+				],
+				[
+					60,
+					"in 60 minutes"
+				],
+				[
+					-1500,
+					"1,500 minutes ago"
+				],
+				[
+					-1000,
+					"1,000 minutes ago"
+				],
+				[
+					1000,
+					"in 1,000 minutes"
+				],
+				[
+					1500,
+					"in 1,500 minutes"
+				],
+				[
+					-12345,
+					"12,345 minutes ago"
+				],
+				[
+					12345,
+					"in 12,345 minutes"
+				]
+			],
+			"hour": [
+				[
+					-60,
+					"60 hours ago"
+				],
+				[
+					-59,
+					"59 hours ago"
+				],
+				[
+					-58,
+					"58 hours ago"
+				],
+				[
+					-57,
+					"57 hours ago"
+				],
+				[
+					-56,
+					"56 hours ago"
+				],
+				[
+					-55,
+					"55 hours ago"
+				],
+				[
+					-54,
+					"54 hours ago"
+				],
+				[
+					-53,
+					"53 hours ago"
+				],
+				[
+					-52,
+					"52 hours ago"
+				],
+				[
+					-51,
+					"51 hours ago"
+				],
+				[
+					-50,
+					"50 hours ago"
+				],
+				[
+					-49,
+					"49 hours ago"
+				],
+				[
+					-48,
+					"48 hours ago"
+				],
+				[
+					-47,
+					"47 hours ago"
+				],
+				[
+					-46,
+					"46 hours ago"
+				],
+				[
+					-45,
+					"45 hours ago"
+				],
+				[
+					-44,
+					"44 hours ago"
+				],
+				[
+					-43,
+					"43 hours ago"
+				],
+				[
+					-42,
+					"42 hours ago"
+				],
+				[
+					-41,
+					"41 hours ago"
+				],
+				[
+					-40,
+					"40 hours ago"
+				],
+				[
+					-39,
+					"39 hours ago"
+				],
+				[
+					-38,
+					"38 hours ago"
+				],
+				[
+					-37,
+					"37 hours ago"
+				],
+				[
+					-36,
+					"36 hours ago"
+				],
+				[
+					-35,
+					"35 hours ago"
+				],
+				[
+					-34,
+					"34 hours ago"
+				],
+				[
+					-33,
+					"33 hours ago"
+				],
+				[
+					-32,
+					"32 hours ago"
+				],
+				[
+					-31,
+					"31 hours ago"
+				],
+				[
+					-30,
+					"30 hours ago"
+				],
+				[
+					-29,
+					"29 hours ago"
+				],
+				[
+					-28,
+					"28 hours ago"
+				],
+				[
+					-27,
+					"27 hours ago"
+				],
+				[
+					-26,
+					"26 hours ago"
+				],
+				[
+					-25,
+					"25 hours ago"
+				],
+				[
+					-24,
+					"24 hours ago"
+				],
+				[
+					-23,
+					"23 hours ago"
+				],
+				[
+					-22,
+					"22 hours ago"
+				],
+				[
+					-21,
+					"21 hours ago"
+				],
+				[
+					-20,
+					"20 hours ago"
+				],
+				[
+					-19,
+					"19 hours ago"
+				],
+				[
+					-18,
+					"18 hours ago"
+				],
+				[
+					-17,
+					"17 hours ago"
+				],
+				[
+					-16,
+					"16 hours ago"
+				],
+				[
+					-15,
+					"15 hours ago"
+				],
+				[
+					-14,
+					"14 hours ago"
+				],
+				[
+					-13,
+					"13 hours ago"
+				],
+				[
+					-12,
+					"12 hours ago"
+				],
+				[
+					-11,
+					"11 hours ago"
+				],
+				[
+					-10,
+					"10 hours ago"
+				],
+				[
+					-9,
+					"9 hours ago"
+				],
+				[
+					-8,
+					"8 hours ago"
+				],
+				[
+					-7,
+					"7 hours ago"
+				],
+				[
+					-6,
+					"6 hours ago"
+				],
+				[
+					-5,
+					"5 hours ago"
+				],
+				[
+					-4,
+					"4 hours ago"
+				],
+				[
+					-3,
+					"3 hours ago"
+				],
+				[
+					-2,
+					"2 hours ago"
+				],
+				[
+					-1,
+					"1 hour ago"
+				],
+				[
+					0,
+					"this hour"
+				],
+				[
+					1,
+					"in 1 hour"
+				],
+				[
+					2,
+					"in 2 hours"
+				],
+				[
+					3,
+					"in 3 hours"
+				],
+				[
+					4,
+					"in 4 hours"
+				],
+				[
+					5,
+					"in 5 hours"
+				],
+				[
+					6,
+					"in 6 hours"
+				],
+				[
+					7,
+					"in 7 hours"
+				],
+				[
+					8,
+					"in 8 hours"
+				],
+				[
+					9,
+					"in 9 hours"
+				],
+				[
+					10,
+					"in 10 hours"
+				],
+				[
+					11,
+					"in 11 hours"
+				],
+				[
+					12,
+					"in 12 hours"
+				],
+				[
+					13,
+					"in 13 hours"
+				],
+				[
+					14,
+					"in 14 hours"
+				],
+				[
+					15,
+					"in 15 hours"
+				],
+				[
+					16,
+					"in 16 hours"
+				],
+				[
+					17,
+					"in 17 hours"
+				],
+				[
+					18,
+					"in 18 hours"
+				],
+				[
+					19,
+					"in 19 hours"
+				],
+				[
+					20,
+					"in 20 hours"
+				],
+				[
+					21,
+					"in 21 hours"
+				],
+				[
+					22,
+					"in 22 hours"
+				],
+				[
+					23,
+					"in 23 hours"
+				],
+				[
+					24,
+					"in 24 hours"
+				],
+				[
+					25,
+					"in 25 hours"
+				],
+				[
+					26,
+					"in 26 hours"
+				],
+				[
+					27,
+					"in 27 hours"
+				],
+				[
+					28,
+					"in 28 hours"
+				],
+				[
+					29,
+					"in 29 hours"
+				],
+				[
+					30,
+					"in 30 hours"
+				],
+				[
+					31,
+					"in 31 hours"
+				],
+				[
+					32,
+					"in 32 hours"
+				],
+				[
+					33,
+					"in 33 hours"
+				],
+				[
+					34,
+					"in 34 hours"
+				],
+				[
+					35,
+					"in 35 hours"
+				],
+				[
+					36,
+					"in 36 hours"
+				],
+				[
+					37,
+					"in 37 hours"
+				],
+				[
+					38,
+					"in 38 hours"
+				],
+				[
+					39,
+					"in 39 hours"
+				],
+				[
+					40,
+					"in 40 hours"
+				],
+				[
+					41,
+					"in 41 hours"
+				],
+				[
+					42,
+					"in 42 hours"
+				],
+				[
+					43,
+					"in 43 hours"
+				],
+				[
+					44,
+					"in 44 hours"
+				],
+				[
+					45,
+					"in 45 hours"
+				],
+				[
+					46,
+					"in 46 hours"
+				],
+				[
+					47,
+					"in 47 hours"
+				],
+				[
+					48,
+					"in 48 hours"
+				],
+				[
+					49,
+					"in 49 hours"
+				],
+				[
+					50,
+					"in 50 hours"
+				],
+				[
+					51,
+					"in 51 hours"
+				],
+				[
+					52,
+					"in 52 hours"
+				],
+				[
+					53,
+					"in 53 hours"
+				],
+				[
+					54,
+					"in 54 hours"
+				],
+				[
+					55,
+					"in 55 hours"
+				],
+				[
+					56,
+					"in 56 hours"
+				],
+				[
+					57,
+					"in 57 hours"
+				],
+				[
+					58,
+					"in 58 hours"
+				],
+				[
+					59,
+					"in 59 hours"
+				],
+				[
+					60,
+					"in 60 hours"
+				],
+				[
+					-1500,
+					"1,500 hours ago"
+				],
+				[
+					-1000,
+					"1,000 hours ago"
+				],
+				[
+					1000,
+					"in 1,000 hours"
+				],
+				[
+					1500,
+					"in 1,500 hours"
+				],
+				[
+					-12345,
+					"12,345 hours ago"
+				],
+				[
+					12345,
+					"in 12,345 hours"
+				]
+			],
+			"day": [
+				[
+					-60,
+					"60 days ago"
+				],
+				[
+					-59,
+					"59 days ago"
+				],
+				[
+					-58,
+					"58 days ago"
+				],
+				[
+					-57,
+					"57 days ago"
+				],
+				[
+					-56,
+					"56 days ago"
+				],
+				[
+					-55,
+					"55 days ago"
+				],
+				[
+					-54,
+					"54 days ago"
+				],
+				[
+					-53,
+					"53 days ago"
+				],
+				[
+					-52,
+					"52 days ago"
+				],
+				[
+					-51,
+					"51 days ago"
+				],
+				[
+					-50,
+					"50 days ago"
+				],
+				[
+					-49,
+					"49 days ago"
+				],
+				[
+					-48,
+					"48 days ago"
+				],
+				[
+					-47,
+					"47 days ago"
+				],
+				[
+					-46,
+					"46 days ago"
+				],
+				[
+					-45,
+					"45 days ago"
+				],
+				[
+					-44,
+					"44 days ago"
+				],
+				[
+					-43,
+					"43 days ago"
+				],
+				[
+					-42,
+					"42 days ago"
+				],
+				[
+					-41,
+					"41 days ago"
+				],
+				[
+					-40,
+					"40 days ago"
+				],
+				[
+					-39,
+					"39 days ago"
+				],
+				[
+					-38,
+					"38 days ago"
+				],
+				[
+					-37,
+					"37 days ago"
+				],
+				[
+					-36,
+					"36 days ago"
+				],
+				[
+					-35,
+					"35 days ago"
+				],
+				[
+					-34,
+					"34 days ago"
+				],
+				[
+					-33,
+					"33 days ago"
+				],
+				[
+					-32,
+					"32 days ago"
+				],
+				[
+					-31,
+					"31 days ago"
+				],
+				[
+					-30,
+					"30 days ago"
+				],
+				[
+					-29,
+					"29 days ago"
+				],
+				[
+					-28,
+					"28 days ago"
+				],
+				[
+					-27,
+					"27 days ago"
+				],
+				[
+					-26,
+					"26 days ago"
+				],
+				[
+					-25,
+					"25 days ago"
+				],
+				[
+					-24,
+					"24 days ago"
+				],
+				[
+					-23,
+					"23 days ago"
+				],
+				[
+					-22,
+					"22 days ago"
+				],
+				[
+					-21,
+					"21 days ago"
+				],
+				[
+					-20,
+					"20 days ago"
+				],
+				[
+					-19,
+					"19 days ago"
+				],
+				[
+					-18,
+					"18 days ago"
+				],
+				[
+					-17,
+					"17 days ago"
+				],
+				[
+					-16,
+					"16 days ago"
+				],
+				[
+					-15,
+					"15 days ago"
+				],
+				[
+					-14,
+					"14 days ago"
+				],
+				[
+					-13,
+					"13 days ago"
+				],
+				[
+					-12,
+					"12 days ago"
+				],
+				[
+					-11,
+					"11 days ago"
+				],
+				[
+					-10,
+					"10 days ago"
+				],
+				[
+					-9,
+					"9 days ago"
+				],
+				[
+					-8,
+					"8 days ago"
+				],
+				[
+					-7,
+					"7 days ago"
+				],
+				[
+					-6,
+					"6 days ago"
+				],
+				[
+					-5,
+					"5 days ago"
+				],
+				[
+					-4,
+					"4 days ago"
+				],
+				[
+					-3,
+					"3 days ago"
+				],
+				[
+					-2,
+					"2 days ago"
+				],
+				[
+					-1,
+					"yesterday"
+				],
+				[
+					0,
+					"today"
+				],
+				[
+					1,
+					"tomorrow"
+				],
+				[
+					2,
+					"in 2 days"
+				],
+				[
+					3,
+					"in 3 days"
+				],
+				[
+					4,
+					"in 4 days"
+				],
+				[
+					5,
+					"in 5 days"
+				],
+				[
+					6,
+					"in 6 days"
+				],
+				[
+					7,
+					"in 7 days"
+				],
+				[
+					8,
+					"in 8 days"
+				],
+				[
+					9,
+					"in 9 days"
+				],
+				[
+					10,
+					"in 10 days"
+				],
+				[
+					11,
+					"in 11 days"
+				],
+				[
+					12,
+					"in 12 days"
+				],
+				[
+					13,
+					"in 13 days"
+				],
+				[
+					14,
+					"in 14 days"
+				],
+				[
+					15,
+					"in 15 days"
+				],
+				[
+					16,
+					"in 16 days"
+				],
+				[
+					17,
+					"in 17 days"
+				],
+				[
+					18,
+					"in 18 days"
+				],
+				[
+					19,
+					"in 19 days"
+				],
+				[
+					20,
+					"in 20 days"
+				],
+				[
+					21,
+					"in 21 days"
+				],
+				[
+					22,
+					"in 22 days"
+				],
+				[
+					23,
+					"in 23 days"
+				],
+				[
+					24,
+					"in 24 days"
+				],
+				[
+					25,
+					"in 25 days"
+				],
+				[
+					26,
+					"in 26 days"
+				],
+				[
+					27,
+					"in 27 days"
+				],
+				[
+					28,
+					"in 28 days"
+				],
+				[
+					29,
+					"in 29 days"
+				],
+				[
+					30,
+					"in 30 days"
+				],
+				[
+					31,
+					"in 31 days"
+				],
+				[
+					32,
+					"in 32 days"
+				],
+				[
+					33,
+					"in 33 days"
+				],
+				[
+					34,
+					"in 34 days"
+				],
+				[
+					35,
+					"in 35 days"
+				],
+				[
+					36,
+					"in 36 days"
+				],
+				[
+					37,
+					"in 37 days"
+				],
+				[
+					38,
+					"in 38 days"
+				],
+				[
+					39,
+					"in 39 days"
+				],
+				[
+					40,
+					"in 40 days"
+				],
+				[
+					41,
+					"in 41 days"
+				],
+				[
+					42,
+					"in 42 days"
+				],
+				[
+					43,
+					"in 43 days"
+				],
+				[
+					44,
+					"in 44 days"
+				],
+				[
+					45,
+					"in 45 days"
+				],
+				[
+					46,
+					"in 46 days"
+				],
+				[
+					47,
+					"in 47 days"
+				],
+				[
+					48,
+					"in 48 days"
+				],
+				[
+					49,
+					"in 49 days"
+				],
+				[
+					50,
+					"in 50 days"
+				],
+				[
+					51,
+					"in 51 days"
+				],
+				[
+					52,
+					"in 52 days"
+				],
+				[
+					53,
+					"in 53 days"
+				],
+				[
+					54,
+					"in 54 days"
+				],
+				[
+					55,
+					"in 55 days"
+				],
+				[
+					56,
+					"in 56 days"
+				],
+				[
+					57,
+					"in 57 days"
+				],
+				[
+					58,
+					"in 58 days"
+				],
+				[
+					59,
+					"in 59 days"
+				],
+				[
+					60,
+					"in 60 days"
+				],
+				[
+					-1500,
+					"1,500 days ago"
+				],
+				[
+					-1000,
+					"1,000 days ago"
+				],
+				[
+					1000,
+					"in 1,000 days"
+				],
+				[
+					1500,
+					"in 1,500 days"
+				],
+				[
+					-12345,
+					"12,345 days ago"
+				],
+				[
+					12345,
+					"in 12,345 days"
+				]
+			]
+		},
+		"de": {
+			"minute": [
+				[
+					-60,
+					"vor 60 Minuten"
+				],
+				[
+					-59,
+					"vor 59 Minuten"
+				],
+				[
+					-58,
+					"vor 58 Minuten"
+				],
+				[
+					-57,
+					"vor 57 Minuten"
+				],
+				[
+					-56,
+					"vor 56 Minuten"
+				],
+				[
+					-55,
+					"vor 55 Minuten"
+				],
+				[
+					-54,
+					"vor 54 Minuten"
+				],
+				[
+					-53,
+					"vor 53 Minuten"
+				],
+				[
+					-52,
+					"vor 52 Minuten"
+				],
+				[
+					-51,
+					"vor 51 Minuten"
+				],
+				[
+					-50,
+					"vor 50 Minuten"
+				],
+				[
+					-49,
+					"vor 49 Minuten"
+				],
+				[
+					-48,
+					"vor 48 Minuten"
+				],
+				[
+					-47,
+					"vor 47 Minuten"
+				],
+				[
+					-46,
+					"vor 46 Minuten"
+				],
+				[
+					-45,
+					"vor 45 Minuten"
+				],
+				[
+					-44,
+					"vor 44 Minuten"
+				],
+				[
+					-43,
+					"vor 43 Minuten"
+				],
+				[
+					-42,
+					"vor 42 Minuten"
+				],
+				[
+					-41,
+					"vor 41 Minuten"
+				],
+				[
+					-40,
+					"vor 40 Minuten"
+				],
+				[
+					-39,
+					"vor 39 Minuten"
+				],
+				[
+					-38,
+					"vor 38 Minuten"
+				],
+				[
+					-37,
+					"vor 37 Minuten"
+				],
+				[
+					-36,
+					"vor 36 Minuten"
+				],
+				[
+					-35,
+					"vor 35 Minuten"
+				],
+				[
+					-34,
+					"vor 34 Minuten"
+				],
+				[
+					-33,
+					"vor 33 Minuten"
+				],
+				[
+					-32,
+					"vor 32 Minuten"
+				],
+				[
+					-31,
+					"vor 31 Minuten"
+				],
+				[
+					-30,
+					"vor 30 Minuten"
+				],
+				[
+					-29,
+					"vor 29 Minuten"
+				],
+				[
+					-28,
+					"vor 28 Minuten"
+				],
+				[
+					-27,
+					"vor 27 Minuten"
+				],
+				[
+					-26,
+					"vor 26 Minuten"
+				],
+				[
+					-25,
+					"vor 25 Minuten"
+				],
+				[
+					-24,
+					"vor 24 Minuten"
+				],
+				[
+					-23,
+					"vor 23 Minuten"
+				],
+				[
+					-22,
+					"vor 22 Minuten"
+				],
+				[
+					-21,
+					"vor 21 Minuten"
+				],
+				[
+					-20,
+					"vor 20 Minuten"
+				],
+				[
+					-19,
+					"vor 19 Minuten"
+				],
+				[
+					-18,
+					"vor 18 Minuten"
+				],
+				[
+					-17,
+					"vor 17 Minuten"
+				],
+				[
+					-16,
+					"vor 16 Minuten"
+				],
+				[
+					-15,
+					"vor 15 Minuten"
+				],
+				[
+					-14,
+					"vor 14 Minuten"
+				],
+				[
+					-13,
+					"vor 13 Minuten"
+				],
+				[
+					-12,
+					"vor 12 Minuten"
+				],
+				[
+					-11,
+					"vor 11 Minuten"
+				],
+				[
+					-10,
+					"vor 10 Minuten"
+				],
+				[
+					-9,
+					"vor 9 Minuten"
+				],
+				[
+					-8,
+					"vor 8 Minuten"
+				],
+				[
+					-7,
+					"vor 7 Minuten"
+				],
+				[
+					-6,
+					"vor 6 Minuten"
+				],
+				[
+					-5,
+					"vor 5 Minuten"
+				],
+				[
+					-4,
+					"vor 4 Minuten"
+				],
+				[
+					-3,
+					"vor 3 Minuten"
+				],
+				[
+					-2,
+					"vor 2 Minuten"
+				],
+				[
+					-1,
+					"vor 1 Minute"
+				],
+				[
+					0,
+					"in dieser Minute"
+				],
+				[
+					1,
+					"in 1 Minute"
+				],
+				[
+					2,
+					"in 2 Minuten"
+				],
+				[
+					3,
+					"in 3 Minuten"
+				],
+				[
+					4,
+					"in 4 Minuten"
+				],
+				[
+					5,
+					"in 5 Minuten"
+				],
+				[
+					6,
+					"in 6 Minuten"
+				],
+				[
+					7,
+					"in 7 Minuten"
+				],
+				[
+					8,
+					"in 8 Minuten"
+				],
+				[
+					9,
+					"in 9 Minuten"
+				],
+				[
+					10,
+					"in 10 Minuten"
+				],
+				[
+					11,
+					"in 11 Minuten"
+				],
+				[
+					12,
+					"in 12 Minuten"
+				],
+				[
+					13,
+					"in 13 Minuten"
+				],
+				[
+					14,
+					"in 14 Minuten"
+				],
+				[
+					15,
+					"in 15 Minuten"
+				],
+				[
+					16,
+					"in 16 Minuten"
+				],
+				[
+					17,
+					"in 17 Minuten"
+				],
+				[
+					18,
+					"in 18 Minuten"
+				],
+				[
+					19,
+					"in 19 Minuten"
+				],
+				[
+					20,
+					"in 20 Minuten"
+				],
+				[
+					21,
+					"in 21 Minuten"
+				],
+				[
+					22,
+					"in 22 Minuten"
+				],
+				[
+					23,
+					"in 23 Minuten"
+				],
+				[
+					24,
+					"in 24 Minuten"
+				],
+				[
+					25,
+					"in 25 Minuten"
+				],
+				[
+					26,
+					"in 26 Minuten"
+				],
+				[
+					27,
+					"in 27 Minuten"
+				],
+				[
+					28,
+					"in 28 Minuten"
+				],
+				[
+					29,
+					"in 29 Minuten"
+				],
+				[
+					30,
+					"in 30 Minuten"
+				],
+				[
+					31,
+					"in 31 Minuten"
+				],
+				[
+					32,
+					"in 32 Minuten"
+				],
+				[
+					33,
+					"in 33 Minuten"
+				],
+				[
+					34,
+					"in 34 Minuten"
+				],
+				[
+					35,
+					"in 35 Minuten"
+				],
+				[
+					36,
+					"in 36 Minuten"
+				],
+				[
+					37,
+					"in 37 Minuten"
+				],
+				[
+					38,
+					"in 38 Minuten"
+				],
+				[
+					39,
+					"in 39 Minuten"
+				],
+				[
+					40,
+					"in 40 Minuten"
+				],
+				[
+					41,
+					"in 41 Minuten"
+				],
+				[
+					42,
+					"in 42 Minuten"
+				],
+				[
+					43,
+					"in 43 Minuten"
+				],
+				[
+					44,
+					"in 44 Minuten"
+				],
+				[
+					45,
+					"in 45 Minuten"
+				],
+				[
+					46,
+					"in 46 Minuten"
+				],
+				[
+					47,
+					"in 47 Minuten"
+				],
+				[
+					48,
+					"in 48 Minuten"
+				],
+				[
+					49,
+					"in 49 Minuten"
+				],
+				[
+					50,
+					"in 50 Minuten"
+				],
+				[
+					51,
+					"in 51 Minuten"
+				],
+				[
+					52,
+					"in 52 Minuten"
+				],
+				[
+					53,
+					"in 53 Minuten"
+				],
+				[
+					54,
+					"in 54 Minuten"
+				],
+				[
+					55,
+					"in 55 Minuten"
+				],
+				[
+					56,
+					"in 56 Minuten"
+				],
+				[
+					57,
+					"in 57 Minuten"
+				],
+				[
+					58,
+					"in 58 Minuten"
+				],
+				[
+					59,
+					"in 59 Minuten"
+				],
+				[
+					60,
+					"in 60 Minuten"
+				],
+				[
+					-1500,
+					"vor 1.500 Minuten"
+				],
+				[
+					-1000,
+					"vor 1.000 Minuten"
+				],
+				[
+					1000,
+					"in 1.000 Minuten"
+				],
+				[
+					1500,
+					"in 1.500 Minuten"
+				],
+				[
+					-12345,
+					"vor 12.345 Minuten"
+				],
+				[
+					12345,
+					"in 12.345 Minuten"
+				]
+			],
+			"hour": [
+				[
+					-60,
+					"vor 60 Stunden"
+				],
+				[
+					-59,
+					"vor 59 Stunden"
+				],
+				[
+					-58,
+					"vor 58 Stunden"
+				],
+				[
+					-57,
+					"vor 57 Stunden"
+				],
+				[
+					-56,
+					"vor 56 Stunden"
+				],
+				[
+					-55,
+					"vor 55 Stunden"
+				],
+				[
+					-54,
+					"vor 54 Stunden"
+				],
+				[
+					-53,
+					"vor 53 Stunden"
+				],
+				[
+					-52,
+					"vor 52 Stunden"
+				],
+				[
+					-51,
+					"vor 51 Stunden"
+				],
+				[
+					-50,
+					"vor 50 Stunden"
+				],
+				[
+					-49,
+					"vor 49 Stunden"
+				],
+				[
+					-48,
+					"vor 48 Stunden"
+				],
+				[
+					-47,
+					"vor 47 Stunden"
+				],
+				[
+					-46,
+					"vor 46 Stunden"
+				],
+				[
+					-45,
+					"vor 45 Stunden"
+				],
+				[
+					-44,
+					"vor 44 Stunden"
+				],
+				[
+					-43,
+					"vor 43 Stunden"
+				],
+				[
+					-42,
+					"vor 42 Stunden"
+				],
+				[
+					-41,
+					"vor 41 Stunden"
+				],
+				[
+					-40,
+					"vor 40 Stunden"
+				],
+				[
+					-39,
+					"vor 39 Stunden"
+				],
+				[
+					-38,
+					"vor 38 Stunden"
+				],
+				[
+					-37,
+					"vor 37 Stunden"
+				],
+				[
+					-36,
+					"vor 36 Stunden"
+				],
+				[
+					-35,
+					"vor 35 Stunden"
+				],
+				[
+					-34,
+					"vor 34 Stunden"
+				],
+				[
+					-33,
+					"vor 33 Stunden"
+				],
+				[
+					-32,
+					"vor 32 Stunden"
+				],
+				[
+					-31,
+					"vor 31 Stunden"
+				],
+				[
+					-30,
+					"vor 30 Stunden"
+				],
+				[
+					-29,
+					"vor 29 Stunden"
+				],
+				[
+					-28,
+					"vor 28 Stunden"
+				],
+				[
+					-27,
+					"vor 27 Stunden"
+				],
+				[
+					-26,
+					"vor 26 Stunden"
+				],
+				[
+					-25,
+					"vor 25 Stunden"
+				],
+				[
+					-24,
+					"vor 24 Stunden"
+				],
+				[
+					-23,
+					"vor 23 Stunden"
+				],
+				[
+					-22,
+					"vor 22 Stunden"
+				],
+				[
+					-21,
+					"vor 21 Stunden"
+				],
+				[
+					-20,
+					"vor 20 Stunden"
+				],
+				[
+					-19,
+					"vor 19 Stunden"
+				],
+				[
+					-18,
+					"vor 18 Stunden"
+				],
+				[
+					-17,
+					"vor 17 Stunden"
+				],
+				[
+					-16,
+					"vor 16 Stunden"
+				],
+				[
+					-15,
+					"vor 15 Stunden"
+				],
+				[
+					-14,
+					"vor 14 Stunden"
+				],
+				[
+					-13,
+					"vor 13 Stunden"
+				],
+				[
+					-12,
+					"vor 12 Stunden"
+				],
+				[
+					-11,
+					"vor 11 Stunden"
+				],
+				[
+					-10,
+					"vor 10 Stunden"
+				],
+				[
+					-9,
+					"vor 9 Stunden"
+				],
+				[
+					-8,
+					"vor 8 Stunden"
+				],
+				[
+					-7,
+					"vor 7 Stunden"
+				],
+				[
+					-6,
+					"vor 6 Stunden"
+				],
+				[
+					-5,
+					"vor 5 Stunden"
+				],
+				[
+					-4,
+					"vor 4 Stunden"
+				],
+				[
+					-3,
+					"vor 3 Stunden"
+				],
+				[
+					-2,
+					"vor 2 Stunden"
+				],
+				[
+					-1,
+					"vor 1 Stunde"
+				],
+				[
+					0,
+					"in dieser Stunde"
+				],
+				[
+					1,
+					"in 1 Stunde"
+				],
+				[
+					2,
+					"in 2 Stunden"
+				],
+				[
+					3,
+					"in 3 Stunden"
+				],
+				[
+					4,
+					"in 4 Stunden"
+				],
+				[
+					5,
+					"in 5 Stunden"
+				],
+				[
+					6,
+					"in 6 Stunden"
+				],
+				[
+					7,
+					"in 7 Stunden"
+				],
+				[
+					8,
+					"in 8 Stunden"
+				],
+				[
+					9,
+					"in 9 Stunden"
+				],
+				[
+					10,
+					"in 10 Stunden"
+				],
+				[
+					11,
+					"in 11 Stunden"
+				],
+				[
+					12,
+					"in 12 Stunden"
+				],
+				[
+					13,
+					"in 13 Stunden"
+				],
+				[
+					14,
+					"in 14 Stunden"
+				],
+				[
+					15,
+					"in 15 Stunden"
+				],
+				[
+					16,
+					"in 16 Stunden"
+				],
+				[
+					17,
+					"in 17 Stunden"
+				],
+				[
+					18,
+					"in 18 Stunden"
+				],
+				[
+					19,
+					"in 19 Stunden"
+				],
+				[
+					20,
+					"in 20 Stunden"
+				],
+				[
+					21,
+					"in 21 Stunden"
+				],
+				[
+					22,
+					"in 22 Stunden"
+				],
+				[
+					23,
+					"in 23 Stunden"
+				],
+				[
+					24,
+					"in 24 Stunden"
+				],
+				[
+					25,
+					"in 25 Stunden"
+				],
+				[
+					26,
+					"in 26 Stunden"
+				],
+				[
+					27,
+					"in 27 Stunden"
+				],
+				[
+					28,
+					"in 28 Stunden"
+				],
+				[
+					29,
+					"in 29 Stunden"
+				],
+				[
+					30,
+					"in 30 Stunden"
+				],
+				[
+					31,
+					"in 31 Stunden"
+				],
+				[
+					32,
+					"in 32 Stunden"
+				],
+				[
+					33,
+					"in 33 Stunden"
+				],
+				[
+					34,
+					"in 34 Stunden"
+				],
+				[
+					35,
+					"in 35 Stunden"
+				],
+				[
+					36,
+					"in 36 Stunden"
+				],
+				[
+					37,
+					"in 37 Stunden"
+				],
+				[
+					38,
+					"in 38 Stunden"
+				],
+				[
+					39,
+					"in 39 Stunden"
+				],
+				[
+					40,
+					"in 40 Stunden"
+				],
+				[
+					41,
+					"in 41 Stunden"
+				],
+				[
+					42,
+					"in 42 Stunden"
+				],
+				[
+					43,
+					"in 43 Stunden"
+				],
+				[
+					44,
+					"in 44 Stunden"
+				],
+				[
+					45,
+					"in 45 Stunden"
+				],
+				[
+					46,
+					"in 46 Stunden"
+				],
+				[
+					47,
+					"in 47 Stunden"
+				],
+				[
+					48,
+					"in 48 Stunden"
+				],
+				[
+					49,
+					"in 49 Stunden"
+				],
+				[
+					50,
+					"in 50 Stunden"
+				],
+				[
+					51,
+					"in 51 Stunden"
+				],
+				[
+					52,
+					"in 52 Stunden"
+				],
+				[
+					53,
+					"in 53 Stunden"
+				],
+				[
+					54,
+					"in 54 Stunden"
+				],
+				[
+					55,
+					"in 55 Stunden"
+				],
+				[
+					56,
+					"in 56 Stunden"
+				],
+				[
+					57,
+					"in 57 Stunden"
+				],
+				[
+					58,
+					"in 58 Stunden"
+				],
+				[
+					59,
+					"in 59 Stunden"
+				],
+				[
+					60,
+					"in 60 Stunden"
+				],
+				[
+					-1500,
+					"vor 1.500 Stunden"
+				],
+				[
+					-1000,
+					"vor 1.000 Stunden"
+				],
+				[
+					1000,
+					"in 1.000 Stunden"
+				],
+				[
+					1500,
+					"in 1.500 Stunden"
+				],
+				[
+					-12345,
+					"vor 12.345 Stunden"
+				],
+				[
+					12345,
+					"in 12.345 Stunden"
+				]
+			],
+			"day": [
+				[
+					-60,
+					"vor 60 Tagen"
+				],
+				[
+					-59,
+					"vor 59 Tagen"
+				],
+				[
+					-58,
+					"vor 58 Tagen"
+				],
+				[
+					-57,
+					"vor 57 Tagen"
+				],
+				[
+					-56,
+					"vor 56 Tagen"
+				],
+				[
+					-55,
+					"vor 55 Tagen"
+				],
+				[
+					-54,
+					"vor 54 Tagen"
+				],
+				[
+					-53,
+					"vor 53 Tagen"
+				],
+				[
+					-52,
+					"vor 52 Tagen"
+				],
+				[
+					-51,
+					"vor 51 Tagen"
+				],
+				[
+					-50,
+					"vor 50 Tagen"
+				],
+				[
+					-49,
+					"vor 49 Tagen"
+				],
+				[
+					-48,
+					"vor 48 Tagen"
+				],
+				[
+					-47,
+					"vor 47 Tagen"
+				],
+				[
+					-46,
+					"vor 46 Tagen"
+				],
+				[
+					-45,
+					"vor 45 Tagen"
+				],
+				[
+					-44,
+					"vor 44 Tagen"
+				],
+				[
+					-43,
+					"vor 43 Tagen"
+				],
+				[
+					-42,
+					"vor 42 Tagen"
+				],
+				[
+					-41,
+					"vor 41 Tagen"
+				],
+				[
+					-40,
+					"vor 40 Tagen"
+				],
+				[
+					-39,
+					"vor 39 Tagen"
+				],
+				[
+					-38,
+					"vor 38 Tagen"
+				],
+				[
+					-37,
+					"vor 37 Tagen"
+				],
+				[
+					-36,
+					"vor 36 Tagen"
+				],
+				[
+					-35,
+					"vor 35 Tagen"
+				],
+				[
+					-34,
+					"vor 34 Tagen"
+				],
+				[
+					-33,
+					"vor 33 Tagen"
+				],
+				[
+					-32,
+					"vor 32 Tagen"
+				],
+				[
+					-31,
+					"vor 31 Tagen"
+				],
+				[
+					-30,
+					"vor 30 Tagen"
+				],
+				[
+					-29,
+					"vor 29 Tagen"
+				],
+				[
+					-28,
+					"vor 28 Tagen"
+				],
+				[
+					-27,
+					"vor 27 Tagen"
+				],
+				[
+					-26,
+					"vor 26 Tagen"
+				],
+				[
+					-25,
+					"vor 25 Tagen"
+				],
+				[
+					-24,
+					"vor 24 Tagen"
+				],
+				[
+					-23,
+					"vor 23 Tagen"
+				],
+				[
+					-22,
+					"vor 22 Tagen"
+				],
+				[
+					-21,
+					"vor 21 Tagen"
+				],
+				[
+					-20,
+					"vor 20 Tagen"
+				],
+				[
+					-19,
+					"vor 19 Tagen"
+				],
+				[
+					-18,
+					"vor 18 Tagen"
+				],
+				[
+					-17,
+					"vor 17 Tagen"
+				],
+				[
+					-16,
+					"vor 16 Tagen"
+				],
+				[
+					-15,
+					"vor 15 Tagen"
+				],
+				[
+					-14,
+					"vor 14 Tagen"
+				],
+				[
+					-13,
+					"vor 13 Tagen"
+				],
+				[
+					-12,
+					"vor 12 Tagen"
+				],
+				[
+					-11,
+					"vor 11 Tagen"
+				],
+				[
+					-10,
+					"vor 10 Tagen"
+				],
+				[
+					-9,
+					"vor 9 Tagen"
+				],
+				[
+					-8,
+					"vor 8 Tagen"
+				],
+				[
+					-7,
+					"vor 7 Tagen"
+				],
+				[
+					-6,
+					"vor 6 Tagen"
+				],
+				[
+					-5,
+					"vor 5 Tagen"
+				],
+				[
+					-4,
+					"vor 4 Tagen"
+				],
+				[
+					-3,
+					"vor 3 Tagen"
+				],
+				[
+					-2,
+					"vorgestern"
+				],
+				[
+					-1,
+					"gestern"
+				],
+				[
+					0,
+					"heute"
+				],
+				[
+					1,
+					"morgen"
+				],
+				[
+					2,
+					"übermorgen"
+				],
+				[
+					3,
+					"in 3 Tagen"
+				],
+				[
+					4,
+					"in 4 Tagen"
+				],
+				[
+					5,
+					"in 5 Tagen"
+				],
+				[
+					6,
+					"in 6 Tagen"
+				],
+				[
+					7,
+					"in 7 Tagen"
+				],
+				[
+					8,
+					"in 8 Tagen"
+				],
+				[
+					9,
+					"in 9 Tagen"
+				],
+				[
+					10,
+					"in 10 Tagen"
+				],
+				[
+					11,
+					"in 11 Tagen"
+				],
+				[
+					12,
+					"in 12 Tagen"
+				],
+				[
+					13,
+					"in 13 Tagen"
+				],
+				[
+					14,
+					"in 14 Tagen"
+				],
+				[
+					15,
+					"in 15 Tagen"
+				],
+				[
+					16,
+					"in 16 Tagen"
+				],
+				[
+					17,
+					"in 17 Tagen"
+				],
+				[
+					18,
+					"in 18 Tagen"
+				],
+				[
+					19,
+					"in 19 Tagen"
+				],
+				[
+					20,
+					"in 20 Tagen"
+				],
+				[
+					21,
+					"in 21 Tagen"
+				],
+				[
+					22,
+					"in 22 Tagen"
+				],
+				[
+					23,
+					"in 23 Tagen"
+				],
+				[
+					24,
+					"in 24 Tagen"
+				],
+				[
+					25,
+					"in 25 Tagen"
+				],
+				[
+					26,
+					"in 26 Tagen"
+				],
+				[
+					27,
+					"in 27 Tagen"
+				],
+				[
+					28,
+					"in 28 Tagen"
+				],
+				[
+					29,
+					"in 29 Tagen"
+				],
+				[
+					30,
+					"in 30 Tagen"
+				],
+				[
+					31,
+					"in 31 Tagen"
+				],
+				[
+					32,
+					"in 32 Tagen"
+				],
+				[
+					33,
+					"in 33 Tagen"
+				],
+				[
+					34,
+					"in 34 Tagen"
+				],
+				[
+					35,
+					"in 35 Tagen"
+				],
+				[
+					36,
+					"in 36 Tagen"
+				],
+				[
+					37,
+					"in 37 Tagen"
+				],
+				[
+					38,
+					"in 38 Tagen"
+				],
+				[
+					39,
+					"in 39 Tagen"
+				],
+				[
+					40,
+					"in 40 Tagen"
+				],
+				[
+					41,
+					"in 41 Tagen"
+				],
+				[
+					42,
+					"in 42 Tagen"
+				],
+				[
+					43,
+					"in 43 Tagen"
+				],
+				[
+					44,
+					"in 44 Tagen"
+				],
+				[
+					45,
+					"in 45 Tagen"
+				],
+				[
+					46,
+					"in 46 Tagen"
+				],
+				[
+					47,
+					"in 47 Tagen"
+				],
+				[
+					48,
+					"in 48 Tagen"
+				],
+				[
+					49,
+					"in 49 Tagen"
+				],
+				[
+					50,
+					"in 50 Tagen"
+				],
+				[
+					51,
+					"in 51 Tagen"
+				],
+				[
+					52,
+					"in 52 Tagen"
+				],
+				[
+					53,
+					"in 53 Tagen"
+				],
+				[
+					54,
+					"in 54 Tagen"
+				],
+				[
+					55,
+					"in 55 Tagen"
+				],
+				[
+					56,
+					"in 56 Tagen"
+				],
+				[
+					57,
+					"in 57 Tagen"
+				],
+				[
+					58,
+					"in 58 Tagen"
+				],
+				[
+					59,
+					"in 59 Tagen"
+				],
+				[
+					60,
+					"in 60 Tagen"
+				],
+				[
+					-1500,
+					"vor 1.500 Tagen"
+				],
+				[
+					-1000,
+					"vor 1.000 Tagen"
+				],
+				[
+					1000,
+					"in 1.000 Tagen"
+				],
+				[
+					1500,
+					"in 1.500 Tagen"
+				],
+				[
+					-12345,
+					"vor 12.345 Tagen"
+				],
+				[
+					12345,
+					"in 12.345 Tagen"
+				]
+			]
+		},
+		"fr": {
+			"minute": [
+				[
+					-60,
+					"il y a 60 minutes"
+				],
+				[
+					-59,
+					"il y a 59 minutes"
+				],
+				[
+					-58,
+					"il y a 58 minutes"
+				],
+				[
+					-57,
+					"il y a 57 minutes"
+				],
+				[
+					-56,
+					"il y a 56 minutes"
+				],
+				[
+					-55,
+					"il y a 55 minutes"
+				],
+				[
+					-54,
+					"il y a 54 minutes"
+				],
+				[
+					-53,
+					"il y a 53 minutes"
+				],
+				[
+					-52,
+					"il y a 52 minutes"
+				],
+				[
+					-51,
+					"il y a 51 minutes"
+				],
+				[
+					-50,
+					"il y a 50 minutes"
+				],
+				[
+					-49,
+					"il y a 49 minutes"
+				],
+				[
+					-48,
+					"il y a 48 minutes"
+				],
+				[
+					-47,
+					"il y a 47 minutes"
+				],
+				[
+					-46,
+					"il y a 46 minutes"
+				],
+				[
+					-45,
+					"il y a 45 minutes"
+				],
+				[
+					-44,
+					"il y a 44 minutes"
+				],
+				[
+					-43,
+					"il y a 43 minutes"
+				],
+				[
+					-42,
+					"il y a 42 minutes"
+				],
+				[
+					-41,
+					"il y a 41 minutes"
+				],
+				[
+					-40,
+					"il y a 40 minutes"
+				],
+				[
+					-39,
+					"il y a 39 minutes"
+				],
+				[
+					-38,
+					"il y a 38 minutes"
+				],
+				[
+					-37,
+					"il y a 37 minutes"
+				],
+				[
+					-36,
+					"il y a 36 minutes"
+				],
+				[
+					-35,
+					"il y a 35 minutes"
+				],
+				[
+					-34,
+					"il y a 34 minutes"
+				],
+				[
+					-33,
+					"il y a 33 minutes"
+				],
+				[
+					-32,
+					"il y a 32 minutes"
+				],
+				[
+					-31,
+					"il y a 31 minutes"
+				],
+				[
+					-30,
+					"il y a 30 minutes"
+				],
+				[
+					-29,
+					"il y a 29 minutes"
+				],
+				[
+					-28,
+					"il y a 28 minutes"
+				],
+				[
+					-27,
+					"il y a 27 minutes"
+				],
+				[
+					-26,
+					"il y a 26 minutes"
+				],
+				[
+					-25,
+					"il y a 25 minutes"
+				],
+				[
+					-24,
+					"il y a 24 minutes"
+				],
+				[
+					-23,
+					"il y a 23 minutes"
+				],
+				[
+					-22,
+					"il y a 22 minutes"
+				],
+				[
+					-21,
+					"il y a 21 minutes"
+				],
+				[
+					-20,
+					"il y a 20 minutes"
+				],
+				[
+					-19,
+					"il y a 19 minutes"
+				],
+				[
+					-18,
+					"il y a 18 minutes"
+				],
+				[
+					-17,
+					"il y a 17 minutes"
+				],
+				[
+					-16,
+					"il y a 16 minutes"
+				],
+				[
+					-15,
+					"il y a 15 minutes"
+				],
+				[
+					-14,
+					"il y a 14 minutes"
+				],
+				[
+					-13,
+					"il y a 13 minutes"
+				],
+				[
+					-12,
+					"il y a 12 minutes"
+				],
+				[
+					-11,
+					"il y a 11 minutes"
+				],
+				[
+					-10,
+					"il y a 10 minutes"
+				],
+				[
+					-9,
+					"il y a 9 minutes"
+				],
+				[
+					-8,
+					"il y a 8 minutes"
+				],
+				[
+					-7,
+					"il y a 7 minutes"
+				],
+				[
+					-6,
+					"il y a 6 minutes"
+				],
+				[
+					-5,
+					"il y a 5 minutes"
+				],
+				[
+					-4,
+					"il y a 4 minutes"
+				],
+				[
+					-3,
+					"il y a 3 minutes"
+				],
+				[
+					-2,
+					"il y a 2 minutes"
+				],
+				[
+					-1,
+					"il y a 1 minute"
+				],
+				[
+					0,
+					"cette minute-ci"
+				],
+				[
+					1,
+					"dans 1 minute"
+				],
+				[
+					2,
+					"dans 2 minutes"
+				],
+				[
+					3,
+					"dans 3 minutes"
+				],
+				[
+					4,
+					"dans 4 minutes"
+				],
+				[
+					5,
+					"dans 5 minutes"
+				],
+				[
+					6,
+					"dans 6 minutes"
+				],
+				[
+					7,
+					"dans 7 minutes"
+				],
+				[
+					8,
+					"dans 8 minutes"
+				],
+				[
+					9,
+					"dans 9 minutes"
+				],
+				[
+					10,
+					"dans 10 minutes"
+				],
+				[
+					11,
+					"dans 11 minutes"
+				],
+				[
+					12,
+					"dans 12 minutes"
+				],
+				[
+					13,
+					"dans 13 minutes"
+				],
+				[
+					14,
+					"dans 14 minutes"
+				],
+				[
+					15,
+					"dans 15 minutes"
+				],
+				[
+					16,
+					"dans 16 minutes"
+				],
+				[
+					17,
+					"dans 17 minutes"
+				],
+				[
+					18,
+					"dans 18 minutes"
+				],
+				[
+					19,
+					"dans 19 minutes"
+				],
+				[
+					20,
+					"dans 20 minutes"
+				],
+				[
+					21,
+					"dans 21 minutes"
+				],
+				[
+					22,
+					"dans 22 minutes"
+				],
+				[
+					23,
+					"dans 23 minutes"
+				],
+				[
+					24,
+					"dans 24 minutes"
+				],
+				[
+					25,
+					"dans 25 minutes"
+				],
+				[
+					26,
+					"dans 26 minutes"
+				],
+				[
+					27,
+					"dans 27 minutes"
+				],
+				[
+					28,
+					"dans 28 minutes"
+				],
+				[
+					29,
+					"dans 29 minutes"
+				],
+				[
+					30,
+					"dans 30 minutes"
+				],
+				[
+					31,
+					"dans 31 minutes"
+				],
+				[
+					32,
+					"dans 32 minutes"
+				],
+				[
+					33,
+					"dans 33 minutes"
+				],
+				[
+					34,
+					"dans 34 minutes"
+				],
+				[
+					35,
+					"dans 35 minutes"
+				],
+				[
+					36,
+					"dans 36 minutes"
+				],
+				[
+					37,
+					"dans 37 minutes"
+				],
+				[
+					38,
+					"dans 38 minutes"
+				],
+				[
+					39,
+					"dans 39 minutes"
+				],
+				[
+					40,
+					"dans 40 minutes"
+				],
+				[
+					41,
+					"dans 41 minutes"
+				],
+				[
+					42,
+					"dans 42 minutes"
+				],
+				[
+					43,
+					"dans 43 minutes"
+				],
+				[
+					44,
+					"dans 44 minutes"
+				],
+				[
+					45,
+					"dans 45 minutes"
+				],
+				[
+					46,
+					"dans 46 minutes"
+				],
+				[
+					47,
+					"dans 47 minutes"
+				],
+				[
+					48,
+					"dans 48 minutes"
+				],
+				[
+					49,
+					"dans 49 minutes"
+				],
+				[
+					50,
+					"dans 50 minutes"
+				],
+				[
+					51,
+					"dans 51 minutes"
+				],
+				[
+					52,
+					"dans 52 minutes"
+				],
+				[
+					53,
+					"dans 53 minutes"
+				],
+				[
+					54,
+					"dans 54 minutes"
+				],
+				[
+					55,
+					"dans 55 minutes"
+				],
+				[
+					56,
+					"dans 56 minutes"
+				],
+				[
+					57,
+					"dans 57 minutes"
+				],
+				[
+					58,
+					"dans 58 minutes"
+				],
+				[
+					59,
+					"dans 59 minutes"
+				],
+				[
+					60,
+					"dans 60 minutes"
+				],
+				[
+					-1500,
+					"il y a 1 500 minutes"
+				],
+				[
+					-1000,
+					"il y a 1 000 minutes"
+				],
+				[
+					1000,
+					"dans 1 000 minutes"
+				],
+				[
+					1500,
+					"dans 1 500 minutes"
+				],
+				[
+					-12345,
+					"il y a 12 345 minutes"
+				],
+				[
+					12345,
+					"dans 12 345 minutes"
+				]
+			],
+			"hour": [
+				[
+					-60,
+					"il y a 60 heures"
+				],
+				[
+					-59,
+					"il y a 59 heures"
+				],
+				[
+					-58,
+					"il y a 58 heures"
+				],
+				[
+					-57,
+					"il y a 57 heures"
+				],
+				[
+					-56,
+					"il y a 56 heures"
+				],
+				[
+					-55,
+					"il y a 55 heures"
+				],
+				[
+					-54,
+					"il y a 54 heures"
+				],
+				[
+					-53,
+					"il y a 53 heures"
+				],
+				[
+					-52,
+					"il y a 52 heures"
+				],
+				[
+					-51,
+					"il y a 51 heures"
+				],
+				[
+					-50,
+					"il y a 50 heures"
+				],
+				[
+					-49,
+					"il y a 49 heures"
+				],
+				[
+					-48,
+					"il y a 48 heures"
+				],
+				[
+					-47,
+					"il y a 47 heures"
+				],
+				[
+					-46,
+					"il y a 46 heures"
+				],
+				[
+					-45,
+					"il y a 45 heures"
+				],
+				[
+					-44,
+					"il y a 44 heures"
+				],
+				[
+					-43,
+					"il y a 43 heures"
+				],
+				[
+					-42,
+					"il y a 42 heures"
+				],
+				[
+					-41,
+					"il y a 41 heures"
+				],
+				[
+					-40,
+					"il y a 40 heures"
+				],
+				[
+					-39,
+					"il y a 39 heures"
+				],
+				[
+					-38,
+					"il y a 38 heures"
+				],
+				[
+					-37,
+					"il y a 37 heures"
+				],
+				[
+					-36,
+					"il y a 36 heures"
+				],
+				[
+					-35,
+					"il y a 35 heures"
+				],
+				[
+					-34,
+					"il y a 34 heures"
+				],
+				[
+					-33,
+					"il y a 33 heures"
+				],
+				[
+					-32,
+					"il y a 32 heures"
+				],
+				[
+					-31,
+					"il y a 31 heures"
+				],
+				[
+					-30,
+					"il y a 30 heures"
+				],
+				[
+					-29,
+					"il y a 29 heures"
+				],
+				[
+					-28,
+					"il y a 28 heures"
+				],
+				[
+					-27,
+					"il y a 27 heures"
+				],
+				[
+					-26,
+					"il y a 26 heures"
+				],
+				[
+					-25,
+					"il y a 25 heures"
+				],
+				[
+					-24,
+					"il y a 24 heures"
+				],
+				[
+					-23,
+					"il y a 23 heures"
+				],
+				[
+					-22,
+					"il y a 22 heures"
+				],
+				[
+					-21,
+					"il y a 21 heures"
+				],
+				[
+					-20,
+					"il y a 20 heures"
+				],
+				[
+					-19,
+					"il y a 19 heures"
+				],
+				[
+					-18,
+					"il y a 18 heures"
+				],
+				[
+					-17,
+					"il y a 17 heures"
+				],
+				[
+					-16,
+					"il y a 16 heures"
+				],
+				[
+					-15,
+					"il y a 15 heures"
+				],
+				[
+					-14,
+					"il y a 14 heures"
+				],
+				[
+					-13,
+					"il y a 13 heures"
+				],
+				[
+					-12,
+					"il y a 12 heures"
+				],
+				[
+					-11,
+					"il y a 11 heures"
+				],
+				[
+					-10,
+					"il y a 10 heures"
+				],
+				[
+					-9,
+					"il y a 9 heures"
+				],
+				[
+					-8,
+					"il y a 8 heures"
+				],
+				[
+					-7,
+					"il y a 7 heures"
+				],
+				[
+					-6,
+					"il y a 6 heures"
+				],
+				[
+					-5,
+					"il y a 5 heures"
+				],
+				[
+					-4,
+					"il y a 4 heures"
+				],
+				[
+					-3,
+					"il y a 3 heures"
+				],
+				[
+					-2,
+					"il y a 2 heures"
+				],
+				[
+					-1,
+					"il y a 1 heure"
+				],
+				[
+					0,
+					"cette heure-ci"
+				],
+				[
+					1,
+					"dans 1 heure"
+				],
+				[
+					2,
+					"dans 2 heures"
+				],
+				[
+					3,
+					"dans 3 heures"
+				],
+				[
+					4,
+					"dans 4 heures"
+				],
+				[
+					5,
+					"dans 5 heures"
+				],
+				[
+					6,
+					"dans 6 heures"
+				],
+				[
+					7,
+					"dans 7 heures"
+				],
+				[
+					8,
+					"dans 8 heures"
+				],
+				[
+					9,
+					"dans 9 heures"
+				],
+				[
+					10,
+					"dans 10 heures"
+				],
+				[
+					11,
+					"dans 11 heures"
+				],
+				[
+					12,
+					"dans 12 heures"
+				],
+				[
+					13,
+					"dans 13 heures"
+				],
+				[
+					14,
+					"dans 14 heures"
+				],
+				[
+					15,
+					"dans 15 heures"
+				],
+				[
+					16,
+					"dans 16 heures"
+				],
+				[
+					17,
+					"dans 17 heures"
+				],
+				[
+					18,
+					"dans 18 heures"
+				],
+				[
+					19,
+					"dans 19 heures"
+				],
+				[
+					20,
+					"dans 20 heures"
+				],
+				[
+					21,
+					"dans 21 heures"
+				],
+				[
+					22,
+					"dans 22 heures"
+				],
+				[
+					23,
+					"dans 23 heures"
+				],
+				[
+					24,
+					"dans 24 heures"
+				],
+				[
+					25,
+					"dans 25 heures"
+				],
+				[
+					26,
+					"dans 26 heures"
+				],
+				[
+					27,
+					"dans 27 heures"
+				],
+				[
+					28,
+					"dans 28 heures"
+				],
+				[
+					29,
+					"dans 29 heures"
+				],
+				[
+					30,
+					"dans 30 heures"
+				],
+				[
+					31,
+					"dans 31 heures"
+				],
+				[
+					32,
+					"dans 32 heures"
+				],
+				[
+					33,
+					"dans 33 heures"
+				],
+				[
+					34,
+					"dans 34 heures"
+				],
+				[
+					35,
+					"dans 35 heures"
+				],
+				[
+					36,
+					"dans 36 heures"
+				],
+				[
+					37,
+					"dans 37 heures"
+				],
+				[
+					38,
+					"dans 38 heures"
+				],
+				[
+					39,
+					"dans 39 heures"
+				],
+				[
+					40,
+					"dans 40 heures"
+				],
+				[
+					41,
+					"dans 41 heures"
+				],
+				[
+					42,
+					"dans 42 heures"
+				],
+				[
+					43,
+					"dans 43 heures"
+				],
+				[
+					44,
+					"dans 44 heures"
+				],
+				[
+					45,
+					"dans 45 heures"
+				],
+				[
+					46,
+					"dans 46 heures"
+				],
+				[
+					47,
+					"dans 47 heures"
+				],
+				[
+					48,
+					"dans 48 heures"
+				],
+				[
+					49,
+					"dans 49 heures"
+				],
+				[
+					50,
+					"dans 50 heures"
+				],
+				[
+					51,
+					"dans 51 heures"
+				],
+				[
+					52,
+					"dans 52 heures"
+				],
+				[
+					53,
+					"dans 53 heures"
+				],
+				[
+					54,
+					"dans 54 heures"
+				],
+				[
+					55,
+					"dans 55 heures"
+				],
+				[
+					56,
+					"dans 56 heures"
+				],
+				[
+					57,
+					"dans 57 heures"
+				],
+				[
+					58,
+					"dans 58 heures"
+				],
+				[
+					59,
+					"dans 59 heures"
+				],
+				[
+					60,
+					"dans 60 heures"
+				],
+				[
+					-1500,
+					"il y a 1 500 heures"
+				],
+				[
+					-1000,
+					"il y a 1 000 heures"
+				],
+				[
+					1000,
+					"dans 1 000 heures"
+				],
+				[
+					1500,
+					"dans 1 500 heures"
+				],
+				[
+					-12345,
+					"il y a 12 345 heures"
+				],
+				[
+					12345,
+					"dans 12 345 heures"
+				]
+			],
+			"day": [
+				[
+					-60,
+					"il y a 60 jours"
+				],
+				[
+					-59,
+					"il y a 59 jours"
+				],
+				[
+					-58,
+					"il y a 58 jours"
+				],
+				[
+					-57,
+					"il y a 57 jours"
+				],
+				[
+					-56,
+					"il y a 56 jours"
+				],
+				[
+					-55,
+					"il y a 55 jours"
+				],
+				[
+					-54,
+					"il y a 54 jours"
+				],
+				[
+					-53,
+					"il y a 53 jours"
+				],
+				[
+					-52,
+					"il y a 52 jours"
+				],
+				[
+					-51,
+					"il y a 51 jours"
+				],
+				[
+					-50,
+					"il y a 50 jours"
+				],
+				[
+					-49,
+					"il y a 49 jours"
+				],
+				[
+					-48,
+					"il y a 48 jours"
+				],
+				[
+					-47,
+					"il y a 47 jours"
+				],
+				[
+					-46,
+					"il y a 46 jours"
+				],
+				[
+					-45,
+					"il y a 45 jours"
+				],
+				[
+					-44,
+					"il y a 44 jours"
+				],
+				[
+					-43,
+					"il y a 43 jours"
+				],
+				[
+					-42,
+					"il y a 42 jours"
+				],
+				[
+					-41,
+					"il y a 41 jours"
+				],
+				[
+					-40,
+					"il y a 40 jours"
+				],
+				[
+					-39,
+					"il y a 39 jours"
+				],
+				[
+					-38,
+					"il y a 38 jours"
+				],
+				[
+					-37,
+					"il y a 37 jours"
+				],
+				[
+					-36,
+					"il y a 36 jours"
+				],
+				[
+					-35,
+					"il y a 35 jours"
+				],
+				[
+					-34,
+					"il y a 34 jours"
+				],
+				[
+					-33,
+					"il y a 33 jours"
+				],
+				[
+					-32,
+					"il y a 32 jours"
+				],
+				[
+					-31,
+					"il y a 31 jours"
+				],
+				[
+					-30,
+					"il y a 30 jours"
+				],
+				[
+					-29,
+					"il y a 29 jours"
+				],
+				[
+					-28,
+					"il y a 28 jours"
+				],
+				[
+					-27,
+					"il y a 27 jours"
+				],
+				[
+					-26,
+					"il y a 26 jours"
+				],
+				[
+					-25,
+					"il y a 25 jours"
+				],
+				[
+					-24,
+					"il y a 24 jours"
+				],
+				[
+					-23,
+					"il y a 23 jours"
+				],
+				[
+					-22,
+					"il y a 22 jours"
+				],
+				[
+					-21,
+					"il y a 21 jours"
+				],
+				[
+					-20,
+					"il y a 20 jours"
+				],
+				[
+					-19,
+					"il y a 19 jours"
+				],
+				[
+					-18,
+					"il y a 18 jours"
+				],
+				[
+					-17,
+					"il y a 17 jours"
+				],
+				[
+					-16,
+					"il y a 16 jours"
+				],
+				[
+					-15,
+					"il y a 15 jours"
+				],
+				[
+					-14,
+					"il y a 14 jours"
+				],
+				[
+					-13,
+					"il y a 13 jours"
+				],
+				[
+					-12,
+					"il y a 12 jours"
+				],
+				[
+					-11,
+					"il y a 11 jours"
+				],
+				[
+					-10,
+					"il y a 10 jours"
+				],
+				[
+					-9,
+					"il y a 9 jours"
+				],
+				[
+					-8,
+					"il y a 8 jours"
+				],
+				[
+					-7,
+					"il y a 7 jours"
+				],
+				[
+					-6,
+					"il y a 6 jours"
+				],
+				[
+					-5,
+					"il y a 5 jours"
+				],
+				[
+					-4,
+					"il y a 4 jours"
+				],
+				[
+					-3,
+					"il y a 3 jours"
+				],
+				[
+					-2,
+					"avant-hier"
+				],
+				[
+					-1,
+					"hier"
+				],
+				[
+					0,
+					"aujourd’hui"
+				],
+				[
+					1,
+					"demain"
+				],
+				[
+					2,
+					"après-demain"
+				],
+				[
+					3,
+					"dans 3 jours"
+				],
+				[
+					4,
+					"dans 4 jours"
+				],
+				[
+					5,
+					"dans 5 jours"
+				],
+				[
+					6,
+					"dans 6 jours"
+				],
+				[
+					7,
+					"dans 7 jours"
+				],
+				[
+					8,
+					"dans 8 jours"
+				],
+				[
+					9,
+					"dans 9 jours"
+				],
+				[
+					10,
+					"dans 10 jours"
+				],
+				[
+					11,
+					"dans 11 jours"
+				],
+				[
+					12,
+					"dans 12 jours"
+				],
+				[
+					13,
+					"dans 13 jours"
+				],
+				[
+					14,
+					"dans 14 jours"
+				],
+				[
+					15,
+					"dans 15 jours"
+				],
+				[
+					16,
+					"dans 16 jours"
+				],
+				[
+					17,
+					"dans 17 jours"
+				],
+				[
+					18,
+					"dans 18 jours"
+				],
+				[
+					19,
+					"dans 19 jours"
+				],
+				[
+					20,
+					"dans 20 jours"
+				],
+				[
+					21,
+					"dans 21 jours"
+				],
+				[
+					22,
+					"dans 22 jours"
+				],
+				[
+					23,
+					"dans 23 jours"
+				],
+				[
+					24,
+					"dans 24 jours"
+				],
+				[
+					25,
+					"dans 25 jours"
+				],
+				[
+					26,
+					"dans 26 jours"
+				],
+				[
+					27,
+					"dans 27 jours"
+				],
+				[
+					28,
+					"dans 28 jours"
+				],
+				[
+					29,
+					"dans 29 jours"
+				],
+				[
+					30,
+					"dans 30 jours"
+				],
+				[
+					31,
+					"dans 31 jours"
+				],
+				[
+					32,
+					"dans 32 jours"
+				],
+				[
+					33,
+					"dans 33 jours"
+				],
+				[
+					34,
+					"dans 34 jours"
+				],
+				[
+					35,
+					"dans 35 jours"
+				],
+				[
+					36,
+					"dans 36 jours"
+				],
+				[
+					37,
+					"dans 37 jours"
+				],
+				[
+					38,
+					"dans 38 jours"
+				],
+				[
+					39,
+					"dans 39 jours"
+				],
+				[
+					40,
+					"dans 40 jours"
+				],
+				[
+					41,
+					"dans 41 jours"
+				],
+				[
+					42,
+					"dans 42 jours"
+				],
+				[
+					43,
+					"dans 43 jours"
+				],
+				[
+					44,
+					"dans 44 jours"
+				],
+				[
+					45,
+					"dans 45 jours"
+				],
+				[
+					46,
+					"dans 46 jours"
+				],
+				[
+					47,
+					"dans 47 jours"
+				],
+				[
+					48,
+					"dans 48 jours"
+				],
+				[
+					49,
+					"dans 49 jours"
+				],
+				[
+					50,
+					"dans 50 jours"
+				],
+				[
+					51,
+					"dans 51 jours"
+				],
+				[
+					52,
+					"dans 52 jours"
+				],
+				[
+					53,
+					"dans 53 jours"
+				],
+				[
+					54,
+					"dans 54 jours"
+				],
+				[
+					55,
+					"dans 55 jours"
+				],
+				[
+					56,
+					"dans 56 jours"
+				],
+				[
+					57,
+					"dans 57 jours"
+				],
+				[
+					58,
+					"dans 58 jours"
+				],
+				[
+					59,
+					"dans 59 jours"
+				],
+				[
+					60,
+					"dans 60 jours"
+				],
+				[
+					-1500,
+					"il y a 1 500 jours"
+				],
+				[
+					-1000,
+					"il y a 1 000 jours"
+				],
+				[
+					1000,
+					"dans 1 000 jours"
+				],
+				[
+					1500,
+					"dans 1 500 jours"
+				],
+				[
+					-12345,
+					"il y a 12 345 jours"
+				],
+				[
+					12345,
+					"dans 12 345 jours"
+				]
+			]
+		},
+		"pt": {
+			"minute": [
+				[
+					-60,
+					"há 60 minutos"
+				],
+				[
+					-59,
+					"há 59 minutos"
+				],
+				[
+					-58,
+					"há 58 minutos"
+				],
+				[
+					-57,
+					"há 57 minutos"
+				],
+				[
+					-56,
+					"há 56 minutos"
+				],
+				[
+					-55,
+					"há 55 minutos"
+				],
+				[
+					-54,
+					"há 54 minutos"
+				],
+				[
+					-53,
+					"há 53 minutos"
+				],
+				[
+					-52,
+					"há 52 minutos"
+				],
+				[
+					-51,
+					"há 51 minutos"
+				],
+				[
+					-50,
+					"há 50 minutos"
+				],
+				[
+					-49,
+					"há 49 minutos"
+				],
+				[
+					-48,
+					"há 48 minutos"
+				],
+				[
+					-47,
+					"há 47 minutos"
+				],
+				[
+					-46,
+					"há 46 minutos"
+				],
+				[
+					-45,
+					"há 45 minutos"
+				],
+				[
+					-44,
+					"há 44 minutos"
+				],
+				[
+					-43,
+					"há 43 minutos"
+				],
+				[
+					-42,
+					"há 42 minutos"
+				],
+				[
+					-41,
+					"há 41 minutos"
+				],
+				[
+					-40,
+					"há 40 minutos"
+				],
+				[
+					-39,
+					"há 39 minutos"
+				],
+				[
+					-38,
+					"há 38 minutos"
+				],
+				[
+					-37,
+					"há 37 minutos"
+				],
+				[
+					-36,
+					"há 36 minutos"
+				],
+				[
+					-35,
+					"há 35 minutos"
+				],
+				[
+					-34,
+					"há 34 minutos"
+				],
+				[
+					-33,
+					"há 33 minutos"
+				],
+				[
+					-32,
+					"há 32 minutos"
+				],
+				[
+					-31,
+					"há 31 minutos"
+				],
+				[
+					-30,
+					"há 30 minutos"
+				],
+				[
+					-29,
+					"há 29 minutos"
+				],
+				[
+					-28,
+					"há 28 minutos"
+				],
+				[
+					-27,
+					"há 27 minutos"
+				],
+				[
+					-26,
+					"há 26 minutos"
+				],
+				[
+					-25,
+					"há 25 minutos"
+				],
+				[
+					-24,
+					"há 24 minutos"
+				],
+				[
+					-23,
+					"há 23 minutos"
+				],
+				[
+					-22,
+					"há 22 minutos"
+				],
+				[
+					-21,
+					"há 21 minutos"
+				],
+				[
+					-20,
+					"há 20 minutos"
+				],
+				[
+					-19,
+					"há 19 minutos"
+				],
+				[
+					-18,
+					"há 18 minutos"
+				],
+				[
+					-17,
+					"há 17 minutos"
+				],
+				[
+					-16,
+					"há 16 minutos"
+				],
+				[
+					-15,
+					"há 15 minutos"
+				],
+				[
+					-14,
+					"há 14 minutos"
+				],
+				[
+					-13,
+					"há 13 minutos"
+				],
+				[
+					-12,
+					"há 12 minutos"
+				],
+				[
+					-11,
+					"há 11 minutos"
+				],
+				[
+					-10,
+					"há 10 minutos"
+				],
+				[
+					-9,
+					"há 9 minutos"
+				],
+				[
+					-8,
+					"há 8 minutos"
+				],
+				[
+					-7,
+					"há 7 minutos"
+				],
+				[
+					-6,
+					"há 6 minutos"
+				],
+				[
+					-5,
+					"há 5 minutos"
+				],
+				[
+					-4,
+					"há 4 minutos"
+				],
+				[
+					-3,
+					"há 3 minutos"
+				],
+				[
+					-2,
+					"há 2 minutos"
+				],
+				[
+					-1,
+					"há 1 minuto"
+				],
+				[
+					0,
+					"este minuto"
+				],
+				[
+					1,
+					"dentro de 1 minuto"
+				],
+				[
+					2,
+					"dentro de 2 minutos"
+				],
+				[
+					3,
+					"dentro de 3 minutos"
+				],
+				[
+					4,
+					"dentro de 4 minutos"
+				],
+				[
+					5,
+					"dentro de 5 minutos"
+				],
+				[
+					6,
+					"dentro de 6 minutos"
+				],
+				[
+					7,
+					"dentro de 7 minutos"
+				],
+				[
+					8,
+					"dentro de 8 minutos"
+				],
+				[
+					9,
+					"dentro de 9 minutos"
+				],
+				[
+					10,
+					"dentro de 10 minutos"
+				],
+				[
+					11,
+					"dentro de 11 minutos"
+				],
+				[
+					12,
+					"dentro de 12 minutos"
+				],
+				[
+					13,
+					"dentro de 13 minutos"
+				],
+				[
+					14,
+					"dentro de 14 minutos"
+				],
+				[
+					15,
+					"dentro de 15 minutos"
+				],
+				[
+					16,
+					"dentro de 16 minutos"
+				],
+				[
+					17,
+					"dentro de 17 minutos"
+				],
+				[
+					18,
+					"dentro de 18 minutos"
+				],
+				[
+					19,
+					"dentro de 19 minutos"
+				],
+				[
+					20,
+					"dentro de 20 minutos"
+				],
+				[
+					21,
+					"dentro de 21 minutos"
+				],
+				[
+					22,
+					"dentro de 22 minutos"
+				],
+				[
+					23,
+					"dentro de 23 minutos"
+				],
+				[
+					24,
+					"dentro de 24 minutos"
+				],
+				[
+					25,
+					"dentro de 25 minutos"
+				],
+				[
+					26,
+					"dentro de 26 minutos"
+				],
+				[
+					27,
+					"dentro de 27 minutos"
+				],
+				[
+					28,
+					"dentro de 28 minutos"
+				],
+				[
+					29,
+					"dentro de 29 minutos"
+				],
+				[
+					30,
+					"dentro de 30 minutos"
+				],
+				[
+					31,
+					"dentro de 31 minutos"
+				],
+				[
+					32,
+					"dentro de 32 minutos"
+				],
+				[
+					33,
+					"dentro de 33 minutos"
+				],
+				[
+					34,
+					"dentro de 34 minutos"
+				],
+				[
+					35,
+					"dentro de 35 minutos"
+				],
+				[
+					36,
+					"dentro de 36 minutos"
+				],
+				[
+					37,
+					"dentro de 37 minutos"
+				],
+				[
+					38,
+					"dentro de 38 minutos"
+				],
+				[
+					39,
+					"dentro de 39 minutos"
+				],
+				[
+					40,
+					"dentro de 40 minutos"
+				],
+				[
+					41,
+					"dentro de 41 minutos"
+				],
+				[
+					42,
+					"dentro de 42 minutos"
+				],
+				[
+					43,
+					"dentro de 43 minutos"
+				],
+				[
+					44,
+					"dentro de 44 minutos"
+				],
+				[
+					45,
+					"dentro de 45 minutos"
+				],
+				[
+					46,
+					"dentro de 46 minutos"
+				],
+				[
+					47,
+					"dentro de 47 minutos"
+				],
+				[
+					48,
+					"dentro de 48 minutos"
+				],
+				[
+					49,
+					"dentro de 49 minutos"
+				],
+				[
+					50,
+					"dentro de 50 minutos"
+				],
+				[
+					51,
+					"dentro de 51 minutos"
+				],
+				[
+					52,
+					"dentro de 52 minutos"
+				],
+				[
+					53,
+					"dentro de 53 minutos"
+				],
+				[
+					54,
+					"dentro de 54 minutos"
+				],
+				[
+					55,
+					"dentro de 55 minutos"
+				],
+				[
+					56,
+					"dentro de 56 minutos"
+				],
+				[
+					57,
+					"dentro de 57 minutos"
+				],
+				[
+					58,
+					"dentro de 58 minutos"
+				],
+				[
+					59,
+					"dentro de 59 minutos"
+				],
+				[
+					60,
+					"dentro de 60 minutos"
+				],
+				[
+					-1500,
+					"há 1500 minutos"
+				],
+				[
+					-1000,
+					"há 1000 minutos"
+				],
+				[
+					1000,
+					"dentro de 1000 minutos"
+				],
+				[
+					1500,
+					"dentro de 1500 minutos"
+				],
+				[
+					-12345,
+					"há 12 345 minutos"
+				],
+				[
+					12345,
+					"dentro de 12 345 minutos"
+				]
+			],
+			"hour": [
+				[
+					-60,
+					"há 60 horas"
+				],
+				[
+					-59,
+					"há 59 horas"
+				],
+				[
+					-58,
+					"há 58 horas"
+				],
+				[
+					-57,
+					"há 57 horas"
+				],
+				[
+					-56,
+					"há 56 horas"
+				],
+				[
+					-55,
+					"há 55 horas"
+				],
+				[
+					-54,
+					"há 54 horas"
+				],
+				[
+					-53,
+					"há 53 horas"
+				],
+				[
+					-52,
+					"há 52 horas"
+				],
+				[
+					-51,
+					"há 51 horas"
+				],
+				[
+					-50,
+					"há 50 horas"
+				],
+				[
+					-49,
+					"há 49 horas"
+				],
+				[
+					-48,
+					"há 48 horas"
+				],
+				[
+					-47,
+					"há 47 horas"
+				],
+				[
+					-46,
+					"há 46 horas"
+				],
+				[
+					-45,
+					"há 45 horas"
+				],
+				[
+					-44,
+					"há 44 horas"
+				],
+				[
+					-43,
+					"há 43 horas"
+				],
+				[
+					-42,
+					"há 42 horas"
+				],
+				[
+					-41,
+					"há 41 horas"
+				],
+				[
+					-40,
+					"há 40 horas"
+				],
+				[
+					-39,
+					"há 39 horas"
+				],
+				[
+					-38,
+					"há 38 horas"
+				],
+				[
+					-37,
+					"há 37 horas"
+				],
+				[
+					-36,
+					"há 36 horas"
+				],
+				[
+					-35,
+					"há 35 horas"
+				],
+				[
+					-34,
+					"há 34 horas"
+				],
+				[
+					-33,
+					"há 33 horas"
+				],
+				[
+					-32,
+					"há 32 horas"
+				],
+				[
+					-31,
+					"há 31 horas"
+				],
+				[
+					-30,
+					"há 30 horas"
+				],
+				[
+					-29,
+					"há 29 horas"
+				],
+				[
+					-28,
+					"há 28 horas"
+				],
+				[
+					-27,
+					"há 27 horas"
+				],
+				[
+					-26,
+					"há 26 horas"
+				],
+				[
+					-25,
+					"há 25 horas"
+				],
+				[
+					-24,
+					"há 24 horas"
+				],
+				[
+					-23,
+					"há 23 horas"
+				],
+				[
+					-22,
+					"há 22 horas"
+				],
+				[
+					-21,
+					"há 21 horas"
+				],
+				[
+					-20,
+					"há 20 horas"
+				],
+				[
+					-19,
+					"há 19 horas"
+				],
+				[
+					-18,
+					"há 18 horas"
+				],
+				[
+					-17,
+					"há 17 horas"
+				],
+				[
+					-16,
+					"há 16 horas"
+				],
+				[
+					-15,
+					"há 15 horas"
+				],
+				[
+					-14,
+					"há 14 horas"
+				],
+				[
+					-13,
+					"há 13 horas"
+				],
+				[
+					-12,
+					"há 12 horas"
+				],
+				[
+					-11,
+					"há 11 horas"
+				],
+				[
+					-10,
+					"há 10 horas"
+				],
+				[
+					-9,
+					"há 9 horas"
+				],
+				[
+					-8,
+					"há 8 horas"
+				],
+				[
+					-7,
+					"há 7 horas"
+				],
+				[
+					-6,
+					"há 6 horas"
+				],
+				[
+					-5,
+					"há 5 horas"
+				],
+				[
+					-4,
+					"há 4 horas"
+				],
+				[
+					-3,
+					"há 3 horas"
+				],
+				[
+					-2,
+					"há 2 horas"
+				],
+				[
+					-1,
+					"há 1 hora"
+				],
+				[
+					0,
+					"esta hora"
+				],
+				[
+					1,
+					"dentro de 1 hora"
+				],
+				[
+					2,
+					"dentro de 2 horas"
+				],
+				[
+					3,
+					"dentro de 3 horas"
+				],
+				[
+					4,
+					"dentro de 4 horas"
+				],
+				[
+					5,
+					"dentro de 5 horas"
+				],
+				[
+					6,
+					"dentro de 6 horas"
+				],
+				[
+					7,
+					"dentro de 7 horas"
+				],
+				[
+					8,
+					"dentro de 8 horas"
+				],
+				[
+					9,
+					"dentro de 9 horas"
+				],
+				[
+					10,
+					"dentro de 10 horas"
+				],
+				[
+					11,
+					"dentro de 11 horas"
+				],
+				[
+					12,
+					"dentro de 12 horas"
+				],
+				[
+					13,
+					"dentro de 13 horas"
+				],
+				[
+					14,
+					"dentro de 14 horas"
+				],
+				[
+					15,
+					"dentro de 15 horas"
+				],
+				[
+					16,
+					"dentro de 16 horas"
+				],
+				[
+					17,
+					"dentro de 17 horas"
+				],
+				[
+					18,
+					"dentro de 18 horas"
+				],
+				[
+					19,
+					"dentro de 19 horas"
+				],
+				[
+					20,
+					"dentro de 20 horas"
+				],
+				[
+					21,
+					"dentro de 21 horas"
+				],
+				[
+					22,
+					"dentro de 22 horas"
+				],
+				[
+					23,
+					"dentro de 23 horas"
+				],
+				[
+					24,
+					"dentro de 24 horas"
+				],
+				[
+					25,
+					"dentro de 25 horas"
+				],
+				[
+					26,
+					"dentro de 26 horas"
+				],
+				[
+					27,
+					"dentro de 27 horas"
+				],
+				[
+					28,
+					"dentro de 28 horas"
+				],
+				[
+					29,
+					"dentro de 29 horas"
+				],
+				[
+					30,
+					"dentro de 30 horas"
+				],
+				[
+					31,
+					"dentro de 31 horas"
+				],
+				[
+					32,
+					"dentro de 32 horas"
+				],
+				[
+					33,
+					"dentro de 33 horas"
+				],
+				[
+					34,
+					"dentro de 34 horas"
+				],
+				[
+					35,
+					"dentro de 35 horas"
+				],
+				[
+					36,
+					"dentro de 36 horas"
+				],
+				[
+					37,
+					"dentro de 37 horas"
+				],
+				[
+					38,
+					"dentro de 38 horas"
+				],
+				[
+					39,
+					"dentro de 39 horas"
+				],
+				[
+					40,
+					"dentro de 40 horas"
+				],
+				[
+					41,
+					"dentro de 41 horas"
+				],
+				[
+					42,
+					"dentro de 42 horas"
+				],
+				[
+					43,
+					"dentro de 43 horas"
+				],
+				[
+					44,
+					"dentro de 44 horas"
+				],
+				[
+					45,
+					"dentro de 45 horas"
+				],
+				[
+					46,
+					"dentro de 46 horas"
+				],
+				[
+					47,
+					"dentro de 47 horas"
+				],
+				[
+					48,
+					"dentro de 48 horas"
+				],
+				[
+					49,
+					"dentro de 49 horas"
+				],
+				[
+					50,
+					"dentro de 50 horas"
+				],
+				[
+					51,
+					"dentro de 51 horas"
+				],
+				[
+					52,
+					"dentro de 52 horas"
+				],
+				[
+					53,
+					"dentro de 53 horas"
+				],
+				[
+					54,
+					"dentro de 54 horas"
+				],
+				[
+					55,
+					"dentro de 55 horas"
+				],
+				[
+					56,
+					"dentro de 56 horas"
+				],
+				[
+					57,
+					"dentro de 57 horas"
+				],
+				[
+					58,
+					"dentro de 58 horas"
+				],
+				[
+					59,
+					"dentro de 59 horas"
+				],
+				[
+					60,
+					"dentro de 60 horas"
+				],
+				[
+					-1500,
+					"há 1500 horas"
+				],
+				[
+					-1000,
+					"há 1000 horas"
+				],
+				[
+					1000,
+					"dentro de 1000 horas"
+				],
+				[
+					1500,
+					"dentro de 1500 horas"
+				],
+				[
+					-12345,
+					"há 12 345 horas"
+				],
+				[
+					12345,
+					"dentro de 12 345 horas"
+				]
+			],
+			"day": [
+				[
+					-60,
+					"há 60 dias"
+				],
+				[
+					-59,
+					"há 59 dias"
+				],
+				[
+					-58,
+					"há 58 dias"
+				],
+				[
+					-57,
+					"há 57 dias"
+				],
+				[
+					-56,
+					"há 56 dias"
+				],
+				[
+					-55,
+					"há 55 dias"
+				],
+				[
+					-54,
+					"há 54 dias"
+				],
+				[
+					-53,
+					"há 53 dias"
+				],
+				[
+					-52,
+					"há 52 dias"
+				],
+				[
+					-51,
+					"há 51 dias"
+				],
+				[
+					-50,
+					"há 50 dias"
+				],
+				[
+					-49,
+					"há 49 dias"
+				],
+				[
+					-48,
+					"há 48 dias"
+				],
+				[
+					-47,
+					"há 47 dias"
+				],
+				[
+					-46,
+					"há 46 dias"
+				],
+				[
+					-45,
+					"há 45 dias"
+				],
+				[
+					-44,
+					"há 44 dias"
+				],
+				[
+					-43,
+					"há 43 dias"
+				],
+				[
+					-42,
+					"há 42 dias"
+				],
+				[
+					-41,
+					"há 41 dias"
+				],
+				[
+					-40,
+					"há 40 dias"
+				],
+				[
+					-39,
+					"há 39 dias"
+				],
+				[
+					-38,
+					"há 38 dias"
+				],
+				[
+					-37,
+					"há 37 dias"
+				],
+				[
+					-36,
+					"há 36 dias"
+				],
+				[
+					-35,
+					"há 35 dias"
+				],
+				[
+					-34,
+					"há 34 dias"
+				],
+				[
+					-33,
+					"há 33 dias"
+				],
+				[
+					-32,
+					"há 32 dias"
+				],
+				[
+					-31,
+					"há 31 dias"
+				],
+				[
+					-30,
+					"há 30 dias"
+				],
+				[
+					-29,
+					"há 29 dias"
+				],
+				[
+					-28,
+					"há 28 dias"
+				],
+				[
+					-27,
+					"há 27 dias"
+				],
+				[
+					-26,
+					"há 26 dias"
+				],
+				[
+					-25,
+					"há 25 dias"
+				],
+				[
+					-24,
+					"há 24 dias"
+				],
+				[
+					-23,
+					"há 23 dias"
+				],
+				[
+					-22,
+					"há 22 dias"
+				],
+				[
+					-21,
+					"há 21 dias"
+				],
+				[
+					-20,
+					"há 20 dias"
+				],
+				[
+					-19,
+					"há 19 dias"
+				],
+				[
+					-18,
+					"há 18 dias"
+				],
+				[
+					-17,
+					"há 17 dias"
+				],
+				[
+					-16,
+					"há 16 dias"
+				],
+				[
+					-15,
+					"há 15 dias"
+				],
+				[
+					-14,
+					"há 14 dias"
+				],
+				[
+					-13,
+					"há 13 dias"
+				],
+				[
+					-12,
+					"há 12 dias"
+				],
+				[
+					-11,
+					"há 11 dias"
+				],
+				[
+					-10,
+					"há 10 dias"
+				],
+				[
+					-9,
+					"há 9 dias"
+				],
+				[
+					-8,
+					"há 8 dias"
+				],
+				[
+					-7,
+					"há 7 dias"
+				],
+				[
+					-6,
+					"há 6 dias"
+				],
+				[
+					-5,
+					"há 5 dias"
+				],
+				[
+					-4,
+					"há 4 dias"
+				],
+				[
+					-3,
+					"há 3 dias"
+				],
+				[
+					-2,
+					"anteontem"
+				],
+				[
+					-1,
+					"ontem"
+				],
+				[
+					0,
+					"hoje"
+				],
+				[
+					1,
+					"amanhã"
+				],
+				[
+					2,
+					"depois de amanhã"
+				],
+				[
+					3,
+					"dentro de 3 dias"
+				],
+				[
+					4,
+					"dentro de 4 dias"
+				],
+				[
+					5,
+					"dentro de 5 dias"
+				],
+				[
+					6,
+					"dentro de 6 dias"
+				],
+				[
+					7,
+					"dentro de 7 dias"
+				],
+				[
+					8,
+					"dentro de 8 dias"
+				],
+				[
+					9,
+					"dentro de 9 dias"
+				],
+				[
+					10,
+					"dentro de 10 dias"
+				],
+				[
+					11,
+					"dentro de 11 dias"
+				],
+				[
+					12,
+					"dentro de 12 dias"
+				],
+				[
+					13,
+					"dentro de 13 dias"
+				],
+				[
+					14,
+					"dentro de 14 dias"
+				],
+				[
+					15,
+					"dentro de 15 dias"
+				],
+				[
+					16,
+					"dentro de 16 dias"
+				],
+				[
+					17,
+					"dentro de 17 dias"
+				],
+				[
+					18,
+					"dentro de 18 dias"
+				],
+				[
+					19,
+					"dentro de 19 dias"
+				],
+				[
+					20,
+					"dentro de 20 dias"
+				],
+				[
+					21,
+					"dentro de 21 dias"
+				],
+				[
+					22,
+					"dentro de 22 dias"
+				],
+				[
+					23,
+					"dentro de 23 dias"
+				],
+				[
+					24,
+					"dentro de 24 dias"
+				],
+				[
+					25,
+					"dentro de 25 dias"
+				],
+				[
+					26,
+					"dentro de 26 dias"
+				],
+				[
+					27,
+					"dentro de 27 dias"
+				],
+				[
+					28,
+					"dentro de 28 dias"
+				],
+				[
+					29,
+					"dentro de 29 dias"
+				],
+				[
+					30,
+					"dentro de 30 dias"
+				],
+				[
+					31,
+					"dentro de 31 dias"
+				],
+				[
+					32,
+					"dentro de 32 dias"
+				],
+				[
+					33,
+					"dentro de 33 dias"
+				],
+				[
+					34,
+					"dentro de 34 dias"
+				],
+				[
+					35,
+					"dentro de 35 dias"
+				],
+				[
+					36,
+					"dentro de 36 dias"
+				],
+				[
+					37,
+					"dentro de 37 dias"
+				],
+				[
+					38,
+					"dentro de 38 dias"
+				],
+				[
+					39,
+					"dentro de 39 dias"
+				],
+				[
+					40,
+					"dentro de 40 dias"
+				],
+				[
+					41,
+					"dentro de 41 dias"
+				],
+				[
+					42,
+					"dentro de 42 dias"
+				],
+				[
+					43,
+					"dentro de 43 dias"
+				],
+				[
+					44,
+					"dentro de 44 dias"
+				],
+				[
+					45,
+					"dentro de 45 dias"
+				],
+				[
+					46,
+					"dentro de 46 dias"
+				],
+				[
+					47,
+					"dentro de 47 dias"
+				],
+				[
+					48,
+					"dentro de 48 dias"
+				],
+				[
+					49,
+					"dentro de 49 dias"
+				],
+				[
+					50,
+					"dentro de 50 dias"
+				],
+				[
+					51,
+					"dentro de 51 dias"
+				],
+				[
+					52,
+					"dentro de 52 dias"
+				],
+				[
+					53,
+					"dentro de 53 dias"
+				],
+				[
+					54,
+					"dentro de 54 dias"
+				],
+				[
+					55,
+					"dentro de 55 dias"
+				],
+				[
+					56,
+					"dentro de 56 dias"
+				],
+				[
+					57,
+					"dentro de 57 dias"
+				],
+				[
+					58,
+					"dentro de 58 dias"
+				],
+				[
+					59,
+					"dentro de 59 dias"
+				],
+				[
+					60,
+					"dentro de 60 dias"
+				],
+				[
+					-1500,
+					"há 1500 dias"
+				],
+				[
+					-1000,
+					"há 1000 dias"
+				],
+				[
+					1000,
+					"dentro de 1000 dias"
+				],
+				[
+					1500,
+					"dentro de 1500 dias"
+				],
+				[
+					-12345,
+					"há 12 345 dias"
+				],
+				[
+					12345,
+					"dentro de 12 345 dias"
+				]
+			]
+		}
+	}
+}

@@ -538,3 +538,80 @@ async fn an_outdated_client_is_flagged_once() {
     ));
     assert!(rig.events.try_recv().is_err());
 }
+
+const DOMAIN_DETAIL: &str = r#"{"domain":{"id":"d1","workspaceId":"w1","domain":"calloway.test","status":"owned","addressCount":0,"createdAt":"x","updatedAt":"x","ownershipVerifiedAt":"2026-12-01T10:00:00Z","lastError":"dkim_missing","actionableStage":"sending","check":{"stage":"sending","state":"running","startedAt":"2026-12-01T10:00:00Z","deadlineAt":"2026-12-03T10:00:00Z","attempts":2,"lastCheckedAt":null,"nextCheckAt":"2026-12-01T10:05:00Z","result":"spf_mismatch"}},"records":[{"kind":"dkim","phase":"sending","type":"CNAME","host":"a._domainkey.calloway.test","value":"a.dkim.thelemail.test","required":true,"status":"missing","verifiedAt":null},{"kind":"wkd","phase":"sending","type":"CNAME","host":"openpgpkey.calloway.test","value":"wkd.thelemail.test","required":false,"status":"ok","verifiedAt":"2026-12-01T10:00:00Z"}]}"#;
+
+#[tokio::test]
+async fn a_new_domain_is_posted_to_its_workspace() {
+    let rig = Rig::new(|_, _| json("201 Created", DOMAIN_DETAIL))
+        .await
+        .signed_in("t");
+    let made = domains::create(rig.api(), ACCOUNT, "w 1", "calloway.test")
+        .await
+        .expect("created");
+    let seen = &rig.stub.requests()[0];
+    assert_eq!(seen.method, "POST");
+    assert_eq!(seen.path, "/v1/workspaces/w+1/domains");
+    assert_eq!(seen.body, r#"{"domain":"calloway.test"}"#);
+    assert_eq!(made.domain.id, "d1");
+    assert_eq!(
+        made.domain.actionable_stage,
+        Some(domains::CheckStage::Sending)
+    );
+    assert_eq!(
+        made.domain.last_error,
+        Some(domains::CheckResult::DkimMissing)
+    );
+    let check = made.domain.check.expect("check");
+    assert_eq!(check.result, Some(domains::CheckResult::SpfMismatch));
+    assert_eq!(check.next_check_at.as_deref(), Some("2026-12-01T10:05:00Z"));
+    assert_eq!(check.attempts, 2);
+    assert_eq!(made.records.len(), 2);
+    assert_eq!(made.records[0].record_type, domains::RecordType::Cname);
+    assert_eq!(made.records[0].status, domains::RecordStatus::Missing);
+    assert!(!made.records[1].required);
+}
+
+#[tokio::test]
+async fn a_check_names_its_stage() {
+    let rig = Rig::new(|_, _| json("200 OK", DOMAIN_DETAIL))
+        .await
+        .signed_in("t");
+    domains::start_check(
+        rig.api(),
+        ACCOUNT,
+        "w1",
+        "d1",
+        &domains::CheckStage::Routing,
+    )
+    .await
+    .expect("check");
+    let seen = &rig.stub.requests()[0];
+    assert_eq!(seen.method, "POST");
+    assert_eq!(seen.path, "/v1/workspaces/w1/domains/d1/checks");
+    assert_eq!(seen.body, r#"{"stage":"routing"}"#);
+}
+
+#[tokio::test]
+async fn a_domain_is_read_and_removed_by_id() {
+    let rig = Rig::new(|req, _| {
+        if req.method == "DELETE" {
+            no_content()
+        } else {
+            json("200 OK", DOMAIN_DETAIL)
+        }
+    })
+    .await
+    .signed_in("t");
+    domains::get(rig.api(), ACCOUNT, "w1", "d1")
+        .await
+        .expect("detail");
+    domains::delete(rig.api(), ACCOUNT, "w1", "d1")
+        .await
+        .expect("removed");
+    let seen = rig.stub.requests();
+    assert_eq!(seen[0].method, "GET");
+    assert_eq!(seen[0].path, "/v1/workspaces/w1/domains/d1");
+    assert_eq!(seen[1].method, "DELETE");
+    assert_eq!(seen[1].path, "/v1/workspaces/w1/domains/d1");
+}
