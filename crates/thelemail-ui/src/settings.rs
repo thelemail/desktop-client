@@ -92,6 +92,7 @@ impl RenderOnce for SettingsGroup {
 #[derive(IntoElement)]
 pub struct SettingsCard {
     id: ElementId,
+    danger: bool,
     title: Option<SharedString>,
     badge: Option<AnyElement>,
     rows: Vec<AnyElement>,
@@ -102,11 +103,17 @@ impl SettingsCard {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
+            danger: false,
             title: None,
             badge: None,
             rows: Vec::new(),
             theme: None,
         }
+    }
+
+    pub fn danger(mut self) -> Self {
+        self.danger = true;
+        self
     }
 
     pub fn title(mut self, title: impl Into<SharedString>) -> Self {
@@ -135,6 +142,11 @@ impl RenderOnce for SettingsCard {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
         let border = theme.color(ColorToken::BorderSoft);
+        let (edge, heading) = if self.danger {
+            (ColorToken::Danger100, ColorToken::Danger700)
+        } else {
+            (ColorToken::BorderSoft, ColorToken::FgMuted)
+        };
         let head = (self.title.is_some() || self.badge.is_some()).then(|| {
             div()
                 .flex()
@@ -145,7 +157,7 @@ impl RenderOnce for SettingsCard {
                 .font_family(FONT_SANS.name)
                 .text_size(sized(CARD_HEAD_FONT))
                 .font_weight(FontWeight::SEMIBOLD)
-                .text_color(theme.color(ColorToken::FgMuted))
+                .text_color(theme.color(heading))
                 .children(self.title)
                 .children(self.badge)
         });
@@ -166,7 +178,7 @@ impl RenderOnce for SettingsCard {
                     .flex_col()
                     .bg(theme.color(ColorToken::Surface))
                     .border_1()
-                    .border_color(border)
+                    .border_color(theme.color(edge))
                     .rounded(px(RADIUS_SURFACE))
                     .overflow_hidden()
                     .children(rows),

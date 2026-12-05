@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ElementId, FontFeatures, FontWeight, InteractiveElement, IntoElement, ParentElement,
     RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, px, relative,
@@ -15,6 +16,8 @@ const ROW_GAP: f32 = 7.0;
 const PAD_TOP: f32 = 14.0;
 const PAD_X: f32 = 9.0;
 const PAD_BOTTOM: f32 = 2.0;
+const INSET_PAD_X: f32 = 18.0;
+const INSET_PAD_Y: f32 = 14.0;
 const MARGIN_TOP: f32 = 12.0;
 const GROW: Spec = Spec::new(BASE, EASE);
 const MIB: u64 = 1 << 20;
@@ -49,6 +52,7 @@ pub struct StorageMeter {
     title: SharedString,
     used: u64,
     limit: u64,
+    inset: bool,
     theme: Option<Theme>,
 }
 
@@ -64,8 +68,14 @@ impl StorageMeter {
             title: title.into(),
             used,
             limit,
+            inset: false,
             theme: None,
         }
+    }
+
+    pub fn inset(mut self) -> Self {
+        self.inset = true;
+        self
     }
 
     pub fn theme(mut self, theme: Theme) -> Self {
@@ -105,12 +115,18 @@ impl RenderOnce for StorageMeter {
             .aria_label(self.title.clone())
             .aria_numeric_value(f64::from(fraction * 100.0).round())
             .aria_value(SharedString::from(format!("{used} / {limit}")))
-            .mt(px(MARGIN_TOP))
-            .pt(px(PAD_TOP))
-            .px(px(PAD_X))
-            .pb(px(PAD_BOTTOM))
-            .border_t_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
+            .map(|el| {
+                if self.inset {
+                    el.px(px(INSET_PAD_X)).py(px(INSET_PAD_Y))
+                } else {
+                    el.mt(px(MARGIN_TOP))
+                        .pt(px(PAD_TOP))
+                        .px(px(PAD_X))
+                        .pb(px(PAD_BOTTOM))
+                        .border_t_1()
+                        .border_color(theme.color(ColorToken::BorderSoft))
+                }
+            })
             .child(
                 text(div())
                     .flex()
