@@ -152,6 +152,22 @@ impl RecipientInput {
         cx.notify();
     }
 
+    pub fn relabel(
+        &mut self,
+        label: impl Into<SharedString>,
+        empty_hint: impl Into<SharedString>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let previous = std::mem::replace(&mut self.empty_hint, empty_hint.into());
+        self.label = label.into();
+        if self.hinted == previous {
+            self.hinted = SharedString::default();
+        }
+        self.sync_hint(window, cx);
+        cx.notify();
+    }
+
     fn sync_hint(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let wanted = if self.tokens.is_empty() {
             self.empty_hint.clone()
