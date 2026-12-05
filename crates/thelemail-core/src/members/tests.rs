@@ -283,3 +283,24 @@ fn refusals_read_like_the_web() {
         "http://localhost:5173/invite/tok"
     );
 }
+
+#[test]
+fn delivery_addresses_follow_the_web_shape_check() {
+    for ok in ["jules@gmail.com", "a.b@mail.example.org", "J@X.IO"] {
+        assert!(rules::plausible_delivery(ok), "{ok}");
+    }
+    for bad in [
+        "",
+        "jules",
+        "jules@",
+        "@gmail.com",
+        "jules@gmail",
+        "jules@gmail.c",
+        "jules@gmail.c0m",
+        "ju les@gmail.com",
+        "a@b@c.com",
+        "jules@.com",
+    ] {
+        assert!(!rules::plausible_delivery(bad), "{bad}");
+    }
+}

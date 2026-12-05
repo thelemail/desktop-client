@@ -173,6 +173,20 @@ fn looks_like_email(value: &str) -> bool {
     clean(local) && clean(host) && clean(tld)
 }
 
+pub fn plausible_delivery(value: &str) -> bool {
+    let Some((local, domain)) = value.split_once('@') else {
+        return false;
+    };
+    let plain = |s: &str| !s.is_empty() && !s.contains(|c: char| c == '@' || c.is_whitespace());
+    let Some((host, tld)) = domain.rsplit_once('.') else {
+        return false;
+    };
+    plain(local)
+        && plain(host)
+        && tld.chars().count() >= 2
+        && tld.chars().all(|c| c.is_ascii_alphabetic())
+}
+
 pub fn invite_link(origin: &str, token: &str) -> String {
     format!("{}/invite/{token}", origin.trim_end_matches('/'))
 }
