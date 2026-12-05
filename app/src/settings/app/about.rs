@@ -64,6 +64,7 @@ pub fn view(account_id: &str, cx: &App) -> impl IntoElement {
         status,
         phase,
         notes_open,
+        ..
     }) = updater::snapshot(cx)
     else {
         return page(m::settings_about_desc(), Vec::new(), theme);
