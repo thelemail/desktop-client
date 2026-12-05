@@ -1,6 +1,10 @@
 use thelemail_i18n::m;
 
-use crate::api::billing::{Plan, PlanCode, PricingModel, WorkspaceType};
+use crate::api::ApiError;
+use crate::api::billing::{
+    BillingInterval, BillingProvider, Plan, PlanCode, PricingModel, Subscription, WorkspaceType,
+};
+use crate::register::plans::{eur, tier_name};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InviteMode {
@@ -128,6 +132,97 @@ pub fn free_note(
         return Some(m::settings_plan_free_family_note(seats, domain, storage));
     }
     Some(m::settings_plan_free_note(domain, storage))
+}
+
+pub fn plan_name(kind: Option<&WorkspaceType>, sub: &Subscription, plan: Option<&Plan>) -> String {
+    let code = sub.plan_code.as_ref();
+    match code {
+        None => plan_label(kind, None),
+        Some(c) if is_free_plan(Some(c)) => plan_label(kind, code),
+        Some(PlanCode::Other(raw)) => plan
+            .map(|p| p.display_name.clone())
+            .unwrap_or_else(|| raw.replace('_', " ")),
+        Some(c) => tier_name(c).to_owned(),
+    }
+}
+
+pub fn price_line(plan: Option<&Plan>, sub: &Subscription) -> Option<String> {
+    let plan = plan?;
+    let interval = sub.interval.as_ref()?;
+    if sub.plan_code.as_ref() != Some(&plan.code) {
+        return None;
+    }
+    if matches!(
+        sub.provider,
+        Some(BillingProvider::Apple | BillingProvider::GooglePlay)
+    ) {
+        return None;
+    }
+    let monthly = match interval {
+        BillingInterval::Month => true,
+        BillingInterval::Year => false,
+        BillingInterval::Other(_) => return None,
+    };
+    let cents = if monthly {
+        plan.monthly_amount_cents
+    } else {
+        plan.yearly_amount_cents
+    };
+    if plan.pricing_model == PricingModel::PerMailbox {
+        let seats = sub.seats.unwrap_or(plan.min_seats);
+        let total = eur(cents.saturating_mul(i64::from(seats)));
+        return Some(if monthly {
+            m::settings_account_price_seats_month(u64::from(seats), eur(cents), total)
+        } else {
+            m::settings_account_price_seats_year(u64::from(seats), eur(cents), total)
+        });
+    }
+    Some(if monthly {
+        m::settings_account_price_month(eur(cents))
+    } else {
+        m::settings_account_price_year(eur(cents))
+    })
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StoreStep {
+    pub label: &'static str,
+    pub url: String,
+}
+
+const APPLE_SUBSCRIPTIONS: &str = "https://apps.apple.com/account/subscriptions";
+const PLAY_SUBSCRIPTIONS: &str = "https://play.google.com/store/account/subscriptions";
+const PLAY_PACKAGE: &str = "com.thelemail.mail";
+
+pub fn store_step(sub: &Subscription) -> Option<StoreStep> {
+    match sub.provider.as_ref()? {
+        BillingProvider::Apple => Some(StoreStep {
+            label: "App Store",
+            url: APPLE_SUBSCRIPTIONS.to_owned(),
+        }),
+        BillingProvider::GooglePlay => {
+            let sku = sub.plan_code.as_ref().map_or("", PlanCode::as_str);
+            let url = if sku.is_empty() {
+                PLAY_SUBSCRIPTIONS.to_owned()
+            } else {
+                let sku: String = url::form_urlencoded::byte_serialize(sku.as_bytes()).collect();
+                format!("{PLAY_SUBSCRIPTIONS}?sku={sku}&package={PLAY_PACKAGE}")
+            };
+            Some(StoreStep {
+                label: "Google Play",
+                url,
+            })
+        }
+        _ => None,
+    }
+}
+
+pub fn portal_error(err: &ApiError) -> &'static str {
+    match err {
+        ApiError::Conflict(_) => m::settings_account_portal_store_managed(),
+        ApiError::NotFound(_) => m::settings_account_portal_no_subscription(),
+        _ => m::settings_account_portal_failed(),
+    }
 }
 
 pub fn format_bytes(bytes: u64) -> String {
@@ -323,6 +418,110 @@ mod tests {
         );
         assert_eq!(format_bytes(512), m::lc_bytes_bytes(512));
         assert_eq!(format_bytes(1536), m::lc_bytes_kb("1.5"));
+    }
+
+    fn subscription(code: PlanCode, interval: Option<BillingInterval>) -> Subscription {
+        Subscription {
+            status: crate::api::billing::SubscriptionStatus::Active,
+            entitled: true,
+            plan_code: Some(code),
+            interval,
+            seats: None,
+            current_period_end: None,
+            cancel_at_period_end: false,
+            storage_bytes_used: None,
+            storage_bytes_limit: None,
+            provider: Some(BillingProvider::Stripe),
+            downgrade_eligible: None,
+            pending_plan_code: None,
+            pending_plan_effective_at: None,
+        }
+    }
+
+    #[test]
+    fn the_plan_card_names_and_prices_like_the_web() {
+        set_locale(Locale::En);
+        let family = Some(&WorkspaceType::Family);
+        let mut priced = plan(PricingModel::Flat, Some(6));
+        priced.code = PlanCode::Family;
+        priced.monthly_amount_cents = 900;
+        priced.yearly_amount_cents = 9000;
+        let monthly = subscription(PlanCode::Family, Some(BillingInterval::Month));
+        assert_eq!(
+            plan_name(family, &monthly, Some(&priced)),
+            m::auth_plan_family_name()
+        );
+        assert_eq!(
+            price_line(Some(&priced), &monthly).unwrap(),
+            m::settings_account_price_month("€9")
+        );
+        let yearly = subscription(PlanCode::Family, Some(BillingInterval::Year));
+        assert_eq!(
+            price_line(Some(&priced), &yearly).unwrap(),
+            m::settings_account_price_year("€90")
+        );
+        let mut seats = priced.clone();
+        seats.code = PlanCode::Team;
+        seats.pricing_model = PricingModel::PerMailbox;
+        seats.min_seats = 2;
+        let mut team = subscription(PlanCode::Team, Some(BillingInterval::Month));
+        assert_eq!(
+            price_line(Some(&seats), &team).unwrap(),
+            m::settings_account_price_seats_month(2, "€9", "€18")
+        );
+        team.seats = Some(3);
+        assert_eq!(
+            price_line(Some(&seats), &team).unwrap(),
+            m::settings_account_price_seats_month(3, "€9", "€27")
+        );
+        let mut store = monthly.clone();
+        store.provider = Some(BillingProvider::Apple);
+        assert_eq!(price_line(Some(&priced), &store), None);
+        assert_eq!(price_line(Some(&seats), &monthly), None);
+        assert_eq!(
+            price_line(Some(&priced), &subscription(PlanCode::Family, None)),
+            None
+        );
+
+        let free = subscription(PlanCode::FreeFamily, None);
+        assert_eq!(plan_name(family, &free, None), "Free family");
+        let odd = subscription(PlanCode::Other("legacy_pro".into()), None);
+        assert_eq!(plan_name(family, &odd, None), "legacy pro");
+    }
+
+    #[test]
+    fn store_billed_plans_are_managed_in_their_store() {
+        let mut sub = subscription(PlanCode::Family, None);
+        assert_eq!(store_step(&sub), None);
+        sub.provider = Some(BillingProvider::Apple);
+        assert_eq!(
+            store_step(&sub).unwrap().url,
+            "https://apps.apple.com/account/subscriptions"
+        );
+        sub.provider = Some(BillingProvider::GooglePlay);
+        let play = store_step(&sub).unwrap();
+        assert_eq!(play.label, "Google Play");
+        assert_eq!(
+            play.url,
+            "https://play.google.com/store/account/subscriptions?sku=family&package=com.thelemail.mail"
+        );
+        sub.plan_code = None;
+        assert_eq!(
+            store_step(&sub).unwrap().url,
+            "https://play.google.com/store/account/subscriptions"
+        );
+        assert_eq!(
+            portal_error(&ApiError::Conflict(None)),
+            m::settings_account_portal_store_managed()
+        );
+        assert_eq!(
+            portal_error(&ApiError::NotFound(None)),
+            m::settings_account_portal_no_subscription()
+        );
+        assert_eq!(
+            portal_error(&ApiError::Network),
+            m::settings_account_portal_failed()
+        );
     }
 
     #[test]

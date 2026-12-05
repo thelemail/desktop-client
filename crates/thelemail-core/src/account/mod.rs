@@ -25,6 +25,7 @@ use crate::api::me::{self, Me};
 use crate::{Core, CoreEvent};
 
 pub const DEBOUNCE: Duration = Duration::from_millis(400);
+pub const EXPORT_TOOL_URL: &str = "https://github.com/thelemail/export-tool";
 const CATALOG: &str = "catalog";
 
 #[derive(Default)]
