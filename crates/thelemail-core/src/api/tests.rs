@@ -855,3 +855,79 @@ async fn plan_changes_and_lifecycle_steps_hit_their_routes() {
         assert_eq!((method.as_str(), path.as_str(), body.as_str()), (m, p, b));
     }
 }
+
+#[tokio::test]
+async fn invite_and_confirmation_links_hit_their_routes() {
+    let rig = Rig::new(|seen, _| match seen.path.as_str() {
+        p if p.starts_with("/v1/workspace-invites/preview") => json(
+            "200 OK",
+            r#"{"kind":"join","workspaceName":"Calloways","workspaceType":"family","inviterDisplayName":"Ada","inviteeEmail":"bo@thelemail.test","role":"member","expiresAt":"2026-12-12T00:00:00Z"}"#,
+        ),
+        "/v1/forwarding/confirm" => json("200 OK", r#"{"alreadyConfirmed":true}"#),
+        "/v1/notification-email/confirm" => error("410 Gone", "confirmation_link_expired"),
+        _ => json("200 OK", "{}"),
+    })
+    .await
+    .signed_in("t1");
+    let api = rig.api();
+    let preview = workspaces::preview_invite(api, "a+b/c")
+        .await
+        .expect("preview");
+    assert_eq!(preview.kind, workspaces::InviteKind::Join);
+    assert_eq!(preview.invitee_email, "bo@thelemail.test");
+    workspaces::accept_invite(api, ACCOUNT, "tok")
+        .await
+        .expect("accept");
+    workspaces::register_from_invite(
+        api,
+        &workspaces::InviteRegistration {
+            token: "tok",
+            email: "cy@calloway.test",
+            full_name: "Cy",
+            registration_id: "r",
+            opaque_record: "o",
+            wrapped_master_key: "w",
+            master_key_id: "k",
+            opaque_params_version: 1,
+            public_key: "p",
+            encrypted_private_key: "e",
+        },
+    )
+    .await
+    .expect("register");
+    let forwarding = read_delegations::confirm(api, "f1")
+        .await
+        .expect("forwarding");
+    assert!(forwarding.already_confirmed);
+    let expired = lifecycle::confirm_notification_email(api, "n1")
+        .await
+        .expect_err("expired");
+    assert_eq!(expired.code(), Some(&ErrorCode::ConfirmationLinkExpired));
+    let seen = rig.stub.requests();
+    let routes: Vec<_> = seen
+        .iter()
+        .map(|s| (s.method.as_str(), s.path.as_str(), s.body.as_str()))
+        .collect();
+    assert_eq!(
+        routes,
+        [
+            ("GET", "/v1/workspace-invites/preview?token=a%2Bb%2Fc", ""),
+            ("POST", "/v1/workspace-invites/accept", r#"{"token":"tok"}"#),
+            (
+                "POST",
+                "/v1/workspace-invites/register-and-accept",
+                r#"{"token":"tok","email":"cy@calloway.test","fullName":"Cy","registrationId":"r","opaqueRecord":"o","wrappedMasterKey":"w","masterKeyId":"k","opaqueParamsVersion":1,"publicKey":"p","encryptedPrivateKey":"e"}"#,
+            ),
+            ("POST", "/v1/forwarding/confirm", r#"{"token":"f1"}"#),
+            (
+                "POST",
+                "/v1/notification-email/confirm",
+                r#"{"token":"n1"}"#
+            ),
+        ]
+    );
+    for public in [&seen[0], &seen[2], &seen[3], &seen[4]] {
+        assert_eq!(public.header("authorization"), None);
+    }
+    assert_eq!(bearer(&seen[1]), "Bearer t1");
+}

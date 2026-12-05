@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use super::lifecycle::{ConfirmRequest, Confirmation};
 use super::wire::segment;
 use super::{Api, ApiError, Call};
 
@@ -209,4 +210,9 @@ pub async fn resend_confirmation(
         Call::post(item(address_id, id, "resend-confirmation")),
     )
     .await
+}
+
+pub async fn confirm(api: Api<'_>, token: &str) -> Result<Confirmation, ApiError> {
+    api.public(Call::post("/v1/forwarding/confirm").json(&ConfirmRequest { token }))
+        .await
 }

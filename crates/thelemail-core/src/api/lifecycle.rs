@@ -42,3 +42,23 @@ pub async fn set_notification_email(
     )
     .await
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Confirmation {
+    #[serde(default)]
+    pub already_confirmed: bool,
+}
+
+#[derive(Serialize)]
+pub(crate) struct ConfirmRequest<'a> {
+    pub(crate) token: &'a str,
+}
+
+pub async fn confirm_notification_email(
+    api: Api<'_>,
+    token: &str,
+) -> Result<Confirmation, ApiError> {
+    api.public(Call::post("/v1/notification-email/confirm").json(&ConfirmRequest { token }))
+        .await
+}
