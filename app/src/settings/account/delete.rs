@@ -214,7 +214,9 @@ impl DeleteCeremony {
     fn go(&mut self, step: usize, window: &mut Window, cx: &mut Context<Self>) {
         self.step = step;
         self.error = None;
-        if step == 2 {
+        if step == 1 {
+            self.confirm.update(cx, |s, cx| s.focus(window, cx));
+        } else if step == 2 {
             let state = self.password.read(cx).state().clone();
             state.update(cx, |s, cx| s.focus(window, cx));
         }

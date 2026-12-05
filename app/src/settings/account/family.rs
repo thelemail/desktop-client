@@ -162,17 +162,26 @@ impl FamilyInvite {
             .unwrap_or_default();
         let total = seat_limit(billing(cx, &self.account_id).as_ref());
         let used = ws.as_ref().map_or(0, |ws| ws.seats_used());
-        let remain = total.map_or(0, |t| i64::from(t) - i64::from(used)) - 1;
         let problem = self.problem(cx);
-        let seats = format!(
-            "{} {}",
-            if remain >= 0 {
-                m::settings_ceremony_family_invite_seat_remain(remain.unsigned_abs())
-            } else {
-                m::settings_ceremony_family_invite_seat_none_remain().to_owned()
-            },
-            m::settings_ceremony_family_invite_not_charged()
-        );
+        let seats = total.map(|total| {
+            let remain = i64::from(total) - i64::from(used) - 1;
+            let note = format!(
+                "{} {}",
+                if remain >= 0 {
+                    m::settings_ceremony_family_invite_seat_remain(remain.unsigned_abs())
+                } else {
+                    m::settings_ceremony_family_invite_seat_none_remain().to_owned()
+                },
+                m::settings_ceremony_family_invite_not_charged()
+            );
+            callout(
+                IconName::Users,
+                true,
+                m::settings_ceremony_family_invite_seat_uses(total.to_string()),
+                note,
+                theme,
+            )
+        });
         pane()
             .child(
                 text(13.5, ColorToken::Fg, theme).child(m::settings_ceremony_family_invite_lede()),
@@ -213,15 +222,7 @@ impl FamilyInvite {
                     .text(self.error.clone().unwrap_or_default())
                     .theme(theme),
             )
-            .child(callout(
-                IconName::Users,
-                true,
-                m::settings_ceremony_family_invite_seat_uses(
-                    total.map(|t| t.to_string()).unwrap_or_default(),
-                ),
-                seats,
-                theme,
-            ))
+            .children(seats)
             .into_any_element()
     }
 
