@@ -504,9 +504,19 @@ impl Wizard {
             .gap(px(10.0))
             .py(px(14.0))
             .child(
-                Icon::hidden(IconName::CircleCheck)
-                    .size(34.0)
-                    .color(theme.color(ColorToken::Success500)),
+                div()
+                    .flex_none()
+                    .size(px(48.0))
+                    .rounded(px(RADIUS_PILL))
+                    .bg(theme.color(ColorToken::Success100))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(
+                        Icon::hidden(IconName::Check)
+                            .size(24.0)
+                            .color(theme.color(ColorToken::Success700)),
+                    ),
             )
             .child(
                 div()
