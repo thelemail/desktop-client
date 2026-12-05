@@ -10,7 +10,7 @@ use crate::opaque_server::Server;
 use crate::stub::{ACCOUNT, Seen, Stub, error, json as reply};
 
 const EMAIL: &str = "nora@thelemail.test";
-const PASSWORD: &str = "a long and sturdy passphrase";
+pub(crate) const PASSWORD: &str = "a long and sturdy passphrase";
 const OTHER: &str = "9d9d9d9d-9d9d-4d9d-8d9d-9d9d9d9d9d9d";
 
 struct Registered {
@@ -80,13 +80,13 @@ fn me() -> String {
     .to_string()
 }
 
-fn body(seen: &Seen) -> Value {
+pub(crate) fn body(seen: &Seen) -> Value {
     serde_json::from_str(&seen.body).unwrap_or(Value::Null)
 }
 
-struct Fixture {
-    core: Arc<Core>,
-    stub: Stub,
+pub(crate) struct Fixture {
+    pub(crate) core: Arc<Core>,
+    pub(crate) stub: Stub,
     _server: Arc<Server>,
 }
 
@@ -122,7 +122,7 @@ async fn fixture_with(
             }
             "/v1/auth/login/complete" => reply("200 OK", &granted),
             "/v1/me" => reply("200 OK", &me()),
-            "/v1/auth/step-up/opaque/init" => {
+            "/v1/auth/step-up/opaque/init" | "/v1/me/deletion/opaque/init" => {
                 let ke2 = answering.ask(json!({
                     "op": "login", "accountId": ACCOUNT, "message": body(seen)["ke1"],
                     "record": record, "recovery": false
@@ -133,6 +133,10 @@ async fn fixture_with(
                 )
             }
             "/v1/auth/step-up/opaque/confirm" => crate::stub::refreshed("stepped"),
+            "/v1/me/deletion/opaque/confirm" => reply(
+                "200 OK",
+                r#"{"requestedAt":"2026-12-05T10:00:00Z","purgeAt":"2027-01-04T10:00:00Z"}"#,
+            ),
             _ => error("404 Not Found", "not_found"),
         }
     })
@@ -147,7 +151,7 @@ async fn fixture_with(
     }
 }
 
-async fn fixture(
+pub(crate) async fn fixture(
     extra: impl Fn(&Seen, usize, &str) -> Option<String> + Send + Sync + 'static,
 ) -> Fixture {
     fixture_with(None, extra).await
@@ -180,7 +184,7 @@ fn unlocked(core: &Core) -> bool {
         .any(|a| a.account_id == ACCOUNT && a.unlocked)
 }
 
-fn last(stub: &Stub, path: &str) -> Seen {
+pub(crate) fn last(stub: &Stub, path: &str) -> Seen {
     stub.requests()
         .into_iter()
         .rev()
@@ -462,7 +466,7 @@ async fn a_dropped_challenge_releases_the_keystore_operation() {
     assert!(!unlocked(&f.core));
 }
 
-async fn signed_in(f: &Fixture) {
+pub(crate) async fn signed_in(f: &Fixture) {
     assert!(matches!(
         run(&f.core, PASSWORD, None).await,
         Ok(Outcome::SignedIn(_))

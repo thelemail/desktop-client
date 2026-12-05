@@ -615,3 +615,157 @@ async fn a_domain_is_read_and_removed_by_id() {
     assert_eq!(seen[1].method, "DELETE");
     assert_eq!(seen[1].path, "/v1/workspaces/w1/domains/d1");
 }
+
+const ISSUED: &str = r#"{"invite":{"id":"i1","workspaceId":"w1","kind":"provision","customDomainId":"d1","email":"ada@calloway.test","role":"admin","createdAt":"x","expiresAt":"2026-12-12T10:00:00Z","deliverTo":"ada@elsewhere.test"},"token":"tok"}"#;
+
+const INVITES: &str = r#"{"invites":[{"id":"i1","workspaceId":"w1","kind":"join","inviteeAccountId":"a2","email":"bo@thelemail.test","role":"member","createdAt":"x","expiresAt":"2026-12-12T10:00:00Z"}]}"#;
+
+#[tokio::test]
+async fn a_domain_invite_posts_the_mailbox_it_provisions() {
+    let rig = Rig::new(|_, _| json("201 Created", ISSUED))
+        .await
+        .signed_in("t");
+    let input = workspaces::DomainInvite {
+        custom_domain_id: "d1",
+        local_part: "ada",
+        role: &workspaces::MemberRole::Admin,
+        deliver_to: Some("ada@elsewhere.test"),
+    };
+    let issued = workspaces::invite(rig.api(), ACCOUNT, "w1", &input)
+        .await
+        .expect("invited");
+    let seen = &rig.stub.requests()[0];
+    assert_eq!(seen.method, "POST");
+    assert_eq!(seen.path, "/v1/workspaces/w1/invites");
+    assert_eq!(
+        seen.body,
+        r#"{"customDomainId":"d1","localPart":"ada","role":"admin","deliverTo":"ada@elsewhere.test"}"#
+    );
+    assert_eq!(issued.token, "tok");
+    assert_eq!(issued.invite.kind, workspaces::InviteKind::Provision);
+    assert_eq!(issued.invite.role, workspaces::MemberRole::Admin);
+}
+
+#[tokio::test]
+async fn member_calls_reach_their_paths() {
+    let rig = Rig::new(|req, _| match (req.method.as_str(), req.path.as_str()) {
+        ("DELETE", _) => no_content(),
+        ("PATCH", "/v1/me/workspace") | ("POST", "/v1/me/workspace/leave") => json(
+            "200 OK",
+            r#"{"id":"w1","ownerAccountId":"o","name":"Calloways","type":"family"}"#,
+        ),
+        ("PATCH", _) => json(
+            "200 OK",
+            r#"{"accountId":"m1","role":"admin","email":"m@x.test","fullName":"M"}"#,
+        ),
+        ("GET", _) => json("200 OK", INVITES),
+        _ => json("200 OK", ISSUED),
+    })
+    .await
+    .signed_in("t");
+    let api = rig.api();
+    let invites = workspaces::invites(api, ACCOUNT, "w1").await.expect("list");
+    assert_eq!(invites[0].id, "i1");
+    workspaces::invite_to_family(api, ACCOUNT, "w1", "bo@thelemail.test")
+        .await
+        .expect("family");
+    workspaces::resend_invite(api, ACCOUNT, "i1")
+        .await
+        .expect("resend");
+    workspaces::revoke_invite(api, ACCOUNT, "i1")
+        .await
+        .expect("revoke");
+    let promoted = workspaces::set_role(api, ACCOUNT, "w1", "m1", &workspaces::MemberRole::Admin)
+        .await
+        .expect("role");
+    assert_eq!(promoted.role, workspaces::MemberRole::Admin);
+    workspaces::remove_member(api, ACCOUNT, "w1", "m1")
+        .await
+        .expect("remove");
+    let family = workspaces::start_family(api, ACCOUNT, "Calloways")
+        .await
+        .expect("family");
+    assert_eq!(family.name, "Calloways");
+    workspaces::leave(api, ACCOUNT).await.expect("leave");
+    let seen: Vec<_> = rig
+        .stub
+        .requests()
+        .into_iter()
+        .map(|s| (s.method, s.path, s.body))
+        .collect();
+    let want = [
+        ("GET", "/v1/workspaces/w1/invites", ""),
+        (
+            "POST",
+            "/v1/workspaces/w1/family-invites",
+            r#"{"email":"bo@thelemail.test"}"#,
+        ),
+        ("POST", "/v1/workspace-invites/i1/resend", ""),
+        ("DELETE", "/v1/workspace-invites/i1", ""),
+        (
+            "PATCH",
+            "/v1/workspaces/w1/members/m1",
+            r#"{"role":"admin"}"#,
+        ),
+        ("DELETE", "/v1/workspaces/w1/members/m1", ""),
+        (
+            "PATCH",
+            "/v1/me/workspace",
+            r#"{"type":"family","name":"Calloways"}"#,
+        ),
+        ("POST", "/v1/me/workspace/leave", ""),
+    ];
+    assert_eq!(seen.len(), want.len());
+    for ((method, path, body), (m, p, b)) in seen.iter().zip(want) {
+        assert_eq!((method.as_str(), path.as_str(), body.as_str()), (m, p, b));
+    }
+}
+
+#[tokio::test]
+async fn the_billing_portal_returns_its_url() {
+    let rig = Rig::new(|_, _| json("200 OK", r#"{"url":"https://billing.stripe.test/p"}"#))
+        .await
+        .signed_in("t");
+    let url = billing::portal_session(
+        rig.api(),
+        ACCOUNT,
+        "https://app.thelemail.test/u/0/settings/account",
+    )
+    .await
+    .expect("portal");
+    assert_eq!(url, "https://billing.stripe.test/p");
+    let seen = &rig.stub.requests()[0];
+    assert_eq!(seen.path, "/v1/billing/portal-session");
+    assert_eq!(
+        seen.body,
+        r#"{"returnUrl":"https://app.thelemail.test/u/0/settings/account"}"#
+    );
+}
+
+#[tokio::test]
+async fn a_deletion_confirm_carries_the_second_factor_and_is_never_retried() {
+    let rig = Rig::new(|req, _| match req.path.as_str() {
+        "/v1/me/deletion/opaque/init" => json(
+            "200 OK",
+            r#"{"challengeId":"c1","ke2":"k2","challengeTtlSeconds":60}"#,
+        ),
+        _ => error("401 Unauthorized", "invalid_credentials"),
+    })
+    .await
+    .signed_in("t");
+    let challenge = deletion::opaque_init(rig.api(), ACCOUNT, "k1")
+        .await
+        .expect("init");
+    assert_eq!(challenge.challenge_id, "c1");
+    let proof = twofactor::Proof::totp("123456");
+    let refused = deletion::opaque_confirm(rig.api(), ACCOUNT, "c1", "k3", Some(&proof)).await;
+    assert!(matches!(refused, Err(ApiError::Unauthorized(_))));
+    let seen = rig.stub.requests();
+    assert_eq!(seen.len(), 2);
+    assert_eq!(seen[0].body, r#"{"ke1":"k1"}"#);
+    assert_eq!(seen[1].path, "/v1/me/deletion/opaque/confirm");
+    assert_eq!(
+        seen[1].body,
+        r#"{"challengeId":"c1","ke3":"k3","proof":{"method":"totp","code":"123456"}}"#
+    );
+}

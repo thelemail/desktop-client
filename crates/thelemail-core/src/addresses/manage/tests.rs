@@ -16,6 +16,7 @@ fn workspace(owner: &str) -> Workspace {
         id: WS.into(),
         owner_account_id: owner.into(),
         kind: WorkspaceType::Family,
+        name: String::new(),
         catch_all_address_id: None,
     }
 }

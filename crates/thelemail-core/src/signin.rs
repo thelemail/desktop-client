@@ -625,18 +625,33 @@ impl StepUpError {
     }
 }
 
-pub async fn step_up(
+pub(crate) enum Reauth {
+    Upgrade,
+    Keystore,
+    Password,
+    Init(ApiError),
+    Confirm(ApiError),
+}
+
+pub(crate) async fn opaque_reauth<T, I, IFut, C, CFut>(
     core: &Arc<Core>,
     account_id: &str,
     password: &Zeroizing<String>,
-    proof: Option<crate::api::twofactor::Proof>,
-) -> Result<(), StepUpError> {
+    init: I,
+    confirm: C,
+) -> Result<T, Reauth>
+where
+    I: FnOnce(String) -> IFut,
+    IFut: Future<Output = Result<(String, String), ApiError>>,
+    C: FnOnce(String, Zeroizing<String>) -> CFut,
+    CFut: Future<Output = Result<T, ApiError>>,
+{
     let opaque = crate::keystore::status(core)
         .accounts
         .iter()
         .any(|a| a.account_id == account_id && a.auth_scheme == AuthScheme::OpaqueV1);
     if !opaque {
-        return Err(StepUpError::Upgrade);
+        return Err(Reauth::Upgrade);
     }
     let start = core
         .keystore()
@@ -646,37 +661,60 @@ pub async fn step_up(
             recovery: false,
         })
         .await
-        .map_err(|_| StepUpError::Network)?;
+        .map_err(|_| Reauth::Keystore)?;
     let operation = Operation {
         core,
         id: start.operation_id,
         held: true,
     };
-    let init = session::step_up_init(core.api(), account_id, &start.ke1)
-        .await
-        .map_err(|err| StepUpError::from_api(&err, false))?;
+    let (challenge_id, ke2) = init(start.ke1).await.map_err(Reauth::Init)?;
     let finished = core
         .keystore()
         .opaque_finish_auth(OpaqueFinishAuthArgs {
             operation_id: operation.id.clone(),
             account_id: account_id.to_owned(),
-            ke2: init.ke2.clone(),
+            ke2,
             recovery: false,
         })
         .await;
     let OpaqueFinishAuthResponse::Ok { ke3, .. } = finished else {
-        return Err(StepUpError::Password);
+        return Err(Reauth::Password);
     };
-    let ke3 = Zeroizing::new(ke3);
-    let rotated = session::step_up_confirm(
-        core.api(),
+    let confirmed = confirm(challenge_id, Zeroizing::new(ke3))
+        .await
+        .map_err(Reauth::Confirm);
+    drop(operation);
+    confirmed
+}
+
+pub async fn step_up(
+    core: &Arc<Core>,
+    account_id: &str,
+    password: &Zeroizing<String>,
+    proof: Option<crate::api::twofactor::Proof>,
+) -> Result<(), StepUpError> {
+    let with_code = proof.is_some();
+    let rotated = opaque_reauth(
+        core,
         account_id,
-        &init.challenge_id,
-        &ke3,
-        proof.as_ref(),
+        password,
+        |ke1| async move {
+            let init = session::step_up_init(core.api(), account_id, &ke1).await?;
+            Ok((init.challenge_id, init.ke2))
+        },
+        |challenge_id, ke3| async move {
+            session::step_up_confirm(core.api(), account_id, &challenge_id, &ke3, proof.as_ref())
+                .await
+        },
     )
     .await
-    .map_err(|err| StepUpError::from_api(&err, proof.is_some()))?;
+    .map_err(|failure| match failure {
+        Reauth::Upgrade => StepUpError::Upgrade,
+        Reauth::Keystore => StepUpError::Network,
+        Reauth::Password => StepUpError::Password,
+        Reauth::Init(err) => StepUpError::from_api(&err, false),
+        Reauth::Confirm(err) => StepUpError::from_api(&err, with_code),
+    })?;
     if rotated.account_id != account_id {
         return Err(StepUpError::Network);
     }
@@ -686,9 +724,8 @@ pub async fn step_up(
         Duration::from_secs(rotated.expires_in_seconds),
         rotated.csrf_token.as_deref(),
     );
-    drop(operation);
     Ok(())
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

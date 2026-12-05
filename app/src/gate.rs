@@ -29,6 +29,7 @@ pub struct Gate {
     unlocked: bool,
     active: Option<String>,
     checked: HashSet<String>,
+    deleted: HashSet<String>,
     checking: Option<String>,
     latest: Latest,
     services: HashMap<String, SlotServices>,
@@ -84,6 +85,7 @@ pub fn init(cx: &mut App) -> Entity<Gate> {
         unlocked: false,
         active: None,
         checked: HashSet::new(),
+        deleted: HashSet::new(),
         checking: None,
         latest: Latest::new(),
         services: HashMap::new(),
@@ -253,6 +255,11 @@ impl Gate {
             |gate, result, cx| gate.signed_out(result, cx),
         )
         .detach();
+    }
+
+    pub fn hold_deleted(&mut self, account_id: &str, cx: &mut Context<Self>) {
+        self.deleted.insert(account_id.to_owned());
+        self.stop_services(account_id, cx);
     }
 
     pub fn sign_out_all(&mut self, cx: &mut Context<Self>) {
@@ -507,6 +514,9 @@ impl Gate {
     }
 
     fn checked(&mut self, account_id: String, slot: u8, outcome: Outcome, cx: &mut Context<Self>) {
+        if self.deleted.contains(&account_id) {
+            return;
+        }
         let route = Self::nav(cx).read(cx).current().clone();
         let here = route.slot() == Some(slot) && self.active.as_deref() == Some(&account_id);
         let want = route.path();
@@ -655,14 +665,16 @@ impl Gate {
         let is_active = |id: &str| active.as_deref() == Some(id);
         match event {
             CoreEvent::ProfileChanged { account_id } | CoreEvent::BillingChanged { account_id }
-                if is_active(account_id) && self.checked.contains(account_id) =>
+                if is_active(account_id)
+                    && self.checked.contains(account_id)
+                    && !self.deleted.contains(account_id) =>
             {
                 self.checked.remove(account_id);
                 self.evaluate(cx);
             }
             CoreEvent::SessionLost { account_id } => {
                 self.stop_services(account_id, cx);
-                if !is_active(account_id) {
+                if !is_active(account_id) || self.deleted.contains(account_id) {
                     return;
                 }
                 self.checked.remove(account_id);
@@ -676,6 +688,7 @@ impl Gate {
             }
             CoreEvent::Keystore(Broadcast::Cleared { account_id }) => {
                 self.checked.remove(account_id);
+                self.deleted.remove(account_id);
                 self.stop_services(account_id, cx);
                 self.publish_accounts(cx);
                 if is_active(account_id) {

@@ -1,3 +1,4 @@
+pub mod account;
 pub mod addresses;
 pub mod ceremony;
 pub mod data;
@@ -59,6 +60,7 @@ pub struct Settings {
     domains: Option<Entity<domains::Domains>>,
     new_domain: Option<Entity<domains::NewDomain>>,
     domain: Option<Entity<domains::Wizard>>,
+    account: Option<Entity<account::Account>>,
     ceremonies: Entity<CeremonyHost>,
     failures_seen: u64,
     runtime: tokio::runtime::Handle,
@@ -132,6 +134,7 @@ impl Settings {
             domains: None,
             new_domain: None,
             domain: None,
+            account: None,
             ceremonies,
             failures_seen,
             runtime,
@@ -400,6 +403,18 @@ impl Settings {
                     _ => {
                         let section = domains::wizard(self.address_ctx(cx), id, window, cx);
                         self.domain = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
+            SettingsSection::Account => {
+                let section = match &self.account {
+                    Some(section) => section.clone(),
+                    None => {
+                        let email = self.email(cx);
+                        let section = account::new(self.address_ctx(cx), email, window, cx);
+                        self.account = Some(section.clone());
                         section
                     }
                 };
