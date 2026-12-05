@@ -248,6 +248,8 @@ pub const PULSE_PERIOD: Duration = Duration::from_millis(1600);
 
 pub const PULSE_DIM: f32 = 0.55;
 
+pub const RING_PERIOD: Duration = Duration::from_millis(2000);
+
 const PULSE_CURVE: Curve = Curve::Bezier(Bezier::new(0.25, 0.1, 0.25, 1.0));
 
 pub const TRAVEL_PERIOD: Duration = Duration::from_millis(1200);
@@ -323,6 +325,20 @@ pub fn pulse(id: impl Into<ElementId>, window: &mut Window, cx: &mut App) -> f32
     .expect("three ordered keyframes");
     let timing = Timing::new(PULSE_PERIOD).iterations(IterationCount::Infinite);
     animate_keyframes(id.into(), &keyframes, timing, window, cx).value
+}
+
+pub fn ring(id: impl Into<ElementId>, window: &mut Window, cx: &mut App) -> Option<f32> {
+    if cx.reduce_motion() {
+        return None;
+    }
+    let keyframes = Keyframes::try_new([
+        Keyframe::new(0.0, 0.0_f32).ease(EASE.easing()),
+        Keyframe::new(0.7, 1.0),
+        Keyframe::new(1.0, 1.0),
+    ])
+    .expect("three ordered keyframes");
+    let timing = Timing::new(RING_PERIOD).iterations(IterationCount::Infinite);
+    Some(animate_keyframes(id.into(), &keyframes, timing, window, cx).value)
 }
 
 pub fn travel(id: impl Into<ElementId>, window: &mut Window, cx: &mut App) -> f32 {
