@@ -164,3 +164,23 @@ pub async fn change_workspace_type(
     )
     .await
 }
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct PortalRequest<'a> {
+    return_url: &'a str,
+}
+
+pub async fn portal_session(
+    api: Api<'_>,
+    account_id: &str,
+    return_url: &str,
+) -> Result<String, ApiError> {
+    let session: CheckoutSession = api
+        .json(
+            account_id,
+            Call::post("/v1/billing/portal-session").json(&PortalRequest { return_url }),
+        )
+        .await?;
+    Ok(session.url)
+}

@@ -8,6 +8,7 @@ pub mod blocked_senders;
 mod client;
 pub mod collections;
 pub mod delegations;
+pub mod deletion;
 pub mod directory;
 pub mod domains;
 pub mod drafts;
