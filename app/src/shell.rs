@@ -1,5 +1,5 @@
 use gpui_kit::{
-    AnyElement, AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled,
+    AnyElement, AnyView, AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled,
     Subscription, Window, div,
 };
 use thelemail_ui::brand::Mark;
@@ -62,6 +62,7 @@ pub struct Shell {
     register: Option<Entity<Register>>,
     checkout: Option<Entity<Checkout>>,
     billing_return: Option<Entity<BillingReturn>>,
+    lifecycle: Option<(u8, LifecyclePage, AnyView)>,
     reauth: Entity<Reauth>,
     leave: Entity<Leave>,
     scope: Entity<ScopePrompt>,
@@ -127,6 +128,7 @@ impl Shell {
             register: None,
             checkout: None,
             billing_return: None,
+            lifecycle: None,
             reauth: reauth.clone(),
             leave,
             scope,
@@ -340,6 +342,22 @@ impl Render for Shell {
         {
             self.billing_return = None;
         }
+        let lifecycle_page = match &route {
+            Route::Account {
+                slot,
+                page: AccountPage::Lifecycle(page),
+            } if *page != LifecyclePage::BillingReturn && phase == Phase::Open => {
+                Some((*slot, *page))
+            }
+            _ => None,
+        };
+        if self
+            .lifecycle
+            .as_ref()
+            .is_some_and(|(slot, page, _)| Some((*slot, *page)) != lifecycle_page)
+        {
+            self.lifecycle = None;
+        }
         let body: AnyElement = if phase != Phase::Open {
             self.chooser = None;
             splash().into_any_element()
@@ -395,6 +413,16 @@ impl Render for Shell {
                 }
             };
             page.into_any_element()
+        } else if let Some((slot, page)) = lifecycle_page
+            && let Some(view) = match &self.lifecycle {
+                Some((_, _, view)) => Some(view.clone()),
+                None => crate::lifecycle::view(slot, page, window, cx).inspect(|view| {
+                    self.lifecycle = Some((slot, page, view.clone()));
+                }),
+            }
+        {
+            self.chooser = None;
+            view.into_any_element()
         } else if let Route::Auth(AuthPage::Recover { email }) = &route {
             self.chooser = None;
             let recover = match &self.recover {

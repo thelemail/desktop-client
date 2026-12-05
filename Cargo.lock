@@ -9301,6 +9301,7 @@ dependencies = [
  "tracing-appender",
  "tracing-subscriber",
  "tray-icon",
+ "url",
  "windows 0.61.3",
  "windows-sys 0.61.2",
  "zeroize",
