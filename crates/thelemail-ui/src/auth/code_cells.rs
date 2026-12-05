@@ -41,6 +41,7 @@ pub enum CodeEvent {
 
 pub struct CodeState {
     input: Entity<InputState>,
+    filled: bool,
     _subscription: Subscription,
 }
 
@@ -57,11 +58,16 @@ impl CodeState {
                     InputEvent::Change => {
                         let raw = input.read(cx).value();
                         let clean = accept(&raw);
+                        let filled = clean.chars().count() == CODE_LENGTH;
                         if clean != raw.as_ref() {
                             this.input
                                 .update(cx, |state, cx| state.set_value(clean, window, cx));
                         }
                         cx.emit(CodeEvent::Edit);
+                        if filled && !this.filled {
+                            cx.emit(CodeEvent::Enter);
+                        }
+                        this.filled = filled;
                         cx.notify();
                     }
                     InputEvent::PressEnter { .. } => cx.emit(CodeEvent::Enter),
@@ -70,6 +76,7 @@ impl CodeState {
             );
         Self {
             input,
+            filled: false,
             _subscription: subscription,
         }
     }
@@ -80,6 +87,7 @@ impl CodeState {
 
     pub fn set_value(&mut self, value: &str, window: &mut Window, cx: &mut Context<Self>) {
         let clean = accept(value);
+        self.filled = clean.chars().count() == CODE_LENGTH;
         self.input
             .update(cx, |state, cx| state.set_value(clean, window, cx));
         cx.notify();
