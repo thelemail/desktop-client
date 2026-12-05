@@ -20,6 +20,7 @@ const FONT: f32 = 13.5;
 const BADGE: f32 = 27.0;
 const GLYPH: f32 = 15.0;
 const DOT: f32 = 8.0;
+const DETAIL_MIN: f32 = 220.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AlertTone {
@@ -153,7 +154,10 @@ impl RenderOnce for Alert {
                 })
         });
         let detail = self.detail.filter(|_| !narrow).map(|detail| {
-            let muted = div().text_color(theme.color(ColorToken::FgMuted));
+            let muted = div()
+                .flex_1()
+                .min_w(px(DETAIL_MIN))
+                .text_color(theme.color(ColorToken::FgMuted));
             match detail {
                 Detail::Text(text) => muted.child(text),
                 Detail::Rich(rich) => muted.child(Spans::new(&rich).styled(&theme)),
