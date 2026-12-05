@@ -9,6 +9,9 @@ use super::surface::{Surface, SurfaceKey};
 use super::web_body::{self, WebSlot};
 use super::{BodyState, Reader};
 use crate::mail::ComposeMailto;
+use crate::nav::navigator;
+use crate::router::Route;
+use crate::services::Services;
 
 pub struct Mounted {
     pub origin: usize,
@@ -179,14 +182,30 @@ impl Reader {
 
     pub(super) fn follow_link(&mut self, href: &str, cx: &mut Context<Self>) {
         let action = link_action(href, self.strip_tracking(cx));
+        let origin = cx
+            .global::<Services>()
+            .core()
+            .net()
+            .config()
+            .web_origin
+            .clone();
+        let inside = match &action {
+            LinkAction::Open(url) => thelemail_core::links::parse(url.as_str(), &origin),
+            _ => None,
+        };
         tracing::debug!(
             "reader: link {}",
             match &action {
+                LinkAction::Open(_) if inside.is_some() => "opens in the app",
                 LinkAction::Open(_) => "opens externally",
                 LinkAction::Compose(_) => "composes",
                 LinkAction::Refuse => "refused",
             }
         );
+        if let Some(link) = inside {
+            navigator(cx).update(cx, |nav, cx| nav.push(Route::from(link), cx));
+            return;
+        }
         match action {
             LinkAction::Open(url) => {
                 if let Err(err) = thelemail_core::shell::open_external(url.as_str()) {
