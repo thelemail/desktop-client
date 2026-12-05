@@ -66,7 +66,7 @@ impl Suspended {
             _task: None,
             _input: input,
             _watch: super::watch(slot, cx),
-            _leave: super::leave_when_not(slot, Stage::Suspended, |_: &Self| false, cx),
+            _leave: super::leave_when_not(slot, LifecyclePage::Suspended, Stage::Suspended, cx),
         }
     }
 
@@ -180,7 +180,7 @@ impl Render for Suspended {
                 .bg(theme.color(ColorToken::Danger100))
                 .child(
                     Icon::hidden(IconName::Lock)
-                        .size(26.0)
+                        .size(24.0)
                         .color(theme.color(ColorToken::Danger700)),
                 ),
         );

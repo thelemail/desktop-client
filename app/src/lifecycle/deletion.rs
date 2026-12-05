@@ -115,7 +115,7 @@ impl Render for DeletionPending {
             .child(
                 div().flex().justify_center().child(
                     Icon::hidden(IconName::CalendarClock)
-                        .size(44.0)
+                        .size(24.0)
                         .color(theme.color(ColorToken::FgMuted)),
                 ),
             )
