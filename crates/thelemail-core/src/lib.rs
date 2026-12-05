@@ -10,6 +10,7 @@ pub mod collections;
 pub mod compose;
 pub mod contact_keys;
 pub mod counts;
+pub mod deletion;
 pub mod directory;
 pub mod domains;
 pub mod drafts;
