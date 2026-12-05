@@ -9,6 +9,8 @@ mod search_strip;
 mod selection;
 mod spam;
 
+pub(crate) use row::one_line;
+
 use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;

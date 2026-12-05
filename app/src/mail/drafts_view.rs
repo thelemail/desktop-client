@@ -130,14 +130,14 @@ impl DraftsView {
         } else if row.subject.is_empty() {
             (m::mail_compose_no_subject().to_owned(), true)
         } else {
-            (row.subject.clone(), false)
+            (crate::mail::list::one_line(&row.subject, &[]).0, false)
         };
         let preview = if row.unreadable {
             m::store_preview_fallback_snippet().to_owned()
         } else if row.snippet.trim().is_empty() {
             m::mail_drafts_no_content().to_owned()
         } else {
-            row.snippet.clone()
+            crate::mail::list::one_line(&row.snippet, &[]).0
         };
         let to_empty = row.to.is_empty();
         let initials = if row.unreadable {
