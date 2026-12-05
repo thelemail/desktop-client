@@ -1255,6 +1255,10 @@ impl Compose {
         cx: &mut Context<Self>,
     ) {
         self.send_menu = false;
+        if crate::lifecycle::grace::blocked(&self.account_id, window, cx) {
+            cx.notify();
+            return;
+        }
         if !self.can_send(cx) || !self.body_sendable(cx) {
             if let Some(SendBlock::AttachmentFailed { id, .. }) = self.block(cx)
                 && let Some(handle) = self.attachments.read(cx).retry_focus(&id)

@@ -27,6 +27,15 @@ pub fn blocked(account_id: &str, window: &mut Window, cx: &mut App) -> bool {
     true
 }
 
+pub fn readonly_tip(account_id: &str, cx: &App) -> Option<String> {
+    if !super::read_only(account_id, cx) {
+        return None;
+    }
+    let ctx = super::context(account_id, cx);
+    let style = super::date_style(account_id, cx);
+    Some(m::lc_readonly_tip(super::full(ctx.dates.remove, &style)).plain())
+}
+
 fn refuse(slot: u8, window: &mut Window, cx: &mut App) {
     Toasts::push(
         window,
