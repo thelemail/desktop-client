@@ -21,6 +21,9 @@ pub enum Kind {
     Alias,
     Delegation,
     Forwarding,
+    Member { business: bool },
+    FamilyInvite,
+    FamilyStart,
 }
 
 impl Kind {
@@ -34,6 +37,11 @@ impl Kind {
             Self::ImportKey => None,
             Self::Alias => Some(m::store_ceremony_done_alias()),
             Self::Delegation | Self::Forwarding => None,
+            Self::Member { business: true } => Some(m::store_ceremony_done_member_business()),
+            Self::Member { business: false } | Self::FamilyInvite => {
+                Some(m::store_ceremony_done_family_invite())
+            }
+            Self::FamilyStart => Some(m::store_ceremony_done_family()),
         }
     }
 }
@@ -144,8 +152,8 @@ pub fn pane() -> gpui_kit::Div {
 
 pub fn done_screen(
     icon: IconName,
-    title: &'static str,
-    desc: &'static str,
+    title: impl Into<SharedString>,
+    desc: impl Into<SharedString>,
     theme: Theme,
 ) -> gpui_kit::Div {
     div()
@@ -175,7 +183,7 @@ pub fn done_screen(
                 .text_size(px(17.0 * FONT_SANS.size_adjust))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(theme.color(ColorToken::FgStrong))
-                .child(title),
+                .child(title.into()),
         )
         .child(
             div()
@@ -183,7 +191,7 @@ pub fn done_screen(
                 .font_family(FONT_SANS.name)
                 .text_size(px(13.0 * FONT_SANS.size_adjust))
                 .text_color(theme.color(ColorToken::FgMuted))
-                .child(desc),
+                .child(desc.into()),
         )
 }
 
