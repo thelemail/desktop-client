@@ -247,6 +247,10 @@ async fn fixture(
                 *registered.lock().unwrap() = Some(body(seen));
                 reply("200 OK", r#"{"status":"accepted"}"#)
             }
+            "/v1/workspace-invites/register-and-accept" => {
+                *registered.lock().unwrap() = Some(body(seen));
+                reply("201 Created", r#"{"accountId":"ignored"}"#)
+            }
             "/v1/auth/login/init" => {
                 let Some(account) = registered.lock().unwrap().clone() else {
                     return error("401 Unauthorized", "invalid_credentials");
@@ -317,7 +321,9 @@ async fn run(f: &Fixture, plan: Option<PlanCode>) -> (Result<Created, RegisterEr
         &f.core,
         &proofs,
         &account(plan),
-        "0123456789abcdef0123456789abcdef",
+        Via::Signup {
+            session: "0123456789abcdef0123456789abcdef",
+        },
         rx,
         &move |s| seen.lock().unwrap().push(s),
     )
@@ -366,6 +372,49 @@ async fn a_new_account_is_registered_and_signed_in() {
         f.core.accounts().active().as_deref(),
         Some(f.account.as_str())
     );
+}
+
+async fn invited(f: &Fixture) -> Result<Created, RegisterError> {
+    let (_tx, rx) = watch::channel(false);
+    create(
+        &f.core,
+        &Proofs::default(),
+        &account(None),
+        Via::Invite { token: "inv-1" },
+        rx,
+        &|_| {},
+    )
+    .await
+}
+
+#[tokio::test]
+async fn an_invite_registers_through_the_invite_and_signs_in() {
+    let f = fixture(|_, _| None).await;
+    let outcome = invited(&f).await;
+    let Ok(Created::SignedIn(signed)) = outcome else {
+        panic!("expected a signed-in account, got {outcome:?}");
+    };
+    assert_eq!(signed.account_id, f.account);
+    assert_eq!(f.stub.hits("/v1/auth/register"), 0);
+    let sent = body(&last(&f.stub, "/v1/workspace-invites/register-and-accept"));
+    assert_eq!(sent["token"], "inv-1");
+    assert_eq!(sent["email"], EMAIL);
+    assert_eq!(sent["fullName"], "Nora Vale");
+    assert_eq!(sent["registrationId"], "r1");
+    assert!(sent.get("source").is_none());
+    assert!(sent.get("plan").is_none());
+    assert!(f.core.auth().has_token(&f.account));
+}
+
+#[tokio::test]
+async fn an_invite_that_can_no_longer_be_used_is_reported_as_such() {
+    let f = fixture(|seen, _| {
+        (seen.path == "/v1/workspace-invites/register-and-accept")
+            .then(|| error("409 Conflict", "invite_not_acceptable"))
+    })
+    .await;
+    assert_eq!(invited(&f).await, Err(RegisterError::InviteUnavailable));
+    assert_eq!(f.stub.hits("/v1/auth/login/init"), 0);
 }
 
 #[tokio::test]
@@ -475,7 +524,15 @@ async fn a_prepared_proof_is_used_for_the_same_address() {
     proofs.prepare(&Handle::current(), &f.core, EMAIL);
     proofs.prepare(&Handle::current(), &f.core, EMAIL);
     let (_tx, rx) = watch::channel(false);
-    let outcome = create(&f.core, &proofs, &account(None), "s", rx, &|_| {}).await;
+    let outcome = create(
+        &f.core,
+        &proofs,
+        &account(None),
+        Via::Signup { session: "s" },
+        rx,
+        &|_| {},
+    )
+    .await;
     assert!(matches!(outcome, Ok(Created::SignedIn(_))));
     let asked: Vec<Value> = f
         .stub

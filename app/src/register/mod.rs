@@ -14,7 +14,7 @@ use thelemail_core::api::register as register_api;
 use thelemail_core::password::{self, Confirmation, Requirements};
 use thelemail_core::register::plans::{self, Product, Selection};
 use thelemail_core::register::{
-    self, Created, HandleCheck, NewAccount, Proofs, RegisterError, Stage,
+    self, Created, HandleCheck, NewAccount, Proofs, RegisterError, Stage, Via,
 };
 use thelemail_i18n::m;
 use thelemail_ui::field::{FieldSize, PasswordField};
@@ -558,8 +558,15 @@ impl Register {
             let on_stage = move |stage: Stage| {
                 let _ = stage_tx.try_send(stage);
             };
-            let result =
-                register::create(&core, &proofs, &account, &session, cancelled, &on_stage).await;
+            let result = register::create(
+                &core,
+                &proofs,
+                &account,
+                Via::Signup { session: &session },
+                cancelled,
+                &on_stage,
+            )
+            .await;
             drop(account);
             let _ = done_tx.send(result).await;
         });
