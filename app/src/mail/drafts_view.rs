@@ -165,6 +165,7 @@ impl DraftsView {
                 .tooltip(m::mail_drafts_discard())
                 .accessibility_label(m::mail_drafts_discard())
                 .theme(theme)
+                .locked(crate::lifecycle::grace::readonly_tip(&self.account_id, cx))
                 .content(
                     Icon::hidden(IconName::TrashCan)
                         .size(16.0)

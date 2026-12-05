@@ -922,12 +922,15 @@ impl Compose {
             .size(Size::Icon)
             .icon(IconName::ChevronDown)
             .tooltip(m::mail_compose_send_options())
+            .locked(crate::lifecycle::grace::readonly_tip(&self.account_id, cx))
             .disabled(sending);
+        let lock = crate::lifecycle::grace::readonly_tip(&self.account_id, cx);
         let main = Button::new("compose-send")
             .primary()
             .icon(IconName::PaperPlane)
             .label(m::mail_compose_send())
             .shortcut("⌘↵")
+            .locked(lock.clone())
             .busy(sending)
             .busy_label(m::mail_compose_sending())
             .on_click(move |_, window, cx| {
@@ -956,6 +959,7 @@ impl Compose {
                     .variant(Variant::Neutral)
                     .icon(IconName::Clock)
                     .label(m::mail_compose_schedule())
+                    .locked(lock)
                     .disabled(sending)
                     .theme(theme)
                     .on_click(move |_, window, cx| schedule(window, cx)),
@@ -1460,12 +1464,14 @@ impl Compose {
         let archive = self.listen(cx, |c, window, cx| c.send_reply(true, window, cx));
         let blocked = self.listen(cx, |c, _, cx| c.show_block(cx));
         let discard = self.listen(cx, |c, _, cx| c.discard(cx));
+        let lock = crate::lifecycle::grace::readonly_tip(&self.account_id, cx);
         let main = Button::new("reply-send")
             .primary()
             .size(Size::Sm)
             .icon(IconName::PaperPlane)
             .label(m::mail_compose_send())
             .shortcut("⌘↵")
+            .locked(lock.clone())
             .busy(sending)
             .busy_label(m::mail_compose_sending())
             .on_click(move |_, window, cx| {
@@ -1506,6 +1512,7 @@ impl Compose {
                 .size(Size::IconSm)
                 .icon(IconName::ChevronDown)
                 .tooltip(m::mail_compose_send_options())
+                .locked(lock)
                 .disabled(sending);
             SplitButton::new("reply-send-split", main, chevron)
                 .dropdown(menu)

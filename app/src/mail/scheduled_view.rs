@@ -153,6 +153,7 @@ impl ScheduledView {
                 .size(Size::Sm)
                 .label(m::common_cancel())
                 .theme(theme)
+                .locked(crate::lifecycle::grace::readonly_tip(&self.account_id, cx))
                 .on_click(move |_, window, cx| {
                     let row = row.clone();
                     this.update(cx, |v, cx| v.ask(row, window, cx)).ok();

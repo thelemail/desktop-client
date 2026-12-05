@@ -39,6 +39,7 @@ fn reply_buttons(
     theme: Theme,
     cx: &Context<Reader>,
 ) -> Vec<AnyElement> {
+    let lock = crate::lifecycle::grace::readonly_tip(&reader.account_id, cx);
     reply_order(reader.reply_default(cx))
         .into_iter()
         .enumerate()
@@ -59,6 +60,7 @@ fn reply_buttons(
                 })
                 .icon(icon)
                 .theme(theme)
+                .locked(lock.clone())
                 .on_click(move |_, window, cx| match kind {
                     ReplyKind::One => window.dispatch_action(Box::new(Reply), cx),
                     ReplyKind::All => window.dispatch_action(Box::new(ReplyAll), cx),
@@ -76,11 +78,17 @@ fn reply_buttons(
         .collect()
 }
 
-fn forward_button(id: &'static str, compact: bool, theme: Theme) -> AnyElement {
+fn forward_button(
+    id: &'static str,
+    compact: bool,
+    lock: Option<String>,
+    theme: Theme,
+) -> AnyElement {
     let button = Button::new(id)
         .variant(Variant::Neutral)
         .icon(IconName::Share)
         .theme(theme)
+        .locked(lock)
         .on_click(|_, window, cx| window.dispatch_action(Box::new(Forward), cx));
     if compact {
         button
@@ -172,8 +180,13 @@ pub fn render(
     let compact_other = width > 0.0 && width <= NARROW_REPLY;
     let this = cx.entity().downgrade();
     let (prev, next) = reader.list.read(cx).neighbours(&id);
+    let lock = crate::lifecycle::grace::readonly_tip(&reader.account_id, cx);
     let text_button = |id: &'static str, icon: IconName, label: &'static str| {
-        let button = Button::new(id).ghost().icon(icon).theme(theme);
+        let button = Button::new(id)
+            .ghost()
+            .icon(icon)
+            .theme(theme)
+            .locked(lock.clone());
         if compact_text {
             button
                 .size(Size::Icon)
@@ -220,7 +233,12 @@ pub fn render(
                 theme,
                 cx,
             ))
-            .child(forward_button("reader-bar-forward", compact_replies, theme))
+            .child(forward_button(
+                "reader-bar-forward",
+                compact_replies,
+                lock.clone(),
+                theme,
+            ))
             .child(
                 div()
                     .h(px(22.0))
@@ -301,6 +319,7 @@ pub fn render(
                 IconName::ArrowRotateLeft,
                 m::mail_action_restore(),
             )
+            .locked(lock.clone())
             .on_click(quick(QuickAction::Restore)),
         );
     }
@@ -308,6 +327,7 @@ pub fn render(
         bar = bar.child(
             icon_button("reader-trash", IconName::TrashCan, m::common_delete())
                 .variant(Variant::GhostDanger)
+                .locked(lock.clone())
                 .on_click(quick(QuickAction::Trash)),
         );
     }
@@ -319,6 +339,7 @@ pub fn render(
                 m::mail_action_delete_forever(),
             )
             .variant(Variant::GhostDanger)
+            .locked(lock.clone())
             .on_click(quick(QuickAction::Delete)),
         );
     }
@@ -462,6 +483,11 @@ pub fn reply_row(reader: &Reader, theme: Theme, cx: &Context<Reader>) -> AnyElem
             theme,
             cx,
         ))
-        .child(forward_button("reader-foot-forward", false, theme))
+        .child(forward_button(
+            "reader-foot-forward",
+            false,
+            crate::lifecycle::grace::readonly_tip(&reader.account_id, cx),
+            theme,
+        ))
         .into_any_element()
 }

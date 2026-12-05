@@ -546,6 +546,7 @@ impl Render for MailShell {
                 .filter(|(_, limit)| *limit > 0),
             show_more: self.show_more(cx),
             touch: narrow,
+            lock: crate::lifecycle::grace::readonly_tip(&self.account_id, cx),
         };
         let rail = sidebar::render(
             data,

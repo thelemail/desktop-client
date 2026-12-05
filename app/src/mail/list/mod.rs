@@ -1034,9 +1034,13 @@ impl MessageList {
             .fresh
             .contains_key(row.id.as_str())
             .then(|| ROW_ARRIVE.sample(("arrive", view.key), true, window, cx));
+        let hovered = self.hovered.as_ref() == Some(&view.id);
         let state = row::State {
             active: self.open.as_deref() == Some(row.id.as_str()),
-            hovered: self.hovered.as_ref() == Some(&view.id),
+            hovered,
+            lock: hovered
+                .then(|| crate::lifecycle::grace::readonly_tip(&self.account_id, cx))
+                .flatten(),
             caps,
             arrive,
             acting: self

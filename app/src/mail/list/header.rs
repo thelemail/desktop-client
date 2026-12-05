@@ -70,6 +70,7 @@ fn bulk_bar(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -> 
             })
     };
     let open_kind = list.bulk_picker.as_ref().map(|p| p.kind);
+    let lock = crate::lifecycle::grace::readonly_tip(&list.account_id, cx);
     let actions = bulk_actions(caps_for(&list.folder), matching.is_some()).map(|action| {
         let (icon, label) = bulk_icon(action);
         let danger = action == BulkAction::Delete;
@@ -83,6 +84,7 @@ fn bulk_bar(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -> 
             .tooltip(label)
             .accessibility_label(label)
             .theme(theme)
+            .locked(lock.clone().filter(|_| action != BulkAction::Read))
             .content(Icon::hidden(icon).size(16.0).color(c(if danger {
                 ColorToken::Danger700
             } else {
