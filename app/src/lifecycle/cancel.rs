@@ -134,6 +134,7 @@ impl Cancellation {
                         Toasts::push(window, cx, Toast::success(m::lc_cancel_moved_personal()));
                         super::inbox(slot, cx);
                     }
+                    (_, Err(err)) if super::declined(&err) => {}
                     (action, Err(err)) => {
                         tracing::warn!("lifecycle: cancellation step failed: {err}");
                         let text = match action {

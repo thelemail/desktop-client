@@ -183,9 +183,11 @@ impl Restore {
                         }
                     },
                     Err(err) => {
-                        tracing::warn!("lifecycle: restore failed: {err}");
                         this.step = Step::Confirm;
-                        this.notice = Some(error_text(&err));
+                        if !super::declined(&err) {
+                            tracing::warn!("lifecycle: restore failed: {err}");
+                            this.notice = Some(error_text(&err));
+                        }
                     }
                 }
                 cx.notify();

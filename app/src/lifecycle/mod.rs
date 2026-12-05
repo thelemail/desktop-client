@@ -90,6 +90,8 @@ pub(crate) fn read_only(account_id: &str, cx: &App) -> bool {
     stage(account_id, cx) == Stage::Grace
 }
 
+pub(crate) use crate::settings::security::declined;
+
 pub(crate) fn now_ms() -> i64 {
     jiff::Timestamp::now().as_millisecond()
 }

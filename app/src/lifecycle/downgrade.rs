@@ -131,6 +131,7 @@ impl Downgrade {
                         this.state = State::Loading;
                         this.load(cx);
                     }
+                    (Err(err), _) if super::declined(&err) => {}
                     (Err(err), _) => {
                         tracing::warn!("lifecycle: downgrade change failed: {err}");
                         this.notice = Some(if schedule {

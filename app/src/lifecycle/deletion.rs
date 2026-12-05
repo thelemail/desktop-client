@@ -59,9 +59,11 @@ impl DeletionPending {
             move |this, result, cx| match result {
                 Ok(()) => super::inbox(slot, cx),
                 Err(err) => {
-                    tracing::warn!("lifecycle: keeping the account failed: {err}");
+                    if !super::declined(&err) {
+                        tracing::warn!("lifecycle: keeping the account failed: {err}");
+                        this.failed = true;
+                    }
                     this.busy = false;
-                    this.failed = true;
                     cx.notify();
                 }
             },
