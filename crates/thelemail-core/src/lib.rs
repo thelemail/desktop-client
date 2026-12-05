@@ -18,6 +18,7 @@ pub mod ids;
 pub mod keychain;
 pub mod keystore;
 pub mod mailbox;
+pub mod members;
 pub mod mirror;
 pub mod net;
 pub mod notify;
@@ -134,6 +135,9 @@ pub enum CoreEvent {
     DomainsChanged {
         account_id: String,
     },
+    MembersChanged {
+        account_id: String,
+    },
     ContactsChanged {
         account_id: String,
     },
@@ -166,6 +170,7 @@ pub struct Core {
     drafts: Drafts,
     addresses: Addresses,
     domains: Domains,
+    members: members::Members,
     contacts: Contacts,
     scheduled: Scheduled,
     collections: Collections,
@@ -199,6 +204,7 @@ impl Core {
             drafts: Drafts::default(),
             addresses: Addresses::default(),
             domains: Domains::default(),
+            members: members::Members::default(),
             contacts: Contacts::default(),
             scheduled: Scheduled::default(),
             collections: Collections::default(),
@@ -275,6 +281,10 @@ impl Core {
 
     pub fn domains(&self) -> &Domains {
         &self.domains
+    }
+
+    pub fn members(&self) -> &members::Members {
+        &self.members
     }
 
     pub fn contacts(&self) -> &Contacts {
@@ -376,6 +386,7 @@ impl Core {
                 self.drafts.forget(account_id);
                 self.addresses.forget(account_id);
                 self.domains.forget(account_id);
+                self.members.forget(account_id);
                 self.contacts.forget(account_id);
                 self.scheduled.forget(account_id);
                 self.collections.forget(account_id);
@@ -391,6 +402,7 @@ impl Core {
                 self.drafts.forget_all();
                 self.addresses.forget_all();
                 self.domains.forget_all();
+                self.members.forget_all();
                 self.contacts.forget_all();
                 self.scheduled.forget_all();
                 self.collections.forget_all();
