@@ -1,4 +1,5 @@
 pub mod blocked;
+pub mod collections;
 pub mod reading;
 pub mod sending;
 

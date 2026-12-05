@@ -64,6 +64,7 @@ pub struct Settings {
     account: Option<Entity<account::Account>>,
     reading: Option<Entity<mail::reading::Reading>>,
     blocked: Option<Entity<mail::blocked::Blocked>>,
+    collections: Option<Entity<mail::collections::Collections>>,
     ceremonies: Entity<CeremonyHost>,
     failures_seen: u64,
     runtime: tokio::runtime::Handle,
@@ -140,6 +141,7 @@ impl Settings {
             account: None,
             reading: None,
             blocked: None,
+            collections: None,
             ceremonies,
             failures_seen,
             runtime,
@@ -445,6 +447,17 @@ impl Settings {
                     None => {
                         let section = mail::blocked::new(self.account_id.clone(), window, cx);
                         self.blocked = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
+            SettingsSection::Collections => {
+                let section = match &self.collections {
+                    Some(section) => section.clone(),
+                    None => {
+                        let section = mail::collections::new(self.account_id.clone(), cx);
+                        self.collections = Some(section.clone());
                         section
                     }
                 };
