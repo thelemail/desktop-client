@@ -89,6 +89,11 @@ pub static MIGRATIONS: &[Migration] = &[
         name: "search_index",
         up: m0016_search_index,
     },
+    Migration {
+        version: 17,
+        name: "import_files",
+        up: m0017_import_files,
+    },
 ];
 
 pub fn migrate(conn: &Connection) -> Result<(), StoreError> {
@@ -185,6 +190,24 @@ fn m0015_pending_drafts(tx: &Transaction) -> rusqlite::Result<()> {
            revision   INTEGER NOT NULL,
            updated_at INTEGER NOT NULL
          ) WITHOUT ROWID;",
+    )
+}
+
+fn m0017_import_files(tx: &Transaction) -> rusqlite::Result<()> {
+    tx.execute_batch(
+        "CREATE TABLE import_files (
+           id           TEXT PRIMARY KEY,
+           name         TEXT NOT NULL,
+           size         INTEGER NOT NULL,
+           content_hash TEXT NOT NULL,
+           bytes        BLOB,
+           status       TEXT NOT NULL,
+           error        TEXT,
+           message_id   TEXT,
+           added_at     INTEGER NOT NULL,
+           updated_at   INTEGER NOT NULL
+         ) WITHOUT ROWID;
+         CREATE INDEX import_files_added ON import_files (added_at, id);",
     )
 }
 
