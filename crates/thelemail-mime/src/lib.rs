@@ -5,6 +5,7 @@ mod body;
 mod build;
 mod extract;
 pub mod ical;
+mod import;
 mod pgpmime;
 mod postal_text;
 mod words;
@@ -24,6 +25,9 @@ pub use build::{
     quoted_printable, utc_date,
 };
 pub use extract::{AttachmentMeta, DEFAULT_MAX_TEXT_BYTES, Extracted, extract};
+pub use import::{
+    ImportAttachment, ImportDisposition, ImportedEml, parse_import, remote_image_urls,
+};
 pub use pgpmime::{MAX_PGP_LAYERS, extract_pgp_armor, is_pgp_encrypted_mime};
 pub use postal_text::iso_date;
 pub use words::decode_words;
