@@ -9,6 +9,7 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>webcredentials:thelemail.com</string>
+		<string>applinks:app.thelemail.com</string>
 	</array>
 </dict>
 </plist>
