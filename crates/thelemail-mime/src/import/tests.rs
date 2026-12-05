@@ -129,3 +129,15 @@ fn a_bare_message_falls_back_to_empty_values() {
     assert_eq!(eml.html, None);
     assert_eq!(eml.text.as_deref().map(str::trim), Some("body"));
 }
+
+#[test]
+fn remote_sources_are_rewritten_in_place_and_the_rest_is_untouched() {
+    let html = "<p>a</p><img alt=\"x\" src=\"https://a.test/1.png\"><IMG SRC=https://b.test/2.png><img src='cid:k'>";
+    let out = replace_image_sources(html, |url| {
+        (url == "https://a.test/1.png").then(|| "cid:ri-0@thelemail.import".to_owned())
+    });
+    assert_eq!(
+        out,
+        "<p>a</p><img alt=\"x\" src=\"cid:ri-0@thelemail.import\"><IMG SRC=https://b.test/2.png><img src='cid:k'>"
+    );
+}

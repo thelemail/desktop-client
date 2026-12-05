@@ -82,10 +82,9 @@ fn strip_cid(cid: &str) -> String {
     cid.strip_suffix('>').unwrap_or(cid).to_owned()
 }
 
-pub fn remote_image_urls(html: &str) -> Vec<String> {
-    let mut seen = HashSet::new();
-    let mut out = Vec::new();
+fn remote_sources(html: &str) -> Vec<(usize, usize)> {
     let lower = html.to_ascii_lowercase();
+    let mut out = Vec::new();
     let mut at = 0;
     while let Some(found) = lower[at..].find("<img") {
         let start = at + found;
@@ -95,17 +94,15 @@ pub fn remote_image_urls(html: &str) -> Vec<String> {
             continue;
         }
         let end = lower[start..].find('>').map_or(lower.len(), |e| start + e);
-        if let Some(url) = img_src(&html[start..end], &lower[start..end])
-            && seen.insert(url.clone())
-        {
-            out.push(url);
+        if let Some((from, to)) = img_src(&lower[start..end]) {
+            out.push((start + from, start + to));
         }
         at = end;
     }
     out
 }
 
-fn img_src(tag: &str, lower: &str) -> Option<String> {
+fn img_src(lower: &str) -> Option<(usize, usize)> {
     let mut from = 0;
     while let Some(found) = lower[from..].find("src") {
         let pos = from + found;
@@ -118,24 +115,41 @@ fn img_src(tag: &str, lower: &str) -> Option<String> {
         let Some(rest) = rest.strip_prefix('=') else {
             continue;
         };
-        let value_at = lower.len() - rest.trim_start().len();
-        let value = &tag[value_at..];
-        let value = value
-            .strip_prefix('"')
-            .or_else(|| value.strip_prefix('\''))
-            .unwrap_or(value);
+        let rest = rest.trim_start();
+        let quoted = rest.starts_with('"') || rest.starts_with('\'');
+        let value_at = lower.len() - rest.len() + usize::from(quoted);
+        let value = &lower[value_at..];
         let end = value
             .find(|c: char| c == '"' || c == '\'' || c.is_whitespace() || c == '>')
             .unwrap_or(value.len());
         let url = &value[..end];
-        let scheme = url
-            .get(..8)
-            .map(str::to_ascii_lowercase)
-            .unwrap_or_default();
-        return (scheme.starts_with("http://") || scheme.starts_with("https://"))
-            .then(|| url.to_owned());
+        return (url.starts_with("http://") || url.starts_with("https://"))
+            .then_some((value_at, value_at + end));
     }
     None
+}
+
+pub fn remote_image_urls(html: &str) -> Vec<String> {
+    let mut seen = HashSet::new();
+    remote_sources(html)
+        .into_iter()
+        .map(|(from, to)| html[from..to].to_owned())
+        .filter(|url| seen.insert(url.clone()))
+        .collect()
+}
+
+pub fn replace_image_sources(html: &str, replace: impl Fn(&str) -> Option<String>) -> String {
+    let mut out = String::with_capacity(html.len());
+    let mut last = 0;
+    for (from, to) in remote_sources(html) {
+        if let Some(next) = replace(&html[from..to]) {
+            out.push_str(&html[last..from]);
+            out.push_str(&next);
+            last = to;
+        }
+    }
+    out.push_str(&html[last..]);
+    out
 }
 
 pub fn parse_import(raw: &[u8]) -> Option<ImportedEml> {
