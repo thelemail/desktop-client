@@ -1,4 +1,4 @@
-mod collections;
+pub(crate) mod collections;
 pub(crate) mod compose;
 mod drafts_view;
 mod folders;

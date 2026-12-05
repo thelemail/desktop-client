@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use super::wire::segment;
 use super::{Api, ApiError, Call};
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -10,6 +11,13 @@ pub struct BlockedSender {
     pub created_at: String,
     #[serde(default)]
     pub sealed_label: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ListBody {
+    #[serde(default)]
+    blocked_senders: Vec<BlockedSender>,
 }
 
 #[derive(Serialize)]
@@ -34,4 +42,16 @@ pub async fn add(
         }),
     )
     .await
+}
+
+pub async fn list(api: Api<'_>, account_id: &str) -> Result<Vec<BlockedSender>, ApiError> {
+    let body: ListBody = api
+        .json(account_id, Call::get("/v1/blocked-senders"))
+        .await?;
+    Ok(body.blocked_senders)
+}
+
+pub async fn remove(api: Api<'_>, account_id: &str, id: &str) -> Result<(), ApiError> {
+    let path = format!("/v1/blocked-senders/{}", segment(id));
+    api.empty(account_id, Call::delete(path)).await
 }

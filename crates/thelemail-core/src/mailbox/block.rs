@@ -25,8 +25,30 @@ pub enum BlockError {
     Api(ApiError),
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BlockedEntry {
+    pub id: String,
+    pub created_at: String,
+    pub address: Option<String>,
+}
+
 pub fn normalize_address(address: &str) -> String {
     js_trim(address).to_lowercase()
+}
+
+pub fn is_full_address(address: &str) -> bool {
+    if address.chars().any(char::is_whitespace) {
+        return false;
+    }
+    let Some((local, domain)) = address.split_once('@') else {
+        return false;
+    };
+    if local.is_empty() || domain.contains('@') {
+        return false;
+    }
+    domain
+        .rfind('.')
+        .is_some_and(|dot| dot > 0 && dot + 1 < domain.len())
 }
 
 fn in_bin(folder: &MailFolder) -> bool {
@@ -87,3 +109,42 @@ pub async fn block_sender(
         .await
         .map_err(BlockError::Api)
 }
+
+fn unseal_address(core: &Core, account_id: &str, sealed: &str) -> Option<String> {
+    let ciphertext = STANDARD.decode(sealed).ok()?;
+    let plain = core
+        .keystore()
+        .decrypt_bytes(account_id, &ciphertext, None)
+        .ok()?;
+    let text = String::from_utf8(plain).ok()?;
+    let address = js_trim(&text);
+    (!address.is_empty()).then(|| address.to_owned())
+}
+
+pub async fn blocked(core: &Arc<Core>, account_id: &str) -> Result<Vec<BlockedEntry>, ApiError> {
+    let senders = blocked_senders::list(core.api(), account_id).await?;
+    let worker = core.clone();
+    let account = account_id.to_owned();
+    tokio::task::spawn_blocking(move || {
+        senders
+            .into_iter()
+            .map(|s| BlockedEntry {
+                address: s
+                    .sealed_label
+                    .as_deref()
+                    .and_then(|sealed| unseal_address(&worker, &account, sealed)),
+                id: s.id,
+                created_at: s.created_at,
+            })
+            .collect()
+    })
+    .await
+    .map_err(|e| ApiError::Decode(e.to_string()))
+}
+
+pub async fn unblock(core: &Arc<Core>, account_id: &str, id: &str) -> Result<(), ApiError> {
+    blocked_senders::remove(core.api(), account_id, id).await
+}
+
+#[cfg(test)]
+mod tests;

@@ -34,15 +34,16 @@ use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_XS};
 use thelemail_ui::tree_row::{Leading, TreeRow};
 
 mod actions;
-mod create;
+pub mod create;
 pub mod dialogs;
 mod drag;
+pub mod manage;
 mod menu;
-mod text;
+pub mod text;
 
 use self::create::CreateForm;
-use self::dialogs::{DeleteDialog, EditDialog, MoveDialog};
 use self::drag::{CollectionDrag, Dragging};
+use self::manage::DialogSlot;
 use super::MailShell;
 use crate::bridge::{Hub, HubEvent};
 use crate::nav::navigator;
@@ -54,10 +55,9 @@ const TYPEAHEAD: Duration = Duration::from_millis(600);
 const MENU_WIDTH: f32 = 240.0;
 const FLIP: Spec = Spec::new(FAST, EASE);
 const CREATE_WIDTH: f32 = 280.0;
-const DIALOG_LINGER: Duration = Duration::from_millis(400);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-enum Sec {
+pub enum Sec {
     Favorites,
     Folders,
     Labels,
@@ -133,30 +133,6 @@ impl Model {
     }
 }
 
-enum Dialog {
-    Edit(Entity<EditDialog>),
-    Move(Entity<MoveDialog>),
-    Delete(Entity<DeleteDialog>),
-}
-
-impl Dialog {
-    fn element(&self) -> AnyElement {
-        match self {
-            Self::Edit(view) => view.clone().into_any_element(),
-            Self::Move(view) => view.clone().into_any_element(),
-            Self::Delete(view) => view.clone().into_any_element(),
-        }
-    }
-
-    fn id(&self) -> gpui_kit::EntityId {
-        match self {
-            Self::Edit(view) => view.entity_id(),
-            Self::Move(view) => view.entity_id(),
-            Self::Delete(view) => view.entity_id(),
-        }
-    }
-}
-
 struct Creating {
     sec: Sec,
     row: String,
@@ -202,8 +178,7 @@ pub struct CollectionsPane {
     typed_at: Option<Instant>,
     menu_for: Option<(Sec, String)>,
     drag: Option<Dragging>,
-    dialog: Option<Dialog>,
-    dialog_subs: Vec<Subscription>,
+    dialogs: DialogSlot,
     creating: Option<Creating>,
     settled: Option<(String, u64)>,
     spoken: Option<(String, u64)>,
@@ -263,8 +238,7 @@ impl CollectionsPane {
             typed_at: None,
             menu_for: None,
             drag: None,
-            dialog: None,
-            dialog_subs: Vec::new(),
+            dialogs: DialogSlot::default(),
             creating: None,
             settled: None,
             spoken: None,
@@ -520,23 +494,6 @@ impl CollectionsPane {
         self.seq += 1;
         self.spoken = Some((text, self.seq));
         cx.notify();
-    }
-
-    fn dialog_closed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(id) = self.dialog.as_ref().map(Dialog::id) else {
-            return;
-        };
-        cx.spawn_in(window, async move |this, cx| {
-            cx.background_executor().timer(DIALOG_LINGER).await;
-            let _ = this.update(cx, |this, cx| {
-                if this.dialog.as_ref().map(Dialog::id) == Some(id) {
-                    this.dialog = None;
-                    this.dialog_subs.clear();
-                    cx.notify();
-                }
-            });
-        })
-        .detach();
     }
 
     fn open(&mut self, entry: &CollectionEntry, direct: bool, cx: &mut Context<Self>) {
@@ -1173,7 +1130,7 @@ impl Render for CollectionsPane {
             }))
             .a11y_state(false, false)
             .live(accesskit::Live::Polite);
-        let dialog = self.dialog.as_ref().map(Dialog::element);
+        let dialog = self.dialogs.element();
         div()
             .relative()
             .flex_1()

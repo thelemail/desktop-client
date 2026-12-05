@@ -3,6 +3,7 @@ pub mod addresses;
 pub mod ceremony;
 pub mod data;
 pub mod domains;
+pub mod mail;
 pub mod profile;
 pub mod security;
 pub mod task;
@@ -61,6 +62,10 @@ pub struct Settings {
     new_domain: Option<Entity<domains::NewDomain>>,
     domain: Option<Entity<domains::Wizard>>,
     account: Option<Entity<account::Account>>,
+    reading: Option<Entity<mail::reading::Reading>>,
+    blocked: Option<Entity<mail::blocked::Blocked>>,
+    collections: Option<Entity<mail::collections::Collections>>,
+    import: Option<Entity<mail::import::Import>>,
     ceremonies: Entity<CeremonyHost>,
     failures_seen: u64,
     runtime: tokio::runtime::Handle,
@@ -135,6 +140,10 @@ impl Settings {
             new_domain: None,
             domain: None,
             account: None,
+            reading: None,
+            blocked: None,
+            collections: None,
+            import: None,
             ceremonies,
             failures_seen,
             runtime,
@@ -415,6 +424,53 @@ impl Settings {
                         let email = self.email(cx);
                         let section = account::new(self.address_ctx(cx), email, window, cx);
                         self.account = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
+            SettingsSection::Sending => {
+                mail::sending::view(&self.draft, *cx.tokens()).into_any_element()
+            }
+            SettingsSection::Reading => {
+                let section = match &self.reading {
+                    Some(section) => section.clone(),
+                    None => {
+                        let section = mail::reading::new(self.draft.clone(), cx);
+                        self.reading = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
+            SettingsSection::Blocked => {
+                let section = match &self.blocked {
+                    Some(section) => section.clone(),
+                    None => {
+                        let section = mail::blocked::new(self.account_id.clone(), window, cx);
+                        self.blocked = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
+            SettingsSection::Collections => {
+                let section = match &self.collections {
+                    Some(section) => section.clone(),
+                    None => {
+                        let section = mail::collections::new(self.account_id.clone(), cx);
+                        self.collections = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
+            SettingsSection::Import => {
+                let section = match &self.import {
+                    Some(section) => section.clone(),
+                    None => {
+                        let section = mail::import::new(self.account_id.clone(), cx);
+                        self.import = Some(section.clone());
                         section
                     }
                 };

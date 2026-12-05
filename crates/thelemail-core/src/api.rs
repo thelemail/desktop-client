@@ -14,6 +14,7 @@ pub mod domains;
 pub mod drafts;
 mod error;
 pub mod external_keys;
+pub mod import;
 pub mod keys;
 pub mod me;
 pub mod messages;

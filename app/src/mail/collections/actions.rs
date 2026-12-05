@@ -8,9 +8,10 @@ use thelemail_i18n::m;
 use thelemail_ui::overlay::{Toast, Toasts};
 
 use super::create::{CreateEvent, CreateForm};
-use super::dialogs::{DeleteDialog, DialogEvent, EditDialog, MoveDialog};
+use super::dialogs::DialogEvent;
+use super::manage::DialogKind;
 use super::text::error_text;
-use super::{CollectionsPane, Creating, Dialog, Sec};
+use super::{CollectionsPane, Creating, Sec};
 use crate::router::{MailFolder, SystemFolder};
 use crate::services::Services;
 
@@ -180,38 +181,23 @@ impl CollectionsPane {
         cx: &mut Context<Self>,
     ) {
         let account = self.account_id.clone();
-        let entry = entry.clone();
-        let dialog = match which {
-            DialogKind::Edit => {
-                let view = cx.new(|cx| EditDialog::new(account, entry, window, cx));
-                self.dialog_subs = vec![cx.subscribe_in(&view, window, Self::dialog_event)];
-                Dialog::Edit(view)
-            }
-            DialogKind::Move => {
-                let view = cx.new(|cx| MoveDialog::new(account, entry, window, cx));
-                self.dialog_subs = vec![cx.subscribe_in(&view, window, Self::dialog_event)];
-                Dialog::Move(view)
-            }
-            DialogKind::Delete => {
-                let view = cx.new(|cx| DeleteDialog::new(account, entry, window, cx));
-                self.dialog_subs = vec![cx.subscribe_in(&view, window, Self::dialog_event)];
-                Dialog::Delete(view)
-            }
-        };
-        self.dialog = Some(dialog);
-        cx.notify();
+        let mut slot = std::mem::take(&mut self.dialogs);
+        slot.open(
+            which,
+            account,
+            entry.clone(),
+            window,
+            cx,
+            Self::dialog_event,
+        );
+        self.dialogs = slot;
     }
 
-    fn dialog_event<E>(
-        &mut self,
-        _: &gpui_kit::Entity<E>,
-        event: &DialogEvent,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn dialog_event(&mut self, event: &DialogEvent, window: &mut Window, cx: &mut Context<Self>) {
         match event {
             DialogEvent::Closed => {
-                self.dialog_closed(window, cx);
+                self.dialogs
+                    .closed(|this: &mut Self| &mut this.dialogs, window, cx);
                 cx.notify();
             }
             DialogEvent::Deleted {
@@ -289,11 +275,4 @@ impl CollectionsPane {
         }
         cx.notify();
     }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum DialogKind {
-    Edit,
-    Move,
-    Delete,
 }
