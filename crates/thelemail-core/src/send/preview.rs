@@ -21,6 +21,10 @@ pub struct PreviewRecipient {
 pub struct PreviewFlags {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub calendar: Option<String>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub imported: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bimi_domain: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -47,7 +51,7 @@ pub struct PreviewInput<'a> {
     pub calendar_method: Option<&'a str>,
 }
 
-fn js_prefix(s: &str, max_units: usize) -> String {
+pub(crate) fn js_prefix(s: &str, max_units: usize) -> String {
     let mut units = 0;
     let mut out = String::new();
     for c in s.chars() {
@@ -91,6 +95,7 @@ pub fn build_preview(input: &PreviewInput<'_>, include_bcc: bool, now_ms: i64) -
         display_date: iso_millis(now_ms),
         flags: PreviewFlags {
             calendar: input.calendar_method.map(str::to_owned),
+            ..PreviewFlags::default()
         },
         delivered_to: None,
     }

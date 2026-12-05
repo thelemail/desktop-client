@@ -16,6 +16,7 @@ pub mod domains;
 pub mod drafts;
 pub mod guard;
 pub mod ids;
+pub mod import;
 pub mod keychain;
 pub mod keystore;
 pub mod mailbox;
@@ -177,6 +178,7 @@ pub struct Core {
     collections: Collections,
     mailbox: Mailbox,
     search: search::Search,
+    imports: import::Imports,
     uploads: Semaphore,
     events: broadcast::Sender<CoreEvent>,
 }
@@ -211,6 +213,7 @@ impl Core {
             collections: Collections::default(),
             mailbox: Mailbox::default(),
             search: search::Search::default(),
+            imports: import::Imports::default(),
             uploads: Semaphore::new(thelemail_api::MAX_OPEN_UPLOADS),
             events,
         }
@@ -230,6 +233,10 @@ impl Core {
 
     pub fn accounts(&self) -> &Accounts {
         &self.accounts
+    }
+
+    pub fn imports(&self) -> &import::Imports {
+        &self.imports
     }
 
     pub fn api(&self) -> Api<'_> {
@@ -393,6 +400,7 @@ impl Core {
                 self.collections.forget(account_id);
                 self.mailbox.forget(account_id);
                 self.search.forget(account_id);
+                self.imports.forget(account_id);
             }
             Broadcast::ClearedAll => {
                 self.avatars.forget_all();
@@ -409,6 +417,7 @@ impl Core {
                 self.collections.forget_all();
                 self.mailbox.forget_all();
                 self.search.forget_all();
+                self.imports.forget_all();
             }
             Broadcast::VaultChanged { account_id, .. } => {
                 let core = self.clone();
