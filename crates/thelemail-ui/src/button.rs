@@ -29,6 +29,7 @@ const NUDGE: f32 = 1.0;
 const BUSY_RISE: f32 = 4.0;
 const RING_WIDTH: f32 = 2.0;
 const RING_OFFSET: f32 = 2.0;
+const LOCKED_OPACITY: f32 = 0.42;
 const COLOR: Spec = Spec::new(BASE, EASE);
 const PRESS: Spec = Spec::new(FAST, EASE);
 const SWAP: Spec = Spec::new(FAST, EASE);
@@ -147,6 +148,7 @@ pub struct Button {
     star: bool,
     inverse: bool,
     disabled: bool,
+    locked: Option<SharedString>,
     corners: Corners<bool>,
     focus: Option<FocusHandle>,
     tab_index: isize,
@@ -176,6 +178,7 @@ impl Button {
             star: false,
             inverse: false,
             disabled: false,
+            locked: None,
             corners: shape::ALL,
             focus: None,
             tab_index: 0,
@@ -286,6 +289,11 @@ impl Button {
         self
     }
 
+    pub fn locked(mut self, reason: Option<impl Into<SharedString>>) -> Self {
+        self.locked = reason.map(Into::into);
+        self
+    }
+
     pub fn corners(mut self, corners: Corners<bool>) -> Self {
         self.corners = corners;
         self
@@ -358,7 +366,8 @@ impl RenderOnce for Button {
         let pointer =
             window.use_keyed_state(self.child_id("pointer"), cx, |_, _| Pointer::default());
         let Pointer { hovered, down } = *pointer.read(cx);
-        let phase = match (interactive, down && hovered, hovered) {
+        let locked = self.locked.is_some();
+        let phase = match (interactive && !locked, down && hovered, hovered) {
             (false, _, _) => Phase::Rest,
             (true, true, _) => Phase::Active,
             (true, false, true) => Phase::Hover,
@@ -468,7 +477,10 @@ impl RenderOnce for Button {
         let corners = shape::pick(radius, self.corners);
         let ring_corners = shape::pick(radius + px(RING_OFFSET + RING_WIDTH), self.corners);
         let ring_color = theme.color(ColorToken::FocusRing);
-        let tooltip = self.tooltip.clone().filter(|_| self.expanded != Some(true));
+        let tooltip = self
+            .locked
+            .clone()
+            .or_else(|| self.tooltip.clone().filter(|_| self.expanded != Some(true)));
         let shortcut = self.shortcut.clone();
         let on_click = self.on_click.clone().filter(|_| interactive);
         let pointer_hover = pointer.clone();
@@ -513,8 +525,9 @@ impl RenderOnce for Button {
             .text_size(px(metrics.font * FONT_SANS.size_adjust))
             .font_weight(FontWeight::SEMIBOLD)
             .line_height(relative(1.0))
-            .when(self.disabled, |el| el.cursor_not_allowed())
-            .when(interactive, |el| el.cursor_pointer())
+            .when(self.disabled || locked, |el| el.cursor_not_allowed())
+            .when(interactive && !locked, |el| el.cursor_pointer())
+            .when(locked, |el| el.opacity(LOCKED_OPACITY))
             .role(Role::Button)
             .when_some(label_for_a11y, |el, label| el.aria_label(label))
             .when_some(self.pressed, |el, pressed| {
