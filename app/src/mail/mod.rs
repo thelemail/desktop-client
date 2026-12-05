@@ -565,6 +565,7 @@ impl Render for MailShell {
             },
             &self.search_box,
             theme,
+            window,
             cx,
         );
 

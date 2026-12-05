@@ -1,4 +1,7 @@
-use gpui_kit::{AnyElement, Context, Entity, IntoElement, ParentElement, Styled, div, px};
+use gpui_kit::{
+    AnyElement, Context, Entity, InteractiveElement, IntoElement, ParentElement, Styled, Window,
+    div, px,
+};
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::icons::IconName;
@@ -7,6 +10,7 @@ use thelemail_ui::tokens::ColorToken;
 
 use super::MailShell;
 use super::search::SearchBox;
+use crate::chrome;
 use crate::menus::Help;
 use crate::nav::navigator;
 use crate::router::{AccountPage, Route, SettingsSection};
@@ -31,6 +35,7 @@ pub fn render(
     data: Data,
     search: &Entity<SearchBox>,
     theme: Theme,
+    window: &mut Window,
     cx: &mut Context<MailShell>,
 ) -> AnyElement {
     let this = cx.entity().downgrade();
@@ -53,23 +58,26 @@ pub fn render(
                 }),
         )
     });
-    div()
+    chrome::drag("mail-top-bar", window, cx)
         .flex_none()
         .h(px(HEIGHT))
         .flex()
         .items_center()
         .gap(px(GAP))
-        .pl(px(PAD_LEFT))
-        .pr(px(PAD_RIGHT))
+        .pl(px(
+            PAD_LEFT + if data.narrow { chrome::leading() } else { 0.0 }
+        ))
+        .pr(px(if chrome::WINDOWS { 0.0 } else { PAD_RIGHT }))
         .bg(theme.color(ColorToken::Bg))
         .border_b_1()
         .border_color(theme.color(ColorToken::BorderSoft))
-        .children(menu)
+        .children(menu.map(|m| m.occlude()))
         .child(
             div()
                 .flex_1()
                 .min_w_0()
                 .max_w(px(SEARCH_MAX))
+                .occlude()
                 .child(search.clone()),
         )
         .child(
@@ -82,30 +90,39 @@ pub fn render(
                 .bg(theme.color(ColorToken::BorderSoft)),
         )
         .child(
-            Button::new("mail-help")
-                .ghost()
-                .size(Size::IconSm)
-                .icon(IconName::CircleQuestion)
-                .tooltip(m::mail_top_help())
-                .accessibility_label(m::mail_top_help())
-                .theme(theme)
-                .on_click(|_, window, cx| window.dispatch_action(Box::new(Help), cx)),
+            div()
+                .flex_none()
+                .flex()
+                .items_center()
+                .gap(px(GAP))
+                .occlude()
+                .child(
+                    Button::new("mail-help")
+                        .ghost()
+                        .size(Size::IconSm)
+                        .icon(IconName::CircleQuestion)
+                        .tooltip(m::mail_top_help())
+                        .accessibility_label(m::mail_top_help())
+                        .theme(theme)
+                        .on_click(|_, window, cx| window.dispatch_action(Box::new(Help), cx)),
+                )
+                .child(
+                    Button::new("mail-settings")
+                        .ghost()
+                        .size(Size::IconSm)
+                        .icon(IconName::Gear)
+                        .tooltip(m::mail_acct_settings())
+                        .accessibility_label(m::mail_acct_settings())
+                        .theme(theme)
+                        .on_click(move |_, _, cx| {
+                            let route = Route::Account {
+                                slot,
+                                page: AccountPage::Settings(SettingsSection::Profile),
+                            };
+                            navigator(cx).update(cx, |nav, cx| nav.push(route, cx));
+                        }),
+                ),
         )
-        .child(
-            Button::new("mail-settings")
-                .ghost()
-                .size(Size::IconSm)
-                .icon(IconName::Gear)
-                .tooltip(m::mail_acct_settings())
-                .accessibility_label(m::mail_acct_settings())
-                .theme(theme)
-                .on_click(move |_, _, cx| {
-                    let route = Route::Account {
-                        slot,
-                        page: AccountPage::Settings(SettingsSection::Profile),
-                    };
-                    navigator(cx).update(cx, |nav, cx| nav.push(route, cx));
-                }),
-        )
+        .children(chrome::controls(window, theme).map(|c| div().h_full().ml(px(GAP)).child(c)))
         .into_any_element()
 }

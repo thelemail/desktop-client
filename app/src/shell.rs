@@ -1,3 +1,4 @@
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AnyView, AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled,
     Subscription, Window, div,
@@ -19,6 +20,7 @@ use crate::button_gallery::ButtonGallery;
 #[cfg(debug_assertions)]
 use crate::choice_gallery::ChoiceGallery;
 use crate::chooser::{self, Chooser};
+use crate::chrome;
 use crate::confirm::{self, Confirm};
 #[cfg(debug_assertions)]
 use crate::editor_gallery::EditorGallery;
@@ -577,7 +579,16 @@ impl Render for Shell {
                 .read(cx)
                 .render(&self.scope, &self.gate, &account_id, theme)
         });
-        root.child(body)
+        let own_chrome = phase == Phase::Open
+            && ((on_settings && self.settings.is_some())
+                || (screens::is_mail(&route) && self.mail.is_some()));
+        let framed = div()
+            .size_full()
+            .flex()
+            .flex_col()
+            .when(!own_chrome, |el| el.child(chrome::strip(window, cx, theme)))
+            .child(div().flex_1().min_h_0().flex().flex_col().child(body));
+        root.child(framed)
             .children(prompt)
             .child(self.reauth.clone())
             .child(AccountTransition::new("account-transition", transition).theme(theme))
