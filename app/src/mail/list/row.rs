@@ -8,9 +8,7 @@ use thelemail_core::mailbox::present::{
 };
 use thelemail_core::mailbox::row::Sealed;
 use thelemail_core::mailbox::{MailFolder, MailRow, SystemFolder};
-use thelemail_i18n::dates::{
-    DateStyle, format_clock, format_date_short, format_row_time, format_weekday,
-};
+use thelemail_i18n::dates::{DateStyle, format_row_time, format_when_long};
 use thelemail_i18n::m;
 use thelemail_ui::avatar::{Avatar, Picture, Sender};
 use thelemail_ui::button::{Button, Size, Variant};
@@ -41,8 +39,6 @@ const CHIP_GAP: f32 = 4.0;
 const QA_SIZE: f32 = 38.0;
 const QA_RIGHT: f32 = 10.0;
 const QA_SHIFT: f32 = 6.0;
-const DAY_MS: i64 = 24 * 60 * 60 * 1000;
-const SIX_DAYS_MS: i64 = 6 * DAY_MS;
 
 pub struct RowView {
     pub key: u64,
@@ -94,19 +90,6 @@ pub fn key_of(id: &str) -> u64 {
     h.finish()
 }
 
-pub fn when_long(epoch_ms: i64, now_ms: i64, style: &DateStyle) -> String {
-    let clock = format_clock(epoch_ms, style);
-    if format_date_short(epoch_ms, style) == format_date_short(now_ms, style) {
-        return m::mailbox_when_today_at(clock);
-    }
-    let day = if (0..SIX_DAYS_MS).contains(&(now_ms - epoch_ms)) {
-        format_weekday(epoch_ms, true, style)
-    } else {
-        format_date_short(epoch_ms, style)
-    };
-    m::mailbox_when_day_at(day, clock)
-}
-
 fn location_icon(folder: &MailFolder) -> IconName {
     match folder {
         MailFolder::System(SystemFolder::Inbox) => IconName::Inbox,
@@ -147,7 +130,9 @@ impl RowView {
         let wake_at = present::wake_epoch(row);
         let time = format_row_time(wake_at.unwrap_or(row.epoch), cx.now_ms, cx.style);
         let wake = wake_at.map(|at| {
-            SharedString::from(m::mail_row_comes_back(when_long(at, cx.now_ms, cx.style)))
+            SharedString::from(m::mail_row_comes_back(format_when_long(
+                at, cx.now_ms, cx.style,
+            )))
         });
         let location = present::shows_location(&row.folder, cx.view, cx.searching)
             .then(|| {
@@ -875,40 +860,5 @@ fn qa_icon(action: QuickAction) -> &'static str {
         QuickAction::Spam => "qa-spam-icon",
         QuickAction::Trash => "qa-trash-icon",
         QuickAction::Delete => "qa-delete-icon",
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use thelemail_i18n::dates::{DateFormat, TimeFormat};
-
-    #[test]
-    fn long_times_say_today_or_name_the_day() {
-        let mut style = DateStyle::current(DateFormat::Dmy, TimeFormat::H24);
-        style.time_zone = jiff::tz::TimeZone::UTC;
-        let now = 1_796_039_600_000;
-        let earlier_today = now - 60 * 60 * 1000;
-        let clock = format_clock(earlier_today, &style);
-        assert_eq!(
-            when_long(earlier_today, now, &style),
-            m::mailbox_when_today_at(&clock)
-        );
-        let three_days = now - 3 * DAY_MS;
-        assert_eq!(
-            when_long(three_days, now, &style),
-            m::mailbox_when_day_at(
-                format_weekday(three_days, true, &style),
-                format_clock(three_days, &style)
-            )
-        );
-        let later = now + 10 * DAY_MS;
-        assert_eq!(
-            when_long(later, now, &style),
-            m::mailbox_when_day_at(
-                format_date_short(later, &style),
-                format_clock(later, &style)
-            )
-        );
     }
 }

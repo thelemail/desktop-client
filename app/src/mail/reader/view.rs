@@ -39,8 +39,8 @@ use super::{
 };
 use crate::avatars;
 use crate::mail::folders;
-use crate::mail::list::when_long;
 use crate::mail::trust::{MARK_HEIGHT, TrustMark};
+use thelemail_i18n::dates::format_when_long;
 
 const MEASURE: f32 = 760.0;
 const PAD_X: f32 = 28.0;
@@ -100,8 +100,8 @@ fn eid(name: &'static str, key: &str) -> ElementId {
 }
 
 fn short_when(epoch: i64, now: i64, reader: &Reader) -> String {
-    let long = when_long(epoch, now, &reader.style);
-    let today = when_long(now, now, &reader.style);
+    let long = format_when_long(epoch, now, &reader.style);
+    let today = format_when_long(now, now, &reader.style);
     if long.split_whitespace().next() == today.split_whitespace().next() {
         format_clock(epoch, &reader.style)
     } else {
@@ -638,9 +638,11 @@ fn snooze_note(
     let c = |t| theme.color(t);
     let snoozed = row.folder.is(SystemFolder::Snoozed);
     let text = if snoozed {
-        m::mail_reader_snoozed_until(when_long(until, reader.now_ms, &reader.style))
+        m::mail_reader_snoozed_until(format_when_long(until, reader.now_ms, &reader.style))
     } else if row.returned_from_snooze(reader.now_ms) {
-        m::mail_reader_came_back(when_long(until, reader.now_ms, &reader.style).to_lowercase())
+        m::mail_reader_came_back(
+            format_when_long(until, reader.now_ms, &reader.style).to_lowercase(),
+        )
     } else {
         return None;
     };
@@ -897,7 +899,7 @@ fn letterhead(
     cx: &mut Context<Reader>,
 ) -> AnyElement {
     let c = |t| theme.color(t);
-    let date = when_long(row.epoch, reader.now_ms, &reader.style);
+    let date = format_when_long(row.epoch, reader.now_ms, &reader.style);
     div()
         .mt(px(22.0))
         .flex()
@@ -1141,7 +1143,7 @@ fn open_message(
     let row = &entry.row;
     let id = row.id.clone();
     let this = cx.entity().downgrade();
-    let date = when_long(row.epoch, reader.now_ms, &reader.style);
+    let date = format_when_long(row.epoch, reader.now_ms, &reader.style);
     let caps = present::caps_for(&reader.folder);
     let names = reader.names(cx);
     let location = present::shows_location(&row.folder, &reader.folder, false)

@@ -11,6 +11,7 @@ use jiff::tz::TimeZone;
 use writeable::TryWriteable;
 
 use crate::locale::{Locale, locale};
+use crate::messages as m;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum DateFormat {
@@ -27,7 +28,7 @@ pub enum TimeFormat {
     H12,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DateStyle {
     pub locale: Locale,
     pub date_format: DateFormat,
@@ -216,17 +217,51 @@ pub fn format_day_utc(epoch_ms: i64) -> String {
     format!("{:02} {} {}", at.day(), format(tag, "LLL", at), at.year())
 }
 
-pub fn format_row_time(epoch_ms: i64, now_ms: i64, style: &DateStyle) -> String {
-    let same_day = match (style.civil(epoch_ms), style.civil(now_ms)) {
+fn same_day(epoch_ms: i64, now_ms: i64, style: &DateStyle) -> bool {
+    match (style.civil(epoch_ms), style.civil(now_ms)) {
         (Some(at), Some(now)) => at.date() == now.date(),
         _ => false,
-    };
-    if same_day {
+    }
+}
+
+fn this_week(epoch_ms: i64, now_ms: i64) -> bool {
+    (0..SIX_DAYS_MS).contains(&now_ms.saturating_sub(epoch_ms))
+}
+
+pub fn format_row_time(epoch_ms: i64, now_ms: i64, style: &DateStyle) -> String {
+    if same_day(epoch_ms, now_ms, style) {
         return format_clock(epoch_ms, style);
     }
-    let diff = now_ms.saturating_sub(epoch_ms);
-    if (0..SIX_DAYS_MS).contains(&diff) {
+    if this_week(epoch_ms, now_ms) {
         return format_weekday(epoch_ms, false, style);
     }
     format_date_short(epoch_ms, style)
+}
+
+pub fn format_when_long(epoch_ms: i64, now_ms: i64, style: &DateStyle) -> String {
+    let clock = format_clock(epoch_ms, style);
+    if same_day(epoch_ms, now_ms, style) {
+        return m::mailbox_when_today_at(clock);
+    }
+    let day = if this_week(epoch_ms, now_ms) {
+        format_weekday(epoch_ms, true, style)
+    } else {
+        format_date_short(epoch_ms, style)
+    };
+    m::mailbox_when_day_at(day, clock)
+}
+
+pub fn format_when_short(epoch_ms: i64, now_ms: i64, style: &DateStyle) -> String {
+    if same_day(epoch_ms, now_ms, style) {
+        return format_clock(epoch_ms, style);
+    }
+    format_when_long(epoch_ms, now_ms, style)
+}
+
+pub fn format_event_when(epoch_ms: i64, style: &DateStyle) -> String {
+    m::mailbox_event_when(
+        format_weekday(epoch_ms, false, style),
+        format_date_long(epoch_ms, style),
+        format_clock(epoch_ms, style),
+    )
 }

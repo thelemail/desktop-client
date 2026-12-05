@@ -9,8 +9,6 @@ mod search_strip;
 mod selection;
 mod spam;
 
-pub use row::when_long;
-
 use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;
@@ -135,7 +133,6 @@ pub struct MessageList {
     overlay: Option<DayBucket>,
     asked_more: bool,
     entered: Option<Instant>,
-    localization: Localization,
     buckets: [SharedString; 3],
     style: DateStyle,
     now_ms: i64,
@@ -194,7 +191,6 @@ impl MessageList {
             }
         });
         let now = now_ms();
-        let localization = Localization::default();
         Self {
             account_id,
             width: 0.0,
@@ -236,8 +232,7 @@ impl MessageList {
             overlay: None,
             asked_more: false,
             entered: None,
-            style: DateStyle::current(localization.date_format, localization.time_format),
-            localization,
+            style: Localization::default().style(),
             buckets: bucket_labels(),
             now_ms: now,
             day: day_bounds(now, &jiff::tz::TimeZone::system()),
@@ -555,15 +550,9 @@ impl MessageList {
     }
 
     fn sync_localization(&mut self, cx: &App) {
-        let wanted = Self::core(cx)
-            .account()
-            .settings(&self.account_id)
-            .data()
-            .map(|s| s.localization)
-            .unwrap_or_default();
-        if wanted != self.localization {
-            self.localization = wanted;
-            self.style = DateStyle::current(wanted.date_format, wanted.time_format);
+        let wanted = Self::core(cx).account().date_style(&self.account_id);
+        if wanted != self.style {
+            self.style = wanted;
             self.cache.clear();
         }
     }

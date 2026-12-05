@@ -11,8 +11,8 @@ use thelemail_ui::overlay::{Toast, Toasts};
 
 use super::Reader;
 use crate::mail::folders;
-use crate::mail::list::when_long;
 use crate::services::Services;
+use thelemail_i18n::dates::format_when_long;
 
 pub fn quick(
     reader: &mut Reader,
@@ -129,7 +129,7 @@ pub fn snooze(
     cx: &mut Context<Reader>,
 ) {
     let iso = when.timestamp().to_string();
-    let label = when_long(
+    let label = format_when_long(
         when.timestamp().as_millisecond(),
         reader.now_ms,
         &reader.style,

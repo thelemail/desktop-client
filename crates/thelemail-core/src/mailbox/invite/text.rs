@@ -1,7 +1,9 @@
 use jiff::civil::{Date, DateTime};
 use jiff::tz::TimeZone;
 use thelemail_i18n::DateStyle;
-use thelemail_i18n::dates::{format_clock, format_date_long, format_month_short, format_weekday};
+use thelemail_i18n::dates::{
+    format_clock, format_date_long, format_event_when, format_month_short, format_weekday,
+};
 use thelemail_i18n::m;
 use thelemail_mime::ical::{Freq, Rrule, When};
 
@@ -63,14 +65,6 @@ fn day_text(ms: i64, style: &DateStyle) -> String {
     )
 }
 
-fn full_text(ms: i64, style: &DateStyle) -> String {
-    m::mailbox_event_when(
-        format_weekday(ms, false, style),
-        format_date_long(ms, style),
-        format_clock(ms, style),
-    )
-}
-
 fn local_date(ms: i64, style: &DateStyle) -> Option<Date> {
     let at = jiff::Timestamp::from_millisecond(ms).ok()?;
     Some(style.time_zone.to_datetime(at).date())
@@ -108,7 +102,7 @@ pub fn when_text(start: Option<&When>, end: Option<&When>, style: &DateStyle) ->
         ));
     }
     let (from_ms, from_style) = located(&first, style)?;
-    let start_text = format!("{}{label}", full_text(from_ms, &from_style));
+    let start_text = format!("{}{label}", format_event_when(from_ms, &from_style));
     let Some(last) = end.map(point) else {
         return Some(start_text);
     };
@@ -122,14 +116,14 @@ pub fn when_text(start: Option<&When>, end: Option<&When>, style: &DateStyle) ->
     if local_date(to_ms, &to_style) == local_date(from_ms, &from_style) {
         return Some(format!(
             "{} \u{2192} {}{label}",
-            full_text(from_ms, &from_style),
+            format_event_when(from_ms, &from_style),
             format_clock(to_ms, &to_style)
         ));
     }
     Some(format!(
         "{} \u{2192} {}{label}",
-        full_text(from_ms, &from_style),
-        full_text(to_ms, &to_style)
+        format_event_when(from_ms, &from_style),
+        format_event_when(to_ms, &to_style)
     ))
 }
 

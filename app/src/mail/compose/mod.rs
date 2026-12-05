@@ -12,7 +12,6 @@ use gpui_kit::{
     InteractiveElement, IntoElement, ParentElement, Render, Styled, Subscription, Window, div, px,
 };
 use thelemail_core::scheduled;
-use thelemail_i18n::dates::DateStyle;
 use thelemail_i18n::m;
 use thelemail_render::Mailto;
 use thelemail_ui::motion::{COMPOSE_IN, CROSSFADE, Moving as _};
@@ -26,8 +25,8 @@ pub use reply::{ReplyStart, ReplyView};
 pub use session::{Compose, ComposeEvent};
 pub use view::{InlineChrome, View};
 
-use crate::mail::list::when_long;
 use crate::services::Services;
+use thelemail_i18n::dates::format_when_long;
 
 const FLOAT_W: f32 = 600.0;
 const FLOAT_H: f32 = 640.0;
@@ -242,17 +241,8 @@ impl ComposeHost {
                 let text = match scheduled_at {
                     Some(when) => {
                         if let Ok(stamp) = when.parse::<jiff::Timestamp>() {
-                            let localization = core
-                                .account()
-                                .settings(&self.account_id)
-                                .data()
-                                .map(|s| s.localization)
-                                .unwrap_or_default();
-                            let style = DateStyle::current(
-                                localization.date_format,
-                                localization.time_format,
-                            );
-                            m::mail_toast_scheduled(when_long(
+                            let style = core.account().date_style(&self.account_id);
+                            m::mail_toast_scheduled(format_when_long(
                                 stamp.as_millisecond(),
                                 jiff::Timestamp::now().as_millisecond(),
                                 &style,

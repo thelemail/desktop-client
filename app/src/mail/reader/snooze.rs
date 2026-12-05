@@ -18,7 +18,7 @@ use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 
 use super::{Reader, actions};
-use crate::mail::list::when_long;
+use thelemail_i18n::dates::format_when_long;
 
 #[derive(Default)]
 pub struct Draft {
@@ -224,7 +224,7 @@ pub fn content(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> A
             let (message, tone, ok) = match &value {
                 Some(Ok(when)) => (
                     m::mail_snooze_comes_back(
-                        when_long(when.timestamp().as_millisecond(), now_ms, &reader.style)
+                        format_when_long(when.timestamp().as_millisecond(), now_ms, &reader.style)
                             .to_lowercase(),
                     ),
                     ColorToken::FgMuted,
