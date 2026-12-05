@@ -663,7 +663,7 @@ impl Render for Settings {
                     .flex_1()
                     .min_h_0()
                     .track(&handle)
-                    .content(move |c| c.w_full().flex().justify_center())
+                    .content(move |c| c.w_full().flex().justify_center().items_start())
                     .theme(theme)
                     .child(
                         div()
