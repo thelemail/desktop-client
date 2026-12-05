@@ -182,7 +182,6 @@ pub struct Reader {
     mark: Option<Task<()>>,
     refresh: Option<Task<()>>,
     picker: Option<picker::Picker>,
-    localization: Localization,
     style: DateStyle,
     names: Option<Rc<Names>>,
     width: f32,
@@ -299,7 +298,6 @@ impl Reader {
         });
         #[cfg(target_os = "macos")]
         web_mac::with_rules(|_| {});
-        let localization = Localization::default();
         Self {
             account_id,
             slot,
@@ -311,8 +309,7 @@ impl Reader {
             mark: None,
             refresh: None,
             picker: None,
-            style: DateStyle::current(localization.date_format, localization.time_format),
-            localization,
+            style: Localization::default().style(),
             names: None,
             width: 0.0,
             stale: false,
@@ -386,13 +383,9 @@ impl Reader {
     }
 
     fn sync_localization(&mut self, cx: &App) {
-        let wanted = self
-            .settings(cx)
-            .map(|s| s.localization)
-            .unwrap_or_default();
-        if wanted != self.localization {
-            self.localization = wanted;
-            self.style = DateStyle::current(wanted.date_format, wanted.time_format);
+        let wanted = Self::core(cx).account().date_style(&self.account_id);
+        if wanted != self.style {
+            self.style = wanted;
         }
     }
 

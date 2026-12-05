@@ -16,7 +16,6 @@ use thelemail_core::compose::threading::ReplyThreadIds;
 use thelemail_core::mailbox::body;
 use thelemail_core::presence::{self, Announcement};
 use thelemail_core::recipient::is_own_recipient;
-use thelemail_i18n::dates::DateStyle;
 use thelemail_i18n::m;
 use thelemail_mime::Party;
 use thelemail_render::RenderOptions;
@@ -177,7 +176,7 @@ impl Compose {
         let seed = reply.origin.seed_id.clone();
         let core = core(cx);
         let account = self.account_id.clone();
-        let localization = self.settings(cx).localization;
+        let style = core.account().date_style(&account);
         let work = Self::runtime(cx).spawn(async move {
             let detail = messages::get(core.api(), &account, &seed).await.ok();
             let body = body::load(&core, &account, &seed, options, Default::default())
@@ -195,7 +194,6 @@ impl Compose {
                 return;
             };
             this.update(cx, |this, cx| {
-                let style = DateStyle::current(localization.date_format, localization.time_format);
                 let Some(reply) = this.reply.as_mut() else {
                     return;
                 };

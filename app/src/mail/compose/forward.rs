@@ -10,7 +10,6 @@ use thelemail_core::compose::threading::ReplyThreadIds;
 use thelemail_core::compose::upload::Source;
 use thelemail_core::mailbox::{MailRow, body};
 use thelemail_core::recipient::is_own_recipient;
-use thelemail_i18n::dates::DateStyle;
 use thelemail_i18n::m;
 use thelemail_mime::Disposition;
 use thelemail_render::RenderOptions;
@@ -174,9 +173,8 @@ impl Compose {
             .full_name
             .clone()
             .unwrap_or_else(|| self.account_email.clone());
-        let localization = self.settings(cx).localization;
+        let style = core.account().date_style(&account);
         let work = Self::runtime(cx).spawn(async move {
-            let style = DateStyle::current(localization.date_format, localization.time_format);
             let now = jiff::Timestamp::now().as_millisecond();
             let fallback =
                 forward_fallback_text(&[], row.as_ref().map_or("", |r| r.snippet.as_str()));

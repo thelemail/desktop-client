@@ -7,7 +7,7 @@ use gpui_kit::{
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::mirror::{self, ALL_MAIL};
-use thelemail_i18n::dates::{DateStyle, format_date_spelled};
+use thelemail_i18n::dates::format_date_spelled;
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::{RadioGroup, RadioItem};
@@ -234,13 +234,7 @@ impl OfflineSection {
     fn since(&self, floor: &str, cx: &Context<Self>) -> Option<String> {
         let at = date_millis(floor)?;
         let core = cx.global::<Services>().core();
-        let localization = core
-            .account()
-            .settings(&self.account_id)
-            .data()
-            .map(|s| s.localization)
-            .unwrap_or_default();
-        let style = DateStyle::current(localization.date_format, localization.time_format);
+        let style = core.account().date_style(&self.account_id);
         Some(m::desktop_offline_since(format_date_spelled(at, &style)))
     }
 }

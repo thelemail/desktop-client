@@ -48,13 +48,7 @@ fn core(cx: &App) -> Arc<Core> {
 }
 
 pub(super) fn date_style(core: &Core, account_id: &str) -> DateStyle {
-    let localization = core
-        .account()
-        .settings(account_id)
-        .data()
-        .map(|s| s.localization)
-        .unwrap_or_default();
-    DateStyle::current(localization.date_format, localization.time_format)
+    core.account().date_style(account_id)
 }
 
 impl DraftsView {
