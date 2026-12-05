@@ -231,6 +231,36 @@ pub fn invite_error(err: &ApiError) -> String {
     }
 }
 
+pub fn accept_invite_error(err: &ApiError, inviter: &str) -> String {
+    let inviter = inviter.trim();
+    let who = if inviter.is_empty() {
+        m::settings_family_accept_whoever()
+    } else {
+        inviter
+    };
+    match code(err) {
+        Some(ErrorCode::FamilyFull) => m::settings_family_accept_err_full(who),
+        Some(ErrorCode::InviteNotAcceptable) => {
+            m::settings_family_accept_err_not_acceptable().to_owned()
+        }
+        Some(ErrorCode::InviteePlanConflict) => {
+            m::settings_family_accept_err_plan_conflict().to_owned()
+        }
+        Some(ErrorCode::InviteeStoreBilled) => {
+            m::settings_family_accept_err_store_billed().to_owned()
+        }
+        Some(ErrorCode::InviteeHasCustomDomain) => {
+            m::settings_family_accept_err_custom_domain().to_owned()
+        }
+        Some(ErrorCode::InviteeAlreadyInFamily) => {
+            m::settings_family_accept_err_already_in_family().to_owned()
+        }
+        Some(ErrorCode::NotFound) => m::settings_family_accept_err_not_found(who),
+        Some(ErrorCode::RateLimited) => m::settings_family_accept_err_rate_limited().to_owned(),
+        _ => m::settings_family_accept_err_default().to_owned(),
+    }
+}
+
 pub fn family_invite_error(
     err: &ApiError,
     email: &str,

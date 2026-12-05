@@ -243,3 +243,59 @@ pub async fn leave(api: Api<'_>, account_id: &str) -> Result<Workspace, ApiError
     api.json(account_id, Call::post("/v1/me/workspace/leave"))
         .await
 }
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InvitePreview {
+    pub kind: InviteKind,
+    pub workspace_name: String,
+    pub workspace_type: WorkspaceType,
+    #[serde(default)]
+    pub inviter_display_name: String,
+    pub invitee_email: String,
+    #[serde(default)]
+    pub custom_domain_name: Option<String>,
+    pub role: MemberRole,
+    pub expires_at: String,
+}
+
+#[derive(Serialize)]
+struct InviteToken<'a> {
+    token: &'a str,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InviteRegistration<'a> {
+    pub token: &'a str,
+    pub email: &'a str,
+    pub full_name: &'a str,
+    pub registration_id: &'a str,
+    pub opaque_record: &'a str,
+    pub wrapped_master_key: &'a str,
+    pub master_key_id: &'a str,
+    pub opaque_params_version: i64,
+    pub public_key: &'a str,
+    pub encrypted_private_key: &'a str,
+}
+
+pub async fn preview_invite(api: Api<'_>, token: &str) -> Result<InvitePreview, ApiError> {
+    let path = format!("/v1/workspace-invites/preview?token={}", segment(token));
+    api.public(Call::get(path)).await
+}
+
+pub async fn accept_invite(api: Api<'_>, account_id: &str, token: &str) -> Result<(), ApiError> {
+    api.empty(
+        account_id,
+        Call::post("/v1/workspace-invites/accept").json(&InviteToken { token }),
+    )
+    .await
+}
+
+pub async fn register_from_invite(
+    api: Api<'_>,
+    request: &InviteRegistration<'_>,
+) -> Result<(), ApiError> {
+    api.public_empty(Call::post("/v1/workspace-invites/register-and-accept").json(request))
+        .await
+}

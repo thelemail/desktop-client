@@ -953,10 +953,27 @@ impl Login {
     fn register_row(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
         let this = cx.entity().downgrade();
         let spans = Spans::new(&m::auth_login_new_to());
-        row(theme)
-            .child(spans.interactive("login-new-to", theme, move |_, _, cx| {
-                this.update(cx, |this, cx| this.register(cx)).ok();
-            }))
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(10.0))
+            .child(
+                row(theme).child(spans.interactive("login-new-to", theme, move |_, _, cx| {
+                    this.update(cx, |this, cx| this.register(cx)).ok();
+                })),
+            )
+            .child(
+                row(theme).child(
+                    Link::new("login-open-link", m::desktop_open_link_entry())
+                        .muted()
+                        .theme(*theme)
+                        .on_click(|_, _, cx| {
+                            navigator(cx).update(cx, |nav, cx| {
+                                nav.push(Route::Auth(AuthPage::OpenLink), cx)
+                            });
+                        }),
+                ),
+            )
             .into_any_element()
     }
 

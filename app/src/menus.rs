@@ -12,9 +12,9 @@ use crate::mail::{
     ReplyAll, ToggleRead, ToggleSidebar, ToggleStar,
 };
 use crate::nav::navigator;
-use crate::router::{AccountPage, SettingsSection};
+use crate::router::{AccountPage, AuthPage, Route, SettingsSection};
 #[cfg(debug_assertions)]
-use crate::router::{DebugPage, GalleryTab, Route};
+use crate::router::{DebugPage, GalleryTab};
 use crate::window::show_main;
 
 #[cfg(target_os = "macos")]
@@ -48,6 +48,7 @@ actions!(
         Minimize,
         Zoom,
         ShowMain,
+        OpenEmailLink,
         Help,
         CloseWindow,
         ThemeLight,
@@ -105,6 +106,10 @@ pub fn init(cx: &mut App) {
     cx.on_action(|_: &Minimize, cx| with_active_window(cx, |window| window.minimize_window()));
     cx.on_action(|_: &Zoom, cx| with_active_window(cx, |window| window.zoom_window()));
     cx.on_action(|_: &ShowMain, cx| show_main(cx));
+    cx.on_action(|_: &OpenEmailLink, cx| {
+        show_main(cx);
+        crate::gate::open_link(Route::Auth(AuthPage::OpenLink), cx);
+    });
     cx.on_action(|_: &Help, cx| cx.open_url(HELP_URL));
     cx.on_action(|_: &CloseWindow, cx| crate::window::close_active(cx));
     cx.on_action(|_: &ThemeLight, cx| crate::appearance::set(ThemeChoice::Light, cx));
@@ -207,6 +212,8 @@ fn menus(state: MenuState, theme: Option<ThemeChoice>) -> Vec<Menu> {
         Menu::new(m::desktop_menu_file()).items([
             MenuItem::action(m::desktop_menu_new_message(), NewMessage),
             MenuItem::action(m::desktop_menu_close(), CloseWindow),
+            MenuItem::separator(),
+            MenuItem::action(m::desktop_menu_open_link(), OpenEmailLink),
             MenuItem::separator(),
             MenuItem::action(m::desktop_menu_print(), PrintMessage),
         ]),

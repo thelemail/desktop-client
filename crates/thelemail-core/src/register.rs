@@ -16,6 +16,7 @@ use zeroize::Zeroizing;
 use crate::Core;
 use crate::api::billing::PlanCode;
 use crate::api::register::{self as api, RegisterRequest};
+use crate::api::workspaces::{self, InviteRegistration};
 use crate::api::{ApiError, ErrorCode};
 use crate::proof::{self, ProofError};
 use crate::signin::{self, Credentials, Outcome, SignedIn};
@@ -109,6 +110,8 @@ pub async fn check_handle(core: &Arc<Core>, handle: &str, session: &str) -> Hand
 pub enum RegisterError {
     #[error("address taken")]
     AddressTaken,
+    #[error("invite unavailable")]
+    InviteUnavailable,
     #[error("busy")]
     Busy,
     #[error("proof failed")]
@@ -127,8 +130,10 @@ pub enum RegisterError {
 
 impl RegisterError {
     fn from_api(err: &ApiError) -> Self {
-        if err.code() == Some(&ErrorCode::AddressTaken) {
-            return Self::AddressTaken;
+        match err.code() {
+            Some(ErrorCode::AddressTaken) => return Self::AddressTaken,
+            Some(ErrorCode::InviteNotAcceptable) => return Self::InviteUnavailable,
+            _ => {}
         }
         match err {
             ApiError::RateLimited { .. } | ApiError::Server { status: 503, .. } => Self::Busy,
@@ -310,6 +315,12 @@ pub enum Stage {
     Opening,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Via<'a> {
+    Signup { session: &'a str },
+    Invite { token: &'a str },
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Created {
     SignedIn(SignedIn),
@@ -371,7 +382,7 @@ pub async fn create(
     core: &Arc<Core>,
     proofs: &Proofs,
     account: &NewAccount,
-    session: &str,
+    via: Via<'_>,
     cancel: watch::Receiver<bool>,
     stage: &(dyn Fn(Stage) + Send + Sync),
 ) -> Result<Created, RegisterError> {
@@ -423,25 +434,47 @@ pub async fn create(
     stage(Stage::Account);
     check(&cancel)?;
     let full_name = account.full_name.trim();
-    api::register(
-        core.api(),
-        &RegisterRequest {
-            email: &account.email,
-            full_name,
-            registration_id: &granted.registration_id,
-            opaque_record: &opaque_record,
-            wrapped_master_key: &wrapped_master_key,
-            master_key_id: &master_key_id,
-            opaque_params_version,
-            public_key: &public_key,
-            encrypted_private_key: &encrypted_private_key,
-            plan: account.plan.as_ref(),
-            source: SOURCE,
-        },
-        session,
-    )
-    .await
-    .map_err(|e| RegisterError::from_api(&e))?;
+    let created = match via {
+        Via::Signup { session } => {
+            api::register(
+                core.api(),
+                &RegisterRequest {
+                    email: &account.email,
+                    full_name,
+                    registration_id: &granted.registration_id,
+                    opaque_record: &opaque_record,
+                    wrapped_master_key: &wrapped_master_key,
+                    master_key_id: &master_key_id,
+                    opaque_params_version,
+                    public_key: &public_key,
+                    encrypted_private_key: &encrypted_private_key,
+                    plan: account.plan.as_ref(),
+                    source: SOURCE,
+                },
+                session,
+            )
+            .await
+        }
+        Via::Invite { token } => {
+            workspaces::register_from_invite(
+                core.api(),
+                &InviteRegistration {
+                    token,
+                    email: &account.email,
+                    full_name,
+                    registration_id: &granted.registration_id,
+                    opaque_record: &opaque_record,
+                    wrapped_master_key: &wrapped_master_key,
+                    master_key_id: &master_key_id,
+                    opaque_params_version,
+                    public_key: &public_key,
+                    encrypted_private_key: &encrypted_private_key,
+                },
+            )
+            .await
+        }
+    };
+    created.map_err(|e| RegisterError::from_api(&e))?;
     operation.held = false;
     core.keystore()
         .opaque_finalize_register(OpaqueFinalizeRegisterArgs {

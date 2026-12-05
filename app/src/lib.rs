@@ -2,12 +2,14 @@ mod appearance;
 mod auth_shell;
 pub mod bridge;
 mod chooser;
+mod confirm;
 #[cfg(debug_assertions)]
 mod gallery;
 mod gate;
 #[cfg(debug_assertions)]
 mod icon_gallery;
 mod instance;
+mod invite;
 mod language;
 #[cfg(debug_assertions)]
 mod language_gallery;
@@ -22,6 +24,7 @@ mod mirror_scope;
 mod motion_gallery;
 pub mod nav;
 mod offline_scope;
+mod open_link;
 mod reauth;
 mod recover;
 mod recovery_page;
@@ -36,6 +39,8 @@ mod slot;
 mod spell;
 mod switcher;
 mod tray;
+#[cfg(target_os = "macos")]
+mod universal_links;
 mod updater;
 mod webauthn;
 mod webview_import;

@@ -79,8 +79,11 @@ codesign --force --options runtime --timestamp \
 	"$app"
 
 codesign --verify --strict --verbose=2 "$app"
-codesign -d --entitlements - --xml "$app" | grep -q "webcredentials:thelemail.com" \
-	|| { echo "release-macos: $app is not signed with the associated domains entitlement" >&2; exit 1; }
+signed="$(codesign -d --entitlements - --xml "$app")"
+for domain in "webcredentials:thelemail.com" "applinks:app.thelemail.com"; do
+	grep -q "$domain" <<<"$signed" \
+		|| { echo "release-macos: $app is not signed with $domain" >&2; exit 1; }
+done
 
 rm -f "$app_zip"
 ditto -c -k --keepParent "$app" "$app_zip"

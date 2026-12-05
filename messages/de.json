@@ -169,5 +169,13 @@
 	"desktop_profile_choose_photo": "Foto auswählen",
 	"desktop_signature_choose_image": "Bild auswählen",
 	"desktop_about_windows_title": "Thelemail für Windows",
-	"desktop_about_how_desc_windows": "Thelemail sucht beim Start und alle sechs Stunden nach einer neuen Version. Sie wird nur heruntergeladen und installiert, wenn Sie „Installieren“ auswählen. Downloads ohne gültige Signatur des Thelemail-Veröffentlichungsschlüssels oder ohne neueres Thelemail-Installationsprogramm werden verworfen."
+	"desktop_about_how_desc_windows": "Thelemail sucht beim Start und alle sechs Stunden nach einer neuen Version. Sie wird nur heruntergeladen und installiert, wenn Sie „Installieren“ auswählen. Downloads ohne gültige Signatur des Thelemail-Veröffentlichungsschlüssels oder ohne neueres Thelemail-Installationsprogramm werden verworfen.",
+	"desktop_menu_open_link": "Link öffnen…",
+	"desktop_open_link_entry": "Haben Sie einen Einladungslink?",
+	"desktop_open_link_title": "Link aus einer E-Mail öffnen",
+	"desktop_open_link_lede": "Fügen Sie einen Einladungs- oder Bestätigungslink ein, den Sie per E-Mail erhalten haben.",
+	"desktop_open_link_label": "Link",
+	"desktop_open_link_hint": "Links von Thelemail beginnen mit {origin}",
+	"desktop_open_link_invalid": "Das ist kein Einladungs- oder Bestätigungslink von Thelemail.",
+	"desktop_open_link_button": "Link öffnen"
 }

@@ -2,6 +2,7 @@ use gpui_kit::{
     AnyElement, AnyView, AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled,
     Subscription, Window, div,
 };
+use thelemail_core::confirmations::Kind;
 use thelemail_ui::brand::Mark;
 use thelemail_ui::overlay::AccountTransition;
 
@@ -18,6 +19,7 @@ use crate::button_gallery::ButtonGallery;
 #[cfg(debug_assertions)]
 use crate::choice_gallery::ChoiceGallery;
 use crate::chooser::{self, Chooser};
+use crate::confirm::{self, Confirm};
 #[cfg(debug_assertions)]
 use crate::editor_gallery::EditorGallery;
 #[cfg(debug_assertions)]
@@ -25,6 +27,7 @@ use crate::field_gallery::FieldGallery;
 use crate::gate::{Gate, Phase, gate};
 #[cfg(debug_assertions)]
 use crate::icon_gallery::IconGallery;
+use crate::invite::{self, InvitePage};
 use crate::leave::{self, Leave};
 use crate::login::{self, Login};
 use crate::mail::{self, MailShell};
@@ -32,6 +35,7 @@ use crate::mirror_scope::ScopePrompt;
 #[cfg(debug_assertions)]
 use crate::motion_gallery::MotionGallery;
 use crate::nav::{Navigator, navigator};
+use crate::open_link::{self, OpenLink};
 #[cfg(debug_assertions)]
 use crate::overlay_gallery::OverlayGallery;
 use crate::reauth::Reauth;
@@ -60,6 +64,9 @@ pub struct Shell {
     recover: Option<Entity<Recover>>,
     recovery: Option<Entity<RecoveryPage>>,
     register: Option<Entity<Register>>,
+    invite: Option<Entity<InvitePage>>,
+    confirm: Option<Entity<Confirm>>,
+    open_link: Option<Entity<OpenLink>>,
     checkout: Option<Entity<Checkout>>,
     billing_return: Option<Entity<BillingReturn>>,
     lifecycle: Option<(u8, LifecyclePage, AnyView)>,
@@ -126,6 +133,9 @@ impl Shell {
             recover: None,
             recovery: None,
             register: None,
+            invite: None,
+            confirm: None,
+            open_link: None,
             checkout: None,
             billing_return: None,
             lifecycle: None,
@@ -322,6 +332,16 @@ impl Render for Shell {
         if !matches!(&route, Route::Auth(AuthPage::Register(_))) || phase != Phase::Open {
             self.register = None;
         }
+        if !matches!(&route, Route::Auth(AuthPage::Invite(_))) || phase != Phase::Open {
+            self.invite = None;
+        }
+        if !matches!(&route, Route::Auth(AuthPage::OpenLink)) || phase != Phase::Open {
+            self.open_link = None;
+        }
+        let confirming = confirm_page(&route).filter(|_| phase == Phase::Open);
+        if confirming.is_none() {
+            self.confirm = None;
+        }
         if !matches!(
             &route,
             Route::Account {
@@ -423,6 +443,35 @@ impl Render for Shell {
         {
             self.chooser = None;
             view.into_any_element()
+        } else if let Route::Auth(AuthPage::Invite(token)) = &route {
+            self.chooser = None;
+            let page = match &self.invite {
+                Some(page) if page.read(cx).is_for(token) => page.clone(),
+                _ => {
+                    let page = invite::new(token.clone(), window, cx);
+                    self.invite = Some(page.clone());
+                    page
+                }
+            };
+            page.into_any_element()
+        } else if let Route::Auth(AuthPage::OpenLink) = &route {
+            self.chooser = None;
+            let page = self
+                .open_link
+                .get_or_insert_with(|| open_link::new(window, cx))
+                .clone();
+            page.into_any_element()
+        } else if let Some((kind, token)) = confirming {
+            self.chooser = None;
+            let page = match &self.confirm {
+                Some(page) if page.read(cx).is_for(kind, &token) => page.clone(),
+                _ => {
+                    let page = confirm::new(kind, token, cx);
+                    self.confirm = Some(page.clone());
+                    page
+                }
+            };
+            page.into_any_element()
         } else if let Route::Auth(AuthPage::Recover { email }) = &route {
             self.chooser = None;
             let recover = match &self.recover {
@@ -532,6 +581,18 @@ impl Render for Shell {
             .children(prompt)
             .child(self.reauth.clone())
             .child(AccountTransition::new("account-transition", transition).theme(theme))
+    }
+}
+
+fn confirm_page(route: &Route) -> Option<(Kind, Option<String>)> {
+    match route {
+        Route::Auth(AuthPage::ForwardingConfirm { token }) => {
+            Some((Kind::Forwarding, token.clone()))
+        }
+        Route::Auth(AuthPage::NotificationEmailConfirm { token }) => {
+            Some((Kind::NotificationEmail, token.clone()))
+        }
+        _ => None,
     }
 }
 

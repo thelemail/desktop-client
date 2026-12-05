@@ -35,7 +35,7 @@ const SIDE_PRICE: f32 = 32.0;
 const SIDE_ITEM: f32 = 14.5;
 const SIDE_ICON: f32 = 15.0;
 
-pub(super) fn row(theme: &Theme) -> gpui_kit::Div {
+pub(crate) fn row(theme: &Theme) -> gpui_kit::Div {
     div()
         .flex()
         .flex_wrap()
@@ -47,7 +47,7 @@ pub(super) fn row(theme: &Theme) -> gpui_kit::Div {
         .text_color(theme.color(ColorToken::FgMuted))
 }
 
-pub(super) fn open_legal(tag: &'static str, cx: &mut gpui_kit::App) {
+pub(crate) fn open_legal(tag: &'static str, cx: &mut gpui_kit::App) {
     match tag {
         "terms" => cx.open_url(TERMS_URL),
         "privacy" => cx.open_url(PRIVACY_URL),

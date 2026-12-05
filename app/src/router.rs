@@ -1,4 +1,5 @@
 use thelemail_core::guard::encode_uri_component;
+use thelemail_core::links::Link;
 use thelemail_core::notify::NotificationTarget;
 use thelemail_core::register::plans::Order;
 
@@ -271,8 +272,9 @@ pub enum AuthPage {
     Register(Entry),
     Recover { email: Option<String> },
     Invite(String),
-    ForwardingConfirm,
-    NotificationEmailConfirm,
+    OpenLink,
+    ForwardingConfirm { token: Option<String> },
+    NotificationEmailConfirm { token: Option<String> },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -526,8 +528,13 @@ impl Route {
                     )
                 ),
                 AuthPage::Invite(token) => format!("/invite/{token}"),
-                AuthPage::ForwardingConfirm => "/forwarding/confirm".into(),
-                AuthPage::NotificationEmailConfirm => "/notification-email/confirm".into(),
+                AuthPage::OpenLink => "/open-link".into(),
+                AuthPage::ForwardingConfirm { token } => {
+                    format!("/forwarding/confirm{}", token_query(token))
+                }
+                AuthPage::NotificationEmailConfirm { token } => {
+                    format!("/notification-email/confirm{}", token_query(token))
+                }
             },
             Self::Account { slot, page } => match page {
                 AccountPage::Mail { folder, id, query } => match id {
@@ -596,9 +603,14 @@ impl Route {
                 email: query.get("email").map(str::to_string),
             })),
             ["invite", token] => Some(Self::Auth(AuthPage::Invite((*token).to_string()))),
-            ["forwarding", "confirm"] => Some(Self::Auth(AuthPage::ForwardingConfirm)),
+            ["open-link"] => Some(Self::Auth(AuthPage::OpenLink)),
+            ["forwarding", "confirm"] => Some(Self::Auth(AuthPage::ForwardingConfirm {
+                token: query.get("token").map(str::to_string),
+            })),
             ["notification-email", "confirm"] => {
-                Some(Self::Auth(AuthPage::NotificationEmailConfirm))
+                Some(Self::Auth(AuthPage::NotificationEmailConfirm {
+                    token: query.get("token").map(str::to_string),
+                }))
             }
             #[cfg(debug_assertions)]
             ["debug", "tokens"] => Some(Self::Debug(DebugPage::Tokens(GalleryTab::Colours))),
@@ -667,6 +679,27 @@ impl Route {
             },
         })
     }
+}
+
+impl From<Link> for Route {
+    fn from(link: Link) -> Self {
+        Self::Auth(match link {
+            Link::Invite(token) => AuthPage::Invite(token),
+            Link::ForwardingConfirm(token) => AuthPage::ForwardingConfirm { token: Some(token) },
+            Link::NotificationEmailConfirm(token) => {
+                AuthPage::NotificationEmailConfirm { token: Some(token) }
+            }
+        })
+    }
+}
+
+fn token_query(token: &Option<String>) -> String {
+    query_string(
+        token
+            .iter()
+            .map(|t| format!("token={}", encode_uri_component(t)))
+            .collect(),
+    )
 }
 
 fn account_path(path: &str) -> bool {
@@ -830,8 +863,11 @@ mod tests {
             "/recover",
             "/recover?email=nora%2Bkit%40thelemail.test",
             "/invite/abc123",
+            "/open-link",
             "/forwarding/confirm",
+            "/forwarding/confirm?token=f1_-x",
             "/notification-email/confirm",
+            "/notification-email/confirm?token=n1",
             "/u/0/mail/inbox",
             "/u/1/mail/starred",
             "/u/0/mail/sent",
@@ -1181,5 +1217,24 @@ mod tests {
         for (raw, want) in cases {
             assert_eq!(resolve_return_to(raw, 3).path(), want, "{raw:?}");
         }
+    }
+
+    #[test]
+    fn an_email_link_opens_its_auth_page() {
+        let origin = "https://app.thelemail.com";
+        let route = |raw: &str| thelemail_core::links::parse(raw, origin).map(Route::from);
+        assert_eq!(
+            route("https://app.thelemail.com/invite/abc"),
+            Some(Route::Auth(AuthPage::Invite("abc".into())))
+        );
+        assert_eq!(
+            route("https://app.thelemail.com/forwarding/confirm?token=f1").map(|r| r.path()),
+            Some("/forwarding/confirm?token=f1".to_string())
+        );
+        assert_eq!(
+            route("https://app.thelemail.com/notification-email/confirm?token=n1")
+                .map(|r| r.path()),
+            Some("/notification-email/confirm?token=n1".to_string())
+        );
     }
 }
