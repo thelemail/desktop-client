@@ -368,6 +368,7 @@ impl Domains {
                 })
         });
         div()
+            .id(SharedString::from(format!("domain-row-{}", d.id)))
             .flex()
             .flex_col()
             .gap(px(12.0))
