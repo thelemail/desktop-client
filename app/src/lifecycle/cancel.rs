@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, Context, IntoElement, ParentElement, Render, Styled, Subscription, Task, Window,
-    div, px,
+    AnyElement, App, Context, IntoElement, ParentElement, Render, Styled, Subscription, Task,
+    Window, div, px,
 };
 use thelemail_core::api::billing::{self, PlanChange, PlanCode};
 use thelemail_core::lifecycle::parse_ms;
@@ -204,8 +204,11 @@ impl Cancellation {
                             .trailing(IconName::ArrowRight)
                             .theme(theme)
                             .on_click(move |_, _, cx| {
-                                this.update(cx, |this, cx| this.to(Step::Offer, true, cx))
-                                    .ok();
+                                this.update(cx, |this, cx| {
+                                    let next = this.after_survey(cx);
+                                    this.to(next, true, cx)
+                                })
+                                .ok();
                             }),
                     )
                     .into_any_element(),
@@ -218,32 +221,61 @@ impl Cancellation {
             .into_any_element()
     }
 
+    fn cheaper(&self, cx: &App) -> bool {
+        let id = super::account_id(self.slot, cx).unwrap_or_default();
+        super::subscription(&id, cx)
+            .and_then(|s| s.plan_code)
+            .is_some_and(|code| {
+                !matches!(
+                    code,
+                    PlanCode::Personal | PlanCode::Free | PlanCode::FreeFamily
+                )
+            })
+    }
+
+    fn after_survey(&self, cx: &App) -> Step {
+        let id = super::account_id(self.slot, cx).unwrap_or_default();
+        if self.cheaper(cx) || super::can_move_to_free(&id, cx) {
+            Step::Offer
+        } else {
+            Step::Confirm
+        }
+    }
+
     fn offer(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let id = super::account_id(self.slot, cx).unwrap_or_default();
         let free = super::can_move_to_free(&id, cx);
+        let cheaper = self.cheaper(cx);
         let slot = self.slot;
-        let cheaper = cx.weak_entity();
+        let accept = cx.weak_entity();
         let decline = cx.weak_entity();
-        let mut buttons = vec![
-            Button::new("lc-cancel-cheaper")
-                .primary()
-                .size(Size::Lg)
-                .block()
-                .icon(IconName::CircleArrowDown)
-                .label(m::lc_cancel_offer_accept())
-                .busy(self.busy)
-                .theme(theme)
-                .on_click(move |_, window, cx| {
-                    cheaper
-                        .update(cx, |this, cx| this.act(Action::Cheaper, window, cx))
-                        .ok();
-                })
-                .into_any_element(),
-        ];
+        let mut buttons = Vec::new();
+        if cheaper {
+            buttons.push(
+                Button::new("lc-cancel-cheaper")
+                    .primary()
+                    .size(Size::Lg)
+                    .block()
+                    .icon(IconName::CircleArrowDown)
+                    .label(m::lc_cancel_offer_accept())
+                    .busy(self.busy)
+                    .theme(theme)
+                    .on_click(move |_, window, cx| {
+                        accept
+                            .update(cx, |this, cx| this.act(Action::Cheaper, window, cx))
+                            .ok();
+                    })
+                    .into_any_element(),
+            );
+        }
         if free {
             buttons.push(
                 Button::new("lc-cancel-free")
-                    .tonal()
+                    .variant(if cheaper {
+                        Variant::Tonal
+                    } else {
+                        Variant::Primary
+                    })
                     .size(Size::Lg)
                     .block()
                     .label(m::lc_cancel_offer_free())
@@ -269,12 +301,14 @@ impl Cancellation {
         AuthCard::new("lc-cancel-offer", m::lc_cancel_offer_title())
             .eyebrow(m::lc_cancel_eyebrow())
             .theme(theme)
-            .child(parts::offer(
-                IconName::CircleArrowDown,
-                m::lc_cancel_offer_heading(),
-                m::lc_cancel_offer_body(),
-                theme,
-            ))
+            .when(cheaper, |card| {
+                card.child(parts::offer(
+                    IconName::CircleArrowDown,
+                    m::lc_cancel_offer_heading(),
+                    m::lc_cancel_offer_body(),
+                    theme,
+                ))
+            })
             .child(parts::actions(buttons))
             .into_any_element()
     }
@@ -337,7 +371,14 @@ impl Cancellation {
                     )),
             )
             .child(parts::button_row(vec![
-                self.back_button(Some(Step::Offer), theme, cx),
+                self.back_button(
+                    Some(match self.after_survey(cx) {
+                        Step::Offer => Step::Offer,
+                        _ => Step::Survey,
+                    }),
+                    theme,
+                    cx,
+                ),
                 div()
                     .flex_1()
                     .child(
