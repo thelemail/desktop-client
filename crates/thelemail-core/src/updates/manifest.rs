@@ -8,6 +8,7 @@ use thelemail_release::manifest::{
 };
 use url::Url;
 
+use super::Progress;
 use crate::keychain::{self, Read};
 
 pub const MANIFEST_URL: &str =
@@ -160,6 +161,7 @@ impl Endpoint {
         url: Url,
         limit: u64,
         timeout: Option<Duration>,
+        received: &mut (dyn FnMut(u64) + Send),
     ) -> Result<Vec<u8>, Refusal> {
         if !self.allows(&url) {
             return Err(Refusal::Integrity("off_host"));
@@ -172,7 +174,7 @@ impl Endpoint {
         if !response.status().is_success() {
             return Err(Refusal::Status(response.status().as_u16()));
         }
-        thelemail_api::read_capped(response, limit)
+        thelemail_api::read_capped_with(response, limit, received)
             .await
             .map_err(|err| match err {
                 TransportError::ResponseTooLarge => Refusal::Integrity("too_large"),
@@ -191,6 +193,7 @@ impl Endpoint {
                 self.manifest.clone(),
                 MANIFEST_LIMIT as u64,
                 Some(MANIFEST_TIMEOUT),
+                &mut |_| {},
             )
             .await?;
         let signature = match self
@@ -199,6 +202,7 @@ impl Endpoint {
                 self.signature_url(),
                 SIGNATURE_LIMIT as u64,
                 Some(MANIFEST_TIMEOUT),
+                &mut |_| {},
             )
             .await
         {
@@ -223,9 +227,16 @@ impl Endpoint {
         &self,
         client: &reqwest::Client,
         platform: &Platform,
+        progress: &mut (dyn FnMut(Progress) + Send),
     ) -> Result<Vec<u8>, Refusal> {
         let url = Url::parse(&platform.url).map_err(|_| Refusal::Integrity("malformed"))?;
-        let bytes = self.get(client, url, platform.size, None).await?;
+        let total = platform.size;
+        let bytes = self
+            .get(client, url, total, None, &mut |received| {
+                progress(Progress::Downloading { received, total })
+            })
+            .await?;
+        progress(Progress::Verifying);
         if !release::matches_artefact(platform, &bytes) {
             return Err(Refusal::Integrity("digest"));
         }

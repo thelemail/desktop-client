@@ -71,6 +71,38 @@ pub enum Notice {
     Stalled,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Progress {
+    Starting,
+    Downloading { received: u64, total: u64 },
+    Verifying,
+}
+
+impl Progress {
+    pub fn percent(self) -> Option<u64> {
+        match self {
+            Self::Downloading { received, total } if total > 0 => {
+                Some(received.min(total) * 100 / total)
+            }
+            _ => None,
+        }
+    }
+}
+
+pub fn throttled(report: &(dyn Fn(Progress) + Send + Sync)) -> impl FnMut(Progress) + Send + '_ {
+    let mut last = None;
+    move |progress| {
+        if let Progress::Downloading { .. } = progress {
+            let percent = progress.percent();
+            if last == Some(percent) {
+                return;
+            }
+            last = Some(percent);
+        }
+        report(progress);
+    }
+}
+
 impl Persisted {
     fn hides(&self, version: &str, now: i64) -> bool {
         self.snoozed_version.as_deref() == Some(version)
@@ -362,9 +394,10 @@ impl Updates {
         version: &str,
         endpoint: &Endpoint,
         client: &reqwest::Client,
+        report: &(dyn Fn(Progress) + Send + Sync),
     ) -> Result<platform::Staged, UpdateError> {
         let offer = self.begin_install(version)?;
-        let result = prepare(offer, endpoint, client).await;
+        let result = prepare(offer, endpoint, client, report).await;
         if let Err(err) = &result {
             tracing::warn!("updates: installing {version} stopped: {}", err.detail);
             self.install_failed(err);
@@ -435,12 +468,18 @@ impl Updater {
     }
 
     #[cfg(any(target_os = "macos", windows))]
-    pub async fn install(&self, version: &str) -> Result<platform::Staged, UpdateError> {
+    pub async fn install(
+        &self,
+        version: &str,
+        report: &(dyn Fn(Progress) + Send + Sync),
+    ) -> Result<platform::Staged, UpdateError> {
         let client = self
             .client
             .as_ref()
             .ok_or_else(|| UpdateError::new("download", "no client"))?;
-        self.updates.install(version, &self.endpoint, client).await
+        self.updates
+            .install(version, &self.endpoint, client, report)
+            .await
     }
 
     #[cfg(any(target_os = "macos", windows))]
@@ -483,21 +522,22 @@ async fn prepare(
     offer: Offer,
     endpoint: &Endpoint,
     client: &reqwest::Client,
+    report: &(dyn Fn(Progress) + Send + Sync),
 ) -> Result<platform::Staged, UpdateError> {
+    report(Progress::Starting);
     platform::preflight()?;
     let installed =
         platform::installed().ok_or_else(|| UpdateError::new("unbundled", "not installed"))?;
     if let Some(problem) = platform::location_problem(&installed) {
         return Err(UpdateError::new(problem, installed.display()));
     }
-    let bytes =
-        endpoint
-            .download(client, &offer.platform)
-            .await
-            .map_err(|refusal| match refusal {
-                Refusal::Integrity(code) => UpdateError::new("verify", code),
-                other => UpdateError::new("download", other.code()),
-            })?;
+    let bytes = endpoint
+        .download(client, &offer.platform, &mut throttled(report))
+        .await
+        .map_err(|refusal| match refusal {
+            Refusal::Integrity(code) => UpdateError::new("verify", code),
+            other => UpdateError::new("download", other.code()),
+        })?;
     let sha256 = offer.platform.sha256.clone();
     let version = offer.available.version.clone();
     tokio::task::spawn_blocking(move || platform::stage(&bytes, &sha256, &version, CURRENT_VERSION))
@@ -585,6 +625,46 @@ fn check_version(version: Option<&str>, expected: &str, current: &str) -> Result
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn progress_reports_each_whole_percent_once() {
+        let seen = std::sync::Mutex::new(Vec::new());
+        let report = |p: Progress| seen.lock().unwrap().push(p);
+        let mut sink = throttled(&report);
+        sink(Progress::Starting);
+        for received in [0, 1, 5, 10, 11, 999, 1000] {
+            sink(Progress::Downloading {
+                received,
+                total: 1000,
+            });
+        }
+        sink(Progress::Verifying);
+        let percents: Vec<_> = seen
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|p| (*p, p.percent()))
+            .map(|(p, pct)| match p {
+                Progress::Downloading { .. } => pct.map(|v| v as i64).unwrap_or(-1),
+                Progress::Starting => -10,
+                Progress::Verifying => -20,
+            })
+            .collect();
+        assert_eq!(percents, [-10, 0, 1, 99, 100, -20]);
+    }
+
+    #[test]
+    fn progress_without_a_size_has_no_percent() {
+        assert_eq!(
+            Progress::Downloading {
+                received: 5,
+                total: 0
+            }
+            .percent(),
+            None
+        );
+        assert_eq!(Progress::Verifying.percent(), None);
+    }
 
     #[test]
     fn a_snooze_hides_only_that_version_and_only_until_it_expires() {

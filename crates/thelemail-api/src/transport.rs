@@ -295,9 +295,14 @@ async fn read_body(
     }
 }
 
-pub async fn read_capped(
+pub async fn read_capped(resp: reqwest::Response, limit: u64) -> Result<Vec<u8>, TransportError> {
+    read_capped_with(resp, limit, &mut |_| {}).await
+}
+
+pub async fn read_capped_with(
     mut resp: reqwest::Response,
     limit: u64,
+    received: &mut (dyn FnMut(u64) + Send),
 ) -> Result<Vec<u8>, TransportError> {
     if resp.content_length().is_some_and(|len| len > limit) {
         return Err(TransportError::ResponseTooLarge);
@@ -308,6 +313,7 @@ pub async fn read_capped(
             return Err(TransportError::ResponseTooLarge);
         }
         out.extend_from_slice(&chunk);
+        received(out.len() as u64);
     }
     Ok(out)
 }
