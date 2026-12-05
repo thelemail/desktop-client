@@ -108,7 +108,7 @@ pub fn init(cx: &mut App) {
     cx.on_action(|_: &ShowMain, cx| show_main(cx));
     cx.on_action(|_: &OpenEmailLink, cx| {
         show_main(cx);
-        navigator(cx).update(cx, |nav, cx| nav.push(Route::Auth(AuthPage::OpenLink), cx));
+        crate::gate::open_link(Route::Auth(AuthPage::OpenLink), cx);
     });
     cx.on_action(|_: &Help, cx| cx.open_url(HELP_URL));
     cx.on_action(|_: &CloseWindow, cx| crate::window::close_active(cx));
