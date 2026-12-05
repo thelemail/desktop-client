@@ -25,7 +25,6 @@ use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
-use super::page;
 use crate::bridge::{Hub, HubEvent};
 use crate::mail::collections::create::{CreateEvent, CreateForm};
 use crate::mail::collections::dialogs::DialogEvent;
@@ -34,6 +33,7 @@ use crate::mail::collections::manage::{
 };
 use crate::mail::collections::text::error_text;
 use crate::services::Services;
+use crate::settings::page::page;
 
 const MENU_WIDTH: f32 = 240.0;
 const INDENT: f32 = 18.0;

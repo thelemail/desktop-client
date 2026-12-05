@@ -264,22 +264,6 @@ fn next_theme(choice: ThemeChoice) -> ThemeChoice {
     }
 }
 
-fn theme_icon(choice: ThemeChoice) -> IconName {
-    match choice {
-        ThemeChoice::Light => IconName::Sun,
-        ThemeChoice::Dark => IconName::Moon,
-        ThemeChoice::System => IconName::Display,
-    }
-}
-
-fn theme_label(choice: ThemeChoice) -> &'static str {
-    match choice {
-        ThemeChoice::Light => m::settings_theme_light(),
-        ThemeChoice::Dark => m::settings_theme_dark(),
-        ThemeChoice::System => m::settings_theme_system(),
-    }
-}
-
 fn choose(row: &Row, cx: &mut App) {
     if row.current {
         return;
@@ -396,8 +380,8 @@ impl AccountSwitcher {
         entries.push(MenuEntry::Separator);
         entries.push(
             MenuItem::new(m::mail_acct_appearance())
-                .icon(theme_icon(theme.choice))
-                .meta(theme_label(theme.choice))
+                .icon(crate::appearance::icon(theme.choice))
+                .meta(crate::appearance::label(theme.choice))
                 .keep_open()
                 .on_select(|_, cx| {
                     let choice = cx.tokens().choice;

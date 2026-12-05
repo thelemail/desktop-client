@@ -170,5 +170,7 @@
 	"desktop_billing_return_confirming_body": "Conclua o pagamento no seu navegador. Esta janela avança sozinha assim que o pagamento for confirmado.",
 	"desktop_profile_avatar_size": "Utilize uma imagem com menos de {size} MB.",
 	"desktop_profile_choose_photo": "Escolher uma fotografia",
-	"desktop_signature_choose_image": "Escolher uma imagem"
+	"desktop_signature_choose_image": "Escolher uma imagem",
+	"desktop_about_windows_title": "Thelemail para Windows",
+	"desktop_about_how_desc_windows": "O Thelemail procura novas versões ao iniciar e a cada seis horas. Só transfere e instala uma quando escolher Instalar. Qualquer transferência que não esteja assinada com a chave de lançamento do Thelemail, ou que não seja um instalador mais recente do Thelemail, é descartada."
 }

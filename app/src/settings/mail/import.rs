@@ -21,8 +21,8 @@ use thelemail_ui::spinner::Spinner;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_MENU};
 
-use super::page;
 use crate::services::Services;
+use crate::settings::page::page;
 
 const DROP_GROUP: &str = "settings-import-drop";
 const LIST_MAX: f32 = 360.0;

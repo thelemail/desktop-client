@@ -1,9 +1,11 @@
 pub mod account;
 pub mod addresses;
+pub mod app;
 pub mod ceremony;
 pub mod data;
 pub mod domains;
 pub mod mail;
+pub mod page;
 pub mod profile;
 pub mod security;
 pub mod task;
@@ -66,6 +68,8 @@ pub struct Settings {
     blocked: Option<Entity<mail::blocked::Blocked>>,
     collections: Option<Entity<mail::collections::Collections>>,
     import: Option<Entity<mail::import::Import>>,
+    region: Option<Entity<app::region::Region>>,
+    notify: Option<Entity<app::notify::Notify>>,
     ceremonies: Entity<CeremonyHost>,
     failures_seen: u64,
     runtime: tokio::runtime::Handle,
@@ -144,6 +148,8 @@ impl Settings {
             blocked: None,
             collections: None,
             import: None,
+            region: None,
+            notify: None,
             ceremonies,
             failures_seen,
             runtime,
@@ -476,6 +482,30 @@ impl Settings {
                 };
                 section.into_any_element()
             }
+            SettingsSection::Notify => {
+                let section = match &self.notify {
+                    Some(section) => section.clone(),
+                    None => {
+                        let section = app::notify::new(window, cx);
+                        self.notify = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
+            SettingsSection::Region => {
+                let section = match &self.region {
+                    Some(section) => section.clone(),
+                    None => {
+                        let section = app::region::new(self.draft.clone(), window, cx);
+                        self.region = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
+            SettingsSection::Appearance => app::appearance::view(cx).into_any_element(),
+            SettingsSection::About => app::about::view(&self.account_id, cx).into_any_element(),
             other => placeholder(other, cx.tokens()).into_any_element(),
         }
     }

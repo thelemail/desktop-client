@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4043;
+pub const KEY_COUNT: usize = 4045;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10856,6 +10856,30 @@ pub fn common_something_went_wrong() -> &'static str {
         Locale::De => "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
         Locale::Fr => "Une erreur s’est produite. Réessayez.",
         Locale::Pt => "Ocorreu um erro. Tente novamente.",
+    }
+}
+pub fn desktop_about_how_desc_windows() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Thelemail looks for a new release when it starts and every six hours. It downloads and installs one only when you choose Install. A download that is not signed with the Thelemail release key, or that is not a newer Thelemail installer, is thrown away."
+        }
+        Locale::De => {
+            "Thelemail sucht beim Start und alle sechs Stunden nach einer neuen Version. Sie wird nur heruntergeladen und installiert, wenn Sie „Installieren“ auswählen. Downloads ohne gültige Signatur des Thelemail-Veröffentlichungsschlüssels oder ohne neueres Thelemail-Installationsprogramm werden verworfen."
+        }
+        Locale::Fr => {
+            "Thelemail recherche une nouvelle version au démarrage, puis toutes les six heures. Le téléchargement et l’installation ne commencent que lorsque vous choisissez Installer. Tout téléchargement dépourvu d’une signature valide par la clé de publication Thelemail, ou qui n’est pas un programme d’installation Thelemail plus récent, est rejeté."
+        }
+        Locale::Pt => {
+            "O Thelemail procura novas versões ao iniciar e a cada seis horas. Só transfere e instala uma quando escolher Instalar. Qualquer transferência que não esteja assinada com a chave de lançamento do Thelemail, ou que não seja um instalador mais recente do Thelemail, é descartada."
+        }
+    }
+}
+pub fn desktop_about_windows_title() -> &'static str {
+    match locale() {
+        Locale::En => "Thelemail for Windows",
+        Locale::De => "Thelemail für Windows",
+        Locale::Fr => "Thelemail pour Windows",
+        Locale::Pt => "Thelemail para Windows",
     }
 }
 pub fn desktop_attach_save_failed(name: impl std::fmt::Display) -> String {
