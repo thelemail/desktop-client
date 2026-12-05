@@ -21,6 +21,7 @@ pub mod import;
 pub mod keychain;
 pub mod keystore;
 pub mod lifecycle;
+pub mod links;
 pub mod mailbox;
 pub mod members;
 pub mod mirror;
