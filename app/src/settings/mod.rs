@@ -65,6 +65,7 @@ pub struct Settings {
     reading: Option<Entity<mail::reading::Reading>>,
     blocked: Option<Entity<mail::blocked::Blocked>>,
     collections: Option<Entity<mail::collections::Collections>>,
+    import: Option<Entity<mail::import::Import>>,
     ceremonies: Entity<CeremonyHost>,
     failures_seen: u64,
     runtime: tokio::runtime::Handle,
@@ -142,6 +143,7 @@ impl Settings {
             reading: None,
             blocked: None,
             collections: None,
+            import: None,
             ceremonies,
             failures_seen,
             runtime,
@@ -458,6 +460,17 @@ impl Settings {
                     None => {
                         let section = mail::collections::new(self.account_id.clone(), cx);
                         self.collections = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
+            SettingsSection::Import => {
+                let section = match &self.import {
+                    Some(section) => section.clone(),
+                    None => {
+                        let section = mail::import::new(self.account_id.clone(), cx);
+                        self.import = Some(section.clone());
                         section
                     }
                 };
