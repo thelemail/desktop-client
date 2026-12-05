@@ -64,6 +64,8 @@ pub fn run() {
     }
 
     let start = initial_route();
+    #[cfg(target_os = "macos")]
+    let universal = crate::universal_links::install();
     let app = application()
         .with_assets(thelemail_ui::icons::Assets)
         .with_quit_mode(QuitMode::Explicit);
@@ -116,6 +118,13 @@ pub fn run() {
             }
         })
         .detach();
+        #[cfg(target_os = "macos")]
+        cx.spawn(async move |cx| {
+            while let Ok(url) = universal.recv().await {
+                cx.update(|cx| open_web_link(&url, cx));
+            }
+        })
+        .detach();
 
         window::open_main(cx);
         crate::webview_import::begin(import_stage, cx);
@@ -128,6 +137,22 @@ pub fn run() {
 fn open_notification(target: &NotificationTarget, cx: &mut App) {
     show_main(cx);
     gate::open_notification(target, cx);
+}
+
+#[cfg(target_os = "macos")]
+fn open_web_link(url: &str, cx: &mut App) {
+    show_main(cx);
+    let origin = cx
+        .global::<Services>()
+        .core()
+        .net()
+        .config()
+        .web_origin
+        .clone();
+    match thelemail_core::links::parse(url, &origin) {
+        Some(link) => gate::open_link(Route::from(link), cx),
+        None => tracing::warn!("boot: a universal link was not one the app opens"),
+    }
 }
 
 fn initial_route() -> Route {

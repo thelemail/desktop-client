@@ -39,6 +39,8 @@ mod slot;
 mod spell;
 mod switcher;
 mod tray;
+#[cfg(target_os = "macos")]
+mod universal_links;
 mod updater;
 mod webauthn;
 mod webview_import;

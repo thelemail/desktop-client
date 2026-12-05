@@ -9,7 +9,6 @@ use super::surface::{Surface, SurfaceKey};
 use super::web_body::{self, WebSlot};
 use super::{BodyState, Reader};
 use crate::mail::ComposeMailto;
-use crate::nav::navigator;
 use crate::router::Route;
 use crate::services::Services;
 
@@ -203,7 +202,7 @@ impl Reader {
             }
         );
         if let Some(link) = inside {
-            navigator(cx).update(cx, |nav, cx| nav.push(Route::from(link), cx));
+            crate::gate::open_link(Route::from(link), cx);
             return;
         }
         match action {

@@ -38,6 +38,7 @@ pub struct Gate {
     transition: Option<Transition>,
     switch: Option<Switch>,
     opened: Option<NotificationTarget>,
+    linked: Option<Route>,
     started_at: Instant,
     _check: Option<Task<()>>,
     _subscriptions: Vec<Subscription>,
@@ -94,6 +95,7 @@ pub fn init(cx: &mut App) -> Entity<Gate> {
         transition: None,
         switch: None,
         opened: None,
+        linked: None,
         started_at: Instant::now(),
         _check: None,
         _subscriptions: vec![
@@ -119,6 +121,11 @@ pub fn start(cx: &mut App) {
 pub fn open_notification(target: &NotificationTarget, cx: &mut App) {
     let gate = gate(cx);
     gate.update(cx, |gate, cx| gate.open_target(target, cx));
+}
+
+pub fn open_link(route: Route, cx: &mut App) {
+    let gate = gate(cx);
+    gate.update(cx, |gate, cx| gate.open_route(route, cx));
 }
 
 fn is_debug(route: &Route) -> bool {
@@ -366,6 +373,9 @@ impl Gate {
         self.evaluate(cx);
         if let Some(target) = self.opened.take() {
             self.open_target(&target, cx);
+        }
+        if let Some(route) = self.linked.take() {
+            self.open_route(route, cx);
         }
         let running = core.clone();
         on_core(
@@ -624,6 +634,16 @@ impl Gate {
         self.scope_asked = None;
         self.checking = None;
         self.latest.invalidate();
+    }
+
+    fn open_route(&mut self, route: Route, cx: &mut Context<Self>) {
+        if !self.booted {
+            self.linked = Some(route);
+            return;
+        }
+        crate::leave::request(cx, move |cx| {
+            navigator(cx).update(cx, |nav, cx| nav.push(route, cx));
+        });
     }
 
     fn open_target(&mut self, target: &NotificationTarget, cx: &mut Context<Self>) {
