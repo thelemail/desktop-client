@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4042;
+pub const KEY_COUNT: usize = 4050;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11408,6 +11408,14 @@ pub fn desktop_menu_new_message() -> &'static str {
         Locale::Pt => "Nova mensagem",
     }
 }
+pub fn desktop_menu_open_link() -> &'static str {
+    match locale() {
+        Locale::En => "Open Link…",
+        Locale::De => "Link öffnen…",
+        Locale::Fr => "Ouvrir un lien…",
+        Locale::Pt => "Abrir ligação…",
+    }
+}
 pub fn desktop_menu_paste() -> &'static str {
     match locale() {
         Locale::En => "Paste",
@@ -11611,6 +11619,65 @@ pub fn desktop_offline_title() -> &'static str {
         Locale::De => "Offline-Mail",
         Locale::Fr => "Courrier hors ligne",
         Locale::Pt => "Correio offline",
+    }
+}
+pub fn desktop_open_link_button() -> &'static str {
+    match locale() {
+        Locale::En => "Open link",
+        Locale::De => "Link öffnen",
+        Locale::Fr => "Ouvrir le lien",
+        Locale::Pt => "Abrir ligação",
+    }
+}
+pub fn desktop_open_link_entry() -> &'static str {
+    match locale() {
+        Locale::En => "Have an invitation link?",
+        Locale::De => "Haben Sie einen Einladungslink?",
+        Locale::Fr => "Vous avez un lien d’invitation ?",
+        Locale::Pt => "Tem uma ligação de convite?",
+    }
+}
+pub fn desktop_open_link_hint(origin: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("origin", &origin)];
+    match locale() {
+        Locale::En => fill("Links from Thelemail start with {origin}", args),
+        Locale::De => fill("Links von Thelemail beginnen mit {origin}", args),
+        Locale::Fr => fill("Les liens de Thelemail commencent par {origin}", args),
+        Locale::Pt => fill("As ligações da Thelemail começam por {origin}", args),
+    }
+}
+pub fn desktop_open_link_invalid() -> &'static str {
+    match locale() {
+        Locale::En => "This isn’t a Thelemail invitation or confirmation link.",
+        Locale::De => "Das ist kein Einladungs- oder Bestätigungslink von Thelemail.",
+        Locale::Fr => "Ce n’est pas un lien d’invitation ou de confirmation Thelemail.",
+        Locale::Pt => "Esta não é uma ligação de convite ou de confirmação da Thelemail.",
+    }
+}
+pub fn desktop_open_link_label() -> &'static str {
+    match locale() {
+        Locale::En => "Link",
+        Locale::De => "Link",
+        Locale::Fr => "Lien",
+        Locale::Pt => "Ligação",
+    }
+}
+pub fn desktop_open_link_lede() -> &'static str {
+    match locale() {
+        Locale::En => "Paste an invitation or confirmation link you received by email.",
+        Locale::De => {
+            "Fügen Sie einen Einladungs- oder Bestätigungslink ein, den Sie per E-Mail erhalten haben."
+        }
+        Locale::Fr => "Collez un lien d’invitation ou de confirmation reçu par e-mail.",
+        Locale::Pt => "Cole uma ligação de convite ou de confirmação que recebeu por e-mail.",
+    }
+}
+pub fn desktop_open_link_title() -> &'static str {
+    match locale() {
+        Locale::En => "Open a link from an email",
+        Locale::De => "Link aus einer E-Mail öffnen",
+        Locale::Fr => "Ouvrir un lien reçu par e-mail",
+        Locale::Pt => "Abrir uma ligação de um e-mail",
     }
 }
 pub fn desktop_print_date() -> &'static str {

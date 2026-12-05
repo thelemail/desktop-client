@@ -272,6 +272,7 @@ pub enum AuthPage {
     Register(Entry),
     Recover { email: Option<String> },
     Invite(String),
+    OpenLink,
     ForwardingConfirm { token: Option<String> },
     NotificationEmailConfirm { token: Option<String> },
 }
@@ -527,6 +528,7 @@ impl Route {
                     )
                 ),
                 AuthPage::Invite(token) => format!("/invite/{token}"),
+                AuthPage::OpenLink => "/open-link".into(),
                 AuthPage::ForwardingConfirm { token } => {
                     format!("/forwarding/confirm{}", token_query(token))
                 }
@@ -601,6 +603,7 @@ impl Route {
                 email: query.get("email").map(str::to_string),
             })),
             ["invite", token] => Some(Self::Auth(AuthPage::Invite((*token).to_string()))),
+            ["open-link"] => Some(Self::Auth(AuthPage::OpenLink)),
             ["forwarding", "confirm"] => Some(Self::Auth(AuthPage::ForwardingConfirm {
                 token: query.get("token").map(str::to_string),
             })),
@@ -860,6 +863,7 @@ mod tests {
             "/recover",
             "/recover?email=nora%2Bkit%40thelemail.test",
             "/invite/abc123",
+            "/open-link",
             "/forwarding/confirm",
             "/forwarding/confirm?token=f1_-x",
             "/notification-email/confirm",

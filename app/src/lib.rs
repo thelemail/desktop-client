@@ -24,6 +24,7 @@ mod mirror_scope;
 mod motion_gallery;
 pub mod nav;
 mod offline_scope;
+mod open_link;
 mod reauth;
 mod recover;
 mod recovery_page;

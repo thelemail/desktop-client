@@ -35,6 +35,7 @@ use crate::mirror_scope::ScopePrompt;
 #[cfg(debug_assertions)]
 use crate::motion_gallery::MotionGallery;
 use crate::nav::{Navigator, navigator};
+use crate::open_link::{self, OpenLink};
 #[cfg(debug_assertions)]
 use crate::overlay_gallery::OverlayGallery;
 use crate::reauth::Reauth;
@@ -65,6 +66,7 @@ pub struct Shell {
     register: Option<Entity<Register>>,
     invite: Option<Entity<InvitePage>>,
     confirm: Option<Entity<Confirm>>,
+    open_link: Option<Entity<OpenLink>>,
     checkout: Option<Entity<Checkout>>,
     billing_return: Option<Entity<BillingReturn>>,
     lifecycle: Option<(u8, LifecyclePage, AnyView)>,
@@ -133,6 +135,7 @@ impl Shell {
             register: None,
             invite: None,
             confirm: None,
+            open_link: None,
             checkout: None,
             billing_return: None,
             lifecycle: None,
@@ -332,6 +335,9 @@ impl Render for Shell {
         if !matches!(&route, Route::Auth(AuthPage::Invite(_))) || phase != Phase::Open {
             self.invite = None;
         }
+        if !matches!(&route, Route::Auth(AuthPage::OpenLink)) || phase != Phase::Open {
+            self.open_link = None;
+        }
         let confirming = confirm_page(&route).filter(|_| phase == Phase::Open);
         if confirming.is_none() {
             self.confirm = None;
@@ -447,6 +453,13 @@ impl Render for Shell {
                     page
                 }
             };
+            page.into_any_element()
+        } else if let Route::Auth(AuthPage::OpenLink) = &route {
+            self.chooser = None;
+            let page = self
+                .open_link
+                .get_or_insert_with(|| open_link::new(window, cx))
+                .clone();
             page.into_any_element()
         } else if let Some((kind, token)) = confirming {
             self.chooser = None;
