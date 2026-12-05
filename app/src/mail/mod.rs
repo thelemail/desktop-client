@@ -567,6 +567,8 @@ impl Render for MailShell {
             .theme(theme)
         });
 
+        let grace = crate::lifecycle::grace::banner(&self.account_id, self.slot, theme, cx);
+
         let rail_shown = !narrow && self.sidebar;
         let host = viewport - if rail_shown { RAIL_WIDTH } else { 0.0 };
         let body = body(self, folder.as_ref(), host, theme, cx);
@@ -698,6 +700,7 @@ impl Render for MailShell {
                     .flex_col()
                     .child(top)
                     .children(outdated)
+                    .children(grace)
                     .children(crate::updater::render(theme, cx))
                     .child(
                         div()

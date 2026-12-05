@@ -73,6 +73,9 @@ fn run_undoable(
     window: &mut Window,
     cx: &mut Context<Reader>,
 ) {
+    if crate::lifecycle::grace::blocked(&reader.account_id, window, cx) {
+        return;
+    }
     let core = core(cx);
     let account = reader.account_id.clone();
     let target = id.to_owned();
@@ -128,6 +131,9 @@ pub fn snooze(
     window: &mut Window,
     cx: &mut Context<Reader>,
 ) {
+    if crate::lifecycle::grace::blocked(&reader.account_id, window, cx) {
+        return;
+    }
     let iso = when.timestamp().to_string();
     let label = format_when_long(
         when.timestamp().as_millisecond(),
@@ -148,6 +154,9 @@ pub fn snooze(
 }
 
 pub fn unsnooze(reader: &mut Reader, id: &str, window: &mut Window, cx: &mut Context<Reader>) {
+    if crate::lifecycle::grace::blocked(&reader.account_id, window, cx) {
+        return;
+    }
     let core = core(cx);
     let Some(row) = core.mailbox().find_any(&reader.account_id, id) else {
         return;
@@ -183,6 +192,9 @@ pub fn move_to(
     window: &mut Window,
     cx: &mut Context<Reader>,
 ) {
+    if crate::lifecycle::grace::blocked(&reader.account_id, window, cx) {
+        return;
+    }
     let names = reader.names(cx);
     let (verb, failed, text) = match target {
         MoveTarget::Inbox => (
@@ -217,6 +229,9 @@ pub fn archive_replied(
     window: &mut Window,
     cx: &mut Context<Reader>,
 ) {
+    if crate::lifecycle::grace::blocked(&reader.account_id, window, cx) {
+        return;
+    }
     advance(reader, open, cx);
     run(
         reader,
@@ -238,6 +253,9 @@ pub fn label(
     window: &mut Window,
     cx: &mut Context<Reader>,
 ) {
+    if crate::lifecycle::grace::blocked(&reader.account_id, window, cx) {
+        return;
+    }
     let core = core(cx);
     let account = reader.account_id.clone();
     let conversation = ids.len() == 1 && reader.open.as_ref().is_some_and(|o| o.id == ids[0]);

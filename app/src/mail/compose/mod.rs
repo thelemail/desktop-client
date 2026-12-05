@@ -101,10 +101,16 @@ impl ComposeHost {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if crate::lifecycle::grace::blocked(&self.account_id, window, cx) {
+            return;
+        }
         self.add(None, prefill, from, window, cx);
     }
 
     pub fn open_draft(&mut self, id: String, window: &mut Window, cx: &mut Context<Self>) {
+        if crate::lifecycle::grace::blocked(&self.account_id, window, cx) {
+            return;
+        }
         let open = self
             .sessions
             .iter()
@@ -144,6 +150,9 @@ impl ComposeHost {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if crate::lifecycle::grace::blocked(&self.account_id, window, cx) {
+            return;
+        }
         let open = self
             .sessions
             .iter()

@@ -62,7 +62,10 @@ impl ScheduledView {
         scheduled::refresh(&core, &self.account_id);
     }
 
-    fn ask(&mut self, row: ScheduledRow, cx: &mut Context<Self>) {
+    fn ask(&mut self, row: ScheduledRow, window: &mut Window, cx: &mut Context<Self>) {
+        if crate::lifecycle::grace::blocked(&self.account_id, window, cx) {
+            return;
+        }
         self.error = None;
         self.pending = Some(row);
         cx.notify();
@@ -150,9 +153,9 @@ impl ScheduledView {
                 .size(Size::Sm)
                 .label(m::common_cancel())
                 .theme(theme)
-                .on_click(move |_, _, cx| {
+                .on_click(move |_, window, cx| {
                     let row = row.clone();
-                    this.update(cx, |v, cx| v.ask(row, cx)).ok();
+                    this.update(cx, |v, cx| v.ask(row, window, cx)).ok();
                 })
         };
         QueueRow::new(SharedString::from(format!("scheduled-{}", row.id)))
