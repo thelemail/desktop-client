@@ -41,6 +41,7 @@ pub struct Data {
     pub storage: Option<(u64, u64)>,
     pub show_more: bool,
     pub touch: bool,
+    pub lock: Option<String>,
 }
 
 pub fn render(
@@ -98,6 +99,7 @@ pub fn render(
                     .icon(IconName::PenLine)
                     .label(m::mail_compose())
                     .theme(theme)
+                    .locked(data.lock.clone())
                     .on_click(|_, window, cx| window.dispatch_action(Box::new(NewMessage), cx)),
             ),
         )

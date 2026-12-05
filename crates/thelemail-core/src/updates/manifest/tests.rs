@@ -408,6 +408,7 @@ async fn the_release_client_refuses_plain_http() {
             Url::parse(&server.url("/latest.json")).expect("url"),
             10,
             None,
+            &mut |_| {},
         )
         .await
         .unwrap_err();
@@ -429,24 +430,42 @@ async fn a_download_is_held_to_the_manifest_size_digest_and_signature() {
     let platform = verified.manifest.platforms["darwin-aarch64"].clone();
 
     server.route("/artefact.tar.gz", Reply::Body(200, ARTEFACT.to_vec()));
+    let mut seen = Vec::new();
     assert_eq!(
         endpoint
-            .download(&client, &platform)
+            .download(&client, &platform, &mut |p| seen.push(p))
             .await
             .expect("verified"),
         ARTEFACT
+    );
+    let total = ARTEFACT.len() as u64;
+    assert_eq!(
+        seen.last_chunk::<2>(),
+        Some(&[
+            Progress::Downloading {
+                received: total,
+                total
+            },
+            Progress::Verifying
+        ])
     );
 
     let mut longer = ARTEFACT.to_vec();
     longer.push(b'!');
     server.route("/artefact.tar.gz", Reply::Body(200, longer.clone()));
     assert_eq!(
-        endpoint.download(&client, &platform).await.unwrap_err(),
+        endpoint
+            .download(&client, &platform, &mut |_| {})
+            .await
+            .unwrap_err(),
         Refusal::Integrity("too_large")
     );
     server.route("/artefact.tar.gz", Reply::Streamed(longer));
     assert_eq!(
-        endpoint.download(&client, &platform).await.unwrap_err(),
+        endpoint
+            .download(&client, &platform, &mut |_| {})
+            .await
+            .unwrap_err(),
         Refusal::Integrity("too_large")
     );
 
@@ -454,7 +473,10 @@ async fn a_download_is_held_to_the_manifest_size_digest_and_signature() {
     swapped[0] ^= 1;
     server.route("/artefact.tar.gz", Reply::Body(200, swapped));
     assert_eq!(
-        endpoint.download(&client, &platform).await.unwrap_err(),
+        endpoint
+            .download(&client, &platform, &mut |_| {})
+            .await
+            .unwrap_err(),
         Refusal::Integrity("digest")
     );
 
@@ -464,7 +486,10 @@ async fn a_download_is_held_to_the_manifest_size_digest_and_signature() {
     };
     server.route("/artefact.tar.gz", Reply::Body(200, ARTEFACT.to_vec()));
     assert_eq!(
-        endpoint.download(&client, &unsigned).await.unwrap_err(),
+        endpoint
+            .download(&client, &unsigned, &mut |_| {})
+            .await
+            .unwrap_err(),
         Refusal::Integrity("signature")
     );
 }
@@ -551,7 +576,10 @@ async fn a_bit_flipped_artefact_signature_is_refused() {
         ..platform
     };
     assert_eq!(
-        endpoint.download(&client, &tampered).await.unwrap_err(),
+        endpoint
+            .download(&client, &tampered, &mut |_| {})
+            .await
+            .unwrap_err(),
         Refusal::Integrity("signature")
     );
 }

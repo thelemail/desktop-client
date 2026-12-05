@@ -1,17 +1,14 @@
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
-    AnyElement, App, FontWeight, InteractiveElement as _, IntoElement, ParentElement, Styled,
-    Window, div, px,
-};
+use gpui_kit::{AnyElement, App, IntoElement, Window};
 use thelemail_core::lifecycle::scheduled_line;
 use thelemail_i18n::m;
+use thelemail_ui::alert::{Alert, AlertTone};
 use thelemail_ui::button::{Button, Size, Variant};
-use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::icons::IconName;
 use thelemail_ui::overlay::{Toast, Toasts};
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::ColorToken;
 
-use super::parts::body;
+use crate::mail::banners::Banner;
 use crate::router::LifecyclePage;
 
 pub fn blocked(account_id: &str, window: &mut Window, cx: &mut App) -> bool {
@@ -30,6 +27,15 @@ pub fn blocked(account_id: &str, window: &mut Window, cx: &mut App) -> bool {
     true
 }
 
+pub fn readonly_tip(account_id: &str, cx: &App) -> Option<String> {
+    if !super::read_only(account_id, cx) {
+        return None;
+    }
+    let ctx = super::context(account_id, cx);
+    let style = super::date_style(account_id, cx);
+    Some(m::lc_readonly_tip(super::full(ctx.dates.remove, &style)).plain())
+}
+
 fn refuse(slot: u8, window: &mut Window, cx: &mut App) {
     Toasts::push(
         window,
@@ -40,7 +46,7 @@ fn refuse(slot: u8, window: &mut Window, cx: &mut App) {
     );
 }
 
-pub fn banner(account_id: &str, slot: u8, theme: Theme, cx: &App) -> Option<AnyElement> {
+pub fn banner(account_id: &str, slot: u8, cx: &App) -> Option<Banner> {
     if !super::read_only(account_id, cx) {
         return None;
     }
@@ -60,6 +66,12 @@ pub fn banner(account_id: &str, slot: u8, theme: Theme, cx: &App) -> Option<AnyE
             ),
         ),
     };
+    Some(Banner::new("grace", move |theme| {
+        render(title.clone(), detail.clone(), free, slot, theme)
+    }))
+}
+
+fn render(title: String, detail: String, free: bool, slot: u8, theme: Theme) -> AnyElement {
     let small = |id: &'static str, icon: IconName, label: &'static str| {
         Button::new(id)
             .variant(Variant::Neutral)
@@ -68,68 +80,32 @@ pub fn banner(account_id: &str, slot: u8, theme: Theme, cx: &App) -> Option<AnyE
             .label(label)
             .theme(theme)
     };
-    Some(
-        div()
-            .id("lc-grace-banner")
-            .flex()
-            .flex_none()
-            .flex_wrap()
-            .items_center()
-            .gap(px(12.0))
-            .px(px(16.0))
-            .py(px(10.0))
-            .bg(theme.color(ColorToken::Warning100))
-            .border_b_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
-            .child(
-                Icon::hidden(IconName::Eye)
-                    .size(15.0)
-                    .color(theme.color(ColorToken::Warning700)),
+    Alert::new("lc-grace-banner", AlertTone::Warning, IconName::Eye, title)
+        .detail(detail)
+        .pulse()
+        .action(
+            Button::new("lc-grace-restore")
+                .primary()
+                .size(Size::Sm)
+                .icon(IconName::RotateLeft)
+                .label(m::lc_grace_restore())
+                .theme(theme)
+                .on_click(move |_, _, cx| super::go(slot, LifecyclePage::Restore, cx)),
+        )
+        .when(free, |alert| {
+            alert.action(
+                small(
+                    "lc-grace-free",
+                    IconName::CircleArrowDown,
+                    m::lc_grace_move_to_free(),
+                )
+                .on_click(move |_, _, cx| super::go(slot, LifecyclePage::Downgrade, cx)),
             )
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .flex_1()
-                    .min_w(px(220.0))
-                    .child(
-                        body(13.0, ColorToken::FgStrong, theme)
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child(title),
-                    )
-                    .child(body(12.5, ColorToken::FgMuted, theme).child(detail)),
-            )
-            .child(
-                div()
-                    .flex()
-                    .flex_none()
-                    .gap(px(8.0))
-                    .child(
-                        Button::new("lc-grace-restore")
-                            .primary()
-                            .size(Size::Sm)
-                            .icon(IconName::RotateLeft)
-                            .label(m::lc_grace_restore())
-                            .theme(theme)
-                            .on_click(move |_, _, cx| super::go(slot, LifecyclePage::Restore, cx)),
-                    )
-                    .when(free, |el| {
-                        el.child(
-                            small(
-                                "lc-grace-free",
-                                IconName::CircleArrowDown,
-                                m::lc_grace_move_to_free(),
-                            )
-                            .on_click(move |_, _, cx| {
-                                super::go(slot, LifecyclePage::Downgrade, cx)
-                            }),
-                        )
-                    })
-                    .child(
-                        small("lc-grace-export", IconName::Download, m::lc_grace_export())
-                            .on_click(move |_, _, cx| super::go(slot, LifecyclePage::Export, cx)),
-                    ),
-            )
-            .into_any_element(),
-    )
+        })
+        .action(
+            small("lc-grace-export", IconName::Download, m::lc_grace_export())
+                .on_click(move |_, _, cx| super::go(slot, LifecyclePage::Export, cx)),
+        )
+        .theme(theme)
+        .into_any_element()
 }

@@ -463,6 +463,9 @@ impl MessageList {
         if self.selection.is_empty() || self.job.is_some() {
             return;
         }
+        if crate::lifecycle::grace::blocked(&self.account_id, window, cx) {
+            return;
+        }
         let view = self.view_name(cx);
         let setup = match self.selection.matching() {
             Some(matching) => Setup {

@@ -2,6 +2,7 @@ pub mod account;
 pub mod account_keys;
 pub mod accounts;
 pub mod addresses;
+pub mod alerts;
 pub mod api;
 pub mod attachments;
 pub mod avatars;

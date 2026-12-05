@@ -1,4 +1,5 @@
 pub mod a11y;
+pub mod alert;
 pub mod auth;
 pub mod avatar;
 pub mod badge;

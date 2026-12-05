@@ -1,3 +1,4 @@
+pub(crate) mod banners;
 pub(crate) mod collections;
 pub(crate) mod compose;
 mod drafts_view;
@@ -26,15 +27,17 @@ use gpui_kit::{
 };
 use thelemail_core::account::{self, AccountSettings};
 use thelemail_core::compose::reply_recipients::ReplyMode;
+use thelemail_core::domains::store as domains_store;
 use thelemail_core::mailbox::present::BulkAction;
-use thelemail_core::{CoreEvent, collections as core_collections, counts, drafts, scheduled};
+use thelemail_core::{
+    CoreEvent, addresses, collections as core_collections, counts, drafts, scheduled,
+};
 use thelemail_i18n::m;
 use thelemail_ui::icons::IconName;
 use thelemail_ui::layout::nav_is_drawer;
 use thelemail_ui::overlay::Drawer;
 use thelemail_ui::split::{PaneChange, PaneDivider, list_width, stored_width};
 use thelemail_ui::state::Resource;
-use thelemail_ui::strip::{Strip, StripTone};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
 
@@ -89,6 +92,7 @@ pub struct MailShell {
     list_width: Option<f32>,
     dragging: Option<f32>,
     cold: Option<Instant>,
+    banners: banners::Stack,
     _events: Subscription,
     _search: [Subscription; 2],
 }
@@ -133,7 +137,9 @@ impl MailShell {
                 | CoreEvent::ScheduledChanged { account_id }
                 | CoreEvent::ProfileChanged { account_id }
                 | CoreEvent::SettingsChanged { account_id }
-                | CoreEvent::BillingChanged { account_id } => account_id,
+                | CoreEvent::BillingChanged { account_id }
+                | CoreEvent::DomainsChanged { account_id }
+                | CoreEvent::AddressesChanged { account_id } => account_id,
                 _ => return,
             };
             if *id == this.account_id {
@@ -175,6 +181,7 @@ impl MailShell {
             list_width,
             dragging: None,
             cold,
+            banners: banners::Stack::default(),
             _events: events,
             _search: search_events,
         };
@@ -195,6 +202,8 @@ impl MailShell {
             let profile = matches!(account.profile(&id), Resource::NotLoaded);
             let settings = matches!(account.settings(&id), Resource::NotLoaded);
             let billing = matches!(account.subscription(&id), Resource::NotLoaded);
+            let workspace = matches!(core.addresses().settings(&id), Resource::NotLoaded);
+            let domains = matches!(core.domains().list(&id), Resource::NotLoaded);
             tokio::join!(
                 counts::load(&core, &id),
                 core_collections::load(&core, &id),
@@ -213,6 +222,14 @@ impl MailShell {
                 async {
                     if billing {
                         account::load_billing(&core, &id).await;
+                    }
+                },
+                async {
+                    if workspace {
+                        addresses::manage::load(&core, &id).await;
+                    }
+                    if domains {
+                        domains_store::load(&core, &id).await;
                     }
                 },
             );
@@ -529,6 +546,7 @@ impl Render for MailShell {
                 .filter(|(_, limit)| *limit > 0),
             show_more: self.show_more(cx),
             touch: narrow,
+            lock: crate::lifecycle::grace::readonly_tip(&self.account_id, cx),
         };
         let rail = sidebar::render(
             data,
@@ -550,24 +568,12 @@ impl Render for MailShell {
             cx,
         );
 
-        let outdated = core.auth().update_required().then(|| {
-            Strip::new(
-                "mail-update-required",
-                StripTone::Warn,
-                IconName::ArrowsRotate,
-                format!(
-                    "{} {}",
-                    m::desktop_update_banner_title(),
-                    m::desktop_update_banner_detail()
-                ),
-            )
-            .action(m::desktop_update_download(), |_, _, _| {
-                open_latest_release()
-            })
-            .theme(theme)
-        });
-
-        let grace = crate::lifecycle::grace::banner(&self.account_id, self.slot, theme, cx);
+        let banners = self.banners.render(
+            banners::collect(&self.account_id, self.slot, cx),
+            theme,
+            window,
+            cx,
+        );
 
         let rail_shown = !narrow && self.sidebar;
         let host = viewport - if rail_shown { RAIL_WIDTH } else { 0.0 };
@@ -699,11 +705,11 @@ impl Render for MailShell {
                     .flex()
                     .flex_col()
                     .child(top)
-                    .children(outdated)
-                    .children(grace)
-                    .children(crate::updater::render(theme, cx))
+                    .children(banners)
                     .child(
                         div()
+                            .id("mail-body")
+                            .on_scroll(cx.listener(|this, _, _, _| this.banners.scrolled()))
                             .relative()
                             .flex_1()
                             .min_h_0()

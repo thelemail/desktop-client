@@ -318,6 +318,7 @@ fn hit_view(row: &MailRow, hit: &thelemail_core::search::RowMatch) -> HitView {
 pub struct State {
     pub active: bool,
     pub hovered: bool,
+    pub lock: Option<String>,
     pub caps: Caps,
     pub arrive: Option<Look>,
     pub acting: Option<QuickAction>,
@@ -819,6 +820,7 @@ fn quick_panel(
                 .tooltip(label)
                 .accessibility_label(label)
                 .theme(theme)
+                .locked(state.lock.clone().filter(|_| action != QuickAction::Read))
                 .content(
                     StateIcon::new(ElementId::NamedInteger(qa_icon(action).into(), key), icon)
                         .active_icon(solid)
