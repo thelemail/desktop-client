@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4045;
+pub const KEY_COUNT: usize = 4042;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11821,30 +11821,6 @@ pub fn desktop_unsub_write() -> &'static str {
         Locale::Pt => "Escrever e-mail",
     }
 }
-pub fn desktop_update_banner_detail() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This version of Thelemail can no longer send mail. Install the latest update."
-        }
-        Locale::De => {
-            "Diese Version von Thelemail kann keine E-Mails mehr senden. Installieren Sie das neueste Update."
-        }
-        Locale::Fr => {
-            "Cette version de Thelemail ne peut plus envoyer de messages. Installez la dernière mise à jour."
-        }
-        Locale::Pt => {
-            "Esta versão do Thelemail já não consegue enviar mensagens. Instale a atualização mais recente."
-        }
-    }
-}
-pub fn desktop_update_banner_title() -> &'static str {
-    match locale() {
-        Locale::En => "Update to keep sending.",
-        Locale::De => "Aktualisieren, um weiter zu senden.",
-        Locale::Fr => "Mettez à jour pour continuer à envoyer.",
-        Locale::Pt => "Atualize para continuar a enviar.",
-    }
-}
 pub fn desktop_update_cant_check() -> &'static str {
     match locale() {
         Locale::En => "Thelemail can’t check for updates right now.",
@@ -11875,14 +11851,6 @@ pub fn desktop_update_other_volume() -> &'static str {
         Locale::Pt => {
             "O Thelemail está num disco diferente dos seus dados e por isso não se consegue substituir. Transfira a nova versão a partir da página de versões."
         }
-    }
-}
-pub fn desktop_update_restart() -> &'static str {
-    match locale() {
-        Locale::En => "Restart to update",
-        Locale::De => "Neu starten und aktualisieren",
-        Locale::Fr => "Redémarrer pour mettre à jour",
-        Locale::Pt => "Reiniciar para atualizar",
     }
 }
 pub fn desktop_update_send_text() -> &'static str {
