@@ -2,12 +2,14 @@ mod appearance;
 mod auth_shell;
 pub mod bridge;
 mod chooser;
+mod confirm;
 #[cfg(debug_assertions)]
 mod gallery;
 mod gate;
 #[cfg(debug_assertions)]
 mod icon_gallery;
 mod instance;
+mod invite;
 mod language;
 #[cfg(debug_assertions)]
 mod language_gallery;
