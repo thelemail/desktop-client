@@ -285,6 +285,31 @@ fn refusals_read_like_the_web() {
 }
 
 #[test]
+fn accept_refusals_name_the_inviter_or_fall_back() {
+    set_locale(Locale::En);
+    assert_eq!(
+        rules::accept_invite_error(&refusal("family_full"), " Ada "),
+        m::settings_family_accept_err_full("Ada")
+    );
+    assert_eq!(
+        rules::accept_invite_error(&refusal("not_found"), "  "),
+        m::settings_family_accept_err_not_found(m::settings_family_accept_whoever())
+    );
+    assert_eq!(
+        rules::accept_invite_error(&refusal("invite_not_acceptable"), "Ada"),
+        m::settings_family_accept_err_not_acceptable()
+    );
+    assert_eq!(
+        rules::accept_invite_error(&refusal("invitee_store_billed"), "Ada"),
+        m::settings_family_accept_err_store_billed()
+    );
+    assert_eq!(
+        rules::accept_invite_error(&ApiError::Network, "Ada"),
+        m::settings_family_accept_err_default()
+    );
+}
+
+#[test]
 fn delivery_addresses_follow_the_web_shape_check() {
     for ok in ["jules@gmail.com", "a.b@mail.example.org", "J@X.IO"] {
         assert!(rules::plausible_delivery(ok), "{ok}");

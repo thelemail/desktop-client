@@ -195,6 +195,16 @@ pub async fn start_family(core: &Arc<Core>, account_id: &str, name: &str) -> Res
     Ok(())
 }
 
+pub async fn accept_invite(
+    core: &Arc<Core>,
+    account_id: &str,
+    token: &str,
+) -> Result<(), ApiError> {
+    workspaces::accept_invite(core.api(), account_id, token).await?;
+    reload_workspace(core, account_id).await;
+    Ok(())
+}
+
 pub async fn leave(core: &Arc<Core>, account_id: &str) -> Result<(), ApiError> {
     workspaces::leave(core.api(), account_id).await?;
     reload_workspace(core, account_id).await;
