@@ -128,15 +128,10 @@ pub fn millis(iso: &str) -> Option<i64> {
 }
 
 pub fn date_style(account_id: &str, cx: &App) -> DateStyle {
-    let localization = cx
-        .global::<Services>()
+    cx.global::<Services>()
         .core()
         .account()
-        .settings(account_id)
-        .data()
-        .map(|s| s.localization)
-        .unwrap_or_default();
-    DateStyle::current(localization.date_format, localization.time_format)
+        .date_style(account_id)
 }
 
 pub fn fmt_date(iso: Option<&str>, style: &DateStyle) -> String {

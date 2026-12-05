@@ -51,6 +51,7 @@ use tokio_util::sync::CancellationToken;
 use super::attachments::{Attachments, AttachmentsEvent};
 use super::forward::ForwardState;
 use super::reply::ReplyState;
+use crate::language::Language;
 use crate::leave::{self, Guard, Reason};
 use crate::services::Services;
 
@@ -165,6 +166,44 @@ fn image_format(content_type: &str) -> Option<ImageFormat> {
 }
 
 impl Compose {
+    fn relabel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let placeholder = if self.reply.is_some() {
+            m::mail_compose_write_reply()
+        } else if self.forward.is_some() {
+            m::mail_compose_add_note()
+        } else {
+            m::mail_editor_placeholder()
+        };
+        self.editor.update(cx, |e, cx| {
+            e.set_label(m::mail_editor_aria());
+            e.set_placeholder(placeholder);
+            cx.notify();
+        });
+        self.subject.update(cx, |s, cx| {
+            s.set_placeholder(m::mail_compose_subject(), window, cx)
+        });
+        self.from_query.update(cx, |s, cx| {
+            s.set_placeholder(m::mail_compose_from_filter(), window, cx)
+        });
+        let fields = [
+            (&self.to_input, m::mail_recip_to(), "name@domain.com"),
+            (
+                &self.cc_input,
+                m::mail_recip_cc(),
+                m::mail_recip_add_people(),
+            ),
+            (
+                &self.bcc_input,
+                m::mail_recip_bcc(),
+                m::mail_recip_add_people(),
+            ),
+        ];
+        for (input, label, hint) in fields {
+            input.update(cx, |i, cx| i.relabel(label, hint, window, cx));
+        }
+        cx.notify();
+    }
+
     pub fn new(
         account_id: String,
         draft_id: Option<String>,
@@ -348,6 +387,9 @@ impl Compose {
                 }
             }
         });
+        subscriptions.push(
+            cx.observe_global_in::<Language>(window, |this, window, cx| this.relabel(window, cx)),
+        );
         let weak = cx.entity().downgrade();
         let settle_weak = weak.clone();
         let focus_weak = weak.clone();

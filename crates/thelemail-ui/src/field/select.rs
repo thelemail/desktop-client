@@ -126,6 +126,14 @@ impl Select {
         cx.notify();
     }
 
+    pub fn set_label(&mut self, label: impl Into<SharedString>, cx: &mut Context<Self>) {
+        let label = Some(label.into());
+        if label != self.label {
+            self.label = label;
+            cx.notify();
+        }
+    }
+
     pub fn set_options(&mut self, options: Vec<SelectOption>, cx: &mut Context<Self>) {
         if options == self.options {
             return;

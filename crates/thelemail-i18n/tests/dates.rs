@@ -1,8 +1,13 @@
+use std::sync::Mutex;
+
 use serde_json::Value;
 use thelemail_i18n::dates::{
-    format_clock, format_date_long, format_date_short, format_row_time, format_weekday,
+    format_clock, format_date_long, format_date_short, format_event_when, format_row_time,
+    format_weekday, format_when_long, format_when_short,
 };
-use thelemail_i18n::{DateFormat, DateStyle, Locale, TimeFormat};
+use thelemail_i18n::{DateFormat, DateStyle, Locale, TimeFormat, set_locale};
+
+static LOCALE: Mutex<()> = Mutex::new(());
 
 fn fixtures() -> Value {
     let raw = std::fs::read_to_string(concat!(
@@ -40,6 +45,7 @@ fn time_format(code: &str) -> TimeFormat {
 
 #[test]
 fn mail_dates_match_web() {
+    let _locale = LOCALE.lock().unwrap();
     let all = fixtures();
     for case in all["formats"].as_array().unwrap() {
         let epoch = case["epoch"].as_i64().unwrap();
@@ -50,6 +56,15 @@ fn mail_dates_match_web() {
             assert_eq!(
                 format_clock(epoch, &s),
                 expect(&format!("clock{tf}")),
+                "{label}"
+            );
+        }
+        for tf in ["24", "12"] {
+            let s = style(case, DateFormat::Dmy, time_format(tf));
+            set_locale(s.locale);
+            assert_eq!(
+                format_event_when(epoch, &s),
+                expect(&format!("event{tf}")),
                 "{label}"
             );
         }
@@ -82,6 +97,7 @@ fn mail_dates_match_web() {
 
 #[test]
 fn row_times_match_web() {
+    let _locale = LOCALE.lock().unwrap();
     let all = fixtures();
     let pairs = all["pairs"].as_array().unwrap();
     for row in all["rows"].as_array().unwrap() {
@@ -90,13 +106,26 @@ fn row_times_match_web() {
             date_format(row["dateFormat"].as_str().unwrap()),
             time_format(row["timeFormat"].as_str().unwrap()),
         );
-        for (pair, output) in pairs.iter().zip(row["outputs"].as_array().unwrap()) {
+        set_locale(s.locale);
+        let column = |key: &str, i: usize| row[key][i].as_str().unwrap().to_owned();
+        for (i, pair) in pairs.iter().enumerate() {
             let epoch = pair[0].as_i64().unwrap();
             let now = pair[1].as_i64().unwrap();
+            let at = format!("{} {} {epoch} {now}", row["locale"], row["zone"]);
             assert_eq!(
                 format_row_time(epoch, now, &s),
-                output.as_str().unwrap(),
-                "{row} {epoch} {now}"
+                column("outputs", i),
+                "{at}"
+            );
+            assert_eq!(
+                format_when_long(epoch, now, &s),
+                column("whenLong", i),
+                "{at}"
+            );
+            assert_eq!(
+                format_when_short(epoch, now, &s),
+                column("whenShort", i),
+                "{at}"
             );
         }
     }

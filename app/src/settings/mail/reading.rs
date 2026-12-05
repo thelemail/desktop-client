@@ -13,7 +13,7 @@ use thelemail_ui::load_state::LoadState;
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::theme::ActiveTokens;
 
-use super::{page, reload, set};
+use crate::settings::page::{page, reload, set};
 
 const SELECT_WIDTH: f32 = 220.0;
 

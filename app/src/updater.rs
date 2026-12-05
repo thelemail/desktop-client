@@ -21,8 +21,9 @@ const TICK: Duration = Duration::from_secs(10 * 60);
 const NOTES_HEIGHT: f32 = 180.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Phase {
+pub enum Phase {
     Idle,
+    Checking,
     Installing,
     Failed(&'static str),
 }
@@ -58,14 +59,7 @@ pub fn init(cx: &mut App) {
             };
             launched = false;
             if due {
-                let (tx, rx) = async_channel::bounded(1);
-                let checking = updater.clone();
-                runtime.spawn(async move {
-                    let _ = tx.send(checking.check().await).await;
-                });
-                if let Ok(notice) = rx.recv().await {
-                    cx.update(|cx| checked(notice, cx));
-                }
+                cx.update(|cx| check(false, cx));
             }
             cx.background_executor().timer(TICK).await;
         }
@@ -73,8 +67,63 @@ pub fn init(cx: &mut App) {
     .detach();
 }
 
+pub fn check_now(cx: &mut App) {
+    check(true, cx);
+}
+
+fn check(manual: bool, cx: &mut App) {
+    let Some(state) = cx.try_global::<UpdateState>() else {
+        return;
+    };
+    if matches!(state.phase, Phase::Checking | Phase::Installing)
+        || state.updater.updates().installing()
+    {
+        return;
+    }
+    let updater = state.updater.clone();
+    if manual || state.phase == Phase::Idle {
+        set(cx, |s| s.phase = Phase::Checking);
+    }
+    let (tx, rx) = async_channel::bounded(1);
+    cx.global::<Services>().runtime().spawn(async move {
+        let _ = tx.send(updater.check().await).await;
+    });
+    cx.spawn(async move |cx| {
+        let notice = rx.recv().await.ok().flatten();
+        cx.update(|cx| checked(notice, cx));
+    })
+    .detach();
+}
+
+pub struct Snapshot {
+    pub status: updates::Status,
+    pub phase: Phase,
+    pub notes_open: bool,
+}
+
+pub fn snapshot(cx: &App) -> Option<Snapshot> {
+    let state = cx.try_global::<UpdateState>()?;
+    let updates = state.updater.updates();
+    let phase = match state.phase {
+        Phase::Installing if !updates.installing() => Phase::Idle,
+        phase => phase,
+    };
+    Some(Snapshot {
+        status: updates.status(),
+        phase,
+        notes_open: state.notes_open,
+    })
+}
+
+pub fn toggle_notes(cx: &mut App) {
+    set(cx, |s| s.notes_open = !s.notes_open);
+}
+
 fn checked(notice: Option<Notice>, cx: &mut App) {
     set(cx, |s| {
+        if s.phase == Phase::Checking {
+            s.phase = Phase::Idle;
+        }
         let refused = s.updater.updates().status().manifest_refused.is_some();
         s.cant_check = notice.is_some() || (s.cant_check && refused);
     });
@@ -85,7 +134,7 @@ fn set(cx: &mut App, f: impl FnOnce(&mut UpdateState)) {
     cx.refresh_windows();
 }
 
-fn install(version: String, cx: &mut App) {
+pub fn install(version: String, cx: &mut App) {
     let updater = cx.global::<UpdateState>().updater.clone();
     set(cx, |s| s.phase = Phase::Installing);
     let runtime = cx.global::<Services>().runtime().clone();
@@ -154,7 +203,7 @@ fn failed(err: &UpdateError, cx: &mut App) {
     set(cx, |s| s.phase = Phase::Failed(err.code));
 }
 
-fn problem(code: &str) -> &'static str {
+pub fn problem(code: &str) -> &'static str {
     match code {
         "verify" => m::store_update_problem_verify(),
         "download" => m::store_update_problem_download(),
@@ -173,11 +222,8 @@ pub fn render(theme: Theme, cx: &App) -> Vec<AnyElement> {
     let Some(state) = cx.try_global::<UpdateState>() else {
         return Vec::new();
     };
-    let updates = state.updater.updates();
-    let status = updates.status();
-    let phase = match state.phase {
-        Phase::Installing if !updates.installing() => Phase::Idle,
-        phase => phase,
+    let Some(Snapshot { status, phase, .. }) = snapshot(cx) else {
+        return Vec::new();
     };
     let release_page = |_: &_, _: &mut _, _: &mut App| crate::mail::open_latest_release();
     let strip = match phase {
@@ -199,23 +245,25 @@ pub fn render(theme: Theme, cx: &App) -> Vec<AnyElement> {
                 set(cx, |s| s.phase = Phase::Idle)
             }),
         ),
-        Phase::Idle => match status.available.as_ref().filter(|_| !status.snoozed) {
-            Some(available) => Some(offer(available, status.blocked, release_page)),
-            None => (state.cant_check || status.check_stalled).then(|| {
-                Strip::new(
-                    "mail-update-unchecked",
-                    StripTone::Muted,
-                    IconName::ArrowsRotate,
-                    m::desktop_update_cant_check(),
-                )
-                .action(m::desktop_update_download(), release_page)
-                .dismiss(m::mail_update_later(), |_, _, cx| {
-                    set(cx, |s| s.cant_check = false)
-                })
-            }),
-        },
+        Phase::Idle | Phase::Checking => {
+            match status.available.as_ref().filter(|_| !status.snoozed) {
+                Some(available) => Some(offer(available, status.blocked, release_page)),
+                None => (state.cant_check || status.check_stalled).then(|| {
+                    Strip::new(
+                        "mail-update-unchecked",
+                        StripTone::Muted,
+                        IconName::ArrowsRotate,
+                        m::desktop_update_cant_check(),
+                    )
+                    .action(m::desktop_update_download(), release_page)
+                    .dismiss(m::mail_update_later(), |_, _, cx| {
+                        set(cx, |s| s.cant_check = false)
+                    })
+                }),
+            }
+        }
     };
-    let notes = (phase == Phase::Idle && state.notes_open && !status.snoozed)
+    let notes = (phase != Phase::Installing && state.notes_open && !status.snoozed)
         .then(|| status.available.and_then(|a| a.notes))
         .flatten();
     strip
@@ -263,7 +311,7 @@ fn offer(
     }
 }
 
-fn notes_panel(notes: String, theme: Theme) -> AnyElement {
+pub fn notes_panel(notes: String, theme: Theme) -> AnyElement {
     div()
         .id("mail-update-notes")
         .w_full()

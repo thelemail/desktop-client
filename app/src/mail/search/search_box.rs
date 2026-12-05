@@ -12,7 +12,7 @@ use gpui_kit::{
 use thelemail_core::api::collections::CollectionKind;
 use thelemail_core::mailbox::MailRow;
 use thelemail_core::search::{self, Preview};
-use thelemail_i18n::dates::{DateStyle, format_row_time};
+use thelemail_i18n::dates::format_row_time;
 use thelemail_i18n::m;
 use thelemail_ui::choice::{Chip, ChipSize};
 use thelemail_ui::field::SearchField;
@@ -53,7 +53,6 @@ pub struct SearchBox {
     committed: String,
     latest: Latest,
     pending: Option<Task<()>>,
-    style: DateStyle,
     label: SharedString,
     _subscriptions: Vec<Subscription>,
 }
@@ -63,7 +62,6 @@ impl EventEmitter<SearchEvent> for SearchBox {}
 pub fn new(
     account_id: String,
     input: Entity<InputState>,
-    style: DateStyle,
     window: &mut Window,
     cx: &mut App,
 ) -> Entity<SearchBox> {
@@ -83,7 +81,6 @@ pub fn new(
             committed: String::new(),
             latest: Latest::new(),
             pending: None,
-            style,
             label: m::mail_search_placeholder().into(),
             _subscriptions: subscriptions,
         }
@@ -501,6 +498,11 @@ impl SearchBox {
             Choice::Match(ix) => {
                 let (row, _) = &self.preview.rows[ix];
                 let now = jiff::Timestamp::now().as_millisecond();
+                let style = cx
+                    .global::<Services>()
+                    .core()
+                    .account()
+                    .date_style(&self.account_id);
                 div()
                     .flex()
                     .items_center()
@@ -518,7 +520,7 @@ impl SearchBox {
                             .min_w_0()
                             .child(text(row.subject.clone(), false)),
                     )
-                    .child(side(format_row_time(row.epoch, now, &self.style)))
+                    .child(side(format_row_time(row.epoch, now, &style)))
                     .into_any_element()
             }
             Choice::Operator(op) => Chip::new(("mail-search-op", i), op)

@@ -1,4 +1,4 @@
-use gpui_kit::{App, Global};
+use gpui_kit::{App, Context, Entity, Global, Window};
 use thelemail_i18n::{Locale, set_locale};
 
 use crate::services::Services;
@@ -34,6 +34,17 @@ pub fn set(choice: Option<Locale>, cx: &mut App) {
             }
         });
     }
+}
+
+pub fn follow<T: 'static>(
+    entity: &Entity<T>,
+    window: &Window,
+    cx: &mut App,
+    relabel: impl Fn(&mut T, &mut Window, &mut Context<T>) + 'static,
+) {
+    entity.update(cx, |_, cx| {
+        cx.observe_global_in::<Language>(window, relabel).detach();
+    });
 }
 
 fn apply(choice: Option<Locale>, cx: &mut App) {

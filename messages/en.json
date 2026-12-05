@@ -170,5 +170,7 @@
 	"desktop_billing_return_confirming_body": "Finish paying in your browser. This window moves on by itself as soon as the payment is confirmed.",
 	"desktop_profile_avatar_size": "Use an image smaller than {size} MB.",
 	"desktop_profile_choose_photo": "Choose a photo",
-	"desktop_signature_choose_image": "Choose an image"
+	"desktop_signature_choose_image": "Choose an image",
+	"desktop_about_windows_title": "Thelemail for Windows",
+	"desktop_about_how_desc_windows": "Thelemail looks for a new release when it starts and every six hours. It downloads and installs one only when you choose Install. A download that is not signed with the Thelemail release key, or that is not a newer Thelemail installer, is thrown away."
 }

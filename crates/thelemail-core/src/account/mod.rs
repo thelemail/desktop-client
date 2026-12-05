@@ -14,8 +14,8 @@ use thelemail_state::Resource;
 
 pub use self::settings::AccountSettings;
 use self::settings::{
-    Appearance, Calendar, Composing, Localization, MAIL_RECENTS, MAIL_SIDEBAR, MailSidebar,
-    OpenMessage, Privacy, RecentKind,
+    Appearance, Calendar, Composing, DateStyle, Localization, MAIL_RECENTS, MAIL_SIDEBAR,
+    MailSidebar, OpenMessage, Privacy, RecentKind,
 };
 pub use self::store::Store;
 use crate::api::ApiError;
@@ -92,6 +92,14 @@ impl Account {
 
     pub fn settings(&self, account_id: &str) -> Resource<AccountSettings, ApiError> {
         self.settings.get(account_id)
+    }
+
+    pub fn date_style(&self, account_id: &str) -> DateStyle {
+        self.settings(account_id)
+            .data()
+            .map(|s| s.localization)
+            .unwrap_or_default()
+            .style()
     }
 
     pub fn subscription(&self, account_id: &str) -> Resource<Subscription, ApiError> {

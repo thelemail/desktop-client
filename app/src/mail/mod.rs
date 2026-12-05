@@ -142,24 +142,7 @@ impl MailShell {
         });
         let collections = collections::new(account_id.clone(), slot, cx.weak_entity(), window, cx);
         let list = list::new(account_id.clone(), slot, cx);
-        let localization = cx
-            .global::<Services>()
-            .core()
-            .account()
-            .settings(&account_id)
-            .data()
-            .map(|s| s.localization)
-            .unwrap_or_default();
-        let search_box = search::new(
-            account_id.clone(),
-            search.clone(),
-            thelemail_i18n::dates::DateStyle::current(
-                localization.date_format,
-                localization.time_format,
-            ),
-            window,
-            cx,
-        );
+        let search_box = search::new(account_id.clone(), search.clone(), window, cx);
         let search_events = [
             cx.subscribe_in(&search_box, window, Self::on_search),
             cx.subscribe_in(&list, window, Self::on_list),

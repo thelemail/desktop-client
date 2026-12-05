@@ -21,9 +21,9 @@ use thelemail_ui::settings::{SettingsCard, SettingsNote, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
-use super::page;
 use crate::bridge::{Hub, HubEvent};
 use crate::services::Services;
+use crate::settings::page::page;
 use crate::settings::security::{date_style, fmt_date};
 use crate::settings::task;
 

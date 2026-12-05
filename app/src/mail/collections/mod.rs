@@ -46,6 +46,7 @@ use self::drag::{CollectionDrag, Dragging};
 use self::manage::DialogSlot;
 use super::MailShell;
 use crate::bridge::{Hub, HubEvent};
+use crate::language;
 use crate::nav::navigator;
 use crate::router::{AccountPage, MailFolder, MailQuery, Route};
 use crate::services::Services;
@@ -205,6 +206,9 @@ impl CollectionsPane {
         cx: &mut Context<Self>,
     ) -> Self {
         let query = cx.new(|cx| InputState::new(window, cx).placeholder(m::mail_sidebar_find()));
+        language::follow(&query, window, cx, |q, window, cx| {
+            q.set_placeholder(m::mail_sidebar_find(), window, cx)
+        });
         let typing = cx.subscribe(&query, |_, _, event: &InputEvent, cx| {
             if matches!(event, InputEvent::Change) {
                 cx.notify();

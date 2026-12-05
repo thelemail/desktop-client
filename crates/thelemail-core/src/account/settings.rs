@@ -1,5 +1,5 @@
 use serde_json::{Map, Value, json};
-pub use thelemail_i18n::{DateFormat, TimeFormat};
+pub use thelemail_i18n::{DateFormat, DateStyle, TimeFormat};
 
 use crate::api::account_settings::Section;
 
@@ -175,6 +175,12 @@ impl MailRecents {
 pub struct Localization {
     pub date_format: DateFormat,
     pub time_format: TimeFormat,
+}
+
+impl Localization {
+    pub fn style(self) -> DateStyle {
+        DateStyle::current(self.date_format, self.time_format)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]

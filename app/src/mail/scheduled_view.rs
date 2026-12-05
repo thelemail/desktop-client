@@ -19,9 +19,9 @@ use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
-use super::list::when_long;
 use super::queue;
 use crate::services::Services;
+use thelemail_i18n::dates::format_when_long;
 
 pub struct ScheduledView {
     account_id: String,
@@ -165,7 +165,10 @@ impl ScheduledView {
                 },
                 to_empty,
             )
-            .time(when_long(row.epoch_ms, now_ms, style), ColorToken::Brass700)
+            .time(
+                format_when_long(row.epoch_ms, now_ms, style),
+                ColorToken::Brass700,
+            )
             .tag(tag, ColorToken::Pine700)
             .subject(subject.clone(), subject_muted)
             .preview(preview, ColorToken::FgMuted)

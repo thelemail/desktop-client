@@ -1,11 +1,18 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { core, setLocale, setMailLocale } from './core-loader.mjs';
 
-const { formatClock, formatWeekday, formatDateShort, formatDateLong, formatRowTime } = await import(
-	core + 'mail/data.ts'
+const locales = ['en', 'de', 'fr', 'pt'];
+const catalogs = Object.fromEntries(
+	locales.map((l) => [l, JSON.parse(readFileSync(new URL(`../../web-client/packages/core/messages/${l}.json`, import.meta.url), 'utf8'))])
+);
+globalThis.__m = new Proxy(
+	{},
+	{ get: (_, key) => (args = {}) => catalogs[globalThis.__i18n.locale][key].replace(/\{(\w+)\}/g, (_, name) => String(args[name])) }
 );
 
-const locales = ['en', 'de', 'fr', 'pt'];
+const { formatClock, formatWeekday, formatDateShort, formatDateLong, formatRowTime, formatWhenLong, formatWhenShort, formatEventWhen } =
+	await import(core + 'mail/data.ts');
+
 const zones = ['UTC', 'Europe/Berlin', 'America/New_York', 'Asia/Kolkata', 'Pacific/Chatham'];
 const dateFormats = ['dmy', 'mdy', 'iso'];
 const timeFormats = ['24', '12'];
@@ -33,7 +40,7 @@ const instants = [
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
 const nows = [utc(2026, 11, 28, 15, 0), utc(2026, 11, 29, 0, 30), utc(2026, 1, 1, 0, 15)];
-const offsets = [0, 2 * HOUR, 14 * HOUR, 20 * HOUR, DAY, 3 * DAY, 6 * DAY - 1, 6 * DAY, 6 * DAY + 1, 30 * DAY, -HOUR, -2 * DAY];
+const offsets = [0, 2 * HOUR, 14 * HOUR, 20 * HOUR, DAY, 3 * DAY, 6 * DAY - 1, 6 * DAY, 6 * DAY + 1, 30 * DAY, -HOUR, -2 * DAY, 365 * DAY, 364 * DAY + 22 * HOUR];
 
 const pairs = nows.flatMap((now) => offsets.map((offset) => [now - offset, now]));
 
@@ -50,6 +57,10 @@ for (const locale of locales) {
 			}
 			out.weekday = formatWeekday(new Date(epoch));
 			out.weekdayLong = formatWeekday(new Date(epoch), true);
+			for (const timeFormat of timeFormats) {
+				setMailLocale('dmy', timeFormat, zone);
+				out[`event${timeFormat}`] = formatEventWhen(new Date(epoch));
+			}
 			for (const dateFormat of dateFormats) {
 				setMailLocale(dateFormat, '24', zone);
 				out[`short_${dateFormat}`] = formatDateShort(new Date(epoch));
@@ -60,8 +71,16 @@ for (const locale of locales) {
 		for (const dateFormat of dateFormats) {
 			for (const timeFormat of timeFormats) {
 				setMailLocale(dateFormat, timeFormat, zone);
-				const outputs = pairs.map(([epoch, now]) => formatRowTime(new Date(epoch), new Date(now)));
-				rows.push({ locale, zone, dateFormat, timeFormat, outputs });
+				const run = (f) => pairs.map(([epoch, now]) => f(new Date(epoch), new Date(now)));
+				rows.push({
+					locale,
+					zone,
+					dateFormat,
+					timeFormat,
+					outputs: run(formatRowTime),
+					whenLong: run(formatWhenLong),
+					whenShort: run(formatWhenShort)
+				});
 			}
 		}
 	}

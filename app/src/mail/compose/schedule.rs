@@ -18,9 +18,9 @@ use thelemail_ui::overlay::ConfirmDialog;
 use thelemail_ui::theme::ActiveTokens;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 
-use crate::mail::list::when_long;
 use crate::mail::reader::snooze::{now, parse, preset_label};
 use crate::services::Services;
+use thelemail_i18n::dates::format_when_long;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ScheduleEvent {
@@ -84,14 +84,11 @@ impl SchedulePicker {
                 cx.notify();
             }
         };
-        let localization = cx
+        let style = cx
             .global::<Services>()
             .core()
             .account()
-            .settings(account_id)
-            .data()
-            .map(|s| s.localization)
-            .unwrap_or_default();
+            .date_style(account_id);
         let choice = presets
             .first()
             .map(|p| Choice::Preset(p.id))
@@ -105,7 +102,7 @@ impl SchedulePicker {
             ],
             date,
             time,
-            style: DateStyle::current(localization.date_format, localization.time_format),
+            style,
         }
     }
 
@@ -201,7 +198,7 @@ impl Render for SchedulePicker {
                 option(
                     ElementId::Name(format!("schedule-{}", p.id.as_str()).into()),
                     preset_label(p.id).to_owned(),
-                    Some(when_long(
+                    Some(format_when_long(
                         p.when.timestamp().as_millisecond(),
                         now_ms,
                         &self.style,
@@ -220,7 +217,8 @@ impl Render for SchedulePicker {
         let ok = when.is_ok();
         let hint = match &when {
             Ok(when) => m::mail_schedule_goes_out(
-                when_long(when.timestamp().as_millisecond(), now_ms, &self.style).to_lowercase(),
+                format_when_long(when.timestamp().as_millisecond(), now_ms, &self.style)
+                    .to_lowercase(),
             ),
             Err(err) => error_text(*err).to_owned(),
         };
