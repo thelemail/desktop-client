@@ -1,3 +1,4 @@
+mod delete;
 mod dialogs;
 mod family;
 mod member;
@@ -30,6 +31,7 @@ use thelemail_ui::storage_meter::StorageMeter;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 
+use self::delete::DeleteCeremony;
 use self::dialogs::{DialogEvent, LeaveFamily, RemoveMember};
 use self::family::{FamilyInvite, FamilyStart};
 use self::member::AddMember;
@@ -370,6 +372,15 @@ impl Account {
         self.ctx.host.update(cx, |host, cx| {
             host.launch(Kind::Member { business }, view, cx)
         });
+    }
+
+    fn launch_delete(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let id = self.ctx.account_id.clone();
+        let email = self.email.clone();
+        let view = cx.new(|cx| DeleteCeremony::new(id, email, window, cx));
+        self.ctx
+            .host
+            .update(cx, |host, cx| host.launch(Kind::Delete, view, cx));
     }
 
     fn ask_leave(&mut self, family: String, window: &mut Window, cx: &mut Context<Self>) {
@@ -774,6 +785,32 @@ impl Account {
             )
             .into_any_element()
     }
+
+    fn delete_card(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
+        let this = cx.weak_entity();
+        SettingsCard::new("account-delete")
+            .title(m::settings_account_delete_title())
+            .danger()
+            .theme(theme)
+            .child(
+                SettingsRow::new("account-delete-row")
+                    .title(m::settings_account_delete_row())
+                    .description(m::settings_account_delete_desc())
+                    .control(
+                        Button::new("account-delete-button")
+                            .variant(Variant::Danger)
+                            .size(Size::Sm)
+                            .icon(IconName::TrashCan)
+                            .label(m::settings_account_delete_button())
+                            .theme(theme)
+                            .on_click(move |_, window, cx| {
+                                let _ = this.update(cx, |this, cx| this.launch_delete(window, cx));
+                            }),
+                    )
+                    .theme(theme),
+            )
+            .into_any_element()
+    }
 }
 
 impl Render for Account {
@@ -848,6 +885,7 @@ impl Render for Account {
             .child(text(13.5, ColorToken::FgMuted, theme).child(m::settings_account_desc()))
             .child(head)
             .child(self.export_card(theme))
+            .child(self.delete_card(theme, cx))
             .children(self.leaving.clone())
             .children(self.removing.clone())
     }

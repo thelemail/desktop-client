@@ -24,6 +24,7 @@ pub enum Kind {
     Member { business: bool },
     FamilyInvite,
     FamilyStart,
+    Delete,
 }
 
 impl Kind {
@@ -36,7 +37,7 @@ impl Kind {
             Self::Keys => Some(m::store_ceremony_done_keys()),
             Self::ImportKey => None,
             Self::Alias => Some(m::store_ceremony_done_alias()),
-            Self::Delegation | Self::Forwarding => None,
+            Self::Delegation | Self::Forwarding | Self::Delete => None,
             Self::Member { business: true } => Some(m::store_ceremony_done_member_business()),
             Self::Member { business: false } | Self::FamilyInvite => {
                 Some(m::store_ceremony_done_family_invite())
