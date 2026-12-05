@@ -6,7 +6,7 @@ use gpui_kit::{
 use thelemail_core::api::ApiError;
 use thelemail_core::api::billing::{BillingInterval, PlanCode};
 use thelemail_core::lifecycle::{self, Mailboxes, Offer, Payment};
-use thelemail_core::register::plans::eur;
+use thelemail_core::register::plans::{eur, tier_name};
 use thelemail_i18n::m;
 use thelemail_ui::auth::{AuthCard, HandoffCard};
 use thelemail_ui::button::{Button, Size, Variant};
@@ -43,26 +43,29 @@ pub struct Restore {
 
 fn plan_name(code: &PlanCode) -> &'static str {
     match code {
+        PlanCode::Personal => m::lc_restore_plan_personal(),
         PlanCode::PersonalPlus => m::lc_restore_plan_personal_plus(),
         PlanCode::Family => m::lc_restore_plan_family(),
         PlanCode::Business => m::lc_restore_plan_business(),
-        _ => m::lc_restore_plan_personal(),
+        other => tier_name(other),
     }
 }
 
-fn framing(code: &PlanCode) -> &'static str {
+fn framing(code: &PlanCode) -> Option<&'static str> {
     match code {
-        PlanCode::PersonalPlus => m::lc_restore_framing_personal_plus(),
-        PlanCode::Family => m::lc_restore_framing_family(),
-        PlanCode::Business => m::lc_restore_framing_business(),
-        _ => m::lc_restore_framing_personal(),
+        PlanCode::Personal => Some(m::lc_restore_framing_personal()),
+        PlanCode::PersonalPlus => Some(m::lc_restore_framing_personal_plus()),
+        PlanCode::Family => Some(m::lc_restore_framing_family()),
+        PlanCode::FamilyPlus => Some(m::auth_plan_family_plus_framing()),
+        PlanCode::Business => Some(m::lc_restore_framing_business()),
+        _ => None,
     }
 }
 
 fn icon(code: &PlanCode) -> IconName {
     match code {
-        PlanCode::Family => IconName::UserGroup,
-        PlanCode::Business => IconName::Briefcase,
+        PlanCode::Family | PlanCode::FamilyPlus => IconName::UserGroup,
+        PlanCode::Team | PlanCode::Business => IconName::Briefcase,
         _ => IconName::User,
     }
 }
@@ -118,11 +121,13 @@ impl Restore {
     }
 
     fn offers(&self, cx: &Context<Self>) -> Option<Vec<Offer>> {
+        let id = super::account_id(self.slot, cx)?;
+        let kind = super::membership(&id, cx)?.workspace.kind;
         super::core(cx)
             .account()
             .catalog()
             .data()
-            .map(lifecycle::offers)
+            .map(|catalog| lifecycle::offers(catalog, &kind))
     }
 
     fn chosen(&self, offers: &[Offer], stored: u64, cx: &Context<Self>) -> Option<usize> {
@@ -207,34 +212,39 @@ impl Restore {
         let period = self.period();
         let interval = self.interval.clone();
         let this = cx.weak_entity();
-        let stored_note = div()
-            .flex()
-            .items_center()
-            .gap(px(12.0))
-            .px(px(15.0))
-            .py(px(12.0))
-            .rounded(px(RADIUS_MD))
-            .bg(theme.color(ColorToken::Pine100))
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .flex_none()
-                    .size(px(36.0))
-                    .rounded(px(6.0))
-                    .bg(theme.color(ColorToken::Surface))
-                    .child(
-                        Icon::hidden(IconName::Database)
-                            .size(18.0)
-                            .color(theme.color(ColorToken::Pine700)),
-                    ),
-            )
-            .child(
-                body(13.0, ColorToken::Fg, theme)
-                    .flex_1()
-                    .child(parts::rich(&m::lc_restore_stored(stored), theme)),
-            );
+        let stored_note = (stored > 0).then(|| {
+            div()
+                .flex()
+                .items_center()
+                .gap(px(12.0))
+                .px(px(15.0))
+                .py(px(12.0))
+                .rounded(px(RADIUS_MD))
+                .bg(theme.color(ColorToken::Pine100))
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .flex_none()
+                        .size(px(36.0))
+                        .rounded(px(6.0))
+                        .bg(theme.color(ColorToken::Surface))
+                        .child(
+                            Icon::hidden(IconName::Database)
+                                .size(18.0)
+                                .color(theme.color(ColorToken::Pine700)),
+                        ),
+                )
+                .child(
+                    body(13.0, ColorToken::Fg, theme)
+                        .flex_1()
+                        .child(parts::rich(
+                            &m::lc_restore_stored(lifecycle::stored_gb(stored)),
+                            theme,
+                        )),
+                )
+        });
         let switch = {
             let this = this.clone();
             Segmented::new(
@@ -260,9 +270,11 @@ impl Restore {
             .iter()
             .map(|offer| {
                 let mut tile = Tile::new(offer.code.as_str().to_owned(), plan_name(&offer.code))
-                    .description(framing(&offer.code))
                     .icon(icon(&offer.code))
                     .disabled(offer.locked(stored));
+                if let Some(text) = framing(&offer.code) {
+                    tile = tile.description(text);
+                }
                 if previous.as_ref() == Some(&offer.code) {
                     tile = tile.badge(m::lc_restore_badge_your_plan());
                 }
@@ -336,7 +348,7 @@ impl Restore {
             .lede(m::lc_restore_choose_intro())
             .wide()
             .theme(theme)
-            .child(stored_note)
+            .children(stored_note)
             .child(div().flex().justify_center().child(switch))
             .child(picker)
             .child(actions)
@@ -355,8 +367,12 @@ impl Restore {
         let price = eur(offer.price(&self.interval));
         let code = offer.code.clone();
         let billed = match self.interval {
-            BillingInterval::Month => m::lc_restore_billed_monthly(stored),
-            _ => m::lc_restore_billed_yearly(stored),
+            BillingInterval::Month if stored > 0 => {
+                m::lc_restore_billed_monthly(lifecycle::stored_gb(stored))
+            }
+            BillingInterval::Month => m::auth_payment_billed_monthly().to_owned(),
+            _ if stored > 0 => m::lc_restore_billed_yearly(lifecycle::stored_gb(stored)),
+            _ => m::auth_payment_billed_yearly().to_owned(),
         };
         let this = cx.weak_entity();
         let change = {
@@ -506,7 +522,7 @@ fn tile_body(
         .child(rows)
         .when(offer.locked(stored), |el| {
             el.child(parts::lock_note(
-                m::lc_restore_lock_note(stored, offer.gb),
+                m::lc_restore_lock_note(lifecycle::stored_gb(stored), offer.gb),
                 theme,
             ))
         })
@@ -518,8 +534,10 @@ impl Render for Restore {
         let theme = *cx.tokens();
         let slot = self.slot;
         let id = super::account_id(slot, cx).unwrap_or_default();
-        let stored = super::context(&id, cx).mailbox_gb;
-        let previous = super::subscription(&id, cx).and_then(|s| s.plan_code);
+        let sub = super::subscription(&id, cx);
+        let billed = super::core(cx).account().subscription(&id).is_loaded();
+        let stored = sub.as_ref().and_then(|s| s.storage_bytes_used);
+        let previous = sub.and_then(|s| s.plan_code);
         let catalog = super::core(cx).account().catalog();
         let card = match (self.step, self.offers(cx)) {
             (Step::Opening, _) => HandoffCard::new(
@@ -530,7 +548,8 @@ impl Render for Restore {
             .route(APP_HOST, m::handoff_checkout_host())
             .theme(theme)
             .into_any_element(),
-            (step, Some(offers)) if !offers.is_empty() => {
+            (step, Some(offers)) if !offers.is_empty() && billed => {
+                let stored = stored.unwrap_or_default();
                 let picked = self.chosen(&offers, stored, cx);
                 match (step, picked) {
                     (Step::Confirm, Some(i)) => self.confirm(offers[i].clone(), stored, theme, cx),
@@ -538,7 +557,12 @@ impl Render for Restore {
                 }
             }
             _ => {
-                let failed = catalog.error().is_some();
+                let failed = catalog.error().is_some()
+                    || super::core(cx)
+                        .account()
+                        .subscription(&id)
+                        .error()
+                        .is_some();
                 let this = cx.weak_entity();
                 let state = if failed {
                     LoadState::error("lc-restore-failed", m::common_something_went_wrong())

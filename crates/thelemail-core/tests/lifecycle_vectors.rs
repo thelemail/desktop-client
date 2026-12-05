@@ -267,12 +267,8 @@ fn the_context_reads_server_dates_and_storage() {
         r#"{"stage":"grace","day0":"2026-10-01T00:00:00Z","suspendAt":"2026-10-31T00:00:00Z","deletionDate":"2026-12-30T00:00:00Z","expiryScreenShown":true,"welcomeBack":{"bounceFrom":"suspended"}}"#,
     )
     .unwrap();
-    let sub: Subscription = serde_json::from_str(
-        r#"{"status":"canceled","entitled":false,"cancelAtPeriodEnd":false,"storageBytesUsed":3758096384}"#,
-    )
-    .unwrap();
     let now = lifecycle::parse_ms("2026-10-11T12:00:00Z").unwrap();
-    let ctx = lifecycle::context(Some(&info), Some(&sub), now, None);
+    let ctx = lifecycle::context(Some(&info), now, None);
     assert_eq!(ctx.grace_days, 30);
     assert_eq!(ctx.retention_days, 90);
     assert_eq!(
@@ -280,9 +276,7 @@ fn the_context_reads_server_dates_and_storage() {
         (10, 19, 79)
     );
     assert!(ctx.came_from_suspended);
-    assert_eq!(ctx.mailbox_gb, 4);
-    let bare = lifecycle::context(None, None, now, None);
-    assert_eq!(bare.mailbox_gb, 15);
+    let bare = lifecycle::context(None, now, None);
     assert!(!bare.came_from_suspended);
     assert_eq!(bare.retention_days, 0);
 }

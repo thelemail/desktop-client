@@ -96,10 +96,8 @@ pub(crate) fn now_ms() -> i64 {
 
 pub(crate) fn context(account_id: &str, cx: &App) -> Ladder {
     let me = profile(account_id, cx);
-    let sub = subscription(account_id, cx);
     lifecycle::context(
         me.as_ref().and_then(|me| me.lifecycle.as_ref()),
-        sub.as_ref(),
         now_ms(),
         None,
     )
@@ -223,17 +221,21 @@ fn prime(account_id: &str, cx: &App) {
 
 pub(crate) fn leave_when_not<T: 'static>(
     slot: u8,
+    page: LifecyclePage,
     wanted: Stage,
-    busy: fn(&T) -> bool,
     cx: &mut Context<T>,
 ) -> gpui_kit::Subscription {
     let account_id = account_id(slot, cx).unwrap_or_default();
+    let here = Route::Account {
+        slot,
+        page: AccountPage::Lifecycle(page),
+    };
     let hub = cx.global::<Hub>().0.clone();
-    cx.subscribe(&hub, move |this, _, event, cx| {
+    cx.subscribe(&hub, move |_, _, event, cx| {
         let HubEvent::Core(CoreEvent::ProfileChanged { account_id: id }) = event else {
             return;
         };
-        if *id != account_id || busy(this) {
+        if *id != account_id || *navigator(cx).read(cx).current() != here {
             return;
         }
         if profile(&account_id, cx).is_some() && stage(&account_id, cx) != wanted {

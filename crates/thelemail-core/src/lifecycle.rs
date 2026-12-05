@@ -11,4 +11,4 @@ pub use downgrade::{
     entry_point_visible, format_day, groups, ineligible_message, parse_preview, scheduled_line,
     severity_label, sort_impact, store_cancel_required, target_plan_name,
 };
-pub use restore::{Mailboxes, Offer, Payment, RESTORE_PLANS, offers, pay, pick, restore_url};
+pub use restore::{Mailboxes, Offer, Payment, offers, pay, pick, restore_url, stored_gb};

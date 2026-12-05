@@ -2,17 +2,11 @@ use crate::Core;
 use crate::api::ApiError;
 use crate::api::billing::{
     self, BillingInterval, Checkout, Plan, PlanCatalog, PlanCode, PricingModel, SubscriptionStatus,
+    WorkspaceType,
 };
 use crate::register::checkout::return_url;
 
 const GIB: f64 = 1_073_741_824.0;
-
-pub const RESTORE_PLANS: [PlanCode; 4] = [
-    PlanCode::Personal,
-    PlanCode::PersonalPlus,
-    PlanCode::Family,
-    PlanCode::Business,
-];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mailboxes {
@@ -25,6 +19,7 @@ pub enum Mailboxes {
 pub struct Offer {
     pub code: PlanCode,
     pub gb: u64,
+    pub bytes: u64,
     pub mailboxes: Mailboxes,
     pub domains: i64,
     pub seats: Option<u32>,
@@ -45,6 +40,7 @@ impl Offer {
         Self {
             code: plan.code.clone(),
             gb: (plan.storage_bytes_per_mailbox as f64 / GIB).round() as u64,
+            bytes: plan.storage_bytes_per_mailbox,
             mailboxes,
             domains: plan.custom_domains_limit,
             seats,
@@ -60,8 +56,8 @@ impl Offer {
         }
     }
 
-    pub fn locked(&self, stored_gb: u64) -> bool {
-        self.gb < stored_gb
+    pub fn locked(&self, stored: u64) -> bool {
+        self.bytes < stored
     }
 
     pub fn shared_storage(&self) -> bool {
@@ -69,20 +65,31 @@ impl Offer {
     }
 }
 
-pub fn offers(catalog: &PlanCatalog) -> Vec<Offer> {
-    RESTORE_PLANS
+pub fn offers(catalog: &PlanCatalog, kind: &WorkspaceType) -> Vec<Offer> {
+    let mut plans: Vec<&Plan> = catalog
+        .plans
         .iter()
-        .filter_map(|code| catalog.plan(code))
-        .map(Offer::of)
-        .collect()
+        .filter(|plan| &plan.workspace_type == kind && plan.yearly_amount_cents > 0)
+        .collect();
+    plans.sort_by_key(|plan| plan.yearly_amount_cents);
+    plans.into_iter().map(Offer::of).collect()
 }
 
-pub fn pick(offers: &[Offer], wanted: Option<&PlanCode>, stored_gb: u64) -> Option<usize> {
-    let open = |i: &usize| !offers[*i].locked(stored_gb);
-    let wanted = wanted.unwrap_or(&PlanCode::Family);
-    offers
-        .iter()
-        .position(|o| &o.code == wanted)
+pub fn stored_gb(bytes: u64) -> String {
+    if bytes == 0 {
+        return "0".to_owned();
+    }
+    let tenths = ((bytes as f64 / GIB) * 10.0).round().max(1.0) as u64;
+    match tenths % 10 {
+        0 => (tenths / 10).to_string(),
+        rest => format!("{}.{rest}", tenths / 10),
+    }
+}
+
+pub fn pick(offers: &[Offer], wanted: Option<&PlanCode>, stored: u64) -> Option<usize> {
+    let open = |i: &usize| !offers[*i].locked(stored);
+    wanted
+        .and_then(|wanted| offers.iter().position(|o| &o.code == wanted))
         .filter(open)
         .or_else(|| (0..offers.len()).find(open))
 }
@@ -158,7 +165,7 @@ mod tests {
     }
 
     fn business() -> Offer {
-        offers(&catalog()).pop().unwrap()
+        offers(&catalog(), &WorkspaceType::Business).pop().unwrap()
     }
 
     #[tokio::test]
@@ -237,44 +244,65 @@ mod tests {
             {"code":"personal","workspaceType":"personal","displayName":"Personal","pricingModel":"flat","currency":"eur","yearlyAmountCents":2400,"monthlyAmountCents":300,"minSeats":1,"maxSeats":1,"storageBytesPerMailbox":16106127360u64,"customDomainsLimit":1,"auditRetentionDays":0,"prioritySupport":"none"},
             {"code":"personal_plus","workspaceType":"personal","displayName":"Personal Plus","pricingModel":"flat","currency":"eur","yearlyAmountCents":4800,"monthlyAmountCents":500,"minSeats":1,"maxSeats":1,"storageBytesPerMailbox":53687091200u64,"customDomainsLimit":3,"auditRetentionDays":0,"prioritySupport":"none"},
             {"code":"family","workspaceType":"family","displayName":"Family","pricingModel":"flat","currency":"eur","yearlyAmountCents":6000,"monthlyAmountCents":650,"minSeats":1,"maxSeats":6,"storageBytesPerMailbox":10737418240u64,"customDomainsLimit":2,"auditRetentionDays":0,"prioritySupport":"none"},
+            {"code":"team","workspaceType":"business","displayName":"Team","pricingModel":"per_mailbox","currency":"eur","yearlyAmountCents":5400,"monthlyAmountCents":600,"minSeats":1,"maxSeats":50,"storageBytesPerMailbox":26843545600u64,"customDomainsLimit":5,"auditRetentionDays":90,"prioritySupport":"none"},
             {"code":"business","workspaceType":"business","displayName":"Business","pricingModel":"per_mailbox","currency":"eur","yearlyAmountCents":8400,"monthlyAmountCents":900,"minSeats":3,"maxSeats":50,"storageBytesPerMailbox":107374182400u64,"customDomainsLimit":10,"auditRetentionDays":365,"prioritySupport":"priority"}
         ]}))
         .unwrap()
     }
 
     #[test]
-    fn offers_come_from_the_catalog_in_restore_order() {
-        let offers = offers(&catalog());
-        let codes: Vec<_> = offers.iter().map(|o| o.code.clone()).collect();
-        assert_eq!(codes, RESTORE_PLANS.to_vec());
-        assert_eq!(offers[0].gb, 15);
-        assert_eq!(offers[0].mailboxes, Mailboxes::One);
-        assert_eq!(offers[2].mailboxes, Mailboxes::UpTo(6));
-        assert_eq!(offers[2].gb, 10);
-        assert!(offers[2].shared_storage());
-        assert_eq!(offers[3].mailboxes, Mailboxes::PerSeat);
-        assert_eq!(offers[3].seats, Some(3));
-        assert_eq!(offers[3].price(&BillingInterval::Year), 25200);
-        assert_eq!(offers[3].price(&BillingInterval::Month), 2700);
-        assert_eq!(offers[1].price(&BillingInterval::Month), 500);
-        assert_eq!(offers[0].seats, None);
+    fn offers_are_the_paid_plans_of_the_workspace_type_cheapest_first() {
+        let personal = offers(&catalog(), &WorkspaceType::Personal);
+        let codes: Vec<_> = personal.iter().map(|o| o.code.clone()).collect();
+        assert_eq!(codes, vec![PlanCode::Personal, PlanCode::PersonalPlus]);
+        assert_eq!(personal[0].gb, 15);
+        assert_eq!(personal[0].mailboxes, Mailboxes::One);
+        assert_eq!(personal[0].seats, None);
+        assert_eq!(personal[1].price(&BillingInterval::Month), 500);
+
+        let family = offers(&catalog(), &WorkspaceType::Family);
+        assert_eq!(family.len(), 1);
+        assert_eq!(family[0].mailboxes, Mailboxes::UpTo(6));
+        assert_eq!(family[0].gb, 10);
+        assert!(family[0].shared_storage());
+
+        let business = offers(&catalog(), &WorkspaceType::Business);
+        let codes: Vec<_> = business.iter().map(|o| o.code.clone()).collect();
+        assert_eq!(codes, vec![PlanCode::Team, PlanCode::Business]);
+        assert_eq!(business[1].mailboxes, Mailboxes::PerSeat);
+        assert_eq!(business[1].seats, Some(3));
+        assert_eq!(business[1].price(&BillingInterval::Year), 25200);
+        assert_eq!(business[1].price(&BillingInterval::Month), 2700);
     }
 
     #[test]
-    fn a_missing_plan_is_left_out() {
-        let mut cat = catalog();
-        cat.plans.retain(|p| p.code != PlanCode::PersonalPlus);
-        assert_eq!(offers(&cat).len(), 3);
+    fn the_previous_plan_is_preselected_unless_it_is_too_small() {
+        let gib = 1_073_741_824;
+        let personal = offers(&catalog(), &WorkspaceType::Personal);
+        assert_eq!(pick(&personal, None, 4 * gib), Some(0));
+        assert_eq!(
+            pick(&personal, Some(&PlanCode::PersonalPlus), 4 * gib),
+            Some(1)
+        );
+        assert_eq!(
+            pick(&personal, Some(&PlanCode::Personal), 20 * gib),
+            Some(1)
+        );
+        assert_eq!(pick(&personal, Some(&PlanCode::Family), 28_957), Some(0));
+        assert_eq!(pick(&personal, None, 500 * gib), None);
+        assert!(personal[0].locked(15 * gib + 1));
+        assert!(!personal[0].locked(15 * gib));
+        let business = offers(&catalog(), &WorkspaceType::Business);
+        assert_eq!(pick(&business, Some(&PlanCode::Team), 0), Some(0));
     }
 
     #[test]
-    fn plans_smaller_than_the_stored_mail_are_locked() {
-        let offers = offers(&catalog());
-        assert_eq!(pick(&offers, None, 4), Some(2));
-        assert_eq!(pick(&offers, Some(&PlanCode::Personal), 4), Some(0));
-        assert_eq!(pick(&offers, None, 12), Some(0));
-        assert_eq!(pick(&offers, Some(&PlanCode::Personal), 20), Some(1));
-        assert_eq!(pick(&offers, Some(&PlanCode::Free), 60), Some(3));
-        assert_eq!(pick(&offers, None, 500), None);
+    fn stored_size_reads_in_tenths_of_a_gigabyte() {
+        let gib = 1_073_741_824;
+        assert_eq!(stored_gb(0), "0");
+        assert_eq!(stored_gb(28_957), "0.1");
+        assert_eq!(stored_gb(4 * gib), "4");
+        assert_eq!(stored_gb(gib + gib / 2), "1.5");
+        assert_eq!(stored_gb(12 * gib + gib / 4), "12.3");
     }
 }

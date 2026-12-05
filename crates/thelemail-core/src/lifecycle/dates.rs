@@ -1,12 +1,9 @@
 use jiff::Timestamp;
 
-use crate::api::billing::Subscription;
 use crate::api::me::LifecycleInfo;
 use crate::guard::Stage;
 
 pub const MS_PER_DAY: i64 = 86_400_000;
-const DEFAULT_MAILBOX_GB: u64 = 15;
-const GIB: f64 = 1_073_741_824.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Dates {
@@ -30,7 +27,6 @@ pub struct Context {
     pub grace_days: i64,
     pub retention_days: i64,
     pub came_from_suspended: bool,
-    pub mailbox_gb: u64,
 }
 
 pub fn parse_ms(iso: &str) -> Option<i64> {
@@ -49,12 +45,7 @@ pub fn ladder_for(now: i64, dates: &Dates) -> Ladder {
     }
 }
 
-pub fn context(
-    info: Option<&LifecycleInfo>,
-    sub: Option<&Subscription>,
-    now: i64,
-    restore_origin: Option<Stage>,
-) -> Context {
+pub fn context(info: Option<&LifecycleInfo>, now: i64, restore_origin: Option<Stage>) -> Context {
     let end = info.and_then(|i| parse_ms(&i.day0)).unwrap_or(now);
     let dates = Dates {
         end,
@@ -72,14 +63,6 @@ pub fn context(
         grace_days: days_between(dates.suspend, dates.end).max(0),
         retention_days: days_between(dates.remove, dates.end).max(0),
         came_from_suspended: restore_origin == Some(Stage::Suspended) || bounced,
-        mailbox_gb: mailbox_gb(sub),
-    }
-}
-
-fn mailbox_gb(sub: Option<&Subscription>) -> u64 {
-    match sub.and_then(|s| s.storage_bytes_used) {
-        Some(used) if used > 0 => (used as f64 / GIB).round() as u64,
-        _ => DEFAULT_MAILBOX_GB,
     }
 }
 
