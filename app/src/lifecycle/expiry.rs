@@ -6,7 +6,7 @@ use gpui_kit::{
 use thelemail_core::api::lifecycle as api;
 use thelemail_core::guard::Stage;
 use thelemail_core::lifecycle::{Context as Ladder, timeline_fill, timeline_here};
-use thelemail_i18n::{DateStyle, m};
+use thelemail_i18n::{DateStyle, Rich, m};
 use thelemail_ui::auth::AuthCard;
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::feedback::{Status, Tone};
@@ -43,7 +43,7 @@ impl Expiry {
             failed: false,
             _task: None,
             _watch: super::watch(slot, cx),
-            _leave: super::leave_when_not(slot, Stage::Expired, |this: &Self| this.busy, cx),
+            _leave: super::leave_when_not(slot, LifecyclePage::Expired, Stage::Expired, cx),
         }
     }
 
@@ -185,18 +185,45 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
                             .child(body(12.0, ColorToken::FgMuted, theme).child(sub))
                     }),
             );
-    let phase = |icon: IconName, text: AnyElement, tint: ColorToken| {
+    let phase = |icon: IconName, text: Rich, tint: ColorToken| {
+        let title: String = text
+            .runs()
+            .iter()
+            .filter(|run| run.tag.is_some())
+            .map(|run| run.text.as_str())
+            .collect();
+        let detail: String = text
+            .runs()
+            .iter()
+            .filter(|run| run.tag.is_none())
+            .map(|run| run.text.as_str())
+            .collect();
         div()
             .flex()
             .flex_1()
-            .items_start()
+            .min_w_0()
+            .items_center()
             .gap(px(8.0))
             .px(px(12.0))
             .py(px(10.0))
             .rounded(px(RADIUS_MD))
-            .bg(theme.color(ColorToken::BgRaised))
+            .border_1()
+            .border_color(theme.color(ColorToken::Border))
+            .bg(theme.color(ColorToken::Surface))
             .child(Icon::hidden(icon).size(15.0).color(theme.color(tint)))
-            .child(body(12.5, ColorToken::Fg, theme).flex_1().child(text))
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_w_0()
+                    .child(
+                        body(12.0, ColorToken::FgStrong, theme)
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(title),
+                    )
+                    .child(body(11.5, ColorToken::FgMuted, theme).child(detail.trim().to_owned())),
+            )
     };
     div()
         .flex()
@@ -222,12 +249,12 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
                 .gap(px(8.0))
                 .child(phase(
                     IconName::Inbox,
-                    parts::rich(&m::lc_timeline_phase_read_only(), theme),
+                    m::lc_timeline_phase_read_only(),
                     ColorToken::Success700,
                 ))
                 .child(phase(
                     IconName::Ban,
-                    parts::rich(&m::lc_timeline_phase_inactive(), theme),
+                    m::lc_timeline_phase_inactive(),
                     ColorToken::Warning700,
                 )),
         )
