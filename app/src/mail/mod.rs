@@ -814,6 +814,7 @@ fn body(
                 .id("mail-body")
                 .relative()
                 .flex_1()
+                .min_w_0()
                 .min_h_0()
                 .flex()
                 .child(pane().flex_1().min_w_0().child(shell.reader.clone()))
@@ -837,6 +838,7 @@ fn body(
         .id("mail-body")
         .relative()
         .flex_1()
+        .min_w_0()
         .min_h_0()
         .flex()
         .child(
