@@ -1012,7 +1012,7 @@ impl Render for Reader {
             .size_full()
             .flex()
             .flex_col()
-            .bg(theme.color(ColorToken::Bg))
+            .bg(theme.color(ColorToken::BgRaised))
             .on_action(cx.listener(|this, _: &CloseFind, window, cx| {
                 this.close_find(window, cx);
             }))

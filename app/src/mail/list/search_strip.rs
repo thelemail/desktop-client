@@ -202,7 +202,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
         .flex_col()
         .border_b_1()
         .border_color(theme.color(ColorToken::BorderSoft))
-        .bg(theme.color(ColorToken::Bg))
+        .bg(theme.color(ColorToken::BgRaised))
         .child(head)
         .children(chip_row)
         .children(suggest_row)

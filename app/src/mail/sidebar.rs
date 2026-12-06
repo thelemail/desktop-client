@@ -11,6 +11,7 @@ use thelemail_ui::button::Button;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::motion::{BASE, EASE, Spec, animate};
 use thelemail_ui::nav_row::{HEIGHT_TOUCH, NavRow};
+use thelemail_ui::squircle;
 use thelemail_ui::storage_meter::StorageMeter;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_XS};
@@ -24,7 +25,8 @@ use crate::switcher::AccountSwitcher;
 pub const RAIL_WIDTH: f32 = 248.0;
 pub const RAIL_INSET: f32 = 8.0;
 pub const RAIL_SPAN: f32 = RAIL_WIDTH + RAIL_INSET * 2.0;
-const RAIL_RADIUS: f32 = 17.0;
+const WINDOW_RADIUS: f32 = 16.0;
+pub const RAIL_RADIUS: f32 = WINDOW_RADIUS - RAIL_INSET;
 const BRAND_HEIGHT: f32 = 54.0;
 const BRAND_PAD_X: f32 = 18.0;
 const BRAND_GAP: f32 = 14.0;
@@ -78,7 +80,7 @@ pub fn render(
         .px(px(PAD_X))
         .pb(px(PAD_BOTTOM))
         .bg(theme.color(ColorToken::BgRaised))
-        .when(!data.touch, |el| el.rounded(px(RAIL_RADIUS)))
+        .when(!data.touch, |el| el.relative())
         .role(Role::Navigation)
         .aria_label(m::mail_sidebar_navigation())
         .when(data.touch, |el| {
@@ -120,6 +122,9 @@ pub fn render(
         )
         .children(storage)
         .child(div().flex_none().mt(px(SWITCHER_GAP)).child(switcher))
+        .when(!data.touch, |el| {
+            el.child(squircle::mask(RAIL_RADIUS, theme.color(ColorToken::Bg)))
+        })
         .into_any_element()
 }
 

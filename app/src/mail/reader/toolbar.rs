@@ -221,7 +221,7 @@ pub fn render(
         .gap(px(4.0))
         .px(px(16.0))
         .overflow_hidden()
-        .bg(theme.color(ColorToken::Bg))
+        .bg(theme.color(ColorToken::BgRaised))
         .border_b_1()
         .border_color(theme.color(ColorToken::BorderSoft));
     if caps.reply {

@@ -578,7 +578,14 @@ impl Render for MailShell {
         );
 
         let rail_shown = !narrow && self.sidebar;
-        let host = viewport - if rail_shown { RAIL_SPAN } else { 0.0 };
+        let host = viewport
+            - if rail_shown {
+                RAIL_SPAN + sidebar::RAIL_INSET
+            } else if narrow {
+                0.0
+            } else {
+                sidebar::RAIL_INSET * 2.0
+            };
         let body = body(self, folder.as_ref(), host, theme, cx);
         let this = cx.entity().downgrade();
         let (inline, drawn) = if narrow {
@@ -727,8 +734,21 @@ impl Render for MailShell {
                                 .flex_1()
                                 .min_h_0()
                                 .flex()
+                                .when(!narrow, |el| {
+                                    el.mr(px(sidebar::RAIL_INSET))
+                                        .mb(px(sidebar::RAIL_INSET))
+                                        .when(!rail_shown, |el| el.ml(px(sidebar::RAIL_INSET)))
+                                        .overflow_hidden()
+                                        .bg(theme.color(ColorToken::BgRaised))
+                                })
                                 .child(body)
-                                .child(self.compose.clone()),
+                                .child(self.compose.clone())
+                                .when(!narrow, |el| {
+                                    el.child(thelemail_ui::squircle::mask(
+                                        sidebar::RAIL_RADIUS,
+                                        theme.color(ColorToken::Bg),
+                                    ))
+                                }),
                         ),
                 ),
             )
@@ -761,7 +781,7 @@ fn body(
     theme: Theme,
     cx: &mut Context<MailShell>,
 ) -> AnyElement {
-    let pane = || div().h_full().bg(theme.color(ColorToken::Bg));
+    let pane = || div().h_full();
     let width = shell
         .dragging
         .unwrap_or_else(|| list_width(shell.list_width, host));

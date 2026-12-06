@@ -348,7 +348,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
                     .rounded(px(RADIUS_PILL))
                     .bg(theme.color(ColorToken::Brass600))
                     .border_2()
-                    .border_color(theme.color(ColorToken::Bg))
+                    .border_color(theme.color(ColorToken::BgRaised))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -396,7 +396,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
         .pr(px(9.0))
         .border_b_1()
         .border_color(c(ColorToken::BorderSoft))
-        .bg(c(ColorToken::Bg))
+        .bg(c(ColorToken::BgRaised))
         .child(heading)
         .child(div().flex_none().ml_auto().child(seg))
         .child(
