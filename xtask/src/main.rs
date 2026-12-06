@@ -1,3 +1,4 @@
+mod bundle;
 mod color;
 mod css;
 mod i18n;
@@ -21,11 +22,13 @@ fn main() -> ExitCode {
         ["tokens", "--check"] => run_tokens(true),
         ["i18n"] => run_i18n(false),
         ["i18n", "--check"] => run_i18n(true),
+        ["app"] => run_app(false),
+        ["app", "--release"] => run_app(true),
         ["preview"] => run_preview(false, None),
         ["preview", "--release"] => run_preview(true, None),
         ["preview", "--release", "--identity", identity] => run_preview(true, Some(identity)),
         _ => Err(
-            "usage: cargo xtask <tokens|i18n> [--check] | preview [--release [--identity ID]]"
+            "usage: cargo xtask <tokens|i18n> [--check] | app [--release] | preview [--release [--identity ID]]"
                 .to_string(),
         ),
     };
@@ -165,6 +168,15 @@ fn run_i18n(check: bool) -> Result<(), String> {
             unused.join(", ")
         ));
     }
+    Ok(())
+}
+
+fn run_app(release: bool) -> Result<(), String> {
+    if !cfg!(target_os = "macos") {
+        return Err("app bundles are built on macOS only".into());
+    }
+    let app = bundle::run(&root(), release)?;
+    println!("{}", app.display());
     Ok(())
 }
 
