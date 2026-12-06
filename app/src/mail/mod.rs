@@ -696,7 +696,7 @@ impl Render for MailShell {
             })
             .size_full()
             .flex()
-            .bg(theme.color(ColorToken::Bg))
+            .bg(theme.color(ColorToken::BgRaised))
             .children(inline)
             .child(
                 div()

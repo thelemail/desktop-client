@@ -25,6 +25,7 @@ pub const RAIL_WIDTH: f32 = 248.0;
 const BRAND_HEIGHT: f32 = 54.0;
 const BRAND_PAD_X: f32 = 18.0;
 const BRAND_GAP: f32 = 14.0;
+const LOGO_HEIGHT: f32 = 13.0;
 const PAD_X: f32 = 10.0;
 const PAD_BOTTOM: f32 = 12.0;
 const COMPOSE_GAP: f32 = 16.0;
@@ -74,8 +75,6 @@ pub fn render(
         .px(px(PAD_X))
         .pb(px(PAD_BOTTOM))
         .bg(theme.color(ColorToken::BgRaised))
-        .border_r_1()
-        .border_color(theme.color(ColorToken::BorderSoft))
         .role(Role::Navigation)
         .aria_label(m::mail_sidebar_navigation())
         .child(
@@ -88,9 +87,7 @@ pub fn render(
                 .pl(px(BRAND_PAD_X + crate::chrome::leading()))
                 .mx(px(-PAD_X))
                 .mb(px(BRAND_GAP))
-                .border_b_1()
-                .border_color(theme.color(ColorToken::BorderSoft))
-                .child(Logo::new("rail-logo").theme(theme)),
+                .child(Logo::new("rail-logo").height(LOGO_HEIGHT).theme(theme)),
         )
         .child(
             div().flex_none().mb(px(COMPOSE_GAP)).child(

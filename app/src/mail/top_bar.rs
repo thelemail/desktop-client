@@ -68,9 +68,6 @@ pub fn render(
             PAD_LEFT + if data.narrow { chrome::leading() } else { 0.0 }
         ))
         .pr(px(if chrome::WINDOWS { 0.0 } else { PAD_RIGHT }))
-        .bg(theme.color(ColorToken::Bg))
-        .border_b_1()
-        .border_color(theme.color(ColorToken::BorderSoft))
         .children(menu.map(|m| m.occlude()))
         .child(
             div()
