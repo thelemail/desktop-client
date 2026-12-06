@@ -21,9 +21,9 @@ use std::time::Instant;
 use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
-    KeyDownEvent, ParentElement, Render, SharedString, Styled, Subscription, Window, actions, div,
-    px,
+    AnyElement, AnyView, App, AppContext, Context, Entity, FocusHandle, InteractiveElement,
+    IntoElement, KeyDownEvent, ParentElement, Render, SharedString, StyleRefinement, Styled,
+    Subscription, Window, actions, div, px,
 };
 use thelemail_core::account::{self, AccountSettings};
 use thelemail_core::compose::reply_recipients::ReplyMode;
@@ -828,7 +828,9 @@ fn body(
                 reader.set_dock_band(band, cx);
             });
             (
-                shell.list.clone().into_any_element(),
+                AnyView::from(shell.list.clone())
+                    .cached(StyleRefinement::default().size_full())
+                    .into_any_element(),
                 shell.reader.clone().into_any_element(),
             )
         }

@@ -142,6 +142,8 @@ pub struct MessageList {
     #[cfg(feature = "list-bench")]
     bench: bench::Bench,
     _events: Subscription,
+    _route: Subscription,
+    _theme: Subscription,
     _tick: Task<()>,
 }
 
@@ -183,6 +185,8 @@ impl MessageList {
             }
             _ => {}
         });
+        let route = cx.observe(&navigator(cx), |_, _, cx| cx.notify());
+        let theme = cx.observe_global::<Theme>(|_, cx| cx.notify());
         let tick = cx.spawn(async move |this, cx| {
             loop {
                 cx.background_executor().timer(TICK).await;
@@ -240,6 +244,8 @@ impl MessageList {
             #[cfg(feature = "list-bench")]
             bench: bench::Bench::new(now),
             _events: events,
+            _route: route,
+            _theme: theme,
             _tick: tick,
         }
     }
