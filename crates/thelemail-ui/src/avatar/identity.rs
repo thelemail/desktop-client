@@ -7,7 +7,7 @@ pub const PALETTE: [(ColorToken, ColorToken); 5] = [
     (ColorToken::Pine100, ColorToken::Pine700),
     (ColorToken::Info100, ColorToken::Info700),
     (ColorToken::Success100, ColorToken::Success700),
-    (ColorToken::BgRaised, ColorToken::FgMuted),
+    (ColorToken::BgSunken, ColorToken::FgMuted),
 ];
 
 const FALLBACK: &str = "th";
