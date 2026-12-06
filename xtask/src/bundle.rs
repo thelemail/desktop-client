@@ -8,11 +8,35 @@ const EXECUTABLE: &str = "thelemail";
 const MINIMUM_MACOS: &str = "13.0";
 const LOCALIZATIONS: [&str; 4] = ["en", "de", "fr", "pt-PT"];
 
-pub fn run(root: &Path, release: bool) -> Result<PathBuf, String> {
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Profile {
+    Debug,
+    Release,
+    Profiling,
+}
+
+impl Profile {
+    fn dir(self) -> &'static str {
+        match self {
+            Self::Debug => "debug",
+            Self::Release => "release",
+            Self::Profiling => "profiling",
+        }
+    }
+}
+
+pub fn run(root: &Path, profile: Profile) -> Result<PathBuf, String> {
+    let release = profile == Profile::Release;
     let mut build = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into()));
     build.current_dir(root).args(["build", "-p", EXECUTABLE]);
-    if release {
-        build.arg("--release");
+    match profile {
+        Profile::Debug => {}
+        Profile::Release => {
+            build.arg("--release");
+        }
+        Profile::Profiling => {
+            build.args(["--profile", "profiling"]);
+        }
     }
     let status = build.status().map_err(|e| format!("running cargo: {e}"))?;
     if !status.success() {
@@ -21,7 +45,7 @@ pub fn run(root: &Path, release: bool) -> Result<PathBuf, String> {
     let profile = std::env::var_os("CARGO_TARGET_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| root.join("target"))
-        .join(if release { "release" } else { "debug" });
+        .join(profile.dir());
     let app = profile.join(format!("{NAME}.app"));
     if app.exists() {
         std::fs::remove_dir_all(&app).map_err(|e| format!("removing {}: {e}", app.display()))?;
