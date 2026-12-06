@@ -715,7 +715,7 @@ impl Render for MailShell {
             .size_full()
             .flex()
             .flex_col()
-            .bg(theme.color(ColorToken::Bg))
+            .bg(theme.color(ColorToken::BgSunken))
             .child(top)
             .child(
                 div().flex_1().min_h_0().flex().children(inline).child(
@@ -739,14 +739,15 @@ impl Render for MailShell {
                                         .mb(px(sidebar::RAIL_INSET))
                                         .when(!rail_shown, |el| el.ml(px(sidebar::RAIL_INSET)))
                                         .overflow_hidden()
-                                        .bg(theme.color(ColorToken::BgRaised))
+                                        .bg(theme.color(ColorToken::Bg))
                                 })
                                 .child(body)
                                 .child(self.compose.clone())
                                 .when(!narrow, |el| {
                                     el.child(thelemail_ui::squircle::mask(
                                         sidebar::RAIL_RADIUS,
-                                        theme.color(ColorToken::Bg),
+                                        theme.color(ColorToken::BgSunken),
+                                        theme.color(ColorToken::BorderSoft),
                                     ))
                                 }),
                         ),

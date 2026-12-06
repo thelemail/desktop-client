@@ -1237,7 +1237,7 @@ impl MessageList {
         .track_scroll(&self.scroll)
         .size_full();
         let overlay = self.overlay.map(|bucket| {
-            let bg = theme.color(ColorToken::BgRaised);
+            let bg = theme.color(ColorToken::Bg);
             let mut clear = bg;
             clear.a = 0.0;
             div()
@@ -1502,7 +1502,7 @@ impl Render for MessageList {
             .size_full()
             .flex()
             .flex_col()
-            .bg(theme.color(ColorToken::BgRaised))
+            .bg(theme.color(ColorToken::Bg))
             .child(header)
             .children(selection_strip)
             .children(strips)

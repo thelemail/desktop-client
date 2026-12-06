@@ -68,7 +68,7 @@ pub(super) fn header(
         .pr(px(9.0))
         .border_b_1()
         .border_color(c(ColorToken::BorderSoft))
-        .bg(c(ColorToken::BgRaised))
+        .bg(c(ColorToken::Bg))
         .child(
             div()
                 .flex()

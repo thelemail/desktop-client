@@ -79,7 +79,7 @@ pub fn render(
         .flex_col()
         .px(px(PAD_X))
         .pb(px(PAD_BOTTOM))
-        .bg(theme.color(ColorToken::BgRaised))
+        .bg(theme.color(ColorToken::Bg))
         .when(!data.touch, |el| el.relative())
         .role(Role::Navigation)
         .aria_label(m::mail_sidebar_navigation())
@@ -123,7 +123,11 @@ pub fn render(
         .children(storage)
         .child(div().flex_none().mt(px(SWITCHER_GAP)).child(switcher))
         .when(!data.touch, |el| {
-            el.child(squircle::mask(RAIL_RADIUS, theme.color(ColorToken::Bg)))
+            el.child(squircle::mask(
+                RAIL_RADIUS,
+                theme.color(ColorToken::BgSunken),
+                theme.color(ColorToken::BorderSoft),
+            ))
         })
         .into_any_element()
 }
