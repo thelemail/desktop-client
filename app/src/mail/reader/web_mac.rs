@@ -4,15 +4,17 @@ use std::rc::Rc;
 
 use block2::RcBlock;
 use gpui_kit::{Bounds, Pixels};
+use objc2::AnyThread as _;
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
 use objc2_app_kit::{
-    NSBitmapImageFileType, NSBitmapImageRep, NSEvent, NSEventMask, NSEventType, NSImage, NSView,
+    NSBitmapFormat, NSBitmapImageRep, NSEvent, NSEventMask, NSEventType, NSImage, NSView,
 };
-use objc2_foundation::{NSDictionary, NSError, NSPoint, NSRect, NSSize, NSString};
+use objc2_foundation::{NSError, NSPoint, NSRect, NSSize, NSString};
 use objc2_web_kit::{
-    WKContentRuleList, WKContentRuleListStore, WKFindConfiguration, WKFindResult, WKWebView,
+    WKContentRuleList, WKContentRuleListStore, WKFindConfiguration, WKFindResult,
+    WKSnapshotConfiguration, WKWebView,
 };
 
 const RULES_ID: &str = "thelemail-body-v2";
@@ -192,40 +194,79 @@ impl Drop for Clip {
 
 pub type Pixels32 = (u32, u32, Vec<u8>);
 
-fn decode_png(bytes: &[u8]) -> Option<Pixels32> {
-    let mut decoder = png::Decoder::new(std::io::Cursor::new(bytes));
-    decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
-    let mut reader = decoder.read_info().ok()?;
-    let mut buf = vec![0; reader.output_buffer_size()?];
-    let info = reader.next_frame(&mut buf).ok()?;
-    let (w, h) = (info.width, info.height);
-    let mut bgra = Vec::with_capacity((w * h * 4) as usize);
-    match info.color_type {
-        png::ColorType::Rgba => {
-            for px in buf[..info.buffer_size()].as_chunks::<4>().0 {
-                bgra.extend_from_slice(&[px[2], px[1], px[0], px[3]]);
-            }
-        }
-        png::ColorType::Rgb => {
-            for px in buf[..info.buffer_size()].as_chunks::<3>().0 {
-                bgra.extend_from_slice(&[px[2], px[1], px[0], 255]);
-            }
-        }
-        _ => return None,
-    }
-    Some((w, h, bgra))
-}
-
 fn image_pixels(image: &NSImage) -> Option<Pixels32> {
-    let tiff = image.TIFFRepresentation()?;
-    let rep = NSBitmapImageRep::imageRepWithData(&tiff)?;
-    let png = unsafe {
-        rep.representationUsingType_properties(NSBitmapImageFileType::PNG, &NSDictionary::new())
-    }?;
-    decode_png(&png.to_vec())
+    let cg =
+        unsafe { image.CGImageForProposedRect_context_hints(std::ptr::null_mut(), None, None) }?;
+    let rep = NSBitmapImageRep::initWithCGImage(NSBitmapImageRep::alloc(), &cg);
+    if rep.isPlanar() || rep.bitsPerSample() != 8 {
+        return None;
+    }
+    let spp = usize::try_from(rep.samplesPerPixel()).ok()?;
+    let bpp = usize::try_from(rep.bitsPerPixel()).ok()? / 8;
+    if !(3..=4).contains(&spp) || bpp < spp {
+        return None;
+    }
+    let w = usize::try_from(rep.pixelsWide()).ok()?;
+    let h = usize::try_from(rep.pixelsHigh()).ok()?;
+    let stride = usize::try_from(rep.bytesPerRow()).ok()?;
+    let data = rep.bitmapData();
+    if data.is_null() || w == 0 || h == 0 || stride < w * bpp {
+        return None;
+    }
+    let format = rep.bitmapFormat();
+    let first = format.contains(NSBitmapFormat::AlphaFirst);
+    let little = format.contains(NSBitmapFormat::ThirtyTwoBitLittleEndian);
+    let order = channel_order(spp == 4, first, little);
+    let bytes = unsafe { std::slice::from_raw_parts(data, stride * h) };
+    Some((w as u32, h as u32, to_bgra(bytes, w, h, stride, bpp, order)))
 }
 
-pub fn snapshot(webview: &WKWebView, done: impl FnOnce(Option<Pixels32>) + 'static) {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Order {
+    r: usize,
+    g: usize,
+    b: usize,
+    a: Option<usize>,
+}
+
+fn channel_order(alpha: bool, first: bool, little: bool) -> Order {
+    let logical = match (alpha, first) {
+        (true, true) => [Some(1), Some(2), Some(3), Some(0)],
+        (true, false) => [Some(0), Some(1), Some(2), Some(3)],
+        (false, true) => [Some(1), Some(2), Some(3), None],
+        (false, false) => [Some(0), Some(1), Some(2), None],
+    };
+    let at = |i: Option<usize>| i.map(|i| if little && alpha { 3 - i } else { i });
+    Order {
+        r: at(logical[0]).unwrap_or(0),
+        g: at(logical[1]).unwrap_or(1),
+        b: at(logical[2]).unwrap_or(2),
+        a: at(logical[3]),
+    }
+}
+
+fn to_bgra(bytes: &[u8], w: usize, h: usize, stride: usize, bpp: usize, order: Order) -> Vec<u8> {
+    let mut out = Vec::with_capacity(w * h * 4);
+    for row in bytes.chunks(stride).take(h) {
+        for px in row[..w * bpp].chunks_exact(bpp) {
+            out.extend_from_slice(&[
+                px[order.b],
+                px[order.g],
+                px[order.r],
+                order.a.map_or(255, |a| px[a]),
+            ]);
+        }
+    }
+    out
+}
+
+pub fn snapshot(webview: &WKWebView, area: NSRect, done: impl FnOnce(Option<Pixels32>) + 'static) {
+    let Some(mtm) = MainThreadMarker::new() else {
+        done(None);
+        return;
+    };
+    let config = unsafe { WKSnapshotConfiguration::new(mtm) };
+    unsafe { config.setRect(area) };
     let done = Cell::new(Some(done));
     let block = RcBlock::new(move |image: *mut NSImage, _: *mut NSError| {
         let pixels = unsafe { image.as_ref() }.and_then(image_pixels);
@@ -233,7 +274,7 @@ pub fn snapshot(webview: &WKWebView, done: impl FnOnce(Option<Pixels32>) + 'stat
             done(pixels);
         }
     });
-    unsafe { webview.takeSnapshotWithConfiguration_completionHandler(None, &block) };
+    unsafe { webview.takeSnapshotWithConfiguration_completionHandler(Some(&config), &block) };
 }
 
 pub fn find(webview: &WKWebView, query: &str, backwards: bool, done: impl FnOnce(bool) + 'static) {
@@ -324,5 +365,43 @@ impl Drop for Monitor {
         if let Some(token) = self.token.take() {
             unsafe { NSEvent::removeMonitor(&token) };
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn little_endian_alpha_first_is_bgra_in_memory() {
+        let order = channel_order(true, true, true);
+        assert_eq!(
+            order,
+            Order {
+                r: 2,
+                g: 1,
+                b: 0,
+                a: Some(3)
+            }
+        );
+        let px = [10u8, 20, 30, 255];
+        assert_eq!(to_bgra(&px, 1, 1, 4, 4, order), vec![10, 20, 30, 255]);
+    }
+
+    #[test]
+    fn big_endian_alpha_last_is_rgba_in_memory() {
+        let order = channel_order(true, false, false);
+        let px = [30u8, 20, 10, 128];
+        assert_eq!(to_bgra(&px, 1, 1, 4, 4, order), vec![10, 20, 30, 128]);
+    }
+
+    #[test]
+    fn padded_rows_are_skipped() {
+        let order = channel_order(false, false, false);
+        let rows = [1u8, 2, 3, 0, 0, 0, 4, 5, 6, 0, 0, 0];
+        assert_eq!(
+            to_bgra(&rows, 1, 2, 6, 3, order),
+            vec![3, 2, 1, 255, 6, 5, 4, 255]
+        );
     }
 }

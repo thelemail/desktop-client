@@ -411,7 +411,11 @@ fn take_snapshot(reader: &mut Reader, window: &mut Window, cx: &mut Context<Read
         let Some(host) = reader.web.as_ref() else {
             return;
         };
-        super::web_mac::snapshot(host.clip.webview(), move |pixels| {
+        let area = objc2_foundation::NSRect::new(
+            objc2_foundation::NSPoint::new(0.0, f64::from(top)),
+            objc2_foundation::NSSize::new(f64::from(geometry.bounds.size.width), f64::from(height)),
+        );
+        super::web_mac::snapshot(host.clip.webview(), area, move |pixels| {
             let _ = tx.try_send(pixels);
         });
         cx.spawn_in(window, async move |this, cx| {
