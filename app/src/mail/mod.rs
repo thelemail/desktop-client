@@ -747,7 +747,6 @@ impl Render for MailShell {
                                     el.child(thelemail_ui::squircle::mask(
                                         sidebar::RAIL_RADIUS,
                                         theme.color(ColorToken::BgSunken),
-                                        theme.color(ColorToken::BorderSoft),
                                     ))
                                 }),
                         ),

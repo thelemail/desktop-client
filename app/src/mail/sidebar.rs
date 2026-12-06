@@ -126,7 +126,6 @@ pub fn render(
             el.child(squircle::mask(
                 RAIL_RADIUS,
                 theme.color(ColorToken::BgSunken),
-                theme.color(ColorToken::BorderSoft),
             ))
         })
         .into_any_element()

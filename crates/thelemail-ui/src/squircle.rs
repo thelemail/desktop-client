@@ -116,19 +116,7 @@ fn corner_points(bounds: Bounds<Pixels>, profile: &Profile) -> [Vec<Point<Pixels
     ]
 }
 
-const EDGE: f32 = 1.0;
-
-fn outline_loop(bounds: Bounds<Pixels>, profile: &Profile) -> Vec<Point<Pixels>> {
-    let [top_left, top_right, bottom_right, bottom_left] = corner_points(bounds, profile);
-    let mut out = Vec::new();
-    out.extend(top_right.into_iter().skip(1));
-    out.extend(bottom_right.into_iter().skip(1).rev());
-    out.extend(bottom_left.into_iter().skip(1));
-    out.extend(top_left.into_iter().skip(1).rev());
-    out
-}
-
-pub fn mask(radius: f32, outside: Hsla, edge: Hsla) -> impl IntoElement {
+pub fn mask(radius: f32, outside: Hsla) -> impl IntoElement {
     div().absolute().top_0().left_0().size_full().child(
         canvas(
             |_, _, _| (),
@@ -138,23 +126,12 @@ pub fn mask(radius: f32, outside: Hsla, edge: Hsla) -> impl IntoElement {
                 if profile.extent <= 0.0 {
                     return;
                 }
-                let mut fill = PathBuilder::fill();
+                let mut path = PathBuilder::fill();
                 for corner in corner_points(bounds, &profile) {
-                    fill.add_polygon(&corner, true);
+                    path.add_polygon(&corner, true);
                 }
-                if let Ok(fill) = fill.build() {
-                    window.paint_path(fill, outside);
-                }
-                let half = px(EDGE / 2.0);
-                let inner = Bounds::from_corners(
-                    point(bounds.left() + half, bounds.top() + half),
-                    point(bounds.right() - half, bounds.bottom() - half),
-                );
-                let shrunk = Profile::new(radius - EDGE / 2.0, SMOOTHING, limit - EDGE / 2.0);
-                let mut stroke = PathBuilder::stroke(px(EDGE));
-                stroke.add_polygon(&outline_loop(inner, &shrunk), true);
-                if let Ok(stroke) = stroke.build() {
-                    window.paint_path(stroke, edge);
+                if let Ok(path) = path.build() {
+                    window.paint_path(path, outside);
                 }
             },
         )
