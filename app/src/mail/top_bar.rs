@@ -62,7 +62,7 @@ pub fn render(
     });
     let brand = (!data.narrow).then(|| {
         super::sidebar::brand("top-brand", window, cx)
-            .when(data.rail, |el| el.w(px(super::RAIL_WIDTH)))
+            .when(data.rail, |el| el.w(px(super::RAIL_SPAN)))
     });
     let bar = chrome::drag("mail-top-bar", window, cx)
         .flex_1()

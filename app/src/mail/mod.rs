@@ -47,7 +47,7 @@ use crate::router::{AccountPage, MailFolder, Route, SystemFolder};
 use crate::services::Services;
 use crate::switcher::AccountSwitcher;
 
-pub use sidebar::RAIL_WIDTH;
+pub use sidebar::{RAIL_SPAN, RAIL_WIDTH};
 
 #[derive(Debug, Clone, PartialEq, gpui_kit::Action)]
 #[action(namespace = thelemail_mail, no_json)]
@@ -578,13 +578,23 @@ impl Render for MailShell {
         );
 
         let rail_shown = !narrow && self.sidebar;
-        let host = viewport - if rail_shown { RAIL_WIDTH } else { 0.0 };
+        let host = viewport - if rail_shown { RAIL_SPAN } else { 0.0 };
         let body = body(self, folder.as_ref(), host, theme, cx);
         let this = cx.entity().downgrade();
         let (inline, drawn) = if narrow {
             (None, Some(rail))
         } else {
-            (rail_shown.then_some(rail), None)
+            (
+                rail_shown.then(|| {
+                    div()
+                        .flex_none()
+                        .h_full()
+                        .px(px(sidebar::RAIL_INSET))
+                        .pb(px(sidebar::RAIL_INSET))
+                        .child(rail)
+                }),
+                None,
+            )
         };
         let drawer_open = self.drawer;
         let (on, message) = self.message_target(cx);
