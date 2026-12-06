@@ -560,6 +560,7 @@ impl Render for MailShell {
         let top = top_bar::render(
             top_bar::Data {
                 narrow,
+                rail: !narrow && self.sidebar,
                 drawer_open: self.drawer,
                 slot: self.slot,
             },
@@ -696,28 +697,30 @@ impl Render for MailShell {
             })
             .size_full()
             .flex()
+            .flex_col()
             .bg(theme.color(ColorToken::Bg))
-            .children(inline)
+            .child(top)
             .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .h_full()
-                    .flex()
-                    .flex_col()
-                    .child(top)
-                    .children(banners)
-                    .child(
-                        div()
-                            .id("mail-body")
-                            .on_scroll(cx.listener(|this, _, _, _| this.banners.scrolled()))
-                            .relative()
-                            .flex_1()
-                            .min_h_0()
-                            .flex()
-                            .child(body)
-                            .child(self.compose.clone()),
-                    ),
+                div().flex_1().min_h_0().flex().children(inline).child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .h_full()
+                        .flex()
+                        .flex_col()
+                        .children(banners)
+                        .child(
+                            div()
+                                .id("mail-body")
+                                .on_scroll(cx.listener(|this, _, _, _| this.banners.scrolled()))
+                                .relative()
+                                .flex_1()
+                                .min_h_0()
+                                .flex()
+                                .child(body)
+                                .child(self.compose.clone()),
+                        ),
+                ),
             )
             .when_some(drawn, move |el, rail| {
                 el.child(

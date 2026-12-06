@@ -1,3 +1,4 @@
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, Entity, InteractiveElement, IntoElement, ParentElement, Styled, Window,
     div, px,
@@ -27,6 +28,7 @@ const MENU_GAP: f32 = 2.0;
 
 pub struct Data {
     pub narrow: bool,
+    pub rail: bool,
     pub drawer_open: bool,
     pub slot: u8,
 }
@@ -58,15 +60,24 @@ pub fn render(
                 }),
         )
     });
-    chrome::drag("mail-top-bar", window, cx)
-        .flex_none()
-        .h(px(HEIGHT))
+    let brand = (!data.narrow).then(|| {
+        super::sidebar::brand("top-brand", window, cx)
+            .when(data.rail, |el| el.w(px(super::RAIL_WIDTH)))
+    });
+    let bar = chrome::drag("mail-top-bar", window, cx)
+        .flex_1()
+        .min_w_0()
+        .h_full()
         .flex()
         .items_center()
         .gap(px(GAP))
-        .pl(px(
-            PAD_LEFT + if data.narrow { chrome::leading() } else { 0.0 }
-        ))
+        .pl(px(if data.narrow {
+            PAD_LEFT + chrome::leading()
+        } else if data.rail {
+            PAD_LEFT
+        } else {
+            0.0
+        }))
         .pr(px(if chrome::WINDOWS { 0.0 } else { PAD_RIGHT }))
         .children(menu.map(|m| m.occlude()))
         .child(
@@ -120,6 +131,12 @@ pub fn render(
                         }),
                 ),
         )
-        .children(chrome::controls(window, theme).map(|c| div().h_full().ml(px(GAP)).child(c)))
+        .children(chrome::controls(window, theme).map(|c| div().h_full().ml(px(GAP)).child(c)));
+    div()
+        .flex_none()
+        .h(px(HEIGHT))
+        .flex()
+        .children(brand)
+        .child(bar)
         .into_any_element()
 }

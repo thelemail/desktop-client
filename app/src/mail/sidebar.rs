@@ -1,8 +1,8 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, Context, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
-    SharedString, StatefulInteractiveElement, Styled, Transformation, Window, div, px, radians,
-    relative,
+    AnyElement, App, Context, Div, Entity, FontWeight, InteractiveElement, IntoElement,
+    ParentElement, Role, SharedString, Stateful, StatefulInteractiveElement, Styled,
+    Transformation, Window, div, px, radians, relative,
 };
 use thelemail_core::api::messages::MailboxCounts;
 use thelemail_i18n::m;
@@ -77,18 +77,14 @@ pub fn render(
         .bg(theme.color(ColorToken::BgRaised))
         .role(Role::Navigation)
         .aria_label(m::mail_sidebar_navigation())
-        .child(
-            crate::chrome::drag("rail-brand", window, cx)
-                .h(px(BRAND_HEIGHT))
-                .flex_none()
-                .flex()
-                .items_center()
-                .px(px(BRAND_PAD_X))
-                .pl(px(BRAND_PAD_X + crate::chrome::leading()))
-                .mx(px(-PAD_X))
-                .mb(px(BRAND_GAP))
-                .child(Logo::new("rail-logo").height(LOGO_HEIGHT).theme(theme)),
-        )
+        .when(data.touch, |el| {
+            el.child(
+                brand("rail-brand", window, cx)
+                    .mx(px(-PAD_X))
+                    .mb(px(BRAND_GAP)),
+            )
+        })
+        .when(!data.touch, |el| el.pt(px(BRAND_GAP)))
         .child(
             div().flex_none().mb(px(COMPOSE_GAP)).child(
                 Button::new("mail-compose")
@@ -121,6 +117,17 @@ pub fn render(
         .children(storage)
         .child(div().flex_none().mt(px(SWITCHER_GAP)).child(switcher))
         .into_any_element()
+}
+
+pub fn brand(id: &'static str, window: &mut Window, cx: &mut App) -> Stateful<Div> {
+    crate::chrome::drag(id, window, cx)
+        .h(px(BRAND_HEIGHT))
+        .flex_none()
+        .flex()
+        .items_center()
+        .pl(px(BRAND_PAD_X + crate::chrome::leading()))
+        .pr(px(BRAND_PAD_X))
+        .child(Logo::new(SharedString::from(format!("{id}-logo"))).height(LOGO_HEIGHT))
 }
 
 fn row(folder: SystemFolder, data: &Data, theme: Theme, cx: &mut Context<MailShell>) -> AnyElement {
