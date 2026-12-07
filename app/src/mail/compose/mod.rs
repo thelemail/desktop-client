@@ -417,6 +417,7 @@ impl Render for ComposeHost {
                         .pb(px(if stacked { STACK_PAD } else { 0.0 }))
                         .border_0()
                         .opacity(look.opacity)
+                        .occlude()
                         .child(shell)
                         .into_any_element(),
                 );
@@ -439,6 +440,7 @@ impl Render for ComposeHost {
                             bottom_right: px(0.0),
                         })
                         .look(&look)
+                        .occlude()
                         .child(shell)
                         .into_any_element(),
                 );
