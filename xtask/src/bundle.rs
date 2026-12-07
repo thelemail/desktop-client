@@ -8,6 +8,31 @@ const EXECUTABLE: &str = "thelemail";
 const MINIMUM_MACOS: &str = "13.0";
 const LOCALIZATIONS: [&str; 4] = ["en", "de", "fr", "pt-PT"];
 
+const ENTITLEMENTS: &str = "app/macos/thelemail.entitlements";
+const RELEASE_IDENTIFIER: &str = "com.thelemail.desktop";
+
+pub struct Signing {
+    identity: String,
+    profile: PathBuf,
+}
+
+impl Signing {
+    pub fn from_env() -> Result<Self, String> {
+        let var = |name: &str| {
+            std::env::var(name)
+                .ok()
+                .filter(|v| !v.is_empty())
+                .ok_or_else(|| format!("{name} is not set"))
+        };
+        let identity = var("APPLE_SIGNING_IDENTITY")?;
+        let profile = PathBuf::from(var("APPLE_PROVISIONING_PROFILE_PATH")?);
+        if !profile.is_file() {
+            return Err(format!("no provisioning profile at {}", profile.display()));
+        }
+        Ok(Self { identity, profile })
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Profile {
     Debug,
@@ -25,7 +50,7 @@ impl Profile {
     }
 }
 
-pub fn run(root: &Path, profile: Profile) -> Result<PathBuf, String> {
+pub fn run(root: &Path, profile: Profile, signing: Option<Signing>) -> Result<PathBuf, String> {
     let release = profile == Profile::Release;
     let mut build = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into()));
     build.current_dir(root).args(["build", "-p", EXECUTABLE]);
@@ -59,15 +84,30 @@ pub fn run(root: &Path, profile: Profile) -> Result<PathBuf, String> {
     copy(&profile.join(EXECUTABLE), &macos.join(EXECUTABLE))?;
     compile_icon(root, &resources)?;
     copy(&root.join(ICON_FALLBACK), &resources.join("AppIcon.icns"))?;
-    let identifier = if release {
-        "com.thelemail.desktop"
+    let identifier = if release || signing.is_some() {
+        RELEASE_IDENTIFIER
     } else {
         "com.thelemail.desktop.dev"
     };
     std::fs::write(contents.join("Info.plist"), info_plist(identifier))
         .map_err(|e| format!("writing Info.plist: {e}"))?;
-    let status = Command::new("codesign")
-        .args(["--force", "--sign", "-"])
+    let mut sign = Command::new("codesign");
+    sign.arg("--force");
+    match &signing {
+        Some(signing) => {
+            copy(
+                &signing.profile,
+                &contents.join("embedded.provisionprofile"),
+            )?;
+            sign.args(["--options", "runtime", "--entitlements"])
+                .arg(root.join(ENTITLEMENTS))
+                .args(["--sign", &signing.identity]);
+        }
+        None => {
+            sign.args(["--sign", "-"]);
+        }
+    }
+    let status = sign
         .arg(&app)
         .status()
         .map_err(|e| format!("running codesign: {e}"))?;
