@@ -29,6 +29,7 @@ pub mod shape;
 pub mod skeleton;
 pub mod spinner;
 pub mod split;
+pub mod squircle;
 pub mod state;
 pub mod storage_meter;
 pub mod strip;

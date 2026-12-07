@@ -2,8 +2,8 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use gpui_kit::{
-    AnyWindowHandle, App, AppContext, Bounds, Context, Global, Task, TitlebarOptions, Window,
-    WindowBounds, WindowOptions, open_window, point, px, size,
+    AnyWindowHandle, App, AppContext, Bounds, Context, Global, Task, Window, WindowBounds,
+    WindowOptions, open_window, point, px, size,
 };
 use serde::{Deserialize, Serialize};
 
@@ -190,10 +190,8 @@ fn background() -> bool {
 
 pub fn open_main(cx: &mut App) {
     let options = WindowOptions {
-        titlebar: Some(TitlebarOptions {
-            title: Some("Thelemail".into()),
-            ..Default::default()
-        }),
+        titlebar: Some(crate::chrome::titlebar()),
+        app_owns_titlebar_drag: true,
         window_bounds: Some(initial_bounds(cx)),
         window_min_size: Some(size(px(MIN_SIZE.0), px(MIN_SIZE.1))),
         app_id: Some("com.thelemail.desktop".into()),

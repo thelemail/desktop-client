@@ -202,7 +202,11 @@ pub struct Reader {
     reply: Option<reply::ReplyBox>,
     presence: reply::Presence,
     column: Option<f32>,
+    neighbours: (Option<String>, Option<String>),
     _events: Subscription,
+    _route: Subscription,
+    _theme: Subscription,
+    _list: Subscription,
     _tick: Task<()>,
 }
 
@@ -282,6 +286,18 @@ impl Reader {
             HubEvent::Core(CoreEvent::Hint(hint)) => this.presence_hint(hint, cx),
             _ => {}
         });
+        let route = cx.observe(&navigator(cx), |_, _, cx| cx.notify());
+        let theme = cx.observe_global::<thelemail_ui::theme::Theme>(|_, cx| cx.notify());
+        let watch = cx.observe(&list, |this: &mut Self, list, cx| {
+            let Some(id) = this.open.as_ref().map(|o| o.id.clone()) else {
+                return;
+            };
+            let now = list.read(cx).neighbours(&id);
+            if now != this.neighbours {
+                this.neighbours = now;
+                cx.notify();
+            }
+        });
         let tick = cx.spawn(async move |this, cx| {
             loop {
                 cx.background_executor().timer(TICK).await;
@@ -329,7 +345,11 @@ impl Reader {
             reply: None,
             presence: reply::Presence::default(),
             column: None,
+            neighbours: (None, None),
             _events: events,
+            _route: route,
+            _theme: theme,
+            _list: watch,
             _tick: tick,
         }
     }

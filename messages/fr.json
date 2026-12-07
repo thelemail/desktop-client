@@ -177,5 +177,6 @@
   "desktop_open_link_label": "Lien",
   "desktop_open_link_hint": "Les liens de Thelemail commencent par {origin}",
   "desktop_open_link_invalid": "Ce n’est pas un lien d’invitation ou de confirmation Thelemail.",
-  "desktop_open_link_button": "Ouvrir le lien"
+  "desktop_open_link_button": "Ouvrir le lien",
+  "desktop_webauthn_unavailable": "Les clés de sécurité et les clés d’accès ne sont pas disponibles dans cette copie de Thelemail. Choisissez une autre méthode de connexion."
 }

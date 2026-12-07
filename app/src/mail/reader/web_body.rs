@@ -19,7 +19,7 @@ pub const SCHEME: &str = "thelemail-body";
 const ORIGIN: &str = "thelemail-body://message/";
 const MIN_HEIGHT: f32 = 60.0;
 pub const PILL_BAND: f32 = 30.0;
-const FIT_SCRIPT: &str = "(function(){var r=document.documentElement,b=document.body;r.style.zoom='';var a=window.innerWidth,n=r.scrollWidth,z=1;if(b){var g=document.createRange();g.selectNodeContents(b);n=Math.max(n,Math.ceil(g.getBoundingClientRect().right));}if(r.classList.contains('designed')&&n>a+1){z=a/n;r.style.zoom=String(z);}var h=Math.max(r.getBoundingClientRect().height,b?b.getBoundingClientRect().bottom:0);return Math.ceil(h)+'|'+z;})()";
+const FIT_SCRIPT: &str = "(function(){var r=document.documentElement,b=document.body;r.style.zoom='';var a=window.innerWidth,n=r.scrollWidth,z=1;if(b){var g=document.createRange();g.selectNodeContents(b);n=Math.max(n,Math.ceil(g.getBoundingClientRect().right));}if(r.classList.contains('designed')&&n>a+1){z=a/n;r.style.zoom=String(z);}var t=r.getBoundingClientRect().height,h=Math.max(t,b?b.getBoundingClientRect().bottom:0);if(Math.abs(t-window.innerHeight)<1){h=Math.max(h,r.scrollHeight,b?b.scrollHeight:0);}return Math.ceil(h)+'|'+z;})()";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 struct Geometry {
@@ -411,7 +411,11 @@ fn take_snapshot(reader: &mut Reader, window: &mut Window, cx: &mut Context<Read
         let Some(host) = reader.web.as_ref() else {
             return;
         };
-        super::web_mac::snapshot(host.clip.webview(), move |pixels| {
+        let area = objc2_foundation::NSRect::new(
+            objc2_foundation::NSPoint::new(0.0, f64::from(top)),
+            objc2_foundation::NSSize::new(f64::from(geometry.bounds.size.width), f64::from(height)),
+        );
+        super::web_mac::snapshot(host.clip.webview(), area, move |pixels| {
             let _ = tx.try_send(pixels);
         });
         cx.spawn_in(window, async move |this, cx| {

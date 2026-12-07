@@ -21,9 +21,9 @@ use std::time::Instant;
 use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
-    KeyDownEvent, ParentElement, Render, SharedString, Styled, Subscription, Window, actions, div,
-    px,
+    AnyElement, AnyView, App, AppContext, Context, Entity, FocusHandle, InteractiveElement,
+    IntoElement, KeyDownEvent, ParentElement, Render, SharedString, StyleRefinement, Styled,
+    Subscription, Window, actions, div, px,
 };
 use thelemail_core::account::{self, AccountSettings};
 use thelemail_core::compose::reply_recipients::ReplyMode;
@@ -47,7 +47,7 @@ use crate::router::{AccountPage, MailFolder, Route, SystemFolder};
 use crate::services::Services;
 use crate::switcher::AccountSwitcher;
 
-pub use sidebar::RAIL_WIDTH;
+pub use sidebar::{RAIL_SPAN, RAIL_WIDTH};
 
 #[derive(Debug, Clone, PartialEq, gpui_kit::Action)]
 #[action(namespace = thelemail_mail, no_json)]
@@ -560,11 +560,13 @@ impl Render for MailShell {
         let top = top_bar::render(
             top_bar::Data {
                 narrow,
+                rail: !narrow && self.sidebar,
                 drawer_open: self.drawer,
                 slot: self.slot,
             },
             &self.search_box,
             theme,
+            window,
             cx,
         );
 
@@ -576,13 +578,30 @@ impl Render for MailShell {
         );
 
         let rail_shown = !narrow && self.sidebar;
-        let host = viewport - if rail_shown { RAIL_WIDTH } else { 0.0 };
+        let host = viewport
+            - if rail_shown {
+                RAIL_SPAN + sidebar::RAIL_INSET
+            } else if narrow {
+                0.0
+            } else {
+                sidebar::RAIL_INSET * 2.0
+            };
         let body = body(self, folder.as_ref(), host, theme, cx);
         let this = cx.entity().downgrade();
         let (inline, drawn) = if narrow {
             (None, Some(rail))
         } else {
-            (rail_shown.then_some(rail), None)
+            (
+                rail_shown.then(|| {
+                    div()
+                        .flex_none()
+                        .h_full()
+                        .px(px(sidebar::RAIL_INSET))
+                        .pb(px(sidebar::RAIL_INSET))
+                        .child(rail)
+                }),
+                None,
+            )
         };
         let drawer_open = self.drawer;
         let (on, message) = self.message_target(cx);
@@ -695,28 +714,39 @@ impl Render for MailShell {
             })
             .size_full()
             .flex()
-            .bg(theme.color(ColorToken::Bg))
-            .children(inline)
+            .flex_col()
+            .bg(theme.color(ColorToken::BgSunken))
+            .child(top)
             .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .h_full()
-                    .flex()
-                    .flex_col()
-                    .child(top)
-                    .children(banners)
-                    .child(
-                        div()
-                            .id("mail-body")
-                            .on_scroll(cx.listener(|this, _, _, _| this.banners.scrolled()))
-                            .relative()
-                            .flex_1()
-                            .min_h_0()
-                            .flex()
-                            .child(body)
-                            .child(self.compose.clone()),
-                    ),
+                div().flex_1().min_h_0().flex().children(inline).child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .h_full()
+                        .flex()
+                        .flex_col()
+                        .children(banners)
+                        .child(
+                            div()
+                                .id("mail-body")
+                                .on_scroll(cx.listener(|this, _, _, _| this.banners.scrolled()))
+                                .relative()
+                                .flex_1()
+                                .min_h_0()
+                                .flex()
+                                .mr(px(sidebar::RAIL_INSET))
+                                .mb(px(sidebar::RAIL_INSET))
+                                .when(!rail_shown, |el| el.ml(px(sidebar::RAIL_INSET)))
+                                .overflow_hidden()
+                                .bg(theme.color(ColorToken::Bg))
+                                .child(body)
+                                .child(self.compose.clone())
+                                .child(thelemail_ui::squircle::mask(
+                                    sidebar::RAIL_RADIUS,
+                                    theme.color(ColorToken::BgSunken),
+                                )),
+                        ),
+                ),
             )
             .when_some(drawn, move |el, rail| {
                 el.child(
@@ -747,7 +777,7 @@ fn body(
     theme: Theme,
     cx: &mut Context<MailShell>,
 ) -> AnyElement {
-    let pane = || div().h_full().bg(theme.color(ColorToken::Bg));
+    let pane = || div().h_full();
     let width = shell
         .dragging
         .unwrap_or_else(|| list_width(shell.list_width, host));
@@ -780,6 +810,7 @@ fn body(
                 .id("mail-body")
                 .relative()
                 .flex_1()
+                .min_w_0()
                 .min_h_0()
                 .flex()
                 .child(pane().flex_1().min_w_0().child(shell.reader.clone()))
@@ -793,8 +824,12 @@ fn body(
                 reader.set_dock_band(band, cx);
             });
             (
-                shell.list.clone().into_any_element(),
-                shell.reader.clone().into_any_element(),
+                AnyView::from(shell.list.clone())
+                    .cached(StyleRefinement::default().size_full())
+                    .into_any_element(),
+                AnyView::from(shell.reader.clone())
+                    .cached(StyleRefinement::default().size_full())
+                    .into_any_element(),
             )
         }
     };
@@ -803,6 +838,7 @@ fn body(
         .id("mail-body")
         .relative()
         .flex_1()
+        .min_w_0()
         .min_h_0()
         .flex()
         .child(

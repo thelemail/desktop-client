@@ -284,7 +284,7 @@ impl RenderOnce for AuthShell {
                         div()
                             .flex()
                             .flex_col()
-                            .min_h(px(height))
+                            .min_h_full()
                             .child(topbar)
                             .child(stage)
                             .child(foot),

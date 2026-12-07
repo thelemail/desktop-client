@@ -2,6 +2,7 @@ mod appearance;
 mod auth_shell;
 pub mod bridge;
 mod chooser;
+mod chrome;
 mod confirm;
 #[cfg(debug_assertions)]
 mod gallery;

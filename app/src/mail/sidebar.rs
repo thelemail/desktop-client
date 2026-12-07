@@ -1,8 +1,8 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, Context, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
-    SharedString, StatefulInteractiveElement, Styled, Transformation, Window, div, px, radians,
-    relative,
+    AnyElement, App, Context, Div, Entity, FontWeight, InteractiveElement, IntoElement,
+    ParentElement, Role, SharedString, Stateful, StatefulInteractiveElement, Styled,
+    Transformation, Window, div, px, radians, relative,
 };
 use thelemail_core::api::messages::MailboxCounts;
 use thelemail_i18n::m;
@@ -11,6 +11,7 @@ use thelemail_ui::button::Button;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::motion::{BASE, EASE, Spec, animate};
 use thelemail_ui::nav_row::{HEIGHT_TOUCH, NavRow};
+use thelemail_ui::squircle;
 use thelemail_ui::storage_meter::StorageMeter;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_XS};
@@ -22,9 +23,14 @@ use crate::router::{MailFolder, SystemFolder};
 use crate::switcher::AccountSwitcher;
 
 pub const RAIL_WIDTH: f32 = 248.0;
+pub const RAIL_INSET: f32 = 8.0;
+pub const RAIL_SPAN: f32 = RAIL_WIDTH + RAIL_INSET * 2.0;
+const WINDOW_RADIUS: f32 = 16.0;
+pub const RAIL_RADIUS: f32 = WINDOW_RADIUS - RAIL_INSET;
 const BRAND_HEIGHT: f32 = 54.0;
 const BRAND_PAD_X: f32 = 18.0;
 const BRAND_GAP: f32 = 14.0;
+const LOGO_HEIGHT: f32 = 13.0;
 const PAD_X: f32 = 10.0;
 const PAD_BOTTOM: f32 = 12.0;
 const COMPOSE_GAP: f32 = 16.0;
@@ -73,24 +79,18 @@ pub fn render(
         .flex_col()
         .px(px(PAD_X))
         .pb(px(PAD_BOTTOM))
-        .bg(theme.color(ColorToken::BgRaised))
-        .border_r_1()
-        .border_color(theme.color(ColorToken::BorderSoft))
+        .bg(theme.color(ColorToken::Bg))
+        .when(!data.touch, |el| el.relative())
         .role(Role::Navigation)
         .aria_label(m::mail_sidebar_navigation())
-        .child(
-            div()
-                .h(px(BRAND_HEIGHT))
-                .flex_none()
-                .flex()
-                .items_center()
-                .px(px(BRAND_PAD_X))
-                .mx(px(-PAD_X))
-                .mb(px(BRAND_GAP))
-                .border_b_1()
-                .border_color(theme.color(ColorToken::BorderSoft))
-                .child(Logo::new("rail-logo").theme(theme)),
-        )
+        .when(data.touch, |el| {
+            el.child(
+                brand("rail-brand", window, cx)
+                    .mx(px(-PAD_X))
+                    .mb(px(BRAND_GAP)),
+            )
+        })
+        .when(!data.touch, |el| el.pt(px(BRAND_GAP)))
         .child(
             div().flex_none().mb(px(COMPOSE_GAP)).child(
                 Button::new("mail-compose")
@@ -122,7 +122,24 @@ pub fn render(
         )
         .children(storage)
         .child(div().flex_none().mt(px(SWITCHER_GAP)).child(switcher))
+        .when(!data.touch, |el| {
+            el.child(squircle::mask(
+                RAIL_RADIUS,
+                theme.color(ColorToken::BgSunken),
+            ))
+        })
         .into_any_element()
+}
+
+pub fn brand(id: &'static str, window: &mut Window, cx: &mut App) -> Stateful<Div> {
+    crate::chrome::drag(id, window, cx)
+        .h(px(BRAND_HEIGHT))
+        .flex_none()
+        .flex()
+        .items_center()
+        .pl(px(BRAND_PAD_X + crate::chrome::leading()))
+        .pr(px(BRAND_PAD_X))
+        .child(Logo::new(SharedString::from(format!("{id}-logo"))).height(LOGO_HEIGHT))
 }
 
 fn row(folder: SystemFolder, data: &Data, theme: Theme, cx: &mut Context<MailShell>) -> AnyElement {

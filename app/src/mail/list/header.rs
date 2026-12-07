@@ -191,7 +191,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
             .theme(theme)
             .into_any_element(),
     };
-    let count = list.unread_count(cx).filter(|_| width > TIGHT).map(|n| {
+    let count = list.unread_count(cx).filter(|_| width > NARROW).map(|n| {
         div()
             .flex_none()
             .font_family(FONT_MONO.name)
@@ -203,7 +203,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
     });
     let heading = div()
         .flex()
-        .items_baseline()
+        .items_center()
         .gap(px(8.0))
         .min_w_0()
         .flex_shrink(1.0)
@@ -398,7 +398,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
         .border_color(c(ColorToken::BorderSoft))
         .bg(c(ColorToken::Bg))
         .child(heading)
-        .child(div().flex_none().ml_auto().child(seg))
+        .child(div().flex_none().ml_auto().pl(px(8.0)).child(seg))
         .child(
             div()
                 .flex_none()
@@ -406,7 +406,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
                 .items_center()
                 .gap(px(4.0))
                 .pl(px(2.0))
-                .child(refresh)
+                .when(width > TIGHT, |el| el.child(refresh))
                 .child(select_all)
                 .child(sort_menu)
                 .child(filter),

@@ -259,7 +259,7 @@ fn map_error(error: &NSError) -> Error {
         ASAuthorizationError::Canceled => Error::Cancelled,
         ASAuthorizationError::MatchedExcludedCredential => Error::InvalidState,
         ASAuthorizationError::Failed if description.contains("not associated with domain") => {
-            Error::Platform(format!(
+            Error::Unavailable(format!(
                 "{RP_ID} does not list this app under webcredentials: {description}"
             ))
         }
@@ -595,7 +595,7 @@ fn begin(
 ) {
     let mtm = unsafe { MainThreadMarker::new_unchecked() };
     if !entitled() {
-        return reply.reject(Error::Platform(format!(
+        return reply.reject(Error::Unavailable(format!(
             "this build is not signed with the webcredentials:{RP_ID} associated domain"
         )));
     }

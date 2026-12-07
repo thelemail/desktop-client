@@ -201,6 +201,8 @@ impl RowView {
             ),
             None => (subject, snippet, Vec::new(), Vec::new(), None, None),
         };
+        let (subject, subject_marks) = one_line(&subject, &subject_marks);
+        let (snippet, snippet_marks) = one_line(&snippet, &snippet_marks);
         let mut who = who;
         if fallback.is_some() {
             who.from = m::mailbox_fallback_encrypted_message().to_owned();
@@ -260,6 +262,38 @@ impl RowView {
             starred: row.starred,
         }
     }
+}
+
+pub(crate) fn one_line(
+    text: &str,
+    marks: &[std::ops::Range<usize>],
+) -> (String, Vec<std::ops::Range<usize>>) {
+    let mut out = String::with_capacity(text.len());
+    let mut at = vec![0; text.len() + 1];
+    let mut gap = false;
+    for (i, ch) in text.char_indices() {
+        if ch.is_whitespace() || ch.is_control() {
+            gap = !out.is_empty();
+        } else {
+            if gap {
+                out.push(' ');
+                gap = false;
+            }
+            at[i] = out.len();
+            out.push(ch);
+            at[i + 1..i + ch.len_utf8()].fill(out.len());
+            continue;
+        }
+        at[i..i + ch.len_utf8()].fill(out.len());
+    }
+    at[text.len()] = out.len();
+    let marks = marks
+        .iter()
+        .filter(|r| r.start <= r.end && r.end <= text.len())
+        .map(|r| at[r.start]..at[r.end].max(at[r.start]))
+        .filter(|r| r.start < r.end)
+        .collect();
+    (out, marks)
 }
 
 struct HitView {
@@ -862,5 +896,33 @@ fn qa_icon(action: QuickAction) -> &'static str {
         QuickAction::Spam => "qa-spam-icon",
         QuickAction::Trash => "qa-trash-icon",
         QuickAction::Delete => "qa-delete-icon",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::one_line;
+
+    #[test]
+    fn line_breaks_in_a_preview_become_single_spaces() {
+        let (text, _) = one_line("Confirmed it works\r\n\r\nOn Fri, 4 Dec\twrote:", &[]);
+        assert_eq!(text, "Confirmed it works On Fri, 4 Dec wrote:");
+    }
+
+    #[test]
+    fn edges_are_trimmed() {
+        let (text, _) = one_line("\n  Re: Internal PQ test \n", &[]);
+        assert_eq!(text, "Re: Internal PQ test");
+    }
+
+    #[test]
+    fn marks_follow_the_collapsed_text() {
+        let raw = "a\n\n\nnaïve  match";
+        let start = raw.find("naïve").unwrap();
+        let end = raw.find("match").unwrap() + "match".len();
+        let (text, marks) = one_line(raw, &[start..start + "naïve".len(), end - 5..end]);
+        assert_eq!(text, "a naïve match");
+        assert_eq!(&text[marks[0].clone()], "naïve");
+        assert_eq!(&text[marks[1].clone()], "match");
     }
 }

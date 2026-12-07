@@ -15,12 +15,13 @@ use thelemail_core::trust::MessageTrust;
 use thelemail_i18n::dates::format_clock;
 use thelemail_i18n::m;
 use thelemail_render::{FoldEntry, FoldRow, fold_rows};
+use thelemail_ui::badge::Badge;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::empty_state::EmptyState;
 use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Gesture, Icon, IconName, StateIcon, Tint};
 use thelemail_ui::load_state::{LoadState, indicator};
-use thelemail_ui::mail_chip::{CountPill, LabelChip, LocationChip, collection_color};
+use thelemail_ui::mail_chip::{LabelChip, LocationChip, collection_color};
 use thelemail_ui::motion::{Moving as _, READER_CONTENT_IN};
 use thelemail_ui::overlay::{Tip, Tooltipped as _};
 use thelemail_ui::scroll_area::ScrollArea;
@@ -29,7 +30,9 @@ use thelemail_ui::state::INDICATOR_MIN;
 use thelemail_ui::strip::{Strip, StripTone};
 use thelemail_ui::text::tabular;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
+use thelemail_ui::tokens::{
+    ColorToken, FONT_MONO, FONT_SANS, RADIUS_AVATAR_FRACTION, RADIUS_CONTROL_COMPACT,
+};
 
 use super::surface::SurfaceKey;
 use super::web_body::PILL_BAND;
@@ -55,7 +58,7 @@ const COMPACT_HEADER: f32 = 470.0;
 const BODY_MIN: f32 = 220.0;
 const SKELETON_LINES: usize = 12;
 const QUOTE_INSET: f32 = 14.0;
-const CARD_INSET: f32 = 34.0;
+const ROW_PAD: f32 = 4.0;
 
 fn letter_width(reader: &Reader) -> f32 {
     reader.column_width().min(MEASURE + PAD_X * 2.0) - PAD_X * 2.0
@@ -511,59 +514,52 @@ fn header(
             )
     });
     let subject = present::plain_subject(&row.subject);
-    let title = div()
-        .relative()
-        .flex()
-        .items_start()
-        .when(conversation, |el| el.pr(px(EXPAND_ROOM)))
-        .child(
-            sans(SUBJECT)
-                .id("reader-heading")
-                .track_focus(&reader.heading)
-                .min_w_0()
-                .font_weight(FontWeight::BOLD)
-                .line_height(relative(1.2))
-                .text_color(c(ColorToken::FgStrong))
-                .child(subject),
-        )
-        .when(count > 1, |el| {
-            el.child(
-                div().flex_none().ml(px(12.0)).mt(px(6.0)).child(
-                    CountPill::new(
-                        "reader-thread-pill",
-                        count.to_string(),
-                        m::mail_thread_pill(count),
-                    )
-                    .theme(theme),
-                ),
+    let title =
+        div()
+            .relative()
+            .flex()
+            .items_start()
+            .when(conversation, |el| el.pr(px(EXPAND_ROOM)))
+            .child(
+                sans(SUBJECT)
+                    .id("reader-heading")
+                    .track_focus(&reader.heading)
+                    .min_w_0()
+                    .font_weight(FontWeight::BOLD)
+                    .line_height(relative(1.2))
+                    .text_color(c(ColorToken::FgStrong))
+                    .child(subject),
             )
-        })
-        .children(star)
-        .when(conversation, |el| {
-            let expanded_all = reader
-                .open
-                .as_ref()
-                .zip(thread)
-                .is_some_and(|(o, t)| t.entries.iter().all(|e| o.expanded.contains(&e.row.id)));
-            let this = this.clone();
-            el.child(
-                div().absolute().top(px(4.0)).right(px(0.0)).child(
-                    Button::new("reader-expand-all")
-                        .ghost()
-                        .size(Size::Sm)
-                        .label(if expanded_all {
-                            m::mail_thread_collapse_all()
-                        } else {
-                            m::mail_thread_expand_all()
-                        })
-                        .theme(theme)
-                        .on_click(move |_, _, cx| {
-                            this.update(cx, |r, cx| r.expand_all(!expanded_all, cx))
-                                .ok();
-                        }),
-                ),
-            )
-        });
+            .when(count > 1, |el| {
+                el.child(div().flex_none().ml(px(12.0)).mt(px(6.0)).child(
+                    Badge::new("reader-thread-pill", m::mail_thread_pill(count)).theme(theme),
+                ))
+            })
+            .children(star)
+            .when(conversation, |el| {
+                let expanded_all =
+                    reader.open.as_ref().zip(thread).is_some_and(|(o, t)| {
+                        t.entries.iter().all(|e| o.expanded.contains(&e.row.id))
+                    });
+                let this = this.clone();
+                el.child(
+                    div().absolute().top(px(4.0)).right(px(0.0)).child(
+                        Button::new("reader-expand-all")
+                            .ghost()
+                            .size(Size::Sm)
+                            .label(if expanded_all {
+                                m::mail_thread_collapse_all()
+                            } else {
+                                m::mail_thread_expand_all()
+                            })
+                            .theme(theme)
+                            .on_click(move |_, _, cx| {
+                                this.update(cx, |r, cx| r.expand_all(!expanded_all, cx))
+                                    .ok();
+                            }),
+                    ),
+                )
+            });
 
     let names = reader.names(cx);
     let location = present::shows_location(&row.folder, &reader.folder, false)
@@ -677,19 +673,23 @@ fn snooze_note(
     )
 }
 
-fn joined(recipients: &[Recipient], kind: RecipientKind) -> String {
+fn addresses(recipients: &[Recipient], kind: RecipientKind) -> String {
     recipients
         .iter()
         .filter(|r| r.kind == kind)
-        .map(|r| {
-            if r.display.is_empty() {
-                r.address.clone()
-            } else {
-                format!("{} <{}>", r.display, r.address)
-            }
-        })
+        .map(|r| r.address.clone())
         .collect::<Vec<_>>()
         .join(", ")
+}
+
+fn sender_name(row: &MailRow, me: bool) -> String {
+    if me {
+        m::mail_thread_you().to_owned()
+    } else if row.from.is_empty() {
+        row.from_addr.clone()
+    } else {
+        row.from.clone()
+    }
 }
 
 fn parties(list: &[Party]) -> String {
@@ -699,34 +699,68 @@ fn parties(list: &[Party]) -> String {
         .join(", ")
 }
 
-fn detail_lines(
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Head {
+    Letter,
+    Thread { me: bool },
+}
+
+fn who(
     row: &MailRow,
     entry: Option<&ThreadEntry>,
+    head: Head,
+    unsub: Option<AnyElement>,
     theme: Theme,
     window: &mut Window,
     cx: &mut App,
 ) -> Div {
     let c = |t| theme.color(t);
+    let (thread, name) = match head {
+        Head::Letter => (false, sender_name(row, false)),
+        Head::Thread { me } => (true, sender_name(row, me)),
+    };
     let line = |text: String| {
-        ellipsis(sans(12.5))
+        ellipsis(mono(12.0))
+            .w_full()
             .text_color(c(ColorToken::FgMuted))
             .child(text)
     };
-    let to = joined(&row.recipients, RecipientKind::To);
-    let cc = joined(&row.recipients, RecipientKind::Cc);
+    let to = if thread {
+        addresses(&row.recipients, RecipientKind::To)
+    } else {
+        String::new()
+    };
     let to = if to.is_empty() { row.to.clone() } else { to };
+    let cc = if thread {
+        addresses(&row.recipients, RecipientKind::Cc)
+    } else {
+        String::new()
+    };
     let delivered = entry.and_then(|e| e.delivered_to.clone()).filter(|d| {
         let d = d.trim().to_lowercase();
-        !row.recipients
-            .iter()
-            .any(|r| r.address.trim().to_lowercase() == d)
+        !d.is_empty()
+            && !row
+                .recipients
+                .iter()
+                .any(|r| r.address.trim().to_lowercase() == d)
     });
     let reply_to = row.reply_to.as_ref().filter(|l| !l.is_empty());
     let offsite = reply_to.is_some_and(|l| l.iter().any(|p| p.offsite));
-    div()
+    let det = div()
+        .mt(px(3.0))
         .flex()
-        .flex_col()
-        .gap(px(2.0))
+        .flex_wrap()
+        .when(thread, |el| el.items_center().gap_x(px(8.0)))
+        .when(!thread, |el| el.items_baseline().gap_x(px(7.0)))
+        .gap_y(px(3.0))
+        .min_w_0()
+        .child(
+            ellipsis(mono(if thread { 12.0 } else { 11.5 }))
+                .max_w_full()
+                .text_color(c(ColorToken::FgMuted))
+                .child(row.from_addr.clone()),
+        )
+        .children(unsub)
         .child(line(m::mail_thread_to(if to.is_empty() {
             "—".to_owned()
         } else {
@@ -734,20 +768,23 @@ fn detail_lines(
         })))
         .when(!cc.is_empty(), |el| el.child(line(m::mail_thread_cc(cc))))
         .when_some(delivered, |el, d| {
-            el.child(line(m::mail_thread_delivered_to(d)))
+            el.child(line(m::mail_thread_delivered_to(d.trim().to_lowercase())))
         })
         .when_some(reply_to, |el, list| {
             let text = m::mail_thread_reply_to(parties(list));
             el.child(
                 div()
                     .id(eid("reader-reply-to", &row.id))
+                    .w_full()
+                    .min_w_0()
                     .child(
-                        ellipsis(sans(12.5))
+                        ellipsis(mono(12.0))
                             .text_color(c(if offsite {
                                 ColorToken::Warning700
                             } else {
                                 ColorToken::FgMuted
                             }))
+                            .when(offsite, |el| el.font_weight(FontWeight::SEMIBOLD))
                             .child(text),
                     )
                     .when(offsite, |el| {
@@ -763,7 +800,20 @@ fn detail_lines(
                         )
                     }),
             )
-        })
+        });
+    div()
+        .flex_1()
+        .min_w_0()
+        .flex()
+        .flex_col()
+        .child(
+            ellipsis(sans(14.5))
+                .line_height(relative(1.3))
+                .font_weight(FontWeight(if thread { 600.0 } else { 580.0 }))
+                .text_color(c(ColorToken::FgStrong))
+                .child(name),
+        )
+        .child(det)
 }
 
 fn unsub_link(
@@ -797,37 +847,6 @@ fn unsub_link(
             )
             .into_any_element(),
     )
-}
-
-fn sender_line(row: &MailRow, size: f32, theme: Theme, unsub: Option<AnyElement>) -> Div {
-    let c = |t| theme.color(t);
-    let from = if row.from.is_empty() {
-        row.from_addr.clone()
-    } else {
-        row.from.clone()
-    };
-    div()
-        .flex()
-        .items_baseline()
-        .gap(px(8.0))
-        .min_w_0()
-        .child(
-            ellipsis(sans(size))
-                .font_weight(FontWeight(580.0))
-                .text_color(c(ColorToken::FgStrong))
-                .child(from),
-        )
-        .when(
-            !row.from_addr.is_empty() && row.from != row.from_addr,
-            |el| {
-                el.child(
-                    ellipsis(mono(11.5))
-                        .text_color(c(ColorToken::FgMuted))
-                        .child(row.from_addr.clone()),
-                )
-            },
-        )
-        .children(unsub)
 }
 
 fn avatar(
@@ -905,28 +924,17 @@ fn letterhead(
         .flex()
         .items_start()
         .gap(px(12.0))
-        .child(avatar(
+        .child(div().flex_none().mt(px(1.0)).child(avatar(
             reader,
             row,
             "reader-letter-avatar",
             LETTER_AVATAR,
             cx,
-        ))
-        .child(
-            div()
-                .flex_1()
-                .min_w_0()
-                .flex()
-                .flex_col()
-                .gap(px(3.0))
-                .child(sender_line(
-                    row,
-                    14.5,
-                    theme,
-                    unsub_link(row, entry, theme, cx),
-                ))
-                .child(detail_lines(row, entry, theme, window, cx)),
-        )
+        )))
+        .child({
+            let unsub = unsub_link(row, entry, theme, cx);
+            who(row, entry, Head::Letter, unsub, theme, window, cx)
+        })
         .child(
             div()
                 .flex_none()
@@ -951,22 +959,35 @@ fn conversation_view(
     let entries = fold_entries(view);
     let rows = fold_rows(&entries, &open.expanded, open.revealed);
     let expanded = open.expanded.clone();
-    let mut list = div().mt(px(22.0)).flex().flex_col().gap(px(8.0));
+    let mut list = div().mt(px(22.0)).flex().flex_col();
+    let mut after: Option<bool> = None;
     for row in rows {
-        match row {
+        let (el, open) = match row {
             FoldRow::Entry(i) => {
                 let entry = &view.entries[i];
-                let el = if expanded.contains(&entry.row.id) {
-                    open_message(reader, entry, theme, window, cx)
+                if expanded.contains(&entry.row.id) {
+                    (open_message(reader, entry, theme, window, cx), true)
                 } else {
-                    collapsed(reader, entry, theme, cx)
-                };
-                list = list.child(el);
+                    (collapsed(reader, entry, theme, cx), false)
+                }
             }
             FoldRow::Fold { start, count } => {
-                list = list.child(fold_row(view, start, count as u64, theme, cx));
+                (fold_row(view, start, count as u64, theme, cx), false)
             }
-        }
+        };
+        let divider = after.map(|open| {
+            theme.color(if open {
+                ColorToken::BorderStrong
+            } else {
+                ColorToken::BorderSoft
+            })
+        });
+        list = list.child(
+            div()
+                .when_some(divider, |el, color| el.border_t_1().border_color(color))
+                .child(el),
+        );
+        after = Some(open);
     }
     list.into_any_element()
 }
@@ -979,58 +1000,77 @@ fn fold_row(
     cx: &mut Context<Reader>,
 ) -> AnyElement {
     let c = |t| theme.color(t);
-    let mut senders: Vec<String> = Vec::new();
+    let mut senders: Vec<(String, String)> = Vec::new();
     for e in view.entries.iter().skip(start).take(count as usize) {
-        let name = if e.me {
-            m::mail_thread_you().to_owned()
-        } else if e.row.from.is_empty() {
-            e.row.from_addr.clone()
+        let key = if e.me {
+            String::new()
         } else {
-            e.row.from.clone()
+            e.row.from_addr.to_lowercase()
         };
-        if !senders.contains(&name) {
-            senders.push(name);
+        if !senders.iter().any(|(k, _)| *k == key) {
+            senders.push((key, sender_name(&e.row, e.me)));
         }
     }
+    let senders = senders
+        .into_iter()
+        .map(|(_, name)| name)
+        .collect::<Vec<_>>()
+        .join(", ");
     let this = cx.entity().downgrade();
+    let group = SharedString::from(format!("reader-fold-{start}"));
     div()
         .id(ElementId::NamedInteger("reader-fold".into(), start as u64))
+        .group(group.clone())
         .flex()
         .items_center()
-        .gap(px(12.0))
-        .px(px(14.0))
-        .py(px(10.0))
-        .rounded(px(RADIUS_MD))
+        .pt(px(11.0))
+        .pb(px(12.0))
+        .px(px(ROW_PAD))
         .cursor_pointer()
-        .hover(|s| s.bg(c(ColorToken::GhostHover)))
+        .hover(|s| s.bg(c(ColorToken::BgRaised)))
         .on_click(move |_, _, cx| {
             this.update(cx, |r, cx| r.reveal(cx)).ok();
         })
         .child(
-            mono(11.0)
-                .flex_none()
-                .size(px(ROW_AVATAR))
-                .rounded_full()
-                .border_1()
-                .border_dashed()
-                .border_color(c(ColorToken::BorderStrong))
+            div().flex_none().w(px(40.0)).child(
+                mono(11.5)
+                    .size(px(ROW_AVATAR))
+                    .rounded(px(ROW_AVATAR * RADIUS_AVATAR_FRACTION))
+                    .border_1()
+                    .border_dashed()
+                    .border_color(c(ColorToken::BorderStrong))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(c(ColorToken::FgMuted))
+                    .group_hover(group.clone(), |s| {
+                        s.text_color(c(ColorToken::Link))
+                            .border_color(c(ColorToken::Link))
+                    })
+                    .child(count.to_string()),
+            ),
+        )
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
                 .flex()
-                .items_center()
-                .justify_center()
-                .text_color(c(ColorToken::FgMuted))
-                .child(count.to_string()),
-        )
-        .child(
-            sans(13.0)
-                .flex_none()
-                .font_weight(FontWeight::MEDIUM)
-                .text_color(c(ColorToken::Fg))
-                .child(m::mail_thread_older(count)),
-        )
-        .child(
-            ellipsis(sans(13.0))
-                .text_color(c(ColorToken::FgMuted))
-                .child(senders.join(", ")),
+                .items_baseline()
+                .gap(px(8.0))
+                .child(
+                    sans(13.0)
+                        .flex_none()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(c(ColorToken::FgMuted))
+                        .group_hover(group, |s| s.text_color(c(ColorToken::Link)))
+                        .child(m::mail_thread_older(count)),
+                )
+                .child(
+                    ellipsis(sans(13.0))
+                        .text_color(c(ColorToken::FgFaint))
+                        .child(senders),
+                ),
         )
         .into_any_element()
 }
@@ -1045,14 +1085,10 @@ fn collapsed(
     let row = &entry.row;
     let id = row.id.clone();
     let this = cx.entity().downgrade();
-    let name = if entry.me {
-        m::mail_thread_you().to_owned()
-    } else if row.is_fallback() {
+    let name = if !entry.me && row.is_fallback() {
         m::mailbox_fallback_encrypted_message().to_owned()
-    } else if row.from.is_empty() {
-        row.from_addr.clone()
     } else {
-        row.from.clone()
+        sender_name(row, entry.me)
     };
     let snippet = if row.is_fallback() {
         m::mail_reader_entry_failed().to_owned()
@@ -1064,18 +1100,22 @@ fn collapsed(
         .id(eid("reader-collapsed", &row.id))
         .flex()
         .items_start()
-        .gap(px(12.0))
-        .px(px(14.0))
-        .py(px(10.0))
-        .rounded(px(RADIUS_MD))
-        .border_1()
-        .border_color(c(ColorToken::BorderSoft))
+        .gap(px(14.0))
+        .pt(px(13.0))
+        .pb(px(14.0))
+        .px(px(ROW_PAD))
         .cursor_pointer()
-        .hover(|s| s.bg(c(ColorToken::GhostHover)))
+        .hover(|s| s.bg(c(ColorToken::BgRaised)))
         .on_click(move |_, _, cx| {
             this.update(cx, |r, cx| r.set_expanded(&id, true, cx)).ok();
         })
-        .child(avatar(reader, row, "reader-row-avatar", ROW_AVATAR, cx))
+        .child(div().flex_none().mt(px(1.0)).child(avatar(
+            reader,
+            row,
+            "reader-row-avatar",
+            ROW_AVATAR,
+            cx,
+        )))
         .child(
             div()
                 .flex_1()
@@ -1087,40 +1127,45 @@ fn collapsed(
                     div()
                         .flex()
                         .items_center()
-                        .gap(px(8.0))
+                        .gap(px(14.0))
                         .child(
-                            ellipsis(sans(13.0))
-                                .font_weight(if row.unread {
-                                    FontWeight(600.0)
-                                } else {
-                                    FontWeight(500.0)
-                                })
-                                .text_color(c(ColorToken::FgStrong))
-                                .child(name),
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .flex()
+                                .items_center()
+                                .gap(px(6.0))
+                                .child(
+                                    ellipsis(sans(14.0))
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                        .text_color(c(ColorToken::FgStrong))
+                                        .child(name),
+                                )
+                                .when_some(trust_of(reader, &row.id), |el, trust| {
+                                    el.child(
+                                        TrustMark::fixed(format!("reader-trust-{}", row.id), trust)
+                                            .theme(theme),
+                                    )
+                                }),
                         )
-                        .when_some(trust_of(reader, &row.id), |el, trust| {
-                            el.child(
-                                TrustMark::fixed(format!("reader-trust-{}", row.id), trust)
-                                    .theme(theme),
-                            )
-                        })
-                        .child(div().flex_1())
-                        .when(row.attachment_count > 0, |el| {
-                            el.child(
-                                Icon::hidden(IconName::Paperclip)
-                                    .size(12.0)
-                                    .color(c(ColorToken::FgFaint)),
-                            )
-                        })
                         .child(
-                            mono(11.0)
+                            div()
                                 .flex_none()
-                                .text_color(c(ColorToken::FgFaint))
-                                .child(time),
+                                .flex()
+                                .items_center()
+                                .gap(px(8.0))
+                                .when(row.attachment_count > 0, |el| {
+                                    el.child(
+                                        Icon::hidden(IconName::Paperclip)
+                                            .size(13.0)
+                                            .color(c(ColorToken::FgFaint)),
+                                    )
+                                })
+                                .child(mono(11.5).text_color(c(ColorToken::FgMuted)).child(time)),
                         ),
                 )
                 .child(
-                    ellipsis(sans(12.5))
+                    ellipsis(sans(13.0))
                         .text_color(c(if row.is_fallback() {
                             ColorToken::Danger700
                         } else {
@@ -1163,11 +1208,17 @@ fn open_message(
             .theme(theme)
         })
         .collect();
+    let unsub = (!entry.me)
+        .then(|| unsub_link(row, Some(entry), theme, cx))
+        .flatten();
     let head = div()
         .id(eid("reader-open-head", &row.id))
         .flex()
         .items_start()
-        .gap(px(12.0))
+        .gap(px(13.0))
+        .pt(px(18.0))
+        .pb(px(12.0))
+        .px(px(ROW_PAD))
         .cursor_pointer()
         .on_click({
             let this = this.clone();
@@ -1176,25 +1227,24 @@ fn open_message(
                 this.update(cx, |r, cx| r.set_expanded(&id, false, cx)).ok();
             }
         })
-        .child(avatar(reader, row, "reader-open-avatar", OPEN_AVATAR, cx))
-        .child(
-            div()
-                .flex_1()
-                .min_w_0()
-                .flex()
-                .flex_col()
-                .gap(px(3.0))
-                .child(sender_line(
-                    row,
-                    14.0,
-                    theme,
-                    unsub_link(row, Some(entry), theme, cx),
-                ))
-                .child(detail_lines(row, Some(entry), theme, window, cx)),
-        )
         .child(
             div()
                 .flex_none()
+                .child(avatar(reader, row, "reader-open-avatar", OPEN_AVATAR, cx)),
+        )
+        .child(who(
+            row,
+            Some(entry),
+            Head::Thread { me: entry.me },
+            unsub,
+            theme,
+            window,
+            cx,
+        ))
+        .child(
+            div()
+                .flex_none()
+                .pt(px(2.0))
                 .flex()
                 .flex_col()
                 .items_end()
@@ -1203,49 +1253,56 @@ fn open_message(
                     div()
                         .flex()
                         .items_center()
-                        .gap(px(2.0))
-                        .when(caps.moves && !row.is_fallback(), |el| {
-                            let trigger = Button::new(eid("reader-entry-move", &row.id))
-                                .ghost()
-                                .size(Size::IconXs)
-                                .icon(IconName::FolderArrowDown)
-                                .tooltip(m::mail_reader_move_to())
-                                .accessibility_label(m::mail_reader_move_to())
-                                .theme(theme);
-                            el.child(toolbar::picker_popover(
-                                reader,
-                                super::PickerKind::Move,
-                                eid("reader-entry-move-popover", &row.id),
-                                Some(id.clone()),
-                                trigger,
-                                theme,
-                                cx,
-                            ))
-                        })
-                        .when(caps.labels && !row.is_fallback(), |el| {
-                            let trigger = Button::new(eid("reader-entry-label-btn", &row.id))
-                                .ghost()
-                                .size(Size::IconXs)
-                                .icon(IconName::Tag)
-                                .tooltip(m::mail_list_labels())
-                                .accessibility_label(m::mail_list_labels())
-                                .theme(theme);
-                            el.child(toolbar::picker_popover(
-                                reader,
-                                super::PickerKind::Label,
-                                eid("reader-entry-label-popover", &row.id),
-                                Some(id.clone()),
-                                trigger,
-                                theme,
-                                cx,
-                            ))
-                        })
-                        .child(mono(11.5).text_color(c(ColorToken::FgMuted)).child(date)),
+                        .gap(px(8.0))
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap(px(2.0))
+                                .when(caps.moves && !row.is_fallback(), |el| {
+                                    let trigger = Button::new(eid("reader-entry-move", &row.id))
+                                        .ghost()
+                                        .size(Size::IconXs)
+                                        .icon(IconName::FolderArrowDown)
+                                        .tooltip(m::mail_reader_move_to())
+                                        .accessibility_label(m::mail_reader_move_to())
+                                        .theme(theme);
+                                    el.child(toolbar::picker_popover(
+                                        reader,
+                                        super::PickerKind::Move,
+                                        eid("reader-entry-move-popover", &row.id),
+                                        Some(id.clone()),
+                                        trigger,
+                                        theme,
+                                        cx,
+                                    ))
+                                })
+                                .when(caps.labels && !row.is_fallback(), |el| {
+                                    let trigger =
+                                        Button::new(eid("reader-entry-label-btn", &row.id))
+                                            .ghost()
+                                            .size(Size::IconXs)
+                                            .icon(IconName::Tag)
+                                            .tooltip(m::mail_list_labels())
+                                            .accessibility_label(m::mail_list_labels())
+                                            .theme(theme);
+                                    el.child(toolbar::picker_popover(
+                                        reader,
+                                        super::PickerKind::Label,
+                                        eid("reader-entry-label-popover", &row.id),
+                                        Some(id.clone()),
+                                        trigger,
+                                        theme,
+                                        cx,
+                                    ))
+                                }),
+                        )
+                        .child(mono(12.0).text_color(c(ColorToken::FgMuted)).child(date)),
                 )
                 .child(trust_chip(
                     reader,
                     &row.id,
-                    letter_width(reader) - CARD_INSET,
+                    letter_width(reader) - ROW_PAD * 2.0,
                     theme,
                     cx,
                 )),
@@ -1263,46 +1320,56 @@ fn open_message(
         body_slot(
             reader,
             &row.id,
-            letter_width(reader) - CARD_INSET,
+            letter_width(reader) - ROW_PAD * 2.0,
             theme,
             window,
             cx,
         )
     };
+    let cards = invite::cards(reader, &row.id, theme, cx);
+    let files = attachments::list(reader, &row.id, theme, window, cx);
     div()
         .id(eid("reader-open", &row.id))
         .flex()
         .flex_col()
-        .gap(px(12.0))
-        .px(px(16.0))
-        .py(px(14.0))
-        .rounded(px(RADIUS_MD))
-        .border_1()
-        .border_color(c(ColorToken::BorderSoft))
-        .bg(c(ColorToken::Bg))
         .child(head)
-        .when(has_chips, |el| {
-            el.child(
-                div()
-                    .flex()
-                    .flex_wrap()
-                    .gap(px(5.0))
-                    .pl(px(OPEN_AVATAR + 12.0))
-                    .children(location.map(|name| {
-                        LocationChip::new(
-                            eid("reader-entry-loc", &row.id),
-                            location_icon(&row.folder),
-                            name.clone(),
-                            m::mail_location_in(&name),
-                        )
-                        .theme(theme)
-                    }))
-                    .children(chips),
-            )
-        })
-        .child(div().min_h(px(48.0)).child(body))
-        .children(invite::cards(reader, &row.id, theme, cx))
-        .children(attachments::list(reader, &row.id, theme, window, cx))
+        .child(
+            div()
+                .pt(px(2.0))
+                .pb(px(22.0))
+                .px(px(ROW_PAD))
+                .flex()
+                .flex_col()
+                .when(has_chips, |el| {
+                    el.child(
+                        div()
+                            .mb(px(10.0))
+                            .flex()
+                            .flex_wrap()
+                            .gap(px(5.0))
+                            .children(location.map(|name| {
+                                LocationChip::new(
+                                    eid("reader-entry-loc", &row.id),
+                                    location_icon(&row.folder),
+                                    name.clone(),
+                                    m::mail_location_in(&name),
+                                )
+                                .theme(theme)
+                            }))
+                            .children(chips),
+                    )
+                })
+                .child(div().min_h(px(60.0)).child(body))
+                .children(cards.map(|el| div().mt(px(14.0)).child(el)))
+                .children(files.map(|el| {
+                    div()
+                        .mt(px(18.0))
+                        .pt(px(18.0))
+                        .border_t_1()
+                        .border_color(c(ColorToken::BorderSoft))
+                        .child(el)
+                })),
+        )
         .into_any_element()
 }
 
@@ -1391,43 +1458,68 @@ fn body_slot(
             });
             let this = cx.entity().downgrade();
             let target = id.to_owned();
+            let label = if quoted_open {
+                m::mail_quoted_hide()
+            } else {
+                m::mail_quoted_show()
+            };
             div()
                 .flex()
                 .flex_col()
-                .gap(px(10.0))
+                .child(main)
                 .when(forwarded, |el| {
                     el.child(
-                        div().flex().child(
-                            sans(11.5)
-                                .px(px(8.0))
-                                .py(px(2.0))
-                                .rounded(px(10.0))
-                                .bg(c(ColorToken::SurfaceMuted))
-                                .text_color(c(ColorToken::FgMuted))
-                                .child(m::mail_forwarded_chip()),
-                        ),
+                        mono(10.5)
+                            .mt(px(14.0))
+                            .py(px(3.0))
+                            .flex()
+                            .items_center()
+                            .gap(px(6.0))
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_color(c(ColorToken::FgFaint))
+                            .child(
+                                Icon::hidden(IconName::ArrowTurnDownLeft)
+                                    .size(12.0)
+                                    .color(c(ColorToken::FgFaint)),
+                            )
+                            .child(m::mail_forwarded_chip().to_uppercase()),
                     )
                 })
-                .child(main)
                 .when(has_quoted, |el| {
                     el.child(
-                        div().flex().child(
-                            Button::new(eid("reader-quoted-toggle", id))
-                                .ghost()
-                                .size(Size::Sm)
-                                .icon(IconName::Ellipsis)
-                                .tooltip(if quoted_open {
-                                    m::mail_quoted_hide()
-                                } else {
-                                    m::mail_quoted_show()
+                        div().mt(px(8.0)).flex().child(
+                            div()
+                                .id(eid("reader-quoted-toggle", id))
+                                .h(px(21.0))
+                                .px(px(9.0))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .rounded(px(RADIUS_CONTROL_COMPACT))
+                                .border_1()
+                                .cursor_pointer()
+                                .when(quoted_open, |el| {
+                                    el.bg(c(ColorToken::Pine100))
+                                        .border_color(c(ColorToken::Link))
                                 })
-                                .accessibility_label(if quoted_open {
-                                    m::mail_quoted_hide()
-                                } else {
-                                    m::mail_quoted_show()
+                                .when(!quoted_open, |el| {
+                                    el.bg(c(ColorToken::BgSunken))
+                                        .border_color(c(ColorToken::BorderStrong))
+                                        .hover(|s| s.bg(c(ColorToken::BorderStrong)))
                                 })
-                                .pressed(quoted_open)
-                                .theme(theme)
+                                .child(Icon::hidden(IconName::Ellipsis).size(16.0).color(c(
+                                    if quoted_open {
+                                        ColorToken::Pine700
+                                    } else {
+                                        ColorToken::FgMuted
+                                    },
+                                )))
+                                .tip(
+                                    Tip::new(eid("reader-quoted-tip", id), label).theme(theme),
+                                    None,
+                                    window,
+                                    cx,
+                                )
                                 .on_click(move |_, _, cx| {
                                     this.update(cx, |r, cx| r.toggle_quoted(&target, cx)).ok();
                                 }),
@@ -1437,9 +1529,10 @@ fn body_slot(
                 .when_some(quoted, |el, quoted| {
                     el.child(
                         div()
+                            .mt(px(14.0))
                             .pl(px(QUOTE_INSET - 2.0))
                             .border_l_2()
-                            .border_color(c(ColorToken::BorderSoft))
+                            .border_color(c(ColorToken::BorderStrong))
                             .child(quoted),
                     )
                 })

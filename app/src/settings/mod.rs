@@ -47,6 +47,7 @@ const NAV_WIDTH: f32 = 250.0;
 const NARROW: f32 = 900.0;
 const COMPACT: f32 = 760.0;
 const HEADER_HEIGHT: f32 = 52.0;
+const NAV_TOP: f32 = 38.0;
 const HEADER_HEIGHT_COMPACT: f32 = 46.0;
 const STATUS_ICON: f32 = 14.0;
 
@@ -562,7 +563,13 @@ impl Settings {
         }
     }
 
-    fn nav(&self, narrow: bool, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
+    fn nav(
+        &self,
+        narrow: bool,
+        theme: Theme,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         let current = nav_section(&self.section);
         let this = cx.weak_entity();
         let row = |item: data::Item| {
@@ -608,25 +615,30 @@ impl Settings {
                     })
                     .children(group.items.into_iter().map(&row))
             });
-            return div()
+            return crate::chrome::drag("settings-nav-strip-bar", window, cx)
                 .flex_none()
                 .w_full()
                 .flex()
                 .items_center()
                 .gap(px(6.0))
                 .px(px(10.0))
+                .pl(px(10.0 + crate::chrome::leading()))
                 .py(px(6.0))
+                .when(crate::chrome::WINDOWS, |el| el.pr(px(0.0)).py(px(0.0)))
                 .border_b_1()
                 .border_color(theme.color(ColorToken::BorderSoft))
-                .child(back)
+                .child(div().flex_none().occlude().child(back))
                 .child(
-                    ScrollArea::horizontal("settings-nav-strip")
-                        .flex_1()
-                        .min_w_0()
-                        .content(|c| c.flex().items_center())
-                        .theme(theme)
-                        .children(items),
+                    div().flex_1().min_w_0().occlude().child(
+                        ScrollArea::horizontal("settings-nav-strip")
+                            .flex_1()
+                            .min_w_0()
+                            .content(|c| c.flex().items_center())
+                            .theme(theme)
+                            .children(items),
+                    ),
                 )
+                .children(crate::chrome::controls(window, theme))
                 .into_any_element();
         }
         let email = self.email(cx);
@@ -665,11 +677,19 @@ impl Settings {
             .flex()
             .flex_col()
             .gap(px(14.0))
-            .pt(px(20.0))
+            .pt(px(if crate::chrome::MACOS { 0.0 } else { 20.0 }))
             .px(px(14.0))
             .pb(px(14.0))
             .border_r_1()
             .border_color(theme.color(ColorToken::BorderSoft))
+            .when(crate::chrome::MACOS, |el| {
+                el.child(
+                    crate::chrome::drag("settings-nav-top", window, cx)
+                        .flex_none()
+                        .h(px(NAV_TOP))
+                        .mx(px(-14.0)),
+                )
+            })
             .child(back)
             .child(
                 ScrollArea::vertical("settings-nav-groups")
@@ -763,7 +783,7 @@ impl Render for Settings {
                 Toasts::push(window, cx, Toast::error(m::settings_save_failed()));
             });
         }
-        let nav = self.nav(narrow, theme, cx);
+        let nav = self.nav(narrow, theme, window, cx);
         let status = self.status(compact, theme, cx);
         let body = self.body(window, cx);
         let title = self.title(theme, cx);
@@ -772,7 +792,7 @@ impl Render for Settings {
             .entry(self.section.clone())
             .or_default()
             .clone();
-        let header = div()
+        let header = crate::chrome::drag("settings-header", window, cx)
             .flex_none()
             .min_h(px(if compact {
                 HEADER_HEIGHT_COMPACT
@@ -799,7 +819,11 @@ impl Render for Settings {
                     .text_color(theme.color(ColorToken::FgStrong))
                     .child(title),
             )
-            .child(status);
+            .child(div().flex_none().ml_auto().occlude().child(status))
+            .when(crate::chrome::WINDOWS && !narrow, |el| {
+                el.pr(px(0.0))
+                    .children(crate::chrome::controls(window, theme))
+            });
         let pad_x = if compact { 14.0 } else { CONTENT_PAD_X };
         let pad_top = if compact { 22.0 } else { CONTENT_PAD_TOP };
         let pad_bottom = if compact { 110.0 } else { CONTENT_PAD_BOTTOM };

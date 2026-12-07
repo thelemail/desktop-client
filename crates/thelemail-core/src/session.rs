@@ -177,7 +177,7 @@ pub enum Unlock {
 
 fn unlock_failure(err: &ApiError) -> Unlock {
     match err {
-        ApiError::SessionLost | ApiError::Unauthorized(_) | ApiError::Forbidden(_) => {
+        ApiError::SessionLost | ApiError::Unauthorized(_) | ApiError::Forbidden(Some(_)) => {
             Unlock::Refused
         }
         _ => Unlock::Unreachable,
@@ -238,6 +238,26 @@ pub async fn ensure_unlocked(core: &Arc<Core>, account_id: &str) -> Unlock {
 #[cfg(test)]
 mod tests {
     use super::{legacy_refresh_cookie_name, refresh_cookie_name};
+
+    #[test]
+    fn a_block_at_the_edge_keeps_the_account_signed_in() {
+        use super::{Unlock, unlock_failure};
+        use crate::api::{ApiError, ErrorBody};
+        assert!(matches!(
+            unlock_failure(&ApiError::Forbidden(None)),
+            Unlock::Unreachable
+        ));
+        let body: ErrorBody =
+            serde_json::from_str(r#"{"code":"forbidden","message":"no"}"#).expect("body");
+        assert!(matches!(
+            unlock_failure(&ApiError::Forbidden(Some(body))),
+            Unlock::Refused
+        ));
+        assert!(matches!(
+            unlock_failure(&ApiError::SessionLost),
+            Unlock::Refused
+        ));
+    }
 
     #[tokio::test]
     async fn a_held_token_is_renewed_a_minute_before_it_expires() {
