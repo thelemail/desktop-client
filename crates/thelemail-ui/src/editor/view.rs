@@ -127,7 +127,7 @@ impl RichEditor {
         let list = ListState::new(top.len(), ListAlignment::Top, px(400.));
         let mut this = Self {
             editor,
-            focus: cx.focus_handle(),
+            focus: cx.focus_handle().tab_stop(true),
             list,
             top,
             blocks,
