@@ -931,3 +931,25 @@ async fn invite_and_confirmation_links_hit_their_routes() {
     }
     assert_eq!(bearer(&seen[1]), "Bearer t1");
 }
+
+#[tokio::test]
+async fn a_failed_refresh_backs_off_instead_of_retrying_at_once() {
+    let rig = Rig::new(|s, _| match s.path.as_str() {
+        "/v1/auth/refresh" => {
+            "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\nContent-Length: 9\r\nConnection: close\r\n\r\nForbidden"
+                .to_owned()
+        }
+        _ => json("200 OK", "{}"),
+    })
+    .await;
+    for _ in 0..5 {
+        let err = rig
+            .api()
+            .empty(ACCOUNT, Call::get("/v1/me"))
+            .await
+            .unwrap_err();
+        assert_eq!(err, ApiError::Forbidden(None));
+    }
+    assert_eq!(rig.stub.hits("/v1/auth/refresh"), 1);
+    assert!(rig.stub.hits("/v1/me") == 0);
+}

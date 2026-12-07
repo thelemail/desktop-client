@@ -53,6 +53,16 @@ pub struct Auth {
     reauth: Mutex<Option<ReauthHandler>>,
     prompts: Mutex<HashMap<String, Arc<tokio::sync::Mutex<Option<Instant>>>>>,
     outdated: AtomicBool,
+    stalled: Mutex<HashMap<String, Stall>>,
+}
+
+const STALL_FIRST: Duration = Duration::from_secs(2);
+const STALL_MAX: Duration = Duration::from_secs(60);
+
+struct Stall {
+    until: Instant,
+    pause: Duration,
+    error: ApiError,
 }
 
 impl Auth {
@@ -71,6 +81,7 @@ impl Auth {
             reauth: Mutex::default(),
             prompts: Mutex::default(),
             outdated: AtomicBool::new(false),
+            stalled: Mutex::default(),
         }
     }
 
@@ -91,12 +102,20 @@ impl Auth {
         );
         drop(slots);
         self.lost.lock().expect("auth lost").remove(account_id);
+        self.stalled
+            .lock()
+            .expect("auth stalled")
+            .remove(account_id);
         self.revived(account_id).notify_one();
     }
 
     pub fn forget(&self, account_id: &str) {
         self.slots.lock().expect("auth slots").remove(account_id);
         self.lost.lock().expect("auth lost").remove(account_id);
+        self.stalled
+            .lock()
+            .expect("auth stalled")
+            .remove(account_id);
         self.locks.lock().expect("auth locks").remove(account_id);
         self.devices
             .lock()
@@ -263,6 +282,11 @@ impl Auth {
     }
 
     async fn refresh_locked(&self, net: &Net, account_id: &str) -> Result<(), ApiError> {
+        if let Some(stall) = self.stalled.lock().expect("auth stalled").get(account_id)
+            && Instant::now() < stall.until
+        {
+            return Err(stall.error.clone());
+        }
         let call = Call::post("/v1/auth/refresh")
             .anonymous()
             .header("X-Refresh-Rotation", "1");
@@ -285,8 +309,33 @@ impl Auth {
                 self.mark_lost(account_id);
                 Err(ApiError::SessionLost)
             }
-            Err(err) => Err(err),
+            Err(err) => {
+                self.stall(account_id, &err);
+                Err(err)
+            }
         }
+    }
+
+    fn stall(&self, account_id: &str, error: &ApiError) {
+        let mut stalled = self.stalled.lock().expect("auth stalled");
+        let pause = stalled
+            .get(account_id)
+            .map_or(STALL_FIRST, |s| (s.pause * 2).min(STALL_MAX));
+        let pause = match error {
+            ApiError::RateLimited {
+                retry_after: Some(secs),
+                ..
+            } => pause.max(Duration::from_secs(*secs)),
+            _ => pause,
+        };
+        stalled.insert(
+            account_id.to_owned(),
+            Stall {
+                until: Instant::now() + pause,
+                pause,
+                error: error.clone(),
+            },
+        );
     }
 
     fn mark_lost(&self, account_id: &str) {
