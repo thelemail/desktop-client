@@ -1,6 +1,9 @@
+use std::cell::Cell;
+use std::rc::Rc;
+
 use gpui_kit::{
-    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Styled, Subscription,
-    Task, Window, div, px,
+    AnyElement, App, AppContext, Bounds, Context, Entity, IntoElement, ParentElement, Pixels,
+    Styled, Subscription, Task, Window, canvas, div, point, px,
 };
 use thelemail_core::compose::reply::{parse_mode, reply_fallback_text, reply_origin};
 use thelemail_core::compose::reply_recipients::ReplyMode;
@@ -8,6 +11,7 @@ use thelemail_core::mailbox::{self, present};
 use thelemail_core::presence;
 use thelemail_core::realtime::Hint;
 use thelemail_i18n::m;
+use thelemail_ui::motion::{EASE_OUT, MotionHandle, SLOW, Spec};
 use thelemail_ui::overlay::{Toast, Toasts};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::Theme;
@@ -23,6 +27,13 @@ const PANE_MIN: f32 = 360.0;
 const PANE_MAX: f32 = 520.0;
 const PANE_SHARE: f32 = 0.38;
 const PANE_TOGGLE_AT: f32 = 860.0;
+const REVEAL_MARGIN: f32 = 24.0;
+const GLIDE: Spec = Spec::new(SLOW, EASE_OUT);
+
+pub(super) struct Glide {
+    motion: MotionHandle,
+    last: f32,
+}
 
 pub enum ForwardOpen {
     Draft(String),
@@ -35,6 +46,7 @@ pub(super) struct ReplyBox {
     compose: Entity<Compose>,
     view: Entity<ReplyView>,
     expanded: bool,
+    bounds: Rc<Cell<Option<Bounds<Pixels>>>>,
     _events: Subscription,
 }
 
@@ -77,14 +89,14 @@ impl Reader {
         };
         if let Some(open_box) = self.reply.as_ref().filter(|b| b.id == open.id) {
             let compose = open_box.compose.clone();
-            if compose.read(cx).reply_mode() == Some(mode) && !open_box.expanded {
-                compose.update(cx, |c, cx| c.close_keeping_draft(window, cx));
-            } else {
-                compose.update(cx, |c, cx| {
+            compose.update(cx, |c, cx| {
+                if c.reply_mode() != Some(mode) {
                     c.set_mode(mode, cx);
-                    c.focus_editor(window, cx);
-                });
-            }
+                }
+                c.focus_editor(window, cx);
+            });
+            self.reveal_reply = true;
+            cx.notify();
             return;
         }
         if matches!(open.thread, ThreadState::Pending) || open.row.is_none() {
@@ -92,6 +104,7 @@ impl Reader {
             return;
         }
         open.reply_checked = true;
+        self.reveal_reply = true;
         let draft = Self::core(cx)
             .drafts()
             .for_source(&self.account_id, &open.id, false);
@@ -201,6 +214,7 @@ impl Reader {
             compose,
             view,
             expanded: false,
+            bounds: Rc::default(),
             _events: events,
         });
         cx.notify();
@@ -293,6 +307,7 @@ impl Reader {
                 }
             }
             ComposeEvent::Pane(next) => save_pane(*next, cx),
+            ComposeEvent::Typed => self.follow_caret(window, cx),
             ComposeEvent::Sent { archive, .. } => {
                 let sent = self.reply.take();
                 window.focus(&self.heading, cx);
@@ -355,10 +370,100 @@ impl Reader {
     }
 
     pub(super) fn inline_reply(&self) -> Option<AnyElement> {
-        self.reply
+        self.reply.as_ref().filter(|b| !b.expanded).map(|b| {
+            let bounds = b.bounds.clone();
+            div()
+                .relative()
+                .child(b.view.clone())
+                .child(
+                    canvas(move |area, _, _| bounds.set(Some(area)), |_, _, _, _| {})
+                        .absolute()
+                        .inset_0(),
+                )
+                .into_any_element()
+        })
+    }
+
+    fn reveal_target(&self) -> Option<f32> {
+        let area = self.reply.as_ref().filter(|b| !b.expanded)?.bounds.get()?;
+        let viewport = self.scroll.bounds();
+        let view_h = f32::from(viewport.size.height);
+        let top = f32::from(area.origin.y - viewport.origin.y);
+        let height = f32::from(area.size.height);
+        let wanted = if height + REVEAL_MARGIN * 2.0 > view_h {
+            REVEAL_MARGIN
+        } else {
+            view_h - REVEAL_MARGIN - height
+        };
+        let current = f32::from(self.scroll.offset().y);
+        let max = f32::from(self.scroll.max_offset().y);
+        Some((current + wanted - top).clamp(-max, 0.0))
+    }
+
+    pub(super) fn step_reveal(&mut self, window: &mut Window) {
+        if !self.reveal_reply {
+            return;
+        }
+        if !self.reply.as_ref().is_some_and(|b| !b.expanded) {
+            self.reveal_reply = false;
+            return;
+        }
+        if self.reveal_target().is_none() {
+            window.request_animation_frame();
+            return;
+        }
+        self.reveal_reply = false;
+        let current = f32::from(self.scroll.offset().y);
+        self.glide = Some(Glide {
+            motion: MotionHandle::at(current),
+            last: current,
+        });
+    }
+
+    pub(super) fn step_glide(&mut self, window: &mut Window, cx: &App) {
+        let Some(target) = self.glide.as_ref().and_then(|_| self.reveal_target()) else {
+            self.glide = None;
+            return;
+        };
+        let offset = self.scroll.offset();
+        let Some(glide) = self.glide.as_mut() else {
+            return;
+        };
+        if (f32::from(offset.y) - glide.last).abs() > 1.0 {
+            self.glide = None;
+            return;
+        }
+        let sample = glide.motion.sample(target, GLIDE, window, cx);
+        glide.last = sample.value;
+        self.scroll.set_offset(point(offset.x, px(sample.value)));
+        if sample.settled && (sample.value - target).abs() < 0.5 {
+            self.glide = None;
+        } else {
+            window.request_animation_frame();
+        }
+    }
+
+    fn follow_caret(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(compose) = self
+            .reply
             .as_ref()
             .filter(|b| !b.expanded)
-            .map(|b| div().mt(px(28.0)).child(b.view.clone()).into_any_element())
+            .map(|b| b.compose.clone())
+        else {
+            return;
+        };
+        let reader = cx.entity().downgrade();
+        window.on_next_frame(move |window, cx| {
+            let Some(caret) = compose.read(cx).caret_in_window(window, cx) else {
+                return;
+            };
+            reader
+                .update(cx, |reader, cx| {
+                    reader.glide = None;
+                    reader.scroll_into_view(caret.origin.y, f32::from(caret.size.height), cx);
+                })
+                .ok();
+        });
     }
 
     pub(super) fn workspace(&self, content: AnyElement, theme: Theme) -> AnyElement {

@@ -243,7 +243,7 @@ impl ComposeHost {
                 }
             }
             ComposeEvent::Close => self.remove(key, window, cx),
-            ComposeEvent::Pane(_) => {}
+            ComposeEvent::Pane(_) | ComposeEvent::Typed => {}
             ComposeEvent::Sent { scheduled_at, .. } => {
                 self.remove(key, window, cx);
                 let core = cx.global::<Services>().core().clone();

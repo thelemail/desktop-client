@@ -188,6 +188,8 @@ pub struct Reader {
     stale: bool,
     now_ms: i64,
     scroll: ScrollHandle,
+    glide: Option<reply::Glide>,
+    reveal_reply: bool,
     heading: FocusHandle,
     web: Option<web_body::WebHost>,
     web_waiting: bool,
@@ -331,6 +333,8 @@ impl Reader {
             stale: false,
             now_ms: now_ms(),
             scroll: ScrollHandle::new(),
+            glide: None,
+            reveal_reply: false,
             heading: cx.focus_handle(),
             web: None,
             web_waiting: false,
@@ -1014,6 +1018,8 @@ impl Render for Reader {
         self.log_paint(window);
         self.ensure_reply(window, cx);
         self.sync_reply(cx);
+        self.step_reveal(window);
+        self.step_glide(window, cx);
         self.unmount_hidden();
         self.drop_retired(window, cx);
         let theme = *cx.tokens();
