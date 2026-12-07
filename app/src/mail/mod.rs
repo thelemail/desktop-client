@@ -827,7 +827,9 @@ fn body(
                 AnyView::from(shell.list.clone())
                     .cached(StyleRefinement::default().size_full())
                     .into_any_element(),
-                shell.reader.clone().into_any_element(),
+                AnyView::from(shell.reader.clone())
+                    .cached(StyleRefinement::default().size_full())
+                    .into_any_element(),
             )
         }
     };
