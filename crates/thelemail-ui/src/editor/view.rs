@@ -12,9 +12,9 @@ use gpui_kit::base::text::editor_host::{
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, Bounds, ClipboardItem, Context, EventEmitter, FocusHandle, Focusable, Global, Hsla,
-    ImageSource, InteractiveElement as _, IntoElement, ListAlignment, ListState,
-    ParentElement as _, Pixels, Point, Render, Role, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Task, Window, div, list, point, px, rems,
+    ImageSource, InteractiveElement as _, IntoElement, ListAlignment, ListSizingBehavior,
+    ListState, ParentElement as _, Pixels, Point, Render, Role, SharedString,
+    StatefulInteractiveElement as _, Styled as _, Task, Window, div, list, point, px, rems,
 };
 use thelemail_editor::clipboard::{nodes_from_html, to_html, to_text};
 use thelemail_editor::{
@@ -98,6 +98,7 @@ pub struct RichEditor {
     seen_doc: u64,
     accepts_attachments: bool,
     pub(super) read_only: bool,
+    grow: Option<(Pixels, Pixels)>,
     intercept_paste: bool,
     pub(super) frame_work: Duration,
     pub(super) spell: Spell,
@@ -146,6 +147,7 @@ impl RichEditor {
             seen_doc: 0,
             accepts_attachments: false,
             read_only: false,
+            grow: None,
             intercept_paste: false,
             frame_work: Duration::ZERO,
             spell: Spell::default(),
@@ -196,6 +198,12 @@ impl RichEditor {
         self.read_only = read_only;
     }
 
+    pub fn set_auto_height(&mut self, range: Option<(Pixels, Pixels)>) -> bool {
+        let changed = self.grow != range;
+        self.grow = range;
+        changed
+    }
+
     pub fn set_intercept_paste(&mut self, intercept: bool) {
         self.intercept_paste = intercept;
     }
@@ -218,6 +226,10 @@ impl RichEditor {
 
     pub fn focus(&self, window: &mut Window, cx: &mut App) {
         window.focus(&self.focus, cx);
+    }
+
+    pub fn caret_bounds(&self) -> Option<Bounds<Pixels>> {
+        self.caret_rect()
     }
 
     fn sync(&mut self) {
@@ -1044,8 +1056,15 @@ impl Render for RichEditor {
                 return div().into_any_element();
             };
             node.render_with_id(("rich-block", key), flow, &context, window, cx)
-        })
-        .size_full();
+        });
+        let grow = self.grow;
+        let items = match grow {
+            Some((_, max)) => items
+                .with_sizing_behavior(ListSizingBehavior::Infer)
+                .w_full()
+                .max_h(max - px(32.)),
+            None => items.size_full(),
+        };
         let runs = window
             .is_a11y_active()
             .then(|| TextRuns::capture(self.editor.outline(), self.editor.selection()))
@@ -1072,8 +1091,10 @@ impl Render for RichEditor {
                 el.a11y_synthetic_children(move |b| runs.push(b))
             })
             .relative()
-            .size_full()
-            .min_h_0()
+            .map(|el| match grow {
+                Some((min, max)) => el.w_full().min_h(min).max_h(max),
+                None => el.size_full().min_h_0(),
+            })
             .family(&FONT_SANS)
             .text_size(px(TEXT_SIZE * FONT_SANS.size_adjust))
             .line_height(px(LINE_HEIGHT))
@@ -1095,10 +1116,19 @@ impl Render for RichEditor {
         let body = root
             .child(
                 div()
-                    .size_full()
+                    .map(|el| {
+                        if grow.is_some() {
+                            el.w_full()
+                        } else {
+                            el.size_full()
+                        }
+                    })
                     .px(px(17.))
                     .py(px(16.))
-                    .child(EditorElement::new(cx.entity(), items.into_any_element())),
+                    .child(
+                        EditorElement::new(cx.entity(), items.into_any_element())
+                            .grow(grow.is_some()),
+                    ),
             )
             .when_some(placeholder, |el, text| {
                 el.child(
@@ -1119,7 +1149,7 @@ impl Render for RichEditor {
             return body.into_any_element();
         }
         ContextMenu::new(menu_id, body)
-            .fill()
+            .when(grow.is_none(), ContextMenu::fill)
             .theme(theme)
             .entries(entries)
             .key_point(key_point)

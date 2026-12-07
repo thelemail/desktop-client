@@ -546,7 +546,11 @@ impl RenderOnce for Button {
             })
             .when_some(self.expanded, |el, expanded| el.aria_expanded(expanded))
             .when(!disabled || focused, |el| {
-                el.track_focus(&focus.tab_index(self.tab_index).tab_stop(self.tab_stop && !disabled))
+                el.track_focus(
+                    &focus
+                        .tab_index(self.tab_index)
+                        .tab_stop(self.tab_stop && !disabled),
+                )
             })
             .on_mouse_down(MouseButton::Left, move |_, window, cx| {
                 window.prevent_default();
