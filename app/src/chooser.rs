@@ -6,7 +6,7 @@ use gpui_kit::{
     Render, SharedString, StatefulInteractiveElement, Styled, WeakEntity, Window, div, px,
 };
 use thelemail_core::accounts::AccountRecord;
-use thelemail_core::{CoreEvent, session};
+use thelemail_core::{CoreEvent, account, session};
 use thelemail_i18n::m;
 use thelemail_ui::auth::AuthCard;
 use thelemail_ui::avatar::sender;
@@ -82,18 +82,32 @@ impl Chooser {
             let Ok(status) = status else {
                 return;
             };
-            let unlocked = status
+            let unlocked: HashSet<String> = status
                 .accounts
                 .into_iter()
                 .filter(|a| a.unlocked)
                 .map(|a| a.account_id)
                 .collect();
             let _ = this.update(cx, |this, cx| {
+                this.load_profiles(&unlocked, cx);
                 this.unlocked = unlocked;
                 cx.notify();
             });
         })
         .detach();
+    }
+
+    fn load_profiles(&self, unlocked: &HashSet<String>, cx: &mut Context<Self>) {
+        let core = cx.global::<Services>().core().clone();
+        let runtime = cx.global::<Services>().runtime().clone();
+        for id in unlocked {
+            if self.unlocked.contains(id) || core.account().profile(id).data().is_some() {
+                continue;
+            }
+            let core = core.clone();
+            let id = id.clone();
+            runtime.spawn(async move { account::load_profile(&core, &id).await });
+        }
     }
 
     fn rows(cx: &App) -> Vec<Row> {
