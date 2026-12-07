@@ -226,11 +226,16 @@ impl ApiError {
         self.body().map(|b| &b.code)
     }
 
+    pub fn is_edge_block(&self) -> bool {
+        matches!(self, Self::Forbidden(None))
+    }
+
     pub fn is_refusal(&self) -> bool {
-        !matches!(
-            self,
-            Self::Network | Self::Server { .. } | Self::RateLimited { .. } | Self::Decode(_)
-        )
+        !self.is_edge_block()
+            && !matches!(
+                self,
+                Self::Network | Self::Server { .. } | Self::RateLimited { .. } | Self::Decode(_)
+            )
     }
 }
 
@@ -338,7 +343,8 @@ mod tests {
     fn transport_failures_are_not_refusals() {
         assert!(!ApiError::from(TransportError::Network).is_refusal());
         assert!(!ApiError::from_status(503, None, None).is_refusal());
-        assert!(ApiError::from_status(403, None, None).is_refusal());
+        assert!(!ApiError::from_status(403, None, Some(b"Forbidden")).is_refusal());
+        assert!(ApiError::from_status(403, None, Some(&envelope("forbidden"))).is_refusal());
         assert!(ApiError::SessionLost.is_refusal());
     }
 
