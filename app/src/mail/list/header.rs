@@ -191,7 +191,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
             .theme(theme)
             .into_any_element(),
     };
-    let count = list.unread_count(cx).filter(|_| width > TIGHT).map(|n| {
+    let count = list.unread_count(cx).filter(|_| width > NARROW).map(|n| {
         div()
             .flex_none()
             .font_family(FONT_MONO.name)
