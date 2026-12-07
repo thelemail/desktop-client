@@ -326,6 +326,7 @@ impl Render for Toasts {
                     })
                     .child(label)
                 });
+                let trailing = action.is_some() || toast.dismissible;
                 let dismiss = toast.dismissible.then(|| {
                     let dismiss_entity = entity.clone();
                     button_look(
@@ -361,7 +362,7 @@ impl Render for Toasts {
                     .max_w(px(MAX_WIDTH).min(viewport.width - px(SIDE_GAP * 2.0)))
                     .min_h(px(44.0))
                     .pl(px(14.0))
-                    .pr(px(6.0))
+                    .pr(px(if trailing { 6.0 } else { 14.0 }))
                     .py(px(6.0))
                     .rounded(px(RADIUS_MENU))
                     .bg(theme.color(ColorToken::BgInverse))
