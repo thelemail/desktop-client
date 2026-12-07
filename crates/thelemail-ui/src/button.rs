@@ -152,6 +152,7 @@ pub struct Button {
     corners: Corners<bool>,
     focus: Option<FocusHandle>,
     tab_index: isize,
+    tab_stop: bool,
     theme: Option<Theme>,
     on_click: Option<ClickHandler>,
 }
@@ -182,6 +183,7 @@ impl Button {
             corners: shape::ALL,
             focus: None,
             tab_index: 0,
+            tab_stop: true,
             theme: None,
             on_click: None,
         }
@@ -306,6 +308,11 @@ impl Button {
 
     pub fn tab_index(mut self, index: isize) -> Self {
         self.tab_index = index;
+        self
+    }
+
+    pub fn tab_stop(mut self, tab_stop: bool) -> Self {
+        self.tab_stop = tab_stop;
         self
     }
 
@@ -539,7 +546,11 @@ impl RenderOnce for Button {
             })
             .when_some(self.expanded, |el, expanded| el.aria_expanded(expanded))
             .when(!disabled || focused, |el| {
-                el.track_focus(&focus.tab_index(self.tab_index).tab_stop(!disabled))
+                el.track_focus(
+                    &focus
+                        .tab_index(self.tab_index)
+                        .tab_stop(self.tab_stop && !disabled),
+                )
             })
             .on_mouse_down(MouseButton::Left, move |_, window, cx| {
                 window.prevent_default();

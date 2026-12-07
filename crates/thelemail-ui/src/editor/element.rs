@@ -16,6 +16,7 @@ pub struct EditorElement {
     view: Entity<RichEditor>,
     child: AnyElement,
     work: Duration,
+    grow: bool,
 }
 
 impl EditorElement {
@@ -24,7 +25,13 @@ impl EditorElement {
             view,
             child,
             work: Duration::ZERO,
+            grow: false,
         }
+    }
+
+    pub fn grow(mut self, grow: bool) -> Self {
+        self.grow = grow;
+        self
     }
 }
 
@@ -58,7 +65,9 @@ impl Element for EditorElement {
         let child = self.child.request_layout(window, cx);
         let mut style = Style::default();
         style.size.width = relative(1.).into();
-        style.size.height = relative(1.).into();
+        if !self.grow {
+            style.size.height = relative(1.).into();
+        }
         let layout = window.request_layout(style, [child], cx);
         self.work += started.elapsed();
         (layout, ())

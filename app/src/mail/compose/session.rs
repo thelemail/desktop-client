@@ -72,6 +72,7 @@ pub enum ComposeEvent {
     Expand(bool),
     Close,
     Pane(bool),
+    Typed,
     Sent {
         scheduled_at: Option<String>,
         archive: bool,
@@ -339,6 +340,7 @@ impl Compose {
                         this.attachments
                             .update(cx, |a, cx| a.keep_inline(&cids, cx));
                         this.touched(cx);
+                        cx.emit(ComposeEvent::Typed);
                     }
                     EditorEvent::Pasted(Pasted::Files(paths)) => {
                         let paths = paths.clone();

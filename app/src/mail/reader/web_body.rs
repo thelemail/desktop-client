@@ -449,6 +449,7 @@ fn pointer(
     use super::web_mac::Pointer;
     match event {
         Pointer::Scrolled(dy) => reader.scroll_by(dy as f32, window, cx),
+        Pointer::Pressed => thelemail_ui::overlay::press_outside(window, cx),
         Pointer::Moved(x, y) => {
             let Some(host) = reader.web.as_mut() else {
                 return;

@@ -156,7 +156,24 @@ impl Clip {
     }
 
     pub fn hide(&self) {
+        self.release_keyboard();
         self.container.setHidden(true);
+    }
+
+    pub fn release_keyboard(&self) {
+        let Some(host) = (unsafe { self.container.superview() }) else {
+            return;
+        };
+        let Some(window) = host.window() else {
+            return;
+        };
+        let holds = window
+            .firstResponder()
+            .and_then(|responder| responder.downcast::<NSView>().ok())
+            .is_some_and(|view| view.isDescendantOf(&self.container));
+        if holds {
+            window.makeFirstResponder(Some(&host));
+        }
     }
 
     pub fn hidden(&self) -> bool {
@@ -307,6 +324,7 @@ pub fn find(webview: &WKWebView, query: &str, backwards: bool, done: impl FnOnce
 pub enum Pointer {
     Moved(f64, f64),
     Scrolled(f64),
+    Pressed,
 }
 
 pub struct Monitor {
@@ -315,7 +333,11 @@ pub struct Monitor {
 
 impl Monitor {
     pub fn new(clip: Rc<Clip>, events: async_channel::Sender<Pointer>) -> Self {
-        let mask = NSEventMask::MouseMoved | NSEventMask::ScrollWheel;
+        let mask = NSEventMask::MouseMoved
+            | NSEventMask::ScrollWheel
+            | NSEventMask::LeftMouseDown
+            | NSEventMask::RightMouseDown
+            | NSEventMask::OtherMouseDown;
         let block = RcBlock::new(move |event: NonNull<NSEvent>| -> *mut NSEvent {
             let raw = event.as_ptr();
             let event = unsafe { event.as_ref() };
@@ -336,6 +358,14 @@ impl Monitor {
                 view.frame().size.height - local.y
             };
             let Some((x, y)) = clip.window_contains(local.x, y) else {
+                if matches!(
+                    event.r#type(),
+                    NSEventType::LeftMouseDown
+                        | NSEventType::RightMouseDown
+                        | NSEventType::OtherMouseDown
+                ) {
+                    clip.release_keyboard();
+                }
                 return raw;
             };
             match event.r#type() {
@@ -351,6 +381,12 @@ impl Monitor {
                     };
                     let _ = events.try_send(Pointer::Scrolled(event.scrollingDeltaY() * scale));
                     std::ptr::null_mut()
+                }
+                NSEventType::LeftMouseDown
+                | NSEventType::RightMouseDown
+                | NSEventType::OtherMouseDown => {
+                    let _ = events.try_send(Pointer::Pressed);
+                    raw
                 }
                 _ => raw,
             }

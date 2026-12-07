@@ -7,6 +7,7 @@ pub mod layer;
 mod lightbox;
 mod link;
 mod menu;
+mod outside;
 mod popover;
 mod toast;
 mod tooltip;
@@ -25,6 +26,7 @@ pub use layer::{Layer, Z_TRANSITION, covered, native_surface, overlay_cover};
 pub use lightbox::Lightbox;
 pub use link::{LinkDialog, LinkDialogEvent};
 pub use menu::{Check, ContextMenu, DropdownMenu, MenuEntry, MenuItem};
+pub use outside::press_outside;
 pub use popover::Popover;
 pub use toast::{
     TOAST_DEFAULT, TOAST_ERROR, TOAST_VISIBLE, TOAST_WITH_ACTION, Toast, ToastId, ToastTone,

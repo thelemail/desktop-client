@@ -1,6 +1,8 @@
 use std::sync::Arc;
 
-use gpui_kit::{AppContext, Context, Entity, IntoElement, Render, Window};
+use gpui_kit::{
+    App, AppContext, Bounds, Context, Entity, Focusable as _, IntoElement, Pixels, Render, Window,
+};
 use thelemail_core::Core;
 use thelemail_core::api::messages;
 use thelemail_core::compose::contacts::RecipientChip;
@@ -259,6 +261,14 @@ impl Compose {
 
     pub fn focus_editor(&self, window: &mut Window, cx: &mut Context<Self>) {
         self.editor.update(cx, |e, cx| e.focus(window, cx));
+    }
+
+    pub fn caret_in_window(&self, window: &Window, cx: &App) -> Option<Bounds<Pixels>> {
+        let editor = self.editor.read(cx);
+        if !editor.focus_handle(cx).is_focused(window) {
+            return None;
+        }
+        editor.caret_bounds()
     }
 
     pub fn reply_mode(&self) -> Option<ReplyMode> {

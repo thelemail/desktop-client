@@ -79,6 +79,7 @@ impl EditorToolbar {
         Button::new(self.child_id(name))
             .ghost()
             .size(Size::IconSm)
+            .tab_stop(false)
             .icon(icon)
             .active_icon(active_icon)
             .pressed(pressed)

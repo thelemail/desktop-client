@@ -817,6 +817,14 @@ fn render_menu(
     cx: &mut App,
 ) -> Option<AnyElement> {
     let open = ctx.state.read(cx).open;
+    let closer = ctx.clone();
+    super::outside::settle(
+        &ctx.id,
+        open,
+        Rc::new(move |window, cx| closer.close(window, cx)),
+        window,
+        cx,
+    );
     let container = focus::handle(&ctx.id, "menu", window, cx);
     focus::follow_to(&ctx.id, open, &container, None, return_to, window, cx);
     let look = MENU.sample(level_id(&ctx.id, 0), open, window, cx);
