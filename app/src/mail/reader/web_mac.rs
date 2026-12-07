@@ -307,6 +307,7 @@ pub fn find(webview: &WKWebView, query: &str, backwards: bool, done: impl FnOnce
 pub enum Pointer {
     Moved(f64, f64),
     Scrolled(f64),
+    Pressed,
 }
 
 pub struct Monitor {
@@ -315,7 +316,11 @@ pub struct Monitor {
 
 impl Monitor {
     pub fn new(clip: Rc<Clip>, events: async_channel::Sender<Pointer>) -> Self {
-        let mask = NSEventMask::MouseMoved | NSEventMask::ScrollWheel;
+        let mask = NSEventMask::MouseMoved
+            | NSEventMask::ScrollWheel
+            | NSEventMask::LeftMouseDown
+            | NSEventMask::RightMouseDown
+            | NSEventMask::OtherMouseDown;
         let block = RcBlock::new(move |event: NonNull<NSEvent>| -> *mut NSEvent {
             let raw = event.as_ptr();
             let event = unsafe { event.as_ref() };
@@ -351,6 +356,12 @@ impl Monitor {
                     };
                     let _ = events.try_send(Pointer::Scrolled(event.scrollingDeltaY() * scale));
                     std::ptr::null_mut()
+                }
+                NSEventType::LeftMouseDown
+                | NSEventType::RightMouseDown
+                | NSEventType::OtherMouseDown => {
+                    let _ = events.try_send(Pointer::Pressed);
+                    raw
                 }
                 _ => raw,
             }

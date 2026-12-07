@@ -143,6 +143,7 @@ impl RenderOnce for Popover {
                 (open, toggle, close)
             }
         };
+        super::outside::settle(&self.id, open, close.clone(), window, cx);
         let trigger_bounds = anchor::slot(&self.id, "trigger", window, cx);
         let container = focus::handle(&self.id, "panel", window, cx);
         let trigger_focus = focus::handle(&self.id, "trigger-focus", window, cx);
