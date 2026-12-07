@@ -734,21 +734,17 @@ impl Render for MailShell {
                                 .flex_1()
                                 .min_h_0()
                                 .flex()
-                                .when(!narrow, |el| {
-                                    el.mr(px(sidebar::RAIL_INSET))
-                                        .mb(px(sidebar::RAIL_INSET))
-                                        .when(!rail_shown, |el| el.ml(px(sidebar::RAIL_INSET)))
-                                        .overflow_hidden()
-                                        .bg(theme.color(ColorToken::Bg))
-                                })
+                                .mr(px(sidebar::RAIL_INSET))
+                                .mb(px(sidebar::RAIL_INSET))
+                                .when(!rail_shown, |el| el.ml(px(sidebar::RAIL_INSET)))
+                                .overflow_hidden()
+                                .bg(theme.color(ColorToken::Bg))
                                 .child(body)
                                 .child(self.compose.clone())
-                                .when(!narrow, |el| {
-                                    el.child(thelemail_ui::squircle::mask(
-                                        sidebar::RAIL_RADIUS,
-                                        theme.color(ColorToken::BgSunken),
-                                    ))
-                                }),
+                                .child(thelemail_ui::squircle::mask(
+                                    sidebar::RAIL_RADIUS,
+                                    theme.color(ColorToken::BgSunken),
+                                )),
                         ),
                 ),
             )
