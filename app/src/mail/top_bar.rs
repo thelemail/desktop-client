@@ -74,7 +74,7 @@ pub fn render(
         .pl(px(if data.narrow {
             PAD_LEFT + chrome::leading()
         } else if data.rail {
-            PAD_LEFT
+            0.0
         } else {
             0.0
         }))
