@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4051;
+pub const KEY_COUNT: usize = 4052;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10962,6 +10962,14 @@ pub fn desktop_checkout_lede() -> &'static str {
         Locale::Pt => {
             "O pagamento abre no seu navegador, na página segura do nosso prestador de pagamentos. Esta janela continua sozinha assim que o pagamento for confirmado."
         }
+    }
+}
+pub fn desktop_chooser_manage() -> &'static str {
+    match locale() {
+        Locale::En => "Manage",
+        Locale::De => "Verwalten",
+        Locale::Fr => "Gérer",
+        Locale::Pt => "Gerir",
     }
 }
 pub fn desktop_compose_att_unreadable(name: impl std::fmt::Display) -> String {

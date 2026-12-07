@@ -178,5 +178,6 @@
 	"desktop_open_link_hint": "Links von Thelemail beginnen mit {origin}",
 	"desktop_open_link_invalid": "Das ist kein Einladungs- oder Bestätigungslink von Thelemail.",
 	"desktop_open_link_button": "Link öffnen",
-	"desktop_webauthn_unavailable": "Sicherheitsschlüssel und Passkeys sind in dieser Kopie von Thelemail nicht verfügbar. Wählen Sie eine andere Anmeldemethode."
+	"desktop_webauthn_unavailable": "Sicherheitsschlüssel und Passkeys sind in dieser Kopie von Thelemail nicht verfügbar. Wählen Sie eine andere Anmeldemethode.",
+	"desktop_chooser_manage": "Verwalten"
 }

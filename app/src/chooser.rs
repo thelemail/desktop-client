@@ -35,6 +35,7 @@ pub struct Chooser {
     unlocked: HashSet<String>,
     opening: Option<String>,
     removing: Option<Row>,
+    editing: bool,
     busy: bool,
     error: Option<SharedString>,
     _events: gpui_kit::Subscription,
@@ -58,6 +59,7 @@ impl Chooser {
             unlocked: HashSet::new(),
             opening: None,
             removing: None,
+            editing: false,
             busy: false,
             error: None,
             _events: events,
@@ -215,12 +217,32 @@ impl Render for Chooser {
             window,
             cx,
         );
+        let editing = self.editing && self.opening.is_none();
+        let manage = (!rows.is_empty() && self.opening.is_none()).then(|| {
+            div().flex().justify_end().mb(px(-4.0)).child(
+                Button::new("chooser-manage")
+                    .ghost()
+                    .size(Size::Sm)
+                    .label(if editing {
+                        m::common_done()
+                    } else {
+                        m::desktop_chooser_manage()
+                    })
+                    .pressed(editing)
+                    .theme(theme)
+                    .on_click(click(&this, |this, cx| {
+                        this.editing = !this.editing;
+                        cx.notify();
+                    })),
+            )
+        });
         let mut list = div().flex().flex_col().gap(px(8.0));
         for (index, row) in rows.iter().enumerate() {
             let unlocked = self.unlocked.contains(&row.record.account_id);
             let opening =
                 showing_opening && self.opening.as_deref() == Some(row.record.account_id.as_str());
-            list = list.child(self.row(index, row, (unlocked, opening), &theme, &this, cx));
+            list =
+                list.child(self.row(index, row, (unlocked, opening, editing), &theme, &this, cx));
         }
         let more = div()
             .flex()
@@ -246,6 +268,7 @@ impl Render for Chooser {
         let card = AuthCard::new("chooser-card", m::auth_picker_title())
             .eyebrow(m::auth_picker_eyebrow())
             .theme(theme)
+            .children(manage)
             .child(list)
             .child(more)
             .child(
@@ -299,7 +322,7 @@ impl Chooser {
         &self,
         index: usize,
         row: &Row,
-        (unlocked, opening): (bool, bool),
+        (unlocked, opening, editing): (bool, bool, bool),
         theme: &Theme,
         this: &WeakEntity<Self>,
         cx: &mut Context<Self>,
@@ -334,123 +357,94 @@ impl Chooser {
         let disabled = self.opening.is_some();
         let target = row.clone();
         let removing = row.clone();
-        let group: SharedString = format!("chooser-item-{index}").into();
+        let remove = Button::new(("chooser-remove", index))
+            .variant(Variant::GhostDanger)
+            .size(Size::IconSm)
+            .icon(IconName::Xmark)
+            .tooltip(m::auth_picker_remove_title())
+            .accessibility_label(m::auth_picker_remove_label(&row.record.email))
+            .theme(*theme)
+            .on_click(click(this, move |this, cx| {
+                this.removing = Some(removing.clone());
+                this.error = None;
+                cx.notify();
+            }));
+        let chevron = Icon::hidden(IconName::ChevronRight)
+            .size(16.0)
+            .color(ColorToken::FgFaint);
         div()
-            .relative()
-            .group(group.clone())
+            .id(("chooser-row", index))
+            .flex()
+            .items_center()
+            .gap(px(13.0))
+            .w_full()
+            .min_h(px(64.0))
+            .py(px(12.0))
+            .pl(px(12.0))
+            .pr(px(if editing { 8.0 } else { 14.0 }))
+            .border_1()
+            .border_color(theme.color(ColorToken::Border))
+            .rounded(px(12.0))
+            .when(disabled, |el| el.opacity(0.6))
+            .when(!disabled && !editing, |el| {
+                el.cursor_pointer()
+                    .hover(|s| {
+                        s.bg(theme.color(ColorToken::BgRaised))
+                            .border_color(theme.color(ColorToken::BorderStrong))
+                    })
+                    .on_click(click(this, move |this, cx| this.open(&target, cx)))
+            })
+            .child(avatar)
             .child(
                 div()
-                    .id(("chooser-row", index))
                     .flex()
-                    .items_center()
-                    .gap(px(13.0))
-                    .w_full()
-                    .py(px(12.0))
-                    .pl(px(12.0))
-                    .pr(px(48.0))
-                    .border_1()
-                    .border_color(theme.color(ColorToken::Border))
-                    .rounded(px(12.0))
-                    .when(disabled, |el| el.opacity(0.6))
-                    .when(!disabled, |el| {
-                        el.cursor_pointer()
-                            .hover(|s| {
-                                s.bg(theme.color(ColorToken::BgRaised))
-                                    .border_color(theme.color(ColorToken::BorderStrong))
-                            })
-                            .on_click(click(this, move |this, cx| this.open(&target, cx)))
-                    })
-                    .child(avatar)
-                    .child(
-                        div()
-                            .flex()
-                            .flex_col()
-                            .gap(px(1.0))
-                            .flex_1()
-                            .min_w_0()
-                            .when_some(row.name.clone(), |el, name| {
-                                el.child(
-                                    div()
-                                        .truncate()
-                                        .text_size(px(13.5 * FONT_SANS.size_adjust))
-                                        .font_weight(FontWeight::SEMIBOLD)
-                                        .text_color(theme.color(ColorToken::FgStrong))
-                                        .child(name),
-                                )
-                            })
-                            .child(
-                                div()
-                                    .truncate()
-                                    .font_family(FONT_MONO.name)
-                                    .text_size(px(if row.name.is_some() { 12.5 } else { 13.0 }
-                                        * FONT_MONO.size_adjust))
-                                    .text_color(theme.color(if row.name.is_some() {
-                                        ColorToken::FgMuted
-                                    } else {
-                                        ColorToken::FgStrong
-                                    }))
-                                    .child(row.record.email.clone()),
-                            )
-                            .child(
-                                div()
-                                    .mt(px(2.0))
-                                    .text_size(px(10.5 * FONT_SANS.size_adjust))
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .text_color(theme.color(if unlocked {
-                                        ColorToken::Pine700
-                                    } else {
-                                        ColorToken::FgMuted
-                                    }))
-                                    .child(state.to_uppercase()),
-                            ),
-                    )
-                    .when(unlocked, |el| {
+                    .flex_col()
+                    .gap(px(1.0))
+                    .flex_1()
+                    .min_w_0()
+                    .when_some(row.name.clone(), |el, name| {
                         el.child(
                             div()
-                                .flex_none()
-                                .group_hover(group.clone(), |s| s.invisible())
-                                .child(
-                                    Icon::hidden(IconName::ChevronRight)
-                                        .size(16.0)
-                                        .color(ColorToken::FgFaint),
-                                ),
+                                .truncate()
+                                .text_size(px(13.5 * FONT_SANS.size_adjust))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(theme.color(ColorToken::FgStrong))
+                                .child(name),
                         )
-                    }),
+                    })
+                    .child(
+                        div()
+                            .truncate()
+                            .font_family(FONT_MONO.name)
+                            .text_size(px(if row.name.is_some() { 12.5 } else { 13.0 }
+                                * FONT_MONO.size_adjust))
+                            .text_color(theme.color(if row.name.is_some() {
+                                ColorToken::FgMuted
+                            } else {
+                                ColorToken::FgStrong
+                            }))
+                            .child(row.record.email.clone()),
+                    )
+                    .child(
+                        div()
+                            .mt(px(2.0))
+                            .text_size(px(10.5 * FONT_SANS.size_adjust))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(theme.color(if unlocked {
+                                ColorToken::Pine700
+                            } else {
+                                ColorToken::FgMuted
+                            }))
+                            .child(state.to_uppercase()),
+                    ),
             )
-            .when(!disabled, |el| {
-                el.child(
-                    div()
-                        .absolute()
-                        .right(px(8.0))
-                        .top_0()
-                        .bottom_0()
-                        .flex()
-                        .items_center()
-                        .when(unlocked, |el| {
-                            el.invisible().group_hover(group, |s| s.visible())
-                        })
-                        .child(
-                            Button::new(("chooser-remove", index))
-                                .variant(Variant::GhostDanger)
-                                .size(Size::IconSm)
-                                .icon(IconName::Xmark)
-                                .tooltip(m::auth_picker_remove_title())
-                                .accessibility_label(m::auth_picker_remove_label(&row.record.email))
-                                .theme(*theme)
-                                .on_click({
-                                    let ask = click(this, move |this, cx| {
-                                        this.removing = Some(removing.clone());
-                                        this.error = None;
-                                        cx.notify();
-                                    });
-                                    move |event, window, cx| {
-                                        cx.stop_propagation();
-                                        ask(event, window, cx);
-                                    }
-                                }),
-                        ),
-                )
-            })
+            .child(div().flex_none().flex().items_center().map(|el| {
+                if editing && !disabled {
+                    el.child(remove)
+                } else {
+                    el.child(chevron)
+                }
+            }))
     }
 }
 
