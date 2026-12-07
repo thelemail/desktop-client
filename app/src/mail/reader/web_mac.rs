@@ -156,7 +156,24 @@ impl Clip {
     }
 
     pub fn hide(&self) {
+        self.release_keyboard();
         self.container.setHidden(true);
+    }
+
+    pub fn release_keyboard(&self) {
+        let Some(host) = (unsafe { self.container.superview() }) else {
+            return;
+        };
+        let Some(window) = host.window() else {
+            return;
+        };
+        let holds = window
+            .firstResponder()
+            .and_then(|responder| responder.downcast::<NSView>().ok())
+            .is_some_and(|view| view.isDescendantOf(&self.container));
+        if holds {
+            window.makeFirstResponder(Some(&host));
+        }
     }
 
     pub fn hidden(&self) -> bool {
@@ -341,6 +358,14 @@ impl Monitor {
                 view.frame().size.height - local.y
             };
             let Some((x, y)) = clip.window_contains(local.x, y) else {
+                if matches!(
+                    event.r#type(),
+                    NSEventType::LeftMouseDown
+                        | NSEventType::RightMouseDown
+                        | NSEventType::OtherMouseDown
+                ) {
+                    clip.release_keyboard();
+                }
                 return raw;
             };
             match event.r#type() {
