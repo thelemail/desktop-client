@@ -13,7 +13,9 @@ use thelemail_store::trust::{DomainAuth, StoredVerdict};
 use thelemail_store::{account_db_path, open_account_db};
 use tokio::sync::Notify;
 
-use crate::api::messages::{MessageListItem, MessageListResponse};
+use crate::api::messages::{
+    BODY_BATCH_LIMIT, BatchedBody, BodyStatus, MessageListItem, MessageListResponse, fetch_bodies,
+};
 use crate::api::{Api, ApiError, Call};
 use crate::trust::verify::{KeyLookup, SenderKeys, sender_keys, wants_keys};
 use crate::{Core, CoreEvent, keychain, trust};
@@ -2256,7 +2258,7 @@ pub async fn prefetch_bodies(
         };
         after = Some((last.stored_at.clone(), last.rowid));
 
-        for chunk in work.chunks(BODY_BATCH) {
+        for chunk in work.chunks(BODY_BATCH_LIMIT) {
             if let Some(core) = verifier {
                 for body in chunk {
                     let sender = body.sender.trim().to_lowercase();
@@ -2270,29 +2272,8 @@ pub async fn prefetch_bodies(
                     keys.insert(sender, found);
                 }
             }
-            let pending: Vec<_> = chunk
-                .iter()
-                .map(|body| {
-                    let verify = verifier.zip(match keys.get(&body.sender.trim().to_lowercase()) {
-                        Some(KeyLookup::Keys(k)) => Some(k),
-                        _ => None,
-                    });
-                    fetch_one_body(api, ks, account_id, body, verify)
-                })
-                .collect();
-            let results: Vec<Result<FetchedBody, String>> = stream::iter(pending)
-                .buffer_unordered(BODY_CONCURRENCY)
-                .collect()
-                .await;
-
-            let mut fetched = Vec::with_capacity(chunk.len());
-            for result in results {
-                match result {
-                    Ok(body) => fetched.push(body),
-                    Err(err) if err == SESSION_EXPIRED => return Err(err),
-                    Err(_) => {}
-                }
-            }
+            let fetched =
+                fetch_chunk(api, ks, account_id, chunk, verifier, &keys, next_delay).await?;
 
             if !fetched.is_empty() {
                 mirror.with_conn(account_id, |conn| store_bodies(conn, &fetched))?;
@@ -2307,6 +2288,128 @@ pub async fn prefetch_bodies(
     }
 
     Ok(done)
+}
+
+const BATCH_ATTEMPTS: u32 = 5;
+
+enum BodyJob<'p> {
+    Open(&'p PendingBody, BatchedBody),
+    Single(&'p PendingBody, BatchedBody),
+}
+
+async fn fetch_chunk(
+    api: Api<'_>,
+    ks: &Keystore,
+    account_id: &str,
+    chunk: &[PendingBody],
+    verifier: Option<&Arc<Core>>,
+    keys: &HashMap<String, KeyLookup>,
+    backoff: fn(u32) -> std::time::Duration,
+) -> Result<Vec<FetchedBody>, String> {
+    let by_id: HashMap<&str, &PendingBody> = chunk.iter().map(|p| (p.id.as_str(), p)).collect();
+    let mut queue: Vec<String> = chunk.iter().map(|p| p.id.clone()).collect();
+    let mut fetched = Vec::with_capacity(chunk.len());
+    let mut failures: u32 = 0;
+    while !queue.is_empty() {
+        let items = match fetch_bodies(api, account_id, &queue).await {
+            Ok(items) => items,
+            Err(ApiError::SessionLost) => return Err(SESSION_EXPIRED.to_owned()),
+            Err(err) if !err.is_refusal() && failures + 1 < BATCH_ATTEMPTS => {
+                failures += 1;
+                tracing::warn!("mirror: body batch for {account_id} failed ({failures}): {err}");
+                tokio::time::sleep(backoff(failures)).await;
+                continue;
+            }
+            Err(err) => return Err(format!("message bodies: {err}")),
+        };
+        failures = 0;
+        let mut deferred = Vec::new();
+        let mut jobs = Vec::new();
+        for item in items {
+            let Some(pending) = by_id.get(item.id.as_str()).copied() else {
+                continue;
+            };
+            match item.status {
+                BodyStatus::Ready => jobs.push(BodyJob::Open(pending, item)),
+                BodyStatus::Single => jobs.push(BodyJob::Single(pending, item)),
+                BodyStatus::Deferred => deferred.push(item.id),
+                BodyStatus::Gone => {}
+            }
+        }
+        if deferred.len() == queue.len() {
+            return Err("message bodies: the server deferred every body".to_owned());
+        }
+        let pending: Vec<_> = jobs
+            .into_iter()
+            .map(|job| run_job(api, ks, account_id, verifier, keys, job))
+            .collect();
+        let results: Vec<Result<FetchedBody, String>> = stream::iter(pending)
+            .buffer_unordered(BODY_CONCURRENCY)
+            .collect()
+            .await;
+        for result in results {
+            match result {
+                Ok(body) => fetched.push(body),
+                Err(err) if err == SESSION_EXPIRED => return Err(err),
+                Err(_) => {}
+            }
+        }
+        queue = deferred;
+    }
+    Ok(fetched)
+}
+
+async fn run_job(
+    api: Api<'_>,
+    ks: &Keystore,
+    account_id: &str,
+    verifier: Option<&Arc<Core>>,
+    keys: &HashMap<String, KeyLookup>,
+    job: BodyJob<'_>,
+) -> Result<FetchedBody, String> {
+    let (pending, item, single) = match job {
+        BodyJob::Open(p, i) => (p, i, false),
+        BodyJob::Single(p, i) => (p, i, true),
+    };
+    let verify = verifier.zip(match keys.get(&pending.sender.trim().to_lowercase()) {
+        Some(KeyLookup::Keys(k)) => Some(k),
+        _ => None,
+    });
+    if !single {
+        return open_body(
+            ks,
+            account_id,
+            pending,
+            verify,
+            &item.ciphertext,
+            &item.attachments,
+        )
+        .await;
+    }
+    let path = item
+        .body
+        .as_ref()
+        .map(|b| b.path.as_str())
+        .unwrap_or_default();
+    let url = api
+        .net()
+        .config()
+        .api_base
+        .join(path)
+        .map_err(|e| e.to_string())?;
+    let resp = api
+        .send(account_id, Call::blob(url.to_string()))
+        .await
+        .map_err(|e| api_failure("message body", e))?;
+    open_body(
+        ks,
+        account_id,
+        pending,
+        verify,
+        &resp.body,
+        &item.attachments,
+    )
+    .await
 }
 
 struct PendingBody {
@@ -2470,8 +2573,7 @@ async fn fetch_one_body(
     pending: &PendingBody,
     verify: Option<(&Arc<Core>, &SenderKeys)>,
 ) -> Result<FetchedBody, String> {
-    let (rowid, message_id) = (pending.rowid, pending.id.as_str());
-    let detail = get_detail(api, account_id, message_id).await?;
+    let detail = get_detail(api, account_id, &pending.id).await?;
     let url = api
         .net()
         .config()
@@ -2482,7 +2584,25 @@ async fn fetch_one_body(
         .send(account_id, Call::blob(url.to_string()))
         .await
         .map_err(|e| api_failure("message body", e))?;
+    open_body(
+        ks,
+        account_id,
+        pending,
+        verify,
+        &resp.body,
+        &detail.attachments,
+    )
+    .await
+}
 
+async fn open_body(
+    ks: &Keystore,
+    account_id: &str,
+    pending: &PendingBody,
+    verify: Option<(&Arc<Core>, &SenderKeys)>,
+    ciphertext: &[u8],
+    attachments: &[crate::api::messages::AttachmentDetail],
+) -> Result<FetchedBody, String> {
     let (mime, verdict) = match verify {
         Some((core, keys)) => {
             let stored_at = chrono_parse(&pending.stored_at).ok().map(|s| s * 1000);
@@ -2491,7 +2611,7 @@ async fn fetch_one_body(
                 account_id,
                 &pending.sender,
                 keys,
-                &resp.body,
+                ciphertext,
                 stored_at,
             )
             .await?;
@@ -2499,7 +2619,7 @@ async fn fetch_one_body(
         }
         None => {
             let plain = ks
-                .decrypt_bytes(account_id, &resp.body, None)
+                .decrypt_bytes(account_id, ciphertext, None)
                 .map_err(|code| code.to_owned())?;
             (unwrap_pgp_layers(ks, account_id, plain)?, None)
         }
@@ -2507,11 +2627,11 @@ async fn fetch_one_body(
     let extracted = thelemail_mime::extract(&mime, thelemail_mime::DEFAULT_MAX_TEXT_BYTES);
 
     Ok(FetchedBody {
-        rowid,
+        rowid: pending.rowid,
         verdict,
         mime,
         extracted,
-        attachments: attachment_refs(&detail.attachments),
+        attachments: attachment_refs(attachments),
     })
 }
 
@@ -2767,4 +2887,198 @@ pub(crate) async fn reader_body(
         }
     }
     Ok(mime)
+}
+
+#[cfg(test)]
+mod body_batch_tests {
+    use std::time::Duration;
+
+    use thelemail_api::Net;
+    use tokio::sync::broadcast;
+
+    use super::*;
+    use crate::api::Auth;
+    use crate::stub::{ACCOUNT, Seen, Stub, error};
+
+    fn frame(manifest: &str, bodies: &str) -> String {
+        let mut manifest = manifest.to_owned();
+        while (manifest.len() as u32)
+            .to_be_bytes()
+            .iter()
+            .any(|b| *b >= 0x80)
+        {
+            manifest.push(' ');
+        }
+        let prefix: String = (manifest.len() as u32)
+            .to_be_bytes()
+            .iter()
+            .map(|b| char::from(*b))
+            .collect();
+        let payload = format!("{prefix}{manifest}{bodies}");
+        format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{payload}",
+            payload.len()
+        )
+    }
+
+    fn item(id: &str, status: &str, size: usize) -> String {
+        if status == "gone" || status == "deferred" {
+            return format!(r#"{{"id":"{id}","status":"{status}"}}"#);
+        }
+        format!(
+            r#"{{"id":"{id}","status":"{status}","body":{{"path":"/v1/messages/{id}/body","sizeBytes":{size}}},"attachments":[]}}"#
+        )
+    }
+
+    fn pending(id: &str) -> PendingBody {
+        PendingBody {
+            rowid: 1,
+            id: id.to_owned(),
+            direction: "received".to_owned(),
+            source: "inbound_external".to_owned(),
+            sender: "someone@example.com".to_owned(),
+            stored_at: "2026-12-05T22:54:41Z".to_owned(),
+        }
+    }
+
+    fn quick(_: u32) -> Duration {
+        Duration::from_millis(1)
+    }
+
+    async fn run(
+        route: impl Fn(&Seen, usize) -> String + Send + Sync + 'static,
+        ids: &[&str],
+    ) -> (Stub, Auth, Result<Vec<FetchedBody>, String>) {
+        let stub = Stub::start(route).await;
+        let net = Net::new(stub.config()).expect("net");
+        let (tx, _events) = broadcast::channel(16);
+        let auth = Auth::new(tx);
+        auth.adopt(ACCOUNT, "t1", Duration::from_secs(900), None);
+        let chunk: Vec<PendingBody> = ids.iter().map(|id| pending(id)).collect();
+        let ks = Keystore::new();
+        let result = fetch_chunk(
+            Api::new(&net, &auth),
+            &ks,
+            ACCOUNT,
+            &chunk,
+            None,
+            &HashMap::new(),
+            quick,
+        )
+        .await;
+        (stub, auth, result)
+    }
+
+    fn per_message_reads(stub: &Stub) -> usize {
+        stub.requests()
+            .iter()
+            .filter(|s| {
+                s.path.starts_with("/v1/messages/")
+                    && s.path != "/v1/messages/bodies"
+                    && !s.path.ends_with("/body")
+            })
+            .count()
+    }
+
+    #[tokio::test]
+    async fn a_chunk_is_fetched_in_batches_without_per_message_reads() {
+        let (stub, _auth, result) = run(
+            |s, hits| match (s.path.as_str(), hits) {
+                ("/v1/messages/bodies", 1) => frame(
+                    &format!(
+                        r#"{{"items":[{},{},{},{}]}}"#,
+                        item("a", "ready", 4),
+                        item("b", "deferred", 0),
+                        item("c", "single", 3),
+                        item("d", "gone", 0)
+                    ),
+                    "AAAA",
+                ),
+                ("/v1/messages/bodies", _) => {
+                    frame(&format!(r#"{{"items":[{}]}}"#, item("b", "ready", 2)), "BB")
+                }
+                ("/v1/messages/c/body", _) => {
+                    "HTTP/1.1 200 OK\r\nContent-Length: 3\r\nConnection: close\r\n\r\nCCC"
+                        .to_owned()
+                }
+                _ => error("404 Not Found", "not_found"),
+            },
+            &["a", "b", "c", "d"],
+        )
+        .await;
+        assert!(result.is_ok(), "{:?}", result.err());
+        let batches: Vec<_> = stub
+            .requests()
+            .into_iter()
+            .filter(|s| s.path == "/v1/messages/bodies")
+            .collect();
+        assert_eq!(batches.len(), 2);
+        assert_eq!(batches[0].method, "POST");
+        assert_eq!(batches[0].body, r#"{"ids":["a","b","c","d"]}"#);
+        assert_eq!(batches[1].body, r#"{"ids":["b"]}"#);
+        assert_eq!(stub.hits("/v1/messages/c/body"), 1);
+        assert_eq!(per_message_reads(&stub), 0);
+    }
+
+    #[tokio::test]
+    async fn a_block_at_the_edge_backs_off_and_keeps_the_session() {
+        let (stub, auth, result) = run(
+            |s, hits| match (s.path.as_str(), hits) {
+                ("/v1/messages/bodies", 1 | 2) => {
+                    "HTTP/1.1 403 Forbidden\r\nServer: Caddy\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_owned()
+                }
+                ("/v1/messages/bodies", _) => {
+                    frame(&format!(r#"{{"items":[{}]}}"#, item("a", "gone", 0)), "")
+                }
+                _ => error("404 Not Found", "not_found"),
+            },
+            &["a"],
+        )
+        .await;
+        assert!(result.is_ok(), "{:?}", result.err());
+        assert_eq!(stub.hits("/v1/messages/bodies"), 3);
+        assert_eq!(stub.hits("/v1/auth/refresh"), 0);
+        assert!(!auth.is_lost(ACCOUNT));
+    }
+
+    #[tokio::test]
+    async fn a_persistent_block_stops_the_pass() {
+        let (stub, _auth, result) = run(
+            |_, _| {
+                "HTTP/1.1 403 Forbidden\r\nServer: Caddy\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_owned()
+            },
+            &["a"],
+        )
+        .await;
+        assert!(result.is_err());
+        assert_eq!(stub.hits("/v1/messages/bodies"), BATCH_ATTEMPTS as usize);
+    }
+
+    #[tokio::test]
+    async fn a_refused_batch_is_not_retried() {
+        let (stub, _auth, result) =
+            run(|_, _| error("400 Bad Request", "invalid_request"), &["a"]).await;
+        assert!(result.is_err());
+        assert_eq!(stub.hits("/v1/messages/bodies"), 1);
+    }
+
+    #[test]
+    fn a_truncated_batch_is_unreadable() {
+        let manifest = format!(r#"{{"items":[{}]}}"#, item("a", "ready", 4));
+        let mut raw = (manifest.len() as u32).to_be_bytes().to_vec();
+        raw.extend_from_slice(manifest.as_bytes());
+        raw.extend_from_slice(b"AAA");
+        assert!(matches!(
+            crate::api::messages::parse_bodies(&raw),
+            Err(ApiError::Decode(_))
+        ));
+        raw.extend_from_slice(b"AX");
+        assert!(matches!(
+            crate::api::messages::parse_bodies(&raw),
+            Err(ApiError::Decode(_))
+        ));
+        raw.pop();
+        let parsed = crate::api::messages::parse_bodies(&raw).expect("parse");
+        assert_eq!(parsed[0].ciphertext, b"AAAA");
+    }
 }

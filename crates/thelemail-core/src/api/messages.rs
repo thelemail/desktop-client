@@ -428,6 +428,81 @@ pub async fn list_threads(
     .await
 }
 
+pub const BODY_BATCH_LIMIT: usize = 100;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BodyStatus {
+    Ready,
+    Gone,
+    Deferred,
+    Single,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BatchedBody {
+    pub id: String,
+    pub status: BodyStatus,
+    #[serde(default)]
+    pub body: Option<BlobPointer>,
+    #[serde(default)]
+    pub attachments: Vec<AttachmentDetail>,
+    #[serde(skip)]
+    pub ciphertext: Vec<u8>,
+}
+
+#[derive(Deserialize)]
+struct BodyManifest {
+    items: Vec<BatchedBody>,
+}
+
+pub async fn fetch_bodies(
+    api: Api<'_>,
+    account_id: &str,
+    ids: &[String],
+) -> Result<Vec<BatchedBody>, ApiError> {
+    let url = api
+        .net()
+        .config()
+        .api_base
+        .join("v1/messages/bodies")
+        .map_err(|_| ApiError::Request)?;
+    let call = Call::post(url.to_string())
+        .streamed()
+        .json(&serde_json::json!({ "ids": ids }));
+    let resp = api.send(account_id, call).await?;
+    parse_bodies(&resp.body)
+}
+
+pub fn parse_bodies(raw: &[u8]) -> Result<Vec<BatchedBody>, ApiError> {
+    let short = || ApiError::Decode("truncated body batch".to_owned());
+    let (prefix, rest) = raw.split_at_checked(4).ok_or_else(short)?;
+    let len = u32::from_be_bytes([prefix[0], prefix[1], prefix[2], prefix[3]]) as usize;
+    let (manifest, mut rest) = rest.split_at_checked(len).ok_or_else(short)?;
+    let mut manifest: BodyManifest =
+        serde_json::from_slice(manifest).map_err(|e| ApiError::Decode(e.to_string()))?;
+    for item in &mut manifest.items {
+        if item.status != BodyStatus::Ready {
+            continue;
+        }
+        let size = item
+            .body
+            .as_ref()
+            .and_then(|b| usize::try_from(b.size_bytes).ok())
+            .ok_or_else(|| ApiError::Decode("ready body without a size".to_owned()))?;
+        let (bytes, tail) = rest.split_at_checked(size).ok_or_else(short)?;
+        item.ciphertext = bytes.to_vec();
+        rest = tail;
+    }
+    if !rest.is_empty() {
+        return Err(ApiError::Decode(
+            "trailing bytes after the body batch".to_owned(),
+        ));
+    }
+    Ok(manifest.items)
+}
+
 pub async fn get(api: Api<'_>, account_id: &str, id: &str) -> Result<MessageDetail, ApiError> {
     api.json(account_id, Call::get(message_path(id, ""))).await
 }
