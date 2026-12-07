@@ -203,7 +203,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
     });
     let heading = div()
         .flex()
-        .items_baseline()
+        .items_center()
         .gap(px(8.0))
         .min_w_0()
         .flex_shrink(1.0)
