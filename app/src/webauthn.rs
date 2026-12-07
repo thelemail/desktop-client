@@ -18,6 +18,10 @@ pub fn message(err: &Error) -> Option<&'static str> {
         Error::NotAllowed | Error::Timeout => Some(m::auth_webauthn_err_not_allowed()),
         Error::InvalidState => Some(m::auth_webauthn_err_duplicate()),
         Error::Unsupported => Some(m::auth_webauthn_err_unsupported()),
+        Error::Unavailable(detail) => {
+            tracing::warn!("webauthn: unavailable: {detail}");
+            Some(m::desktop_webauthn_unavailable())
+        }
         Error::Platform(detail) => {
             tracing::warn!("webauthn: platform error: {detail}");
             Some(m::auth_webauthn_err_unknown())
@@ -60,6 +64,18 @@ mod tests {
     fn a_cancelled_prompt_shows_nothing() {
         assert_eq!(message(&Error::Cancelled), None);
         assert!(message(&Error::NotAllowed).is_some());
+    }
+
+    #[test]
+    fn an_unentitled_build_says_keys_are_unavailable() {
+        assert_eq!(
+            message(&Error::Unavailable("not associated".into())),
+            Some(m::desktop_webauthn_unavailable())
+        );
+        assert_ne!(
+            message(&Error::Unavailable("not associated".into())),
+            message(&Error::Platform("boom".into()))
+        );
     }
 
     #[test]

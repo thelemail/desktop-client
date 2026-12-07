@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4050;
+pub const KEY_COUNT: usize = 4051;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11942,6 +11942,22 @@ pub fn desktop_update_send_title() -> &'static str {
         Locale::De => "Aktualisieren, um weiter zu senden",
         Locale::Fr => "Mettez à jour pour continuer à envoyer",
         Locale::Pt => "Atualize para continuar a enviar",
+    }
+}
+pub fn desktop_webauthn_unavailable() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Security keys and passkeys aren’t available in this copy of Thelemail. Choose another way to sign in."
+        }
+        Locale::De => {
+            "Sicherheitsschlüssel und Passkeys sind in dieser Kopie von Thelemail nicht verfügbar. Wählen Sie eine andere Anmeldemethode."
+        }
+        Locale::Fr => {
+            "Les clés de sécurité et les clés d’accès ne sont pas disponibles dans cette copie de Thelemail. Choisissez une autre méthode de connexion."
+        }
+        Locale::Pt => {
+            "As chaves de segurança e as chaves de acesso não estão disponíveis nesta cópia do Thelemail. Escolha outra forma de iniciar sessão."
+        }
     }
 }
 pub fn handoff_auth_invalid() -> &'static str {

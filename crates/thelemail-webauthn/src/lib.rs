@@ -30,6 +30,8 @@ pub enum Error {
     #[error("the request timed out")]
     Timeout,
     #[error("{0}")]
+    Unavailable(String),
+    #[error("{0}")]
     Platform(String),
 }
 
