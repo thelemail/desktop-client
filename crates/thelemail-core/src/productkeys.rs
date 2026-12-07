@@ -46,6 +46,9 @@ async fn get(api: Api<'_>, account_id: &str, path: &str) -> Fetched {
         .await
     {
         Ok(v) => Fetched::Body(v),
+        Err(err) if err.is_edge_block() => {
+            Fetched::Unreachable(format!("{path} blocked at the edge"))
+        }
         Err(err) => match err.status() {
             Some(status @ (401 | 408 | 429 | 500..=599)) => {
                 Fetched::Unreachable(format!("{path} returned {status}"))
@@ -362,6 +365,21 @@ mod tests {
         assert!(matches!(run(&f), Ok(Outcome::Unreachable(_))));
     }
 
+    fn withheld() -> (u16, Value) {
+        (
+            403,
+            json!({"error": {"code": "forbidden", "message": "withheld"}}),
+        )
+    }
+
+    #[test]
+    fn a_block_at_the_edge_is_not_a_refusal() {
+        let mut f = fixture();
+        *route(&mut f, "/root-descriptor") = (403, json!("Forbidden"));
+        route(&mut f, "/product-keys/app").1["nativeEnforcement"] = json!(true);
+        assert!(matches!(run(&f), Ok(Outcome::Unreachable(_))));
+    }
+
     #[test]
     fn a_forged_head_is_refused() {
         let mut f = fixture();
@@ -379,7 +397,7 @@ mod tests {
         assert!(matches!(run(&f), Err(Refused { enforce: true, .. })));
 
         let mut f = fixture();
-        route(&mut f, "/root-descriptor").0 = 403;
+        *route(&mut f, "/root-descriptor") = withheld();
         route(&mut f, "/product-keys/app").1["nativeEnforcement"] = json!(true);
         assert!(matches!(run(&f), Err(Refused { enforce: true, .. })));
     }
@@ -387,7 +405,7 @@ mod tests {
     #[test]
     fn a_v2_head_whose_root_is_withheld_is_refused() {
         let mut f = fixture();
-        route(&mut f, "/root-descriptor").0 = 403;
+        *route(&mut f, "/root-descriptor") = withheld();
         assert!(run(&f).is_err());
 
         let mut f = fixture();

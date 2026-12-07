@@ -136,6 +136,11 @@ impl Call {
         self
     }
 
+    pub fn streamed(mut self) -> Self {
+        self.target = Target::Blob;
+        self
+    }
+
     pub fn submission(mut self) -> Self {
         self.target = Target::Submission;
         self

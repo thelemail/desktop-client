@@ -177,9 +177,8 @@ pub enum Unlock {
 
 fn unlock_failure(err: &ApiError) -> Unlock {
     match err {
-        ApiError::SessionLost | ApiError::Unauthorized(_) | ApiError::Forbidden(Some(_)) => {
-            Unlock::Refused
-        }
+        ApiError::SessionLost | ApiError::Unauthorized(_) => Unlock::Refused,
+        ApiError::Forbidden(_) if !err.is_edge_block() => Unlock::Refused,
         _ => Unlock::Unreachable,
     }
 }
