@@ -193,9 +193,10 @@ async fn probe_one(core: &Arc<Core>, account_id: String, openable: bool) {
     } else if fresh.is_err() {
         Some(Err(()))
     } else {
-        crate::counts::load(core, &account_id)
-            .await
-            .map(|r| r.map_err(|_| ()))
+        match crate::counts::load(core, &account_id).await {
+            Some(Err(_)) => Some(Err(())),
+            Some(Ok(())) | None => Some(Ok(())),
+        }
     };
     core.readiness()
         .settle(&account_id, outcome, Instant::now());

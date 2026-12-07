@@ -129,6 +129,33 @@ async fn a_successful_probe_loads_thread_counts() {
 }
 
 #[tokio::test]
+async fn a_probe_that_joins_a_running_counts_load_still_counts_as_fresh() {
+    let stub = Stub::start_async(|seen, _| {
+        let path = seen.path.clone();
+        Box::pin(async move {
+            if path == "/v1/messages/counts?unit=threads" {
+                tokio::time::sleep(Duration::from_millis(150)).await;
+            }
+            json(
+                "200 OK",
+                r#"{"inbox":1,"starred":0,"spam":0,"snoozed":0,"drafts":0,"folders":{},"labels":{}}"#,
+            )
+        })
+    })
+    .await;
+    let core = core_with(&stub).await;
+    let loading = {
+        let core = core.clone();
+        tokio::spawn(async move { crate::counts::load(&core, ACCOUNT).await })
+    };
+    tokio::time::sleep(Duration::from_millis(30)).await;
+    probe_one(&core, ACCOUNT.to_owned(), true).await;
+    loading.await.expect("counts load");
+    assert_eq!(core.readiness().probe_of(ACCOUNT), Probe::Ok);
+    assert!(!core.readiness().is_due(ACCOUNT, Instant::now(), false));
+}
+
+#[tokio::test]
 async fn a_server_failure_marks_the_account_unavailable() {
     let stub = Stub::start(|_, _| error("500 Internal Server Error", "internal")).await;
     let core = core_with(&stub).await;
