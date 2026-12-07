@@ -398,7 +398,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
         .border_color(c(ColorToken::BorderSoft))
         .bg(c(ColorToken::Bg))
         .child(heading)
-        .child(div().flex_none().ml_auto().child(seg))
+        .child(div().flex_none().ml_auto().pl(px(8.0)).child(seg))
         .child(
             div()
                 .flex_none()
@@ -406,7 +406,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
                 .items_center()
                 .gap(px(4.0))
                 .pl(px(2.0))
-                .child(refresh)
+                .when(width > TIGHT, |el| el.child(refresh))
                 .child(select_all)
                 .child(sort_menu)
                 .child(filter),
