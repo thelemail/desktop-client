@@ -74,19 +74,6 @@ impl Default for Composing {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum ThemePref {
-    #[default]
-    Light,
-    Dark,
-    Auto,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct Appearance {
-    pub theme: ThemePref,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum CalendarPrivacy {
     Private,
     #[default]
@@ -188,7 +175,6 @@ pub struct AccountSettings {
     pub open_message: OpenMessage,
     pub privacy: Privacy,
     pub composing: Composing,
-    pub appearance: Appearance,
     pub calendar: Calendar,
     pub mail_sidebar: MailSidebar,
     pub mail_recents: MailRecents,
@@ -204,7 +190,6 @@ const MAX_ID_LEN: usize = 64;
 pub(crate) const READING_OPEN_MESSAGE: &str = "reading_open_message";
 pub(crate) const PRIVACY: &str = "privacy";
 pub(crate) const COMPOSING: &str = "composing";
-pub(crate) const APPEARANCE: &str = "appearance";
 pub(crate) const CALENDAR: &str = "calendar";
 pub(crate) const MAIL_SIDEBAR: &str = "mail_sidebar";
 pub(crate) const MAIL_RECENTS: &str = "mail_recents";
@@ -282,15 +267,6 @@ pub fn parse_composing(raw: Option<&Value>) -> Composing {
         }
     }
     next
-}
-
-pub fn parse_appearance(raw: Option<&Value>) -> Appearance {
-    let theme = match record(raw).and_then(|a| text(a, "theme")) {
-        Some("dark") => ThemePref::Dark,
-        Some("auto") => ThemePref::Auto,
-        _ => ThemePref::Light,
-    };
-    Appearance { theme }
 }
 
 pub fn parse_calendar(raw: Option<&Value>) -> Calendar {
@@ -445,7 +421,6 @@ impl AccountSettings {
             open_message: parse_open_message(raw.get(READING_OPEN_MESSAGE)),
             privacy: parse_privacy(raw.get(PRIVACY)),
             composing: parse_composing(raw.get(COMPOSING)),
-            appearance: parse_appearance(raw.get(APPEARANCE)),
             calendar: parse_calendar(raw.get(CALENDAR)),
             mail_sidebar: parse_mail_sidebar(raw.get(MAIL_SIDEBAR)),
             mail_recents: parse_mail_recents(raw.get(MAIL_RECENTS)),
@@ -515,16 +490,6 @@ pub fn composing_body(value: Composing) -> Section {
     }))
 }
 
-pub fn appearance_body(value: Appearance) -> Section {
-    object(json!({
-        "theme": match value.theme {
-            ThemePref::Light => "light",
-            ThemePref::Dark => "dark",
-            ThemePref::Auto => "auto",
-        },
-    }))
-}
-
 pub fn calendar_body(value: &Calendar) -> Section {
     object(json!({
         "hidden": value.hidden,
@@ -589,7 +554,6 @@ mod tests {
         assert_eq!(s.privacy, Privacy::default());
         assert!(s.privacy.strip_tracking_params);
         assert_eq!(s.composing, Composing::default());
-        assert_eq!(s.appearance.theme, ThemePref::Light);
         assert_eq!(s.calendar, Calendar::default());
         assert_eq!(s.calendar.default_reminder_minutes, Some(10));
         assert_eq!(s.mail_sidebar, MailSidebar::default());
@@ -619,14 +583,12 @@ mod tests {
         let s = parse(json!({
             "privacy": { "stripTrackingParams": "no", "shareSpamHeaders": false },
             "composing": { "confirmExternal": false, "replyDefault": "everyone" },
-            "appearance": { "theme": "auto" },
             "localization": { "dateFormat": "iso", "timeFormat": 12 },
         }));
         assert!(s.privacy.strip_tracking_params);
         assert_eq!(s.privacy.share_spam_headers, Some(false));
         assert!(!s.composing.confirm_external);
         assert_eq!(s.composing.reply_default, ReplyDefault::Reply);
-        assert_eq!(s.appearance.theme, ThemePref::Auto);
         assert_eq!(s.localization.date_format, DateFormat::Iso);
         assert_eq!(s.localization.time_format, TimeFormat::H24);
     }

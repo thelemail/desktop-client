@@ -14,8 +14,8 @@ use thelemail_state::Resource;
 
 pub use self::settings::AccountSettings;
 use self::settings::{
-    Appearance, Calendar, Composing, DateStyle, Localization, MAIL_RECENTS, MAIL_SIDEBAR,
-    MailSidebar, OpenMessage, Privacy, RecentKind,
+    Calendar, Composing, DateStyle, Localization, MAIL_RECENTS, MAIL_SIDEBAR, MailSidebar,
+    OpenMessage, Privacy, RecentKind,
 };
 pub use self::store::Store;
 use crate::api::ApiError;
@@ -327,15 +327,6 @@ pub async fn persist_localization(
 ) -> Result<(), ApiError> {
     let body = settings::localization_body(value);
     put_section(core, account_id, settings::LOCALIZATION, body, true).await
-}
-
-pub async fn persist_appearance(
-    core: &Arc<Core>,
-    account_id: &str,
-    value: Appearance,
-) -> Result<(), ApiError> {
-    let body = settings::appearance_body(value);
-    put_section(core, account_id, settings::APPEARANCE, body, false).await
 }
 
 pub async fn persist_calendar(
