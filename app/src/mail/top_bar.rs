@@ -71,13 +71,7 @@ pub fn render(
         .flex()
         .items_center()
         .gap(px(GAP))
-        .pl(px(if data.narrow {
-            PAD_LEFT + chrome::leading()
-        } else if data.rail {
-            0.0
-        } else {
-            0.0
-        }))
+        .when(data.narrow, |el| el.pl(px(PAD_LEFT + chrome::leading())))
         .pr(px(if chrome::WINDOWS { 0.0 } else { PAD_RIGHT }))
         .children(menu.map(|m| m.occlude()))
         .child(
