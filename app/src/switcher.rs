@@ -9,11 +9,12 @@ use gpui_kit::{
 };
 use thelemail_core::api::session;
 use thelemail_core::readiness::{self, AccountState, Readiness};
-use thelemail_core::{CoreEvent, account};
+use thelemail_core::{CoreEvent, account, counts};
 use thelemail_i18n::m;
 use thelemail_ui::avatar::{palette_slot, sender};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{DropdownMenu, MenuEntry, MenuItem};
+use thelemail_ui::spinner::Spinner;
 use thelemail_ui::theme::{ActiveTokens, Theme, ThemeChoice};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL_COMPACT, RADIUS_PILL};
 
@@ -26,6 +27,7 @@ use crate::services::Services;
 const MENU_WIDTH: f32 = 320.0;
 const TRIGGER_AVATAR: f32 = 28.0;
 const ROW_AVATAR: f32 = 34.0;
+const SYNC_SPINNER: f32 = 22.0;
 const UNREAD_CAP: u64 = 99;
 
 #[derive(Debug, Clone)]
@@ -62,7 +64,7 @@ impl AccountSwitcher {
                     account_id,
                     arrived,
                 } if *arrived > 0 && !this.is_current(account_id, cx) => {
-                    this.probe(vec![account_id.clone()], true, cx);
+                    this.recount(account_id.clone(), cx);
                 }
                 CoreEvent::ReadinessChanged { .. }
                 | CoreEvent::CountsChanged { .. }
@@ -115,6 +117,13 @@ impl AccountSwitcher {
         cx.global::<Services>()
             .runtime()
             .spawn(async move { readiness::probe(&core, ids, force).await });
+    }
+
+    fn recount(&mut self, account_id: String, cx: &mut Context<Self>) {
+        let core = cx.global::<Services>().core().clone();
+        cx.global::<Services>()
+            .runtime()
+            .spawn(async move { counts::load(&core, &account_id).await });
     }
 
     fn prepare(&mut self, cx: &mut Context<Self>) {
@@ -467,7 +476,7 @@ fn account_body(
                 .child(action)
                 .into_any_element(),
         )
-    } else if row.readiness == Readiness::Ready {
+    } else if matches!(row.readiness, Readiness::Ready | Readiness::Syncing) {
         Some(
             div()
                 .flex()
@@ -526,7 +535,28 @@ fn account_body(
         .flex_1()
         .min_w_0()
         .py(px(6.0))
-        .child(avatar)
+        .map(|el| {
+            if !row.current && row.readiness == Readiness::Syncing {
+                el.child(
+                    div()
+                        .flex_none()
+                        .size(px(ROW_AVATAR))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .child(
+                            Spinner::new(
+                                SharedString::from(format!("switcher-sync-{}", row.account_id)),
+                                SYNC_SPINNER,
+                                theme.color(ColorToken::FgMuted),
+                            )
+                            .ring(theme.color(ColorToken::BorderSoft)),
+                        ),
+                )
+            } else {
+                el.child(avatar)
+            }
+        })
         .child(
             div()
                 .flex()
@@ -545,15 +575,18 @@ fn account_body(
                     )
                 })
                 .child(address)
-                .when(!row.current && row.readiness != Readiness::Ready, |el| {
-                    el.child(
-                        div()
-                            .mt(px(1.0))
-                            .text_size(px(11.5 * FONT_SANS.size_adjust))
-                            .text_color(theme.color(state_color(row.readiness)))
-                            .child(state_label(row.readiness)),
-                    )
-                }),
+                .when(
+                    !row.current && !matches!(row.readiness, Readiness::Ready | Readiness::Syncing),
+                    |el| {
+                        el.child(
+                            div()
+                                .mt(px(1.0))
+                                .text_size(px(11.5 * FONT_SANS.size_adjust))
+                                .text_color(theme.color(state_color(row.readiness)))
+                                .child(state_label(row.readiness)),
+                        )
+                    },
+                ),
         )
         .children(side)
         .into_any_element()
