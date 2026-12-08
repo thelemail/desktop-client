@@ -22,16 +22,12 @@ fn main() -> ExitCode {
         ["tokens", "--check"] => run_tokens(true),
         ["i18n"] => run_i18n(false),
         ["i18n", "--check"] => run_i18n(true),
-        ["app"] => run_app(bundle::Profile::Debug, false),
-        ["app", "--release"] => run_app(bundle::Profile::Release, false),
-        ["app", "--profiling"] => run_app(bundle::Profile::Profiling, false),
-        ["app", "--signed"] => run_app(bundle::Profile::Debug, true),
-        ["app", "--profiling", "--signed"] => run_app(bundle::Profile::Profiling, true),
+        ["app", flags @ ..] => run_app(flags),
         ["preview"] => run_preview(false, None),
         ["preview", "--release"] => run_preview(true, None),
         ["preview", "--release", "--identity", identity] => run_preview(true, Some(identity)),
         _ => Err(
-            "usage: cargo xtask <tokens|i18n> [--check] | app [--release | --profiling [--signed] | --signed] | preview [--release [--identity ID]]"
+            "usage: cargo xtask <tokens|i18n> [--check] | app [--release | --profiling] [--universal] [--signed] | preview [--release [--identity ID]]"
                 .to_string(),
         ),
     };
@@ -174,16 +170,35 @@ fn run_i18n(check: bool) -> Result<(), String> {
     Ok(())
 }
 
-fn run_app(profile: bundle::Profile, signed: bool) -> Result<(), String> {
+fn run_app(flags: &[&str]) -> Result<(), String> {
     if !cfg!(target_os = "macos") {
         return Err("app bundles are built on macOS only".into());
+    }
+    let mut profile = bundle::Profile::Debug;
+    let mut universal = false;
+    let mut signed = false;
+    for flag in flags {
+        match (*flag, profile) {
+            ("--release", bundle::Profile::Debug) => profile = bundle::Profile::Release,
+            ("--profiling", bundle::Profile::Debug) => profile = bundle::Profile::Profiling,
+            ("--universal", _) if !universal => universal = true,
+            ("--signed", _) if !signed => signed = true,
+            _ => return Err(format!("app: unexpected {flag}")),
+        }
     }
     let signing = if signed {
         Some(bundle::Signing::from_env()?)
     } else {
         None
     };
-    let app = bundle::run(&root(), profile, signing)?;
+    let app = bundle::run(
+        &root(),
+        bundle::Options {
+            profile,
+            universal,
+            signing,
+        },
+    )?;
     println!("{}", app.display());
     Ok(())
 }
