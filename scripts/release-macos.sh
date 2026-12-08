@@ -83,7 +83,8 @@ for domain in "webcredentials:thelemail.com" "applinks:app.thelemail.com"; do
 		|| { echo "release-macos: $app is not signed with $domain" >&2; exit 1; }
 done
 for binary in "$app/Contents/MacOS/thelemail" "$app/Contents/MacOS/thelemail-preview"; do
-	codesign -d --verbose=2 "$binary" 2>&1 | grep -q 'flags=.*runtime' \
+	details="$(codesign -d --verbose=2 "$binary" 2>&1)"
+	grep -q 'flags=.*runtime' <<<"$details" \
 		|| { echo "release-macos: $binary is not signed with the hardened runtime" >&2; exit 1; }
 done
 
