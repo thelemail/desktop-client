@@ -20,18 +20,6 @@ pub fn update_override() -> Option<(String, String)> {
     None
 }
 
-pub fn pubkey_from_config(config: &str) -> Result<String, String> {
-    let parsed: serde_json::Value = serde_json::from_str(config).map_err(|e| e.to_string())?;
-    let key = parsed
-        .pointer("/plugins/updater/pubkey")
-        .and_then(|v| v.as_str())
-        .unwrap_or_default();
-    if key.trim().is_empty() {
-        return Err("plugins.updater.pubkey is empty".to_owned());
-    }
-    Ok(key.to_owned())
-}
-
 pub(crate) fn decode_text(label: &str, encoded: &str) -> Result<String, String> {
     let bytes = STANDARD
         .decode(encoded.trim())
@@ -75,9 +63,13 @@ mod tests {
 
     #[test]
     fn the_pinned_key_is_the_one_the_tauri_app_ships() {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../../../src-tauri/tauri.conf.json")).expect("json");
         assert_eq!(
-            pubkey_from_config(include_str!("../../../src-tauri/tauri.conf.json")).as_deref(),
-            Ok(super::PUBKEY)
+            config
+                .pointer("/plugins/updater/pubkey")
+                .and_then(|v| v.as_str()),
+            Some(super::PUBKEY)
         );
     }
 
@@ -129,15 +121,5 @@ mod tests {
             std::env::remove_var("THELEMAIL_UPDATE_ENDPOINT");
             std::env::remove_var("THELEMAIL_UPDATE_PUBKEY");
         }
-    }
-
-    #[test]
-    fn a_missing_pubkey_in_the_config_is_refused() {
-        assert!(pubkey_from_config(r#"{"plugins":{"updater":{"pubkey":""}}}"#).is_err());
-        assert!(pubkey_from_config(r#"{}"#).is_err());
-        assert_eq!(
-            pubkey_from_config(r#"{"plugins":{"updater":{"pubkey":"abc"}}}"#).as_deref(),
-            Ok("abc")
-        );
     }
 }

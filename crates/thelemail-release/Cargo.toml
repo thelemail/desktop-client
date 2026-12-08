@@ -18,6 +18,11 @@ name = "sign-manifest"
 path = "src/sign_main.rs"
 required-features = ["sign"]
 
+[[bin]]
+name = "sign-update"
+path = "src/sign_update_main.rs"
+required-features = ["sign"]
+
 [dependencies]
 base64.workspace = true
 hex.workspace = true
