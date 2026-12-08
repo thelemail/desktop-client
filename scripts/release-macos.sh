@@ -43,8 +43,9 @@ signing_key="$TAURI_SIGNING_PRIVATE_KEY"
 signing_password="$TAURI_SIGNING_PRIVATE_KEY_PASSWORD"
 unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 
-version="$(cargo metadata --no-deps --format-version 1 --locked \
-	| python3 -c "import json,sys;print(next(p['version'] for p in json.load(sys.stdin)['packages'] if p['name']=='thelemail'))")"
+metadata="$(cargo metadata --no-deps --format-version 1 --locked)"
+version="$(python3 -c "import json,sys;print(next(p['version'] for p in json.load(sys.stdin)['packages'] if p['name']=='thelemail'))" <<<"$metadata")"
+target_dir="$(python3 -c "import json,sys;print(json.load(sys.stdin)['target_directory'])" <<<"$metadata")"
 out="target/release"
 dmg="$out/Thelemail_${version}_universal.dmg"
 updater="$out/Thelemail_${version}_universal.app.tar.gz"
@@ -68,7 +69,7 @@ if granted[key] != wanted[key]:
 ' "$entitlements"
 
 cargo build --locked --release -p thelemail-release --features sign --bins
-tools="${CARGO_TARGET_DIR:-target}/release"
+tools="$target_dir/release"
 
 app="$(cargo xtask app --release --universal --signed | tail -n 1)"
 [[ -d "$app" ]] || { echo "release-macos: no bundle at $app" >&2; exit 1; }
