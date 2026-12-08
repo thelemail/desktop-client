@@ -68,6 +68,8 @@ jobs:
 
       - run: cargo test --release -p thelemail-release
 
+      - name: Build the universal app bundle
+        run: cargo xtask app --universal
 
   windows:
     if: github.event_name != 'pull_request'

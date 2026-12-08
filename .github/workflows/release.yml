@@ -46,7 +46,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          configured="$(python3 -c "import json;print(json.load(open('src-tauri/tauri.conf.json'))['version'])")"
+          configured="$(python3 -c "import tomllib;print(tomllib.load(open('Cargo.toml','rb'))['workspace']['package']['version'])")"
           test "v${configured}" = "$TAG"
 
   verify:
@@ -73,9 +73,6 @@ jobs:
           fetch-depth: 0
           submodules: true
           persist-credentials: false
-
-      - name: Fetch the pinned web client tags
-        run: git -C web-client fetch --tags --force origin
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -166,94 +163,8 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  windows:
-    needs: [preflight, verify]
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: windows-2025
-    environment: release
-    outputs:
-      sums: ${{ steps.digests.outputs.sums }}
-    permissions:
-      contents: read
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Keep line endings as committed
-        run: git config --global core.autocrlf false
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          submodules: true
-          persist-credentials: false
-
-      - name: Fetch the pinned web client tags
-        run: git -C web-client fetch --tags --force origin
-
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version-file: web-client/.nvmrc
-
-      - run: corepack enable
-
-      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
-        with:
-          go-version-file: trust/go.mod
-          cache-dependency-path: trust/go.sum
-
-      - uses: ./.github/actions/private-modules
-        with:
-          token: ${{ secrets.TRUST_READ_TOKEN }}
-
-      - uses: ./.github/actions/fontawesome
-        with:
-          token: ${{ secrets.FONTAWESOME_NPM_AUTH_TOKEN }}
-
-      - name: Put MinGW in front for the trust library
-        run: |
-          set -euo pipefail
-          echo "/c/mingw64/bin" >> "$GITHUB_PATH"
-          echo "TRUST_MINGW_CC=gcc" >> "$GITHUB_ENV"
-
-      - uses: Swatinem/rust-cache@98c8021b550208e191a6a3145459bfc9fb29c4c0 # v2.8.0
-        with:
-          workspaces: . -> target
-
-      - name: Build OpenSSL with Strawberry Perl
-        run: |
-          set -euo pipefail
-          test -f /c/Strawberry/perl/bin/perl.exe
-          printf '%s\n' 'OPENSSL_SRC_PERL=C:\Strawberry\perl\bin\perl.exe' >> "$GITHUB_ENV"
-
-      - name: Build and sign the update
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: ./scripts/release-windows.sh
-
-      - name: Record the artifact digests
-        id: digests
-        run: |
-          set -euo pipefail
-          cd target/release/bundle/nsis
-          {
-            echo "sums<<EOF"
-            sha256sum Thelemail_*_x64-setup.exe Thelemail_*_x64-setup.exe.sig
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: windows
-          path: |
-            target/release/bundle/nsis/Thelemail_*_x64-setup.exe
-            target/release/bundle/nsis/Thelemail_*_x64-setup.exe.sig
-          if-no-files-found: error
-          retention-days: 1
-
   manifest:
-    needs: [macos, windows]
+    needs: macos
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     environment: release
@@ -271,20 +182,14 @@ jobs:
           name: macos
           path: built
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: windows
-          path: built
-
-      - name: Confirm the artifacts are the bytes the build jobs signed
+      - name: Confirm the artifacts are the bytes the build job signed
         env:
           MACOS_SUMS: ${{ needs.macos.outputs.sums }}
-          WINDOWS_SUMS: ${{ needs.windows.outputs.sums }}
         run: |
           set -euo pipefail
           cd built
-          test -n "$MACOS_SUMS" && test -n "$WINDOWS_SUMS"
-          printf '%s\n%s\n' "$MACOS_SUMS" "$WINDOWS_SUMS" | sed 's/ \*/  /' | sha256sum --strict -c -
+          test -n "$MACOS_SUMS"
+          printf '%s\n' "$MACOS_SUMS" | sed 's/ \*/  /' | sha256sum --strict -c -
 
       - uses: Swatinem/rust-cache@98c8021b550208e191a6a3145459bfc9fb29c4c0 # v2.8.0
         with:
@@ -304,7 +209,6 @@ jobs:
           set -euo pipefail
           version="${TAG#v}"
           updater="Thelemail_${version}_universal.app.tar.gz"
-          installer="Thelemail_${version}_x64-setup.exe"
           download="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
           digest() { sha256sum "built/$1" | cut -d' ' -f1; }
           size() { stat -c %s "built/$1"; }
@@ -315,14 +219,9 @@ jobs:
                 --rawfile macSignature "built/${updater}.sig" \
                 --arg macSha256 "$(digest "$updater")" \
                 --argjson macSize "$(size "$updater")" \
-                --arg windowsUrl "${download}/${installer}" \
-                --rawfile windowsSignature "built/${installer}.sig" \
-                --arg windowsSha256 "$(digest "$installer")" \
-                --argjson windowsSize "$(size "$installer")" \
                 '{version: $version, notes: $notes, pub_date: $pubDate, channel: "stable", platforms: {
                     "darwin-aarch64": {signature: ($macSignature | rtrimstr("\n")), url: $macUrl, sha256: $macSha256, size: $macSize},
-                    "darwin-x86_64": {signature: ($macSignature | rtrimstr("\n")), url: $macUrl, sha256: $macSha256, size: $macSize},
-                    "windows-x86_64": {signature: ($windowsSignature | rtrimstr("\n")), url: $windowsUrl, sha256: $windowsSha256, size: $windowsSize}
+                    "darwin-x86_64": {signature: ($macSignature | rtrimstr("\n")), url: $macUrl, sha256: $macSha256, size: $macSize}
                   }}' \
             > signed/latest.json
 
@@ -330,10 +229,10 @@ jobs:
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: tools/sign-manifest src-tauri/tauri.conf.json signed/latest.json
+        run: tools/sign-manifest signed/latest.json
 
       - name: Verify the manifest against the artifacts
-        run: tools/verify-update manifest src-tauri/tauri.conf.json signed/latest.json signed/latest.json.minisig built
+        run: tools/verify-update manifest signed/latest.json signed/latest.json.minisig built
 
       - name: Record the manifest digests
         id: digests
@@ -358,7 +257,7 @@ jobs:
           retention-days: 1
 
   publish:
-    needs: [macos, windows, manifest]
+    needs: [macos, manifest]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     permissions:
@@ -379,23 +278,17 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: windows
-          path: built
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
           name: manifest
           path: signed
 
       - name: Confirm the artifacts are the bytes the build jobs signed
         env:
           MACOS_SUMS: ${{ needs.macos.outputs.sums }}
-          WINDOWS_SUMS: ${{ needs.windows.outputs.sums }}
           MANIFEST_SUMS: ${{ needs.manifest.outputs.sums }}
         run: |
           set -euo pipefail
-          test -n "$MACOS_SUMS" && test -n "$WINDOWS_SUMS" && test -n "$MANIFEST_SUMS"
-          (cd built && printf '%s\n%s\n' "$MACOS_SUMS" "$WINDOWS_SUMS" | sed 's/ \*/  /' | sha256sum --strict -c -)
+          test -n "$MACOS_SUMS" && test -n "$MANIFEST_SUMS"
+          (cd built && printf '%s\n' "$MACOS_SUMS" | sed 's/ \*/  /' | sha256sum --strict -c -)
           (cd signed && printf '%s\n' "$MANIFEST_SUMS" | sha256sum --strict -c -)
 
       - name: Assemble the release artifacts
@@ -406,20 +299,18 @@ jobs:
           version="${TAG#v}"
           mkdir -p dist
           updater="Thelemail_${version}_universal.app.tar.gz"
-          installer="Thelemail_${version}_x64-setup.exe"
           cp "built/Thelemail_${version}_universal.dmg" dist/
           cp "built/${updater}" "built/${updater}.sig" dist/
-          cp "built/${installer}" "built/${installer}.sig" dist/
           cp signed/latest.json signed/latest.json.minisig dist/
           chmod +x signed/verify-update
-          signed/verify-update manifest src-tauri/tauri.conf.json dist/latest.json dist/latest.json.minisig dist
+          signed/verify-update manifest dist/latest.json dist/latest.json.minisig dist
           jq -n --arg tag "$TAG" --arg commit "$GITHUB_SHA" \
                 --arg webClient "$(cat web-client.version)" \
                 --arg webClientCommit "$(git -C web-client rev-parse HEAD)" \
-                '{tag: $tag, commit: $commit, webClient: $webClient, webClientCommit: $webClientCommit, arch: "universal", targets: ["darwin-aarch64", "darwin-x86_64", "windows-x86_64"]}' \
+                '{tag: $tag, commit: $commit, webClient: $webClient, webClientCommit: $webClientCommit, arch: "universal", targets: ["darwin-aarch64", "darwin-x86_64"]}' \
             > dist/release-metadata.json
           cd dist
-          shasum -a 256 ./*.dmg ./*.app.tar.gz ./*.app.tar.gz.sig ./*-setup.exe ./*-setup.exe.sig latest.json latest.json.minisig release-metadata.json > SHA256SUMS
+          shasum -a 256 ./*.dmg ./*.app.tar.gz ./*.app.tar.gz.sig latest.json latest.json.minisig release-metadata.json > SHA256SUMS
           sort -k2 -o SHA256SUMS SHA256SUMS
           cat SHA256SUMS
 
@@ -438,7 +329,6 @@ jobs:
           subject-path: |
             dist/*.dmg
             dist/*.app.tar.gz
-            dist/*-setup.exe
             dist/latest.json
             dist/latest.json.minisig
             dist/release-metadata.json
@@ -464,13 +354,11 @@ jobs:
           set -euo pipefail
           {
             printf 'Source commit: `%s`\n\n' "$GITHUB_SHA"
-            printf 'UI from web-client `%s`.\n\n' "$(cat web-client.version)"
-            printf 'macOS: Apple Silicon build, signed with Developer ID and notarized by Apple.\n'
-            printf 'Windows: x64 installer. It is not Authenticode-signed yet, so SmartScreen asks before the first run.\n\n'
+            printf 'Design tokens and messages from web-client `%s`.\n\n' "$(cat web-client.version)"
+            printf 'macOS: universal build for Apple silicon and Intel, signed with Developer ID and notarized by Apple.\n\n'
             printf 'Verify before installing:\n\n'
             printf '    shasum -a 256 -c SHA256SUMS\n'
             printf '    spctl --assess --type open --context context:primary-signature -v Thelemail_*.dmg\n'
-            printf '    Get-FileHash -Algorithm SHA256 Thelemail_*_x64-setup.exe\n'
           } > dist/notes.md
           gh release create "$TAG" \
             --verify-tag \
@@ -479,8 +367,6 @@ jobs:
             dist/*.dmg \
             dist/*.app.tar.gz \
             dist/*.app.tar.gz.sig \
-            dist/*-setup.exe \
-            dist/*-setup.exe.sig \
             dist/latest.json \
             dist/latest.json.minisig \
             dist/release-metadata.json \
