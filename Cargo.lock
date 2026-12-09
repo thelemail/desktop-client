@@ -11960,8 +11960,12 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 name = "xtask"
 version = "0.25.0"
 dependencies = [
+ "dataview",
+ "hex",
+ "pelite",
  "plist",
  "serde_json",
+ "sha2 0.10.9",
 ]
 
 [[package]]
