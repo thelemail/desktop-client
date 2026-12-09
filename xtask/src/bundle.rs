@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -5,10 +6,15 @@ const ICON_SOURCE: &str = "app/macos/AppIcon.icon";
 const ICON_FALLBACK: &str = "app/macos/AppIcon.icns";
 const NAME: &str = "Thelemail";
 const EXECUTABLE: &str = "thelemail";
+const HELPER: &str = "thelemail-preview";
 const MINIMUM_MACOS: &str = "13.0";
 const LOCALIZATIONS: [&str; 4] = ["en", "de", "fr", "pt-PT"];
+const UNIVERSAL: [&str; 2] = ["aarch64-apple-darwin", "x86_64-apple-darwin"];
+const ARCHITECTURES: [&str; 2] = ["arm64", "x86_64"];
+const TESTKIT_MARKER: &[u8] = b"ThelemailTestkit";
 
 const ENTITLEMENTS: &str = "app/macos/thelemail.entitlements";
+const HELPER_ENTITLEMENTS: &str = "app/macos/preview.entitlements";
 const RELEASE_IDENTIFIER: &str = "com.thelemail.desktop";
 
 pub struct Signing {
@@ -50,10 +56,99 @@ impl Profile {
     }
 }
 
-pub fn run(root: &Path, profile: Profile, signing: Option<Signing>) -> Result<PathBuf, String> {
-    let release = profile == Profile::Release;
+pub struct Options {
+    pub profile: Profile,
+    pub universal: bool,
+    pub signing: Option<Signing>,
+}
+
+pub fn run(root: &Path, options: Options) -> Result<PathBuf, String> {
+    let Options {
+        profile,
+        universal,
+        signing,
+    } = options;
+    let targets: Vec<Option<&str>> = if universal {
+        UNIVERSAL.iter().copied().map(Some).collect()
+    } else {
+        vec![None]
+    };
+    for target in &targets {
+        build(root, profile, *target)?;
+    }
+    let target_dir = std::env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("target"));
+    let built = |target: Option<&str>, name: &str| match target {
+        Some(triple) => target_dir.join(triple).join(profile.dir()).join(name),
+        None => target_dir.join(profile.dir()).join(name),
+    };
+    let out = if universal {
+        target_dir
+            .join("universal-apple-darwin")
+            .join(profile.dir())
+    } else {
+        target_dir.join(profile.dir())
+    };
+    let app = out.join(format!("{NAME}.app"));
+    if app.exists() {
+        std::fs::remove_dir_all(&app).map_err(|e| format!("removing {}: {e}", app.display()))?;
+    }
+    let contents = app.join("Contents");
+    let macos = contents.join("MacOS");
+    let resources = contents.join("Resources");
+    for dir in [&macos, &resources] {
+        std::fs::create_dir_all(dir).map_err(|e| format!("creating {}: {e}", dir.display()))?;
+    }
+    for name in [EXECUTABLE, HELPER] {
+        let inputs: Vec<PathBuf> = targets.iter().map(|t| built(*t, name)).collect();
+        let binary = macos.join(name);
+        if universal {
+            lipo(&inputs, &binary)?;
+        } else {
+            copy(&inputs[0], &binary)?;
+        }
+        check_binary(&binary, universal)?;
+    }
+    compile_icon(root, &resources)?;
+    copy(&root.join(ICON_FALLBACK), &resources.join("AppIcon.icns"))?;
+    let identifier = if profile == Profile::Release || signing.is_some() {
+        RELEASE_IDENTIFIER
+    } else {
+        "com.thelemail.desktop.dev"
+    };
+    std::fs::write(contents.join("Info.plist"), info_plist(identifier))
+        .map_err(|e| format!("writing Info.plist: {e}"))?;
+    if let Some(signing) = &signing {
+        copy(
+            &signing.profile,
+            &contents.join("embedded.provisionprofile"),
+        )?;
+    }
+    let identity = signing.as_ref().map(|s| s.identity.as_str());
+    let helper = macos.join(HELPER);
+    sign(
+        &helper,
+        identity,
+        Some(&root.join(HELPER_ENTITLEMENTS)),
+        true,
+    )?;
+    let entitlements = signing.as_ref().map(|_| root.join(ENTITLEMENTS));
+    sign(&app, identity, entitlements.as_deref(), signing.is_some())?;
+    check_entitlements(&helper, Some(&root.join(HELPER_ENTITLEMENTS)))?;
+    check_entitlements(&app, entitlements.as_deref())?;
+    Ok(app)
+}
+
+fn build(root: &Path, profile: Profile, target: Option<&str>) -> Result<(), String> {
     let mut build = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into()));
-    build.current_dir(root).args(["build", "-p", EXECUTABLE]);
+    build
+        .current_dir(root)
+        .env("MACOSX_DEPLOYMENT_TARGET", MINIMUM_MACOS)
+        .args(["build", "--locked", "-p", EXECUTABLE, "-p", HELPER]);
+    if let Some(target) = target {
+        build.args(["--target", target]);
+    }
     match profile {
         Profile::Debug => {}
         Profile::Release => {
@@ -65,56 +160,129 @@ pub fn run(root: &Path, profile: Profile, signing: Option<Signing>) -> Result<Pa
     }
     let status = build.status().map_err(|e| format!("running cargo: {e}"))?;
     if !status.success() {
-        return Err(format!("building {EXECUTABLE} failed"));
+        return Err(format!(
+            "building {EXECUTABLE} for {} failed",
+            target.unwrap_or("the host")
+        ));
     }
-    let profile = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| root.join("target"))
-        .join(profile.dir());
-    let app = profile.join(format!("{NAME}.app"));
-    if app.exists() {
-        std::fs::remove_dir_all(&app).map_err(|e| format!("removing {}: {e}", app.display()))?;
+    Ok(())
+}
+
+fn lipo(inputs: &[PathBuf], output: &Path) -> Result<(), String> {
+    let status = Command::new("lipo")
+        .arg("-create")
+        .arg("-output")
+        .arg(output)
+        .args(inputs)
+        .status()
+        .map_err(|e| format!("running lipo: {e}"))?;
+    if !status.success() {
+        return Err(format!("lipo for {} failed", output.display()));
     }
-    let contents = app.join("Contents");
-    let macos = contents.join("MacOS");
-    let resources = contents.join("Resources");
-    for dir in [&macos, &resources] {
-        std::fs::create_dir_all(dir).map_err(|e| format!("creating {}: {e}", dir.display()))?;
+    Ok(())
+}
+
+fn check_binary(binary: &Path, universal: bool) -> Result<(), String> {
+    let bytes = std::fs::read(binary).map_err(|e| format!("reading {}: {e}", binary.display()))?;
+    if carries_testkit(&bytes) {
+        return Err(format!("{} carries the trust testkit", binary.display()));
     }
-    copy(&profile.join(EXECUTABLE), &macos.join(EXECUTABLE))?;
-    compile_icon(root, &resources)?;
-    copy(&root.join(ICON_FALLBACK), &resources.join("AppIcon.icns"))?;
-    let identifier = if release || signing.is_some() {
-        RELEASE_IDENTIFIER
-    } else {
-        "com.thelemail.desktop.dev"
-    };
-    std::fs::write(contents.join("Info.plist"), info_plist(identifier))
-        .map_err(|e| format!("writing Info.plist: {e}"))?;
+    if !universal {
+        return Ok(());
+    }
+    let output = Command::new("lipo")
+        .arg("-archs")
+        .arg(binary)
+        .output()
+        .map_err(|e| format!("running lipo: {e}"))?;
+    let archs = String::from_utf8_lossy(&output.stdout);
+    if !output.status.success() || !has_every_architecture(&archs) {
+        return Err(format!(
+            "{} is not universal ({})",
+            binary.display(),
+            archs.trim()
+        ));
+    }
+    Ok(())
+}
+
+fn carries_testkit(bytes: &[u8]) -> bool {
+    bytes
+        .windows(TESTKIT_MARKER.len())
+        .any(|window| window == TESTKIT_MARKER)
+}
+
+fn has_every_architecture(archs: &str) -> bool {
+    let present: BTreeSet<&str> = archs.split_whitespace().collect();
+    ARCHITECTURES.iter().all(|arch| present.contains(arch))
+}
+
+fn sign(
+    path: &Path,
+    identity: Option<&str>,
+    entitlements: Option<&Path>,
+    hardened: bool,
+) -> Result<(), String> {
     let mut sign = Command::new("codesign");
     sign.arg("--force");
-    match &signing {
-        Some(signing) => {
-            copy(
-                &signing.profile,
-                &contents.join("embedded.provisionprofile"),
-            )?;
-            sign.args(["--options", "runtime", "--entitlements"])
-                .arg(root.join(ENTITLEMENTS))
-                .args(["--sign", &signing.identity]);
+    if hardened {
+        sign.args(["--options", "runtime"]);
+    }
+    if let Some(entitlements) = entitlements {
+        sign.arg("--entitlements").arg(entitlements);
+    }
+    match identity {
+        Some(identity) => {
+            sign.args(["--timestamp", "--sign", identity]);
         }
         None => {
             sign.args(["--sign", "-"]);
         }
     }
     let status = sign
-        .arg(&app)
+        .arg(path)
         .status()
         .map_err(|e| format!("running codesign: {e}"))?;
     if !status.success() {
-        return Err(format!("signing {NAME}.app failed"));
+        return Err(format!("signing {} failed", path.display()));
     }
-    Ok(app)
+    Ok(())
+}
+
+fn check_entitlements(path: &Path, expected: Option<&Path>) -> Result<(), String> {
+    let output = Command::new("codesign")
+        .args(["--display", "--entitlements", "-", "--xml"])
+        .arg(path)
+        .output()
+        .map_err(|e| format!("running codesign: {e}"))?;
+    if !output.status.success() {
+        return Err(format!(
+            "reading the entitlements of {} failed",
+            path.display()
+        ));
+    }
+    let signed = if output.stdout.iter().all(u8::is_ascii_whitespace) {
+        plist::Dictionary::new()
+    } else {
+        plist::from_bytes(&output.stdout)
+            .map_err(|e| format!("the entitlements of {} do not parse: {e}", path.display()))?
+    };
+    let wanted = match expected {
+        Some(file) => {
+            plist::from_file(file).map_err(|e| format!("{} does not parse: {e}", file.display()))?
+        }
+        None => plist::Dictionary::new(),
+    };
+    if signed != wanted {
+        let keys = |d: &plist::Dictionary| d.keys().cloned().collect::<Vec<_>>().join(", ");
+        return Err(format!(
+            "{} is signed with [{}], expected [{}]",
+            path.display(),
+            keys(&signed),
+            keys(&wanted)
+        ));
+    }
+    Ok(())
 }
 
 fn copy(from: &Path, to: &Path) -> Result<(), String> {
@@ -218,5 +386,41 @@ mod tests {
         assert!(plist.contains("<key>CFBundleIconName</key>\n\t<string>AppIcon</string>"));
         assert!(plist.contains("<string>com.thelemail.desktop.dev</string>"));
         assert!(plist.contains("\t\t<string>pt-PT</string>\n\t</array>"));
+    }
+
+    #[test]
+    fn the_release_plist_is_what_the_updaters_check() {
+        let info: plist::Dictionary =
+            plist::from_bytes(info_plist(RELEASE_IDENTIFIER).as_bytes()).expect("plist");
+        let field = |key: &str| info.get(key).and_then(plist::Value::as_string);
+        assert_eq!(field("CFBundleIdentifier"), Some("com.thelemail.desktop"));
+        assert_eq!(field("CFBundleExecutable"), Some(EXECUTABLE));
+        assert_eq!(
+            field("CFBundleShortVersionString"),
+            Some(env!("CARGO_PKG_VERSION"))
+        );
+        assert_eq!(field("LSMinimumSystemVersion"), Some("13.0"));
+        let localizations: Vec<&str> = info
+            .get("CFBundleLocalizations")
+            .and_then(plist::Value::as_array)
+            .expect("localizations")
+            .iter()
+            .filter_map(plist::Value::as_string)
+            .collect();
+        assert_eq!(localizations, ["en", "de", "fr", "pt-PT"]);
+    }
+
+    #[test]
+    fn a_binary_is_universal_only_with_both_architectures() {
+        assert!(has_every_architecture("x86_64 arm64\n"));
+        assert!(!has_every_architecture("arm64\n"));
+        assert!(!has_every_architecture("arm64e x86_64h"));
+        assert!(!has_every_architecture(""));
+    }
+
+    #[test]
+    fn the_testkit_marker_is_found_anywhere_in_a_binary() {
+        assert!(carries_testkit(b"\0\0_ThelemailTestkitKeys\0"));
+        assert!(!carries_testkit(b"\0\0_ThelemailTrust\0ThelemailTest\0"));
     }
 }

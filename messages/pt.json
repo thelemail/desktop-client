@@ -179,5 +179,8 @@
 	"desktop_open_link_invalid": "Esta não é uma ligação de convite ou de confirmação da Thelemail.",
 	"desktop_open_link_button": "Abrir ligação",
 	"desktop_webauthn_unavailable": "As chaves de segurança e as chaves de acesso não estão disponíveis nesta cópia do Thelemail. Escolha outra forma de iniciar sessão.",
-	"desktop_chooser_manage": "Gerir"
+	"desktop_chooser_manage": "Gerir",
+	"desktop_startup_opening": "A abrir o seu correio…",
+	"desktop_startup_checking": "A verificar a sua conta…",
+	"desktop_startup_slow": "Está a demorar mais do que o habitual. Verifique a sua ligação."
 }

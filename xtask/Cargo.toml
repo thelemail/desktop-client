@@ -7,4 +7,5 @@ license.workspace = true
 publish = false
 
 [dependencies]
+plist = "1.10"
 serde_json.workspace = true

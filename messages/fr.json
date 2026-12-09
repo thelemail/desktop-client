@@ -179,5 +179,8 @@
   "desktop_open_link_invalid": "Ce n’est pas un lien d’invitation ou de confirmation Thelemail.",
   "desktop_open_link_button": "Ouvrir le lien",
   "desktop_webauthn_unavailable": "Les clés de sécurité et les clés d’accès ne sont pas disponibles dans cette copie de Thelemail. Choisissez une autre méthode de connexion.",
-  "desktop_chooser_manage": "Gérer"
+  "desktop_chooser_manage": "Gérer",
+  "desktop_startup_opening": "Ouverture de vos e-mails…",
+  "desktop_startup_checking": "Vérification de votre compte…",
+  "desktop_startup_slow": "Cela prend plus de temps que d’habitude. Vérifiez votre connexion."
 }

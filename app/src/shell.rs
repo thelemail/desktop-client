@@ -4,8 +4,9 @@ use gpui_kit::{
     Subscription, Window, div,
 };
 use thelemail_core::confirmations::Kind;
-use thelemail_ui::brand::Mark;
+use thelemail_i18n::m;
 use thelemail_ui::overlay::AccountTransition;
+use thelemail_ui::splash::Splash;
 
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
@@ -307,10 +308,11 @@ impl Render for Shell {
             return root.child(brand);
         }
         let theme = *cx.tokens();
-        let (phase, prompt, transition) = {
+        let (phase, slow, prompt, transition) = {
             let gate = self.gate.read(cx);
             (
                 gate.phase(),
+                gate.slow(),
                 gate.scope_prompt().map(str::to_string),
                 gate.transition(),
             )
@@ -382,7 +384,7 @@ impl Render for Shell {
         }
         let body: AnyElement = if phase != Phase::Open {
             self.chooser = None;
-            splash().into_any_element()
+            splash(phase, slow, theme).into_any_element()
         } else if let Route::Auth(AuthPage::Login(entry)) = &route {
             self.chooser = None;
             let login = match &self.login {
@@ -607,11 +609,12 @@ fn confirm_page(route: &Route) -> Option<(Kind, Option<String>)> {
     }
 }
 
-fn splash() -> impl IntoElement {
-    div()
-        .size_full()
-        .flex()
-        .items_center()
-        .justify_center()
-        .child(Mark::new("splash-mark").size(40.0))
+fn splash(phase: Phase, slow: bool, theme: Theme) -> impl IntoElement {
+    let status = match phase {
+        Phase::Checking => m::desktop_startup_checking(),
+        Phase::Starting | Phase::Open => m::desktop_startup_opening(),
+    };
+    Splash::new("splash", status)
+        .note(slow.then(m::desktop_startup_slow))
+        .theme(theme)
 }

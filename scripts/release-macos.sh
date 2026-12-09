@@ -20,6 +20,14 @@ staple() {
 	return 1
 }
 
+notarize() {
+	xcrun notarytool submit "$1" \
+		--key "$APPLE_API_KEY_PATH" \
+		--key-id "$APPLE_API_KEY_ID" \
+		--issuer "$APPLE_API_ISSUER" \
+		--wait
+}
+
 require APPLE_SIGNING_IDENTITY
 require APPLE_TEAM_ID
 require APPLE_API_KEY_PATH
@@ -28,19 +36,20 @@ require APPLE_API_ISSUER
 require TAURI_SIGNING_PRIVATE_KEY
 require TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 require APPLE_PROVISIONING_PROFILE_PATH
+[[ "$APPLE_TEAM_ID" =~ ^[A-Z0-9]{10}$ ]] \
+	|| { echo "release-macos: APPLE_TEAM_ID is not a team id" >&2; exit 1; }
 export APPLE_TEAM_ID
 signing_key="$TAURI_SIGNING_PRIVATE_KEY"
 signing_password="$TAURI_SIGNING_PRIVATE_KEY_PASSWORD"
 unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 
-app="target/universal-apple-darwin/release/bundle/macos/Thelemail.app"
-version="$(python3 -c "import json;print(json.load(open('src-tauri/tauri.conf.json'))['version'])")"
-dmg="target/release/Thelemail_${version}_universal.dmg"
-updater="target/release/Thelemail_${version}_universal.app.tar.gz"
-app_zip="target/release/Thelemail_${version}_universal.app.zip"
-
-python3 -c "import json,sys;sys.exit(0 if json.load(open('src-tauri/tauri.conf.json'))['plugins']['updater']['pubkey'].strip() else 1)" \
-	|| { echo "release-macos: plugins.updater.pubkey is empty in tauri.conf.json" >&2; exit 1; }
+metadata="$(cargo metadata --no-deps --format-version 1 --locked)"
+version="$(python3 -c "import json,sys;print(next(p['version'] for p in json.load(sys.stdin)['packages'] if p['name']=='thelemail'))" <<<"$metadata")"
+target_dir="$(python3 -c "import json,sys;print(json.load(sys.stdin)['target_directory'])" <<<"$metadata")"
+out="target/release"
+dmg="$out/Thelemail_${version}_universal.dmg"
+updater="$out/Thelemail_${version}_universal.app.tar.gz"
+app_zip="$out/Thelemail_${version}_universal.app.zip"
 
 [[ -f "$APPLE_API_KEY_PATH" ]] || { echo "release-macos: no key at $APPLE_API_KEY_PATH" >&2; exit 1; }
 
@@ -59,39 +68,41 @@ if granted[key] != wanted[key]:
     sys.exit("release-macos: the provisioning profile is for " + granted[key] + ", not " + wanted[key])
 ' "$entitlements"
 
-THELEMAIL_RELEASE=1 node scripts/build-frontend.mjs
-npx --yes "@tauri-apps/cli@${TAURI_CLI_VERSION:-2.12.4}" build --target universal-apple-darwin
+cargo build --locked --release -p thelemail-release --features sign --bins
+tools="$target_dir/release"
 
-binary="$app/Contents/MacOS/thelemail-desktop"
-archs="$(lipo -archs "$binary")"
-[[ "$archs" == *arm64* && "$archs" == *x86_64* ]] \
-	|| { echo "release-macos: $binary is not universal ($archs)" >&2; exit 1; }
-if grep -qa ThelemailTestkit "$binary"; then
-	echo "release-macos: the binary carries the trust testkit" >&2
-	exit 1
-fi
+app="$(cargo xtask app --release --universal --signed | tail -n 1)"
+[[ -d "$app" ]] || { echo "release-macos: no bundle at $app" >&2; exit 1; }
 
-mkdir -p target/release
-cp "$APPLE_PROVISIONING_PROFILE_PATH" "$app/Contents/embedded.provisionprofile"
-codesign --force --options runtime --timestamp \
-	--entitlements "$entitlements" \
-	--sign "$APPLE_SIGNING_IDENTITY" \
-	"$app"
-
-codesign --verify --strict --verbose=2 "$app"
+codesign --verify --deep --strict --verbose=2 "$app"
+certificates="$(mktemp -d)"
+codesign -d --extract-certificates="$certificates/certificate" "$app"
+security cms -D -i "$app/Contents/embedded.provisionprofile" | python3 -c '
+import plistlib, sys
+profile = plistlib.loads(sys.stdin.buffer.read())
+leaf = open(sys.argv[1], "rb").read()
+if leaf not in profile["DeveloperCertificates"]:
+    sys.exit("release-macos: the provisioning profile was not issued for the certificate that signed the app")
+' "$certificates/certificate0"
+rm -rf "$certificates"
+requirement="=anchor apple generic and identifier \"com.thelemail.desktop\" and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = \"$APPLE_TEAM_ID\""
+codesign --verify --deep --strict -R "$requirement" "$app" \
+	|| { echo "release-macos: $app does not meet the updater's code requirement" >&2; exit 1; }
 signed="$(codesign -d --entitlements - --xml "$app")"
 for domain in "webcredentials:thelemail.com" "applinks:app.thelemail.com"; do
 	grep -q "$domain" <<<"$signed" \
 		|| { echo "release-macos: $app is not signed with $domain" >&2; exit 1; }
 done
+for binary in "$app/Contents/MacOS/thelemail" "$app/Contents/MacOS/thelemail-preview"; do
+	details="$(codesign -d --verbose=2 "$binary" 2>&1)"
+	grep -q 'flags=.*runtime' <<<"$details" \
+		|| { echo "release-macos: $binary is not signed with the hardened runtime" >&2; exit 1; }
+done
 
+mkdir -p "$out"
 rm -f "$app_zip"
 ditto -c -k --keepParent "$app" "$app_zip"
-xcrun notarytool submit "$app_zip" \
-	--key "$APPLE_API_KEY_PATH" \
-	--key-id "$APPLE_API_KEY_ID" \
-	--issuer "$APPLE_API_ISSUER" \
-	--wait
+notarize "$app_zip"
 rm -f "$app_zip"
 staple "$app"
 spctl --assess --type execute -vv "$app"
@@ -104,22 +115,15 @@ hdiutil create -volname Thelemail -srcfolder "$staging" -ov -format UDZO "$dmg"
 rm -rf "$staging"
 
 codesign --force --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$dmg"
-
-xcrun notarytool submit "$dmg" \
-	--key "$APPLE_API_KEY_PATH" \
-	--key-id "$APPLE_API_KEY_ID" \
-	--issuer "$APPLE_API_ISSUER" \
-	--wait
-
+notarize "$dmg"
 staple "$dmg"
 spctl --assess --type open --context context:primary-signature -vv "$dmg"
 
 rm -f "$updater" "$updater.sig"
 COPYFILE_DISABLE=1 tar -C "$(dirname "$app")" -czf "$updater" "$(basename "$app")"
 TAURI_SIGNING_PRIVATE_KEY="$signing_key" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$signing_password" \
-	npx --yes "@tauri-apps/cli@${TAURI_CLI_VERSION:-2.12.4}" signer sign "$updater"
-cargo run --quiet --release -p thelemail-release --bin verify-update -- \
-	src-tauri/tauri.conf.json "$updater" "$updater.sig"
+	"$tools/sign-update" "$updater"
+"$tools/verify-update" "$updater" "$updater.sig"
 
 shasum -a 256 "$dmg" | tee "$dmg.sha256"
 echo "release-macos: $dmg"

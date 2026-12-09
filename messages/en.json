@@ -179,5 +179,8 @@
 	"desktop_open_link_invalid": "This isn’t a Thelemail invitation or confirmation link.",
 	"desktop_open_link_button": "Open link",
 	"desktop_webauthn_unavailable": "Security keys and passkeys aren’t available in this copy of Thelemail. Choose another way to sign in.",
-	"desktop_chooser_manage": "Manage"
+	"desktop_chooser_manage": "Manage",
+	"desktop_startup_opening": "Opening your mail…",
+	"desktop_startup_checking": "Checking your account…",
+	"desktop_startup_slow": "This is taking longer than usual. Check your connection."
 }

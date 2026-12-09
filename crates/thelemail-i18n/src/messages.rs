@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4052;
+pub const KEY_COUNT: usize = 4055;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11812,6 +11812,30 @@ pub fn desktop_spell_no_guesses() -> &'static str {
         Locale::De => "Keine Vorschläge",
         Locale::Fr => "Aucune suggestion",
         Locale::Pt => "Sem sugestões",
+    }
+}
+pub fn desktop_startup_checking() -> &'static str {
+    match locale() {
+        Locale::En => "Checking your account…",
+        Locale::De => "Ihr Konto wird geprüft…",
+        Locale::Fr => "Vérification de votre compte…",
+        Locale::Pt => "A verificar a sua conta…",
+    }
+}
+pub fn desktop_startup_opening() -> &'static str {
+    match locale() {
+        Locale::En => "Opening your mail…",
+        Locale::De => "Ihre E-Mails werden geöffnet…",
+        Locale::Fr => "Ouverture de vos e-mails…",
+        Locale::Pt => "A abrir o seu correio…",
+    }
+}
+pub fn desktop_startup_slow() -> &'static str {
+    match locale() {
+        Locale::En => "This is taking longer than usual. Check your connection.",
+        Locale::De => "Das dauert länger als üblich. Prüfen Sie Ihre Verbindung.",
+        Locale::Fr => "Cela prend plus de temps que d’habitude. Vérifiez votre connexion.",
+        Locale::Pt => "Está a demorar mais do que o habitual. Verifique a sua ligação.",
     }
 }
 pub fn desktop_tofu_post_quantum_lost() -> &'static str {

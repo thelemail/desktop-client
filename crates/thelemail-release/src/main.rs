@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::process::ExitCode;
 
-use thelemail_release::manifest;
+use thelemail_release::{PUBKEY, manifest};
 
 fn read(path: &str) -> Result<Vec<u8>, String> {
     std::fs::read(path).map_err(|e| format!("{path}: {e}"))
@@ -11,20 +11,13 @@ fn text(path: &str) -> Result<String, String> {
     String::from_utf8(read(path)?).map_err(|_| format!("{path} is not text"))
 }
 
-fn artefact(config: &str, archive: &str, signature: &str) -> Result<String, String> {
-    let pubkey = thelemail_release::pubkey_from_config(&text(config)?)?;
-    thelemail_release::verify(&pubkey, &read(archive)?, &text(signature)?)?;
+fn artefact(archive: &str, signature: &str) -> Result<String, String> {
+    thelemail_release::verify(PUBKEY, &read(archive)?, &text(signature)?)?;
     Ok("signature matches the pinned key".to_owned())
 }
 
-fn release_manifest(
-    config: &str,
-    body: &str,
-    signature: &str,
-    dir: &str,
-) -> Result<String, String> {
-    let pubkey = thelemail_release::pubkey_from_config(&text(config)?)?;
-    let verified = manifest::verify_manifest(&pubkey, &read(body)?, &text(signature)?)
+fn release_manifest(body: &str, signature: &str, dir: &str) -> Result<String, String> {
+    let verified = manifest::verify_manifest(PUBKEY, &read(body)?, &text(signature)?)
         .map_err(|e| e.to_string())?;
     for (target, platform) in &verified.manifest.platforms {
         if !platform.url.starts_with("https://github.com/") {
@@ -42,7 +35,7 @@ fn release_manifest(
                 "{target}: {name} does not match its size and digest"
             ));
         }
-        thelemail_release::verify(&pubkey, &bytes, &platform.signature)
+        thelemail_release::verify(PUBKEY, &bytes, &platform.signature)
             .map_err(|e| format!("{target}: {e}"))?;
     }
     Ok(format!(
@@ -55,11 +48,11 @@ fn release_manifest(
 fn run() -> Result<String, String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.as_slice() {
-        [mode, config, body, signature, dir] if mode == "manifest" => {
-            release_manifest(config, body, signature, dir)
+        [mode, body, signature, dir] if mode == "manifest" => {
+            release_manifest(body, signature, dir)
         }
-        [config, archive, signature] => artefact(config, archive, signature),
-        _ => Err("usage: verify-update <tauri.conf.json> <archive> <archive.sig>\n       verify-update manifest <tauri.conf.json> <latest.json> <latest.json.minisig> <dir>".to_owned()),
+        [archive, signature] => artefact(archive, signature),
+        _ => Err("usage: verify-update <archive> <archive.sig>\n       verify-update manifest <latest.json> <latest.json.minisig> <dir>".to_owned()),
     }
 }
 

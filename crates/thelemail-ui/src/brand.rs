@@ -8,17 +8,23 @@ use crate::tokens::{ColorToken, FONT_SANS};
 
 const LOGO_MARK: &str = "brand/logo-mark.svg";
 const LOGO_TYPE: &str = "brand/logo-type.svg";
-const MARK: &str = "brand/mark.svg";
+const SYMBOL: &str = "brand/symbol.svg";
+const SYMBOL_SMALL: &str = "brand/symbol-small.svg";
 
-const FILES: [(&str, &[u8]); 3] = [
+const FILES: [(&str, &[u8]); 4] = [
     (LOGO_MARK, include_bytes!("../assets/brand/logo-mark.svg")),
     (LOGO_TYPE, include_bytes!("../assets/brand/logo-type.svg")),
-    (MARK, include_bytes!("../assets/brand/mark.svg")),
+    (SYMBOL, include_bytes!("../assets/brand/symbol.svg")),
+    (
+        SYMBOL_SMALL,
+        include_bytes!("../assets/brand/symbol-small.svg"),
+    ),
 ];
 
 const LOGO_ASPECT: f32 = 869.2 / 100.0;
 const LOGO_HEIGHT: f32 = 16.0;
-const MARK_ASPECT: f32 = 176.0 / 118.0;
+const SYMBOL_ASPECT: f32 = 120.0 / 100.0;
+const SYMBOL_SMALL_BELOW: f32 = 24.0;
 const MARK_SIZE: f32 = 32.0;
 const NAME: &str = "Thelemail";
 const WORDMARK_SIZE: f32 = 13.5;
@@ -98,6 +104,14 @@ impl RenderOnce for Logo {
     }
 }
 
+fn symbol(size: f32) -> (&'static str, f32) {
+    if size < SYMBOL_SMALL_BELOW {
+        (SYMBOL_SMALL, 1.0)
+    } else {
+        (SYMBOL, SYMBOL_ASPECT)
+    }
+}
+
 #[derive(IntoElement)]
 pub struct Mark {
     id: ElementId,
@@ -111,7 +125,7 @@ impl Mark {
         Self {
             id: id.into(),
             size: MARK_SIZE,
-            color: ColorToken::FgStrong,
+            color: ColorToken::LogoMark,
             theme: None,
         }
     }
@@ -135,13 +149,14 @@ impl Mark {
 impl RenderOnce for Mark {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
+        let (path, aspect) = symbol(self.size);
         svg()
-            .path(MARK)
+            .path(path)
             .id(self.id)
             .role(Role::Image)
             .aria_label(NAME)
             .flex_none()
-            .w(px(self.size * MARK_ASPECT))
+            .w(px(self.size * aspect))
             .h(px(self.size))
             .text_color(theme.color(self.color))
     }
@@ -226,6 +241,14 @@ mod tests {
             assert!(bytes.starts_with(b"<svg"), "{path}");
         }
         assert!(asset("brand/missing.svg").is_none());
+    }
+
+    #[test]
+    fn the_small_drawing_is_used_below_24px_and_the_master_from_24px() {
+        assert_eq!(symbol(16.0), (SYMBOL_SMALL, 1.0));
+        assert_eq!(symbol(23.0), (SYMBOL_SMALL, 1.0));
+        assert_eq!(symbol(24.0), (SYMBOL, SYMBOL_ASPECT));
+        assert_eq!(symbol(48.0), (SYMBOL, SYMBOL_ASPECT));
     }
 
     #[test]

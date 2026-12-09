@@ -28,6 +28,7 @@ pub mod settings;
 pub mod shape;
 pub mod skeleton;
 pub mod spinner;
+pub mod splash;
 pub mod split;
 pub mod squircle;
 pub mod state;
