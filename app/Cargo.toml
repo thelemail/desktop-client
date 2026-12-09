@@ -18,6 +18,9 @@ devroot = ["thelemail-core/devroot"]
 list-bench = []
 editor-bench = []
 
+[build-dependencies]
+winresource.workspace = true
+
 [dependencies]
 anyhow.workspace = true
 async-channel.workspace = true
