@@ -1,0 +1,17 @@
+name: nsis
+description: Install the pinned NSIS build the Windows installer is compiled with
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        archive="$RUNNER_TEMP/nsis-3.13.zip"
+        curl --fail --silent --show-error --location --output "$archive" \
+          https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.13/nsis-3.13.zip
+        echo "ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8  $archive" | sha256sum --strict -c -
+        7z x -y -o"$RUNNER_TEMP" "$archive" > /dev/null
+        makensis="$(cygpath -w "$RUNNER_TEMP/nsis-3.13/makensis.exe")"
+        "$makensis" -VERSION
+        echo "MAKENSIS=$makensis" >> "$GITHUB_ENV"
