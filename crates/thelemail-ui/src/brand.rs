@@ -15,7 +15,10 @@ const FILES: [(&str, &[u8]); 4] = [
     (LOGO_MARK, include_bytes!("../assets/brand/logo-mark.svg")),
     (LOGO_TYPE, include_bytes!("../assets/brand/logo-type.svg")),
     (SYMBOL, include_bytes!("../assets/brand/symbol.svg")),
-    (SYMBOL_SMALL, include_bytes!("../assets/brand/symbol-small.svg")),
+    (
+        SYMBOL_SMALL,
+        include_bytes!("../assets/brand/symbol-small.svg"),
+    ),
 ];
 
 const LOGO_ASPECT: f32 = 869.2 / 100.0;

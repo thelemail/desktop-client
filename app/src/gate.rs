@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 use std::future::Future;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use gpui_kit::{App, AppContext, Context, Entity, Global, Subscription, Task};
 use thelemail_core::guard::{self, Outcome};
@@ -15,6 +15,12 @@ use crate::nav::{Navigator, navigator};
 use crate::router::{AuthPage, Entry, Route, resolve_return_to};
 use crate::services::Services;
 use crate::slot::SlotServices;
+
+const SLOW_CHECK: Duration = Duration::from_secs(10);
+
+fn is_slow(phase: Phase, elapsed: Duration) -> bool {
+    phase == Phase::Checking && elapsed >= SLOW_CHECK
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Phase {
@@ -40,7 +46,9 @@ pub struct Gate {
     opened: Option<NotificationTarget>,
     linked: Option<Route>,
     started_at: Instant,
+    phase_since: Instant,
     _check: Option<Task<()>>,
+    _slow: Option<Task<()>>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -97,7 +105,9 @@ pub fn init(cx: &mut App) -> Entity<Gate> {
         opened: None,
         linked: None,
         started_at: Instant::now(),
+        phase_since: Instant::now(),
         _check: None,
+        _slow: None,
         _subscriptions: vec![
             cx.observe(&nav, |gate: &mut Gate, _, cx| gate.evaluate(cx)),
             cx.subscribe(&hub, |gate: &mut Gate, _, event, cx| {
@@ -164,6 +174,10 @@ where
 impl Gate {
     pub fn phase(&self) -> Phase {
         self.phase
+    }
+
+    pub fn slow(&self) -> bool {
+        is_slow(self.phase, self.phase_since.elapsed())
     }
 
     pub fn scope_prompt(&self) -> Option<&str> {
@@ -421,6 +435,13 @@ impl Gate {
     fn set_phase(&mut self, phase: Phase, cx: &mut Context<Self>) {
         if self.phase != phase {
             self.phase = phase;
+            self.phase_since = Instant::now();
+            self._slow = (phase == Phase::Checking).then(|| {
+                cx.spawn(async move |this, cx| {
+                    cx.background_executor().timer(SLOW_CHECK).await;
+                    let _ = this.update(cx, |_, cx| cx.notify());
+                })
+            });
             cx.notify();
         }
     }
@@ -765,5 +786,14 @@ mod tests {
     #[test]
     fn with_no_account_open_the_route_decides() {
         assert_eq!(opening(None, B, false), Opening::Here);
+    }
+
+    #[test]
+    fn only_a_server_check_past_ten_seconds_is_slow() {
+        let ten = Duration::from_secs(10);
+        assert!(!is_slow(Phase::Checking, ten - Duration::from_millis(1)));
+        assert!(is_slow(Phase::Checking, ten));
+        assert!(!is_slow(Phase::Starting, ten * 6));
+        assert!(!is_slow(Phase::Open, ten * 6));
     }
 }

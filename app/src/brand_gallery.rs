@@ -2,11 +2,13 @@ use gpui_kit::{
     AnyElement, AppContext, Context, ElementId, Entity, IntoElement, ParentElement, Render,
     SharedString, Styled, Subscription, WeakEntity, Window, div, px,
 };
+use thelemail_i18n::m;
 use thelemail_ui::auth::{
     CodeCells, CodeEvent, CodeState, DoneMark, HandoffCard, StepPills, WorkSteps,
 };
 use thelemail_ui::brand::{Logo, Mark, Wordmark};
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::splash::Splash;
 use thelemail_ui::theme::{ActiveTokens, Appearance, Theme};
 use thelemail_ui::tokens::{ColorToken, RADIUS_LG};
 
@@ -16,6 +18,7 @@ use crate::router::GalleryTab;
 
 const STEPS: usize = 4;
 const CARD: f32 = 420.0;
+const SPLASH: f32 = 260.0;
 const WORK: [&str; 4] = [
     "Creating your keys",
     "Encrypting your vault",
@@ -148,6 +151,7 @@ impl BrandGallery {
                 self.brand(&theme),
                 &theme,
             ))
+            .child(section("Start-up splash", self.splash(&theme), &theme))
             .child(section("Step pills", self.steps(&theme, this), &theme))
             .child(section("Done mark", self.done(&theme, this), &theme))
             .child(section("Code cells", self.code(&theme, this), &theme))
@@ -168,6 +172,7 @@ impl BrandGallery {
             )
             .child(
                 row()
+                    .child(Mark::new(id(theme, "mark-small")).size(20.0).theme(*theme))
                     .child(Mark::new(id(theme, "mark")).theme(*theme))
                     .child(
                         Mark::new(id(theme, "mark-pine"))
@@ -185,6 +190,48 @@ impl BrandGallery {
                             .theme(*theme),
                     ),
             )
+            .into_any_element()
+    }
+
+    fn splash(&self, theme: &Theme) -> AnyElement {
+        let stage = |name: &str, splash: Splash| {
+            let frame = div()
+                .w(px(CARD))
+                .h(px(SPLASH))
+                .rounded(px(RADIUS_LG))
+                .border_1()
+                .border_color(theme.color(ColorToken::BorderSoft))
+                .bg(theme.color(ColorToken::Bg))
+                .child(splash.theme(*theme));
+            (name.to_owned(), frame)
+        };
+        let stages = [
+            stage(
+                "Starting",
+                Splash::new(id(theme, "splash-starting"), m::desktop_startup_opening()),
+            ),
+            stage(
+                "Checking",
+                Splash::new(id(theme, "splash-checking"), m::desktop_startup_checking()),
+            ),
+            stage(
+                "Checking for 10 s",
+                Splash::new(id(theme, "splash-slow"), m::desktop_startup_checking())
+                    .note(Some(m::desktop_startup_slow())),
+            ),
+        ];
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(12.0))
+            .children(stages.into_iter().map(|(name, el)| {
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(6.0))
+                    .child(caption(name, theme))
+                    .child(el)
+            }))
             .into_any_element()
     }
 
