@@ -41,22 +41,25 @@ fn start_core(cx: &mut App) {
 }
 
 fn import(cx: &mut App) {
-    let (tx, rx) = async_channel::bounded::<Option<String>>(2);
-    let webview = window::main_handle(cx).and_then(|handle| build(handle, tx.clone(), cx));
-    let Some(webview) = webview else {
+    let Some(handle) = window::main_handle(cx) else {
         start_core(cx);
         return;
     };
-    let timer = cx.background_executor().timer(TIMEOUT);
-    cx.background_spawn(async move {
-        timer.await;
-        let _ = tx.send(None).await;
-    })
-    .detach();
-
     let core = cx.global::<Services>().core().clone();
     let runtime = cx.global::<Services>().runtime().clone();
     cx.spawn(async move |cx: &mut AsyncApp| {
+        let (tx, rx) = async_channel::bounded::<Option<String>>(2);
+        let Some(webview) = build(handle, tx.clone(), cx).await else {
+            cx.update(start_core);
+            return;
+        };
+        let timer = cx.background_executor().timer(TIMEOUT);
+        cx.background_spawn(async move {
+            timer.await;
+            let _ = tx.send(None).await;
+        })
+        .detach();
+
         let raw = rx.recv().await.ok().flatten();
         drop(webview);
         let imported = match raw {
@@ -111,23 +114,24 @@ struct Hidden {
     _context: wry::WebContext,
 }
 
-fn build(
+async fn build(
     handle: AnyWindowHandle,
     tx: async_channel::Sender<Option<String>>,
-    cx: &mut App,
+    cx: &mut AsyncApp,
 ) -> Option<Hidden> {
     #[cfg(windows)]
     let mut context = wry::WebContext::new(Some(thelemail_core::paths::data_root()));
     #[cfg(windows)]
-    let builder = {
-        use wry::WebViewBuilderExtWindows as _;
-        configure(WebViewBuilder::new_with_web_context(&mut context), tx).with_https_scheme(false)
-    };
+    let opened = open(handle, &mut context, tx, cx).await;
     #[cfg(not(windows))]
-    let builder = configure(WebViewBuilder::new(), tx);
-    let built = handle.update(cx, |_, window, cx| WebView::build(builder, window, cx));
-    match built {
-        Ok(Ok(mut webview)) => {
+    let opened = handle
+        .update(cx, |_, window, cx| {
+            WebView::build(configure(WebViewBuilder::new(), tx), window, cx)
+        })
+        .map_err(|err| format!("the main window is gone: {err}"))
+        .and_then(|built| built.map_err(|err| format!("the old webview could not open: {err}")));
+    match opened {
+        Ok(mut webview) => {
             webview.hide();
             Some(Hidden {
                 _webview: webview,
@@ -135,14 +139,48 @@ fn build(
                 _context: context,
             })
         }
-        Ok(Err(err)) => {
-            tracing::warn!("webview import: the old webview could not open: {err}");
-            None
-        }
         Err(err) => {
-            tracing::warn!("webview import: the main window is gone: {err}");
+            tracing::warn!("webview import: {err}");
             None
         }
+    }
+}
+
+#[cfg(windows)]
+async fn open(
+    handle: AnyWindowHandle,
+    context: &mut wry::WebContext,
+    tx: async_channel::Sender<Option<String>>,
+    cx: &mut AsyncApp,
+) -> Result<WebView, String> {
+    use raw_window_handle::HasWindowHandle;
+    use wry::WebViewBuilderExtWindows as _;
+
+    let parent = handle
+        .update(cx, |_, window, _| {
+            HasWindowHandle::window_handle(window).map(|h| Parent(h.as_raw()))
+        })
+        .map_err(|err| format!("the main window is gone: {err}"))?
+        .map_err(|err| format!("the main window has no handle: {err}"))?;
+    let webview = configure(WebViewBuilder::new_with_web_context(context), tx)
+        .with_https_scheme(false)
+        .build_as_child_async(&parent)
+        .await
+        .map_err(|err| format!("the old webview could not open: {err}"))?;
+    handle
+        .update(cx, |_, window, cx| WebView::new(webview, window, cx))
+        .map_err(|err| format!("the main window is gone: {err}"))
+}
+
+#[cfg(windows)]
+struct Parent(raw_window_handle::RawWindowHandle);
+
+#[cfg(windows)]
+impl raw_window_handle::HasWindowHandle for Parent {
+    fn window_handle(
+        &self,
+    ) -> Result<raw_window_handle::WindowHandle<'_>, raw_window_handle::HandleError> {
+        Ok(unsafe { raw_window_handle::WindowHandle::borrow_raw(self.0) })
     }
 }
 
