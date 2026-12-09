@@ -61,7 +61,7 @@ jobs:
   macos:
     needs: [preflight, verify]
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: macos-15
+    runs-on: macos-26
     environment: release
     outputs:
       sums: ${{ steps.digests.outputs.sums }}
