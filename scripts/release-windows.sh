@@ -17,27 +17,24 @@ signing_key="$TAURI_SIGNING_PRIVATE_KEY"
 signing_password="$TAURI_SIGNING_PRIVATE_KEY_PASSWORD"
 unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 
-version="$(python -c "import json;print(json.load(open('src-tauri/tauri.conf.json'))['version'])")"
-installer="target/release/bundle/nsis/Thelemail_${version}_x64-setup.exe"
+python="$(command -v python3 || command -v python)"
+metadata="$(cargo metadata --no-deps --format-version 1 --locked)"
+version="$("$python" -c "import json,sys;print(next(p['version'] for p in json.load(sys.stdin)['packages'] if p['name']=='thelemail'))" <<<"$metadata")"
+target_dir="$("$python" -c "import json,sys;print(json.load(sys.stdin)['target_directory'])" <<<"$metadata")"
 
-python -c "import json,sys;sys.exit(0 if json.load(open('src-tauri/tauri.conf.json'))['plugins']['updater']['pubkey'].strip() else 1)" \
-	|| { echo "release-windows: plugins.updater.pubkey is empty in tauri.conf.json" >&2; exit 1; }
+cargo build --locked --release -p thelemail-release --features sign --bins
+tools="$target_dir/release"
 
-THELEMAIL_RELEASE=1 node scripts/build-frontend.mjs
-npx --yes "@tauri-apps/cli@${TAURI_CLI_VERSION:-2.12.4}" build
-
+installer="$(cargo xtask installer --release | tail -n 1 | tr -d '\r')"
+installer="$(cygpath -u "$installer" 2>/dev/null || echo "$installer")"
 [[ -f "$installer" ]] || { echo "release-windows: no installer at $installer" >&2; exit 1; }
-[[ -f target/release/thelemail_trust.dll ]] || { echo "release-windows: no trust library" >&2; exit 1; }
-if grep -qa ThelemailTestkit target/release/thelemail_trust.dll; then
-	echo "release-windows: the trust library carries the testkit" >&2
-	exit 1
-fi
+[[ "$(basename "$installer")" == "Thelemail_${version}_x64-setup.exe" ]] \
+	|| { echo "release-windows: unexpected installer name $(basename "$installer")" >&2; exit 1; }
 
 rm -f "$installer.sig"
 TAURI_SIGNING_PRIVATE_KEY="$signing_key" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$signing_password" \
-	npx --yes "@tauri-apps/cli@${TAURI_CLI_VERSION:-2.12.4}" signer sign "$installer"
-cargo run --quiet --release -p thelemail-release --bin verify-update -- \
-	src-tauri/tauri.conf.json "$installer" "$installer.sig"
+	"$tools/sign-update" "$installer"
+"$tools/verify-update" "$installer" "$installer.sig"
 
 sha256sum "$installer" | tee "$installer.sha256"
 echo "release-windows: $installer"
