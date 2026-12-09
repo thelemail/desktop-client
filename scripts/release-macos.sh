@@ -75,6 +75,16 @@ app="$(cargo xtask app --release --universal --signed | tail -n 1)"
 [[ -d "$app" ]] || { echo "release-macos: no bundle at $app" >&2; exit 1; }
 
 codesign --verify --deep --strict --verbose=2 "$app"
+certificates="$(mktemp -d)"
+codesign -d --extract-certificates="$certificates/certificate" "$app"
+security cms -D -i "$app/Contents/embedded.provisionprofile" | python3 -c '
+import plistlib, sys
+profile = plistlib.loads(sys.stdin.buffer.read())
+leaf = open(sys.argv[1], "rb").read()
+if leaf not in profile["DeveloperCertificates"]:
+    sys.exit("release-macos: the provisioning profile was not issued for the certificate that signed the app")
+' "$certificates/certificate0"
+rm -rf "$certificates"
 requirement="=anchor apple generic and identifier \"com.thelemail.desktop\" and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = \"$APPLE_TEAM_ID\""
 codesign --verify --deep --strict -R "$requirement" "$app" \
 	|| { echo "release-macos: $app does not meet the updater's code requirement" >&2; exit 1; }
