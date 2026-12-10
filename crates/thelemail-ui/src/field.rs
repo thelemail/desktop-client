@@ -28,7 +28,6 @@ pub use search::SearchField;
 pub use select::{Select, SelectChanged, SelectOption};
 
 const BORDER: f32 = 1.0;
-const RING_WIDTH: f32 = 2.0;
 const RING_OFFSET: f32 = 1.0;
 const LINE_HEIGHT: f32 = 1.3;
 const TEXTAREA_LINE_HEIGHT: f32 = 1.5;
@@ -155,7 +154,8 @@ impl Frame {
         };
         let ring = self.ink("ring", ring_target, window, cx);
         let radius = px(self.radius);
-        let reach = BORDER + RING_OFFSET + RING_WIDTH;
+        let ring_width = self.theme.ring();
+        let reach = BORDER + RING_OFFSET + ring_width;
         div()
             .relative()
             .flex()
@@ -174,8 +174,8 @@ impl Frame {
                     .left(px(-reach))
                     .right(px(-reach))
                     .bottom(px(-reach))
-                    .rounded(radius + px(RING_OFFSET + RING_WIDTH))
-                    .border(px(RING_WIDTH))
+                    .rounded(radius + px(RING_OFFSET + ring_width))
+                    .border(px(ring_width))
                     .border_color(ring),
             )
     }

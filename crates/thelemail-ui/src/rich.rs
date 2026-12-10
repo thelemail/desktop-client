@@ -13,8 +13,6 @@ use thelemail_i18n::Rich;
 use crate::theme::Theme;
 use crate::tokens::{ColorToken, FONT_MONO, RADIUS_XS};
 
-const RING: f32 = 2.0;
-
 const LINKS: [&str; 6] = ["link", "a", "retry", "terms", "privacy", "free"];
 const MONO: [&str; 5] = ["mono", "code", "addr", "domain", "address"];
 const WORD_JOINER: char = '\u{2060}';
@@ -177,6 +175,7 @@ impl RenderOnce for RichLinks {
         let shown = rects.borrow().clone();
         let layout = self.styled.layout().clone();
         let ring = self.theme.color(ColorToken::FocusRing);
+        let width = self.theme.ring();
         let keyboard = window.last_input_was_keyboard();
         let ranges: Vec<_> = self.links.iter().map(|(range, _)| range.clone()).collect();
         let tags: Vec<_> = self.links.iter().map(|(_, tag)| *tag).collect();
@@ -242,12 +241,12 @@ impl RenderOnce for RichLinks {
                             el.child(
                                 div()
                                     .absolute()
-                                    .top(px(-RING))
-                                    .left(px(-RING))
-                                    .right(px(-RING))
-                                    .bottom(px(-RING))
-                                    .rounded(px(RADIUS_XS + RING))
-                                    .border(px(RING))
+                                    .top(px(-width))
+                                    .left(px(-width))
+                                    .right(px(-width))
+                                    .bottom(px(-width))
+                                    .rounded(px(RADIUS_XS + width))
+                                    .border(px(width))
                                     .border_color(ring),
                             )
                         })
@@ -292,6 +291,7 @@ mod tests {
         let theme = Theme {
             choice: ThemeChoice::Light,
             appearance: Appearance::Light,
+            display: Default::default(),
         };
         let rich = thelemail_i18n::Rich::parse("Code for <addr>ada@thelemail.test</addr> now");
         let spans = Spans::new(&rich);

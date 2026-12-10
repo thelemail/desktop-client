@@ -31,7 +31,6 @@ const NOTE_ICON: f32 = 16.0;
 const NOTE_BORDER_ERROR: f32 = 0.3;
 const NOTE_BORDER_OK: f32 = 0.35;
 const FINE_FONT: f32 = 13.0;
-const LINK_RING: f32 = 2.0;
 const LINK_RADIUS: f32 = 3.0;
 const DISABLED_OPACITY: f32 = 0.5;
 const COLOR: Spec = Spec::new(BASE, EASE_OUT);
@@ -316,12 +315,12 @@ impl RenderOnce for Link {
                 link.child(
                     div()
                         .absolute()
-                        .top(px(-LINK_RING))
-                        .left(px(-LINK_RING))
-                        .right(px(-LINK_RING))
-                        .bottom(px(-LINK_RING))
+                        .top(px(-theme.ring()))
+                        .left(px(-theme.ring()))
+                        .right(px(-theme.ring()))
+                        .bottom(px(-theme.ring()))
                         .rounded(px(LINK_RADIUS))
-                        .border(px(LINK_RING))
+                        .border(px(theme.ring()))
                         .border_color(theme.color(ColorToken::FocusRing)),
                 )
             })

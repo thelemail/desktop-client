@@ -9,7 +9,7 @@ use gpui_kit::{
 };
 use thelemail_core::trust::{CheckState, MessageTrust, TrustAction};
 use thelemail_i18n::m;
-use thelemail_ui::a11y::{A11yStateExt as _, KeyRingExt as _, RING, keyed_focus};
+use thelemail_ui::a11y::{A11yStateExt as _, KeyRingExt as _, keyed_focus};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Popover, Tip, Tooltipped as _};
@@ -296,7 +296,7 @@ fn panel(
             .items_start()
             .gap(px(7.0))
             .key_ring(RADIUS_CONTROL_COMPACT, &theme)
-            .mx(px(-6.0 - RING))
+            .mx(px(-6.0 - theme.ring()))
             .px(px(6.0))
             .py(px(4.0))
             .cursor_pointer()

@@ -136,8 +136,6 @@ impl<E: Element> Element for A11yState<E> {
     }
 }
 
-pub const RING: f32 = 2.0;
-
 pub fn keyed_focus(id: impl Into<ElementId>, window: &mut Window, cx: &mut App) -> FocusHandle {
     window
         .use_keyed_state(id.into(), cx, |_, cx| cx.focus_handle())
@@ -153,18 +151,19 @@ impl FocusRingExt for Stateful<Div> {
     fn focus_ring(self, focus: &FocusHandle, radius: f32, window: &Window, cx: &App) -> Self {
         let ringed = focus.is_focused(window) && window.last_input_was_keyboard();
         let color = cx.tokens().color(ColorToken::FocusRing);
+        let ring = cx.tokens().ring();
         self.track_focus(&focus.clone().tab_index(0))
             .relative()
             .when(ringed, |el| {
                 el.child(
                     div()
                         .absolute()
-                        .top(px(-RING))
-                        .left(px(-RING))
-                        .right(px(-RING))
-                        .bottom(px(-RING))
-                        .rounded(px(radius + RING))
-                        .border(px(RING))
+                        .top(px(-ring))
+                        .left(px(-ring))
+                        .right(px(-ring))
+                        .bottom(px(-ring))
+                        .rounded(px(radius + ring))
+                        .border(px(ring))
                         .border_color(color),
                 )
             })
@@ -178,12 +177,13 @@ pub trait KeyRingExt: Sized {
 impl KeyRingExt for Stateful<Div> {
     fn key_ring(self, radius: f32, theme: &crate::theme::Theme) -> Self {
         let ring = theme.color(ColorToken::FocusRing);
+        let width = theme.ring();
         let mut clear = ring;
         clear.a = 0.0;
-        self.border(px(RING))
+        self.border(px(width))
             .border_color(clear)
-            .m(px(-RING))
-            .rounded(px(radius + RING))
+            .m(px(-width))
+            .rounded(px(radius + width))
             .focus_visible(move |style| style.border_color(ring))
     }
 }
