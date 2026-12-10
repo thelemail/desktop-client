@@ -12,8 +12,8 @@ use gpui_kit::{
 };
 #[cfg(target_os = "macos")]
 use smallvec::SmallVec;
-#[cfg(target_os = "macos")]
 use thelemail_body::{Body, OutlineNode, OutlineRole};
+#[cfg(target_os = "macos")]
 use thelemail_render::CSP;
 use thelemail_render::{Theme as DocTheme, with_theme};
 use thelemail_ui::overlay;
