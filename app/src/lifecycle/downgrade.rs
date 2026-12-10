@@ -364,6 +364,7 @@ fn back(slot: u8, theme: Theme) -> AnyElement {
 }
 
 impl Downgrade {
+    #[allow(clippy::too_many_arguments)]
     fn ready(
         &self,
         preview: &Preview,

@@ -130,7 +130,7 @@ fn host(label: SharedString, secure: bool, theme: Theme) -> impl IntoElement {
             div()
                 .min_w_0()
                 .truncate()
-                .child(Text::new("host".into(), label.into())),
+                .child(Text::new("host".into(), label)),
         )
 }
 

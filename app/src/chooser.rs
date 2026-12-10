@@ -348,6 +348,7 @@ impl Render for Chooser {
 }
 
 impl Chooser {
+    #[allow(clippy::too_many_arguments)]
     fn row(
         &self,
         index: usize,
