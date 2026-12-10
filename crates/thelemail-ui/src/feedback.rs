@@ -5,8 +5,10 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, InteractiveElement,
     IntoElement, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
-    Window, div, px, relative,
+    Window, accesskit, div, px, relative,
 };
+
+use crate::a11y::A11yStateExt as _;
 
 use crate::icons::{IconName, glyph};
 use crate::motion::{BASE, EASE_OUT, MotionHandle, Spec, ease_color};
@@ -57,6 +59,14 @@ impl Tone {
 
     pub fn emphasised(self) -> bool {
         matches!(self, Self::Ok | Self::Bad)
+    }
+
+    pub fn live(self) -> accesskit::Live {
+        match self {
+            Self::Bad => accesskit::Live::Assertive,
+            Self::Hint => accesskit::Live::Off,
+            _ => accesskit::Live::Polite,
+        }
     }
 
     pub fn role(self) -> Role {
@@ -173,7 +183,9 @@ impl RenderOnce for Status {
         div()
             .id(self.id.clone())
             .role(self.tone.role())
-            .when(!text.is_empty(), |el| el.aria_label(text.clone()))
+            .when(!text.is_empty(), |el| {
+                el.aria_label(text.clone()).aria_value(text.clone())
+            })
             .w_full()
             .min_w_0()
             .flex()
@@ -202,6 +214,8 @@ impl RenderOnce for Status {
                         .child(div().flex_1().min_w_0().child(body)),
                 )
             })
+            .a11y_state(false, false)
+            .live(self.tone.live())
     }
 }
 
@@ -325,6 +339,7 @@ enum NoteKind {
 pub struct Note {
     id: ElementId,
     kind: NoteKind,
+    spoken: Option<SharedString>,
     children: Vec<AnyElement>,
     theme: Option<Theme>,
 }
@@ -334,6 +349,7 @@ impl Note {
         Self {
             id: id.into(),
             kind: NoteKind::Plain,
+            spoken: None,
             children: Vec::new(),
             theme: None,
         }
@@ -348,6 +364,11 @@ impl Note {
 
     pub fn ok(mut self) -> Self {
         self.kind = NoteKind::Ok;
+        self
+    }
+
+    pub fn spoken(mut self, text: impl Into<SharedString>) -> Self {
+        self.spoken = Some(text.into());
         self
     }
 
@@ -392,9 +413,22 @@ impl RenderOnce for Note {
                 )
             }
         };
+        let live = match self.kind {
+            NoteKind::Plain => accesskit::Live::Off,
+            NoteKind::Ok => accesskit::Live::Polite,
+            NoteKind::Error => accesskit::Live::Assertive,
+        };
+        let role = match self.kind {
+            NoteKind::Error => Role::Alert,
+            NoteKind::Ok => Role::Status,
+            NoteKind::Plain => Role::Note,
+        };
         div()
             .id(self.id)
-            .when(self.kind == NoteKind::Error, |el| el.role(Role::Alert))
+            .role(role)
+            .when_some(self.spoken, |el, text| {
+                el.aria_label(text.clone()).aria_value(text)
+            })
             .flex()
             .items_start()
             .gap(px(NOTE_GAP))
@@ -422,6 +456,8 @@ impl RenderOnce for Note {
                 )
             })
             .child(div().flex_1().min_w_0().children(self.children))
+            .a11y_state(false, false)
+            .live(live)
     }
 }
 

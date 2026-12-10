@@ -6,7 +6,7 @@ use gpui_kit::{
     AnyElement, App, AppContext, Context, DispatchPhase, DragMoveEvent, ElementId, Entity,
     FocusHandle, FontWeight, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render,
     Role, SharedString, StatefulInteractiveElement, Styled, Subscription, Transformation,
-    WeakEntity, Window, accesskit, canvas, div, px, radians, relative,
+    WeakEntity, Window, canvas, div, px, radians, relative,
 };
 use thelemail_core::account::settings::{MailSidebar, SidebarSection};
 use thelemail_core::api::collections::CollectionKind;
@@ -17,7 +17,6 @@ use thelemail_core::collections::tree::{
 };
 use thelemail_core::{CoreEvent, account, collections};
 use thelemail_i18n::m;
-use thelemail_ui::a11y::A11yStateExt as _;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::field::{FieldSize, SearchField};
 use thelemail_ui::icons::{Icon, IconName};
@@ -182,7 +181,6 @@ pub struct CollectionsPane {
     dialogs: DialogSlot,
     creating: Option<Creating>,
     settled: Option<(String, u64)>,
-    spoken: Option<(String, u64)>,
     seq: u64,
     _events: Vec<Subscription>,
 }
@@ -245,7 +243,6 @@ impl CollectionsPane {
             dialogs: DialogSlot::default(),
             creating: None,
             settled: None,
-            spoken: None,
             seq: 0,
             _events: vec![typing, core],
         }
@@ -494,10 +491,8 @@ impl CollectionsPane {
         self.settled = Some((id.to_owned(), self.seq));
     }
 
-    fn announce(&mut self, text: String, cx: &mut Context<Self>) {
-        self.seq += 1;
-        self.spoken = Some((text, self.seq));
-        cx.notify();
+    fn announce(&mut self, text: String, window: &mut Window, cx: &mut Context<Self>) {
+        thelemail_ui::overlay::announce(window, cx, text);
     }
 
     fn open(&mut self, entry: &CollectionEntry, direct: bool, cx: &mut Context<Self>) {
@@ -1120,20 +1115,6 @@ impl Render for CollectionsPane {
             .absolute()
             .size_0()
         });
-        let spoken = self.spoken.clone();
-        let live = div()
-            .id("ctree-live")
-            .absolute()
-            .size_0()
-            .overflow_hidden()
-            .role(Role::Status)
-            .children(spoken.map(|(text, seq)| {
-                div()
-                    .id(ElementId::Name(format!("ctree-live-{seq}").into()))
-                    .child(text)
-            }))
-            .a11y_state(false, false)
-            .live(accesskit::Live::Polite);
         let dialog = self.dialogs.element();
         div()
             .relative()
@@ -1142,7 +1123,6 @@ impl Render for CollectionsPane {
             .flex()
             .flex_col()
             .children(escape)
-            .child(live)
             .children(dialog)
             .children(find)
             .child(

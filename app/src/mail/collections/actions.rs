@@ -130,9 +130,9 @@ impl CollectionsPane {
             async move { ops::reorder(&core, &account, kind, parent, &order).await },
             window,
             cx,
-            move |this, (), _, cx| {
+            move |this, (), window, cx| {
                 if let Some(text) = announce {
-                    this.announce(text, cx);
+                    this.announce(text, window, cx);
                 }
             },
         );
@@ -250,7 +250,7 @@ impl CollectionsPane {
             }
             let model = this.model(cx);
             if let Some(created) = model.all().find(|e| e.node.id == *id).cloned() {
-                this.announce(created.path.clone(), cx);
+                this.announce(created.path.clone(), window, cx);
                 let sec = match (anchor, &created.node.kind) {
                     (_, CollectionKind::Label) => Sec::Labels,
                     _ => Sec::Folders,
