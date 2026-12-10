@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4055;
+pub const KEY_COUNT: usize = 4059;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10856,6 +10856,42 @@ pub fn common_something_went_wrong() -> &'static str {
         Locale::De => "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
         Locale::Fr => "Une erreur s’est produite. Réessayez.",
         Locale::Pt => "Ocorreu um erro. Tente novamente.",
+    }
+}
+pub fn desktop_a11y_check_met(label: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("label", &label)];
+    match locale() {
+        Locale::En => fill("{label}: done", args),
+        Locale::De => fill("{label}: erledigt", args),
+        Locale::Fr => fill("{label} : fait", args),
+        Locale::Pt => fill("{label}: concluído", args),
+    }
+}
+pub fn desktop_a11y_check_unmet(label: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("label", &label)];
+    match locale() {
+        Locale::En => fill("{label}: not yet", args),
+        Locale::De => fill("{label}: noch nicht", args),
+        Locale::Fr => fill("{label} : pas encore", args),
+        Locale::Pt => fill("{label}: ainda não", args),
+    }
+}
+pub fn desktop_a11y_word_hidden(n: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("n", &n)];
+    match locale() {
+        Locale::En => fill("Word {n}, hidden", args),
+        Locale::De => fill("Wort {n}, verborgen", args),
+        Locale::Fr => fill("Mot {n}, masqué", args),
+        Locale::Pt => fill("Palavra {n}, oculta", args),
+    }
+}
+pub fn desktop_a11y_word_shown(n: impl std::fmt::Display, word: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("n", &n), ("word", &word)];
+    match locale() {
+        Locale::En => fill("Word {n}: {word}", args),
+        Locale::De => fill("Wort {n}: {word}", args),
+        Locale::Fr => fill("Mot {n} : {word}", args),
+        Locale::Pt => fill("Palavra {n}: {word}", args),
     }
 }
 pub fn desktop_about_how_desc_windows() -> &'static str {

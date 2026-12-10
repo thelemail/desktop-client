@@ -182,5 +182,9 @@
 	"desktop_chooser_manage": "Verwalten",
 	"desktop_startup_opening": "Ihre E-Mails werden geöffnet…",
 	"desktop_startup_checking": "Ihr Konto wird geprüft…",
-	"desktop_startup_slow": "Das dauert länger als üblich. Prüfen Sie Ihre Verbindung."
+	"desktop_startup_slow": "Das dauert länger als üblich. Prüfen Sie Ihre Verbindung.",
+	"desktop_a11y_check_met": "{label}: erledigt",
+	"desktop_a11y_check_unmet": "{label}: noch nicht",
+	"desktop_a11y_word_hidden": "Wort {n}, verborgen",
+	"desktop_a11y_word_shown": "Wort {n}: {word}"
 }

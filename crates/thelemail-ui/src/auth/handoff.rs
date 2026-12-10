@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, ElementId, IntoElement, ParentElement, RenderOnce, SharedString, Styled,
+    AnyElement, App, ElementId, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Text,
     Window, div, px,
 };
 use thelemail_i18n::messages as m;
@@ -125,7 +125,12 @@ fn host(label: SharedString, secure: bool, theme: Theme) -> impl IntoElement {
         .when(secure, |el| {
             el.child(glyph(IconName::Lock, px(LOCK), ink).flex_none())
         })
-        .child(div().min_w_0().truncate().child(label))
+        .child(
+            div()
+                .min_w_0()
+                .truncate()
+                .child(Text::new("host".into(), label.into())),
+        )
 }
 
 impl RenderOnce for HandoffCard {

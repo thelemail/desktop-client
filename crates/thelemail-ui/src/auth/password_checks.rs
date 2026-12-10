@@ -1,8 +1,9 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, ElementId, FontWeight, IntoElement, ParentElement, RenderOnce, SharedString, Styled,
-    Window, div, px,
+    App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement, RenderOnce, Role,
+    SharedString, StatefulInteractiveElement, Styled, Text, Window, div, px,
 };
+use thelemail_i18n::messages as m;
 
 use crate::icons::{Icon, IconName};
 use crate::motion::{BASE, EASE_OUT, Spec, ease_color};
@@ -86,6 +87,7 @@ impl RenderOnce for PasswordChecks {
                     .bg(color)
             })
             .collect();
+        let checks_id = self.child_id("checks");
         let checks: Vec<_> = self
             .checks
             .iter()
@@ -103,6 +105,13 @@ impl RenderOnce for PasswordChecks {
                     cx,
                 );
                 div()
+                    .id(self.child_id(format!("check-row-{i}")))
+                    .role(Role::ListItem)
+                    .aria_label(if *met {
+                        m::desktop_a11y_check_met(label)
+                    } else {
+                        m::desktop_a11y_check_unmet(label)
+                    })
                     .flex()
                     .items_center()
                     .gap(px(8.0))
@@ -156,7 +165,7 @@ impl RenderOnce for PasswordChecks {
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_size(px(LABEL_FONT * FONT_SANS.size_adjust))
                             .text_color(theme.color(ColorToken::FgMuted))
-                            .child(self.label),
+                            .child(Text::new("strength".into(), self.label)),
                     ),
             )
             .child(
@@ -165,6 +174,8 @@ impl RenderOnce for PasswordChecks {
                     .flex_col()
                     .gap(px(6.0))
                     .text_size(px(CHECK_FONT * FONT_SANS.size_adjust))
+                    .id(checks_id)
+                    .role(Role::List)
                     .children(checks),
             )
     }

@@ -182,5 +182,9 @@
 	"desktop_chooser_manage": "Manage",
 	"desktop_startup_opening": "Opening your mail…",
 	"desktop_startup_checking": "Checking your account…",
-	"desktop_startup_slow": "This is taking longer than usual. Check your connection."
+	"desktop_startup_slow": "This is taking longer than usual. Check your connection.",
+	"desktop_a11y_check_met": "{label}: done",
+	"desktop_a11y_check_unmet": "{label}: not yet",
+	"desktop_a11y_word_hidden": "Word {n}, hidden",
+	"desktop_a11y_word_shown": "Word {n}: {word}"
 }

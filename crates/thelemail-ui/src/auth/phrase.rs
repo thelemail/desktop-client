@@ -5,8 +5,10 @@ use gpui_kit::component::input::Input;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, Div, ElementId, Entity, Focusable, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, div, px,
+    ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
+    px,
 };
+use thelemail_i18n::messages as m;
 
 use crate::motion::{EASE, EASE_OUT, FAST, Spec, ease_color, once};
 use crate::theme::{ActiveTokens, Theme};
@@ -203,6 +205,12 @@ impl RenderOnce for PhraseWord {
         };
         cell(&theme)
             .id(self.id.clone())
+            .role(Role::ListItem)
+            .aria_label(if shown {
+                m::desktop_a11y_word_shown(self.number, &self.word)
+            } else {
+                m::desktop_a11y_word_hidden(self.number)
+            })
             .border_1()
             .border_color(theme.color(ColorToken::Border))
             .child(number(self.number, &theme))
