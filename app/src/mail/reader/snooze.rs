@@ -269,7 +269,11 @@ pub fn content(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> A
                                     .size(FieldSize::Sm)
                                     .mono()
                                     .invalid(!ok)
-                                    .label(m::mail_snooze_input_aria())
+                                    .label(format!(
+                                        "{}, {}",
+                                        m::mail_snooze_input_aria(),
+                                        m::desktop_a11y_date()
+                                    ))
                                     .theme(theme),
                             ),
                         )
@@ -279,6 +283,11 @@ pub fn content(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> A
                                     .size(FieldSize::Sm)
                                     .mono()
                                     .invalid(!ok)
+                                    .label(format!(
+                                        "{}, {}",
+                                        m::mail_snooze_input_aria(),
+                                        m::desktop_a11y_time()
+                                    ))
                                     .theme(theme),
                             ),
                         ),

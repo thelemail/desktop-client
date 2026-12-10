@@ -187,5 +187,7 @@
 	"desktop_a11y_check_unmet": "{label}: noch nicht",
 	"desktop_a11y_word_hidden": "Wort {n}, verborgen",
 	"desktop_a11y_word_shown": "Wort {n}: {word}",
-	"desktop_a11y_step_current": "aktueller Schritt"
+	"desktop_a11y_step_current": "aktueller Schritt",
+	"desktop_a11y_time": "Uhrzeit",
+	"desktop_a11y_date": "Datum"
 }

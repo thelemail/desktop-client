@@ -1,9 +1,9 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AppContext, Context, ElementId, Entity, EventEmitter, FontWeight, InteractiveElement,
-    IntoElement, ParentElement, Render, StatefulInteractiveElement, Styled, Subscription, Window,
-    div, px,
+    AppContext, Context, ElementId, Entity, EventEmitter, FocusHandle, FontWeight,
+    InteractiveElement, IntoElement, ParentElement, Render, Role, StatefulInteractiveElement,
+    Styled, Subscription, Toggled, Window, div, px,
 };
 use jiff::{Timestamp, ZonedDateTime};
 use thelemail_core::send::preview::iso_millis;
@@ -12,6 +12,7 @@ use thelemail_core::time_presets::{
 };
 use thelemail_i18n::dates::DateStyle;
 use thelemail_i18n::m;
+use thelemail_ui::a11y::{KeyRingExt as _, keyed_focus};
 use thelemail_ui::field::{FieldSize, TextField};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::ConfirmDialog;
@@ -138,16 +139,46 @@ impl SchedulePicker {
 }
 
 impl Render for SchedulePicker {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.tokens();
         let c = |t| theme.color(t);
         let now_ms = Timestamp::now().as_millisecond();
         let this = cx.entity().downgrade();
-        let option = |id: ElementId, label: String, hint: Option<String>, choice: Choice| {
+        let mut focus = |id: &ElementId| {
+            keyed_focus(
+                ElementId::NamedChild(id.clone().into(), "focus".into()),
+                window,
+                cx,
+            )
+        };
+        let preset_focus: Vec<_> = self
+            .presets
+            .iter()
+            .map(|p| {
+                focus(&ElementId::Name(
+                    format!("schedule-{}", p.id.as_str()).into(),
+                ))
+            })
+            .collect();
+        let custom_focus = focus(&"schedule-custom".into());
+        let option = |id: ElementId,
+                      label: String,
+                      hint: Option<String>,
+                      choice: Choice,
+                      focus: FocusHandle| {
             let on = self.choice == choice;
             let this = this.clone();
+            let spoken = match &hint {
+                Some(hint) => format!("{label}, {hint}"),
+                None => label.clone(),
+            };
             div()
                 .id(id)
+                .role(Role::RadioButton)
+                .aria_label(spoken)
+                .aria_toggled(if on { Toggled::True } else { Toggled::False })
+                .key_ring(RADIUS_CONTROL, &theme)
+                .track_focus(&focus.tab_index(0))
                 .flex()
                 .items_center()
                 .gap(px(10.0))
@@ -194,7 +225,8 @@ impl Render for SchedulePicker {
         let presets: Vec<_> = self
             .presets
             .iter()
-            .map(|p| {
+            .zip(preset_focus)
+            .map(|(p, focus)| {
                 option(
                     ElementId::Name(format!("schedule-{}", p.id.as_str()).into()),
                     preset_label(p.id).to_owned(),
@@ -204,6 +236,7 @@ impl Render for SchedulePicker {
                         &self.style,
                     )),
                     Choice::Preset(p.id),
+                    focus,
                 )
             })
             .collect();
@@ -212,6 +245,7 @@ impl Render for SchedulePicker {
             m::mail_pick_date_time().to_owned(),
             None,
             Choice::Custom,
+            custom_focus,
         );
         let when = self.when(cx);
         let ok = when.is_ok();
@@ -232,7 +266,11 @@ impl Render for SchedulePicker {
                             .size(FieldSize::Sm)
                             .mono()
                             .invalid(!ok)
-                            .label(m::mail_schedule_input_aria())
+                            .label(format!(
+                                "{}, {}",
+                                m::mail_schedule_input_aria(),
+                                m::desktop_a11y_date()
+                            ))
                             .theme(theme),
                     ),
                 )
@@ -242,6 +280,11 @@ impl Render for SchedulePicker {
                             .size(FieldSize::Sm)
                             .mono()
                             .invalid(!ok)
+                            .label(format!(
+                                "{}, {}",
+                                m::mail_schedule_input_aria(),
+                                m::desktop_a11y_time()
+                            ))
                             .theme(theme),
                     ),
                 )
