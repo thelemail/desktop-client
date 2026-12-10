@@ -227,6 +227,12 @@ fn now_ms() -> i64 {
 }
 
 impl Reader {
+    pub fn focus_heading(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.open.is_some() {
+            window.focus(&self.heading, cx);
+        }
+    }
+
     pub fn menu_target(&self) -> Option<Option<super::menu::OpenRow>> {
         let open = self.open.as_ref()?;
         Some(open.row.as_ref().map(|row| super::menu::OpenRow {
@@ -464,7 +470,9 @@ impl Reader {
         self.ticket = Some(bridge::ticket(cx, &self.account_id, Scope::Reader));
         self.scroll
             .set_offset(gpui_kit::point(gpui_kit::px(0.0), gpui_kit::px(0.0)));
-        window.focus(&self.heading, cx);
+        if !self.list.read(cx).holds_focus(window, cx) {
+            window.focus(&self.heading, cx);
+        }
         self.load(window, cx);
         self.watch_presence(cx);
     }

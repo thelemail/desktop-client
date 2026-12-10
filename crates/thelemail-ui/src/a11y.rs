@@ -1,7 +1,12 @@
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    A11ySubtreeBuilder, App, Bounds, Element, ElementId, GlobalElementId, InspectorElementId,
-    InteractiveElement, Interactivity, LayoutId, Pixels, Role, Window, accesskit,
+    A11ySubtreeBuilder, App, Bounds, Div, Element, ElementId, FocusHandle, GlobalElementId,
+    InspectorElementId, InteractiveElement, Interactivity, LayoutId, ParentElement, Pixels, Role,
+    Stateful, Styled, Window, accesskit, div, px,
 };
+
+use crate::theme::ActiveTokens as _;
+use crate::tokens::ColorToken;
 
 pub struct A11yState<E> {
     inner: E,
@@ -118,5 +123,40 @@ impl<E: Element> Element for A11yState<E> {
         builder: &mut A11ySubtreeBuilder,
     ) {
         self.inner.a11y_synthetic_children(prepaint, builder);
+    }
+}
+
+pub const RING: f32 = 2.0;
+
+pub fn keyed_focus(id: impl Into<ElementId>, window: &mut Window, cx: &mut App) -> FocusHandle {
+    window
+        .use_keyed_state(id.into(), cx, |_, cx| cx.focus_handle())
+        .read(cx)
+        .clone()
+}
+
+pub trait FocusRingExt: Sized {
+    fn focus_ring(self, focus: &FocusHandle, radius: f32, window: &Window, cx: &App) -> Self;
+}
+
+impl FocusRingExt for Stateful<Div> {
+    fn focus_ring(self, focus: &FocusHandle, radius: f32, window: &Window, cx: &App) -> Self {
+        let ringed = focus.is_focused(window) && window.last_input_was_keyboard();
+        let color = cx.tokens().color(ColorToken::FocusRing);
+        self.track_focus(&focus.clone().tab_index(0))
+            .relative()
+            .when(ringed, |el| {
+                el.child(
+                    div()
+                        .absolute()
+                        .top(px(-RING))
+                        .left(px(-RING))
+                        .right(px(-RING))
+                        .bottom(px(-RING))
+                        .rounded(px(radius + RING))
+                        .border(px(RING))
+                        .border_color(color),
+                )
+            })
     }
 }

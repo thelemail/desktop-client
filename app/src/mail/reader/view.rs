@@ -3,7 +3,8 @@ use std::rc::Rc;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Context, Div, ElementId, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, SharedString, StatefulInteractiveElement, Styled, Window, div, px, relative,
+    ParentElement, Role, SharedString, StatefulInteractiveElement, Styled, Text, Toggled, Window,
+    div, px, relative,
 };
 use thelemail_core::mailbox::body::BodyError;
 use thelemail_core::mailbox::present::{self, LabelEntry};
@@ -15,6 +16,7 @@ use thelemail_core::trust::MessageTrust;
 use thelemail_i18n::dates::format_clock;
 use thelemail_i18n::m;
 use thelemail_render::{FoldEntry, FoldRow, fold_rows};
+use thelemail_ui::a11y::{FocusRingExt as _, keyed_focus};
 use thelemail_ui::badge::Badge;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::empty_state::EmptyState;
@@ -31,7 +33,7 @@ use thelemail_ui::strip::{Strip, StripTone};
 use thelemail_ui::text::tabular;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{
-    ColorToken, FONT_MONO, FONT_SANS, RADIUS_AVATAR_FRACTION, RADIUS_CONTROL_COMPACT,
+    ColorToken, FONT_MONO, FONT_SANS, RADIUS_AVATAR_FRACTION, RADIUS_CONTROL_COMPACT, RADIUS_SM,
 };
 
 use super::surface::SurfaceKey;
@@ -409,6 +411,7 @@ fn content(
         thread.as_ref(),
         conversation.is_some(),
         theme,
+        window,
         cx,
     ));
     if offline {
@@ -482,6 +485,7 @@ fn header(
     thread: Option<&ThreadView>,
     conversation: bool,
     theme: Theme,
+    window: &mut Window,
     cx: &mut Context<Reader>,
 ) -> AnyElement {
     let c = |t| theme.color(t);
@@ -491,8 +495,21 @@ fn header(
     let star = caps.star.then(|| {
         let this = this.clone();
         let id = row.id.clone();
+        let focus = keyed_focus("reader-star-focus", window, cx);
         div()
             .id("reader-star")
+            .role(Role::Button)
+            .aria_label(if row.starred {
+                m::mail_action_unstar()
+            } else {
+                m::mail_action_star()
+            })
+            .aria_toggled(if row.starred {
+                Toggled::True
+            } else {
+                Toggled::False
+            })
+            .focus_ring(&focus, RADIUS_SM, window, cx)
             .flex_none()
             .ml(px(10.0))
             .cursor_pointer()
@@ -523,6 +540,9 @@ fn header(
             .child(
                 sans(SUBJECT)
                     .id("reader-heading")
+                    .role(Role::Heading)
+                    .aria_level(1)
+                    .aria_label(subject.clone())
                     .track_focus(&reader.heading)
                     .min_w_0()
                     .font_weight(FontWeight::BOLD)
@@ -719,11 +739,11 @@ fn who(
         Head::Letter => (false, sender_name(row, false)),
         Head::Thread { me } => (true, sender_name(row, me)),
     };
-    let line = |text: String| {
+    let line = |id: &'static str, text: String| {
         ellipsis(mono(12.0))
             .w_full()
             .text_color(c(ColorToken::FgMuted))
-            .child(text)
+            .child(Text::new(id.into(), text.into()))
     };
     let to = if thread {
         addresses(&row.recipients, RecipientKind::To)
@@ -758,17 +778,21 @@ fn who(
             ellipsis(mono(if thread { 12.0 } else { 11.5 }))
                 .max_w_full()
                 .text_color(c(ColorToken::FgMuted))
-                .child(row.from_addr.clone()),
+                .child(Text::new("who-from".into(), row.from_addr.clone().into())),
         )
         .children(unsub)
-        .child(line(m::mail_thread_to(if to.is_empty() {
-            "—".to_owned()
-        } else {
-            to
-        })))
-        .when(!cc.is_empty(), |el| el.child(line(m::mail_thread_cc(cc))))
+        .child(line(
+            "who-to",
+            m::mail_thread_to(if to.is_empty() { "—".to_owned() } else { to }),
+        ))
+        .when(!cc.is_empty(), |el| {
+            el.child(line("who-cc", m::mail_thread_cc(cc)))
+        })
         .when_some(delivered, |el, d| {
-            el.child(line(m::mail_thread_delivered_to(d.trim().to_lowercase())))
+            el.child(line(
+                "who-delivered",
+                m::mail_thread_delivered_to(d.trim().to_lowercase()),
+            ))
         })
         .when_some(reply_to, |el, list| {
             let text = m::mail_thread_reply_to(parties(list));
@@ -785,7 +809,7 @@ fn who(
                                 ColorToken::FgMuted
                             }))
                             .when(offsite, |el| el.font_weight(FontWeight::SEMIBOLD))
-                            .child(text),
+                            .child(Text::new("who-reply-to".into(), text.into())),
                     )
                     .when(offsite, |el| {
                         el.tip(
@@ -811,7 +835,7 @@ fn who(
                 .line_height(relative(1.3))
                 .font_weight(FontWeight(if thread { 600.0 } else { 580.0 }))
                 .text_color(c(ColorToken::FgStrong))
-                .child(name),
+                .child(Text::new("who-name".into(), name.into())),
         )
         .child(det)
 }
@@ -968,12 +992,13 @@ fn conversation_view(
                 if expanded.contains(&entry.row.id) {
                     (open_message(reader, entry, theme, window, cx), true)
                 } else {
-                    (collapsed(reader, entry, theme, cx), false)
+                    (collapsed(reader, entry, theme, window, cx), false)
                 }
             }
-            FoldRow::Fold { start, count } => {
-                (fold_row(view, start, count as u64, theme, cx), false)
-            }
+            FoldRow::Fold { start, count } => (
+                fold_row(view, start, count as u64, theme, window, cx),
+                false,
+            ),
         };
         let divider = after.map(|open| {
             theme.color(if open {
@@ -997,6 +1022,7 @@ fn fold_row(
     start: usize,
     count: u64,
     theme: Theme,
+    window: &mut Window,
     cx: &mut Context<Reader>,
 ) -> AnyElement {
     let c = |t| theme.color(t);
@@ -1018,8 +1044,18 @@ fn fold_row(
         .join(", ");
     let this = cx.entity().downgrade();
     let group = SharedString::from(format!("reader-fold-{start}"));
+    let focus = keyed_focus(
+        ElementId::NamedInteger("reader-fold-focus".into(), start as u64),
+        window,
+        cx,
+    );
+    let spoken = format!("{}, {senders}", m::mail_thread_older(count));
     div()
         .id(ElementId::NamedInteger("reader-fold".into(), start as u64))
+        .role(Role::Button)
+        .aria_label(spoken)
+        .aria_expanded(false)
+        .focus_ring(&focus, 0.0, window, cx)
         .group(group.clone())
         .flex()
         .items_center()
@@ -1079,6 +1115,7 @@ fn collapsed(
     reader: &mut Reader,
     entry: &ThreadEntry,
     theme: Theme,
+    window: &mut Window,
     cx: &mut Context<Reader>,
 ) -> AnyElement {
     let c = |t| theme.color(t);
@@ -1096,8 +1133,14 @@ fn collapsed(
         row.snippet.lines().next().unwrap_or_default().to_owned()
     };
     let time = short_when(row.epoch, reader.now_ms, reader);
+    let focus = keyed_focus(eid("reader-collapsed-focus", &row.id), window, cx);
+    let spoken = format!("{name}, {time}, {snippet}");
     div()
         .id(eid("reader-collapsed", &row.id))
+        .role(Role::Button)
+        .aria_label(spoken)
+        .aria_expanded(false)
+        .focus_ring(&focus, 0.0, window, cx)
         .flex()
         .items_start()
         .gap(px(14.0))
@@ -1211,8 +1254,13 @@ fn open_message(
     let unsub = (!entry.me)
         .then(|| unsub_link(row, Some(entry), theme, cx))
         .flatten();
+    let head_focus = keyed_focus(eid("reader-open-head-focus", &row.id), window, cx);
     let head = div()
         .id(eid("reader-open-head", &row.id))
+        .role(Role::Button)
+        .aria_label(format!("{}, {date}", sender_name(row, entry.me)))
+        .aria_expanded(true)
+        .focus_ring(&head_focus, 0.0, window, cx)
         .flex()
         .items_start()
         .gap(px(13.0))
