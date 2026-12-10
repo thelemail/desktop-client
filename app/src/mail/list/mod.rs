@@ -1516,6 +1516,7 @@ impl Render for MessageList {
         });
         div()
             .id("mail-list")
+            .role(Role::Main)
             .key_context("MailList")
             .track_focus(&self.focus)
             .size_full()

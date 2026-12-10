@@ -25,7 +25,8 @@ use std::time::{Duration, Instant};
 
 use gpui_kit::{
     App, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement, ParentElement,
-    Render, ScrollHandle, Styled, Subscription, Task, Window, actions, div,
+    Render, ScrollHandle, StatefulInteractiveElement as _, Styled, Subscription, Task, Window,
+    actions, div,
 };
 use thelemail_core::account::AccountSettings;
 use thelemail_core::account::settings::{Localization, ReplyDefault};
@@ -1046,6 +1047,8 @@ impl Render for Reader {
         web_body::frame(self, theme, window, cx);
         div()
             .id("mail-reader")
+            .role(gpui_kit::Role::Region)
+            .aria_label(thelemail_i18n::m::desktop_menu_message())
             .key_context("MailReader")
             .size_full()
             .flex()

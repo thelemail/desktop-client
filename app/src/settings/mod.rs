@@ -694,6 +694,9 @@ impl Settings {
                 .children(group.items.into_iter().map(&row))
         };
         div()
+            .id("settings-nav")
+            .role(Role::Navigation)
+            .aria_label(m::settings_nav_aria())
             .flex_none()
             .w(px(NAV_WIDTH))
             .h_full()
