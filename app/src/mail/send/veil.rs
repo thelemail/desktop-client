@@ -1,5 +1,9 @@
-use gpui_kit::{App, IntoElement, ParentElement, RenderOnce, Styled, Window, div, px};
+use gpui_kit::{
+    App, InteractiveElement as _, IntoElement, ParentElement, RenderOnce, Role,
+    StatefulInteractiveElement as _, Styled, Text, Window, accesskit, div, px,
+};
 use thelemail_i18n::m;
+use thelemail_ui::a11y::A11yStateExt as _;
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
@@ -30,6 +34,8 @@ impl RenderOnce for SendingVeil {
                 .text_size(px(size * FONT_SANS.size_adjust))
         };
         div()
+            .id("sending-veil-region")
+            .role(Role::Status)
             .absolute()
             .inset_0()
             .flex()
@@ -47,7 +53,7 @@ impl RenderOnce for SendingVeil {
                 sans(16.0)
                     .font_weight(gpui_kit::FontWeight::SEMIBOLD)
                     .text_color(c(ColorToken::FgStrong))
-                    .child(m::mail_sending_title()),
+                    .child(Text::new("title".into(), m::mail_sending_title().into())),
             )
             .child(
                 sans(12.5)
@@ -55,7 +61,9 @@ impl RenderOnce for SendingVeil {
                     .text_center()
                     .line_height(px(12.5 * 1.55))
                     .text_color(c(ColorToken::FgMuted))
-                    .child(m::mail_sending_detail()),
+                    .child(Text::new("detail".into(), m::mail_sending_detail().into())),
             )
+            .a11y_state(false, false)
+            .live(accesskit::Live::Polite)
     }
 }

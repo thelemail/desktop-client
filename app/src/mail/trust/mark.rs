@@ -3,11 +3,13 @@ use std::rc::Rc;
 use gpui_kit::base::{Align, Placement};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, px, relative,
+    AnyElement, App, Entity, FocusHandle, FontWeight, InteractiveElement, IntoElement,
+    ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Text,
+    Window, accesskit, div, px, relative,
 };
 use thelemail_core::trust::{CheckState, MessageTrust, TrustAction};
 use thelemail_i18n::m;
+use thelemail_ui::a11y::{A11yStateExt as _, KeyRingExt as _, RING, keyed_focus};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Popover, Tip, Tooltipped as _};
@@ -154,6 +156,9 @@ impl RenderOnce for TrustMark {
         let trigger_look = (look.bg, look.fg);
         let trigger_label = label.clone();
         let trigger_id = self.key("chip");
+        let focus: Vec<FocusHandle> = (0..trust.checks.len())
+            .map(|i| keyed_focus(self.key(&format!("row-focus-{i}")), window, cx))
+            .collect();
         let popover = Popover::new(self.key("popover"))
             .width(PANEL)
             .placement(Placement::Bottom)
@@ -238,7 +243,7 @@ impl RenderOnce for TrustMark {
                 let state = state.clone();
                 let confirm = self.on_confirm.clone();
                 let id = self.id.clone();
-                move |_close| panel(id, trust, state, confirm, busy, failed, theme)
+                move |_close| panel(id, trust, state, confirm, focus, busy, failed, theme)
             });
 
         let dialog = detail
@@ -268,6 +273,7 @@ fn panel(
     trust: Rc<MessageTrust>,
     state: Entity<MarkState>,
     confirm: Option<Confirm>,
+    focus: Vec<FocusHandle>,
     busy: bool,
     failed: bool,
     theme: Theme,
@@ -289,13 +295,16 @@ fn panel(
             .flex()
             .items_start()
             .gap(px(7.0))
-            .mx(px(-6.0))
+            .key_ring(RADIUS_CONTROL_COMPACT, &theme)
+            .mx(px(-6.0 - RING))
             .px(px(6.0))
             .py(px(4.0))
-            .rounded(px(RADIUS_CONTROL_COMPACT))
             .cursor_pointer()
             .role(Role::Button)
             .aria_label(SharedString::from(check.label.clone()))
+            .when_some(focus.get(i), |el, focus| {
+                el.track_focus(&focus.clone().tab_index(0))
+            })
             .hover(|s| s.bg(c(ColorToken::SurfaceMuted)))
             .text_color(c(tone))
             .on_click(move |_, window, cx| {
@@ -371,7 +380,12 @@ fn panel(
                             .role(Role::Alert)
                             .line_height(relative(1.4))
                             .text_color(c(ColorToken::Danger700))
-                            .child(m::mail_compose_accept_key_failed()),
+                            .child(Text::new(
+                                "text".into(),
+                                m::mail_compose_accept_key_failed().into(),
+                            ))
+                            .a11y_state(false, false)
+                            .live(accesskit::Live::Assertive),
                     )
                 })
         });
@@ -409,7 +423,10 @@ fn panel(
                         .font_weight(FontWeight::SEMIBOLD)
                         .line_height(relative(1.25))
                         .text_color(c(ColorToken::FgStrong))
-                        .child(trust.headline.clone()),
+                        .child(Text::new(
+                            SharedString::from(format!("{id}-headline")).into(),
+                            trust.headline.clone().into(),
+                        )),
                 ),
         )
         .child(div().flex().flex_col().gap(px(6.0)).children(rows))
@@ -419,7 +436,10 @@ fn panel(
                     .mt(px(11.0))
                     .line_height(relative(1.45))
                     .text_color(c(ColorToken::FgFaint))
-                    .child(note),
+                    .child(Text::new(
+                        SharedString::from(format!("{id}-footnote")).into(),
+                        note.into(),
+                    )),
             )
         })
         .children(action)

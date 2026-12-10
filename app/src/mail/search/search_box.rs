@@ -6,14 +6,15 @@ use gpui_kit::component::input::{Enter, Escape, InputEvent, InputState, MoveDown
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Bounds, Context, ElementId, Entity, EventEmitter, FontWeight,
-    InteractiveElement, IntoElement, ParentElement, Pixels, Render, SharedString,
-    StatefulInteractiveElement, Styled, Subscription, Task, Window, div, px,
+    InteractiveElement, IntoElement, ParentElement, Pixels, Render, Role, SharedString,
+    StatefulInteractiveElement, Styled, Subscription, Task, Text, Window, accesskit, div, px,
 };
 use thelemail_core::api::collections::CollectionKind;
 use thelemail_core::mailbox::MailRow;
 use thelemail_core::search::{self, Preview};
 use thelemail_i18n::dates::format_row_time;
 use thelemail_i18n::m;
+use thelemail_ui::a11y::A11yStateExt as _;
 use thelemail_ui::choice::{Chip, ChipSize};
 use thelemail_ui::field::SearchField;
 use thelemail_ui::icons::{Icon, IconName};
@@ -351,11 +352,15 @@ impl SearchBox {
                 if let Some(note) = note {
                     rows.push(
                         div()
+                            .id("mail-search-note")
+                            .role(Role::Status)
                             .px(px(10.0))
                             .py(px(6.0))
                             .text_size(px(12.5 * FONT_SANS.size_adjust))
                             .text_color(theme.color(ColorToken::FgMuted))
-                            .child(note)
+                            .child(Text::new("text".into(), note.into()))
+                            .a11y_state(false, false)
+                            .live(accesskit::Live::Polite)
                             .into_any_element(),
                     );
                 }
@@ -364,6 +369,8 @@ impl SearchBox {
         }
         let panel = div()
             .id("mail-search-suggest-panel")
+            .role(Role::ListBox)
+            .aria_label(self.label.clone())
             .w(field.size.width)
             .max_h(px(MENU_MAX_HEIGHT))
             .overflow_y_scroll()
@@ -429,72 +436,85 @@ impl SearchBox {
                 .child(s)
         };
         let icon = |name| Icon::hidden(name).size(ROW_ICON).color(ColorToken::FgMuted);
+        let label: String;
         let body: AnyElement = match choice {
-            Choice::History(h) => div()
-                .flex()
-                .items_center()
-                .gap(px(10.0))
-                .w_full()
-                .child(icon(IconName::ClockRotateLeft))
-                .child(text(h, false))
-                .child(side(m::mail_search_group_history().into()))
-                .into_any_element(),
-            Choice::Collection { label, path } => div()
-                .flex()
-                .items_center()
-                .gap(px(10.0))
-                .w_full()
-                .child(icon(if label {
-                    IconName::Tag
+            Choice::History(h) => {
+                label = h.clone();
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(10.0))
+                    .w_full()
+                    .child(icon(IconName::ClockRotateLeft))
+                    .child(text(h, false))
+                    .child(side(m::mail_search_group_history().into()))
+                    .into_any_element()
+            }
+            Choice::Collection { label: tag, path } => {
+                label = path.clone();
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(10.0))
+                    .w_full()
+                    .child(icon(if tag { IconName::Tag } else { IconName::Folder }))
+                    .child(text(path, false))
+                    .child(side(
+                        if tag {
+                            m::mail_search_group_label()
+                        } else {
+                            m::mail_search_group_folder()
+                        }
+                        .into(),
+                    ))
+                    .into_any_element()
+            }
+            Choice::Person { name, address } => {
+                label = if name.is_empty() {
+                    address.clone()
                 } else {
-                    IconName::Folder
-                }))
-                .child(text(path, false))
-                .child(side(
-                    if label {
-                        m::mail_search_group_label()
-                    } else {
-                        m::mail_search_group_folder()
-                    }
-                    .into(),
-                ))
-                .into_any_element(),
-            Choice::Person { name, address } => div()
-                .flex()
-                .items_center()
-                .gap(px(10.0))
-                .w_full()
-                .child(icon(IconName::User))
-                .child(text(
-                    if name.is_empty() {
-                        address.clone()
-                    } else {
-                        name.clone()
-                    },
-                    false,
-                ))
-                .when(!name.is_empty(), |el| {
-                    el.child(
-                        div()
-                            .min_w_0()
-                            .overflow_hidden()
-                            .text_ellipsis()
-                            .whitespace_nowrap()
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(12.0 * FONT_MONO.size_adjust))
-                            .text_color(theme.color(ColorToken::FgMuted))
-                            .child(address),
-                    )
-                })
-                .into_any_element(),
-            Choice::Word(w) => div()
-                .flex()
-                .items_center()
-                .gap(px(10.0))
-                .w_full()
-                .child(icon(IconName::MagnifyingGlass))
-                .child(text(w, false))
-                .into_any_element(),
+                    format!("{name}, {address}")
+                };
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(10.0))
+                    .w_full()
+                    .child(icon(IconName::User))
+                    .child(text(
+                        if name.is_empty() {
+                            address.clone()
+                        } else {
+                            name.clone()
+                        },
+                        false,
+                    ))
+                    .when(!name.is_empty(), |el| {
+                        el.child(
+                            div()
+                                .min_w_0()
+                                .overflow_hidden()
+                                .text_ellipsis()
+                                .whitespace_nowrap()
+                                .font_family(FONT_MONO.name)
+                                .text_size(px(12.0 * FONT_MONO.size_adjust))
+                                .text_color(theme.color(ColorToken::FgMuted))
+                                .child(address),
+                        )
+                    })
+                    .into_any_element()
+            }
+            Choice::Word(w) => {
+                label = w.clone();
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(10.0))
+                    .w_full()
+                    .child(icon(IconName::MagnifyingGlass))
+                    .child(text(w, false))
+                    .into_any_element()
+            }
             Choice::Match(ix) => {
                 let (row, _) = &self.preview.rows[ix];
                 let now = jiff::Timestamp::now().as_millisecond();
@@ -503,6 +523,8 @@ impl SearchBox {
                     .core()
                     .account()
                     .date_style(&self.account_id);
+                let when = format_row_time(row.epoch, now, &style);
+                label = format!("{}, {}, {when}", row.from, row.subject);
                 div()
                     .flex()
                     .items_center()
@@ -520,25 +542,35 @@ impl SearchBox {
                             .min_w_0()
                             .child(text(row.subject.clone(), false)),
                     )
-                    .child(side(format_row_time(row.epoch, now, &style)))
+                    .child(side(when))
                     .into_any_element()
             }
-            Choice::Operator(op) => Chip::new(("mail-search-op", i), op)
-                .size(ChipSize::Sm)
-                .theme(theme)
-                .into_any_element(),
-            Choice::All => div()
-                .flex()
-                .items_center()
-                .gap(px(10.0))
-                .w_full()
-                .child(icon(IconName::MagnifyingGlass))
-                .child(text(m::mail_search_show_all(typed), false))
-                .child(div().ml_auto().child(icon(IconName::ArrowTurnDownLeft)))
-                .into_any_element(),
+            Choice::Operator(op) => {
+                label = op.to_string();
+                Chip::new(("mail-search-op", i), op)
+                    .size(ChipSize::Sm)
+                    .theme(theme)
+                    .into_any_element()
+            }
+            Choice::All => {
+                label = m::mail_search_show_all(typed);
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(10.0))
+                    .w_full()
+                    .child(icon(IconName::MagnifyingGlass))
+                    .child(text(m::mail_search_show_all(typed), false))
+                    .child(div().ml_auto().child(icon(IconName::ArrowTurnDownLeft)))
+                    .into_any_element()
+            }
         };
         div()
             .id(("mail-search-option", i))
+            .role(Role::ListBoxOption)
+            .aria_label(label)
+            .aria_selected(active)
+            .when(active, |el| el.aria_active_descendant())
             .flex()
             .items_center()
             .w_full()
@@ -589,8 +621,12 @@ impl Render for SearchBox {
                     .ok();
                 })
             });
+        let open = menu.is_some();
         div()
             .id("mail-search-box")
+            .role(Role::ComboBox)
+            .aria_label(self.label.clone())
+            .aria_expanded(open)
             .relative()
             .w_full()
             .capture_action(cx.listener(|this, _: &MoveUp, _, cx| this.on_step(false, cx)))

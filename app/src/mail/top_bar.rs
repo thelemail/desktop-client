@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, Context, Entity, InteractiveElement, IntoElement, ParentElement, Styled, Window,
-    div, px,
+    AnyElement, Context, Entity, InteractiveElement, IntoElement, ParentElement, Role,
+    StatefulInteractiveElement as _, Styled, Window, div, px,
 };
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size};
@@ -127,6 +127,8 @@ pub fn render(
         )
         .children(chrome::controls(window, theme).map(|c| div().h_full().ml(px(GAP)).child(c)));
     div()
+        .id("mail-top")
+        .role(Role::Banner)
         .flex_none()
         .h(px(HEIGHT))
         .flex()

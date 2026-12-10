@@ -2,7 +2,8 @@ use std::rc::Rc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window, div, px, relative,
+    App, InteractiveElement as _, IntoElement, ParentElement, RenderOnce, SharedString, Styled,
+    Text, Window, div, px, relative,
 };
 use thelemail_core::trust::{ExternalKeyChange, KeyChange};
 use thelemail_i18n::m;
@@ -114,8 +115,9 @@ impl RenderOnce for TofuDialog {
         let c = |t| theme.color(t);
         let what = window.use_keyed_state(self.key("what"), cx, |_, _| false);
         let shown = *what.read(cx);
-        let row = |label: &'static str, value: String, fixed: bool, now: bool| {
+        let row = |id: &'static str, label: &'static str, value: String, fixed: bool, now: bool| {
             div()
+                .id(id)
                 .flex()
                 .items_start()
                 .gap(px(12.0))
@@ -130,14 +132,14 @@ impl RenderOnce for TofuDialog {
                         .flex_none()
                         .w(px(KEY))
                         .text_color(c(ColorToken::FgMuted))
-                        .child(label),
+                        .child(Text::new("label".into(), label.into())),
                 )
                 .child(
                     if fixed { mono(11.5) } else { sans(12.0) }
                         .flex_1()
                         .min_w_0()
                         .text_color(c(ColorToken::Fg))
-                        .child(value),
+                        .child(Text::new("value".into(), value.into())),
                 )
         };
         let mut rows = div()
@@ -149,15 +151,28 @@ impl RenderOnce for TofuDialog {
             .border_color(c(ColorToken::Border))
             .overflow_hidden();
         if let Some(v) = self.previous_last_seen.clone() {
-            rows = rows.child(row(m::mail_tofu_last_seen(), v, false, false));
+            rows = rows.child(row("last-seen", m::mail_tofu_last_seen(), v, false, false));
         }
         if let Some(v) = self.previous_first_seen.clone() {
-            rows = rows.child(row(m::mail_tofu_first_seen(), v, false, false));
+            rows = rows.child(row(
+                "first-seen",
+                m::mail_tofu_first_seen(),
+                v,
+                false,
+                false,
+            ));
         }
         if let Some(v) = self.previous_fingerprint.clone() {
-            rows = rows.child(row(m::mail_tofu_previously_pinned(), v, true, false));
+            rows = rows.child(row(
+                "pinned",
+                m::mail_tofu_previously_pinned(),
+                v,
+                true,
+                false,
+            ));
         }
         rows = rows.child(row(
+            "now",
             m::mail_tofu_now(),
             self.current_fingerprint.clone(),
             true,
@@ -180,7 +195,10 @@ impl RenderOnce for TofuDialog {
                         .mb(px(12.0))
                         .line_height(relative(1.5))
                         .text_color(c(ColorToken::Fg))
-                        .child(m::desktop_tofu_post_quantum_lost()),
+                        .child(Text::new(
+                            "post-quantum".into(),
+                            m::desktop_tofu_post_quantum_lost().into(),
+                        )),
                 )
             })
             .child(
@@ -212,7 +230,10 @@ impl RenderOnce for TofuDialog {
                         .mt(px(4.0))
                         .line_height(relative(1.5))
                         .text_color(c(ColorToken::FgMuted))
-                        .child(m::mail_tofu_explainer()),
+                        .child(Text::new(
+                            "explainer".into(),
+                            m::mail_tofu_explainer().into(),
+                        )),
                 )
             });
         let (send, cancel, close) = (

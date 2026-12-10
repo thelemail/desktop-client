@@ -1,4 +1,4 @@
-use gpui_kit::{AnyElement, App, Context, IntoElement, ParentElement, SharedString, Window};
+use gpui_kit::{AnyElement, App, Context, IntoElement, ParentElement, SharedString, Text, Window};
 use thelemail_core::api::messages::ReportKind;
 use thelemail_core::mailbox::{self, report};
 use thelemail_i18n::m;
@@ -192,8 +192,11 @@ pub(super) fn consent_dialog(
         .theme(theme)
         .child(
             prose(theme)
-                .child(m::mail_spam_consent_body())
-                .child(m::mail_spam_consent_remember()),
+                .child(Text::new("body".into(), m::mail_spam_consent_body().into()))
+                .child(Text::new(
+                    "remember".into(),
+                    m::mail_spam_consent_remember().into(),
+                )),
         )
         .on_confirm(on(true))
         .on_cancel(on(false))

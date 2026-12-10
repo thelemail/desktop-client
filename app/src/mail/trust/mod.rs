@@ -108,7 +108,7 @@ fn disclose(
     let icon = move || Icon::hidden(glyph).size(14.0).color(link);
     sans(d.size)
         .id(d.id)
-        .track_focus(&focus)
+        .track_focus(&focus.tab_index(0))
         .flex()
         .items_center()
         .gap(px(if d.trailing { 5.0 } else { 6.0 }))

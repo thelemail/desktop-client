@@ -5,8 +5,8 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
     AnyElement, App, AppContext, Context, DispatchPhase, DragMoveEvent, ElementId, Entity,
     FocusHandle, FontWeight, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render,
-    Role, SharedString, StatefulInteractiveElement, Styled, Subscription, Transformation,
-    WeakEntity, Window, canvas, div, px, radians, relative,
+    Role, SharedString, StatefulInteractiveElement, Styled, Subscription, Text, Transformation,
+    WeakEntity, Window, accesskit, canvas, div, px, radians, relative,
 };
 use thelemail_core::account::settings::{MailSidebar, SidebarSection};
 use thelemail_core::api::collections::CollectionKind;
@@ -17,6 +17,7 @@ use thelemail_core::collections::tree::{
 };
 use thelemail_core::{CoreEvent, account, collections};
 use thelemail_i18n::m;
+use thelemail_ui::a11y::{A11yStateExt as _, FocusRingExt as _, keyed_focus};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::field::{FieldSize, SearchField};
 use thelemail_ui::icons::{Icon, IconName};
@@ -916,6 +917,12 @@ impl CollectionsPane {
             window,
             cx,
         );
+        let head = SharedString::from(format!("ctree-head-{}", sec.slug()));
+        let focus = keyed_focus(
+            SharedString::from(format!("ctree-head-focus-{}", sec.slug())),
+            window,
+            cx,
+        );
         div()
             .flex()
             .items_center()
@@ -924,7 +931,8 @@ impl CollectionsPane {
             .pb(px(5.0))
             .child(
                 div()
-                    .id(SharedString::from(format!("ctree-head-{}", sec.slug())))
+                    .id(head)
+                    .focus_ring(&focus, RADIUS_XS, window, cx)
                     .flex_1()
                     .min_w_0()
                     .flex()
@@ -941,6 +949,7 @@ impl CollectionsPane {
                     .text_color(theme.color(ColorToken::FgFaint))
                     .hover(|s| s.text_color(theme.color(ColorToken::FgMuted)))
                     .role(Role::Button)
+                    .aria_label(sec.title())
                     .aria_expanded(open)
                     .on_click(cx.listener(move |this, _, _, cx| this.toggle_section(sec, cx)))
                     .child(
@@ -961,9 +970,11 @@ impl CollectionsPane {
         model: &Model,
         wait: bool,
         theme: Theme,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         if model.load == Load::Failed {
+            let focus = keyed_focus("ctree-retry-focus", window, cx);
             let core = cx.global::<Services>().core().clone();
             let runtime = cx.global::<Services>().runtime().clone();
             let id = self.account_id.clone();
@@ -982,14 +993,19 @@ impl CollectionsPane {
                     .line_height(relative(1.4))
                     .text_color(theme.color(ColorToken::FgMuted))
                     .role(Role::Alert)
-                    .child(m::mail_sidebar_collections_failed())
+                    .child(Text::new(
+                        "text".into(),
+                        m::mail_sidebar_collections_failed().into(),
+                    ))
                     .child(
                         div()
                             .id("ctree-retry")
+                            .focus_ring(&focus, RADIUS_XS, window, cx)
                             .cursor_pointer()
                             .font_weight(FontWeight(600.0))
                             .text_color(theme.color(ColorToken::Pine700))
                             .role(Role::Button)
+                            .aria_label(m::common_retry())
                             .on_click(move |_, _, _| {
                                 let core = core.clone();
                                 let id = id.clone();
@@ -997,6 +1013,8 @@ impl CollectionsPane {
                             })
                             .child(m::common_retry()),
                     )
+                    .a11y_state(false, false)
+                    .live(accesskit::Live::Assertive)
                     .into_any_element(),
             );
         }
@@ -1009,6 +1027,7 @@ impl CollectionsPane {
                 .mt(px(8.0))
                 .mx(px(12.0))
                 .mb(px(10.0))
+                .role(Role::Status)
                 .aria_label(m::common_loading())
                 .child(
                     Skeleton::new("ctree-skel-a")
@@ -1060,7 +1079,7 @@ impl Render for CollectionsPane {
             }
             if model.load == Load::Ready {
                 body.push(self.render_tree(sec, &model, touch, window, theme, cx));
-            } else if let Some(pending) = self.render_pending(&model, wait, theme, cx) {
+            } else if let Some(pending) = self.render_pending(&model, wait, theme, window, cx) {
                 body.push(pending);
             }
         }
@@ -1070,12 +1089,19 @@ impl Render for CollectionsPane {
         {
             body.push(
                 div()
+                    .id("ctree-find-empty")
+                    .role(Role::Status)
                     .mt(px(10.0))
                     .mx(px(9.0))
                     .font_family(FONT_SANS.name)
                     .text_size(px(12.5 * FONT_SANS.size_adjust))
                     .text_color(theme.color(ColorToken::FgFaint))
-                    .child(m::mail_sidebar_find_empty())
+                    .child(Text::new(
+                        "text".into(),
+                        m::mail_sidebar_find_empty().into(),
+                    ))
+                    .a11y_state(false, false)
+                    .live(accesskit::Live::Polite)
                     .into_any_element(),
             );
         }

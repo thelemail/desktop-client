@@ -1,8 +1,10 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, Context, IntoElement, ParentElement, SharedString, Styled, div, px, relative,
+    AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement, Role, SharedString,
+    StatefulInteractiveElement as _, Styled, Text, accesskit, div, px, relative,
 };
 use thelemail_i18n::m;
+use thelemail_ui::a11y::A11yStateExt as _;
 use thelemail_ui::choice::{Chip, ChipSize, SegmentOption, Segmented};
 use thelemail_ui::empty_state::EmptyState;
 use thelemail_ui::feedback::Link;
@@ -97,12 +99,16 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
         )
         .child(
             text(13.5, theme, ColorToken::FgStrong)
+                .id("mail-search-status")
+                .role(Role::Status)
                 .flex_1()
                 .min_w_0()
                 .overflow_hidden()
                 .text_ellipsis()
                 .whitespace_nowrap()
-                .child(status),
+                .child(Text::new("text".into(), status))
+                .a11y_state(false, false)
+                .live(accesskit::Live::Polite),
         )
         .child(div().flex_none().child(sort));
 
@@ -123,9 +129,10 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
                 let next = logic::without(&query, chip.range);
                 let emit = this.clone();
                 let many = (chip.kind == logic::ChipKind::Label && chip.matches > 1).then(|| {
-                    text(12.0, theme, ColorToken::FgMuted).child(m::mail_search_label_many(
-                        chip.matches as u64,
-                        chip.matches.to_string(),
+                    text(12.0, theme, ColorToken::FgMuted).child(Text::new(
+                        ("mail-search-many", i).into(),
+                        m::mail_search_label_many(chip.matches as u64, chip.matches.to_string())
+                            .into(),
                     ))
                 });
                 div()
@@ -156,7 +163,10 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
         row(theme)
             .pb(px(8.0))
             .flex_wrap()
-            .child(text(13.0, theme, ColorToken::FgMuted).child(m::mail_search_did_you_mean()))
+            .child(text(13.0, theme, ColorToken::FgMuted).child(Text::new(
+                "mail-search-did-you-mean".into(),
+                m::mail_search_did_you_mean().into(),
+            )))
             .children(suggestions.into_iter().enumerate().map(|(i, s)| {
                 let next = logic::replace_range(&query, s.range, &s.replacement);
                 let emit = this.clone();
@@ -173,6 +183,8 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
     let error_row = state.as_ref().and_then(|s| s.error.clone()).map(|error| {
         let bad = logic::bytes(&query, error.range);
         div()
+            .id("mail-search-error")
+            .role(Role::Alert)
             .flex()
             .flex_col()
             .gap(px(4.0))
@@ -182,11 +194,17 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
                 text(13.0, theme, ColorToken::Danger700)
                     .flex_1()
                     .min_w_0()
-                    .child(logic::error_message(&error)),
+                    .child(Text::new(
+                        "text".into(),
+                        logic::error_message(&error).into(),
+                    )),
             )
             .when(bad.end > bad.start, |el| {
                 el.child(
                     text(13.0, theme, ColorToken::Fg)
+                        .id("query")
+                        .role(Role::Label)
+                        .aria_value(query.clone())
                         .min_w_0()
                         .overflow_hidden()
                         .text_ellipsis()
@@ -194,6 +212,8 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
                         .child(marked(query.clone(), &[bad], &theme)),
                 )
             })
+            .a11y_state(false, false)
+            .live(accesskit::Live::Assertive)
     });
 
     div()

@@ -3,8 +3,9 @@ use std::sync::Arc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, Context, Div, ElementId, FontWeight, IntoElement, ParentElement, SharedString,
-    Styled, Window, div, px,
+    AnyElement, Context, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement,
+    ParentElement, Role, SharedString, StatefulInteractiveElement as _, Styled, Text, Window,
+    accesskit, div, px,
 };
 use thelemail_core::compose::contacts::own_addresses;
 use thelemail_core::mailbox::invite::text::{date_box, repeat_text, when_text};
@@ -12,6 +13,7 @@ use thelemail_core::mailbox::invite::{self, current_answer, my_attendee};
 use thelemail_i18n::m;
 use thelemail_mime::ical::{Invite, Method, Partstat, ReplyAnswer};
 use thelemail_render::{LinkAction, link_action};
+use thelemail_ui::a11y::A11yStateExt as _;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName};
@@ -291,16 +293,24 @@ fn card(
                 } else {
                     ColorToken::Pine700
                 }))
-                .child(date.as_ref().map_or_else(
-                    || m::cal_card_month_placeholder().to_owned(),
-                    |d| d.month.clone(),
+                .child(Text::new(
+                    "month".into(),
+                    date.as_ref()
+                        .map_or_else(
+                            || m::cal_card_month_placeholder().to_owned(),
+                            |d| d.month.clone(),
+                        )
+                        .into(),
                 )),
         )
         .child(
             sans(19.0)
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(c(ColorToken::FgStrong))
-                .child(date.map_or_else(|| "\u{b7}".to_owned(), |d| d.day)),
+                .child(Text::new(
+                    "day".into(),
+                    date.map_or_else(|| "\u{b7}".to_owned(), |d| d.day).into(),
+                )),
         );
     let title = invite
         .summary
@@ -320,22 +330,26 @@ fn card(
                 } else {
                     ColorToken::FgMuted
                 }))
-                .child(kicker),
+                .child(Text::new("kicker".into(), kicker.into())),
         )
         .child(
             sans(15.0)
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(c(ColorToken::FgStrong))
                 .when(cancelled, |el| el.line_through())
-                .child(title),
+                .child(Text::new("title".into(), title.into())),
         );
     if let Some(when) = when_text(invite.start.as_ref(), invite.end.as_ref(), style) {
-        info = info.child(detail(IconName::Clock, when, theme));
+        info = info.child(detail(
+            IconName::Clock,
+            Text::new("when".into(), when.into()),
+            theme,
+        ));
     }
     if let Some(rule) = &invite.rrule {
         info = info.child(detail(
             IconName::CalendarDays,
-            repeat_text(rule, style),
+            Text::new("repeat".into(), repeat_text(rule, style).into()),
             theme,
         ));
     }
@@ -354,7 +368,11 @@ fn card(
                     theme,
                 )
             }
-            None => detail(IconName::LocationDot, location, theme),
+            None => detail(
+                IconName::LocationDot,
+                Text::new("location".into(), location.into()),
+                theme,
+            ),
         };
         info = info.child(row);
     }
@@ -367,20 +385,27 @@ fn card(
             ),
             None => m::cal_card_guests(count),
         };
-        info = info.child(detail(IconName::Users, guests, theme));
+        info = info.child(detail(
+            IconName::Users,
+            Text::new("guests".into(), guests.into()),
+            theme,
+        ));
     }
     let footer: Option<AnyElement> = if invite.method == Method::Reply {
         Some(
             sans(13.0)
                 .text_color(c(ColorToken::FgMuted))
-                .child(reply_line(&invite))
+                .child(Text::new("reply".into(), reply_line(&invite).into()))
                 .into_any_element(),
         )
     } else if cancelled {
         Some(
             sans(13.0)
                 .text_color(c(ColorToken::Danger700))
-                .child(m::cal_card_cancelled())
+                .child(Text::new(
+                    "cancelled".into(),
+                    m::cal_card_cancelled().into(),
+                ))
                 .into_any_element(),
         )
     } else if invite.accepts_rsvp() {
@@ -397,6 +422,7 @@ fn card(
         None
     };
     div()
+        .id(eid("reader-invite-card", message_id, index))
         .flex()
         .flex_col()
         .gap(px(12.0))
@@ -471,15 +497,19 @@ fn rsvp_row(
                     sans(13.0)
                         .text_color(c(ColorToken::FgMuted))
                         .mr(px(4.0))
-                        .child(m::cal_card_going()),
+                        .child(Text::new("going".into(), m::cal_card_going().into())),
                 )
                 .children(buttons),
         )
         .when(state.failed, |el| {
             el.child(
                 sans(12.5)
+                    .id("failed")
+                    .role(Role::Alert)
                     .text_color(c(ColorToken::Danger700))
-                    .child(m::cal_card_rsvp_failed()),
+                    .child(Text::new("text".into(), m::cal_card_rsvp_failed().into()))
+                    .a11y_state(false, false)
+                    .live(accesskit::Live::Assertive),
             )
         })
         .into_any_element()

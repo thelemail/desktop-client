@@ -3,11 +3,12 @@ use std::time::{Duration, Instant};
 
 use gpui_kit::{
     AnyElement, App, Context, InteractiveElement as _, IntoElement, ParentElement, Role,
-    SharedString, StatefulInteractiveElement as _, Styled, Task, Window, div,
+    SharedString, StatefulInteractiveElement as _, Styled, Task, Window, accesskit, div,
 };
 use thelemail_core::alerts::{self, Inputs, SystemAlert, gb};
 use thelemail_i18n::m;
 use thelemail_i18n::relative::format_moment;
+use thelemail_ui::a11y::A11yStateExt as _;
 use thelemail_ui::alert::{Alert, AlertTone};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::IconName;
@@ -143,6 +144,8 @@ impl Stack {
                 .flex()
                 .flex_col()
                 .children(rows)
+                .a11y_state(false, false)
+                .live(accesskit::Live::Polite)
                 .into_any_element()
         })
     }

@@ -3,7 +3,7 @@ use std::sync::Arc;
 use gpui_kit::component::input::InputState;
 use gpui_kit::{
     App, AppContext, Context, Entity, IntoElement, ParentElement, Render, ScrollHandle,
-    SharedString, Styled, Window, div, px,
+    SharedString, Styled, Text, Window, div, px,
 };
 use thelemail_core::api::scheduled::ScheduledKind;
 use thelemail_core::drafts::row::{ScheduledRow, matches};
@@ -208,7 +208,10 @@ impl ScheduledView {
                     .font_family(FONT_SANS.name)
                     .text_size(px(14.0))
                     .text_color(theme.color(ColorToken::FgMuted))
-                    .child(m::mail_scheduled_cancel_body()),
+                    .child(Text::new(
+                        "body".into(),
+                        m::mail_scheduled_cancel_body().into(),
+                    )),
             )
             .theme(theme)
             .on_confirm(move |window, cx| confirm(&(), window, cx))

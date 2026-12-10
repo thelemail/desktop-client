@@ -1,6 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, FontWeight, IntoElement, ParentElement, SharedString, Styled, Window, div, px,
+    AnyElement, App, FontWeight, InteractiveElement as _, IntoElement, ParentElement, Role,
+    SharedString, StatefulInteractiveElement as _, Styled, Text, Window, div, px,
 };
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size, Variant};
@@ -33,7 +34,7 @@ pub(super) fn header(
             .text_size(px(12.0 * FONT_MONO.size_adjust))
             .font_weight(FontWeight(500.0))
             .text_color(c(ColorToken::FgFaint))
-            .child(n.to_string())
+            .child(Text::new("count".into(), n.to_string().into()))
     });
     let refresh = Button::new(SharedString::from(format!("{id}-refresh")))
         .ghost()
@@ -58,6 +59,7 @@ pub(super) fn header(
         })
         .on_click(move |_, window, cx| on_refresh(window, cx));
     div()
+        .id(SharedString::from(format!("{id}-header")))
         .flex_none()
         .min_h(px(MIN_HEIGHT))
         .flex()
@@ -83,6 +85,10 @@ pub(super) fn header(
                 .text_color(c(ColorToken::FgStrong))
                 .child(
                     div()
+                        .id("title")
+                        .role(Role::Heading)
+                        .aria_level(1)
+                        .aria_label(title)
                         .min_w_0()
                         .overflow_hidden()
                         .whitespace_nowrap()

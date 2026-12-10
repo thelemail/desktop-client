@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
 use gpui_kit::{
-    App, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window, div, px,
+    App, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Text, Window, div, px,
 };
 use thelemail_core::send::guards::{
     SendGuard, send_guard_confirm_label, send_guard_reasons, send_guard_title,
@@ -54,13 +54,21 @@ impl RenderOnce for SendGuardDialog {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
         let muted = theme.color(ColorToken::FgMuted);
-        let reasons = send_guard_reasons(&self.guards).into_iter().map(|reason| {
-            div()
-                .flex()
-                .gap(px(8.0))
-                .child(div().flex_none().child("•"))
-                .child(div().flex_1().min_w_0().child(reason))
-        });
+        let reasons = send_guard_reasons(&self.guards)
+            .into_iter()
+            .enumerate()
+            .map(|(i, reason)| {
+                div()
+                    .flex()
+                    .gap(px(8.0))
+                    .child(div().flex_none().child("•"))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .child(Text::new(("reason", i).into(), reason.into())),
+                    )
+            });
         let list = div()
             .flex()
             .flex_col()

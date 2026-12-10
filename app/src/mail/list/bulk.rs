@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
-    Role, StatefulInteractiveElement, Styled, Subscription, Window, div, px,
+    Role, StatefulInteractiveElement, Styled, Subscription, Window, accesskit, div, px,
 };
 use thelemail_core::Core;
 use thelemail_core::api::messages::{ReportKind, SelectionCount};
@@ -16,6 +16,7 @@ use thelemail_core::mailbox::{
     self, ActionError, LabelOutcome, MailFolder, MailRow, MoveTarget, SystemFolder, Undo, Verb,
 };
 use thelemail_i18n::m;
+use thelemail_ui::a11y::A11yStateExt as _;
 use thelemail_ui::feedback::Link;
 use thelemail_ui::overlay::{Toast, Toasts};
 use thelemail_ui::spinner::Spinner;
@@ -757,8 +758,14 @@ fn sel_strip(theme: Theme, busy: bool, text: String, action: Option<Link>) -> An
                     .ring(c(ColorToken::Pine100)),
             )
         })
-        .child(div().min_w_0().child(text))
+        .child(
+            div()
+                .min_w_0()
+                .child(gpui_kit::Text::new("text".into(), text.into())),
+        )
         .children(action)
+        .a11y_state(false, false)
+        .live(accesskit::Live::Polite)
         .into_any_element()
 }
 

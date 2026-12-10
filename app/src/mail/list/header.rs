@@ -1,12 +1,14 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, Context, ElementId, FontWeight, IntoElement, ParentElement, SharedString, Styled,
+    AnyElement, Context, ElementId, FontWeight, InteractiveElement as _, IntoElement,
+    ParentElement, Role, SharedString, StatefulInteractiveElement as _, Styled, Text, accesskit,
     div, px,
 };
 use thelemail_core::api::messages::Sort;
 use thelemail_core::mailbox::MailFolder;
 use thelemail_core::mailbox::present::{BulkAction, bulk_actions, caps_for};
 use thelemail_i18n::m;
+use thelemail_ui::a11y::A11yStateExt as _;
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::{Checkbox, Chip, Mark, SegmentOption, Segmented, SegmentedSize};
 use thelemail_ui::feedback::Link;
@@ -142,6 +144,7 @@ fn bulk_bar(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -> 
         }
     });
     div()
+        .id("mail-bulk-bar")
         .flex_none()
         .min_h(px(MIN_HEIGHT))
         .flex()
@@ -155,6 +158,8 @@ fn bulk_bar(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -> 
         .child(div().flex_none().pr(px(6.0)).child(toggle))
         .child(
             div()
+                .id("count")
+                .role(Role::Status)
                 .flex_none()
                 .whitespace_nowrap()
                 .mr(px(6.0))
@@ -162,7 +167,9 @@ fn bulk_bar(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -> 
                 .text_size(px(13.0 * FONT_SANS.size_adjust))
                 .font_weight(FontWeight(600.0))
                 .text_color(c(ColorToken::AccentForeground))
-                .child(count),
+                .child(Text::new("text".into(), count.into()))
+                .a11y_state(false, false)
+                .live(accesskit::Live::Polite),
         )
         .child(div().flex_1())
         .children(actions)
@@ -178,6 +185,10 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
     let this = cx.entity().downgrade();
     let title = match list.title(cx) {
         Some(name) => div()
+            .id("mail-list-title")
+            .role(Role::Heading)
+            .aria_level(1)
+            .aria_label(name.clone())
             .min_w_0()
             .overflow_hidden()
             .whitespace_nowrap()
@@ -199,7 +210,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
             .text_size(px(12.0 * FONT_MONO.size_adjust))
             .font_weight(FontWeight(500.0))
             .text_color(c(ColorToken::FgFaint))
-            .child(n.to_string())
+            .child(Text::new("mail-list-count".into(), n.to_string().into()))
     });
     let heading = div()
         .flex()
@@ -452,7 +463,7 @@ fn filter_panel(
                 .text_size(px(12.0 * FONT_SANS.size_adjust))
                 .font_weight(FontWeight(600.0))
                 .text_color(c(ColorToken::FgMuted))
-                .child(m::mail_list_filter()),
+                .child(Text::new("head".into(), m::mail_list_filter().into())),
         )
         .when(active > 0, |el| {
             let this = this.clone();
@@ -483,7 +494,10 @@ fn filter_panel(
         .text_size(px(11.0 * FONT_SANS.size_adjust))
         .font_weight(FontWeight(600.0))
         .text_color(c(ColorToken::FgFaint))
-        .child(m::mail_list_show_only().to_uppercase());
+        .child(Text::new(
+            "cap".into(),
+            m::mail_list_show_only().to_uppercase().into(),
+        ));
     let chips = div()
         .flex()
         .flex_wrap()
