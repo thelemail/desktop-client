@@ -2,7 +2,7 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
     AnyElement, AppContext, Context, ElementId, Entity, FontWeight, InteractiveElement,
     IntoElement, ParentElement, Role, StatefulInteractiveElement, Styled, Subscription, Window,
-    div, px,
+    div,
 };
 use jiff::civil::{Date, Time};
 use jiff::tz::TimeZone;
@@ -18,6 +18,7 @@ use thelemail_ui::field::{FieldSize, TextField};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::zoom::px;
 
 use super::{Reader, actions};
 use thelemail_i18n::dates::format_when_long;

@@ -2,7 +2,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Context, Div, Entity, FontWeight, InteractiveElement, IntoElement,
     ParentElement, Role, SharedString, Stateful, StatefulInteractiveElement, Styled,
-    Transformation, Window, div, px, radians, relative,
+    Transformation, Window, div, radians, relative,
 };
 use thelemail_core::api::messages::MailboxCounts;
 use thelemail_i18n::m;
@@ -16,6 +16,7 @@ use thelemail_ui::squircle;
 use thelemail_ui::storage_meter::StorageMeter;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_XS};
+use thelemail_ui::zoom::px;
 
 use super::collections::CollectionsPane;
 use super::folders::{self, MORE, PRIMARY, Tally};

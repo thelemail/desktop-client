@@ -2,7 +2,7 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, ElementId, Entity, IntoElement, ParentElement,
-    Render, SharedString, Styled, Subscription, Text, Window, div, px,
+    Render, SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::addresses::delegates::{self, DelegationStatus};
 use thelemail_core::api::delegations::SigningDelegation;
@@ -19,6 +19,7 @@ use thelemail_ui::rich::Spans;
 use thelemail_ui::settings::{SettingsCard, SettingsNote, UpgradeNudge};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::delegation_ceremony::DelegationCeremony;
 use super::{Ctx, current, mono, text, watch};

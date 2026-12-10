@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::rc::Rc;
 
 use gpui_kit::base::FocusTrapElement as _;
@@ -5,7 +6,7 @@ use gpui_kit::base::{Align, Placement};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, FocusHandle, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, px,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
 };
 
 use super::anchor::{self, Place};

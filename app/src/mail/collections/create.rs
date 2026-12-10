@@ -2,7 +2,7 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, AppContext, Context, Entity, EventEmitter, IntoElement, ParentElement, Render, Styled,
-    Subscription, Window, div, px,
+    Subscription, Window, div,
 };
 use thelemail_core::api::collections::CollectionKind;
 use thelemail_core::collections::ops;
@@ -14,6 +14,7 @@ use thelemail_ui::choice::ColorSwatches;
 use thelemail_ui::feedback::{Status, Tone};
 use thelemail_ui::field::{FieldSize, Select, SelectChanged, SelectOption, TextField};
 use thelemail_ui::theme::ActiveTokens;
+use thelemail_ui::zoom::px;
 
 use super::dialogs::{entries, nodes};
 use super::text::{error_text, name_text, swatches};

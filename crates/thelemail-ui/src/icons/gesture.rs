@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use std::time::Duration;
 
-use gpui_kit::{Transformation, point, px, radians, size};
+use gpui_kit::{Transformation, point, radians, size};
 
 use crate::motion::{Curve, EASE_OUT};
 

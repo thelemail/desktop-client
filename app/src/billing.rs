@@ -1,6 +1,6 @@
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement, Render, Styled,
-    Subscription, Task, Text, Window, div, px,
+    Subscription, Task, Text, Window, div,
 };
 use thelemail_core::api::ApiError;
 use thelemail_core::api::billing::{self, PlanCode, Subscription as Plan};
@@ -16,6 +16,7 @@ use thelemail_ui::spinner::Spinner;
 use thelemail_ui::state::Latest;
 use thelemail_ui::theme::ActiveTokens;
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use crate::nav::navigator;
 use crate::router::{AccountPage, LifecyclePage, Route};

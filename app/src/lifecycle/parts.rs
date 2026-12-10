@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    SharedString, Styled, Text, div, px, relative,
+    SharedString, Styled, Text, div, relative,
 };
 use thelemail_i18n::{Rich, m};
 use thelemail_ui::auth::AuthShell;
@@ -12,6 +12,7 @@ use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{
     ColorToken, FONT_MONO, FONT_SANS, RADIUS_LG, RADIUS_MD, RADIUS_PILL, RADIUS_SM,
 };
+use thelemail_ui::zoom::px;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Sev {

@@ -1,10 +1,11 @@
+use crate::zoom::px;
 use std::rc::Rc;
 use std::time::Duration;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Text,
-    Window, div, px,
+    Window, div,
 };
 use thelemail_i18n::messages as m;
 

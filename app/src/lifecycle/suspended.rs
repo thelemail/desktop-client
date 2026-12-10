@@ -2,7 +2,7 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AppContext as _, Context, IntoElement, ParentElement, Render, Styled, Task, Text,
-    Window, div, px,
+    Window, div,
 };
 use thelemail_core::api::lifecycle as api;
 use thelemail_core::guard::Stage;
@@ -14,6 +14,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Toast, Toasts};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, RADIUS_PILL};
+use thelemail_ui::zoom::px;
 
 use super::parts::{self, body, listing};
 use crate::router::LifecyclePage;

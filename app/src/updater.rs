@@ -1,9 +1,10 @@
 use std::sync::Arc;
 use std::time::Duration;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::{
     AnyElement, App, Global, InteractiveElement, IntoElement, ParentElement, SharedString,
-    StatefulInteractiveElement, Styled, Text, div, px, relative,
+    StatefulInteractiveElement, Styled, Text, div, relative,
 };
 use thelemail_core::paths;
 use thelemail_core::updates::{self, Notice, Progress, UpdateError, Updater};

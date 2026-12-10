@@ -11,10 +11,11 @@ pub mod signin;
 pub mod twofactor;
 
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement,
-    Render, Styled, Subscription, Text, Window, div, px,
+    Render, Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::account;

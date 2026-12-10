@@ -2,7 +2,7 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement,
-    Render, SharedString, Styled, Subscription, Text, Window, div, px,
+    Render, SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::api::ApiError;
 use thelemail_core::api::me::Me;
@@ -23,6 +23,7 @@ use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
+use thelemail_ui::zoom::px;
 
 use super::codes::leave_confirm;
 use crate::recovery_page::{kit_bytes, setup_message};

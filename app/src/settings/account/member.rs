@@ -3,7 +3,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, EventEmitter, FontWeight,
     InteractiveElement as _, IntoElement, ParentElement, Render, SharedString, Styled,
-    Subscription, Text, Window, div, px,
+    Subscription, Text, Window, div,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::addresses::model::is_valid_local_part;
@@ -18,6 +18,7 @@ use thelemail_ui::icons::IconName;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::{
     InviteLink, billing, callout, copy_link, invite_link_box, membership, reminder, seat_limit,

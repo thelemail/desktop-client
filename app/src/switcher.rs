@@ -1,11 +1,12 @@
 use std::collections::HashMap;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::base::{Align, Placement};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, FontWeight, InteractiveElement, IntoElement,
     ParentElement, Render, Role, SharedString, StatefulInteractiveElement, Styled, Subscription,
-    Window, div, px,
+    Window, div,
 };
 use thelemail_core::api::session;
 use thelemail_core::readiness::{self, AccountState, Readiness};

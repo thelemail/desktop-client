@@ -2,12 +2,13 @@ use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ElementId, FontWeight, ImageSource, InteractiveElement, IntoElement, ListAlignment,
     ListOffset, ListState, ParentElement, RenderImage, Role, SharedString,
-    StatefulInteractiveElement, Styled, WeakEntity, div, img, list, px, white,
+    StatefulInteractiveElement, Styled, WeakEntity, div, img, list, white,
 };
 use smallvec::SmallVec;
 use thelemail_core::attachments::pdf::Session;
@@ -348,7 +349,7 @@ impl PdfDoc {
         let scale = self.scale();
         let extent = |i: usize| page_extent(i, count, sizes[i].1, scale);
         let top = self.pages.logical_scroll_top();
-        let offset = f32::from(top.offset_in_item);
+        let offset = thelemail_ui::zoom::unzoom(top.offset_in_item);
         self.current = current_page(extent, count, top.item_ix, offset, viewport);
         let keep = wanted(extent, count, top.item_ix, offset, viewport, MARGIN);
         self.release_outside(Kind::Page, &keep);
@@ -365,7 +366,7 @@ impl PdfDoc {
                 |i| thumb_extent(i, sizes[i].0, sizes[i].1),
                 count,
                 rail_top.item_ix,
-                f32::from(rail_top.offset_in_item),
+                thelemail_ui::zoom::unzoom(rail_top.offset_in_item),
                 rail_viewport,
                 THUMB_MARGIN,
             );

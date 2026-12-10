@@ -1,4 +1,4 @@
-use gpui_kit::{AnyElement, App, Div, IntoElement, ParentElement, SharedString, Styled, div, px};
+use gpui_kit::{AnyElement, App, Div, IntoElement, ParentElement, SharedString, Styled, div};
 use thelemail_i18n::{Locale, Rich, m};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::text::TextTokens;
@@ -6,6 +6,7 @@ use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{
     CONTROL_MD, ColorToken, RADIUS_CONTROL, RADIUS_MD, T_BODY, T_LABEL, T_SMALL,
 };
+use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, section};
 

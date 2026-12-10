@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::collections::hash_map::DefaultHasher;
 use std::collections::{HashMap, HashSet};
 use std::hash::{Hash as _, Hasher as _};
@@ -6,7 +7,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use gpui_kit::base::text::editor_host::{Caret, LeafGeometry};
-use gpui_kit::{App, AppContext as _, Context, Global, Pixels, Point, Task, point, px};
+use gpui_kit::{App, AppContext as _, Context, Global, Pixels, Point, Task, point};
 use thelemail_editor::spell::{Language, SpellLeaf, choose_tag, detect, flagged, spell_leaves};
 
 use super::view::RichEditor;

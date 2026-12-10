@@ -4,12 +4,13 @@ mod recipients;
 mod search;
 mod select;
 
+use crate::zoom::px;
 use gpui_kit::component::input::{Input, InputContentType, InputState, Textarea, TextareaState};
 use gpui_kit::component::{Sizable as _, Size as KitSize};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Corners, Div, ElementId, Entity, Focusable as _, Hsla, InteractiveElement,
-    IntoElement, ParentElement, RenderOnce, Role, SharedString, Styled, Window, div, px, relative,
+    IntoElement, ParentElement, RenderOnce, Role, SharedString, Styled, Window, div, relative,
 };
 
 use crate::motion::{BASE, EASE, Spec, ease_color};

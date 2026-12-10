@@ -2,12 +2,13 @@ mod signature;
 
 use std::rc::Rc;
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, Focusable as _, IntoElement, ParentElement,
-    PathPromptOptions, Render, SharedString, Styled, Subscription, Task, Text, Window, div, px,
+    PathPromptOptions, Render, SharedString, Styled, Subscription, Task, Text, Window, div,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::account::draft::Draft;

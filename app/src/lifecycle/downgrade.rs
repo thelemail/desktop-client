@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Render, Role,
-    SharedString, StatefulInteractiveElement, Styled, Subscription, Task, Text, Window, div, px,
+    SharedString, StatefulInteractiveElement, Styled, Subscription, Task, Text, Window, div,
     relative,
 };
 use thelemail_core::account::plans::{format_bytes, store_step};
@@ -19,6 +19,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_PILL, RADIUS_SM};
+use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body};
 use crate::settings::task;

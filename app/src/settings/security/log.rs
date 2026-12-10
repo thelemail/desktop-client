@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, IntoElement, ParentElement, Render, SharedString, Styled, Task, Text,
-    Window, div, px,
+    Window, div,
 };
 use thelemail_core::api::security_events::{self, Event};
 use thelemail_core::trust::format::relative;
@@ -12,6 +12,7 @@ use thelemail_ui::load_state::LoadState;
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::zoom::px;
 
 use super::sessions::{client_name_of, now_millis};
 use super::{action_error, date_style, declined, fmt_date, millis};

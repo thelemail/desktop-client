@@ -1,8 +1,9 @@
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::{
     App, AppContext as _, Context, Entity, IntoElement, ParentElement, Render, SharedString,
-    Styled, Subscription, Text, Window, div, px,
+    Styled, Subscription, Text, Window, div,
 };
 use jiff::civil::date;
 use jiff::tz::TimeZone;

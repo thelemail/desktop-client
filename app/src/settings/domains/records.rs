@@ -1,9 +1,10 @@
 use std::rc::Rc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, FontWeight, InteractiveElement, IntoElement, ParentElement, SharedString,
-    Styled, Text, div, px, relative,
+    Styled, Text, div, relative,
 };
 use thelemail_core::api::domains::{CheckStage, CustomDomain, DnsRecord, RecordKind, RecordStatus};
 use thelemail_core::domains::{StageCheckState, reason_message, stage_check_state};

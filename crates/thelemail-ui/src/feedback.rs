@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::rc::Rc;
 
 use gpui_kit::base::Link as LinkRoot;
@@ -5,7 +6,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, InteractiveElement,
     IntoElement, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
-    Window, accesskit, div, px, relative,
+    Window, accesskit, div, relative,
 };
 
 use crate::a11y::A11yStateExt as _;

@@ -12,12 +12,13 @@ pub mod task;
 
 use std::collections::HashMap;
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, FontWeight, InteractiveElement as _,
     IntoElement, ParentElement, Render, Role, ScrollHandle, SharedString,
-    StatefulInteractiveElement as _, Styled, Subscription, Task, Text, Window, div, px, relative,
+    StatefulInteractiveElement as _, Styled, Subscription, Task, Text, Window, div, relative,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::account::draft::{Draft, SaveState};
@@ -804,7 +805,7 @@ fn placeholder(section: &SettingsSection, theme: &Theme) -> impl IntoElement {
 impl Render for Settings {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.tokens();
-        let width = f32::from(window.viewport_size().width);
+        let width = thelemail_ui::zoom::unzoom(window.viewport_size().width);
         let narrow = width <= NARROW;
         let compact = width <= COMPACT;
         let failures = self.draft.snapshot().failures;

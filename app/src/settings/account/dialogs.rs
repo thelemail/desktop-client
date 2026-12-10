@@ -1,6 +1,6 @@
 use gpui_kit::{
     Context, EventEmitter, InteractiveElement as _, IntoElement, ParentElement, Render, Styled,
-    Text, Window, div, px,
+    Text, Window, div,
 };
 use thelemail_core::members::{self, rules};
 use thelemail_i18n::m;
@@ -8,6 +8,7 @@ use thelemail_ui::icons::IconName;
 use thelemail_ui::overlay::ConfirmDialog;
 use thelemail_ui::theme::ActiveTokens;
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::points;
 use crate::services::Services;

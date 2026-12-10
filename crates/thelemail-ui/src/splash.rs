@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use gpui_kit::{
     App, ElementId, InteractiveElement, IntoElement, ParentElement, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement, Styled, Window, div, px, relative,
+    StatefulInteractiveElement, Styled, Window, div, relative,
 };
 
 use crate::brand::Mark;

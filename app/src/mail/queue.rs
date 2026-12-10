@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, FontWeight, InteractiveElement as _, IntoElement, ParentElement, Role,
-    SharedString, StatefulInteractiveElement as _, Styled, Text, Window, div, px,
+    SharedString, StatefulInteractiveElement as _, Styled, Text, Window, div,
 };
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size, Variant};
@@ -14,6 +14,7 @@ use thelemail_ui::state::INDICATOR_MIN;
 use thelemail_ui::text::tabular;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use thelemail_ui::zoom::px;
 
 const MIN_HEIGHT: f32 = 54.0;
 

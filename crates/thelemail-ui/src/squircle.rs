@@ -1,6 +1,6 @@
 use gpui_kit::{
     Bounds, Hsla, IntoElement, ParentElement, PathBuilder, Pixels, Point, Styled, canvas, div,
-    point, px,
+    point,
 };
 
 pub const SMOOTHING: f32 = 0.6;
@@ -100,12 +100,13 @@ fn corner_points(bounds: Bounds<Pixels>, profile: &Profile) -> [Vec<Point<Pixels
     let top = f32::from(bounds.top());
     let bottom = f32::from(bounds.bottom());
     let map = |corner: (f32, f32), sx: f32, sy: f32| {
-        let mut pts = vec![point(px(corner.0), px(corner.1))];
-        pts.extend(
-            outline
-                .iter()
-                .map(|&(dx, dy)| point(px(corner.0 + sx * dx), px(corner.1 + sy * dy))),
-        );
+        let mut pts = vec![point(gpui_kit::px(corner.0), gpui_kit::px(corner.1))];
+        pts.extend(outline.iter().map(|&(dx, dy)| {
+            point(
+                gpui_kit::px(corner.0 + sx * dx),
+                gpui_kit::px(corner.1 + sy * dy),
+            )
+        }));
         pts
     };
     [
@@ -122,7 +123,7 @@ pub fn mask(radius: f32, outside: Hsla) -> impl IntoElement {
             |_, _, _| (),
             move |bounds, _, window, _| {
                 let limit = f32::from(bounds.size.width.min(bounds.size.height)) / 2.0;
-                let profile = Profile::new(radius, SMOOTHING, limit);
+                let profile = Profile::new(radius * crate::zoom::factor(), SMOOTHING, limit);
                 if profile.extent <= 0.0 {
                     return;
                 }

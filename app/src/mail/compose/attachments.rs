@@ -1,12 +1,13 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Context, ElementId, EventEmitter, FocusHandle, Image, ImageFormat,
     ImageSource, InteractiveElement, IntoElement, ObjectFit, ParentElement, Render, SharedString,
-    Styled, StyledImage as _, Task, WeakEntity, Window, div, img, px,
+    Styled, StyledImage as _, Task, WeakEntity, Window, div, img,
 };
 use thelemail_core::Core;
 use thelemail_core::attachments::kind;

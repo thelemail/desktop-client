@@ -1,7 +1,8 @@
+use crate::zoom::px;
 use gpui_kit::{
     App, ElementId, Hsla, InteractiveElement, IntoElement, Length, ParentElement, RenderOnce, Role,
     SharedString, StatefulInteractiveElement, Styled, Window, div, linear_color_stop,
-    linear_gradient, px, relative,
+    linear_gradient, relative,
 };
 use thelemail_i18n::m;
 
@@ -220,7 +221,8 @@ impl ListSkeleton {
 impl RenderOnce for ListSkeleton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
-        let pad = if crate::layout::nav_is_drawer(f32::from(window.viewport_size().width)) {
+        let pad = if crate::layout::nav_is_drawer(crate::zoom::unzoom(window.viewport_size().width))
+        {
             &LIST_PAD_NARROW
         } else {
             &LIST_PAD

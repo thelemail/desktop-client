@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, FontWeight, IntoElement, ParentElement, Render, SharedString, Styled,
-    Subscription, Task, Text, Window, div, px,
+    Subscription, Task, Text, Window, div,
 };
 use thelemail_core::api::ApiError;
 use thelemail_core::api::billing::{BillingInterval, PlanCode};
@@ -16,6 +16,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
+use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body};
 use crate::router::LifecyclePage;

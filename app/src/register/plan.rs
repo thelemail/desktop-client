@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, FontWeight, IntoElement, ParentElement, SharedString, Styled, Text, div,
-    px, relative,
+    relative,
 };
 use thelemail_core::api::billing::{Plan, PlanCatalog};
 use thelemail_core::register::plans::{
@@ -17,6 +17,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_PILL};
+use thelemail_ui::zoom::px;
 
 use super::Register;
 use super::cards::{open_legal, row};

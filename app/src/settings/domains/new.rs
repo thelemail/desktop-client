@@ -1,7 +1,7 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement, Render, Styled,
-    Subscription, Text, Window, div, px,
+    Subscription, Text, Window, div,
 };
 use thelemail_core::domains::errors::{create_error, create_message};
 use thelemail_core::domains::input::domain_from_input;
@@ -15,6 +15,7 @@ use thelemail_ui::load_state::LoadState;
 use thelemail_ui::settings::{GROUP_GAP, SettingsCard, SettingsNote, UpgradeNudge};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::{Ctx, can_add_domains, load, server_now, text, watch};
 use crate::router::SettingsSection;

@@ -1,8 +1,9 @@
 use std::time::Duration;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::{
     AnyElement, Context, ElementId, IntoElement, ParentElement, Render, SharedString, Styled,
-    WeakEntity, Window, div, px,
+    WeakEntity, Window, div,
 };
 use thelemail_ui::badge::{Badge, BadgeSize, BadgeStatus, BadgeTone};
 use thelemail_ui::button::{Button, Size, Variant};

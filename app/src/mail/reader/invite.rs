@@ -1,11 +1,12 @@
 use std::collections::HashSet;
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement,
     ParentElement, Role, SharedString, StatefulInteractiveElement as _, Styled, Text, Window,
-    accesskit, div, px,
+    accesskit, div,
 };
 use thelemail_core::compose::contacts::own_addresses;
 use thelemail_core::mailbox::invite::text::{date_box, repeat_text, when_text};

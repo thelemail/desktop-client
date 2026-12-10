@@ -1,7 +1,8 @@
+use crate::zoom::px;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Text, Window, div, px,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Text, Window, div,
 };
 
 use crate::motion::{CARD_IN, Moving as _};

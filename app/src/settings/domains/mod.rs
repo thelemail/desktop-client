@@ -6,12 +6,13 @@ mod wizard;
 
 use std::rc::Rc;
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, ElementId, Entity, FontWeight, InteractiveElement,
     IntoElement, ParentElement, Render, SharedString, Styled, Subscription, Task, Text, Window,
-    div, px,
+    div,
 };
 use thelemail_core::addresses::manage;
 use thelemail_core::api::domains::CustomDomain;

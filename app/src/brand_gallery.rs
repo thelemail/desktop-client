@@ -1,6 +1,6 @@
 use gpui_kit::{
     AnyElement, AppContext, Context, ElementId, Entity, IntoElement, ParentElement, Render,
-    SharedString, Styled, Subscription, WeakEntity, Window, div, px,
+    SharedString, Styled, Subscription, WeakEntity, Window, div,
 };
 use thelemail_i18n::m;
 use thelemail_ui::auth::{
@@ -11,6 +11,7 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::splash::Splash;
 use thelemail_ui::theme::{ActiveTokens, Appearance, Theme};
 use thelemail_ui::tokens::{ColorToken, RADIUS_LG};
+use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, frame, section};
 use crate::language::Language;

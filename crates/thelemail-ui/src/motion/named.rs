@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -6,7 +7,7 @@ use gpui_kit::base::{
     IterationCount, Keyframe, Keyframes, MotionReveal, Timing, animate_keyframes,
 };
 use gpui_kit::{
-    AnyElement, App, ElementId, IntoElement, ParentElement, Pixels, Styled, Window, div, px,
+    AnyElement, App, ElementId, IntoElement, ParentElement, Pixels, Styled, Window, div,
 };
 
 use super::curve::{BASE, Bezier, CUBIC_OUT, Curve, EASE, EASE_OUT, FAST, LINEAR, SLOW};

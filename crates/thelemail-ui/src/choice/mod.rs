@@ -7,11 +7,11 @@ mod swatches;
 mod switch;
 mod tiles;
 
+use crate::zoom::px;
 use std::rc::Rc;
 
 use gpui_kit::{
-    App, ClickEvent, Div, ElementId, Entity, FocusHandle, Hsla, KeyboardButton, Styled, Window,
-    div, px,
+    App, ClickEvent, Div, ElementId, Entity, FocusHandle, Hsla, KeyboardButton, Styled, Window, div,
 };
 
 pub use check::{Checkbox, Radio, RadioGroup, RadioItem};

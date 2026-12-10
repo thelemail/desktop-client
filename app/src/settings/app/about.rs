@@ -1,5 +1,5 @@
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{App, ElementId, IntoElement, ParentElement, SharedString, Styled, Text, div, px};
+use gpui_kit::{App, ElementId, IntoElement, ParentElement, SharedString, Styled, Text, div};
 use thelemail_core::updates::Status;
 use thelemail_i18n::relative::format_moment;
 use thelemail_i18n::{DateStyle, m};
@@ -7,6 +7,7 @@ use thelemail_ui::button::{Button, Size};
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::theme::ActiveTokens;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::zoom::px;
 
 use crate::services::Services;
 use crate::settings::page::page;

@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -14,7 +15,7 @@ use gpui_kit::{
     App, Bounds, ClipboardItem, Context, EventEmitter, FocusHandle, Focusable, Global, Hsla,
     ImageSource, InteractiveElement as _, IntoElement, ListAlignment, ListSizingBehavior,
     ListState, ParentElement as _, Pixels, Point, Render, Role, SharedString,
-    StatefulInteractiveElement as _, Styled as _, Task, Window, div, list, point, px, rems,
+    StatefulInteractiveElement as _, Styled as _, Task, Window, div, list, point, rems,
 };
 use thelemail_editor::clipboard::{nodes_from_html, to_html, to_text};
 use thelemail_editor::{

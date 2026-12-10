@@ -1,8 +1,8 @@
+use crate::zoom::px;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, Hsla, InteractiveElement, IntoElement, ParentElement, PathBuilder,
     RenderOnce, SharedString, StatefulInteractiveElement, Styled, Text, Window, canvas, div, point,
-    px,
 };
 
 use crate::brand::Logo;
@@ -82,9 +82,9 @@ pub fn ring_alpha(peak: f32, ring: usize) -> f32 {
 fn trace(path: &mut PathBuilder, points: &[(f32, f32)]) {
     for (i, (x, y)) in points.iter().enumerate() {
         if i == 0 {
-            path.move_to(point(px(*x), px(*y)));
+            path.move_to(point(gpui_kit::px(*x), gpui_kit::px(*y)));
         } else {
-            path.line_to(point(px(*x), px(*y)));
+            path.line_to(point(gpui_kit::px(*x), gpui_kit::px(*y)));
         }
     }
     path.close();
@@ -96,6 +96,7 @@ fn glows(theme: Theme) -> impl IntoElement {
         move |bounds, _, window, _| {
             let (left, top) = (f32::from(bounds.origin.x), f32::from(bounds.origin.y));
             let (width, height) = (f32::from(bounds.size.width), f32::from(bounds.size.height));
+            let zoom = crate::zoom::factor();
             for glow in &GLOWS {
                 let peak = match theme.appearance {
                     Appearance::Light => glow.light,
@@ -110,11 +111,20 @@ fn glows(theme: Theme) -> impl IntoElement {
                     let mut path = PathBuilder::fill();
                     trace(
                         &mut path,
-                        &ellipse_points(cx, cy, glow.width * outer, glow.height * outer),
+                        &ellipse_points(
+                            cx,
+                            cy,
+                            glow.width * outer * zoom,
+                            glow.height * outer * zoom,
+                        ),
                     );
                     if ring > 0 {
-                        let mut hole =
-                            ellipse_points(cx, cy, glow.width * inner, glow.height * inner);
+                        let mut hole = ellipse_points(
+                            cx,
+                            cy,
+                            glow.width * inner * zoom,
+                            glow.height * inner * zoom,
+                        );
                         hole.reverse();
                         trace(&mut path, &hole);
                     }
@@ -207,7 +217,7 @@ impl RenderOnce for AuthShell {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
         let viewport = window.viewport_size();
-        let height = f32::from(viewport.height);
+        let height = crate::zoom::unzoom(viewport.height);
         let terms_id = self.child_id("terms");
         let privacy_id = self.child_id("privacy");
         let scroll_id = ElementId::NamedChild(self.id.clone().into(), self.view.clone());

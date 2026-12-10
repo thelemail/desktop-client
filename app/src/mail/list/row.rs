@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement,
-    Role, SharedString, StatefulInteractiveElement, Styled, WeakEntity, Window, div, px, relative,
+    Role, SharedString, StatefulInteractiveElement, Styled, WeakEntity, Window, div, relative,
 };
 use thelemail_core::mailbox::present::{
     self, AliasMember, Caps, LabelEntry, QuickAction, quick_actions,
@@ -21,6 +21,7 @@ use thelemail_ui::motion::{
 use thelemail_ui::text::{marked, tabular};
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, ShadowToken};
+use thelemail_ui::zoom::px;
 
 use super::MessageList;
 use super::items::ROW_HEIGHT;

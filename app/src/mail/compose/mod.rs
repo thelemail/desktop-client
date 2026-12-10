@@ -9,7 +9,7 @@ mod view;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext, Context, Corners, ElementId, Entity, FocusHandle,
-    InteractiveElement, IntoElement, ParentElement, Render, Styled, Subscription, Window, div, px,
+    InteractiveElement, IntoElement, ParentElement, Render, Styled, Subscription, Window, div,
 };
 use thelemail_core::scheduled;
 use thelemail_i18n::m;
@@ -19,6 +19,7 @@ use thelemail_ui::overlay::{Toast, Toasts};
 use thelemail_ui::shape::CornerRadii as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, ShadowToken};
+use thelemail_ui::zoom::px;
 
 pub use forward::ForwardStart;
 pub use reply::{ReplyStart, ReplyView};
@@ -337,7 +338,7 @@ impl Render for ComposeHost {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.tokens();
         let viewport = window.viewport_size();
-        let height = (f32::from(viewport.height) - FLOAT_MARGIN).min(FLOAT_H);
+        let height = (thelemail_ui::zoom::unzoom(viewport.height) - FLOAT_MARGIN).min(FLOAT_H);
         let focused = self.focused;
         let expanded = self.expanded;
         let mut bars: Vec<AnyElement> = Vec::new();

@@ -1,7 +1,8 @@
 use std::rc::Rc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::{
-    App, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Text, Window, div, px,
+    App, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Text, Window, div,
 };
 use thelemail_core::send::guards::{
     SendGuard, send_guard_confirm_label, send_guard_reasons, send_guard_title,

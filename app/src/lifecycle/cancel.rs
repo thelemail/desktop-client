@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Context, ElementId, IntoElement, ParentElement, Render, Styled, Subscription,
-    Task, Text, Window, div, px,
+    Task, Text, Window, div,
 };
 use thelemail_core::api::billing::{self, PlanChange, PlanCode};
 use thelemail_core::lifecycle::parse_ms;
@@ -13,6 +13,7 @@ use thelemail_ui::icons::IconName;
 use thelemail_ui::overlay::{Toast, Toasts};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body};
 use crate::router::LifecyclePage;

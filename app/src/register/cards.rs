@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
-    SharedString, StatefulInteractiveElement, Styled, Text, Window, div, px, relative,
+    SharedString, StatefulInteractiveElement, Styled, Text, Window, div, relative,
 };
 use thelemail_core::password::{self, Confirmation, Requirements};
 use thelemail_core::register::plans::{Product, per_period, tier_name, total_cents};
@@ -20,6 +20,7 @@ use thelemail_ui::rich::Spans;
 use thelemail_ui::state::INDICATOR_MIN;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
+use thelemail_ui::zoom::px;
 
 use super::{Check, Register};
 use crate::recover::strength_label;
@@ -200,7 +201,7 @@ impl Register {
                     },
                 )),
             );
-        let wide = f32::from(window.viewport_size().width) >= SIDE_MIN_VIEWPORT;
+        let wide = thelemail_ui::zoom::unzoom(window.viewport_size().width) >= SIDE_MIN_VIEWPORT;
         if self.paid || !wide {
             return card.into_any_element();
         }

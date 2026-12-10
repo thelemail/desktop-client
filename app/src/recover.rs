@@ -1,10 +1,11 @@
 use std::time::{Duration, Instant};
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, InteractiveElement, IntoElement,
     KeyDownEvent, ParentElement, Render, SharedString, Styled, Subscription, Task, Text, Window,
-    div, px,
+    div,
 };
 use thelemail_core::api::session::{CodeKind, TwoFactorMethod};
 use thelemail_core::password::{self, Confirmation, Requirements, Strength};

@@ -1,10 +1,11 @@
+use crate::zoom::px;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use gpui_kit::{
     AnyElement, App, ClickEvent, ElementId, FontWeight, InteractiveElement, IntoElement,
     ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
-    px, relative,
+    relative,
 };
 use thelemail_i18n::m;
 

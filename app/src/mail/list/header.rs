@@ -2,7 +2,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, ElementId, FontWeight, InteractiveElement as _, IntoElement,
     ParentElement, Role, SharedString, StatefulInteractiveElement as _, Styled, Text, accesskit,
-    div, px,
+    div,
 };
 use thelemail_core::api::messages::Sort;
 use thelemail_core::mailbox::MailFolder;
@@ -19,6 +19,7 @@ use thelemail_ui::spinner::{BUTTON_PERIOD, Spinner};
 use thelemail_ui::text::tabular;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_PILL, RADIUS_XS};
+use thelemail_ui::zoom::px;
 
 use super::MessageList;
 use crate::mail::picker::{self, Kind};

@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement, Render, SharedString,
-    Styled, Subscription, Text, Window, div, px,
+    Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::addresses::manage::{self, AddressView};
@@ -14,6 +14,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::{current, text};
 use crate::bridge::{Hub, HubEvent};

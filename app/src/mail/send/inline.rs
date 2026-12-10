@@ -1,8 +1,9 @@
 use std::rc::Rc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::{
     App, InteractiveElement as _, IntoElement, ParentElement, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement as _, Styled, Text, Window, accesskit, div, px,
+    StatefulInteractiveElement as _, Styled, Text, Window, accesskit, div,
 };
 use thelemail_core::send::view::{InlineAction, InlineError, InlineKind, Tone};
 use thelemail_i18n::m;

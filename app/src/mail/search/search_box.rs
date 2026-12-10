@@ -1,13 +1,14 @@
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{Enter, Escape, InputEvent, InputState, MoveDown, MoveUp};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Bounds, Context, ElementId, Entity, EventEmitter, FontWeight,
     InteractiveElement, IntoElement, ParentElement, Pixels, Render, Role, SharedString,
-    StatefulInteractiveElement, Styled, Subscription, Task, Text, Window, accesskit, div, px,
+    StatefulInteractiveElement, Styled, Subscription, Task, Text, Window, accesskit, div,
 };
 use thelemail_core::api::collections::CollectionKind;
 use thelemail_core::mailbox::MailRow;

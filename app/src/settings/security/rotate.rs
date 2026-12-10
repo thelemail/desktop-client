@@ -1,6 +1,6 @@
 use gpui_kit::{
     AnyElement, Context, ElementId, EventEmitter, IntoElement, ParentElement, Render, SharedString,
-    Styled, Text, Window, div, px,
+    Styled, Text, Window, div,
 };
 use thelemail_core::account_keys::{self, Overview, RotateError, Rotated};
 use thelemail_core::api::me::Me;
@@ -12,6 +12,7 @@ use thelemail_ui::field::FieldLabel;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
+use thelemail_ui::zoom::px;
 
 use super::keys::rotation_blocker;
 use crate::services::Services;

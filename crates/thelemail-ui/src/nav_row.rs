@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -5,7 +6,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ClickEvent, ElementId, FontFeatures, FontWeight, Hsla, InteractiveElement,
     IntoElement, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
-    Window, div, px, relative,
+    Window, div, relative,
 };
 
 use crate::icons::{Gesture, IconName, StateIcon, Tint};

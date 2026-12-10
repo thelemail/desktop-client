@@ -1,10 +1,11 @@
+use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui_kit::{
     App, AppContext, Context, ElementId, InteractiveElement, IntoElement, KeyDownEvent,
     MouseButton, MouseDownEvent, ParentElement, Render, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement, Styled, Window, div, px,
+    StatefulInteractiveElement, Styled, Window, div,
 };
 
 use crate::motion::{EASE, FAST, Spec, ease_color};
@@ -202,13 +203,13 @@ impl RenderOnce for PaneDivider {
                 window.refresh();
             })
             .on_mouse_down(MouseButton::Left, move |event: &MouseDownEvent, _, _| {
-                down.start_x.set(f32::from(event.position.x));
+                down.start_x.set(crate::zoom::unzoom(event.position.x));
                 down.start_width.set(now);
             })
             .on_drag(PaneDrag, |_, _, _, cx| cx.new(|_| Ghost))
             .on_drag_move::<PaneDrag>(move |event, window, cx| {
                 let width = clamp_list(
-                    moving.start_width.get() + f32::from(event.event.position.x)
+                    moving.start_width.get() + crate::zoom::unzoom(event.event.position.x)
                         - moving.start_x.get(),
                     host,
                 );

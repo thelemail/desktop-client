@@ -1,6 +1,6 @@
 use gpui_kit::{
     AnyView, App, AppContext as _, Context, Entity, EventEmitter, FontWeight, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, Text, Window, div, px,
+    ParentElement, Render, SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_i18n::m;
 use thelemail_ui::feedback::{Status, Tone};
@@ -9,6 +9,7 @@ use thelemail_ui::overlay::{Dialog, DialogSize, Toast, Toasts};
 use thelemail_ui::settings::CeremonySteps;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
+use thelemail_ui::zoom::px;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {

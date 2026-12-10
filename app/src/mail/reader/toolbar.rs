@@ -1,6 +1,6 @@
 use gpui_kit::{
     AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement, Role,
-    StatefulInteractiveElement as _, Styled, Window, div, px,
+    StatefulInteractiveElement as _, Styled, Window, div,
 };
 use thelemail_core::account::settings::ReplyDefault;
 use thelemail_core::mailbox::SystemFolder;
@@ -12,6 +12,7 @@ use thelemail_ui::overlay::{Align, DropdownMenu, MenuEntry, MenuItem, Placement,
 use thelemail_ui::separator::Separator;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::picker::{self, PickerKind};
 use super::{PrintMessage, Reader, actions, snooze, tools};

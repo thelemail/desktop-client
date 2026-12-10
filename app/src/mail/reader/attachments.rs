@@ -1,10 +1,11 @@
 use std::path::PathBuf;
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Context, ElementId, InteractiveElement, IntoElement, ParentElement, Role,
-    SharedString, StatefulInteractiveElement, Styled, Text, Window, div, px,
+    SharedString, StatefulInteractiveElement, Styled, Text, Window, div,
 };
 use thelemail_core::api::messages::AttachmentDetail;
 use thelemail_core::attachments::kind::{self, FileKind};

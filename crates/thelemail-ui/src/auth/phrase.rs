@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::time::Duration;
 
 use gpui_kit::base::input::InputState;
@@ -6,7 +7,6 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, Div, ElementId, Entity, Focusable, FontWeight, InteractiveElement, IntoElement,
     ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
-    px,
 };
 use thelemail_i18n::messages as m;
 

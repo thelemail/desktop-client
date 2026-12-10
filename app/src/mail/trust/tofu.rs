@@ -1,9 +1,10 @@
 use std::rc::Rc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, InteractiveElement as _, IntoElement, ParentElement, RenderOnce, SharedString, Styled,
-    Text, Window, div, px, relative,
+    Text, Window, div, relative,
 };
 use thelemail_core::trust::{ExternalKeyChange, KeyChange};
 use thelemail_i18n::m;

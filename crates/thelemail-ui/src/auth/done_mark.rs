@@ -1,10 +1,11 @@
+use crate::zoom::px;
 use std::time::Duration;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ElementId, InteractiveElement, IntoElement, LineCap, LineJoin, ParentElement, PathBuilder,
     PathStyle, Pixels, Point, RenderOnce, Role, StatefulInteractiveElement, StrokeOptions, Styled,
-    Window, canvas, div, point, px,
+    Window, canvas, div, point,
 };
 
 use crate::motion::{EASE_OUT, once};
@@ -115,11 +116,11 @@ impl RenderOnce for DoneMark {
                 let scale = f32::from(bounds.size.width) / VIEW;
                 let at = |(x, y): (f32, f32)| -> Point<Pixels> {
                     point(
-                        bounds.origin.x + px(x * scale),
-                        bounds.origin.y + px(y * scale),
+                        bounds.origin.x + gpui_kit::px(x * scale),
+                        bounds.origin.y + gpui_kit::px(y * scale),
                     )
                 };
-                let mut path = PathBuilder::stroke(px(STROKE * scale)).with_style(
+                let mut path = PathBuilder::stroke(gpui_kit::px(STROKE * scale)).with_style(
                     PathStyle::Stroke(StrokeOptions {
                         line_width: STROKE * scale,
                         line_cap: LineCap::Round,

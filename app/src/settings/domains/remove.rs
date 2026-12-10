@@ -1,7 +1,7 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
     AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement, Render, Styled,
-    Subscription, Text, Window, div, px,
+    Subscription, Text, Window, div,
 };
 use thelemail_core::api::domains::CustomDomain;
 use thelemail_core::domains::store;
@@ -13,6 +13,7 @@ use thelemail_ui::overlay::ConfirmDialog;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::text;
 use crate::services::Services;

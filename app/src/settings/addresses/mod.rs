@@ -8,12 +8,13 @@ mod forwarding_ceremony;
 mod key_reveal;
 
 use std::rc::Rc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::base::Link as LinkRoot;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, FontWeight, IntoElement, ParentElement,
-    Render, SharedString, Styled, Subscription, Text, Window, div, px, relative,
+    Render, SharedString, Styled, Subscription, Text, Window, div, relative,
 };
 use thelemail_core::addresses::manage::{self, AddressView, Nudge};
 use thelemail_core::addresses::model::{

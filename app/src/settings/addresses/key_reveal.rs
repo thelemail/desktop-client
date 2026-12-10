@@ -1,10 +1,10 @@
 use std::time::Duration;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AppContext as _, Context, Entity, IntoElement, ParentElement, Render, Styled, Text, Window,
-    div, px,
+    AppContext as _, Context, Entity, IntoElement, ParentElement, Render, Styled, Text, Window, div,
 };
 use thelemail_core::trust::format::fingerprint_hex;
 use thelemail_i18n::m;

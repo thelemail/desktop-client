@@ -8,7 +8,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, ClipboardItem, Context, ElementId, Entity, FontWeight, Hsla,
     InteractiveElement as _, IntoElement, ParentElement, Render, SharedString, Styled,
-    Subscription, Text, Window, div, px, relative,
+    Subscription, Text, Window, div, relative,
 };
 use thelemail_core::account::plans::{self, StoreStep};
 use thelemail_core::account::{self, Billing, EXPORT_TOOL_URL};
@@ -31,6 +31,7 @@ use thelemail_ui::state::Resource;
 use thelemail_ui::storage_meter::StorageMeter;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::zoom::px;
 
 use self::delete::DeleteCeremony;
 use self::dialogs::{DialogEvent, LeaveFamily, RemoveMember};

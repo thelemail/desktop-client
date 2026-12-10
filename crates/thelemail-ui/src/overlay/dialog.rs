@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -7,7 +8,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement, IntoElement,
     ParentElement, Pixels, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
-    Window, canvas, div, px, relative,
+    Window, canvas, div, relative,
 };
 use thelemail_i18n::m;
 
@@ -405,7 +406,7 @@ impl RenderOnce for Dialog {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
         let viewport = window.viewport_size();
-        let sheet = self.presentation.sheet(f32::from(viewport.width));
+        let sheet = self.presentation.sheet(crate::zoom::unzoom(viewport.width));
         let container = focus::handle(&self.id, "panel", window, cx);
         focus::follow(
             &self.id,

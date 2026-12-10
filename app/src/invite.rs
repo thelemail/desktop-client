@@ -1,10 +1,11 @@
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, FontWeight, IntoElement, ParentElement,
-    Render, SharedString, Styled, Subscription, Task, Text, Window, div, px, relative,
+    Render, SharedString, Styled, Subscription, Task, Text, Window, div, relative,
 };
 use thelemail_core::api::workspaces::{self, InviteKind, InvitePreview};
 use thelemail_core::api::{ApiError, ErrorCode};

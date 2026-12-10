@@ -3,11 +3,12 @@ mod dirfail;
 mod mark;
 mod tofu;
 
-use gpui_kit::{Div, Hsla, Styled, div, px};
+use gpui_kit::{Div, Hsla, Styled, div};
 use thelemail_core::trust::{CheckState, TrustTier};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use thelemail_ui::zoom::px;
 
 pub use dirfail::DirectoryFailDialog;
 pub use mark::{MARK_HEIGHT, Pending, TrustMark};

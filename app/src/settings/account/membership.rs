@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, FontWeight, InteractiveElement as _, IntoElement, ParentElement,
-    SharedString, Styled, Text, Window, div, px,
+    SharedString, Styled, Text, Window, div,
 };
 use thelemail_core::account::Billing;
 use thelemail_core::account::plans::{self, InviteMode};
@@ -19,6 +19,7 @@ use thelemail_ui::rich::Spans;
 use thelemail_ui::settings::SettingsCard;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::{Account, copy_link, custom_domains, seat_limit, usable_domains, web_origin};
 use crate::router::SettingsSection;

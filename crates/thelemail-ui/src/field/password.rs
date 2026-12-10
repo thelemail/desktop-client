@@ -1,8 +1,9 @@
+use crate::zoom::px;
 use gpui_kit::component::input::{Copy, Cut, InputContentType, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AppContext as _, Context, ElementId, Entity, FocusHandle, InteractiveElement, IntoElement,
-    ParentElement, Render, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, px,
+    ParentElement, Render, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
 };
 use thelemail_i18n::m;
 

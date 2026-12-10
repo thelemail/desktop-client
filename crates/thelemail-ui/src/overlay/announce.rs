@@ -1,10 +1,11 @@
+use crate::zoom::px;
 use std::time::Duration;
 
 use gpui_kit::base::{Root, RootPlugin};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, Role,
-    SharedString, StatefulInteractiveElement, Styled, Task, Window, accesskit, div, px,
+    SharedString, StatefulInteractiveElement, Styled, Task, Window, accesskit, div,
 };
 
 use crate::a11y::A11yStateExt as _;

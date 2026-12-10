@@ -1,12 +1,13 @@
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
     AnyElement, App, AppContext, Context, DispatchPhase, DragMoveEvent, ElementId, Entity,
     FocusHandle, FontWeight, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render,
     Role, SharedString, StatefulInteractiveElement, Styled, Subscription, Text, Transformation,
-    WeakEntity, Window, accesskit, canvas, div, px, radians, relative,
+    WeakEntity, Window, accesskit, canvas, div, radians, relative,
 };
 use thelemail_core::account::settings::{MailSidebar, SidebarSection};
 use thelemail_core::api::collections::CollectionKind;
@@ -1050,7 +1051,7 @@ impl Render for CollectionsPane {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.tokens();
         self.sweep_drag(cx);
-        let touch = nav_is_drawer(f32::from(window.viewport_size().width));
+        let touch = nav_is_drawer(thelemail_ui::zoom::unzoom(window.viewport_size().width));
         let model = self.model(cx);
         let wait = indicator(
             ElementId::Name("ctree-wait".into()),

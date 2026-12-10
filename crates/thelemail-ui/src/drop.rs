@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use gpui_kit::{
     Div, ExternalPaths, FontWeight, InteractiveElement as _, ParentElement as _, SharedString,
-    Styled as _, div, px,
+    Styled as _, div,
 };
 
 use crate::theme::Theme;

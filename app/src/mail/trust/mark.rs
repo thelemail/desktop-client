@@ -1,11 +1,12 @@
 use std::rc::Rc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::base::{Align, Placement};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Entity, FocusHandle, FontWeight, InteractiveElement, IntoElement,
     ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Text,
-    Window, accesskit, div, px, relative,
+    Window, accesskit, div, relative,
 };
 use thelemail_core::trust::{CheckState, MessageTrust, TrustAction};
 use thelemail_i18n::m;

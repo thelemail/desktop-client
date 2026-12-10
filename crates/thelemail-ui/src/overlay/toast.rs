@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::collections::HashSet;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -9,7 +10,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, Context, ElementId, Entity, FocusHandle, FontWeight, Hsla, InteractiveElement,
     IntoElement, MouseButton, ParentElement, Render, Role, SharedString,
-    StatefulInteractiveElement, Styled, Task, Window, div, px, relative,
+    StatefulInteractiveElement, Styled, Task, Window, div, relative,
 };
 use thelemail_i18n::m;
 

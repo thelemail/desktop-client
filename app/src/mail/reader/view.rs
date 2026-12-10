@@ -1,10 +1,11 @@
 use std::rc::Rc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Context, Div, ElementId, FontWeight, InteractiveElement, IntoElement,
     ParentElement, Role, SharedString, StatefulInteractiveElement, Styled, Text, Toggled, Window,
-    div, px, relative,
+    div, relative,
 };
 use thelemail_core::mailbox::body::BodyError;
 use thelemail_core::mailbox::present::{self, LabelEntry};

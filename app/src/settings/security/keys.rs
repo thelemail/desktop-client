@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ClipboardItem, Context, ElementId, FontWeight, IntoElement, ParentElement,
-    Render, SharedString, Styled, Task, Text, Window, div, px,
+    Render, SharedString, Styled, Task, Text, Window, div,
 };
 use thelemail_core::account;
 use thelemail_core::account_keys::{self, Overview, Verification};
@@ -18,6 +18,7 @@ use thelemail_ui::overlay::ConfirmDialog;
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
+use thelemail_ui::zoom::px;
 
 use super::sessions::now_millis;
 use super::{Ctx, Launch, action_error, declined, millis};

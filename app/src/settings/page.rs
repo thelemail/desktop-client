@@ -1,6 +1,7 @@
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
-use gpui_kit::{AnyElement, App, IntoElement, ParentElement, Styled, Text, div, px};
+use gpui_kit::{AnyElement, App, IntoElement, ParentElement, Styled, Text, div};
 use thelemail_core::account::draft::{Draft, Edit};
 use thelemail_ui::settings::GROUP_GAP;
 use thelemail_ui::theme::Theme;

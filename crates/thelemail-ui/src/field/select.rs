@@ -1,10 +1,11 @@
+use crate::zoom::px;
 use gpui_kit::base::Select as SelectRoot;
 use gpui_kit::base::actions::{SelectDown, SelectUp};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     Context, ElementId, EventEmitter, FocusHandle, FontWeight, InteractiveElement, IntoElement,
     MouseButton, ParentElement, Render, Role, SharedString, StatefulInteractiveElement, Styled,
-    Window, anchored, deferred, div, px, relative,
+    Window, anchored, deferred, div, relative,
 };
 
 use super::{FieldFlags, FieldSize, Frame, frame_look, select_padding_end};

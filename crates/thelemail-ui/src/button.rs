@@ -1,13 +1,14 @@
 mod look;
 mod split;
 
+use crate::zoom::px;
 use std::rc::Rc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ClickEvent, Corners, ElementId, FocusHandle, FontWeight, Hsla,
     InteractiveElement, IntoElement, MouseButton, ParentElement, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement, Styled, Toggled, Window, div, px, relative,
+    StatefulInteractiveElement, Styled, Toggled, Window, div, relative,
 };
 
 use crate::a11y::A11yStateExt as _;

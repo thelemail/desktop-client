@@ -1,10 +1,11 @@
 use std::collections::HashSet;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Div, ElementId, FontWeight, InteractiveElement,
     IntoElement, ParentElement, Render, Role, SharedString, Stateful, StatefulInteractiveElement,
-    Styled, Text, WeakEntity, Window, div, px,
+    Styled, Text, WeakEntity, Window, div,
 };
 use thelemail_core::accounts::AccountRecord;
 use thelemail_core::{CoreEvent, account, session};

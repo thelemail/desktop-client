@@ -1,7 +1,7 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, EventEmitter, InteractiveElement as _,
-    IntoElement, ParentElement, Render, SharedString, Styled, Subscription, Text, Window, div, px,
+    IntoElement, ParentElement, Render, SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::account::EXPORT_TOOL_URL;
 use thelemail_core::api::session;
@@ -18,6 +18,7 @@ use thelemail_ui::rich::Spans;
 use thelemail_ui::settings::CeremonySteps;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
+use thelemail_ui::zoom::px;
 use zeroize::Zeroizing;
 
 use super::{membership, open_url, points};

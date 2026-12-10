@@ -1,8 +1,9 @@
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::{
     AppContext as _, Context, Entity, IntoElement, ParentElement, Render, SharedString, Styled,
-    Subscription, Window, div, px,
+    Subscription, Window, div,
 };
 use thelemail_core::account::draft::{Draft, Edit, Server};
 use thelemail_core::account::settings::{MarkRead, ReplyDefault};

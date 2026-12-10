@@ -1,10 +1,11 @@
 use std::collections::HashSet;
 use std::future::Future;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, ElementId, Entity, FontWeight, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, Text, Window, div, px,
+    ParentElement, Render, SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::api::collections::CollectionKind;
 use thelemail_core::collections::ops::{self, CollectionError, Edit};

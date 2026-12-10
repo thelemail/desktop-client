@@ -1,9 +1,10 @@
 use std::time::Duration;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ClipboardItem, Context, IntoElement, ParentElement, SharedString, Styled,
-    Text, Window, div, px, relative,
+    Text, Window, div, relative,
 };
 use thelemail_core::api::messages::ReportKind;
 use thelemail_core::api::{ApiError, ErrorCode};

@@ -1,6 +1,6 @@
 use gpui_kit::{
     AnyElement, Context, IntoElement, ParentElement, Render, SharedString, Styled, WeakEntity,
-    Window, div, px,
+    Window, div,
 };
 use thelemail_core::send::guards::SendGuard;
 use thelemail_core::send::view::{SendErrorView, send_error_view};
@@ -8,6 +8,7 @@ use thelemail_core::send::{EncryptStage, Refusal, SendError};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, frame, section};
 use crate::language::Language;

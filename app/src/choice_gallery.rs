@@ -2,7 +2,7 @@ use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext, Context, ElementId, Entity, IntoElement, ParentElement, Render,
-    SharedString, Styled, WeakEntity, Window, div, px,
+    SharedString, Styled, WeakEntity, Window, div,
 };
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::choice::{
@@ -13,6 +13,7 @@ use thelemail_ui::field::{FieldSize, SearchField};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::{ActiveTokens, Appearance, Theme};
 use thelemail_ui::tokens::{ColorToken, RADIUS_LG};
+use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, frame, section};
 use crate::language::Language;

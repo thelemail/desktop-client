@@ -3,7 +3,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, EventEmitter, FontWeight, InteractiveElement,
     IntoElement, ParentElement, Render, Role, SharedString, StatefulInteractiveElement, Styled,
-    Subscription, Task, Text, Window, div, px,
+    Subscription, Task, Text, Window, div,
 };
 use thelemail_core::api::ApiError;
 use thelemail_core::api::twofactor::{self, Credential, CredentialKind, Status};
@@ -19,6 +19,7 @@ use thelemail_ui::rich::Spans;
 use thelemail_ui::settings::{SettingsCard, SettingsNote, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
+use thelemail_ui::zoom::px;
 
 use super::codes::BackupCodesDialog;
 use super::{Ctx, Launch, Method, SecurityEvent, date_style, declined, fmt_date, keys_supported};

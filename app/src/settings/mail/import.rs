@@ -1,10 +1,11 @@
 use std::path::PathBuf;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, ExternalPaths, FontWeight,
     InteractiveElement as _, IntoElement, ParentElement, PathPromptOptions, Render, Role,
-    SharedString, StatefulInteractiveElement as _, Styled, Task, Text, Window, div, px,
+    SharedString, StatefulInteractiveElement as _, Styled, Task, Text, Window, div,
 };
 use thelemail_core::import::{
     self, Failure, FileStatus, ImportItem, ImportSnapshot, MAX_ATTACHMENTS, MAX_EML_BYTES,

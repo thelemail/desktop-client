@@ -1,9 +1,10 @@
+use crate::zoom::px;
 use std::rc::Rc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ClickEvent, ElementId, FontWeight, IntoElement, ParentElement, RenderOnce,
-    SharedString, Styled, Window, div, px, relative,
+    SharedString, Styled, Window, div, relative,
 };
 
 use super::card::CARD_WIDTH;

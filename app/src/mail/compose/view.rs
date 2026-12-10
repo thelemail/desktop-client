@@ -1,10 +1,10 @@
 use std::rc::Rc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, ElementId, ExternalPaths, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, px,
-    relative,
+    ParentElement, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, relative,
 };
 use thelemail_core::compose::identities::IdentityKind;
 use thelemail_core::compose::reply::{mode_name, parse_mode};
@@ -60,7 +60,9 @@ pub enum View {
 }
 
 fn glyph(name: IconName, size: gpui_kit::Pixels, color: gpui_kit::Hsla) -> Icon {
-    Icon::hidden(name).size(f32::from(size)).color(color)
+    Icon::hidden(name)
+        .size(thelemail_ui::zoom::unzoom(size))
+        .color(color)
 }
 
 fn label(text: impl Into<SharedString>, theme: Theme) -> gpui_kit::Div {

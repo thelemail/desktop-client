@@ -10,6 +10,7 @@ mod selection;
 mod spam;
 
 pub(crate) use row::one_line;
+use thelemail_ui::zoom::px;
 
 use std::collections::HashMap;
 use std::ops::Range;
@@ -23,7 +24,7 @@ use gpui_kit::{
     AnyElement, App, AppContext, Context, Entity, FocusHandle, FontWeight, InteractiveElement,
     IntoElement, ParentElement, Render, Role, ScrollStrategy, SharedString,
     StatefulInteractiveElement, Styled, Subscription, Task, WeakEntity, Window, div,
-    linear_color_stop, linear_gradient, point, px,
+    linear_color_stop, linear_gradient, point,
 };
 use thelemail_core::account::settings::Localization;
 use thelemail_core::api::collections::CollectionKind;
@@ -449,7 +450,7 @@ impl MessageList {
     }
 
     fn top(&self) -> f32 {
-        -f32::from(self.scroll.offset().y)
+        -thelemail_ui::zoom::unzoom(self.scroll.offset().y)
     }
 
     fn set_top(&self, top: f32) {
@@ -918,7 +919,7 @@ impl MessageList {
             self.overlay = header;
             cx.notify();
         }
-        let viewport = f32::from(self.scroll.base_handle().bounds().size.height);
+        let viewport = thelemail_ui::zoom::unzoom(self.scroll.base_handle().bounds().size.height);
         let near_end = self.layout.height - (top + viewport) < LOAD_AHEAD
             || range.end >= self.layout.items.len();
         let snap = &self.snapshot;

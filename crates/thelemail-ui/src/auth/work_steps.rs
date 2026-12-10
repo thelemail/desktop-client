@@ -1,9 +1,10 @@
+use crate::zoom::px;
 use std::time::Duration;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ElementId, InteractiveElement, IntoElement, ParentElement, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement, Styled, Transformation, Window, accesskit, div, px, relative, size,
+    StatefulInteractiveElement, Styled, Transformation, Window, accesskit, div, relative, size,
 };
 
 use crate::a11y::A11yStateExt as _;

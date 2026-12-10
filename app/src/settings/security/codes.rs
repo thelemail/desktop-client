@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, ElementId, Entity, EventEmitter, FontWeight,
-    IntoElement, ParentElement, Render, Styled, Text, Window, div, px,
+    IntoElement, ParentElement, Render, Styled, Text, Window, div,
 };
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size, Variant};
@@ -10,6 +10,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{ConfirmDialog, Dialog, DialogSize};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
+use thelemail_ui::zoom::px;
 use zeroize::Zeroizing;
 
 use crate::secure::{self, CaptureGuard};

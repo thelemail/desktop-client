@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -5,7 +6,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
     RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Toggled, Window, accesskit,
-    canvas, div, px, relative,
+    canvas, div, relative,
 };
 
 use super::look::{self, TILE_DISABLED_OPACITY};
@@ -411,7 +412,7 @@ impl RenderOnce for OptionTiles {
             .child(
                 canvas(
                     move |bounds, window, _| {
-                        let now = f32::from(bounds.size.width);
+                        let now = crate::zoom::unzoom(bounds.size.width);
                         if (measured.get() - now).abs() > 0.5 {
                             measured.set(now);
                             window.refresh();

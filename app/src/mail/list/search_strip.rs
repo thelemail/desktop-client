@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement, Role, SharedString,
-    StatefulInteractiveElement as _, Styled, Text, accesskit, div, px, relative,
+    StatefulInteractiveElement as _, Styled, Text, accesskit, div, relative,
 };
 use thelemail_i18n::m;
 use thelemail_ui::a11y::A11yStateExt as _;
@@ -13,6 +13,7 @@ use thelemail_ui::load_state::LoadState;
 use thelemail_ui::text::marked;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
+use thelemail_ui::zoom::px;
 
 use super::{ListEvent, MessageList, SearchSort};
 use crate::mail::search::logic;

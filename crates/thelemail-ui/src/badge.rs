@@ -1,5 +1,6 @@
 mod look;
 
+use crate::zoom::px;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -8,7 +9,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ClickEvent, CursorStyle, ElementId, FontFeatures, FontWeight, InteractiveElement,
     IntoElement, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
-    Window, div, px,
+    Window, div,
 };
 
 pub use look::{BadgeStatus, BadgeTone, look};

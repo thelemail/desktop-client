@@ -1,6 +1,5 @@
 use gpui_kit::{
-    AnyElement, App, Div, ElementId, FontWeight, IntoElement, ParentElement, Styled, div, px,
-    relative,
+    AnyElement, App, Div, ElementId, FontWeight, IntoElement, ParentElement, Styled, div, relative,
 };
 use thelemail_ui::choice::{SegmentOption, Segmented};
 use thelemail_ui::scroll_area::ScrollArea;
@@ -11,6 +10,7 @@ use thelemail_ui::tokens::{
     RADIUS_MD, RADIUS_SM, SOURCE_TAG, SPACING, ShadowToken, T_H2, T_LABEL, T_MONO_XS, T_SMALL,
     TEXT_STYLES, TRACKING, TYPE_SCALE, Z_LAYERS,
 };
+use thelemail_ui::zoom::px;
 
 use crate::language::Language;
 use crate::nav::navigator;

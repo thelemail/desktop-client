@@ -17,13 +17,14 @@ mod top_bar;
 pub(crate) mod trust;
 
 use std::time::Instant;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AnyView, App, AppContext, Context, Entity, FocusHandle, InteractiveElement,
     IntoElement, KeyDownEvent, ParentElement, Render, SharedString, StyleRefinement, Styled,
-    Subscription, Window, actions, div, px,
+    Subscription, Window, actions, div,
 };
 use thelemail_core::account::{self, AccountSettings};
 use thelemail_core::compose::reply_recipients::ReplyMode;
@@ -510,7 +511,7 @@ impl Render for MailShell {
         let theme = *cx.tokens();
         let route = navigator(cx).read(cx).current().clone();
         let folder = current_folder(&route);
-        let viewport = f32::from(window.viewport_size().width);
+        let viewport = thelemail_ui::zoom::unzoom(window.viewport_size().width);
         let narrow = nav_is_drawer(viewport);
         if !narrow && self.drawer {
             self.drawer = false;

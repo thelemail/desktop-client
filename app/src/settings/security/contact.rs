@@ -3,7 +3,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, ElementId, Entity, EventEmitter, IntoElement,
     ParentElement, PathPromptOptions, Render, SharedString, Styled, Subscription, Text, Window,
-    div, px,
+    div,
 };
 use thelemail_core::contact_keys::{self, ImportError, Imported, MAX_KEY_BYTES, Review};
 use thelemail_core::trust::format::fingerprint_hex;
@@ -15,6 +15,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
+use thelemail_ui::zoom::px;
 
 use crate::services::Services;
 use crate::settings::ceremony::{CeremonyEvent, error_line, pane, shell};

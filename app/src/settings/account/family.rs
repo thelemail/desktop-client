@@ -1,7 +1,7 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, EventEmitter, InteractiveElement as _,
-    IntoElement, ParentElement, Render, SharedString, Styled, Subscription, Text, Window, div, px,
+    IntoElement, ParentElement, Render, SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::account::plans::format_bytes;
 use thelemail_core::api::billing::{Plan, PlanCode};
@@ -14,6 +14,7 @@ use thelemail_ui::icons::IconName;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::{
     InviteLink, billing, callout, copy_link, invite_link_box, membership, reminder, seat_limit,

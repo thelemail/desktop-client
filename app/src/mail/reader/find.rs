@@ -2,7 +2,7 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, InteractiveElement, IntoElement, ParentElement,
-    Role, StatefulInteractiveElement as _, Styled, Subscription, Text, Window, accesskit, div, px,
+    Role, StatefulInteractiveElement as _, Styled, Subscription, Text, Window, accesskit, div,
 };
 use thelemail_i18n::m;
 use thelemail_render::{count_matches, visible_text};
@@ -13,6 +13,7 @@ use thelemail_ui::field::SearchField;
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::zoom::px;
 
 use super::Reader;
 use super::surface::SurfaceKey;

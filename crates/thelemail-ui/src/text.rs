@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use std::sync::{Arc, LazyLock};
 
-use gpui_kit::{FontFeatures, FontWeight, SharedString, Styled, px};
+use gpui_kit::{FontFeatures, FontWeight, SharedString, Styled};
 
 use crate::theme::Theme;
 use crate::tokens::{Family, TextStyleToken};

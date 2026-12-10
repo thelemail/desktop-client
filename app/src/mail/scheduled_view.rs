@@ -1,9 +1,10 @@
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::InputState;
 use gpui_kit::{
     App, AppContext, Context, Entity, IntoElement, ParentElement, Render, ScrollHandle,
-    SharedString, Styled, Text, Window, div, px,
+    SharedString, Styled, Text, Window, div,
 };
 use thelemail_core::api::scheduled::ScheduledKind;
 use thelemail_core::drafts::row::{ScheduledRow, matches};

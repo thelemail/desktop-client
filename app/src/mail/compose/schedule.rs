@@ -3,7 +3,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AppContext, Context, ElementId, Entity, EventEmitter, FocusHandle, FontWeight,
     InteractiveElement, IntoElement, ParentElement, Render, Role, StatefulInteractiveElement,
-    Styled, Subscription, Toggled, Window, div, px,
+    Styled, Subscription, Toggled, Window, div,
 };
 use jiff::{Timestamp, ZonedDateTime};
 use thelemail_core::send::preview::iso_millis;
@@ -18,6 +18,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::ConfirmDialog;
 use thelemail_ui::theme::ActiveTokens;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::zoom::px;
 
 use crate::mail::reader::snooze::{now, parse, preset_label};
 use crate::services::Services;

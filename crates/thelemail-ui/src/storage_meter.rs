@@ -1,9 +1,10 @@
+use crate::zoom::px;
 use std::sync::Arc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ElementId, FontFeatures, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, px, relative,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, relative,
 };
 
 use crate::motion::{BASE, EASE, Spec, animate};

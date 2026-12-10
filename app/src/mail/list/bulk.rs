@@ -1,10 +1,11 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
-    Role, StatefulInteractiveElement, Styled, Subscription, Window, accesskit, div, px,
+    Role, StatefulInteractiveElement, Styled, Subscription, Window, accesskit, div,
 };
 use thelemail_core::Core;
 use thelemail_core::api::messages::{ReportKind, SelectionCount};

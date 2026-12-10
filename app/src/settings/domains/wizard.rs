@@ -1,13 +1,14 @@
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::base::Link as LinkRoot;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, ClipboardItem, Context, ElementId, Entity, FontWeight,
     InteractiveElement, IntoElement, ParentElement, Render, Role, SharedString,
-    StatefulInteractiveElement, Styled, Subscription, Task, Text, Window, div, px, relative,
+    StatefulInteractiveElement, Styled, Subscription, Task, Text, Window, div, relative,
 };
 use thelemail_core::addresses::model::dedupe_addresses;
 use thelemail_core::api::domains::{CheckStage, CustomDomain, DnsRecord, DomainStatus};

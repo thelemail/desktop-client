@@ -2,12 +2,13 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
+use thelemail_ui::zoom::px;
 
 use gpui_kit::accesskit;
 use gpui_kit::{
     AnyElement, Bounds, Context, ElementId, ImageSource, InteractiveElement, IntoElement,
     ParentElement, Pixels, RenderImage, StatefulInteractiveElement, Styled, Task, Window, canvas,
-    div, img, px,
+    div, img,
 };
 #[cfg(target_os = "macos")]
 use smallvec::SmallVec;
@@ -123,6 +124,7 @@ pub struct WebHost {
     #[cfg(target_os = "macos")]
     hover_busy: bool,
     snapshot_busy: bool,
+    zoom: f32,
     settled: Option<(Bounds<Pixels>, std::time::Instant)>,
     snapped: Option<Bounds<Pixels>>,
     #[cfg(target_os = "macos")]
@@ -281,6 +283,7 @@ impl WebHost {
             covered: false,
             hover_busy: false,
             snapshot_busy: false,
+            zoom: 1.0,
             settled: None,
             snapped: None,
             _monitor: monitor,
@@ -449,7 +452,11 @@ fn take_snapshot(reader: &mut Reader, window: &mut Window, cx: &mut Context<Read
                     host.snapshot_busy = false;
                 }
                 if let (Some(slot), Some(image)) = (reader.web_slot(&key), image)
-                    && let Some((old, _, _)) = slot.snapshot.replace((image, top, height))
+                    && let Some((old, _, _)) = slot.snapshot.replace((
+                        image,
+                        top / thelemail_ui::zoom::factor(),
+                        height / thelemail_ui::zoom::factor(),
+                    ))
                 {
                     reader.retired.push(old);
                 }
@@ -481,6 +488,8 @@ fn pointer(
                 return;
             }
             host.hover_busy = true;
+            let zoom = f64::from(host.zoom);
+            let (x, y) = (x / zoom, y / zoom);
             let script = format!(
                 "(function(){{var e=document.elementFromPoint({x},{y});var a=e&&e.closest('a[href],area[href]');return a?a.getAttribute('href'):'';}})()"
             );
@@ -528,13 +537,14 @@ pub fn sync(
     let stale = slot.theme != Some(wanted) || (slot.width - width).abs() >= 0.5;
     slot.theme = Some(wanted);
     slot.width = width;
-    if width > 1.0 && (slot.outline_width - width).abs() >= OUTLINE_STEP {
-        slot.outline_width = width;
+    let css = width / thelemail_ui::zoom::factor();
+    if width > 1.0 && (slot.outline_width - css).abs() >= OUTLINE_STEP {
+        slot.outline_width = css;
         slot.outline_job += 1;
         let job = slot.outline_job;
         let src = slot.src.as_ref().clone();
         let key = key.clone();
-        let open = Body::open(src, wanted, width, 1.0);
+        let open = Body::open(src, wanted, css, 1.0);
         cx.spawn(async move |this, cx| {
             let Some((body, _)) = open.await else {
                 return;
@@ -651,6 +661,17 @@ pub fn frame(reader: &mut Reader, theme: Theme, window: &mut Window, cx: &mut Co
             host.load(&target, html);
         }
     }
+    let zoom = thelemail_ui::zoom::factor();
+    if let Some(host) = reader.web.as_mut()
+        && (host.zoom - zoom).abs() > f32::EPSILON
+    {
+        host.zoom = zoom;
+        let _ = host._view.raw().zoom(f64::from(zoom));
+        host.measuring = false;
+        if host.loaded {
+            measure(reader, window, cx);
+        }
+    }
     let covered = overlay::covered(window, cx);
     if let Some(host) = reader.web.as_mut()
         && host.covered != covered
@@ -726,6 +747,7 @@ pub fn element(
     let found = links.clone();
     let follow = entity.clone();
     let a11y_geometry = geometry.clone();
+    let device = window.scale_factor();
     let mut root = div()
         .id(ElementId::Name(
             format!("web-doc-{}", key.element_name()).into(),
@@ -739,7 +761,7 @@ pub fn element(
             for node in outline.iter() {
                 for node in std::iter::once(node).chain(node.children.iter()) {
                     let id = builder.synthetic_node_id(index);
-                    builder.push_child(id, a11y_node(node, origin, 1.0));
+                    builder.push_child(id, a11y_node(node, origin, device));
                     if let OutlineRole::Link(href) = &node.role {
                         found.push((id, href.to_string()));
                     }

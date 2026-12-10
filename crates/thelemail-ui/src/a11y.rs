@@ -1,8 +1,9 @@
+use crate::zoom::px;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     A11ySubtreeBuilder, App, Bounds, Div, Element, ElementId, FocusHandle, GlobalElementId,
     InspectorElementId, InteractiveElement, Interactivity, LayoutId, ParentElement, Pixels, Role,
-    Stateful, Styled, Window, accesskit, div, px,
+    Stateful, Styled, Window, accesskit, div,
 };
 
 use crate::theme::ActiveTokens as _;

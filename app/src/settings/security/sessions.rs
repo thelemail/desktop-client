@@ -1,9 +1,10 @@
 use std::time::{SystemTime, UNIX_EPOCH};
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, FontWeight, IntoElement, ParentElement, Render, SharedString, Styled,
-    Task, Text, Window, div, px,
+    Task, Text, Window, div,
 };
 use thelemail_core::api::sessions::{self, Client, Session};
 use thelemail_core::trust::format::relative;

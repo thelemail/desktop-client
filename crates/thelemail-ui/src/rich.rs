@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::cell::RefCell;
 use std::ops::Range;
 use std::rc::Rc;
@@ -6,7 +7,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, Bounds, ElementId, FocusHandle, FontStyle, FontWeight, HighlightStyle, InteractiveElement,
     InteractiveText, IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement, Styled, StyledText, Window, canvas, div, point, px, size,
+    StatefulInteractiveElement, Styled, StyledText, Window, canvas, div, point, size,
 };
 use thelemail_i18n::Rich;
 

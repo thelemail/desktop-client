@@ -1,7 +1,8 @@
+use crate::zoom::px;
 use gpui_kit::base::{Scrollbar, ScrollbarAxis, ScrollbarMode, ScrollbarMotion, ScrollbarStyles};
 use gpui_kit::{
     AnyElement, App, Div, ElementId, Hsla, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, ScrollHandle, StatefulInteractiveElement, StyleRefinement, Styled, Window, div, px,
+    RenderOnce, ScrollHandle, StatefulInteractiveElement, StyleRefinement, Styled, Window, div,
 };
 
 use crate::theme::{ActiveTokens, Theme};

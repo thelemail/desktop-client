@@ -1,5 +1,6 @@
 mod nav;
 
+use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Instant;
@@ -9,7 +10,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Bounds, ElementId, Entity, FocusHandle, FontWeight, InteractiveElement,
     IntoElement, KeyDownEvent, MouseButton, ParentElement, Pixels, Point, RenderOnce, Role,
-    SharedString, StatefulInteractiveElement, Styled, Toggled, Window, div, px, relative,
+    SharedString, StatefulInteractiveElement, Styled, Toggled, Window, div, relative,
 };
 
 use self::nav::{Sideways, Typeahead, find, sideways};

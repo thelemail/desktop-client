@@ -1,9 +1,10 @@
 use std::cell::Cell;
 use std::rc::Rc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::{
     AnyElement, App, AppContext, Bounds, Context, Entity, IntoElement, ParentElement, Pixels,
-    Styled, Subscription, Task, Window, canvas, div, point, px,
+    Styled, Subscription, Task, Window, canvas, div, point,
 };
 use thelemail_core::compose::reply::{parse_mode, reply_fallback_text, reply_origin};
 use thelemail_core::compose::reply_recipients::ReplyMode;
@@ -435,7 +436,8 @@ impl Reader {
         }
         let sample = glide.motion.sample(target, GLIDE, window, cx);
         glide.last = sample.value;
-        self.scroll.set_offset(point(offset.x, px(sample.value)));
+        self.scroll
+            .set_offset(point(offset.x, gpui_kit::px(sample.value)));
         if sample.settled && (sample.value - target).abs() < 0.5 {
             self.glide = None;
         } else {

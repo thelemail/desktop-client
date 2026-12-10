@@ -1,8 +1,9 @@
 use std::time::Duration;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, EntityId, IntoElement, ParentElement, Styled,
-    Subscription, WeakEntity, Window, div, px,
+    Subscription, WeakEntity, Window, div,
 };
 use thelemail_core::api::collections::CollectionKind;
 use thelemail_core::collections::rules::MAX_CREATE_DEPTH;

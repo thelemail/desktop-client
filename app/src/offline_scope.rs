@@ -1,9 +1,10 @@
 use std::time::SystemTime;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AppContext as _, Context, Entity, IntoElement, ParentElement, Render, SharedString, Styled,
-    Subscription, Window, div, px,
+    Subscription, Window, div,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::mirror::{self, ALL_MAIL};

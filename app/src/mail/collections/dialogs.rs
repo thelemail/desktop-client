@@ -1,12 +1,13 @@
 use std::future::Future;
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, AppContext, Context, Entity, EventEmitter, Focusable, InteractiveElement as _,
     IntoElement, ParentElement, Render, Role, SharedString, StatefulInteractiveElement as _,
-    Styled, Subscription, Text, Window, accesskit, div, px,
+    Styled, Subscription, Text, Window, accesskit, div,
 };
 use thelemail_core::Core;
 use thelemail_core::api::collections::{CollectionKind, Destination};

@@ -1,10 +1,11 @@
-use gpui_kit::{Context, IntoElement, ParentElement, Render, Styled, Text, Window, div, px};
+use gpui_kit::{Context, IntoElement, ParentElement, Render, Styled, Text, Window, div};
 use thelemail_i18n::m;
 use thelemail_ui::auth::AuthCard;
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::theme::ActiveTokens;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_PILL};
+use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body, listing};
 

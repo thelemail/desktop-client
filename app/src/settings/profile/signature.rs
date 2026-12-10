@@ -1,13 +1,14 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, Image, ImageFormat, ImageSource,
     IntoElement, ParentElement, PathPromptOptions, Render, SharedString, Styled, Subscription,
-    Task, Text, Window, div, px,
+    Task, Text, Window, div,
 };
 use thelemail_core::account::profile_draft::{ProfileDraft, SignatureAddress};
 use thelemail_core::compose::identities::AccountAddress;

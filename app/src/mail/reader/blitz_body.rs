@@ -2,12 +2,13 @@ use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::accesskit;
 use gpui_kit::{
     AnyElement, Bounds, Context, CursorStyle, ElementId, ImageSource, InteractiveElement,
     IntoElement, MouseButton, ParentElement, Pixels, Point, RenderImage,
-    StatefulInteractiveElement, Styled, Window, canvas, div, img, px,
+    StatefulInteractiveElement, Styled, Window, canvas, div, img,
 };
 use smallvec::SmallVec;
 use thelemail_body::{Body, FindMatch, Metrics, OutlineNode, OutlineRole, SelectOp, Tile};
@@ -153,13 +154,14 @@ pub fn sync(
     cx: &mut Context<Reader>,
 ) {
     let wanted = doc_theme(theme);
-    let scale = window.scale_factor();
+    let zoom = thelemail_ui::zoom::factor();
+    let scale = window.scale_factor() * zoom;
     let Some(view) = reader.blitz(key) else {
         return;
     };
     let geometry = view.geometry.get();
     let width = if geometry.bounds.size.width > px(0.0) {
-        f32::from(geometry.bounds.size.width)
+        thelemail_ui::zoom::unzoom(geometry.bounds.size.width)
     } else {
         width
     };
@@ -329,13 +331,14 @@ pub(super) fn a11y_node(node: &OutlineNode, origin: Point<Pixels>, scale: f32) -
         out.set_url(href.clone());
         out.add_action(accesskit::Action::Click);
     }
-    let x = (f32::from(origin.x) + node.rect.x) * scale;
-    let y = (f32::from(origin.y) + node.rect.y) * scale;
+    let zoom = thelemail_ui::zoom::factor();
+    let x = (f32::from(origin.x) + node.rect.x * zoom) * scale;
+    let y = (f32::from(origin.y) + node.rect.y * zoom) * scale;
     out.set_bounds(accesskit::Rect {
         x0: f64::from(x),
         y0: f64::from(y),
-        x1: f64::from(x + node.rect.width * scale),
-        y1: f64::from(y + node.rect.height * scale),
+        x1: f64::from(x + node.rect.width * zoom * scale),
+        y1: f64::from(y + node.rect.height * zoom * scale),
     });
     out
 }
@@ -345,8 +348,8 @@ fn visible_tiles(geometry: Geometry, height: f32) -> Option<(u32, u32)> {
     if bounds.size.width <= px(0.0) {
         return Some((0, 0));
     }
-    let top = f32::from(geometry.clip.top() - bounds.top()).max(0.0);
-    let bottom = f32::from(geometry.clip.bottom() - bounds.top()).min(height);
+    let top = thelemail_ui::zoom::unzoom(geometry.clip.top() - bounds.top()).max(0.0);
+    let bottom = thelemail_ui::zoom::unzoom(geometry.clip.bottom() - bounds.top()).min(height);
     if bottom <= top {
         return None;
     }
@@ -356,8 +359,8 @@ fn visible_tiles(geometry: Geometry, height: f32) -> Option<(u32, u32)> {
 fn local(view: &BlitzBody, position: Point<Pixels>) -> (f32, f32) {
     let origin = view.geometry.get().bounds.origin;
     (
-        f32::from(position.x - origin.x),
-        f32::from(position.y - origin.y),
+        thelemail_ui::zoom::unzoom(position.x - origin.x),
+        thelemail_ui::zoom::unzoom(position.y - origin.y),
     )
 }
 
@@ -546,7 +549,7 @@ pub fn element(
     let element_id = ElementId::Name(format!("blitz-{}", key.element_name()).into());
     let outline = view.outline.clone();
     let a11y_geometry = view.geometry.clone();
-    let a11y_scale = view.scale.max(1.0);
+    let a11y_scale = (view.scale / thelemail_ui::zoom::factor()).max(1.0);
     let links: Rc<RefCell<Vec<(accesskit::NodeId, String)>>> = Rc::default();
     let found = links.clone();
     let follow = entity.clone();

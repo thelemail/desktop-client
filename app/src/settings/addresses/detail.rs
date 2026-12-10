@@ -3,7 +3,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, FontWeight, InteractiveElement as _,
     IntoElement, ParentElement, Render, Role, SharedString, StatefulInteractiveElement as _,
-    Styled, Subscription, Text, Window, div, px,
+    Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::addresses::manage::{self, AddressView};
 use thelemail_core::addresses::model::{
@@ -20,6 +20,7 @@ use thelemail_ui::rich::Spans;
 use thelemail_ui::settings::{GROUP_GAP, SettingsCard, SettingsNote, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, RADIUS_SURFACE};
+use thelemail_ui::zoom::px;
 
 use super::delegations::{self, Delegations};
 use super::forwarding::{self, Forwarding};

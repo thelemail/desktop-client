@@ -1,9 +1,10 @@
+use crate::zoom::px;
 use std::rc::Rc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ElementId, InteractiveElement, IntoElement, ParentElement, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement, Styled, Toggled, Window, div, px, relative,
+    StatefulInteractiveElement, Styled, Toggled, Window, div, relative,
 };
 
 use super::look::{self, DISABLED_OPACITY};

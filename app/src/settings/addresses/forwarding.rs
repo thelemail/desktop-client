@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement, Render,
-    SharedString, Styled, Subscription, Text, Window, div, px,
+    SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::account_keys;
 use thelemail_core::addresses::delegates::{self, DeliveryTone};
@@ -18,6 +18,7 @@ use thelemail_ui::rich::Spans;
 use thelemail_ui::settings::{SettingsCard, SettingsNote, UpgradeNudge};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::delegations::{flash, group_key_id, points};
 use super::forwarding_ceremony::ForwardingCeremony;

@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -10,7 +11,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AppContext as _, Bounds, Context, ElementId, Entity, EventEmitter, FocusHandle, Focusable,
     FontWeight, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Pixels, Render, Role,
-    SharedString, StatefulInteractiveElement, Styled, Subscription, Window, div, px, relative,
+    SharedString, StatefulInteractiveElement, Styled, Subscription, Window, div, relative,
 };
 use thelemail_i18n::m;
 

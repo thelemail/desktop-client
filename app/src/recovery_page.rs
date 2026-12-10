@@ -1,9 +1,10 @@
 use std::time::Instant;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, FontWeight, IntoElement, ParentElement,
-    Render, SharedString, Styled, Task, Text, Window, div, px, relative,
+    Render, SharedString, Styled, Task, Text, Window, div, relative,
 };
 use thelemail_core::recovery::kit::{self, KitInput, KitText};
 use thelemail_core::recovery::{self, Setup, SetupError};
