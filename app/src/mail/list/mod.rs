@@ -1381,7 +1381,12 @@ impl MessageList {
         let Some(start) = self.entered.take() else {
             return;
         };
-        let view = self.view_key.clone();
+        let view = self
+            .view_key
+            .split("|Q:")
+            .next()
+            .unwrap_or_default()
+            .to_owned();
         window.on_next_frame(move |window, _| {
             window.on_next_frame(move |_, _| {
                 tracing::info!(
