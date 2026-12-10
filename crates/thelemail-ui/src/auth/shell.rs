@@ -1,7 +1,8 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, Hsla, InteractiveElement, IntoElement, ParentElement, PathBuilder,
-    RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, canvas, div, point, px,
+    RenderOnce, SharedString, StatefulInteractiveElement, Styled, Text, Window, canvas, div, point,
+    px,
 };
 
 use crate::brand::Logo;
@@ -228,7 +229,7 @@ impl RenderOnce for AuthShell {
                         .font_family(FONT_SANS.name)
                         .text_size(px(SWITCH_FONT * FONT_SANS.size_adjust))
                         .text_color(theme.color(ColorToken::FgMuted))
-                        .child(lead)
+                        .child(Text::new("switch-lead".into(), lead))
                         .child(action),
                 )
             });

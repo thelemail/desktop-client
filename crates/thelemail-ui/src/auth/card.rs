@@ -97,7 +97,7 @@ impl RenderOnce for AuthCard {
                         .font_weight(FontWeight::MEDIUM)
                         .text_size(px(EYEBROW * FONT_MONO.size_adjust))
                         .text_color(theme.color(ColorToken::FgFaint))
-                        .child(eyebrow.to_uppercase()),
+                        .child(Text::new("eyebrow".into(), eyebrow.to_uppercase().into())),
                 )
             })
             .child(
