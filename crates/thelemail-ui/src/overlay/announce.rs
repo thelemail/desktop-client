@@ -142,7 +142,9 @@ fn region(
         .overflow_hidden()
         .opacity(0.0)
         .role(role)
-        .when_some(text, |el, text| el.aria_label(text.clone()).aria_value(text))
+        .when_some(text, |el, text| {
+            el.aria_label(text.clone()).aria_value(text)
+        })
         .a11y_state(false, false)
         .live(live)
 }
