@@ -1,4 +1,5 @@
 mod appearance;
+mod display;
 mod auth_shell;
 pub mod bridge;
 mod chooser;

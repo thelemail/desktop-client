@@ -6,6 +6,7 @@ pub mod badge;
 pub mod brand;
 pub mod button;
 pub mod choice;
+pub mod contrast;
 pub mod drop;
 pub mod editor;
 pub mod empty_state;

@@ -51,7 +51,6 @@ impl Appearance {
 pub struct SystemDisplay {
     pub contrast: bool,
     pub opaque: bool,
-    pub shapes: bool,
 }
 
 impl Global for SystemDisplay {}

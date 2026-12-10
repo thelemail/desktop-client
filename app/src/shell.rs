@@ -127,6 +127,11 @@ impl Shell {
             cx.observe(&leave, |_, _, cx| cx.notify()),
             cx.observe_window_bounds(window, |this, window, cx| this.frame.changed(window, cx)),
             Theme::follow_system(window, cx),
+            cx.observe_window_activation(window, |_, window, cx| {
+                if window.is_window_active() {
+                    crate::display::refresh(cx);
+                }
+            }),
         ];
         Self {
             nav,
