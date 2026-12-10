@@ -430,8 +430,10 @@ impl RenderOnce for Button {
         let ring = focused && window.last_input_was_keyboard();
 
         let label_for_a11y = self
-            .accessibility_label
+            .busy_label
             .clone()
+            .filter(|_| self.busy)
+            .or_else(|| self.accessibility_label.clone())
             .or_else(|| self.label.clone())
             .or_else(|| self.tooltip.clone());
 
@@ -537,6 +539,8 @@ impl RenderOnce for Button {
             .when(locked, |el| el.opacity(LOCKED_OPACITY))
             .role(Role::Button)
             .when_some(label_for_a11y, |el, label| el.aria_label(label))
+            .when_some(self.shortcut.clone(), |el, keys| el.aria_keyshortcuts(keys))
+            .when_some(self.locked.clone(), |el, reason| el.aria_description(reason))
             .when_some(self.pressed, |el, pressed| {
                 el.aria_toggled(if pressed {
                     Toggled::True
@@ -587,6 +591,6 @@ impl RenderOnce for Button {
                 )
             });
         tooltip_attach(root, tip, Some(&tip_focus), hover, window, cx)
-            .a11y_state(self.busy, self.disabled)
+            .a11y_state(self.busy, self.disabled || locked)
     }
 }
