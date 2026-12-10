@@ -1,4 +1,5 @@
 use std::cell::Cell;
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -327,6 +328,7 @@ fn a11y_node(node: &OutlineNode, origin: Point<Pixels>, scale: f32) -> accesskit
     }
     if let OutlineRole::Link(href) = &node.role {
         out.set_url(href.clone());
+        out.add_action(accesskit::Action::Click);
     }
     let x = (f32::from(origin.x) + node.rect.x) * scale;
     let y = (f32::from(origin.y) + node.rect.y) * scale;
@@ -546,19 +548,24 @@ pub fn element(
     let outline = view.outline.clone();
     let a11y_geometry = view.geometry.clone();
     let a11y_scale = view.scale.max(1.0);
+    let links: Rc<RefCell<Vec<(accesskit::NodeId, String)>>> = Rc::default();
+    let found = links.clone();
+    let follow = entity.clone();
     div()
         .id(element_id)
         .role(accesskit::Role::Document)
         .a11y_synthetic_children(move |builder| {
             let origin = a11y_geometry.get().bounds.origin;
+            let mut found = found.borrow_mut();
+            found.clear();
             let mut index = 0usize;
             for node in outline.iter() {
-                let id = builder.synthetic_node_id(index);
-                builder.push_child(id, a11y_node(node, origin, a11y_scale));
-                index += 1;
-                for child in &node.children {
+                for node in std::iter::once(node).chain(node.children.iter()) {
                     let id = builder.synthetic_node_id(index);
-                    builder.push_child(id, a11y_node(child, origin, a11y_scale));
+                    builder.push_child(id, a11y_node(node, origin, a11y_scale));
+                    if let OutlineRole::Link(href) = &node.role {
+                        found.push((id, href.to_string()));
+                    }
                     index += 1;
                 }
             }
@@ -583,7 +590,15 @@ pub fn element(
                         let _ = entity.update(cx, |_, cx| cx.notify());
                     }
                 },
-                |_, _, _, _| {},
+                move |_, _, window, _| {
+                    for (id, href) in links.borrow().iter() {
+                        let follow = follow.clone();
+                        let href = href.clone();
+                        window.on_a11y_action(*id, accesskit::Action::Click, move |_, _, cx| {
+                            let _ = follow.update(cx, |reader, cx| reader.follow_link(&href, cx));
+                        });
+                    }
+                },
             )
             .absolute()
             .top_0()
