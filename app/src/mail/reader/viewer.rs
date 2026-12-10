@@ -4,8 +4,8 @@ use std::sync::Arc;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, ElementId, FocusHandle, FontWeight, ImageSource, InteractiveElement,
-    IntoElement, KeyDownEvent, ListAlignment, ListState, ParentElement, RenderImage, SharedString,
-    StatefulInteractiveElement, Styled, Window, div, img, list, px,
+    IntoElement, KeyDownEvent, ListAlignment, ListState, ParentElement, RenderImage, Role,
+    SharedString, StatefulInteractiveElement, Styled, Window, div, img, list, px,
 };
 use smallvec::SmallVec;
 use thelemail_core::attachments::image::{self as decoder, ImageError};
@@ -739,6 +739,8 @@ pub fn render(
             let (w, h) = (*width as f32 * scale, *height as f32 * scale);
             let picture = div()
                 .id(eid("att-viewer-image", &key))
+                .role(Role::Image)
+                .aria_label(name.clone())
                 .flex_none()
                 .w(px(w))
                 .h(px(h))
