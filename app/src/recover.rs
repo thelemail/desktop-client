@@ -29,6 +29,7 @@ use zeroize::Zeroizing;
 use crate::language;
 use crate::nav::navigator;
 use crate::router::{AuthPage, Entry, Route};
+use crate::secure::CaptureGuard;
 use crate::services::Services;
 use crate::webauthn;
 
@@ -148,6 +149,7 @@ pub struct Recover {
     work_error: Option<SharedString>,
     attempt: Latest,
     cancel: Option<watch::Sender<bool>>,
+    _capture: CaptureGuard,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -262,6 +264,7 @@ impl Recover {
             work_error: None,
             attempt: Latest::new(),
             cancel: None,
+            _capture: CaptureGuard::new(window),
             _subscriptions: subscriptions,
         };
         if prefilled.is_some() {
