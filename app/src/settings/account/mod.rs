@@ -6,9 +6,9 @@ mod membership;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, ClipboardItem, Context, Entity, FontWeight, Hsla,
+    AnyElement, App, AppContext as _, ClipboardItem, Context, ElementId, Entity, FontWeight, Hsla,
     InteractiveElement as _, IntoElement, ParentElement, Render, SharedString, Styled,
-    Subscription, Window, div, px, relative,
+    Subscription, Text, Window, div, px, relative,
 };
 use thelemail_core::account::plans::{self, StoreStep};
 use thelemail_core::account::{self, Billing, EXPORT_TOOL_URL};
@@ -126,17 +126,23 @@ pub(crate) fn open_url(url: &str) {
     }
 }
 
-pub(crate) fn points(items: Vec<(IconName, String)>, danger: bool, theme: Theme) -> AnyElement {
+pub(crate) fn points(
+    id: &'static str,
+    items: Vec<(IconName, String)>,
+    danger: bool,
+    theme: Theme,
+) -> AnyElement {
     let tint = if danger {
         ColorToken::Danger700
     } else {
         ColorToken::Pine600
     };
     div()
+        .id(id)
         .flex()
         .flex_col()
         .gap(px(11.0))
-        .children(items.into_iter().map(|(icon, line)| {
+        .children(items.into_iter().enumerate().map(|(i, (icon, line))| {
             div()
                 .flex()
                 .items_start()
@@ -147,12 +153,17 @@ pub(crate) fn points(items: Vec<(IconName, String)>, danger: bool, theme: Theme)
                         .pt(px(1.0))
                         .child(Icon::hidden(icon).size(16.0).color(theme.color(tint))),
                 )
-                .child(text(13.0, ColorToken::FgMuted, theme).flex_1().child(line))
+                .child(
+                    text(13.0, ColorToken::FgMuted, theme)
+                        .flex_1()
+                        .child(Text::new(ElementId::named_usize("point", i), line.into())),
+                )
         }))
         .into_any_element()
 }
 
 pub(crate) fn callout(
+    id: impl Into<ElementId>,
     icon: IconName,
     ok: bool,
     lead: impl Into<SharedString>,
@@ -173,6 +184,7 @@ pub(crate) fn callout(
         )
     };
     div()
+        .id(id.into())
         .flex()
         .items_start()
         .gap(px(11.0))
@@ -195,9 +207,9 @@ pub(crate) fn callout(
                     div()
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(theme.color(ColorToken::FgStrong))
-                        .child(lead.into()),
+                        .child(Text::new("lead".into(), lead.into())),
                 )
-                .child(div().child(rest.into())),
+                .child(div().child(Text::new("rest".into(), rest.into()))),
         )
         .into_any_element()
 }
@@ -239,6 +251,7 @@ pub(crate) fn invite_link_box(
     on_copy: impl Fn(&mut Window, &mut App) + 'static,
 ) -> AnyElement {
     div()
+        .id(SharedString::from(format!("{}-box", spec.id)))
         .w_full()
         .flex()
         .flex_col()
@@ -263,12 +276,12 @@ pub(crate) fn invite_link_box(
                 .child(
                     text(11.5, ColorToken::FgMuted, theme)
                         .font_weight(FontWeight::SEMIBOLD)
-                        .child(spec.label),
+                        .child(Text::new("label".into(), spec.label.into())),
                 )
                 .child(
                     text(11.0, ColorToken::FgFaint, theme)
                         .ml_auto()
-                        .child(spec.note),
+                        .child(Text::new("note".into(), spec.note.into())),
                 ),
         )
         .child(
@@ -284,7 +297,7 @@ pub(crate) fn invite_link_box(
                         .text_size(px(11.5 * FONT_MONO.size_adjust))
                         .line_height(relative(1.45))
                         .text_color(theme.color(ColorToken::Pine700))
-                        .child(spec.link.to_owned()),
+                        .child(Text::new("link".into(), spec.link.to_owned().into())),
                 )
                 .child(
                     Button::new(spec.id)
@@ -508,7 +521,10 @@ impl Account {
             .is_some();
         let price: AnyElement = if free {
             div()
-                .children(plans::free_note(kind, code, plan, &ws.default_domain))
+                .children(
+                    plans::free_note(kind, code, plan, &ws.default_domain)
+                        .map(|note| Text::new("price".into(), note.into())),
+                )
                 .into_any_element()
         } else if !catalog && code.is_some() {
             div()
@@ -533,14 +549,20 @@ impl Account {
                 Some(renewal) => format!("{line}\u{a0}· {renewal}"),
                 None => line,
             };
-            div().child(line).into_any_element()
+            div()
+                .child(Text::new("price".into(), line.into()))
+                .into_any_element()
         } else {
             div()
-                .child(match ws.workspace.kind {
-                    WorkspaceType::Personal => m::settings_account_personal_desc(),
-                    WorkspaceType::Family => m::settings_account_family_desc(),
-                    _ => m::settings_account_business_desc(),
-                })
+                .child(Text::new(
+                    "price".into(),
+                    match ws.workspace.kind {
+                        WorkspaceType::Personal => m::settings_account_personal_desc(),
+                        WorkspaceType::Family => m::settings_account_family_desc(),
+                        _ => m::settings_account_business_desc(),
+                    }
+                    .into(),
+                ))
                 .into_any_element()
         };
         let actions = owner
@@ -567,7 +589,10 @@ impl Account {
                             .text_size(px(10.0 * FONT_MONO.size_adjust))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(theme.color(ColorToken::BrassOnInverse))
-                            .child(m::settings_account_current_plan().to_uppercase()),
+                            .child(Text::new(
+                                "eyebrow".into(),
+                                m::settings_account_current_plan().to_uppercase().into(),
+                            )),
                     )
                     .child(
                         div()
@@ -583,7 +608,7 @@ impl Account {
                                     .text_size(px(24.0 * FONT_SANS.size_adjust))
                                     .font_weight(FontWeight::MEDIUM)
                                     .line_height(relative(1.1))
-                                    .child(name),
+                                    .child(Text::new("name".into(), name.into())),
                             )
                             .when(past_due, |el| {
                                 el.child(
@@ -612,7 +637,10 @@ impl Account {
                                 .font_family(FONT_SANS.name)
                                 .text_size(px(13.0 * FONT_SANS.size_adjust))
                                 .text_color(theme.color(ColorToken::Warning500))
-                                .child(m::settings_account_past_due()),
+                                .child(Text::new(
+                                    "past-due".into(),
+                                    m::settings_account_past_due().into(),
+                                )),
                         )
                     }),
             )
@@ -944,7 +972,10 @@ impl Render for Account {
                         .text_size(px(10.0 * FONT_MONO.size_adjust))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(theme.color(ColorToken::BrassOnInverse))
-                        .child(m::settings_account_loading_plan().to_uppercase()),
+                        .child(Text::new(
+                            "loading".into(),
+                            m::settings_account_loading_plan().to_uppercase().into(),
+                        )),
                 )
                 .into_any_element(),
         };
@@ -953,7 +984,10 @@ impl Render for Account {
             .flex()
             .flex_col()
             .gap(px(GROUP_GAP * 0.5))
-            .child(text(13.5, ColorToken::FgMuted, theme).child(m::settings_account_desc()))
+            .child(
+                text(13.5, ColorToken::FgMuted, theme)
+                    .child(Text::new("desc".into(), m::settings_account_desc().into())),
+            )
             .child(head)
             .child(self.export_card(theme))
             .child(self.delete_card(theme, cx))

@@ -1,5 +1,5 @@
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{App, IntoElement, ParentElement, SharedString, Styled, div, px};
+use gpui_kit::{App, ElementId, IntoElement, ParentElement, SharedString, Styled, Text, div, px};
 use thelemail_core::updates::Status;
 use thelemail_i18n::relative::format_moment;
 use thelemail_i18n::{DateStyle, m};
@@ -75,10 +75,11 @@ pub fn view(account_id: &str, cx: &App) -> impl IntoElement {
         .as_ref()
         .and_then(|a| a.notes.clone())
         .filter(|_| phase != Phase::Installing);
-    let text = |s: String, tone: ColorToken| {
-        div()
-            .text_color(theme.color(tone))
-            .child(SharedString::from(s))
+    let text = |i: usize, s: String, tone: ColorToken| {
+        div().text_color(theme.color(tone)).child(Text::new(
+            ElementId::Name(format!("about-note-{i}").into()),
+            s.into(),
+        ))
     };
     let buttons = div()
         .flex()
@@ -137,7 +138,8 @@ pub fn view(account_id: &str, cx: &App) -> impl IntoElement {
         .children(
             notes(&status, phase)
                 .into_iter()
-                .map(|note| text(note, ColorToken::Warning700)),
+                .enumerate()
+                .map(|(i, note)| text(i, note, ColorToken::Warning700)),
         )
         .child(buttons)
         .theme(theme);
@@ -156,7 +158,10 @@ pub fn view(account_id: &str, cx: &App) -> impl IntoElement {
                         .font_family(FONT_MONO.name)
                         .text_size(px(13.0 * FONT_MONO.size_adjust))
                         .text_color(theme.color(ColorToken::FgMuted))
-                        .child(SharedString::from(status.current_version.clone())),
+                        .child(Text::new(
+                            "about-version".into(),
+                            SharedString::from(status.current_version.clone()),
+                        )),
                 )
                 .theme(theme),
         )

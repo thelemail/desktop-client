@@ -5,8 +5,9 @@ use std::time::Duration;
 use gpui_kit::base::Link as LinkRoot;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, ClipboardItem, Context, Entity, FontWeight, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, Task, Window, div, px, relative,
+    AnyElement, App, AppContext as _, ClipboardItem, Context, ElementId, Entity, FontWeight,
+    InteractiveElement, IntoElement, ParentElement, Render, Role, SharedString,
+    StatefulInteractiveElement, Styled, Subscription, Task, Text, Window, div, px, relative,
 };
 use thelemail_core::addresses::model::dedupe_addresses;
 use thelemail_core::api::domains::{CheckStage, CustomDomain, DnsRecord, DomainStatus};
@@ -66,10 +67,15 @@ fn load_detail(cx: &App, account_id: &str, domain_id: &str) {
     });
 }
 
-fn bold(rich: &thelemail_i18n::Rich, color: ColorToken, theme: Theme) -> AnyElement {
+fn bold(
+    id: &'static str,
+    rich: &thelemail_i18n::Rich,
+    color: ColorToken,
+    theme: Theme,
+) -> AnyElement {
     text(13.0, color, theme)
         .line_height(relative(1.55))
-        .child(Spans::new(rich).styled(&theme))
+        .child(Spans::new(rich).text(id, &theme))
         .into_any_element()
 }
 
@@ -315,7 +321,7 @@ impl Wizard {
                 "domain-lapse",
                 IconName::TriangleExclamation,
                 NoteTone::Bad,
-                bold(&rich, ColorToken::Danger700, theme),
+                bold("text", &rich, ColorToken::Danger700, theme),
                 theme,
             ));
         }
@@ -324,11 +330,15 @@ impl Wizard {
                 "domain-paused",
                 IconName::CircleInfo,
                 NoteTone::Warn,
-                if manage {
-                    m::settings_domains_paused_note()
-                } else {
-                    m::settings_domains_paused_note_member()
-                },
+                Text::new(
+                    "text".into(),
+                    if manage {
+                        m::settings_domains_paused_note()
+                    } else {
+                        m::settings_domains_paused_note_member()
+                    }
+                    .into(),
+                ),
                 theme,
             )
         })
@@ -397,6 +407,7 @@ impl Wizard {
             .collect();
         let count = u64::try_from(d.address_count.max(0)).unwrap_or(0);
         let mut out = vec![bold(
+            "lede",
             &m::settings_domains_wizard_recipients_lede(),
             ColorToken::Fg,
             theme,
@@ -417,13 +428,18 @@ impl Wizard {
                             .size(14.0)
                             .color(theme.color(ColorToken::FgMuted)),
                     )
-                    .child(super::mono(13.0, ColorToken::FgStrong, theme).child(a.email.clone()))
-                    .children(
-                        a.name
-                            .clone()
-                            .filter(|n| !n.trim().is_empty())
-                            .map(|n| text(12.5, ColorToken::FgMuted, theme).child(n)),
+                    .child(
+                        super::mono(13.0, ColorToken::FgStrong, theme).child(Text::new(
+                            ElementId::Name(format!("recipient-{}-email", a.email).into()),
+                            a.email.clone().into(),
+                        )),
                     )
+                    .children(a.name.clone().filter(|n| !n.trim().is_empty()).map(|n| {
+                        text(12.5, ColorToken::FgMuted, theme).child(Text::new(
+                            ElementId::Name(format!("recipient-{}-name", a.email).into()),
+                            n.into(),
+                        ))
+                    }))
             });
             out.push(
                 div()
@@ -438,7 +454,10 @@ impl Wizard {
                 "domain-address-count",
                 IconName::At,
                 NoteTone::Plain,
-                m::settings_domains_wizard_address_count(count),
+                Text::new(
+                    "text".into(),
+                    m::settings_domains_wizard_address_count(count).into(),
+                ),
                 theme,
             ));
         }
@@ -447,7 +466,10 @@ impl Wizard {
                 "domain-no-addresses",
                 IconName::TriangleExclamation,
                 NoteTone::Warn,
-                m::settings_domains_wizard_no_addresses(),
+                Text::new(
+                    "text".into(),
+                    m::settings_domains_wizard_no_addresses().into(),
+                ),
                 theme,
             ));
         }
@@ -473,7 +495,10 @@ impl Wizard {
             "domain-invite-note",
             IconName::CircleInfo,
             NoteTone::Plain,
-            m::settings_domains_wizard_invite_note(),
+            Text::new(
+                "text".into(),
+                m::settings_domains_wizard_invite_note().into(),
+            ),
             theme,
         ));
         out
@@ -481,7 +506,7 @@ impl Wizard {
 
     fn done(&self, d: &CustomDomain, theme: Theme) -> AnyElement {
         let count = u64::try_from(d.address_count.max(0)).unwrap_or(0);
-        let stat = |label: String| {
+        let stat = |id: String, label: String| {
             div()
                 .flex()
                 .items_center()
@@ -495,7 +520,10 @@ impl Wizard {
                         .size(12.0)
                         .color(theme.color(ColorToken::Success700)),
                 )
-                .child(text(12.0, ColorToken::Success700, theme).child(label))
+                .child(
+                    text(12.0, ColorToken::Success700, theme)
+                        .child(Text::new(ElementId::Name(id.into()), label.into())),
+                )
         };
         div()
             .flex()
@@ -518,19 +546,27 @@ impl Wizard {
                             .color(theme.color(ColorToken::Success700)),
                     ),
             )
-            .child(
+            .child({
+                let live = SharedString::from(m::settings_domains_wizard_live(&d.domain));
                 div()
+                    .id("domain-live")
+                    .role(Role::Heading)
+                    .aria_level(3)
+                    .aria_label(live.clone())
                     .font_family(FONT_SANS.name)
                     .text_size(px(17.0 * FONT_SANS.size_adjust))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(theme.color(ColorToken::FgStrong))
-                    .child(m::settings_domains_wizard_live(&d.domain)),
-            )
+                    .child(live)
+            })
             .child(
                 text(13.0, ColorToken::FgMuted, theme)
                     .max_w(px(460.0))
                     .text_center()
-                    .child(m::settings_domains_wizard_done_desc()),
+                    .child(Text::new(
+                        "domain-done-desc".into(),
+                        m::settings_domains_wizard_done_desc().into(),
+                    )),
             )
             .child(
                 div()
@@ -538,8 +574,15 @@ impl Wizard {
                     .flex_wrap()
                     .justify_center()
                     .gap(px(8.0))
-                    .children(LADDER.into_iter().map(|s| stat(s.label().to_owned())))
-                    .child(stat(m::settings_domains_wizard_address_count(count))),
+                    .children(
+                        LADDER
+                            .into_iter()
+                            .map(|s| stat(format!("stat-{}", s.as_str()), s.label().to_owned())),
+                    )
+                    .child(stat(
+                        "stat-addresses".to_owned(),
+                        m::settings_domains_wizard_address_count(count),
+                    )),
             )
             .into_any_element()
     }
@@ -563,7 +606,7 @@ impl Wizard {
                 "domain-start-error",
                 IconName::CircleExclamation,
                 NoteTone::Bad,
-                text.clone(),
+                Text::new("text".into(), text.clone().into()),
                 theme,
             ));
         }
@@ -579,7 +622,7 @@ impl Wizard {
                     "domain-stored-error",
                     IconName::CircleExclamation,
                     NoteTone::Warn,
-                    reason,
+                    Text::new("text".into(), reason.into()),
                     theme,
                 )
             })
@@ -718,7 +761,10 @@ impl Render for Wizard {
             })
             .flatten();
         self.sync_polling(domain.as_ref().is_some_and(check_running), window, cx);
-        let lede = text(13.5, ColorToken::FgMuted, theme).child(m::settings_domains_setup_desc());
+        let lede = text(13.5, ColorToken::FgMuted, theme).child(Text::new(
+            "domain-setup-desc".into(),
+            m::settings_domains_setup_desc().into(),
+        ));
         let Some(d) = domain else {
             return div()
                 .flex()
@@ -740,14 +786,19 @@ impl Render for Wizard {
                 pane.push(match step {
                     DomainStep::Ownership => text(13.0, ColorToken::Fg, theme)
                         .line_height(relative(1.55))
-                        .child(m::settings_domains_wizard_ownership_lede())
+                        .child(Text::new(
+                            "lede".into(),
+                            m::settings_domains_wizard_ownership_lede().into(),
+                        ))
                         .into_any_element(),
                     DomainStep::Sending => bold(
+                        "lede",
                         &m::settings_domains_wizard_sending_lede(&d.domain),
                         ColorToken::Fg,
                         theme,
                     ),
                     _ => bold(
+                        "lede",
                         &m::settings_domains_wizard_routing_lede(&d.domain),
                         ColorToken::Fg,
                         theme,

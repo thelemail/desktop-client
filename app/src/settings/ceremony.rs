@@ -1,6 +1,6 @@
 use gpui_kit::{
     AnyView, App, AppContext as _, Context, Entity, EventEmitter, FontWeight, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, Window, div, px,
+    ParentElement, Render, SharedString, Styled, Subscription, Text, Window, div, px,
 };
 use thelemail_i18n::m;
 use thelemail_ui::feedback::{Status, Tone};
@@ -184,7 +184,7 @@ pub fn done_screen(
                 .text_size(px(17.0 * FONT_SANS.size_adjust))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(theme.color(ColorToken::FgStrong))
-                .child(title.into()),
+                .child(Text::new("done-title".into(), title.into())),
         )
         .child(
             div()
@@ -192,7 +192,7 @@ pub fn done_screen(
                 .font_family(FONT_SANS.name)
                 .text_size(px(13.0 * FONT_SANS.size_adjust))
                 .text_color(theme.color(ColorToken::FgMuted))
-                .child(desc.into()),
+                .child(Text::new("done-desc".into(), desc.into())),
         )
 }
 

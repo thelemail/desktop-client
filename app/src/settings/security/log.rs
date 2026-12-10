@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, Context, IntoElement, ParentElement, Render, SharedString, Styled, Task, Window,
-    div, px,
+    AnyElement, Context, IntoElement, ParentElement, Render, SharedString, Styled, Task, Text,
+    Window, div, px,
 };
 use thelemail_core::api::security_events::{self, Event};
 use thelemail_core::trust::format::relative;
@@ -207,7 +207,7 @@ impl Log {
                     .font_family(FONT_MONO.name)
                     .text_size(px(11.5 * FONT_MONO.size_adjust))
                     .text_color(theme.color(ColorToken::FgMuted))
-                    .child(self.when(event, cx)),
+                    .child(Text::new("when".into(), self.when(event, cx).into())),
             )
             .theme(theme)
             .into_any_element()

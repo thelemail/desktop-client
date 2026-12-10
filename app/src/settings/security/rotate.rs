@@ -1,6 +1,6 @@
 use gpui_kit::{
-    AnyElement, Context, EventEmitter, IntoElement, ParentElement, Render, SharedString, Styled,
-    Window, div, px,
+    AnyElement, Context, ElementId, EventEmitter, IntoElement, ParentElement, Render, SharedString,
+    Styled, Text, Window, div, px,
 };
 use thelemail_core::account_keys::{self, Overview, RotateError, Rotated};
 use thelemail_core::api::me::Me;
@@ -168,13 +168,16 @@ fn fingerprint_field(label: &'static str, hex: &str, theme: Theme) -> impl IntoE
                 .font_family(FONT_MONO.name)
                 .text_size(px(12.0 * FONT_MONO.size_adjust))
                 .text_color(theme.color(ColorToken::Fg))
-                .child(fingerprint_hex(hex)),
+                .child(Text::new(
+                    ElementId::Name(format!("fingerprint-{hex}").into()),
+                    fingerprint_hex(hex).into(),
+                )),
         )
 }
 
 impl KeysCeremony {
     fn intro(&self, blocked: Option<&'static str>, theme: Theme) -> AnyElement {
-        let point = |icon: IconName, text: &'static str| {
+        let point = |id: &'static str, icon: IconName, text: &'static str| {
             div()
                 .flex()
                 .items_start()
@@ -186,7 +189,12 @@ impl KeysCeremony {
                             .color(theme.color(ColorToken::Pine700)),
                     ),
                 )
-                .child(div().flex_1().min_w_0().child(text))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .child(Text::new(id.into(), text.into())),
+                )
         };
         let current: AnyElement = match self.current() {
             Some(hex) => {
@@ -200,35 +208,48 @@ impl KeysCeremony {
                 .child(
                     FieldLabel::new(m::settings_ceremony_keys_current_fingerprint()).theme(theme),
                 )
-                .child(div().text_color(theme.color(ColorToken::FgMuted)).child(
-                    if self.overview.is_some() {
-                        m::settings_security_fingerprint_locked()
-                    } else {
-                        m::common_loading()
-                    },
-                ))
+                .child(
+                    div()
+                        .text_color(theme.color(ColorToken::FgMuted))
+                        .child(Text::new(
+                            "fingerprint-state".into(),
+                            if self.overview.is_some() {
+                                m::settings_security_fingerprint_locked()
+                            } else {
+                                m::common_loading()
+                            }
+                            .into(),
+                        )),
+                )
                 .into_any_element(),
         };
         pane()
-            .child(div().child(m::settings_ceremony_keys_lede()))
+            .child(div().child(Text::new(
+                "lede".into(),
+                m::settings_ceremony_keys_lede().into(),
+            )))
             .child(
                 div()
                     .flex()
                     .flex_col()
                     .gap(px(8.0))
                     .child(point(
+                        "point-readable",
                         IconName::Check,
                         m::settings_ceremony_keys_point_readable(),
                     ))
                     .child(point(
+                        "point-fingerprint",
                         IconName::CircleInfo,
                         m::settings_ceremony_keys_point_fingerprint(),
                     ))
                     .child(point(
+                        "point-devices",
                         IconName::LaptopMobile,
                         m::settings_ceremony_keys_point_devices(),
                     ))
                     .child(point(
+                        "point-old-apps",
                         IconName::TriangleExclamation,
                         m::settings_ceremony_keys_point_old_apps(),
                     )),
@@ -302,7 +323,10 @@ impl Render for KeysCeremony {
         let body = match self.step {
             Step::Intro => self.intro(blocked, theme),
             Step::Run => pane()
-                .child(div().child(m::settings_ceremony_keys_progress()))
+                .child(div().child(Text::new(
+                    "progress".into(),
+                    m::settings_ceremony_keys_progress().into(),
+                )))
                 .child(
                     WorkSteps::new(
                         "kc-run",

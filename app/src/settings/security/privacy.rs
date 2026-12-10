@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use gpui_kit::{App, IntoElement, ParentElement, Styled, div, px};
+use gpui_kit::{App, IntoElement, ParentElement, Styled, Text, div, px};
 use thelemail_core::account::draft::{Draft, Edit, Server};
 use thelemail_i18n::m;
 use thelemail_ui::choice::Switch;
@@ -36,7 +36,10 @@ pub fn card(draft: &Arc<Draft>, theme: Theme) -> impl IntoElement {
                         .font_family(FONT_MONO.name)
                         .text_size(px(11.0 * FONT_MONO.size_adjust))
                         .text_color(theme.color(ColorToken::Success700))
-                        .child(m::settings_security_always_proxied()),
+                        .child(Text::new(
+                            "always-proxied".into(),
+                            m::settings_security_always_proxied().into(),
+                        )),
                 )
                 .theme(theme),
         );

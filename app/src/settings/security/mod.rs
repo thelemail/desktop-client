@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement,
-    Render, Styled, Subscription, Window, div, px,
+    Render, Styled, Subscription, Text, Window, div, px,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::account;
@@ -240,7 +240,7 @@ impl Render for Security {
                     .font_family(FONT_SANS.name)
                     .text_size(px(13.5 * FONT_SANS.size_adjust))
                     .text_color(theme.color(ColorToken::FgMuted))
-                    .child(m::settings_security_desc()),
+                    .child(Text::new("desc".into(), m::settings_security_desc().into())),
             )
             .child(group(
                 "sec-access",

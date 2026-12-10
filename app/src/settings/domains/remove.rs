@@ -1,7 +1,7 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
     AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement, Render, Styled,
-    Subscription, Window, div, px,
+    Subscription, Text, Window, div, px,
 };
 use thelemail_core::api::domains::CustomDomain;
 use thelemail_core::domains::store;
@@ -36,7 +36,11 @@ pub struct RemoveDomain {
 
 impl EventEmitter<RemoveEvent> for RemoveDomain {}
 
-fn point(line: impl Into<gpui_kit::SharedString>, theme: Theme) -> impl IntoElement {
+fn point(
+    id: &'static str,
+    line: impl Into<gpui_kit::SharedString>,
+    theme: Theme,
+) -> impl IntoElement {
     div()
         .flex()
         .items_start()
@@ -51,7 +55,7 @@ fn point(line: impl Into<gpui_kit::SharedString>, theme: Theme) -> impl IntoElem
         .child(
             text(13.0, ColorToken::Fg, theme)
                 .flex_1()
-                .child(line.into()),
+                .child(Text::new(id.into(), line.into())),
         )
 }
 
@@ -143,19 +147,31 @@ impl Render for RemoveDomain {
             .flex_col()
             .gap(px(14.0))
             .child(
-                div()
-                    .text_color(theme.color(ColorToken::Fg))
-                    .child(Spans::new(&m::settings_domains_remove_lede(&name)).styled(&theme)),
+                div().text_color(theme.color(ColorToken::Fg)).child(
+                    Spans::new(&m::settings_domains_remove_lede(&name)).text("lede", &theme),
+                ),
             )
             .child(
                 div()
                     .flex()
                     .flex_col()
                     .gap(px(8.0))
-                    .child(point(m::settings_domains_remove_point_mail(), theme))
-                    .child(point(addresses, theme))
-                    .child(point(m::settings_domains_remove_point_shared(), theme))
-                    .child(point(m::settings_domains_remove_point_registrar(), theme)),
+                    .child(point(
+                        "point-mail",
+                        m::settings_domains_remove_point_mail(),
+                        theme,
+                    ))
+                    .child(point("point-addresses", addresses, theme))
+                    .child(point(
+                        "point-shared",
+                        m::settings_domains_remove_point_shared(),
+                        theme,
+                    ))
+                    .child(point(
+                        "point-registrar",
+                        m::settings_domains_remove_point_registrar(),
+                        theme,
+                    )),
             )
             .child(
                 Checkbox::new("domain-remove-ack")

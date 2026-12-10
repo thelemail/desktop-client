@@ -7,7 +7,7 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, Focusable as _, IntoElement, ParentElement,
-    PathPromptOptions, Render, SharedString, Styled, Subscription, Task, Window, div, px,
+    PathPromptOptions, Render, SharedString, Styled, Subscription, Task, Text, Window, div, px,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::account::draft::Draft;
@@ -486,9 +486,12 @@ impl Profile {
                     .child(
                         text(16.0, ColorToken::Fg)
                             .font_weight(gpui_kit::FontWeight::SEMIBOLD)
-                            .child(shown),
+                            .child(Text::new("profile-shown".into(), shown.into())),
                     )
-                    .child(text(13.0, ColorToken::FgMuted).child(email))
+                    .child(
+                        text(13.0, ColorToken::FgMuted)
+                            .child(Text::new("profile-email".into(), email.into())),
+                    )
                     .when_some(self.role.as_ref().and_then(role_label), |el, role| {
                         el.child(
                             div().flex().pt(px(4.0)).child(
@@ -501,7 +504,9 @@ impl Profile {
                     .child(
                         text(12.5, ColorToken::Danger700)
                             .h(px(18.0))
-                            .when_some(self.avatar_error.clone(), |el, error| el.child(error)),
+                            .when_some(self.avatar_error.clone(), |el, error| {
+                                el.child(Text::new("profile-avatar-error".into(), error))
+                            }),
                     ),
             )
             .into_any_element()
@@ -529,7 +534,10 @@ impl Profile {
                             .font_family(FONT_SANS.name)
                             .text_size(px(13.0 * FONT_SANS.size_adjust))
                             .text_color(theme.color(ColorToken::Fg))
-                            .child(identity_label(a.name.as_deref(), &a.email)),
+                            .child(Text::new(
+                                "profile-sending-identity".into(),
+                                identity_label(a.name.as_deref(), &a.email).into(),
+                            )),
                     )
                     .child(
                         Link::new(
@@ -545,7 +553,10 @@ impl Profile {
                 .font_family(FONT_SANS.name)
                 .text_size(px(13.0 * FONT_SANS.size_adjust))
                 .text_color(theme.color(ColorToken::FgMuted))
-                .child(m::settings_profile_sending_identity_empty())
+                .child(Text::new(
+                    "profile-sending-empty".into(),
+                    m::settings_profile_sending_identity_empty().into(),
+                ))
                 .into_any_element(),
         }
     }
@@ -564,7 +575,10 @@ impl Profile {
             .font_family(FONT_SANS.name)
             .text_size(px(12.5 * FONT_SANS.size_adjust))
             .text_color(theme.color(ColorToken::FgMuted))
-            .child(m::settings_profile_signature_for())
+            .child(Text::new(
+                "profile-signature-for-label".into(),
+                m::settings_profile_signature_for().into(),
+            ))
             .when(addresses.is_some_and(|a| !a.is_empty()), |el| {
                 el.child(div().w(px(240.0)).child(self.picker.clone()))
             });
@@ -602,7 +616,10 @@ impl Profile {
                         .font_family(FONT_SANS.name)
                         .text_size(px(13.0 * FONT_SANS.size_adjust))
                         .text_color(theme.color(ColorToken::FgMuted))
-                        .child(m::settings_profile_signature_empty()),
+                        .child(Text::new(
+                            "profile-signature-empty".into(),
+                            m::settings_profile_signature_empty().into(),
+                        )),
                 )
                 .into_any_element();
         };
@@ -615,7 +632,7 @@ impl Profile {
             .clone()
             .filter(|n| !n.trim().is_empty())
             .unwrap_or_else(|| target.email.clone());
-        let note = |icon: IconName, rich: &thelemail_i18n::Rich| {
+        let note = |id: &'static str, icon: IconName, rich: &thelemail_i18n::Rich| {
             div()
                 .flex()
                 .items_start()
@@ -632,7 +649,7 @@ impl Profile {
                     div()
                         .flex_1()
                         .min_w_0()
-                        .child(Spans::new(rich).styled(&theme)),
+                        .child(Spans::new(rich).text(id, &theme)),
                 )
         };
         let hint = if target.shared {
@@ -655,6 +672,7 @@ impl Profile {
                         .items_center()
                         .gap(px(8.0))
                         .child(note(
+                            "profile-signature-editing",
                             IconName::User,
                             &m::settings_profile_signature_editing(&shown),
                         ))
@@ -670,7 +688,7 @@ impl Profile {
                         }),
                 )
                 .child(self.signature.clone())
-                .child(note(IconName::CircleInfo, &hint)),
+                .child(note("profile-signature-hint", IconName::CircleInfo, &hint)),
         )
         .child(
             SettingsRow::new("profile-signature-default")
@@ -755,7 +773,10 @@ impl Render for Profile {
                     .font_family(FONT_SANS.name)
                     .text_size(px(13.5 * FONT_SANS.size_adjust))
                     .text_color(theme.color(ColorToken::FgMuted))
-                    .child(m::settings_profile_desc()),
+                    .child(Text::new(
+                        "profile-desc".into(),
+                        m::settings_profile_desc().into(),
+                    )),
             )
             .child(identity)
             .child(signature)

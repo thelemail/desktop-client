@@ -1,7 +1,7 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
-    AnyElement, AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement, Render,
-    SharedString, Styled, Subscription, Window, div, px,
+    AnyElement, AppContext as _, Context, Entity, EventEmitter, InteractiveElement as _,
+    IntoElement, ParentElement, Render, SharedString, Styled, Subscription, Text, Window, div, px,
 };
 use thelemail_core::account::EXPORT_TOOL_URL;
 use thelemail_core::api::session;
@@ -371,11 +371,13 @@ impl DeleteCeremony {
 
     fn blocked_pane(&self, theme: Theme) -> AnyElement {
         pane()
-            .child(
-                text(13.5, ColorToken::Fg, theme)
-                    .child(m::settings_ceremony_delete_workspace_lede()),
-            )
+            .id("delete-blocked")
+            .child(text(13.5, ColorToken::Fg, theme).child(Text::new(
+                "lede".into(),
+                m::settings_ceremony_delete_workspace_lede().into(),
+            )))
             .child(points(
+                "points",
                 vec![(
                     IconName::Users,
                     m::settings_ceremony_delete_workspace_point().to_owned(),
@@ -388,12 +390,12 @@ impl DeleteCeremony {
 
     fn warning(&self, theme: Theme) -> AnyElement {
         pane()
-            .child(
-                div().child(
-                    Spans::new(&m::settings_ceremony_delete_lede(&self.email)).styled(&theme),
-                ),
-            )
+            .id("delete-warning")
+            .child(div().child(
+                Spans::new(&m::settings_ceremony_delete_lede(&self.email)).text("lede", &theme),
+            ))
             .child(points(
+                "points",
                 vec![
                     (
                         IconName::TrashCan,
@@ -434,7 +436,7 @@ impl DeleteCeremony {
                             .min_w(px(200.0))
                             .child(
                                 Spans::new(&m::settings_ceremony_delete_export_nudge())
-                                    .styled(&theme),
+                                    .text("export-nudge", &theme),
                             ),
                     )
                     .child(
@@ -505,9 +507,11 @@ impl DeleteCeremony {
             _ => None,
         };
         let mut body = pane()
-            .child(
-                text(13.5, ColorToken::Fg, theme).child(m::settings_ceremony_delete_verify_lede()),
-            )
+            .id("delete-verify")
+            .child(text(13.5, ColorToken::Fg, theme).child(Text::new(
+                "lede".into(),
+                m::settings_ceremony_delete_verify_lede().into(),
+            )))
             .child(
                 FieldLabel::new(m::settings_ceremony_delete_current_password())
                     .theme(theme)

@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, FontWeight, InteractiveElement as _, IntoElement, ParentElement,
-    SharedString, Styled, Window, div, px,
+    SharedString, Styled, Text, Window, div, px,
 };
 use thelemail_core::account::Billing;
 use thelemail_core::account::plans::{self, InviteMode};
@@ -95,7 +95,7 @@ fn role_pill(role: &MemberRole, theme: Theme) -> AnyElement {
         .rounded_full()
         .bg(theme.color(bg))
         .font_weight(FontWeight::SEMIBOLD)
-        .child(role_label(role))
+        .child(Text::new("role".into(), role_label(role).into()))
         .into_any_element()
 }
 
@@ -135,7 +135,7 @@ fn seat_note(line: impl Into<SharedString>, theme: Theme) -> AnyElement {
         .child(
             text(12.0, ColorToken::Brass700, theme)
                 .flex_1()
-                .child(line.into()),
+                .child(Text::new("seat-note".into(), line.into())),
         )
         .into_any_element()
 }
@@ -348,7 +348,9 @@ impl Account {
             .items_center()
             .justify_end()
             .gap(px(8.0))
-            .child(text(12.5, ColorToken::Fg, theme).child(line))
+            .child(
+                text(12.5, ColorToken::Fg, theme).child(Text::new("confirm".into(), line.into())),
+            )
             .child(
                 Button::new("member-confirm-cancel")
                     .variant(Variant::Neutral)
@@ -407,13 +409,14 @@ impl Account {
                     .flex()
                     .flex_col()
                     .gap(px(4.0))
-                    .child(text(12.5, tint, theme).child(feedback.text.clone()))
-                    .children(
-                        feedback
-                            .link
-                            .clone()
-                            .map(|link| mono(11.5, ColorToken::FgMuted, theme).child(link)),
-                    ),
+                    .child(
+                        text(12.5, tint, theme)
+                            .child(Text::new("feedback-text".into(), feedback.text.clone())),
+                    )
+                    .children(feedback.link.clone().map(|link| {
+                        mono(11.5, ColorToken::FgMuted, theme)
+                            .child(Text::new("feedback-link".into(), link.into()))
+                    })),
             )
             .child(
                 Button::new("member-feedback-dismiss")
@@ -508,7 +511,10 @@ impl Account {
                                             .overflow_hidden()
                                             .text_ellipsis()
                                             .whitespace_nowrap()
-                                            .child(name.to_owned()),
+                                            .child(Text::new(
+                                                "name".into(),
+                                                name.to_owned().into(),
+                                            )),
                                     )
                                     .when(pending, |el| {
                                         el.child(
@@ -521,7 +527,10 @@ impl Account {
                                         )
                                     }),
                             )
-                            .child(mono(11.5, ColorToken::FgMuted, theme).child(email.to_owned())),
+                            .child(
+                                mono(11.5, ColorToken::FgMuted, theme)
+                                    .child(Text::new("email".into(), email.to_owned().into())),
+                            ),
                     )
                     .child(role_pill(role, theme))
                     .children(actions),
@@ -587,8 +596,13 @@ impl Account {
                     text(12.5, ColorToken::FgMuted, theme)
                         .flex()
                         .flex_wrap()
-                        .child(div().child(Spans::new(&usage).styled(&theme)))
-                        .children(extra.map(|extra| div().child(format!("\u{a0}· {extra}")))),
+                        .child(div().child(Spans::new(&usage).text("seats-usage", &theme)))
+                        .children(extra.map(|extra| {
+                            div().child(Text::new(
+                                "seats-extra".into(),
+                                format!("\u{a0}· {extra}").into(),
+                            ))
+                        })),
                 )
         };
 
@@ -645,7 +659,9 @@ impl Account {
                     let _ = this.update(cx, |this, cx| this.launch_invite(existing, window, cx));
                 })
         };
-        let note = |line: String| text(11.5, ColorToken::FgFaint, theme).child(line);
+        let note = |line: String| {
+            text(11.5, ColorToken::FgFaint, theme).child(Text::new("foot-note".into(), line.into()))
+        };
         let mut foot: Vec<AnyElement> = Vec::new();
         if may_invite && room {
             foot.push(add(false).into_any_element());

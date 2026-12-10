@@ -4,7 +4,7 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement, Render,
-    SharedString, Subscription, Window, div,
+    SharedString, Subscription, Text, Window, div,
 };
 use thelemail_core::api::session::{CodeKind, TwoFactorMethod};
 use thelemail_core::password::{self, Confirmation, Requirements};
@@ -471,7 +471,10 @@ impl PasswordCeremony {
         let error = self.error.map(|text| error_line("pwc-error", text, theme));
         match self.phase {
             Phase::Verify => pane()
-                .child(div().child(m::settings_ceremony_password_verify_lede()))
+                .child(div().child(Text::new(
+                    "pwc-verify-lede".into(),
+                    m::settings_ceremony_password_verify_lede().into(),
+                )))
                 .child(
                     FieldLabel::new(m::settings_ceremony_password_current())
                         .theme(theme)
@@ -487,7 +490,10 @@ impl PasswordCeremony {
                     Mode::Backup => m::settings_ceremony_password_backup_code(),
                 };
                 pane()
-                    .child(div().child(m::settings_ceremony_password_twofa_lede()))
+                    .child(div().child(Text::new(
+                        "pwc-twofa-lede".into(),
+                        m::settings_ceremony_password_twofa_lede().into(),
+                    )))
                     .when(has_totp || has_backup, |el| {
                         el.child(
                             FieldLabel::new(label).theme(theme).control(
@@ -587,15 +593,17 @@ impl PasswordCeremony {
                             theme,
                         ))
                     })
-                    .child(
-                        Note::new("pwc-rewrap")
-                            .theme(theme)
-                            .child(m::settings_ceremony_password_rewrap_warning()),
-                    )
+                    .child(Note::new("pwc-rewrap").theme(theme).child(Text::new(
+                        "pwc-rewrap-text".into(),
+                        m::settings_ceremony_password_rewrap_warning().into(),
+                    )))
                     .into_any_element()
             }
             Phase::Run => pane()
-                .child(div().child(m::settings_ceremony_password_progress()))
+                .child(div().child(Text::new(
+                    "pwc-progress".into(),
+                    m::settings_ceremony_password_progress().into(),
+                )))
                 .child(
                     WorkSteps::new(
                         "pwc-run",

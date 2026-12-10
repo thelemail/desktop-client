@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement, Render, SharedString,
-    Styled, Subscription, Window, div, px,
+    Styled, Subscription, Text, Window, div, px,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::addresses::manage::{self, AddressView};
@@ -186,7 +186,10 @@ impl CatchAll {
                         .size(14.0)
                         .color(theme.color(ColorToken::Warning700)),
                 )
-                .child(text(12.5, ColorToken::Warning700, theme).child(error))
+                .child(
+                    text(12.5, ColorToken::Warning700, theme)
+                        .child(Text::new("catch-all-error".into(), error)),
+                )
                 .into_any_element(),
         )
     }

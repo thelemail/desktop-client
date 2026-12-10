@@ -1,8 +1,9 @@
 use gpui_kit::component::input::{InputEvent, InputState, TextareaState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement,
-    PathPromptOptions, Render, SharedString, Styled, Subscription, Window, div, px,
+    AnyElement, App, AppContext as _, Context, ElementId, Entity, EventEmitter, IntoElement,
+    ParentElement, PathPromptOptions, Render, SharedString, Styled, Subscription, Text, Window,
+    div, px,
 };
 use thelemail_core::contact_keys::{self, ImportError, Imported, MAX_KEY_BYTES, Review};
 use thelemail_core::trust::format::fingerprint_hex;
@@ -231,7 +232,7 @@ fn mono_block(text: String, theme: Theme) -> impl IntoElement {
         .font_family(FONT_MONO.name)
         .text_size(px(12.0 * FONT_MONO.size_adjust))
         .text_color(theme.color(ColorToken::Fg))
-        .child(text)
+        .child(Text::new("fingerprint".into(), text.into()))
 }
 
 fn field(label: &'static str, body: impl IntoElement, theme: Theme) -> impl IntoElement {
@@ -247,7 +248,10 @@ impl ImportKey {
     fn body(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         if let Some(imported) = &self.imported {
             return pane()
-                .child(div().child(m::settings_import_key_done(imported.address.clone())))
+                .child(div().child(Text::new(
+                    "done".into(),
+                    m::settings_import_key_done(imported.address.clone()).into(),
+                )))
                 .child(field(
                     m::settings_forwarding_fingerprint(),
                     mono_block(fingerprint_hex(&imported.fingerprint_hex), theme),
@@ -267,7 +271,10 @@ impl ImportKey {
             let uids: AnyElement = if review.user_ids.is_empty() {
                 div()
                     .text_color(theme.color(ColorToken::FgMuted))
-                    .child(m::settings_import_key_no_user_ids())
+                    .child(Text::new(
+                        "no-user-ids".into(),
+                        m::settings_import_key_no_user_ids().into(),
+                    ))
                     .into_any_element()
             } else {
                 div()
@@ -276,11 +283,19 @@ impl ImportKey {
                     .gap(px(4.0))
                     .font_family(FONT_MONO.name)
                     .text_size(px(12.0 * FONT_MONO.size_adjust))
-                    .children(review.user_ids.iter().cloned().map(SharedString::from))
+                    .children(review.user_ids.iter().enumerate().map(|(i, uid)| {
+                        Text::new(
+                            ElementId::Name(format!("user-id-{i}").into()),
+                            SharedString::from(uid.clone()),
+                        )
+                    }))
                     .into_any_element()
             };
             return pane()
-                .child(div().child(m::settings_import_key_review_lede(target.clone())))
+                .child(div().child(Text::new(
+                    "review-lede".into(),
+                    m::settings_import_key_review_lede(target.clone()).into(),
+                )))
                 .child(field(
                     m::settings_forwarding_fingerprint(),
                     mono_block(fingerprint_hex(&review.fingerprint_hex), theme),
@@ -305,12 +320,10 @@ impl ImportKey {
                                         .color(theme.color(ColorToken::Warning700)),
                                 ),
                             )
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .min_w_0()
-                                    .child(m::settings_import_key_uid_mismatch(target)),
-                            ),
+                            .child(div().flex_1().min_w_0().child(Text::new(
+                                "uid-mismatch".into(),
+                                m::settings_import_key_uid_mismatch(target).into(),
+                            ))),
                     )
                 })
                 .children(self.error.map(|text| error_line("ik-error", text, theme)))
@@ -318,7 +331,10 @@ impl ImportKey {
         }
         let this = cx.weak_entity();
         pane()
-            .child(div().child(m::settings_import_key_lede()))
+            .child(div().child(Text::new(
+                "lede".into(),
+                m::settings_import_key_lede().into(),
+            )))
             .child(
                 TextField::new("ik-address", &self.address)
                     .label(m::settings_import_key_address())

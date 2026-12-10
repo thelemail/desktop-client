@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use gpui_kit::{
     App, AppContext as _, Context, Entity, IntoElement, ParentElement, Render, SharedString,
-    Styled, Subscription, Window, div, px,
+    Styled, Subscription, Text, Window, div, px,
 };
 use jiff::civil::date;
 use jiff::tz::TimeZone;
@@ -194,7 +194,10 @@ impl Render for Region {
                             .font_family(FONT_MONO.name)
                             .text_size(px(13.0 * FONT_MONO.size_adjust))
                             .text_color(theme.color(ColorToken::FgMuted))
-                            .child(SharedString::from(zone_name(&zone))),
+                            .child(Text::new(
+                                "region-zone".into(),
+                                SharedString::from(zone_name(&zone)),
+                            )),
                     )
                     .theme(theme),
             );

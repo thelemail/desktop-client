@@ -1,7 +1,7 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement, Render, Styled,
-    Subscription, Window, div, px,
+    Subscription, Text, Window, div, px,
 };
 use thelemail_core::domains::errors::{create_error, create_message};
 use thelemail_core::domains::input::domain_from_input;
@@ -133,7 +133,10 @@ impl NewDomain {
             .child(
                 SettingsNote::new("domain-new-note", IconName::CircleInfo)
                     .theme(theme)
-                    .child(m::settings_domains_new_dns_note()),
+                    .child(Text::new(
+                        "dns-note".into(),
+                        m::settings_domains_new_dns_note().into(),
+                    )),
             );
         let foot = div()
             .flex()
@@ -194,7 +197,10 @@ impl Render for NewDomain {
             .flex()
             .flex_col()
             .gap(px(GROUP_GAP * 0.5))
-            .child(text(13.5, ColorToken::FgMuted, theme).child(m::settings_domains_new_desc()))
+            .child(text(13.5, ColorToken::FgMuted, theme).child(Text::new(
+                "domain-new-desc".into(),
+                m::settings_domains_new_desc().into(),
+            )))
             .child(body)
     }
 }

@@ -9,8 +9,9 @@ use std::sync::Arc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Entity, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, Task, Window, div, px,
+    AnyElement, App, AppContext as _, Context, ElementId, Entity, FontWeight, InteractiveElement,
+    IntoElement, ParentElement, Render, SharedString, Styled, Subscription, Task, Text, Window,
+    div, px,
 };
 use thelemail_core::addresses::manage;
 use thelemail_core::api::domains::CustomDomain;
@@ -149,7 +150,7 @@ pub(crate) fn warn_line(id: impl Into<SharedString>, line: String, theme: Theme)
         .child(
             text(12.0, ColorToken::Warning700, theme)
                 .flex_1()
-                .child(line),
+                .child(Text::new("line".into(), line.into())),
         )
         .into_any_element()
 }
@@ -262,7 +263,7 @@ impl Domains {
     }
 
     fn progress(&self, d: &CustomDomain, theme: Theme) -> AnyElement {
-        let stages = LADDER.into_iter().map(|step| {
+        let stages = LADDER.into_iter().enumerate().map(|(i, step)| {
             let done = step_complete(d, step);
             let pip = if step == DomainStep::Ownership && ownership_lapsing(d) {
                 ColorToken::Warning500
@@ -294,7 +295,10 @@ impl Domains {
                         },
                         theme,
                     )
-                    .child(step.label()),
+                    .child(Text::new(
+                        ElementId::Name(format!("stage-{i}").into()),
+                        step.label().into(),
+                    )),
                 )
         });
         div()
@@ -395,7 +399,7 @@ impl Domains {
                     .child(
                         mono(14.0, ColorToken::FgStrong, theme)
                             .font_weight(FontWeight::SEMIBOLD)
-                            .child(d.domain.clone()),
+                            .child(Text::new("name".into(), d.domain.clone().into())),
                     )
                     .child(
                         Badge::new(
@@ -423,7 +427,10 @@ impl Domains {
                     .child(
                         text(11.5, ColorToken::FgFaint, theme)
                             .flex_1()
-                            .child(self.meta(d, manage, now, cx)),
+                            .child(Text::new(
+                                "meta".into(),
+                                self.meta(d, manage, now, cx).into(),
+                            )),
                     )
                     .child(
                         div()
@@ -520,7 +527,10 @@ impl Render for Domains {
             .flex()
             .flex_col()
             .gap(px(GROUP_GAP * 0.5))
-            .child(text(13.5, ColorToken::FgMuted, theme).child(m::settings_domains_desc()))
+            .child(text(13.5, ColorToken::FgMuted, theme).child(Text::new(
+                "domains-desc".into(),
+                m::settings_domains_desc().into(),
+            )))
             .child(
                 SettingsCard::new("domains-card")
                     .title(m::settings_domains_title())

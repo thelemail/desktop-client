@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement, Render,
-    SharedString, Styled, Subscription, Window, div, px,
+    SharedString, Styled, Subscription, Text, Window, div, px,
 };
 use thelemail_core::account_keys;
 use thelemail_core::addresses::delegates::{self, DeliveryTone};
@@ -305,7 +305,7 @@ impl Forwarding {
                     .child(
                         text(13.5, ColorToken::FgStrong, theme)
                             .font_weight(gpui_kit::FontWeight::SEMIBOLD)
-                            .child(d.label.clone()),
+                            .child(Text::new(id("label").into(), d.label.clone().into())),
                     )
                     .children(badges),
             )
@@ -320,20 +320,28 @@ impl Forwarding {
                             .size(12.0)
                             .color(theme.color(ColorToken::FgMuted)),
                     )
-                    .child(mono(12.0, ColorToken::Fg, theme).child(d.destination.clone()))
+                    .child(mono(12.0, ColorToken::Fg, theme).child(Text::new(
+                        id("destination").into(),
+                        d.destination.clone().into(),
+                    )))
                     .when_some(key_line, |el, key| {
                         el.child(text(12.0, ColorToken::FgMuted, theme).child("·"))
-                            .child(mono(12.0, ColorToken::FgMuted, theme).child(key))
+                            .child(
+                                mono(12.0, ColorToken::FgMuted, theme)
+                                    .child(Text::new(id("key").into(), key.into())),
+                            )
                     }),
             )
             .when_some(Self::delivery(d), |el, (line, color)| {
-                el.child(text(12.0, color, theme).child(line))
+                el.child(
+                    text(12.0, color, theme).child(Text::new(id("delivery").into(), line.into())),
+                )
             })
             .when(classical, |el| {
-                el.child(
-                    text(12.0, ColorToken::FgMuted, theme)
-                        .child(m::settings_forwarding_classical_note()),
-                )
+                el.child(text(12.0, ColorToken::FgMuted, theme).child(Text::new(
+                    id("classical-note").into(),
+                    m::settings_forwarding_classical_note().into(),
+                )))
             });
         let mut actions = div().flex().items_center().gap(px(4.0));
         if d.state != ForwardingState::Revoked {
@@ -469,7 +477,11 @@ impl Forwarding {
             .disabled(!self.ack || self.revoke_busy)
             .error(self.revoke_error.clone())
             .theme(theme)
-            .child(div().pb(px(10.0)).child(Spans::new(&lede).styled(&theme)))
+            .child(
+                div()
+                    .pb(px(10.0))
+                    .child(Spans::new(&lede).text("forwarding-revoke-lede", &theme)),
+            )
             .child(points(
                 vec![
                     (
@@ -552,10 +564,10 @@ impl Render for Forwarding {
             .flex()
             .items_center()
             .gap(px(10.0))
-            .child(
-                text(12.5, ColorToken::FgMuted, theme)
-                    .child(m::settings_forwarding_destinations(live as u64)),
-            )
+            .child(text(12.5, ColorToken::FgMuted, theme).child(Text::new(
+                "forwarding-destinations".into(),
+                m::settings_forwarding_destinations(live as u64).into(),
+            )))
             .when(can_add, |el| {
                 el.child(
                     Button::new("forwarding-add")
@@ -580,14 +592,17 @@ impl Render for Forwarding {
                 text(13.0, ColorToken::FgMuted, theme)
                     .px(px(16.0))
                     .py(px(12.0))
-                    .child(m::settings_forwarding_lede(&email)),
+                    .child(Text::new(
+                        "forwarding-lede".into(),
+                        m::settings_forwarding_lede(&email).into(),
+                    )),
             );
         if let Some(note) = blocked.clone() {
             card = card.child(
                 div().px(px(12.0)).py(px(8.0)).child(
                     SettingsNote::new("forwarding-blocked", IconName::CircleInfo)
                         .theme(theme)
-                        .child(note),
+                        .child(Text::new("note".into(), note.into())),
                 ),
             );
         }
@@ -612,7 +627,10 @@ impl Render for Forwarding {
                 text(12.5, ColorToken::Danger700, theme)
                     .px(px(16.0))
                     .py(px(12.0))
-                    .child(m::store_forwarding_load_failed()),
+                    .child(Text::new(
+                        "forwarding-failed".into(),
+                        m::store_forwarding_load_failed().into(),
+                    )),
             );
         }
         if !can_add {

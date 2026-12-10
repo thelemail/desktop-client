@@ -1,8 +1,9 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, AppContext as _, Context, Entity, EventEmitter, FontWeight, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, Task, Window, div, px,
+    AnyElement, AppContext as _, Context, Entity, EventEmitter, FontWeight, InteractiveElement,
+    IntoElement, ParentElement, Render, Role, SharedString, StatefulInteractiveElement, Styled,
+    Subscription, Task, Text, Window, div, px,
 };
 use thelemail_core::api::ApiError;
 use thelemail_core::api::twofactor::{self, Credential, CredentialKind, Status};
@@ -397,7 +398,10 @@ impl SignIn {
                     SettingsNote::new("signin-backup-outdated", IconName::TriangleExclamation)
                         .warn()
                         .theme(theme)
-                        .child(m::settings_security_backup_outdated())
+                        .child(Text::new(
+                            "text".into(),
+                            m::settings_security_backup_outdated().into(),
+                        ))
                         .into_any_element(),
                 );
             }
@@ -502,7 +506,10 @@ impl SignIn {
             .flex()
             .flex_col()
             .gap(px(12.0))
-            .child(div().child(desc));
+            .child(div().child(Text::new(
+                "signin-factor-desc".into(),
+                SharedString::from(desc.to_owned()),
+            )));
         if matches!(action, Action::RenameKey { .. }) {
             body = body.child(
                 TextField::new("signin-rename", &self.rename)
@@ -551,7 +558,10 @@ fn title_with_badge(title: &str, theme: Theme) -> impl IntoElement {
         .flex()
         .items_center()
         .gap(px(8.0))
-        .child(SharedString::from(title.to_owned()))
+        .child(Text::new(
+            "title".into(),
+            SharedString::from(title.to_owned()),
+        ))
         .child(
             Badge::new(
                 SharedString::from(format!("on-{title}")),
@@ -574,7 +584,7 @@ fn warn_line(text: &'static str, theme: Theme) -> impl IntoElement {
                 .size(12.0)
                 .color(theme.color(ColorToken::Warning700)),
         )
-        .child(text)
+        .child(Text::new("warn".into(), text.into()))
 }
 
 impl Render for SignIn {
@@ -623,12 +633,22 @@ impl Render for SignIn {
                             .size(13.0)
                             .color(theme.color(ColorToken::FgMuted)),
                     )
-                    .child(m::settings_security_2fa_methods())
+                    .child(
+                        div()
+                            .id("signin-methods")
+                            .role(Role::Heading)
+                            .aria_level(3)
+                            .aria_label(m::settings_security_2fa_methods())
+                            .child(m::settings_security_2fa_methods()),
+                    )
                     .child(
                         div()
                             .font_weight(FontWeight::NORMAL)
                             .text_color(theme.color(ColorToken::FgFaint))
-                            .child(m::settings_security_2fa_methods_note()),
+                            .child(Text::new(
+                                "signin-methods-note".into(),
+                                m::settings_security_2fa_methods_note().into(),
+                            )),
                     ),
             );
         match &self.phase {

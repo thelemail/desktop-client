@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, AppContext as _, Context, Entity, IntoElement, ParentElement, Render, SharedString,
-    Styled, Subscription, Window, div, px, relative,
+    Styled, Subscription, Text, Window, div, px, relative,
 };
 use thelemail_core::notify::{self, NotifyStatus};
 use thelemail_core::{CoreEvent, shell};
@@ -164,7 +164,7 @@ impl Render for Notify {
                         .text_size(px(12.0 * FONT_MONO.size_adjust))
                         .line_height(relative(1.45))
                         .text_color(theme.color(ColorToken::FgMuted))
-                        .child(SharedString::from(error)),
+                        .child(Text::new("notify-error".into(), SharedString::from(error))),
                 )
             })
             .child(controls)

@@ -2,7 +2,7 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, InteractiveElement as _, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, Window, div, px,
+    ParentElement, Render, SharedString, Styled, Subscription, Text, Window, div, px,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::api::ApiError;
@@ -233,11 +233,14 @@ impl Blocked {
         let this = cx.weak_entity();
         let open = entry.clone();
         let title = match &entry.address {
-            Some(address) => div().child(address.clone()),
+            Some(address) => div().child(Text::new("title".into(), address.clone().into())),
             None => div()
                 .italic()
                 .text_color(theme.color(ColorToken::FgMuted))
-                .child(m::settings_blocked_address_encrypted()),
+                .child(Text::new(
+                    "title".into(),
+                    m::settings_blocked_address_encrypted().into(),
+                )),
         };
         SettingsRow::new(SharedString::from(format!("blocked-{}", entry.id)))
             .icon(IconName::UserXmark)
@@ -343,7 +346,7 @@ impl Blocked {
                         .font_family(FONT_SANS.name)
                         .text_size(px(12.5 * FONT_SANS.size_adjust))
                         .text_color(theme.color(ColorToken::Danger700))
-                        .child(error),
+                        .child(Text::new("blocked-add-error".into(), error.into())),
                 )
             })
             .into_any_element()
@@ -370,7 +373,10 @@ impl Blocked {
             .busy(self.unblock_busy)
             .error(self.unblock_error)
             .theme(theme)
-            .child(div().child(m::settings_blocked_unblock_body()))
+            .child(div().child(Text::new(
+                "blocked-unblock-body".into(),
+                m::settings_blocked_unblock_body().into(),
+            )))
             .on_confirm(move |_, cx| {
                 let _ = confirm.update(cx, |this, cx| this.unblock(cx));
             })
@@ -418,14 +424,20 @@ impl Render for Blocked {
                         .font_family(FONT_SANS.name)
                         .text_size(px(12.5 * FONT_SANS.size_adjust))
                         .text_color(theme.color(ColorToken::FgMuted))
-                        .child(m::settings_blocked_count(entries.len() as u64)),
+                        .child(Text::new(
+                            "blocked-count".into(),
+                            m::settings_blocked_count(entries.len() as u64).into(),
+                        )),
                 );
                 if entries.iter().any(|e| e.address.is_none()) {
                     card = card.child(
                         div().px(px(12.0)).py(px(8.0)).child(
                             SettingsNote::new("blocked-sealed", IconName::Lock)
                                 .theme(theme)
-                                .child(m::settings_blocked_sealed_note()),
+                                .child(Text::new(
+                                    "blocked-sealed-text".into(),
+                                    m::settings_blocked_sealed_note().into(),
+                                )),
                         ),
                     );
                 }
