@@ -33,7 +33,7 @@ pub(super) fn header(
             .font_features(tabular())
             .text_size(px(12.0 * FONT_MONO.size_adjust))
             .font_weight(FontWeight(500.0))
-            .text_color(c(ColorToken::FgFaint))
+            .text_color(c(ColorToken::FgMuted))
             .child(Text::new("count".into(), n.to_string().into()))
     });
     let refresh = Button::new(SharedString::from(format!("{id}-refresh")))

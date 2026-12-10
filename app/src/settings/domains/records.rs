@@ -175,7 +175,7 @@ pub fn record_list(
                         div()
                             .font_family(FONT_MONO.name)
                             .text_size(px(11.0 * FONT_MONO.size_adjust))
-                            .text_color(theme.color(ColorToken::FgFaint))
+                            .text_color(theme.color(ColorToken::FgMuted))
                             .child(Text::new(
                                 "type".into(),
                                 record.record_type.as_str().to_owned().into(),

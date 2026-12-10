@@ -220,7 +220,7 @@ impl RenderOnce for QueueRow {
                 .flex()
                 .items_center()
                 .gap(px(3.0))
-                .text_color(c(ColorToken::FgFaint))
+                .text_color(c(ColorToken::FgMuted))
                 .child(
                     Icon::hidden(IconName::Paperclip)
                         .size(14.0)

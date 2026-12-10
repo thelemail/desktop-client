@@ -351,7 +351,7 @@ impl Settings {
                 let email = SharedString::from(email);
                 el.child(
                     div()
-                        .text_color(theme.color(ColorToken::FgFaint))
+                        .text_color(theme.color(ColorToken::FgMuted))
                         .child("/"),
                 )
                 .child(
@@ -685,7 +685,7 @@ impl Settings {
                         .pb(px(6.0))
                         .font_family(FONT_MONO.name)
                         .text_size(px(10.0 * FONT_MONO.size_adjust))
-                        .text_color(theme.color(ColorToken::FgFaint))
+                        .text_color(theme.color(ColorToken::FgMuted))
                         .child(Text::new(
                             "label".into(),
                             group.id.label().to_uppercase().into(),
@@ -794,7 +794,7 @@ impl Drop for Settings {
 fn placeholder(section: &SettingsSection, theme: &Theme) -> impl IntoElement {
     div()
         .text_size(px(13.0 * FONT_SANS.size_adjust))
-        .text_color(theme.color(ColorToken::FgFaint))
+        .text_color(theme.color(ColorToken::FgMuted))
         .child(Text::new(
             "settings-placeholder".into(),
             label(section).into(),

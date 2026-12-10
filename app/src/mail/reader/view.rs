@@ -1120,7 +1120,7 @@ fn fold_row(
                 )
                 .child(
                     ellipsis(sans(13.0))
-                        .text_color(c(ColorToken::FgFaint))
+                        .text_color(c(ColorToken::FgMuted))
                         .child(senders),
                 ),
         )
@@ -1541,7 +1541,7 @@ fn body_slot(
                             .items_center()
                             .gap(px(6.0))
                             .font_weight(FontWeight::MEDIUM)
-                            .text_color(c(ColorToken::FgFaint))
+                            .text_color(c(ColorToken::FgMuted))
                             .child(
                                 Icon::hidden(IconName::ArrowTurnDownLeft)
                                     .size(12.0)

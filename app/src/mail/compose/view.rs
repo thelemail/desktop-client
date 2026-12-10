@@ -1434,7 +1434,7 @@ impl Compose {
                             div()
                                 .font_family(FONT_SANS.name)
                                 .text_size(px(12.5))
-                                .text_color(c(ColorToken::FgFaint))
+                                .text_color(c(ColorToken::FgMuted))
                                 .child(if forward {
                                     m::mail_forwarded_chip()
                                 } else {

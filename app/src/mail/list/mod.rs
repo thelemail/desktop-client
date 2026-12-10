@@ -1428,7 +1428,7 @@ fn day_header(label: SharedString, theme: Theme) -> AnyElement {
                 .font_features(tabular())
                 .text_size(px(10.5 * FONT_MONO.size_adjust))
                 .font_weight(FontWeight(600.0))
-                .text_color(theme.color(ColorToken::FgFaint))
+                .text_color(theme.color(ColorToken::FgMuted))
                 .child(label),
         )
         .child(

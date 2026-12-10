@@ -435,7 +435,7 @@ fn panel(
                 mono(11.0)
                     .mt(px(11.0))
                     .line_height(relative(1.45))
-                    .text_color(c(ColorToken::FgFaint))
+                    .text_color(c(ColorToken::FgMuted))
                     .child(Text::new(
                         SharedString::from(format!("{id}-footnote")).into(),
                         note.into(),

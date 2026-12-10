@@ -514,7 +514,7 @@ impl Render for CollectionPicker {
                         .font_family(FONT_SANS.name)
                         .text_size(px(11.0))
                         .font_weight(FontWeight::MEDIUM)
-                        .text_color(c(ColorToken::FgFaint))
+                        .text_color(c(ColorToken::FgMuted))
                         .px(px(8.0))
                         .pt(px(if si == 0 { 2.0 } else { 10.0 }))
                         .pb(px(4.0))
@@ -611,7 +611,7 @@ impl Render for CollectionPicker {
                                     .text_ellipsis()
                                     .font_family(FONT_SANS.name)
                                     .text_size(px(11.5))
-                                    .text_color(c(ColorToken::FgFaint))
+                                    .text_color(c(ColorToken::FgMuted))
                                     .child(path),
                             )
                         }),

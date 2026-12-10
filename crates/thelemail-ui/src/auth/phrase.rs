@@ -41,7 +41,7 @@ fn number(n: usize, theme: &Theme) -> Div {
         .w(px(NUMBER_W))
         .text_right()
         .text_size(px(NUMBER_FONT * FONT_MONO.size_adjust))
-        .text_color(theme.color(ColorToken::FgFaint))
+        .text_color(theme.color(ColorToken::FgMuted))
         .child(SharedString::from(n.to_string()))
 }
 

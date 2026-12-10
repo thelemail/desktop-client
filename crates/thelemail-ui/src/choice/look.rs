@@ -31,11 +31,11 @@ pub fn chip(on: bool, interactive: bool, phase: Phase) -> Paint {
     if interactive && phase != Phase::Rest {
         return paint(
             Token(T::NeutralHover),
-            Token(T::BorderSoft),
+            Token(T::BorderControl),
             Token(T::FgStrong),
         );
     }
-    paint(Token(T::NeutralFill), Token(T::BorderSoft), Token(T::Fg))
+    paint(Token(T::NeutralFill), Token(T::BorderControl), Token(T::Fg))
 }
 
 pub fn segment(checked: bool, interactive: bool, phase: Phase) -> Fill {
@@ -110,7 +110,7 @@ pub fn tile(checked: bool, interactive: bool, phase: Phase) -> TilePaint {
     let lit = interactive && phase != Phase::Rest;
     TilePaint {
         bg: Token(if lit { T::BgRaised } else { T::Surface }),
-        border: Token(if lit { T::BorderStrong } else { T::BorderSoft }),
+        border: Token(T::BorderControl),
         title: Token(T::FgStrong),
         icon: Token(T::FgMuted),
         mark: Token(T::BorderControl),
@@ -182,7 +182,7 @@ mod tests {
         assert!(is_pine(on.bg) && is_pine(on.border) && is_pine(on.title));
         let lit = tile(false, true, Phase::Hover);
         assert_eq!(lit.bg, Token(T::BgRaised));
-        assert_eq!(lit.border, Token(T::BorderStrong));
+        assert_eq!(lit.border, Token(T::BorderControl));
         assert_eq!(tile(false, false, Phase::Hover).bg, Token(T::Surface));
     }
 }

@@ -110,7 +110,7 @@ impl RenderOnce for DirectoryFailDialog {
                 sans(11.0)
                     .mb(px(4.0))
                     .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(c(ColorToken::FgFaint))
+                    .text_color(c(ColorToken::FgMuted))
                     .child(Text::new(
                         "found-cap".into(),
                         m::mail_dirfail_what_we_found().to_uppercase().into(),

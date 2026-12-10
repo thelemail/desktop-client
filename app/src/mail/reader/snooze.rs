@@ -327,7 +327,7 @@ pub fn content(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> A
                 .font_family(FONT_SANS.name)
                 .text_size(px(12.0))
                 .font_weight(FontWeight::MEDIUM)
-                .text_color(c(ColorToken::FgFaint))
+                .text_color(c(ColorToken::FgMuted))
                 .child(m::mail_snooze_until()),
         )
         .children(presets)

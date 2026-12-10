@@ -1,10 +1,10 @@
 mod appearance;
-mod display;
 mod auth_shell;
 pub mod bridge;
 mod chooser;
 mod chrome;
 mod confirm;
+mod display;
 #[cfg(debug_assertions)]
 mod gallery;
 mod gate;

@@ -107,11 +107,7 @@ pub fn frame_look(flags: FieldFlags) -> FrameLook {
         (false, true) => ColorToken::SurfaceMuted,
         (false, false) => ColorToken::Surface,
     };
-    let rest = if flags.search {
-        ColorToken::BorderSoft
-    } else {
-        ColorToken::BorderControl
-    };
+    let rest = ColorToken::BorderControl;
     let (border, ring) = match (flags.invalid, flags.focused) {
         (true, true) => (ColorToken::Danger500, Some(ColorToken::Danger500)),
         (true, false) => (ColorToken::Danger500, None),
@@ -569,13 +565,13 @@ mod tests {
     }
 
     #[test]
-    fn search_is_grey_and_soft_until_focused() {
+    fn search_is_grey_until_focused() {
         let rest = frame_look(FieldFlags {
             search: true,
             ..FieldFlags::default()
         });
         assert_eq!(rest.bg, ColorToken::SurfaceMuted);
-        assert_eq!(rest.border, ColorToken::BorderSoft);
+        assert_eq!(rest.border, ColorToken::BorderControl);
         let focused = frame_look(FieldFlags {
             search: true,
             focused: true,

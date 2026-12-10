@@ -757,7 +757,7 @@ impl Render for SignatureEditor {
                     div()
                         .font_family(FONT_SANS.name)
                         .text_size(px(11.5 * FONT_SANS.size_adjust))
-                        .text_color(theme.color(ColorToken::FgFaint))
+                        .text_color(theme.color(ColorToken::FgMuted))
                         .child(m::settings_signature_preview().to_uppercase()),
                 )
                 .child(frame(

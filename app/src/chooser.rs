@@ -301,7 +301,7 @@ impl Render for Chooser {
                 div()
                     .text_size(px(12.0 * FONT_SANS.size_adjust))
                     .line_height(px(12.0 * 1.6))
-                    .text_color(theme.color(ColorToken::FgFaint))
+                    .text_color(theme.color(ColorToken::FgMuted))
                     .child(Text::new("note".into(), m::auth_picker_note().into())),
             );
         let removing = self.removing.clone();

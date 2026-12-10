@@ -1137,7 +1137,7 @@ impl Render for RichEditor {
                         .top(px(16.))
                         .left(px(17.))
                         .right(px(17.))
-                        .text_color(theme.color(ColorToken::FgFaint))
+                        .text_color(theme.color(ColorToken::FgMuted))
                         .whitespace_nowrap()
                         .overflow_hidden()
                         .text_ellipsis()

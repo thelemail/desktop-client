@@ -1156,7 +1156,7 @@ impl Login {
                 )
                 .child(
                     div()
-                        .text_color(theme.color(ColorToken::FgFaint))
+                        .text_color(theme.color(ColorToken::FgMuted))
                         .child("·"),
                 );
         }

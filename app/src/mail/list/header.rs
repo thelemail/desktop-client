@@ -209,7 +209,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
             .font_features(tabular())
             .text_size(px(12.0 * FONT_MONO.size_adjust))
             .font_weight(FontWeight(500.0))
-            .text_color(c(ColorToken::FgFaint))
+            .text_color(c(ColorToken::FgMuted))
             .child(Text::new("mail-list-count".into(), n.to_string().into()))
     });
     let heading = div()
@@ -493,7 +493,7 @@ fn filter_panel(
         .font_family(FONT_SANS.name)
         .text_size(px(11.0 * FONT_SANS.size_adjust))
         .font_weight(FontWeight(600.0))
-        .text_color(c(ColorToken::FgFaint))
+        .text_color(c(ColorToken::FgMuted))
         .child(Text::new(
             "cap".into(),
             m::mail_list_show_only().to_uppercase().into(),

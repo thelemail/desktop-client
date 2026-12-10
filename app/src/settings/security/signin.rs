@@ -644,7 +644,7 @@ impl Render for SignIn {
                     .child(
                         div()
                             .font_weight(FontWeight::NORMAL)
-                            .text_color(theme.color(ColorToken::FgFaint))
+                            .text_color(theme.color(ColorToken::FgMuted))
                             .child(Text::new(
                                 "signin-methods-note".into(),
                                 m::settings_security_2fa_methods_note().into(),

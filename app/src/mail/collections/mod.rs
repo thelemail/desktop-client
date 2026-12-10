@@ -946,7 +946,7 @@ impl CollectionsPane {
                     .font_family(FONT_MONO.name)
                     .text_size(px(10.0 * FONT_MONO.size_adjust))
                     .font_weight(FontWeight(500.0))
-                    .text_color(theme.color(ColorToken::FgFaint))
+                    .text_color(theme.color(ColorToken::FgMuted))
                     .hover(|s| s.text_color(theme.color(ColorToken::FgMuted)))
                     .role(Role::Button)
                     .aria_label(sec.title())
@@ -1095,7 +1095,7 @@ impl Render for CollectionsPane {
                     .mx(px(9.0))
                     .font_family(FONT_SANS.name)
                     .text_size(px(12.5 * FONT_SANS.size_adjust))
-                    .text_color(theme.color(ColorToken::FgFaint))
+                    .text_color(theme.color(ColorToken::FgMuted))
                     .child(Text::new(
                         "text".into(),
                         m::mail_sidebar_find_empty().into(),

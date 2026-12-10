@@ -533,7 +533,7 @@ pub fn render(
                     .flex()
                     .items_center()
                     .gap(px(3.0))
-                    .text_color(c(ColorToken::FgFaint))
+                    .text_color(c(ColorToken::FgMuted))
                     .child(tick(IconName::Paperclip, ColorToken::FgFaint))
                     .child(n),
             )
@@ -610,7 +610,7 @@ pub fn render(
                 .flex_grow(1.0)
                 .flex_shrink(1.0)
                 .line_height(relative(1.4))
-                .text_color(c(ColorToken::FgFaint))
+                .text_color(c(ColorToken::FgMuted))
                 .child(marked(view.snippet.clone(), &view.snippet_marks, &theme)),
         );
 

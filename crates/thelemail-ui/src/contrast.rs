@@ -60,6 +60,10 @@ mod tests {
         (T::Fg, T::Pine100),
         (T::Fg, T::Selection),
         (T::Fg, T::GhostHover),
+        (T::Brass600, T::Bg),
+        (T::Brass600, T::BgRaised),
+        (T::Pine600, T::BgSunken),
+        (T::Pine700, T::Bg),
     ];
 
     const NON_TEXT_PAIRS: &[(T, T)] = &[

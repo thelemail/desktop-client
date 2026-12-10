@@ -50,7 +50,7 @@ pub fn row_look(active: bool, hovered: bool, unread: bool) -> RowLook {
     } else if active {
         ColorToken::Pine600
     } else {
-        ColorToken::FgFaint
+        ColorToken::FgMuted
     };
     RowLook {
         bg,
@@ -310,6 +310,6 @@ mod tests {
         assert_eq!(rest.bg, None);
         assert_eq!(rest.label, ColorToken::FgMuted);
         assert_eq!(rest.icon, ColorToken::FgFaint);
-        assert_eq!(rest.count, ColorToken::FgFaint);
+        assert_eq!(rest.count, ColorToken::FgMuted);
     }
 }

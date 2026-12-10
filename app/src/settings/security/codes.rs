@@ -134,7 +134,7 @@ fn cell(index: usize, code: &str, theme: Theme) -> AnyElement {
                 .w(px(18.0))
                 .font_family(FONT_MONO.name)
                 .text_size(px(11.0 * FONT_MONO.size_adjust))
-                .text_color(theme.color(ColorToken::FgFaint))
+                .text_color(theme.color(ColorToken::FgMuted))
                 .child(Text::new(
                     ElementId::Name(format!("backup-code-{index}-n").into()),
                     (index + 1).to_string().into(),

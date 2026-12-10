@@ -655,7 +655,7 @@ impl Addresses {
             .font_family(FONT_SANS.name)
             .text_size(px(11.0 * FONT_SANS.size_adjust))
             .font_weight(FontWeight::SEMIBOLD)
-            .text_color(theme.color(ColorToken::FgFaint))
+            .text_color(theme.color(ColorToken::FgMuted))
             .child(div().flex_1().child(Text::new(
                 "col-address".into(),
                 m::settings_address_col_address().into(),

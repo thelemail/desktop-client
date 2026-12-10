@@ -84,7 +84,7 @@ impl RenderOnce for CheckDialog {
                             sans(11.5)
                                 .flex_none()
                                 .w(px(LABEL))
-                                .text_color(c(ColorToken::FgFaint))
+                                .text_color(c(ColorToken::FgMuted))
                                 .child(Text::new(("label", i).into(), row.label.clone().into())),
                         )
                         .child(

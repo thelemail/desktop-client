@@ -496,7 +496,7 @@ impl RenderOnce for Fine {
             .font_family(FONT_SANS.name)
             .text_size(px(FINE_FONT * FONT_SANS.size_adjust))
             .line_height(relative(1.5))
-            .text_color(theme.color(ColorToken::FgFaint))
+            .text_color(theme.color(ColorToken::FgMuted))
             .when(self.centered, |el| el.text_center())
             .children(self.children)
     }
