@@ -360,6 +360,10 @@ Function .onInit
     Call RestorePreviousInstallLocation
   ${EndIf}
 
+  ${If} $UpdateMode = 1
+    !insertmacro WaitForAppExit "$INSTDIR\${MAINBINARYNAME}.exe"
+  ${EndIf}
+
 ${If} ${Silent}
 ${OrIf} $PassiveMode = 1
 ${OrIf} $UpdateMode = 1

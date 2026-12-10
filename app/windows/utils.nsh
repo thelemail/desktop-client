@@ -8,6 +8,29 @@
 
 !define /ifndef ERROR_MORE_DATA 234
 
+!macro WaitForAppExit executablePath
+  !define WaitID ${__LINE__}
+  StrCpy $R9 0
+  wait_${WaitID}:
+    ${IfNot} ${FileExists} "${executablePath}"
+      Goto done_${WaitID}
+    ${EndIf}
+    ClearErrors
+    FileOpen $R8 "${executablePath}" a
+    ${IfNot} ${Errors}
+      FileClose $R8
+      Goto done_${WaitID}
+    ${EndIf}
+    IntOp $R9 $R9 + 1
+    ${If} $R9 < 30
+      Sleep 500
+      Goto wait_${WaitID}
+    ${EndIf}
+  done_${WaitID}:
+  !undef WaitID
+!macroend
+
+
 !macro CheckIfAppIsRunning executablePath productName
   !define UniqueID ${__LINE__}
 
