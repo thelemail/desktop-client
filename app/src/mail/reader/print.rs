@@ -5,6 +5,7 @@ use thelemail_i18n::dates::{format_clock, format_date_long};
 use thelemail_i18n::m;
 use thelemail_render::{PrintHeaders, PrintLabels, focus_id_of, print_document};
 
+#[cfg(target_os = "macos")]
 use super::web_body::{self, WebEvent};
 use super::{BodyState, Reader, view};
 

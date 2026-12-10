@@ -232,6 +232,7 @@ impl Reader {
         }
     }
 
+    #[cfg(target_os = "macos")]
     pub(super) fn set_web_hover(&mut self, href: Option<String>, cx: &mut Context<Self>) {
         if self.web_hover != href {
             self.web_hover = href;
@@ -279,6 +280,7 @@ impl Reader {
         true
     }
 
+    #[cfg(target_os = "macos")]
     pub(super) fn scroll_by(&mut self, dy: f32, _: &mut Window, cx: &mut Context<Self>) {
         let offset = self.scroll.offset();
         let max = self.scroll.max_offset();

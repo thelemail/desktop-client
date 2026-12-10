@@ -7,14 +7,18 @@ use gpui_kit::{
     AnyElement, Bounds, Context, ElementId, ImageSource, IntoElement, ParentElement, Pixels,
     RenderImage, Styled, Task, Window, canvas, div, img, px,
 };
+#[cfg(target_os = "macos")]
 use smallvec::SmallVec;
-use thelemail_render::{CSP, Theme as DocTheme, with_theme};
+#[cfg(target_os = "macos")]
+use thelemail_render::CSP;
+use thelemail_render::{Theme as DocTheme, with_theme};
 use thelemail_ui::overlay;
 use thelemail_ui::theme::Theme;
 
 use super::Reader;
 use super::surface::{SurfaceKey, doc_theme};
 
+#[cfg(target_os = "macos")]
 pub const SCHEME: &str = "thelemail-body";
 const ORIGIN: &str = "thelemail-body://message/";
 const MIN_HEIGHT: f32 = 60.0;
@@ -81,6 +85,7 @@ impl WebSlot {
     }
 }
 
+#[cfg(target_os = "macos")]
 pub enum WebEvent {
     Loaded(String),
     Open(String),
@@ -103,6 +108,7 @@ pub struct WebHost {
     loaded: bool,
     measuring: bool,
     covered: bool,
+    #[cfg(target_os = "macos")]
     hover_busy: bool,
     snapshot_busy: bool,
     settled: Option<(Bounds<Pixels>, std::time::Instant)>,
@@ -118,6 +124,7 @@ fn serve_doc(html: &str) -> String {
     html.replacen("</head>", lock, 1)
 }
 
+#[cfg(target_os = "macos")]
 fn respond(
     served: &Arc<Mutex<Served>>,
     uri: &str,
@@ -142,6 +149,7 @@ fn respond(
     }
 }
 
+#[cfg(target_os = "macos")]
 pub fn builder(
     served_doc: Option<(String, String)>,
     events: Option<async_channel::Sender<WebEvent>>,
@@ -198,6 +206,7 @@ pub fn builder(
     (builder, served)
 }
 
+#[cfg(target_os = "macos")]
 fn snapshot_image(pixels: (u32, u32, Vec<u8>)) -> Option<Arc<RenderImage>> {
     let (w, h, bgra) = pixels;
     let buffer = image::RgbaImage::from_raw(w, h, bgra)?;
@@ -308,6 +317,7 @@ impl WebHost {
         self.clip.hide();
     }
 
+    #[cfg(target_os = "macos")]
     fn current_uri(&self) -> String {
         self.served
             .lock()
@@ -316,6 +326,7 @@ impl WebHost {
     }
 }
 
+#[cfg(target_os = "macos")]
 fn web_event(reader: &mut Reader, event: WebEvent, window: &mut Window, cx: &mut Context<Reader>) {
     match event {
         WebEvent::Open(url) => reader.follow_link(&url, cx),
