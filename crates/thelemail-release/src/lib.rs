@@ -62,9 +62,11 @@ mod tests {
     }
 
     #[test]
-    fn the_pinned_key_is_the_one_the_tauri_app_ships() {
-        let config: serde_json::Value =
-            serde_json::from_str(include_str!("../../../src-tauri/tauri.conf.json")).expect("json");
+    fn the_pinned_key_is_the_one_0_24_clients_trust() {
+        let config: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../fixtures/updates/tauri-0.24.0.conf.json"
+        ))
+        .expect("json");
         assert_eq!(
             config
                 .pointer("/plugins/updater/pubkey")
