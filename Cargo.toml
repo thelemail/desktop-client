@@ -41,6 +41,7 @@ tokio-util = "0.7.19"
 url = "2"
 web_atoms = "0.3.0"
 whatlang = "0.18"
+winresource = "0.1.34"
 writeable = "0.6.4"
 uuid = { version = "1", features = ["v4", "serde"] }
 serde = { version = "1", features = ["derive"] }

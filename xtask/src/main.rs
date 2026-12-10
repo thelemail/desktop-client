@@ -2,6 +2,7 @@ mod bundle;
 mod color;
 mod css;
 mod i18n;
+mod installer;
 mod tokens;
 
 use std::io::Write;
@@ -23,11 +24,13 @@ fn main() -> ExitCode {
         ["i18n"] => run_i18n(false),
         ["i18n", "--check"] => run_i18n(true),
         ["app", flags @ ..] => run_app(flags),
+        ["installer"] => run_installer(bundle::Profile::Debug),
+        ["installer", "--release"] => run_installer(bundle::Profile::Release),
         ["preview"] => run_preview(false, None),
         ["preview", "--release"] => run_preview(true, None),
         ["preview", "--release", "--identity", identity] => run_preview(true, Some(identity)),
         _ => Err(
-            "usage: cargo xtask <tokens|i18n> [--check] | app [--release | --profiling] [--universal] [--signed] | preview [--release [--identity ID]]"
+            "usage: cargo xtask <tokens|i18n> [--check] | app [--release | --profiling] [--universal] [--signed] | installer [--release] | preview [--release [--identity ID]]"
                 .to_string(),
         ),
     };
@@ -167,6 +170,15 @@ fn run_i18n(check: bool) -> Result<(), String> {
             unused.join(", ")
         ));
     }
+    Ok(())
+}
+
+fn run_installer(profile: bundle::Profile) -> Result<(), String> {
+    if !cfg!(windows) {
+        return Err("installers are built on Windows only".into());
+    }
+    let setup = installer::run(&root(), profile)?;
+    println!("{}", setup.display());
     Ok(())
 }
 

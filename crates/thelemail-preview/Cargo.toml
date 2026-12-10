@@ -9,6 +9,9 @@ license.workspace = true
 name = "thelemail-preview"
 path = "src/main.rs"
 
+[build-dependencies]
+winresource.workspace = true
+
 [dependencies]
 hayro = "0.9"
 thelemail-preview-proto = { path = "../thelemail-preview-proto" }

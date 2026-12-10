@@ -192,6 +192,7 @@ pub struct Reader {
     reveal_reply: bool,
     heading: FocusHandle,
     web: Option<web_body::WebHost>,
+    #[cfg(target_os = "macos")]
     web_waiting: bool,
     web_hover: Option<String>,
     link_pill: Option<String>,
@@ -337,6 +338,7 @@ impl Reader {
             reveal_reply: false,
             heading: cx.focus_handle(),
             web: None,
+            #[cfg(target_os = "macos")]
             web_waiting: false,
             web_hover: None,
             link_pill: None,

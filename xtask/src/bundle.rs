@@ -47,7 +47,7 @@ pub enum Profile {
 }
 
 impl Profile {
-    fn dir(self) -> &'static str {
+    pub(crate) fn dir(self) -> &'static str {
         match self {
             Self::Debug => "debug",
             Self::Release => "release",
@@ -206,7 +206,7 @@ fn check_binary(binary: &Path, universal: bool) -> Result<(), String> {
     Ok(())
 }
 
-fn carries_testkit(bytes: &[u8]) -> bool {
+pub(crate) fn carries_testkit(bytes: &[u8]) -> bool {
     bytes
         .windows(TESTKIT_MARKER.len())
         .any(|window| window == TESTKIT_MARKER)

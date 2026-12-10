@@ -11,9 +11,9 @@ const INSTALLER: &str = "Thelemail-setup.exe";
 const INSTALLER_ARGS: &str = "/P /UPDATE /R";
 
 pub struct Staged {
+    file: File,
     staging: Staging,
     path: PathBuf,
-    file: File,
     sha256: String,
 }
 

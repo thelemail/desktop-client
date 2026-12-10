@@ -1,9 +1,24 @@
 use std::path::PathBuf;
 
 fn main() {
-    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("macos") {
-        return;
+    println!("cargo:rerun-if-changed=build.rs");
+    match std::env::var("CARGO_CFG_TARGET_OS").as_deref() {
+        Ok("macos") => info_plist(),
+        Ok("windows") => version_resource(),
+        _ => {}
     }
+}
+
+fn version_resource() {
+    winresource::WindowsResource::new()
+        .set("ProductName", "Thelemail")
+        .set("FileDescription", "Thelemail PDF preview")
+        .set("OriginalFilename", "thelemail-preview.exe")
+        .compile()
+        .expect("compile the version resource");
+}
+
+fn info_plist() {
     let version = std::env::var("CARGO_PKG_VERSION").unwrap_or_default();
     let plist = format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
@@ -30,5 +45,4 @@ fn main() {
         "cargo:rustc-link-arg-bins=-Wl,-sectcreate,__TEXT,__info_plist,{}",
         out.display()
     );
-    println!("cargo:rerun-if-changed=build.rs");
 }

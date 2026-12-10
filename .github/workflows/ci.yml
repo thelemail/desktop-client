@@ -145,3 +145,14 @@ jobs:
       - run: cargo test --workspace
 
       - run: cargo test --release -p thelemail-release
+
+      - uses: ./.github/actions/nsis
+
+      - run: cargo xtask installer
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-installer
+          path: target/debug/installer/Thelemail_*_x64-setup.exe
+          if-no-files-found: error
+          retention-days: 7
