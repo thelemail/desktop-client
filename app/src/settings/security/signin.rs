@@ -278,7 +278,7 @@ impl SignIn {
             rows.push(
                 SettingsRow::new(SharedString::from(format!("signin-key-{id}")))
                     .icon(icon)
-                    .title(title_with_badge(&credential.name, theme))
+                    .title_content(title_with_badge(&credential.name, theme))
                     .description(self.key_meta(credential, cx))
                     .when(credential.user_verified == Some(false), |row| {
                         row.child(warn_line(m::settings_security_key_no_pin(), theme))
@@ -342,7 +342,7 @@ impl SignIn {
             rows.push(
                 SettingsRow::new("signin-totp")
                     .icon(IconName::Mobile)
-                    .title(title_with_badge(m::settings_security_totp(), theme))
+                    .title_content(title_with_badge(m::settings_security_totp(), theme))
                     .description(m::settings_security_totp_meta(fmt_date(
                         status.totp.as_ref().and_then(|t| t.created_at.as_deref()),
                         &style,

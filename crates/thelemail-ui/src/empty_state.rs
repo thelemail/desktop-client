@@ -1,7 +1,8 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, px, relative,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Text, Window, div, px,
+    relative,
 };
 
 use crate::icons::{IconName, glyph};
@@ -126,13 +127,9 @@ impl RenderOnce for EmptyState {
                 theme.color(ColorToken::Danger700),
             ),
         };
-        let label = match &self.description {
-            Some(text) => SharedString::from(format!("{}. {text}", self.title)),
-            None => self.title.clone(),
-        };
         div()
             .id(self.id)
-            .when_some(self.tone.role(), |el, role| el.role(role).aria_label(label))
+            .when_some(self.tone.role(), |el, role| el.role(role))
             .flex()
             .flex_col()
             .items_center()
@@ -161,7 +158,7 @@ impl RenderOnce for EmptyState {
                     .line_height(relative(TITLE_LINE))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(theme.color(ColorToken::FgStrong))
-                    .child(self.title),
+                    .child(Text::new("title".into(), self.title)),
             )
             .when_some(self.description, |el, text| {
                 el.child(
@@ -170,7 +167,7 @@ impl RenderOnce for EmptyState {
                         .text_size(px(TEXT_FONT * FONT_SANS.size_adjust))
                         .line_height(relative(TEXT_LINE))
                         .text_color(theme.color(ColorToken::FgMuted))
-                        .child(text),
+                        .child(Text::new("description".into(), text)),
                 )
             })
             .when_some(self.action, |el, action| {

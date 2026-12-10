@@ -241,7 +241,7 @@ impl Blocked {
         };
         SettingsRow::new(SharedString::from(format!("blocked-{}", entry.id)))
             .icon(IconName::UserXmark)
-            .title(title)
+            .title_content(title)
             .description(m::settings_blocked_on(fmt_date(
                 Some(&entry.created_at),
                 &style,

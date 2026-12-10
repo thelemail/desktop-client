@@ -170,7 +170,7 @@ impl Sessions {
         let id = session.id.clone();
         SettingsRow::new(SharedString::from(format!("session-{}", session.id)))
             .icon(client_icon(&session.client))
-            .title(
+            .title_content(
                 div()
                     .flex()
                     .items_center()
@@ -254,7 +254,7 @@ impl Render for Sessions {
             let open = this.clone();
             card = card.child(
                 SettingsRow::new("sessions-others")
-                    .title(
+                    .title_content(
                         div()
                             .text_color(theme.color(ColorToken::Danger700))
                             .child(m::settings_security_sign_out_others()),

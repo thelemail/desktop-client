@@ -1,7 +1,8 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, SharedString, Styled, Window, div, px, relative,
+    RenderOnce, SharedString, Styled, Text, Window, div, px,
+    relative,
 };
 use thelemail_i18n::Rich;
 
@@ -159,7 +160,7 @@ impl RenderOnce for Alert {
                 .min_w(px(DETAIL_MIN))
                 .text_color(theme.color(ColorToken::FgMuted));
             match detail {
-                Detail::Text(text) => muted.child(text),
+                Detail::Text(text) => muted.child(Text::new("detail".into(), text)),
                 Detail::Rich(rich) => muted.child(Spans::new(&rich).styled(&theme)),
             }
         });
@@ -214,7 +215,7 @@ impl RenderOnce for Alert {
                             .whitespace_nowrap()
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(strong)
-                            .child(self.title),
+                            .child(Text::new("title".into(), self.title)),
                     )
                     .children(detail),
             )

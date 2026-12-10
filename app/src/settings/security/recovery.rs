@@ -85,7 +85,7 @@ pub fn card(
             .child(
                 SettingsRow::new("recovery-set")
                     .icon(IconName::ShieldCheck)
-                    .title(
+                    .title_content(
                         div()
                             .flex()
                             .items_center()
@@ -110,7 +110,7 @@ pub fn card(
             .child(
                 SettingsRow::new("recovery-unset")
                     .icon(IconName::LifeRing)
-                    .title(
+                    .title_content(
                         div()
                             .flex()
                             .flex_col()

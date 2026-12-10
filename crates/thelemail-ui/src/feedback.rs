@@ -339,7 +339,6 @@ enum NoteKind {
 pub struct Note {
     id: ElementId,
     kind: NoteKind,
-    spoken: Option<SharedString>,
     children: Vec<AnyElement>,
     theme: Option<Theme>,
 }
@@ -349,7 +348,6 @@ impl Note {
         Self {
             id: id.into(),
             kind: NoteKind::Plain,
-            spoken: None,
             children: Vec::new(),
             theme: None,
         }
@@ -364,11 +362,6 @@ impl Note {
 
     pub fn ok(mut self) -> Self {
         self.kind = NoteKind::Ok;
-        self
-    }
-
-    pub fn spoken(mut self, text: impl Into<SharedString>) -> Self {
-        self.spoken = Some(text.into());
         self
     }
 
@@ -426,9 +419,6 @@ impl RenderOnce for Note {
         div()
             .id(self.id)
             .role(role)
-            .when_some(self.spoken, |el, text| {
-                el.aria_label(text.clone()).aria_value(text)
-            })
             .flex()
             .items_start()
             .gap(px(NOTE_GAP))
