@@ -173,6 +173,15 @@ fn bindings() -> Vec<KeyBinding> {
         KeyBinding::new(secondary!("c"), Copy, Some("MailReader")),
         KeyBinding::new("v", OpenMovePicker, Some("MailMenuHint")),
         KeyBinding::new("l", OpenLabelPicker, Some("MailMenuHint")),
+        KeyBinding::new(secondary!("r"), Reply, Some("MailApp")),
+        KeyBinding::new(secondary!("shift-r"), ReplyAll, Some("MailApp")),
+        KeyBinding::new(secondary!("shift-f"), ForwardMessage, Some("MailApp")),
+        KeyBinding::new(secondary!("shift-u"), ToggleRead, Some("MailApp")),
+        KeyBinding::new(secondary!("shift-l"), ToggleStar, Some("MailApp")),
+        #[cfg(target_os = "macos")]
+        KeyBinding::new("ctrl-cmd-a", Archive, Some("MailApp")),
+        #[cfg(not(target_os = "macos"))]
+        KeyBinding::new("ctrl-shift-e", Archive, Some("MailApp")),
         #[cfg(target_os = "macos")]
         KeyBinding::new("ctrl-cmd-s", ToggleSidebar, Some("MailApp")),
         #[cfg(not(target_os = "macos"))]
