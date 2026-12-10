@@ -540,7 +540,9 @@ impl RenderOnce for Button {
             .role(Role::Button)
             .when_some(label_for_a11y, |el, label| el.aria_label(label))
             .when_some(self.shortcut.clone(), |el, keys| el.aria_keyshortcuts(keys))
-            .when_some(self.locked.clone(), |el, reason| el.aria_description(reason))
+            .when_some(self.locked.clone(), |el, reason| {
+                el.aria_description(reason)
+            })
             .when_some(self.pressed, |el, pressed| {
                 el.aria_toggled(if pressed {
                     Toggled::True
