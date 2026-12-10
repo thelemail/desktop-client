@@ -1,21 +1,25 @@
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
+use gpui_kit::accesskit;
 use gpui_kit::{
-    AnyElement, Bounds, Context, ElementId, ImageSource, IntoElement, ParentElement, Pixels,
-    RenderImage, Styled, Task, Window, canvas, div, img, px,
+    AnyElement, Bounds, Context, ElementId, ImageSource, InteractiveElement, IntoElement,
+    ParentElement, Pixels, RenderImage, StatefulInteractiveElement, Styled, Task, Window, canvas,
+    div, img, px,
 };
 #[cfg(target_os = "macos")]
 use smallvec::SmallVec;
 #[cfg(target_os = "macos")]
+use thelemail_body::{Body, OutlineNode, OutlineRole};
 use thelemail_render::CSP;
 use thelemail_render::{Theme as DocTheme, with_theme};
 use thelemail_ui::overlay;
 use thelemail_ui::theme::Theme;
 
 use super::Reader;
+use super::blitz_body::a11y_node;
 use super::surface::{SurfaceKey, doc_theme};
 
 #[cfg(target_os = "macos")]
@@ -42,6 +46,8 @@ impl Geometry {
     }
 }
 
+const OUTLINE_STEP: f32 = 8.0;
+
 pub struct WebSlot {
     src: Arc<String>,
     height: Option<f32>,
@@ -49,6 +55,9 @@ pub struct WebSlot {
     theme: Option<DocTheme>,
     snapshot: Option<(Arc<RenderImage>, f32, f32)>,
     geometry: Rc<Cell<Geometry>>,
+    outline: Rc<Vec<OutlineNode>>,
+    outline_width: f32,
+    outline_job: u64,
 }
 
 impl WebSlot {
@@ -60,6 +69,9 @@ impl WebSlot {
             theme: None,
             snapshot: None,
             geometry: Rc::new(Cell::new(Geometry::default())),
+            outline: Rc::new(Vec::new()),
+            outline_width: 0.0,
+            outline_job: 0,
         }
     }
 
@@ -516,6 +528,29 @@ pub fn sync(
     let stale = slot.theme != Some(wanted) || (slot.width - width).abs() >= 0.5;
     slot.theme = Some(wanted);
     slot.width = width;
+    if width > 1.0 && (slot.outline_width - width).abs() >= OUTLINE_STEP {
+        slot.outline_width = width;
+        slot.outline_job += 1;
+        let job = slot.outline_job;
+        let src = slot.src.as_ref().clone();
+        let key = key.clone();
+        let open = Body::open(src, wanted, width, 1.0);
+        cx.spawn(async move |this, cx| {
+            let Some((body, _)) = open.await else {
+                return;
+            };
+            let outline = body.outline().await;
+            let _ = this.update(cx, |reader, cx| {
+                if let Some(slot) = reader.web_slot(&key)
+                    && slot.outline_job == job
+                {
+                    slot.outline = Rc::new(outline);
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
     if !stale {
         return;
     }
@@ -682,11 +717,38 @@ pub fn element(
     let height = slot.height;
     let geometry = slot.geometry.clone();
     let snapshot = slot.snapshot.clone();
+    let outline = slot.outline.clone();
     let entity = cx.entity().downgrade();
     let surface_id = ElementId::Name(format!("web-{}", key.element_name()).into());
     let tracker = overlay::native_surface(surface_id, window, cx);
     let key = key.clone();
-    let mut root = div().relative().w_full();
+    let links: Rc<RefCell<Vec<(accesskit::NodeId, String)>>> = Rc::default();
+    let found = links.clone();
+    let follow = entity.clone();
+    let a11y_geometry = geometry.clone();
+    let mut root = div()
+        .id(ElementId::Name(
+            format!("web-doc-{}", key.element_name()).into(),
+        ))
+        .role(accesskit::Role::Document)
+        .a11y_synthetic_children(move |builder| {
+            let origin = a11y_geometry.get().bounds.origin;
+            let mut found = found.borrow_mut();
+            found.clear();
+            let mut index = 0usize;
+            for node in outline.iter() {
+                for node in std::iter::once(node).chain(node.children.iter()) {
+                    let id = builder.synthetic_node_id(index);
+                    builder.push_child(id, a11y_node(node, origin, 1.0));
+                    if let OutlineRole::Link(href) = &node.role {
+                        found.push((id, href.to_string()));
+                    }
+                    index += 1;
+                }
+            }
+        })
+        .relative()
+        .w_full();
     root = match height {
         Some(h) => root.h(px(h)),
         None => root.h(px(1.0)),
@@ -706,7 +768,15 @@ pub fn element(
                     }
                 });
             },
-            |_, _, _, _| {},
+            move |_, _, window, _| {
+                for (id, href) in links.borrow().iter() {
+                    let follow = follow.clone();
+                    let href = href.clone();
+                    window.on_a11y_action(*id, accesskit::Action::Click, move |_, _, cx| {
+                        let _ = follow.update(cx, |reader, cx| reader.follow_link(&href, cx));
+                    });
+                }
+            },
         )
         .absolute()
         .top_0()

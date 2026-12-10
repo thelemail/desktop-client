@@ -312,7 +312,7 @@ fn fetch_outline(view: &BlitzBody, key: &SurfaceKey, cx: &mut Context<Reader>) {
     .detach();
 }
 
-fn a11y_node(node: &OutlineNode, origin: Point<Pixels>, scale: f32) -> accesskit::Node {
+pub(super) fn a11y_node(node: &OutlineNode, origin: Point<Pixels>, scale: f32) -> accesskit::Node {
     let role = match &node.role {
         OutlineRole::Paragraph => accesskit::Role::Paragraph,
         OutlineRole::Heading(_) => accesskit::Role::Heading,
