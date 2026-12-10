@@ -6,6 +6,7 @@ use gpui_kit::{
 };
 use thelemail_core::api::messages::MailboxCounts;
 use thelemail_i18n::m;
+use thelemail_ui::a11y::{KeyRingExt as _, keyed_focus};
 use thelemail_ui::brand::Logo;
 use thelemail_ui::button::Button;
 use thelemail_ui::icons::{Icon, IconName};
@@ -206,7 +207,14 @@ fn more_toggle(
                 .text_color(theme.color(ColorToken::FgStrong))
         })
         .role(Role::Button)
+        .aria_label(if open {
+            m::mail_sidebar_less()
+        } else {
+            m::mail_sidebar_more()
+        })
         .aria_expanded(open)
+        .track_focus(&keyed_focus("mail-more-focus", window, cx).tab_index(0))
+        .key_ring(RADIUS_XS, &theme)
         .on_click(move |_, _, cx| {
             this.update(cx, |this, cx| this.toggle_more(cx)).ok();
         })

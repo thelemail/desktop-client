@@ -189,7 +189,6 @@ impl Import {
 
     fn drop_zone(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let click = cx.weak_entity();
-        let key = cx.weak_entity();
         let drop = cx.weak_entity();
         div()
             .id("settings-import-zone")
@@ -218,11 +217,6 @@ impl Import {
             })
             .on_click(move |_, window, cx| {
                 let _ = click.update(cx, |this, cx| this.pick(window, cx));
-            })
-            .on_key_down(move |event, window, cx| {
-                if matches!(event.keystroke.key.as_str(), "enter" | "space") {
-                    let _ = key.update(cx, |this, cx| this.pick(window, cx));
-                }
             })
             .on_drop::<ExternalPaths>(move |paths, _, cx| {
                 let paths = paths.paths().to_vec();
