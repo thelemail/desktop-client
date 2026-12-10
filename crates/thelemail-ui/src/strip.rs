@@ -197,19 +197,16 @@ impl RenderOnce for Strip {
                 .on_click(move |e, w, cx| f(e, w, cx))
                 .child(label)
         };
-        let secondary = self
-            .secondary
-            .clone()
-            .map(|(label, f)| {
-                link(
-                    self.child_id("secondary"),
-                    label,
-                    f,
-                    look.fg,
-                    &secondary_focus,
-                )
-                .ml_auto()
-            });
+        let secondary = self.secondary.clone().map(|(label, f)| {
+            link(
+                self.child_id("secondary"),
+                label,
+                f,
+                look.fg,
+                &secondary_focus,
+            )
+            .ml_auto()
+        });
         let action = self.action.clone().map(|(label, f)| {
             link(
                 self.child_id("action"),

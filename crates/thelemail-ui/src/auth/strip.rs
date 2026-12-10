@@ -3,7 +3,7 @@ use std::rc::Rc;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ClickEvent, ElementId, FontWeight, IntoElement, ParentElement, RenderOnce,
-    SharedString, Styled, Text, Window, div, px, relative,
+    SharedString, Styled, Window, div, px, relative,
 };
 
 use super::card::CARD_WIDTH;
