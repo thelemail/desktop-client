@@ -186,5 +186,6 @@
 	"desktop_a11y_check_met": "{label}: concluído",
 	"desktop_a11y_check_unmet": "{label}: ainda não",
 	"desktop_a11y_word_hidden": "Palavra {n}, oculta",
-	"desktop_a11y_word_shown": "Palavra {n}: {word}"
+	"desktop_a11y_word_shown": "Palavra {n}: {word}",
+	"desktop_a11y_step_current": "passo atual"
 }

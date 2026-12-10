@@ -186,5 +186,6 @@
 	"desktop_a11y_check_met": "{label}: done",
 	"desktop_a11y_check_unmet": "{label}: not yet",
 	"desktop_a11y_word_hidden": "Word {n}, hidden",
-	"desktop_a11y_word_shown": "Word {n}: {word}"
+	"desktop_a11y_word_shown": "Word {n}: {word}",
+	"desktop_a11y_step_current": "current step"
 }

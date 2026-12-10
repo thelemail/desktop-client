@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4059;
+pub const KEY_COUNT: usize = 4060;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10874,6 +10874,14 @@ pub fn desktop_a11y_check_unmet(label: impl std::fmt::Display) -> String {
         Locale::De => fill("{label}: noch nicht", args),
         Locale::Fr => fill("{label} : pas encore", args),
         Locale::Pt => fill("{label}: ainda não", args),
+    }
+}
+pub fn desktop_a11y_step_current() -> &'static str {
+    match locale() {
+        Locale::En => "current step",
+        Locale::De => "aktueller Schritt",
+        Locale::Fr => "étape en cours",
+        Locale::Pt => "passo atual",
     }
 }
 pub fn desktop_a11y_word_hidden(n: impl std::fmt::Display) -> String {

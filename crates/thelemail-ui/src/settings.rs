@@ -7,6 +7,7 @@ use gpui_kit::{
     IntoElement, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
     Text, Window, div, px, relative,
 };
+use thelemail_i18n::m;
 
 use crate::icons::{IconName, glyph};
 use crate::theme::{ActiveTokens, Theme};
@@ -163,7 +164,16 @@ impl RenderOnce for SettingsCard {
                 .text_size(sized(CARD_HEAD_FONT))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(theme.color(heading))
-                .children(self.title.map(|title| Text::new("title".into(), title)))
+                .when_some(self.title, |el, title| {
+                    el.child(
+                        div()
+                            .id("title")
+                            .role(Role::Heading)
+                            .aria_level(3)
+                            .aria_label(title.clone())
+                            .child(title),
+                    )
+                })
                 .children(self.badge)
         });
         let rows = self.rows.into_iter().enumerate().map(|(i, row)| {
@@ -402,7 +412,17 @@ impl RenderOnce for CeremonySteps {
                     }
                 });
             let last = i + 1 == total;
+            let state = if done {
+                format!(", {}", m::settings_step_completed())
+            } else if on {
+                format!(", {}", m::desktop_a11y_step_current())
+            } else {
+                String::new()
+            };
             div()
+                .id(ElementId::NamedInteger("step".into(), i as u64))
+                .role(Role::ListItem)
+                .aria_label(format!("{}: {label}{state}", m::auth_step_of(i + 1, total)))
                 .flex()
                 .items_center()
                 .gap(px(8.0))
@@ -446,6 +466,7 @@ impl RenderOnce for CeremonySteps {
         });
         div()
             .id(self.id)
+            .role(Role::List)
             .w_full()
             .flex()
             .items_center()
