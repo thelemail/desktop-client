@@ -235,7 +235,7 @@ fn link_pill(url: String, theme: Theme) -> AnyElement {
                 .overflow_hidden()
                 .text_ellipsis()
                 .whitespace_nowrap()
-                .child(url),
+                .child(Text::new("reader-link-pill".into(), url.into())),
         )
         .into_any_element()
 }
@@ -252,8 +252,9 @@ fn centered(child: impl IntoElement) -> AnyElement {
 }
 
 fn empty(theme: Theme) -> AnyElement {
-    let hint = |keys: &'static str, text: &'static str| {
+    let hint = |id: &'static str, keys: &'static str, text: &'static str| {
         div()
+            .id(id)
             .flex()
             .items_center()
             .gap(px(8.0))
@@ -265,12 +266,12 @@ fn empty(theme: Theme) -> AnyElement {
                     .border_1()
                     .border_color(theme.color(ColorToken::BorderSoft))
                     .text_color(theme.color(ColorToken::FgMuted))
-                    .child(keys),
+                    .child(Text::new("keys".into(), keys.into())),
             )
             .child(
                 sans(12.5)
                     .text_color(theme.color(ColorToken::FgMuted))
-                    .child(text),
+                    .child(Text::new("text".into(), text.into())),
             )
     };
     centered(
@@ -290,9 +291,13 @@ fn empty(theme: Theme) -> AnyElement {
                     .flex()
                     .flex_col()
                     .gap(px(6.0))
-                    .child(hint("↑ ↓", m::mail_reader_hint_move()))
-                    .child(hint("↵", m::mail_reader_hint_open()))
-                    .child(hint("C", m::mail_reader_hint_compose())),
+                    .child(hint("reader-hint-move", "↑ ↓", m::mail_reader_hint_move()))
+                    .child(hint("reader-hint-open", "↵", m::mail_reader_hint_open()))
+                    .child(hint(
+                        "reader-hint-compose",
+                        "C",
+                        m::mail_reader_hint_compose(),
+                    )),
             ),
     )
 }
@@ -361,7 +366,10 @@ fn skeleton(theme: Theme) -> AnyElement {
                 .child(
                     mono(11.5)
                         .text_color(theme.color(ColorToken::FgMuted))
-                        .child(m::mail_skeleton_decrypting()),
+                        .child(Text::new(
+                            "reader-sk-decrypting".into(),
+                            m::mail_skeleton_decrypting().into(),
+                        )),
                 )
                 .child(
                     Skeleton::new("reader-sk-title")
@@ -675,7 +683,11 @@ fn snooze_note(
                     .size(13.0)
                     .color(c(ColorToken::Brass600)),
             )
-            .child(sans(13.0).text_color(c(ColorToken::FgMuted)).child(text))
+            .child(
+                sans(13.0)
+                    .text_color(c(ColorToken::FgMuted))
+                    .child(Text::new(eid("reader-snooze-note", &row.id), text.into())),
+            )
             .when(snoozed, |el| {
                 el.child(
                     Button::new("reader-note-unsnooze")
@@ -966,7 +978,11 @@ fn letterhead(
                 .flex_col()
                 .items_end()
                 .gap(px(6.0))
-                .child(mono(11.5).text_color(c(ColorToken::FgMuted)).child(date))
+                .child(
+                    mono(11.5)
+                        .text_color(c(ColorToken::FgMuted))
+                        .child(Text::new(eid("reader-letter-date", &row.id), date.into())),
+                )
                 .child(trust_chip(reader, &row.id, letter_width(reader), theme, cx)),
         )
         .into_any_element()
@@ -1506,6 +1522,7 @@ fn body_slot(
             });
             let this = cx.entity().downgrade();
             let target = id.to_owned();
+            let quoted_focus = keyed_focus(eid("reader-quoted-focus", id), window, cx);
             let label = if quoted_open {
                 m::mail_quoted_hide()
             } else {
@@ -1530,7 +1547,10 @@ fn body_slot(
                                     .size(12.0)
                                     .color(c(ColorToken::FgFaint)),
                             )
-                            .child(m::mail_forwarded_chip().to_uppercase()),
+                            .child(Text::new(
+                                eid("reader-forwarded", id),
+                                m::mail_forwarded_chip().to_uppercase().into(),
+                            )),
                     )
                 })
                 .when(has_quoted, |el| {
@@ -1538,6 +1558,10 @@ fn body_slot(
                         div().mt(px(8.0)).flex().child(
                             div()
                                 .id(eid("reader-quoted-toggle", id))
+                                .role(Role::Button)
+                                .aria_label(label)
+                                .aria_expanded(quoted_open)
+                                .focus_ring(&quoted_focus, RADIUS_CONTROL_COMPACT, window, cx)
                                 .h(px(21.0))
                                 .px(px(9.0))
                                 .flex()

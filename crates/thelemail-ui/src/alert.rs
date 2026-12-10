@@ -160,7 +160,7 @@ impl RenderOnce for Alert {
                 .text_color(theme.color(ColorToken::FgMuted));
             match detail {
                 Detail::Text(text) => muted.child(Text::new("detail".into(), text)),
-                Detail::Rich(rich) => muted.child(Spans::new(&rich).styled(&theme)),
+                Detail::Rich(rich) => muted.child(Spans::new(&rich).text("detail", &theme)),
             }
         });
         let actions = (!self.actions.is_empty()).then(|| {

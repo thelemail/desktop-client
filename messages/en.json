@@ -189,5 +189,6 @@
 	"desktop_a11y_word_shown": "Word {n}: {word}",
 	"desktop_a11y_step_current": "current step",
 	"desktop_a11y_time": "Time",
-	"desktop_a11y_date": "Date"
+	"desktop_a11y_date": "Date",
+	"desktop_a11y_message_actions": "Message actions"
 }

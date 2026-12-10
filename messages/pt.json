@@ -189,5 +189,6 @@
 	"desktop_a11y_word_shown": "Palavra {n}: {word}",
 	"desktop_a11y_step_current": "passo atual",
 	"desktop_a11y_time": "Hora",
-	"desktop_a11y_date": "Data"
+	"desktop_a11y_date": "Data",
+	"desktop_a11y_message_actions": "Ações da mensagem"
 }

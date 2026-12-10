@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4062;
+pub const KEY_COUNT: usize = 4063;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10882,6 +10882,14 @@ pub fn desktop_a11y_date() -> &'static str {
         Locale::De => "Datum",
         Locale::Fr => "Date",
         Locale::Pt => "Data",
+    }
+}
+pub fn desktop_a11y_message_actions() -> &'static str {
+    match locale() {
+        Locale::En => "Message actions",
+        Locale::De => "Nachrichtenaktionen",
+        Locale::Fr => "Actions sur le message",
+        Locale::Pt => "Ações da mensagem",
     }
 }
 pub fn desktop_a11y_step_current() -> &'static str {

@@ -1,4 +1,7 @@
-use gpui_kit::{AnyElement, Context, IntoElement, ParentElement, Styled, Window, div, px};
+use gpui_kit::{
+    AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement, Role,
+    StatefulInteractiveElement as _, Styled, Window, div, px,
+};
 use thelemail_core::account::settings::ReplyDefault;
 use thelemail_core::mailbox::SystemFolder;
 use thelemail_core::mailbox::present::{self, QuickAction};
@@ -214,6 +217,9 @@ pub fn render(
     };
 
     let mut bar = div()
+        .id("reader-bar")
+        .role(Role::Toolbar)
+        .aria_label(m::desktop_a11y_message_actions())
         .h(px(BAR_HEIGHT))
         .flex_none()
         .flex()

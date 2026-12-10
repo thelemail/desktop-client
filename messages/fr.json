@@ -189,5 +189,6 @@
   "desktop_a11y_word_shown": "Mot {n} : {word}",
   "desktop_a11y_step_current": "étape en cours",
   "desktop_a11y_time": "Heure",
-  "desktop_a11y_date": "Date"
+  "desktop_a11y_date": "Date",
+  "desktop_a11y_message_actions": "Actions sur le message"
 }
