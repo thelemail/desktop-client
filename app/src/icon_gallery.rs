@@ -1,12 +1,13 @@
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{
     AnyElement, App, Context, ElementId, InteractiveElement, IntoElement, ParentElement, Render,
-    SharedString, StatefulInteractiveElement, Styled, WeakEntity, Window, div, px,
+    SharedString, StatefulInteractiveElement, Styled, WeakEntity, Window, div,
 };
 use thelemail_ui::icons::{Gesture, Icon, IconName, IconStyle, StateIcon};
 use thelemail_ui::text::TextTokens;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, RADIUS_SM, T_SMALL};
+use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, frame, section};
 use crate::language::Language;

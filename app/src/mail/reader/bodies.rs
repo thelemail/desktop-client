@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use gpui_kit::{App, ClipboardItem, Context, Pixels, Window, point, px};
+use gpui_kit::{App, ClipboardItem, Context, Pixels, Window, point};
 use thelemail_render::{LinkAction, link_action, link_preview};
 use thelemail_ui::theme::Theme;
 
@@ -285,7 +285,7 @@ impl Reader {
         let offset = self.scroll.offset();
         let max = self.scroll.max_offset();
         let y = (f32::from(offset.y) + dy).clamp(-f32::from(max.y), 0.0);
-        self.scroll.set_offset(point(offset.x, px(y)));
+        self.scroll.set_offset(point(offset.x, gpui_kit::px(y)));
         cx.notify();
     }
 
@@ -304,7 +304,7 @@ impl Reader {
         let offset = self.scroll.offset();
         let max = self.scroll.max_offset();
         let y = (f32::from(offset.y) + dy).clamp(-f32::from(max.y), 0.0);
-        self.scroll.set_offset(point(offset.x, px(y)));
+        self.scroll.set_offset(point(offset.x, gpui_kit::px(y)));
         cx.notify();
     }
 }

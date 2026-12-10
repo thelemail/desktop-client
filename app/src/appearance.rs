@@ -55,6 +55,8 @@ pub fn parse(value: &str) -> Option<ThemeChoice> {
 pub fn init(cx: &mut App) {
     let saved = cx.global::<Services>().core().settings().theme();
     Theme::apply(choice(saved), cx);
+    crate::display::refresh(cx);
+    crate::zoom::init(cx);
 }
 
 pub fn set(next: ThemeChoice, cx: &mut App) {

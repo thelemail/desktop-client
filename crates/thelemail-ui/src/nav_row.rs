@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -5,7 +6,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ClickEvent, ElementId, FontFeatures, FontWeight, Hsla, InteractiveElement,
     IntoElement, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
-    Window, div, px, relative,
+    Window, div, relative,
 };
 
 use crate::icons::{Gesture, IconName, StateIcon, Tint};
@@ -50,7 +51,7 @@ pub fn row_look(active: bool, hovered: bool, unread: bool) -> RowLook {
     } else if active {
         ColorToken::Pine600
     } else {
-        ColorToken::FgFaint
+        ColorToken::FgMuted
     };
     RowLook {
         bg,
@@ -310,6 +311,6 @@ mod tests {
         assert_eq!(rest.bg, None);
         assert_eq!(rest.label, ColorToken::FgMuted);
         assert_eq!(rest.icon, ColorToken::FgFaint);
-        assert_eq!(rest.count, ColorToken::FgFaint);
+        assert_eq!(rest.count, ColorToken::FgMuted);
     }
 }

@@ -1,7 +1,8 @@
+use crate::zoom::px;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, SharedString, Styled, Window, div, px, relative,
+    RenderOnce, SharedString, Styled, Text, Window, div, relative,
 };
 use thelemail_i18n::Rich;
 
@@ -124,7 +125,7 @@ impl RenderOnce for Alert {
         let accent = theme.color(accent);
         let strong = theme.color(strong);
         let border = mix(theme.color(ColorToken::Border), accent, 0.3);
-        let narrow = nav_is_drawer(f32::from(window.viewport_size().width));
+        let narrow = nav_is_drawer(crate::zoom::unzoom(window.viewport_size().width));
         let ring = self
             .pulse
             .then(|| ring(self.child_id("ring"), window, cx))
@@ -159,8 +160,8 @@ impl RenderOnce for Alert {
                 .min_w(px(DETAIL_MIN))
                 .text_color(theme.color(ColorToken::FgMuted));
             match detail {
-                Detail::Text(text) => muted.child(text),
-                Detail::Rich(rich) => muted.child(Spans::new(&rich).styled(&theme)),
+                Detail::Text(text) => muted.child(Text::new("detail".into(), text)),
+                Detail::Rich(rich) => muted.child(Spans::new(&rich).text("detail", &theme)),
             }
         });
         let actions = (!self.actions.is_empty()).then(|| {
@@ -214,7 +215,7 @@ impl RenderOnce for Alert {
                             .whitespace_nowrap()
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(strong)
-                            .child(self.title),
+                            .child(Text::new("title".into(), self.title)),
                     )
                     .children(detail),
             )

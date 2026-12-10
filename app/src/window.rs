@@ -1,9 +1,10 @@
 use std::path::PathBuf;
 use std::time::Duration;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::{
     AnyWindowHandle, App, AppContext, Bounds, Context, Global, Task, Window, WindowBounds,
-    WindowOptions, open_window, point, px, size,
+    WindowOptions, open_window, point, size,
 };
 use serde::{Deserialize, Serialize};
 
@@ -115,8 +116,8 @@ fn initial_bounds(cx: &App) -> WindowBounds {
     match load().and_then(|f| f.restorable(&displays)) {
         Some(frame) => {
             let bounds = Bounds::new(
-                point(px(frame.x), px(frame.y)),
-                size(px(frame.width), px(frame.height)),
+                point(gpui_kit::px(frame.x), gpui_kit::px(frame.y)),
+                size(gpui_kit::px(frame.width), gpui_kit::px(frame.height)),
             );
             if frame.maximized {
                 WindowBounds::Maximized(bounds)
@@ -126,7 +127,7 @@ fn initial_bounds(cx: &App) -> WindowBounds {
         }
         None => WindowBounds::Windowed(Bounds::centered(
             None,
-            size(px(DEFAULT_SIZE.0), px(DEFAULT_SIZE.1)),
+            size(gpui_kit::px(DEFAULT_SIZE.0), gpui_kit::px(DEFAULT_SIZE.1)),
             cx,
         )),
     }

@@ -1,6 +1,6 @@
 use gpui_kit::{
     AnyView, App, AppContext as _, Context, Entity, EventEmitter, FontWeight, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, Window, div, px,
+    ParentElement, Render, SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_i18n::m;
 use thelemail_ui::feedback::{Status, Tone};
@@ -9,6 +9,7 @@ use thelemail_ui::overlay::{Dialog, DialogSize, Toast, Toasts};
 use thelemail_ui::settings::CeremonySteps;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
+use thelemail_ui::zoom::px;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
@@ -184,7 +185,7 @@ pub fn done_screen(
                 .text_size(px(17.0 * FONT_SANS.size_adjust))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(theme.color(ColorToken::FgStrong))
-                .child(title.into()),
+                .child(Text::new("done-title".into(), title.into())),
         )
         .child(
             div()
@@ -192,7 +193,7 @@ pub fn done_screen(
                 .font_family(FONT_SANS.name)
                 .text_size(px(13.0 * FONT_SANS.size_adjust))
                 .text_color(theme.color(ColorToken::FgMuted))
-                .child(desc.into()),
+                .child(Text::new("done-desc".into(), desc.into())),
         )
 }
 

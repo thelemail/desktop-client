@@ -2,16 +2,18 @@ use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ElementId, FontWeight, ImageSource, InteractiveElement, IntoElement, ListAlignment,
-    ListOffset, ListState, ParentElement, RenderImage, SharedString, StatefulInteractiveElement,
-    Styled, WeakEntity, div, img, list, px, white,
+    ListOffset, ListState, ParentElement, RenderImage, Role, SharedString,
+    StatefulInteractiveElement, Styled, WeakEntity, div, img, list, white,
 };
 use smallvec::SmallVec;
 use thelemail_core::attachments::pdf::Session;
 use thelemail_i18n::m;
+use thelemail_ui::a11y::keyed_focus;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::Theme;
@@ -347,7 +349,7 @@ impl PdfDoc {
         let scale = self.scale();
         let extent = |i: usize| page_extent(i, count, sizes[i].1, scale);
         let top = self.pages.logical_scroll_top();
-        let offset = f32::from(top.offset_in_item);
+        let offset = thelemail_ui::zoom::unzoom(top.offset_in_item);
         self.current = current_page(extent, count, top.item_ix, offset, viewport);
         let keep = wanted(extent, count, top.item_ix, offset, viewport, MARGIN);
         self.release_outside(Kind::Page, &keep);
@@ -364,7 +366,7 @@ impl PdfDoc {
                 |i| thumb_extent(i, sizes[i].0, sizes[i].1),
                 count,
                 rail_top.item_ix,
-                f32::from(rail_top.offset_in_item),
+                thelemail_ui::zoom::unzoom(rail_top.offset_in_item),
                 rail_viewport,
                 THUMB_MARGIN,
             );
@@ -553,13 +555,19 @@ pub fn render(doc: &PdfDoc, key: &str, theme: Theme, this: WeakEntity<Reader>) -
         let strong = c(ColorToken::FgStrong);
         let raised = c(ColorToken::BgRaised);
         let key = key.to_owned();
-        let rail = list(doc.rail.clone(), move |i, _, _| {
+        let rail = list(doc.rail.clone(), move |i, window, cx| {
             let (w, h) = rail_sizes[i];
             let thumb_key = (Kind::Thumb, i as u32);
             let on = i == current;
             let this = this.clone();
+            let focus = keyed_focus(eid("pdf-thumb-focus", &format!("{key}-{i}")), window, cx);
             div()
                 .id(eid("pdf-thumb", &format!("{key}-{i}")))
+                .role(Role::Tab)
+                .aria_label(m::mail_preview_page(i + 1, count))
+                .aria_selected(on)
+                .track_focus(&focus.tab_index(0))
+                .focus_visible(move |s| s.bg(raised))
                 .w_full()
                 .flex()
                 .flex_col()

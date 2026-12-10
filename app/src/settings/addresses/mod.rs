@@ -8,12 +8,13 @@ mod forwarding_ceremony;
 mod key_reveal;
 
 use std::rc::Rc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::base::Link as LinkRoot;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, FontWeight, IntoElement, ParentElement,
-    Render, SharedString, Styled, Subscription, Window, div, px, relative,
+    Render, SharedString, Styled, Subscription, Text, Window, div, relative,
 };
 use thelemail_core::addresses::manage::{self, AddressView, Nudge};
 use thelemail_core::addresses::model::{
@@ -408,12 +409,15 @@ impl Addresses {
                     .flex()
                     .flex_col()
                     .gap(px(6.0))
-                    .child(
-                        text(13.5, ColorToken::FgMuted, theme)
-                            .child(m::settings_address_list_lede()),
-                    )
+                    .child(text(13.5, ColorToken::FgMuted, theme).child(Text::new(
+                        "addresses-lede".into(),
+                        m::settings_address_list_lede().into(),
+                    )))
                     .when_some(view.note.clone(), |el, note| {
-                        el.child(text(12.5, ColorToken::FgMuted, theme).child(note))
+                        el.child(
+                            text(12.5, ColorToken::FgMuted, theme)
+                                .child(Text::new("addresses-note".into(), note.into())),
+                        )
                     }),
             )
             .when(view.can_add, |el| {
@@ -501,7 +505,10 @@ impl Addresses {
                     .overflow_hidden()
                     .text_ellipsis()
                     .whitespace_nowrap()
-                    .child(row.used_by.clone()),
+                    .child(Text::new(
+                        SharedString::from(format!("address-used-by-{}", row.id)).into(),
+                        row.used_by.clone().into(),
+                    )),
             );
         div()
             .flex()
@@ -526,7 +533,11 @@ impl Addresses {
                         text(12.5, ColorToken::Danger700, theme)
                             .px(px(18.0))
                             .pb(px(10.0))
-                            .child(m::settings_address_promote_failed()),
+                            .child(Text::new(
+                                SharedString::from(format!("address-promote-failed-{}", row.id))
+                                    .into(),
+                                m::settings_address_promote_failed().into(),
+                            )),
                     )
                 },
             )
@@ -632,7 +643,10 @@ impl Addresses {
                     .theme(theme),
                 )
             })
-            .child(text(12.0, ColorToken::FgFaint, theme).child(group.count.clone()));
+            .child(
+                text(12.0, ColorToken::FgFaint, theme)
+                    .child(Text::new("count".into(), group.count.clone().into())),
+            );
         let head = div()
             .flex()
             .items_center()
@@ -642,13 +656,15 @@ impl Addresses {
             .font_family(FONT_SANS.name)
             .text_size(px(11.0 * FONT_SANS.size_adjust))
             .font_weight(FontWeight::SEMIBOLD)
-            .text_color(theme.color(ColorToken::FgFaint))
-            .child(div().flex_1().child(m::settings_address_col_address()))
-            .child(
-                div()
-                    .w(px(USED_BY_WIDTH))
-                    .child(m::settings_address_col_used_by()),
-            )
+            .text_color(theme.color(ColorToken::FgMuted))
+            .child(div().flex_1().child(Text::new(
+                "col-address".into(),
+                m::settings_address_col_address().into(),
+            )))
+            .child(div().w(px(USED_BY_WIDTH)).child(Text::new(
+                "col-used-by".into(),
+                m::settings_address_col_used_by().into(),
+            )))
             .child(div().w(px(28.0)));
         let rows: Vec<AnyElement> = group.rows.iter().map(|r| self.row(r, theme, cx)).collect();
         SettingsCard::new(SharedString::from(format!("address-group-{index}")))
@@ -677,7 +693,10 @@ impl Addresses {
             .busy(self.removal_busy)
             .error(self.removal_error.clone())
             .theme(theme)
-            .child(div().child(m::settings_address_remove_body()))
+            .child(div().child(Text::new(
+                "body".into(),
+                m::settings_address_remove_body().into(),
+            )))
             .on_confirm(move |_, cx| {
                 let _ = confirm.update(cx, |this, cx| this.confirm_removal(cx));
             })
@@ -739,16 +758,23 @@ impl Render for Addresses {
             .child(intro)
             .children(cards)
             .when(empty, |el| {
-                el.child(text(13.0, ColorToken::FgMuted, theme).child(m::settings_address_empty()))
+                el.child(text(13.0, ColorToken::FgMuted, theme).child(Text::new(
+                    "addresses-empty".into(),
+                    m::settings_address_empty().into(),
+                )))
             })
             .when(view.role_known && !view.manage, |el| {
-                el.child(
-                    text(13.0, ColorToken::FgMuted, theme).child(m::settings_address_admin_only()),
-                )
+                el.child(text(13.0, ColorToken::FgMuted, theme).child(Text::new(
+                    "addresses-admin-only".into(),
+                    m::settings_address_admin_only().into(),
+                )))
             })
             .children(nudge)
             .when(view.settings.workspace_error.is_some(), |el| {
-                el.child(text(13.0, ColorToken::Danger700, theme).child(m::settings_load_failed()))
+                el.child(text(13.0, ColorToken::Danger700, theme).child(Text::new(
+                    "addresses-workspace-failed".into(),
+                    m::settings_load_failed().into(),
+                )))
             })
             .when(view.owner, |el| el.child(self.catch_all.clone()))
             .children(removal)

@@ -1,11 +1,12 @@
 #[cfg(feature = "editor-bench")]
 use std::time::{Duration, Instant};
+use thelemail_ui::zoom::px;
 
 use std::rc::Rc;
 
 use gpui_kit::{
     AnyElement, AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled,
-    Subscription, Window, div, px,
+    Subscription, Window, div,
 };
 use thelemail_editor::{Doc, Image, Inline, Kind, Marks, Node};
 use thelemail_i18n::m;

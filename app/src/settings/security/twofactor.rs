@@ -1,10 +1,11 @@
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, EventEmitter, Image, ImageFormat, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, Window, div, img, px,
+    ParentElement, Render, SharedString, Styled, Subscription, Text, Window, div, img,
 };
 use thelemail_core::api::ApiError;
 use thelemail_core::api::ErrorCode;
@@ -625,12 +626,12 @@ impl TwoFactorCeremony {
         let is_key = self.method == Method::Key;
         let name_ok = self.key_name_ok(cx);
         let this = cx.weak_entity();
-        let center = |text: &'static str| {
+        let center = |id: &'static str, text: &'static str| {
             div()
                 .w_full()
                 .text_center()
                 .text_color(theme.color(ColorToken::Fg))
-                .child(text)
+                .child(Text::new(id.into(), text.into()))
         };
         pane()
             .items_center()
@@ -652,13 +653,19 @@ impl TwoFactorCeremony {
                         .color(theme.color(ColorToken::Pine700)),
                     ),
             )
-            .child(center(if is_key {
-                m::settings_ceremony_twofa_key_instruct()
-            } else {
-                m::settings_ceremony_twofa_device_instruct()
-            }))
+            .child(center(
+                "tfc-key-instruct",
+                if is_key {
+                    m::settings_ceremony_twofa_key_instruct()
+                } else {
+                    m::settings_ceremony_twofa_device_instruct()
+                },
+            ))
             .when(is_key, |el| {
-                el.child(center(m::settings_ceremony_twofa_key_chooser()))
+                el.child(center(
+                    "tfc-key-chooser",
+                    m::settings_ceremony_twofa_key_chooser(),
+                ))
             })
             .child(
                 div().w_full().child(
@@ -833,11 +840,17 @@ impl TwoFactorCeremony {
         let needs_factor = factors.as_ref().is_some_and(Factors::needs_factor);
         let this = cx.weak_entity();
         pane()
-            .child(div().child(if needs_factor {
-                m::settings_ceremony_twofa_confirm_lede_factor()
-            } else {
-                m::settings_ceremony_twofa_confirm_lede()
-            }))
+            .child(
+                div().child(Text::new(
+                    "tfc-confirm-lede".into(),
+                    if needs_factor {
+                        m::settings_ceremony_twofa_confirm_lede_factor()
+                    } else {
+                        m::settings_ceremony_twofa_confirm_lede()
+                    }
+                    .into(),
+                )),
+            )
             .child(
                 FieldLabel::new(m::settings_ceremony_twofa_password())
                     .theme(theme)
@@ -967,7 +980,10 @@ impl TwoFactorCeremony {
                                 .flex()
                                 .flex_col()
                                 .gap(px(10.0))
-                                .child(div().child(m::settings_ceremony_twofa_scan_instruct()))
+                                .child(div().child(Text::new(
+                                    "tfc-scan-instruct".into(),
+                                    m::settings_ceremony_twofa_scan_instruct().into(),
+                                )))
                                 .when(!qr.secret.is_empty(), |el| {
                                     let copy = this.clone();
                                     el.child(
@@ -975,7 +991,10 @@ impl TwoFactorCeremony {
                                             .font_family(FONT_MONO.name)
                                             .text_size(px(13.0 * FONT_MONO.size_adjust))
                                             .text_color(theme.color(ColorToken::FgStrong))
-                                            .child(SharedString::from(secret_groups(&qr.secret))),
+                                            .child(Text::new(
+                                                "tfc-secret".into(),
+                                                SharedString::from(secret_groups(&qr.secret)),
+                                            )),
                                     )
                                     .child(
                                         div().child(
@@ -1029,7 +1048,10 @@ impl TwoFactorCeremony {
     fn body(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         match self.step {
             Step::Method => pane()
-                .child(div().child(m::settings_ceremony_twofa_lede()))
+                .child(div().child(Text::new(
+                    "tfc-lede".into(),
+                    m::settings_ceremony_twofa_lede().into(),
+                )))
                 .child(self.tiles(theme, cx))
                 .into_any_element(),
             Step::Setup if !self.unlocked() => self.identity(theme, cx),
@@ -1052,8 +1074,11 @@ impl TwoFactorCeremony {
                 pane()
                     .child(
                         div()
-                            .children(registered.map(|rich| Spans::new(&rich).styled(&theme)))
-                            .child(instruct),
+                            .children(
+                                registered
+                                    .map(|rich| Spans::new(&rich).text("tfc-registered", &theme)),
+                            )
+                            .child(Text::new("tfc-backup-instruct".into(), instruct.into())),
                     )
                     .children(self.codes.clone())
                     .into_any_element()

@@ -1,7 +1,8 @@
+use crate::zoom::px;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, BoxShadow, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, point, px,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, point,
 };
 
 use crate::icons::{Icon, IconName};

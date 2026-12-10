@@ -1,11 +1,12 @@
 use std::collections::VecDeque;
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, AppContext as _, Context, Entity, Focusable as _, IntoElement, ParentElement, Render,
-    SharedString, Styled, Subscription, Window, div, px,
+    SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::api::ReauthHandler;
 use thelemail_core::api::session::{self, TwoFactorMethod};
@@ -518,7 +519,7 @@ impl Render for Reauth {
             .flex()
             .flex_col()
             .gap(px(12.0))
-            .child(div().child(lede))
+            .child(div().child(Text::new("reauth-lede".into(), lede.into())))
             .child(
                 FieldLabel::new(m::settings_ceremony_twofa_password())
                     .theme(theme)

@@ -1,11 +1,12 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Div, ElementId, InteractiveElement, IntoElement, MouseButton, ParentElement,
-    Stateful, Styled, TitlebarOptions, Window, WindowControlArea, div, point, px,
+    Stateful, Styled, TitlebarOptions, Window, WindowControlArea, div, point,
 };
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 pub const MACOS: bool = cfg!(target_os = "macos");
 pub const WINDOWS: bool = cfg!(target_os = "windows");

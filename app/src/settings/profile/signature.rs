@@ -1,13 +1,14 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, Image, ImageFormat, ImageSource,
     IntoElement, ParentElement, PathPromptOptions, Render, SharedString, Styled, Subscription,
-    Task, Window, div, px,
+    Task, Text, Window, div,
 };
 use thelemail_core::account::profile_draft::{ProfileDraft, SignatureAddress};
 use thelemail_core::compose::identities::AccountAddress;
@@ -757,7 +758,7 @@ impl Render for SignatureEditor {
                     div()
                         .font_family(FONT_SANS.name)
                         .text_size(px(11.5 * FONT_SANS.size_adjust))
-                        .text_color(theme.color(ColorToken::FgFaint))
+                        .text_color(theme.color(ColorToken::FgMuted))
                         .child(m::settings_signature_preview().to_uppercase()),
                 )
                 .child(frame(
@@ -773,7 +774,10 @@ impl Render for SignatureEditor {
                     .flex()
                     .items_center()
                     .gap(px(6.0))
-                    .child(m::settings_signature_pasted())
+                    .child(Text::new(
+                        "signature-pasted".into(),
+                        m::settings_signature_pasted().into(),
+                    ))
                     .child(
                         Link::new("signature-undo", m::settings_signature_undo())
                             .theme(theme)
@@ -783,7 +787,9 @@ impl Render for SignatureEditor {
                     )
                     .into_any_element()
             }
-            (None, Some(notice)) => div().child(notice.clone()).into_any_element(),
+            (None, Some(notice)) => div()
+                .child(Text::new("signature-notice".into(), notice.clone()))
+                .into_any_element(),
             (None, None) => div().into_any_element(),
         };
         div()
@@ -801,7 +807,10 @@ impl Render for SignatureEditor {
                         .text_size(px(12.5 * FONT_SANS.size_adjust))
                         .text_color(theme.color(ColorToken::FgMuted))
                         .child(Icon::hidden(IconName::LockKeyhole).size(14.0))
-                        .child(m::settings_signature_locked()),
+                        .child(Text::new(
+                            "signature-locked".into(),
+                            m::settings_signature_locked().into(),
+                        )),
                 )
             })
             .child(body)

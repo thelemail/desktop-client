@@ -1,12 +1,13 @@
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
     AnyElement, App, AppContext, Context, DispatchPhase, DragMoveEvent, ElementId, Entity,
     FocusHandle, FontWeight, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render,
-    Role, SharedString, StatefulInteractiveElement, Styled, Subscription, Transformation,
-    WeakEntity, Window, accesskit, canvas, div, px, radians, relative,
+    Role, SharedString, StatefulInteractiveElement, Styled, Subscription, Text, Transformation,
+    WeakEntity, Window, accesskit, canvas, div, radians, relative,
 };
 use thelemail_core::account::settings::{MailSidebar, SidebarSection};
 use thelemail_core::api::collections::CollectionKind;
@@ -17,7 +18,7 @@ use thelemail_core::collections::tree::{
 };
 use thelemail_core::{CoreEvent, account, collections};
 use thelemail_i18n::m;
-use thelemail_ui::a11y::A11yStateExt as _;
+use thelemail_ui::a11y::{A11yStateExt as _, FocusRingExt as _, keyed_focus};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::field::{FieldSize, SearchField};
 use thelemail_ui::icons::{Icon, IconName};
@@ -182,7 +183,6 @@ pub struct CollectionsPane {
     dialogs: DialogSlot,
     creating: Option<Creating>,
     settled: Option<(String, u64)>,
-    spoken: Option<(String, u64)>,
     seq: u64,
     _events: Vec<Subscription>,
 }
@@ -245,7 +245,6 @@ impl CollectionsPane {
             dialogs: DialogSlot::default(),
             creating: None,
             settled: None,
-            spoken: None,
             seq: 0,
             _events: vec![typing, core],
         }
@@ -494,10 +493,8 @@ impl CollectionsPane {
         self.settled = Some((id.to_owned(), self.seq));
     }
 
-    fn announce(&mut self, text: String, cx: &mut Context<Self>) {
-        self.seq += 1;
-        self.spoken = Some((text, self.seq));
-        cx.notify();
+    fn announce(&mut self, text: String, window: &mut Window, cx: &mut Context<Self>) {
+        thelemail_ui::overlay::announce(window, cx, text);
     }
 
     fn open(&mut self, entry: &CollectionEntry, direct: bool, cx: &mut Context<Self>) {
@@ -921,6 +918,12 @@ impl CollectionsPane {
             window,
             cx,
         );
+        let head = SharedString::from(format!("ctree-head-{}", sec.slug()));
+        let focus = keyed_focus(
+            SharedString::from(format!("ctree-head-focus-{}", sec.slug())),
+            window,
+            cx,
+        );
         div()
             .flex()
             .items_center()
@@ -929,7 +932,8 @@ impl CollectionsPane {
             .pb(px(5.0))
             .child(
                 div()
-                    .id(SharedString::from(format!("ctree-head-{}", sec.slug())))
+                    .id(head)
+                    .focus_ring(&focus, RADIUS_XS, window, cx)
                     .flex_1()
                     .min_w_0()
                     .flex()
@@ -943,9 +947,10 @@ impl CollectionsPane {
                     .font_family(FONT_MONO.name)
                     .text_size(px(10.0 * FONT_MONO.size_adjust))
                     .font_weight(FontWeight(500.0))
-                    .text_color(theme.color(ColorToken::FgFaint))
+                    .text_color(theme.color(ColorToken::FgMuted))
                     .hover(|s| s.text_color(theme.color(ColorToken::FgMuted)))
                     .role(Role::Button)
+                    .aria_label(sec.title())
                     .aria_expanded(open)
                     .on_click(cx.listener(move |this, _, _, cx| this.toggle_section(sec, cx)))
                     .child(
@@ -966,9 +971,11 @@ impl CollectionsPane {
         model: &Model,
         wait: bool,
         theme: Theme,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         if model.load == Load::Failed {
+            let focus = keyed_focus("ctree-retry-focus", window, cx);
             let core = cx.global::<Services>().core().clone();
             let runtime = cx.global::<Services>().runtime().clone();
             let id = self.account_id.clone();
@@ -987,14 +994,19 @@ impl CollectionsPane {
                     .line_height(relative(1.4))
                     .text_color(theme.color(ColorToken::FgMuted))
                     .role(Role::Alert)
-                    .child(m::mail_sidebar_collections_failed())
+                    .child(Text::new(
+                        "text".into(),
+                        m::mail_sidebar_collections_failed().into(),
+                    ))
                     .child(
                         div()
                             .id("ctree-retry")
+                            .focus_ring(&focus, RADIUS_XS, window, cx)
                             .cursor_pointer()
                             .font_weight(FontWeight(600.0))
                             .text_color(theme.color(ColorToken::Pine700))
                             .role(Role::Button)
+                            .aria_label(m::common_retry())
                             .on_click(move |_, _, _| {
                                 let core = core.clone();
                                 let id = id.clone();
@@ -1002,6 +1014,8 @@ impl CollectionsPane {
                             })
                             .child(m::common_retry()),
                     )
+                    .a11y_state(false, false)
+                    .live(accesskit::Live::Assertive)
                     .into_any_element(),
             );
         }
@@ -1014,6 +1028,7 @@ impl CollectionsPane {
                 .mt(px(8.0))
                 .mx(px(12.0))
                 .mb(px(10.0))
+                .role(Role::Status)
                 .aria_label(m::common_loading())
                 .child(
                     Skeleton::new("ctree-skel-a")
@@ -1036,7 +1051,7 @@ impl Render for CollectionsPane {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.tokens();
         self.sweep_drag(cx);
-        let touch = nav_is_drawer(f32::from(window.viewport_size().width));
+        let touch = nav_is_drawer(thelemail_ui::zoom::unzoom(window.viewport_size().width));
         let model = self.model(cx);
         let wait = indicator(
             ElementId::Name("ctree-wait".into()),
@@ -1065,7 +1080,7 @@ impl Render for CollectionsPane {
             }
             if model.load == Load::Ready {
                 body.push(self.render_tree(sec, &model, touch, window, theme, cx));
-            } else if let Some(pending) = self.render_pending(&model, wait, theme, cx) {
+            } else if let Some(pending) = self.render_pending(&model, wait, theme, window, cx) {
                 body.push(pending);
             }
         }
@@ -1075,12 +1090,19 @@ impl Render for CollectionsPane {
         {
             body.push(
                 div()
+                    .id("ctree-find-empty")
+                    .role(Role::Status)
                     .mt(px(10.0))
                     .mx(px(9.0))
                     .font_family(FONT_SANS.name)
                     .text_size(px(12.5 * FONT_SANS.size_adjust))
-                    .text_color(theme.color(ColorToken::FgFaint))
-                    .child(m::mail_sidebar_find_empty())
+                    .text_color(theme.color(ColorToken::FgMuted))
+                    .child(Text::new(
+                        "text".into(),
+                        m::mail_sidebar_find_empty().into(),
+                    ))
+                    .a11y_state(false, false)
+                    .live(accesskit::Live::Polite)
                     .into_any_element(),
             );
         }
@@ -1120,20 +1142,6 @@ impl Render for CollectionsPane {
             .absolute()
             .size_0()
         });
-        let spoken = self.spoken.clone();
-        let live = div()
-            .id("ctree-live")
-            .absolute()
-            .size_0()
-            .overflow_hidden()
-            .role(Role::Status)
-            .children(spoken.map(|(text, seq)| {
-                div()
-                    .id(ElementId::Name(format!("ctree-live-{seq}").into()))
-                    .child(text)
-            }))
-            .a11y_state(false, false)
-            .live(accesskit::Live::Polite);
         let dialog = self.dialogs.element();
         div()
             .relative()
@@ -1142,7 +1150,6 @@ impl Render for CollectionsPane {
             .flex()
             .flex_col()
             .children(escape)
-            .child(live)
             .children(dialog)
             .children(find)
             .child(

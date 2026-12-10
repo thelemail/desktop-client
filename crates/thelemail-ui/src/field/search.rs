@@ -1,10 +1,11 @@
+use crate::zoom::px;
 use std::rc::Rc;
 
 use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ElementId, Entity, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window,
-    div, px, relative,
+    div, relative,
 };
 
 use super::{FieldSize, TextField};

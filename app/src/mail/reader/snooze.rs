@@ -1,7 +1,8 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
     AnyElement, AppContext, Context, ElementId, Entity, FontWeight, InteractiveElement,
-    IntoElement, ParentElement, StatefulInteractiveElement, Styled, Subscription, Window, div, px,
+    IntoElement, ParentElement, Role, StatefulInteractiveElement, Styled, Subscription, Window,
+    div,
 };
 use jiff::civil::{Date, Time};
 use jiff::tz::TimeZone;
@@ -11,11 +12,13 @@ use thelemail_core::time_presets::{
 };
 use thelemail_i18n::dates::{format_clock, format_weekday};
 use thelemail_i18n::m;
+use thelemail_ui::a11y::KeyRingExt as _;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::field::{FieldSize, TextField};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::zoom::px;
 
 use super::{Reader, actions};
 use thelemail_i18n::dates::format_when_long;
@@ -145,7 +148,14 @@ pub fn content(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> A
     let now = now();
     let now_ms = now.timestamp().as_millisecond();
     let today = now.date();
-    let presets = snooze_presets(&now).into_iter().map(|preset| {
+    let list = snooze_presets(&now);
+    let wanted = list.len() + 1;
+    if reader.pick_focus.len() < wanted {
+        reader.pick_focus.resize_with(wanted, || cx.focus_handle());
+    }
+    let focus = reader.pick_focus.clone();
+    let custom_focus = focus[list.len()].clone();
+    let presets = list.into_iter().enumerate().map(|(i, preset)| {
         let epoch = preset.when.timestamp().as_millisecond();
         let clock = format_clock(epoch, &reader.style);
         let hint = if preset.when.date() == today {
@@ -157,6 +167,10 @@ pub fn content(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> A
         let when = preset.when.clone();
         div()
             .id(ElementId::Name(preset.id.as_str().into()))
+            .role(Role::Button)
+            .aria_label(format!("{}, {hint}", preset_label(preset.id)))
+            .track_focus(&focus[i].clone().tab_index(0))
+            .key_ring(RADIUS_CONTROL, &theme)
             .flex()
             .items_center()
             .h(px(32.0))
@@ -195,6 +209,11 @@ pub fn content(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> A
             let this = this.clone();
             div()
                 .id("reader-snooze-custom")
+                .role(Role::Button)
+                .aria_label(m::mail_pick_date_time())
+                .aria_expanded(false)
+                .track_focus(&custom_focus.tab_index(0))
+                .key_ring(RADIUS_CONTROL, &theme)
                 .flex()
                 .items_center()
                 .gap(px(8.0))
@@ -251,7 +270,11 @@ pub fn content(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> A
                                     .size(FieldSize::Sm)
                                     .mono()
                                     .invalid(!ok)
-                                    .label(m::mail_snooze_input_aria())
+                                    .label(format!(
+                                        "{}, {}",
+                                        m::mail_snooze_input_aria(),
+                                        m::desktop_a11y_date()
+                                    ))
                                     .theme(theme),
                             ),
                         )
@@ -261,6 +284,11 @@ pub fn content(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> A
                                     .size(FieldSize::Sm)
                                     .mono()
                                     .invalid(!ok)
+                                    .label(format!(
+                                        "{}, {}",
+                                        m::mail_snooze_input_aria(),
+                                        m::desktop_a11y_time()
+                                    ))
                                     .theme(theme),
                             ),
                         ),
@@ -300,7 +328,7 @@ pub fn content(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> A
                 .font_family(FONT_SANS.name)
                 .text_size(px(12.0))
                 .font_weight(FontWeight::MEDIUM)
-                .text_color(c(ColorToken::FgFaint))
+                .text_color(c(ColorToken::FgMuted))
                 .child(m::mail_snooze_until()),
         )
         .children(presets)

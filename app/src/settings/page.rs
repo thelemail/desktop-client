@@ -1,6 +1,7 @@
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
-use gpui_kit::{AnyElement, App, IntoElement, ParentElement, Styled, div, px};
+use gpui_kit::{AnyElement, App, IntoElement, ParentElement, Styled, Text, div};
 use thelemail_core::account::draft::{Draft, Edit};
 use thelemail_ui::settings::GROUP_GAP;
 use thelemail_ui::theme::Theme;
@@ -30,7 +31,7 @@ pub fn page(desc: &'static str, cards: Vec<AnyElement>, theme: Theme) -> impl In
                 .font_family(FONT_SANS.name)
                 .text_size(px(13.5 * FONT_SANS.size_adjust))
                 .text_color(theme.color(ColorToken::FgMuted))
-                .child(desc),
+                .child(Text::new("page-desc".into(), desc.into())),
         )
         .children(cards)
 }

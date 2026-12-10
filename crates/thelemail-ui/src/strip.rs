@@ -1,11 +1,14 @@
+use crate::zoom::px;
 use std::rc::Rc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ClickEvent, ElementId, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, px, relative,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Text, Window, div,
+    relative,
 };
 
+use crate::a11y::{FocusRingExt as _, KeyRingExt as _, keyed_focus};
 use crate::button::{Button, Size};
 use crate::icons::{Icon, IconName};
 use crate::motion::{EASE, FAST, Spec, ease_color, mix};
@@ -170,9 +173,19 @@ impl RenderOnce for Strip {
             window,
             cx,
         );
-        let link = |id: ElementId, label: SharedString, f: Click, color: Hsla| {
+        let secondary_focus = keyed_focus(self.child_id("secondary-focus"), window, cx);
+        let action_focus = keyed_focus(self.child_id("action-focus"), window, cx);
+        let strip_focus = keyed_focus(self.child_id("strip-focus"), window, cx);
+        let link = |id: ElementId,
+                    label: SharedString,
+                    f: Click,
+                    color: Hsla,
+                    focus: &gpui_kit::FocusHandle| {
             div()
                 .id(id)
+                .track_focus(&focus.clone().tab_index(0))
+                .key_ring(RADIUS_CONTROL_COMPACT, &theme)
+                .aria_label(label.clone())
                 .flex_none()
                 .px(px(4.0))
                 .py(px(2.0))
@@ -185,16 +198,23 @@ impl RenderOnce for Strip {
                 .on_click(move |e, w, cx| f(e, w, cx))
                 .child(label)
         };
-        let secondary = self
-            .secondary
-            .clone()
-            .map(|(label, f)| link(self.child_id("secondary"), label, f, look.fg).ml_auto());
+        let secondary = self.secondary.clone().map(|(label, f)| {
+            link(
+                self.child_id("secondary"),
+                label,
+                f,
+                look.fg,
+                &secondary_focus,
+            )
+            .ml_auto()
+        });
         let action = self.action.clone().map(|(label, f)| {
             link(
                 self.child_id("action"),
                 label,
                 f,
                 theme.color(ColorToken::Pine700),
+                &action_focus,
             )
             .when(self.secondary.is_none(), |el| el.ml_auto())
         });
@@ -212,6 +232,7 @@ impl RenderOnce for Strip {
             )
         });
         let on_click = self.on_click.clone();
+        let clickable = on_click.is_some();
         div()
             .id(self.id.clone())
             .w_full()
@@ -233,6 +254,8 @@ impl RenderOnce for Strip {
             .when_some(on_click, |el, f| {
                 el.cursor_pointer()
                     .role(Role::Button)
+                    .aria_label(self.text.clone())
+                    .focus_ring(&strip_focus, 0.0, window, cx)
                     .on_hover(move |h, _, cx| {
                         hover.update(cx, |s, cx| {
                             *s = *h;
@@ -246,7 +269,10 @@ impl RenderOnce for Strip {
                 div()
                     .when(!look.centered, |el| el.flex_1())
                     .min_w_0()
-                    .child(self.text),
+                    .when(clickable, |el| el.child(self.text.clone()))
+                    .when(!clickable, |el| {
+                        el.child(Text::new("text".into(), self.text.clone()))
+                    }),
             )
             .children(secondary)
             .children(action)

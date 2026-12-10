@@ -1,8 +1,9 @@
 use std::rc::Rc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window, div, px, relative,
+    App, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Text, Window, div, relative,
 };
 use thelemail_core::trust::{CheckState, TrustCheck};
 use thelemail_i18n::m;
@@ -74,7 +75,7 @@ impl RenderOnce for CheckDialog {
                 .pt(px(12.0))
                 .border_t_1()
                 .border_color(c(ColorToken::BorderSoft))
-                .children(check.rows.iter().map(|row| {
+                .children(check.rows.iter().enumerate().map(|(i, row)| {
                     div()
                         .flex()
                         .items_start()
@@ -83,8 +84,8 @@ impl RenderOnce for CheckDialog {
                             sans(11.5)
                                 .flex_none()
                                 .w(px(LABEL))
-                                .text_color(c(ColorToken::FgFaint))
-                                .child(row.label.clone()),
+                                .text_color(c(ColorToken::FgMuted))
+                                .child(Text::new(("label", i).into(), row.label.clone().into())),
                         )
                         .child(
                             mono(11.0)
@@ -92,7 +93,7 @@ impl RenderOnce for CheckDialog {
                                 .min_w_0()
                                 .line_height(relative(1.5))
                                 .text_color(c(ColorToken::Fg))
-                                .child(row.value.clone()),
+                                .child(Text::new(("value", i).into(), row.value.clone().into())),
                         )
                 }))
         });

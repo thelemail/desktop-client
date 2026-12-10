@@ -182,5 +182,16 @@
   "desktop_chooser_manage": "Gérer",
   "desktop_startup_opening": "Ouverture de vos e-mails…",
   "desktop_startup_checking": "Vérification de votre compte…",
-  "desktop_startup_slow": "Cela prend plus de temps que d’habitude. Vérifiez votre connexion."
+  "desktop_startup_slow": "Cela prend plus de temps que d’habitude. Vérifiez votre connexion.",
+  "desktop_a11y_check_met": "{label} : fait",
+  "desktop_a11y_check_unmet": "{label} : pas encore",
+  "desktop_a11y_word_hidden": "Mot {n}, masqué",
+  "desktop_a11y_word_shown": "Mot {n} : {word}",
+  "desktop_a11y_step_current": "étape en cours",
+  "desktop_a11y_time": "Heure",
+  "desktop_a11y_date": "Date",
+  "desktop_a11y_message_actions": "Actions sur le message",
+  "desktop_menu_actual_size": "Taille réelle",
+  "desktop_menu_zoom_in": "Zoom avant",
+  "desktop_menu_zoom_out": "Zoom arrière"
 }

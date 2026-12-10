@@ -1,8 +1,9 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, AppContext as _, Context, Entity, EventEmitter, FontWeight, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, Window, div, px,
+    AnyElement, AppContext as _, Context, Entity, EventEmitter, FontWeight,
+    InteractiveElement as _, IntoElement, ParentElement, Render, SharedString, Styled,
+    Subscription, Text, Window, div,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::addresses::model::is_valid_local_part;
@@ -17,6 +18,7 @@ use thelemail_ui::icons::IconName;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::{
     InviteLink, billing, callout, copy_link, invite_link_box, membership, reminder, seat_limit,
@@ -285,7 +287,7 @@ impl AddMember {
                 .child("—")
                 .into_any_element(),
             1 => mono(14.0, ColorToken::FgStrong, theme)
-                .child(domains[0].domain.clone())
+                .child(Text::new("domain".into(), domains[0].domain.clone().into()))
                 .into_any_element(),
             _ => div()
                 .w(px(200.0))
@@ -299,6 +301,7 @@ impl AddMember {
         let left = total.map(|t| i64::from(t) - i64::from(used));
         let seats = if self.business {
             callout(
+                "seats",
                 IconName::Receipt,
                 false,
                 m::settings_ceremony_member_seat_adds_org(),
@@ -316,6 +319,7 @@ impl AddMember {
         } else {
             let remain = left.unwrap_or(0) - 1;
             callout(
+                "seats",
                 IconName::Users,
                 true,
                 m::settings_ceremony_member_seat_uses_family(
@@ -336,11 +340,18 @@ impl AddMember {
             m::settings_ceremony_member_role_member_hint()
         };
         pane()
-            .child(text(13.5, ColorToken::Fg, theme).child(if self.business {
-                m::settings_ceremony_member_lede_org()
-            } else {
-                m::settings_ceremony_member_lede_family()
-            }))
+            .id("member-form")
+            .child(
+                text(13.5, ColorToken::Fg, theme).child(Text::new(
+                    "lede".into(),
+                    if self.business {
+                        m::settings_ceremony_member_lede_org()
+                    } else {
+                        m::settings_ceremony_member_lede_family()
+                    }
+                    .into(),
+                )),
+            )
             .child(
                 div()
                     .flex()
@@ -445,10 +456,16 @@ impl AddMember {
         };
         let delivered: AnyElement = match &sent.delivered_to {
             Some(email) => div()
-                .child(Spans::new(&m::settings_ceremony_member_emailed_to(email)).styled(&theme))
+                .child(
+                    Spans::new(&m::settings_ceremony_member_emailed_to(email))
+                        .text("delivered", &theme),
+                )
                 .into_any_element(),
             None => div()
-                .child(m::settings_ceremony_member_share_link())
+                .child(Text::new(
+                    "delivered".into(),
+                    m::settings_ceremony_member_share_link().into(),
+                ))
                 .into_any_element(),
         };
         done_screen(
@@ -457,6 +474,7 @@ impl AddMember {
             m::settings_ceremony_member_done_desc(&sent.address),
             theme,
         )
+        .id("member-done-pane")
         .child(
             div()
                 .flex()
@@ -470,7 +488,10 @@ impl AddMember {
                 .border_1()
                 .border_color(theme.color(ColorToken::Pine500))
                 .bg(theme.color(ColorToken::Pine100))
-                .child(mono(12.5, ColorToken::Pine700, theme).child(sent.address.clone()))
+                .child(
+                    mono(12.5, ColorToken::Pine700, theme)
+                        .child(Text::new("address".into(), sent.address.clone().into())),
+                )
                 .when(self.business, |el| {
                     el.child(
                         Badge::new("member-done-role", role)
@@ -506,7 +527,10 @@ impl AddMember {
             el.child(reminder(
                 Some(IconName::Receipt),
                 div()
-                    .child(m::settings_ceremony_member_count(u64::from(used)))
+                    .child(Text::new(
+                        "count".into(),
+                        m::settings_ceremony_member_count(u64::from(used)).into(),
+                    ))
                     .font_weight(FontWeight::MEDIUM)
                     .into_any_element(),
                 theme,

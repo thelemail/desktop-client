@@ -1,16 +1,18 @@
 use std::collections::HashMap;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::base::{Align, Placement};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, FontWeight, InteractiveElement, IntoElement,
     ParentElement, Render, Role, SharedString, StatefulInteractiveElement, Styled, Subscription,
-    Window, div, px,
+    Window, div,
 };
 use thelemail_core::api::session;
 use thelemail_core::readiness::{self, AccountState, Readiness};
 use thelemail_core::{CoreEvent, account, counts};
 use thelemail_i18n::m;
+use thelemail_ui::a11y::KeyRingExt as _;
 use thelemail_ui::avatar::{palette_slot, sender};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{DropdownMenu, MenuEntry, MenuItem};
@@ -637,7 +639,6 @@ impl Render for AccountSwitcher {
                 }
             })
             .trigger(move |open, toggle, focus| {
-                let key_toggle = toggle.clone();
                 div()
                     .id("account-switcher-trigger")
                     .track_focus(&focus.tab_index(0))
@@ -653,12 +654,8 @@ impl Render for AccountSwitcher {
                     .role(Role::Button)
                     .aria_label(m::mail_acct_accounts())
                     .aria_expanded(open)
+                    .key_ring(RADIUS_CONTROL_COMPACT, &theme)
                     .on_click(move |_, window, cx| toggle(window, cx))
-                    .on_key_down(move |event, window, cx| {
-                        if matches!(event.keystroke.key.as_str(), "enter" | "space") {
-                            key_toggle(window, cx);
-                        }
-                    })
                     .child(div().relative().flex_none().child(avatar).when(
                         background_unread,
                         |el| {
@@ -696,7 +693,7 @@ impl Render for AccountSwitcher {
                                     .truncate()
                                     .font_family(FONT_MONO.name)
                                     .text_size(px(10.5 * FONT_MONO.size_adjust))
-                                    .text_color(theme.color(ColorToken::FgFaint))
+                                    .text_color(theme.color(ColorToken::FgMuted))
                                     .child(email),
                             ),
                     )

@@ -1,10 +1,11 @@
+use crate::zoom::px;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
 use gpui_kit::{
     AnyElement, AnyWindowHandle, App, Bounds, ElementId, Global, IntoElement, ParentElement,
-    Pixels, Point, Size, Styled, Window, anchored, canvas, deferred, div, point, px,
+    Pixels, Point, Size, Styled, Window, anchored, canvas, deferred, div, point,
 };
 
 use crate::tokens::{Z_DIALOG, Z_POPOVER, Z_TOAST};

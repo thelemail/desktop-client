@@ -1,6 +1,7 @@
 use std::rc::Rc;
+use thelemail_ui::zoom::px;
 
-use gpui_kit::{Pixels, Size, px, size};
+use gpui_kit::{Pixels, Size, size};
 use thelemail_core::mailbox::MailRow;
 use thelemail_core::mailbox::buckets::{DayBounds, DayBucket, bucket_within};
 

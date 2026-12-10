@@ -1,10 +1,11 @@
+use crate::zoom::px;
 use gpui_kit::base::input::{InputEvent, InputState};
 use gpui_kit::component::input::{Input, InputContentType};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, AppContext as _, Context, ElementId, Entity, EventEmitter, Focusable, InteractiveElement,
     IntoElement, ParentElement, RenderOnce, SharedString, StatefulInteractiveElement, Styled,
-    Subscription, Window, div, px,
+    Subscription, Window, div,
 };
 
 use crate::motion::{EASE, FAST, Spec, ease_color};

@@ -1,9 +1,10 @@
 use std::rc::Rc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, FontWeight, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window, div, px,
-    relative,
+    App, FontWeight, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Text, Window,
+    div, relative,
 };
 use thelemail_core::trust::DirectoryFail;
 use thelemail_i18n::m;
@@ -110,14 +111,17 @@ impl RenderOnce for DirectoryFailDialog {
                 sans(11.0)
                     .mb(px(4.0))
                     .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(c(ColorToken::FgFaint))
-                    .child(m::mail_dirfail_what_we_found().to_uppercase()),
+                    .text_color(c(ColorToken::FgMuted))
+                    .child(Text::new(
+                        "found-cap".into(),
+                        m::mail_dirfail_what_we_found().to_uppercase().into(),
+                    )),
             )
             .child(
                 sans(14.0)
                     .line_height(relative(1.55))
                     .text_color(c(ColorToken::Fg))
-                    .child(self.fail.plain()),
+                    .child(Text::new("found".into(), self.fail.plain().into())),
             );
         let assure = sans(13.0)
             .flex()
@@ -136,7 +140,12 @@ impl RenderOnce for DirectoryFailDialog {
                         .color(c(ColorToken::Pine700)),
                 ),
             )
-            .child(div().flex_1().min_w_0().child(m::mail_dirfail_assure()));
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .child(Text::new("assure".into(), m::mail_dirfail_assure().into())),
+            );
         let table = div()
             .mt(px(8.0))
             .rounded(px(RADIUS_CONTROL))
@@ -157,7 +166,7 @@ impl RenderOnce for DirectoryFailDialog {
                             .flex_none()
                             .w(px(KEY))
                             .text_color(c(ColorToken::FgMuted))
-                            .child(row.label),
+                            .child(Text::new(("label", i).into(), row.label.into())),
                     )
                     .child(
                         mono(11.5)
@@ -165,7 +174,7 @@ impl RenderOnce for DirectoryFailDialog {
                             .min_w_0()
                             .line_height(relative(1.5))
                             .text_color(c(ColorToken::Fg))
-                            .child(row.value),
+                            .child(Text::new(("value", i).into(), row.value.into())),
                     )
             }));
         let tech_toggle = disclose(
@@ -204,7 +213,7 @@ impl RenderOnce for DirectoryFailDialog {
             cx,
             flip(what.clone()),
         );
-        let explainer = Spans::new(&m::mail_dirfail_explainer()).styled(&theme);
+        let explainer = Spans::new(&m::mail_dirfail_explainer()).text("explainer", &theme);
         let body = div()
             .flex()
             .flex_col()
@@ -213,7 +222,7 @@ impl RenderOnce for DirectoryFailDialog {
                 sans(14.0)
                     .line_height(relative(1.5))
                     .text_color(c(ColorToken::FgMuted))
-                    .child(Spans::new(&m::mail_dirfail_lede(&self.name)).styled(&theme)),
+                    .child(Spans::new(&m::mail_dirfail_lede(&self.name)).text("lede", &theme)),
             )
             .child(finding)
             .child(assure)

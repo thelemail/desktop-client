@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, FontWeight, IntoElement, ParentElement, Render, SharedString, Styled,
-    Subscription, Task, Window, div, px,
+    Subscription, Task, Text, Window, div,
 };
 use thelemail_core::api::ApiError;
 use thelemail_core::api::billing::{BillingInterval, PlanCode};
@@ -16,6 +16,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
+use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body};
 use crate::router::LifecyclePage;
@@ -242,6 +243,7 @@ impl Restore {
                     body(13.0, ColorToken::Fg, theme)
                         .flex_1()
                         .child(parts::rich(
+                            "stored",
                             &m::lc_restore_stored(lifecycle::stored_gb(stored)),
                             theme,
                         )),
@@ -440,6 +442,7 @@ impl Restore {
             .eyebrow(m::lc_restore_eyebrow())
             .theme(theme)
             .child(parts::summary(
+                "plan",
                 icon(&code),
                 m::lc_restore_plan_name(plan_name(&code)),
                 billed,
@@ -447,6 +450,7 @@ impl Restore {
                 theme,
             ))
             .child(parts::summary(
+                "checkout",
                 IconName::CreditCard,
                 m::lc_restore_checkout_title(),
                 m::lc_restore_checkout_detail(),
@@ -454,7 +458,11 @@ impl Restore {
                 theme,
             ))
             .when_some(self.notice.clone(), |card, notice| {
-                card.child(Note::error("lc-restore-notice").theme(theme).child(notice))
+                card.child(
+                    Note::error("lc-restore-notice")
+                        .theme(theme)
+                        .child(Text::new("text".into(), notice.into())),
+                )
             })
             .child(actions)
             .child(
@@ -468,7 +476,10 @@ impl Restore {
                             .size(14.0)
                             .color(theme.color(ColorToken::FgFaint)),
                     )
-                    .child(body(12.0, ColorToken::FgMuted, theme).child(m::lc_restore_instant())),
+                    .child(
+                        body(12.0, ColorToken::FgMuted, theme)
+                            .child(Text::new("instant".into(), m::lc_restore_instant().into())),
+                    ),
             )
             .into_any_element()
     }
@@ -488,33 +499,40 @@ fn tile_body(
         .child(
             body(20.0, ColorToken::FgStrong, theme)
                 .font_weight(FontWeight::SEMIBOLD)
-                .child(eur(offer.price(interval))),
+                .child(Text::new("price".into(), eur(offer.price(interval)).into())),
         )
         .child(
             div()
                 .font_family(FONT_MONO.name)
                 .text_size(px(11.5 * FONT_MONO.size_adjust))
                 .text_color(theme.color(ColorToken::FgMuted))
-                .child(m::lc_restore_per_period(period)),
+                .child(Text::new(
+                    "per".into(),
+                    m::lc_restore_per_period(period).into(),
+                )),
         );
-    let rows = div()
-        .flex()
-        .flex_col()
-        .gap(px(4.0))
-        .children(rows(offer).map(|(k, v)| {
-            div()
-                .flex()
-                .justify_between()
-                .gap(px(8.0))
-                .child(body(12.5, ColorToken::FgMuted, theme).child(k))
-                .child(
-                    div()
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(12.0 * FONT_MONO.size_adjust))
-                        .text_color(theme.color(ColorToken::Fg))
-                        .child(v),
-                )
-        }));
+    let rows =
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(4.0))
+            .children(rows(offer).into_iter().enumerate().map(|(i, (k, v))| {
+                div()
+                    .flex()
+                    .justify_between()
+                    .gap(px(8.0))
+                    .child(
+                        body(12.5, ColorToken::FgMuted, theme)
+                            .child(Text::new(("row-key", i).into(), k.into())),
+                    )
+                    .child(
+                        div()
+                            .font_family(FONT_MONO.name)
+                            .text_size(px(12.0 * FONT_MONO.size_adjust))
+                            .text_color(theme.color(ColorToken::Fg))
+                            .child(Text::new(("row-value", i).into(), v.into())),
+                    )
+            }));
     div()
         .flex()
         .flex_col()

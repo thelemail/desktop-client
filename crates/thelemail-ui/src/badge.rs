@@ -1,13 +1,15 @@
 mod look;
 
+use crate::zoom::px;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use crate::a11y::{KeyRingExt as _, keyed_focus};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ClickEvent, CursorStyle, ElementId, FontFeatures, FontWeight, InteractiveElement,
     IntoElement, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
-    Window, div, px,
+    Window, div,
 };
 
 pub use look::{BadgeStatus, BadgeTone, look};
@@ -129,8 +131,13 @@ impl Badge {
 }
 
 impl RenderOnce for Badge {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
+        let focus = keyed_focus(
+            ElementId::NamedChild(self.id.clone().into(), "focus".into()),
+            window,
+            cx,
+        );
         let (bg, fg) = look(self.tone);
         let fg = fg.resolve(&theme);
         let m = metrics(self.size, self.count);
@@ -156,9 +163,14 @@ impl RenderOnce for Badge {
             .when(self.count, |el| el.font_features(tabular()))
             .children(self.icon.map(|icon| glyph(icon, px(ICON), fg)))
             .child(self.label.clone())
+            .when(clickable.is_none(), |el| {
+                el.role(Role::Label).aria_value(self.label.clone())
+            })
             .when_some(clickable, |el, handler| {
                 el.role(Role::Link)
                     .aria_label(self.label.clone())
+                    .track_focus(&focus.tab_index(0))
+                    .key_ring(RADIUS_PILL, &theme)
                     .cursor(CursorStyle::PointingHand)
                     .on_click(move |event, window, cx| handler(event, window, cx))
             })

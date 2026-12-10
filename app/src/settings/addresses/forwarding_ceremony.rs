@@ -2,7 +2,7 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement, Render,
-    SharedString, Styled, Subscription, Window, div, px,
+    SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::addresses::delegates::{self, ForwardingSetup};
 use thelemail_core::api::read_delegations::{ForwardingMode, ReadDelegation};
@@ -14,6 +14,7 @@ use thelemail_ui::icons::IconName;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::delegation_ceremony::error_text;
 use super::delegations::points;
@@ -248,13 +249,13 @@ impl ForwardingCeremony {
         match &self.rotating {
             Some(r) => {
                 let lede = m::settings_forwarding_replace_lede(&r.label, &r.destination);
-                body = body.child(div().child(Spans::new(&lede).styled(&theme)));
+                body = body.child(Spans::new(&lede).text("forwarding-lede", &theme));
             }
             None => {
                 let lede = m::settings_forwarding_new_lede(&self.email);
                 let this = cx.weak_entity();
                 body = body
-                    .child(div().child(Spans::new(&lede).styled(&theme)))
+                    .child(Spans::new(&lede).text("forwarding-lede", &theme))
                     .child(
                         div()
                             .flex()
@@ -290,11 +291,17 @@ impl ForwardingCeremony {
                                     });
                                 }),
                             )
-                            .child(text(12.0, ColorToken::FgMuted, theme).child(if plain {
-                                m::settings_forwarding_plain_hint()
-                            } else {
-                                m::settings_forwarding_encrypted_hint()
-                            })),
+                            .child(
+                                text(12.0, ColorToken::FgMuted, theme).child(Text::new(
+                                    "forwarding-mode-hint".into(),
+                                    if plain {
+                                        m::settings_forwarding_plain_hint()
+                                    } else {
+                                        m::settings_forwarding_encrypted_hint()
+                                    }
+                                    .into(),
+                                )),
+                            ),
                     )
                     .child(
                         div()
@@ -307,10 +314,10 @@ impl ForwardingCeremony {
                                     .disabled(self.busy)
                                     .theme(theme),
                             )
-                            .child(
-                                text(12.0, ColorToken::FgMuted, theme)
-                                    .child(m::settings_forwarding_name_hint()),
-                            ),
+                            .child(text(12.0, ColorToken::FgMuted, theme).child(Text::new(
+                                "forwarding-name-hint".into(),
+                                m::settings_forwarding_name_hint().into(),
+                            ))),
                     )
                     .child(
                         div()
@@ -323,10 +330,10 @@ impl ForwardingCeremony {
                                     .disabled(self.busy)
                                     .theme(theme),
                             )
-                            .child(
-                                text(12.0, ColorToken::FgMuted, theme)
-                                    .child(m::settings_forwarding_to_hint()),
-                            ),
+                            .child(text(12.0, ColorToken::FgMuted, theme).child(Text::new(
+                                "forwarding-to-hint".into(),
+                                m::settings_forwarding_to_hint().into(),
+                            ))),
                     );
             }
         }
@@ -399,9 +406,12 @@ impl ForwardingCeremony {
     fn save_step(&self, reveal: Entity<KeyReveal>, theme: Theme) -> AnyElement {
         let link = m::settings_forwarding_link_sent(&self.target);
         pane()
-            .child(div().child(m::settings_forwarding_key_once(&self.submitted)))
+            .child(div().child(Text::new(
+                "forwarding-key-once".into(),
+                m::settings_forwarding_key_once(&self.submitted).into(),
+            )))
             .when(self.rotating.is_none(), |el| {
-                el.child(div().child(Spans::new(&link).styled(&theme)))
+                el.child(Spans::new(&link).text("forwarding-link-sent", &theme))
             })
             .child(reveal)
             .into_any_element()

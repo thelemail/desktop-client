@@ -2,7 +2,8 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, FontWeight, InteractiveElement as _,
-    IntoElement, ParentElement, Render, SharedString, Styled, Subscription, Window, div, px,
+    IntoElement, ParentElement, Render, Role, SharedString, StatefulInteractiveElement as _,
+    Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::addresses::manage::{self, AddressView};
 use thelemail_core::addresses::model::{
@@ -19,6 +20,7 @@ use thelemail_ui::rich::Spans;
 use thelemail_ui::settings::{GROUP_GAP, SettingsCard, SettingsNote, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, RADIUS_SURFACE};
+use thelemail_ui::zoom::px;
 
 use super::delegations::{self, Delegations};
 use super::forwarding::{self, Forwarding};
@@ -223,14 +225,19 @@ impl Detail {
                             .gap(px(8.0))
                             .child(
                                 text(18.0, ColorToken::FgStrong, theme)
+                                    .id("address-hero-title")
+                                    .role(Role::Heading)
+                                    .aria_level(2)
+                                    .aria_label(SharedString::from(row.title.clone()))
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .child(row.title.clone()),
                             )
                             .children(row_badges(row, true, theme)),
                     )
-                    .child(
-                        text(13.0, ColorToken::FgMuted, theme).child(lede_for(&view.context, row)),
-                    ),
+                    .child(text(13.0, ColorToken::FgMuted, theme).child(Text::new(
+                        "address-hero-lede".into(),
+                        lede_for(&view.context, row).into(),
+                    ))),
             )
             .into_any_element()
     }
@@ -262,8 +269,12 @@ impl Detail {
             .child(
                 text(13.0, ColorToken::Warning700, theme)
                     .flex_1()
-                    .child(div().font_weight(FontWeight::SEMIBOLD).child(title))
-                    .child(body),
+                    .child(
+                        div()
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(Text::new("title".into(), title.into())),
+                    )
+                    .child(Text::new("body".into(), body.into())),
             )
             .children(action)
             .into_any_element()
@@ -344,7 +355,7 @@ impl Detail {
             };
             return SettingsNote::new("address-not-mine", IconName::CircleInfo)
                 .theme(theme)
-                .child(note)
+                .child(Text::new("note".into(), note.into()))
                 .into_any_element();
         }
         let mut card = SettingsCard::new("address-identity")
@@ -403,7 +414,7 @@ impl Detail {
                     text(12.5, ColorToken::Danger700, theme)
                         .px(px(18.0))
                         .pb(px(12.0))
-                        .child(error),
+                        .child(Text::new("name-error".into(), error)),
                 );
             }
         }
@@ -444,7 +455,7 @@ impl Detail {
                     text(12.5, ColorToken::Danger700, theme)
                         .px(px(18.0))
                         .pb(px(12.0))
-                        .child(error),
+                        .child(Text::new("promote-error".into(), error)),
                 );
             }
         }
@@ -476,10 +487,10 @@ impl Detail {
             .items_center()
             .gap(px(10.0))
             .when(!row.used_by.is_empty(), |el| {
-                el.child(
-                    text(12.0, ColorToken::FgFaint, theme)
-                        .child(m::settings_address_used_people(row.people.len() as u64)),
-                )
+                el.child(text(12.0, ColorToken::FgFaint, theme).child(Text::new(
+                    "address-used-people".into(),
+                    m::settings_address_used_people(row.people.len() as u64).into(),
+                )))
             })
             .children(change);
         let people: Vec<AnyElement> = row
@@ -517,21 +528,42 @@ impl Detail {
                                     .child(
                                         text(13.5, ColorToken::FgStrong, theme)
                                             .font_weight(FontWeight::MEDIUM)
-                                            .child(p.name.clone()),
+                                            .child(Text::new(
+                                                SharedString::from(format!(
+                                                    "person-{}-name",
+                                                    p.account_id
+                                                ))
+                                                .into(),
+                                                p.name.clone().into(),
+                                            )),
                                     )
                                     .when(you, |el| {
                                         el.child(
-                                            text(11.5, ColorToken::FgFaint, theme)
-                                                .child(m::settings_address_you_tag()),
+                                            text(11.5, ColorToken::FgFaint, theme).child(
+                                                Text::new(
+                                                    SharedString::from(format!(
+                                                        "person-{}-you",
+                                                        p.account_id
+                                                    ))
+                                                    .into(),
+                                                    m::settings_address_you_tag().into(),
+                                                ),
+                                            ),
                                         )
                                     }),
                             )
-                            .child(mono(12.0, ColorToken::FgMuted, theme).child(p.email.clone())),
+                            .child(mono(12.0, ColorToken::FgMuted, theme).child(Text::new(
+                                SharedString::from(format!("person-{}-email", p.account_id)).into(),
+                                p.email.clone().into(),
+                            ))),
                     )
                     .child(
                         text(12.0, ColorToken::FgFaint, theme)
                             .flex_none()
-                            .child(m::settings_address_person_role()),
+                            .child(Text::new(
+                                SharedString::from(format!("person-{}-role", p.account_id)).into(),
+                                m::settings_address_person_role().into(),
+                            )),
                     )
                     .into_any_element()
             })
@@ -545,7 +577,10 @@ impl Detail {
                 .child(
                     SettingsNote::new("address-people-note", IconName::CircleInfo)
                         .theme(theme)
-                        .child(m::settings_address_people_note()),
+                        .child(Text::new(
+                            "note".into(),
+                            m::settings_address_people_note().into(),
+                        )),
                 )
                 .into_any_element(),
         )
@@ -623,13 +658,14 @@ impl Detail {
             .busy(self.removal_busy)
             .error(self.removal_error.clone())
             .theme(theme)
-            .child(div().child(Spans::new(&body).styled(&theme)))
+            .child(Spans::new(&body).text("body", &theme))
             .when(
                 row.kind == AddressKind::Shared && !row.people.is_empty(),
                 |dialog| {
-                    dialog.child(div().pt(px(8.0)).child(
-                        m::settings_address_remove_confirm_people(row.people.len() as u64),
-                    ))
+                    dialog.child(div().pt(px(8.0)).child(Text::new(
+                        "people".into(),
+                        m::settings_address_remove_confirm_people(row.people.len() as u64).into(),
+                    )))
                 },
             )
             .on_confirm(move |_, cx| {
@@ -659,7 +695,10 @@ impl Render for Detail {
             return div()
                 .child(if loaded {
                     text(13.0, ColorToken::FgMuted, theme)
-                        .child(m::settings_address_unavailable())
+                        .child(Text::new(
+                            "address-unavailable".into(),
+                            m::settings_address_unavailable().into(),
+                        ))
                         .into_any_element()
                 } else {
                     LoadState::loading("address-loading", m::common_loading())
@@ -707,7 +746,10 @@ impl Render for Detail {
                 el.child(
                     SettingsNote::new("address-own-domain-only", IconName::CircleInfo)
                         .theme(theme)
-                        .child(m::settings_address_own_domain_only(&row.domain)),
+                        .child(Text::new(
+                            "note".into(),
+                            m::settings_address_own_domain_only(&row.domain).into(),
+                        )),
                 )
             })
             .children(signing)

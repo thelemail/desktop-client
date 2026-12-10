@@ -1,12 +1,13 @@
 mod identity;
 
+use crate::zoom::px;
 use std::sync::Arc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ElementId, FontWeight, Image, InteractiveElement, IntoElement, ObjectFit, ParentElement,
     RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, StyledImage, Window, div,
-    img, px, white,
+    img, white,
 };
 
 pub use identity::{Choice, PALETTE, Sender, choice, initials, palette_slot, sender};

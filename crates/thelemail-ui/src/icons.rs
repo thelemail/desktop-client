@@ -1,11 +1,12 @@
 mod gesture;
 mod state;
 
+use crate::zoom::px;
 use std::borrow::Cow;
 
 use gpui_kit::{
     App, AssetSource, ElementId, Hsla, InteractiveElement, IntoElement, Pixels, RenderOnce, Result,
-    Role, SharedString, StatefulInteractiveElement, Styled, Svg, Transformation, Window, px, svg,
+    Role, SharedString, StatefulInteractiveElement, Styled, Svg, Transformation, Window, svg,
 };
 
 use crate::theme::ActiveTokens;

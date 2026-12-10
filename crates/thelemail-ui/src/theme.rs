@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use gpui_kit::component::{Theme as KitTheme, ThemeMode};
 use gpui_kit::{
-    App, BoxShadow, Context, Global, Hsla, Subscription, Window, WindowAppearance, point, px, rgba,
+    App, BoxShadow, Context, Global, Hsla, Subscription, Window, WindowAppearance, point, rgba,
 };
 
 use crate::tokens::{
@@ -47,10 +48,19 @@ impl Appearance {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct SystemDisplay {
+    pub contrast: bool,
+    pub opaque: bool,
+}
+
+impl Global for SystemDisplay {}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Theme {
     pub choice: ThemeChoice,
     pub appearance: Appearance,
+    pub display: SystemDisplay,
 }
 
 impl Global for Theme {}
@@ -67,7 +77,29 @@ impl Theme {
             ThemeChoice::Dark => Appearance::Dark,
             ThemeChoice::System => Appearance::of(cx.window_appearance()),
         };
-        Self::set(Self { choice, appearance }, cx);
+        let display = cx
+            .try_global::<SystemDisplay>()
+            .copied()
+            .unwrap_or_default();
+        Self::set(
+            Self {
+                choice,
+                appearance,
+                display,
+            },
+            cx,
+        );
+    }
+
+    pub fn set_display(display: SystemDisplay, cx: &mut App) {
+        cx.set_global(display);
+        if let Some(theme) = cx.try_global::<Self>().copied() {
+            Self::set(Self { display, ..theme }, cx);
+        }
+    }
+
+    pub fn ring(&self) -> f32 {
+        if self.display.contrast { 3.0 } else { 2.0 }
     }
 
     pub fn follow_system<V: 'static>(window: &mut Window, cx: &mut Context<V>) -> Subscription {
@@ -112,6 +144,7 @@ impl Theme {
         KitTheme::update(cx, |kit| {
             kit.font_family = FONT_SANS.name.into();
             kit.mono_font_family = FONT_MONO.name.into();
+            crate::zoom::size_kit(kit);
             let colors = &mut kit.colors;
             colors.background = self.color(ColorToken::Surface);
             colors.foreground = self.color(ColorToken::FgStrong);
@@ -133,12 +166,58 @@ impl Theme {
     }
 
     pub fn color(&self, token: ColorToken) -> Hsla {
-        hsla(self.palette().get(token))
+        hsla(self.rgba(token))
+    }
+
+    pub fn rgba(&self, token: ColorToken) -> u32 {
+        let display = self.display;
+        let token = if display.contrast {
+            stronger(token)
+        } else {
+            token
+        };
+        let raw = self.palette().get(token);
+        let alpha = raw & 0xFF;
+        if token == ColorToken::Scrim || alpha == 0 || alpha == 0xFF {
+            return raw;
+        }
+        let alpha = if display.contrast {
+            (alpha * 2).min(0xFF)
+        } else {
+            alpha
+        };
+        if display.opaque || display.contrast {
+            over(
+                (raw & !0xFF) | alpha,
+                self.palette().get(ColorToken::Surface),
+            )
+        } else {
+            raw
+        }
     }
 
     pub fn shadow(&self, token: ShadowToken) -> Vec<BoxShadow> {
         box_shadows(self.appearance.shadows().get(token))
     }
+}
+
+fn stronger(token: ColorToken) -> ColorToken {
+    match token {
+        ColorToken::BorderSoft | ColorToken::Border => ColorToken::BorderControl,
+        ColorToken::FgFaint => ColorToken::FgMuted,
+        ColorToken::FgMuted | ColorToken::MutedForeground => ColorToken::Fg,
+        other => other,
+    }
+}
+
+pub fn over(top: u32, bottom: u32) -> u32 {
+    let alpha = (top & 0xFF) as f32 / 255.0;
+    let channel = |shift: u32| {
+        let a = ((top >> shift) & 0xFF) as f32;
+        let b = ((bottom >> shift) & 0xFF) as f32;
+        ((a * alpha + b * (1.0 - alpha)).round() as u32).min(0xFF)
+    };
+    (channel(24) << 24) | (channel(16) << 16) | (channel(8) << 8) | 0xFF
 }
 
 pub trait ActiveTokens {

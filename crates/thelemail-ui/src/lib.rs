@@ -6,6 +6,7 @@ pub mod badge;
 pub mod brand;
 pub mod button;
 pub mod choice;
+pub mod contrast;
 pub mod drop;
 pub mod editor;
 pub mod empty_state;
@@ -43,3 +44,4 @@ pub mod tree_row;
 #[allow(dead_code)]
 #[path = "../build/fa.rs"]
 mod build_fa;
+pub mod zoom;

@@ -1,8 +1,10 @@
+use crate::zoom::px;
 use std::time::Duration;
 
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ElementId, InteractiveElement, IntoElement, ParentElement, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement, Styled, Transformation, Window, accesskit, div, px, relative, size,
+    StatefulInteractiveElement, Styled, Transformation, Window, accesskit, div, relative, size,
 };
 
 use crate::a11y::A11yStateExt as _;
@@ -161,6 +163,11 @@ impl RenderOnce for WorkSteps {
                     }
                 };
                 div()
+                    .id(self.child_id(format!("row-{i}")))
+                    .role(Role::ListItem)
+                    .aria_label(line.clone())
+                    .aria_position_in_set(i + 1)
+                    .aria_size_of_set(self.lines.len())
                     .flex()
                     .items_center()
                     .gap(px(ROW_GAP))
@@ -196,6 +203,9 @@ impl RenderOnce for WorkSteps {
                 div()
                     .id(self.child_id("list"))
                     .role(Role::List)
+                    .when_some(self.lines.get(self.at).cloned(), |el, line| {
+                        el.aria_value(line)
+                    })
                     .flex()
                     .flex_col()
                     .gap(px(LIST_GAP))

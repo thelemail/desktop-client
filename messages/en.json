@@ -182,5 +182,16 @@
 	"desktop_chooser_manage": "Manage",
 	"desktop_startup_opening": "Opening your mail…",
 	"desktop_startup_checking": "Checking your account…",
-	"desktop_startup_slow": "This is taking longer than usual. Check your connection."
+	"desktop_startup_slow": "This is taking longer than usual. Check your connection.",
+	"desktop_a11y_check_met": "{label}: done",
+	"desktop_a11y_check_unmet": "{label}: not yet",
+	"desktop_a11y_word_hidden": "Word {n}, hidden",
+	"desktop_a11y_word_shown": "Word {n}: {word}",
+	"desktop_a11y_step_current": "current step",
+	"desktop_a11y_time": "Time",
+	"desktop_a11y_date": "Date",
+	"desktop_a11y_message_actions": "Message actions",
+	"desktop_menu_actual_size": "Actual Size",
+	"desktop_menu_zoom_in": "Zoom In",
+	"desktop_menu_zoom_out": "Zoom Out"
 }

@@ -1,6 +1,6 @@
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement, Render, Styled,
-    Subscription, Task, Window, div, px,
+    Subscription, Task, Text, Window, div,
 };
 use thelemail_core::api::ApiError;
 use thelemail_core::api::billing::{self, PlanCode, Subscription as Plan};
@@ -16,6 +16,7 @@ use thelemail_ui::spinner::Spinner;
 use thelemail_ui::state::Latest;
 use thelemail_ui::theme::ActiveTokens;
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use crate::nav::navigator;
 use crate::router::{AccountPage, LifecyclePage, Route};
@@ -130,11 +131,10 @@ impl Render for Checkout {
             AuthCard::new("checkout-failed-card", m::handoff_checkout_title())
                 .lede(m::desktop_checkout_lede())
                 .theme(theme)
-                .child(
-                    Note::error("checkout-failed")
-                        .theme(theme)
-                        .child(m::billing_choose_checkout_failed()),
-                )
+                .child(Note::error("checkout-failed").theme(theme).child(Text::new(
+                    "text".into(),
+                    m::billing_choose_checkout_failed().into(),
+                )))
                 .child(
                     Button::new("checkout-retry")
                         .primary()
@@ -320,9 +320,10 @@ impl Render for BillingReturn {
             Phase::Active => {
                 let lede = match &self.plan {
                     Some(plan) => Spans::new(&m::billing_return_active_plan(tier_name(plan)))
-                        .styled(&theme)
+                        .text("lede", &theme)
                         .into_any_element(),
-                    None => m::billing_return_active().into_any_element(),
+                    None => Text::new("lede".into(), m::billing_return_active().into())
+                        .into_any_element(),
                 };
                 AuthCard::new("billing-return-active", m::billing_return_active_title())
                     .lede_content(lede)

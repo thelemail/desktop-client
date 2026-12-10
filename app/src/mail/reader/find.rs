@@ -1,16 +1,19 @@
 use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, InteractiveElement, IntoElement, ParentElement,
-    Styled, Subscription, Window, div, px,
+    Role, StatefulInteractiveElement as _, Styled, Subscription, Text, Window, accesskit, div,
 };
 use thelemail_i18n::m;
 use thelemail_render::{count_matches, visible_text};
+use thelemail_ui::a11y::A11yStateExt as _;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::field::FieldSize;
 use thelemail_ui::field::SearchField;
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::zoom::px;
 
 use super::Reader;
 use super::surface::SurfaceKey;
@@ -262,11 +265,17 @@ pub fn bar(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> Optio
             )
             .child(
                 div()
+                    .id("reader-find-status")
+                    .role(Role::Status)
                     .min_w(px(64.0))
                     .font_family(FONT_MONO.name)
                     .text_size(px(11.5 * FONT_MONO.size_adjust))
                     .text_color(c(ColorToken::FgMuted))
-                    .child(status),
+                    .when(!status.is_empty(), |el| {
+                        el.child(Text::new("text".into(), status.into()))
+                    })
+                    .a11y_state(false, false)
+                    .live(accesskit::Live::Polite),
             )
             .child(
                 Button::new("reader-find-prev")

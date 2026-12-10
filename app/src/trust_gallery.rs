@@ -1,8 +1,9 @@
 use std::rc::Rc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::{
     AnyElement, Context, IntoElement, ParentElement, Render, SharedString, Styled, WeakEntity,
-    Window, div, px,
+    Window, div,
 };
 use serde::Deserialize;
 use thelemail_core::api::external_keys::ExternalKeyTrust;

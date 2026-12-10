@@ -1,10 +1,11 @@
+use crate::zoom::px;
 use std::rc::Rc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ClickEvent, ElementId, FontWeight, Hsla, InteractiveElement, IntoElement,
     ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
-    px, relative,
+    relative,
 };
 
 use crate::avatar::Avatar;
@@ -220,7 +221,7 @@ impl RenderOnce for QueueRow {
                 .flex()
                 .items_center()
                 .gap(px(3.0))
-                .text_color(c(ColorToken::FgFaint))
+                .text_color(c(ColorToken::FgMuted))
                 .child(
                     Icon::hidden(IconName::Paperclip)
                         .size(14.0)

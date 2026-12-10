@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::rc::Rc;
 
 use gpui_kit::base::Link as LinkRoot;
@@ -5,8 +6,10 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, InteractiveElement,
     IntoElement, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
-    Window, div, px, relative,
+    Window, accesskit, div, relative,
 };
+
+use crate::a11y::A11yStateExt as _;
 
 use crate::icons::{IconName, glyph};
 use crate::motion::{BASE, EASE_OUT, MotionHandle, Spec, ease_color};
@@ -29,7 +32,6 @@ const NOTE_ICON: f32 = 16.0;
 const NOTE_BORDER_ERROR: f32 = 0.3;
 const NOTE_BORDER_OK: f32 = 0.35;
 const FINE_FONT: f32 = 13.0;
-const LINK_RING: f32 = 2.0;
 const LINK_RADIUS: f32 = 3.0;
 const DISABLED_OPACITY: f32 = 0.5;
 const COLOR: Spec = Spec::new(BASE, EASE_OUT);
@@ -57,6 +59,14 @@ impl Tone {
 
     pub fn emphasised(self) -> bool {
         matches!(self, Self::Ok | Self::Bad)
+    }
+
+    pub fn live(self) -> accesskit::Live {
+        match self {
+            Self::Bad => accesskit::Live::Assertive,
+            Self::Hint => accesskit::Live::Off,
+            _ => accesskit::Live::Polite,
+        }
     }
 
     pub fn role(self) -> Role {
@@ -173,7 +183,9 @@ impl RenderOnce for Status {
         div()
             .id(self.id.clone())
             .role(self.tone.role())
-            .when(!text.is_empty(), |el| el.aria_label(text.clone()))
+            .when(!text.is_empty(), |el| {
+                el.aria_label(text.clone()).aria_value(text.clone())
+            })
             .w_full()
             .min_w_0()
             .flex()
@@ -202,6 +214,8 @@ impl RenderOnce for Status {
                         .child(div().flex_1().min_w_0().child(body)),
                 )
             })
+            .a11y_state(false, false)
+            .live(self.tone.live())
     }
 }
 
@@ -302,12 +316,12 @@ impl RenderOnce for Link {
                 link.child(
                     div()
                         .absolute()
-                        .top(px(-LINK_RING))
-                        .left(px(-LINK_RING))
-                        .right(px(-LINK_RING))
-                        .bottom(px(-LINK_RING))
+                        .top(px(-theme.ring()))
+                        .left(px(-theme.ring()))
+                        .right(px(-theme.ring()))
+                        .bottom(px(-theme.ring()))
                         .rounded(px(LINK_RADIUS))
-                        .border(px(LINK_RING))
+                        .border(px(theme.ring()))
                         .border_color(theme.color(ColorToken::FocusRing)),
                 )
             })
@@ -392,9 +406,19 @@ impl RenderOnce for Note {
                 )
             }
         };
+        let live = match self.kind {
+            NoteKind::Plain => accesskit::Live::Off,
+            NoteKind::Ok => accesskit::Live::Polite,
+            NoteKind::Error => accesskit::Live::Assertive,
+        };
+        let role = match self.kind {
+            NoteKind::Error => Role::Alert,
+            NoteKind::Ok => Role::Status,
+            NoteKind::Plain => Role::Note,
+        };
         div()
             .id(self.id)
-            .when(self.kind == NoteKind::Error, |el| el.role(Role::Alert))
+            .role(role)
             .flex()
             .items_start()
             .gap(px(NOTE_GAP))
@@ -422,6 +446,8 @@ impl RenderOnce for Note {
                 )
             })
             .child(div().flex_1().min_w_0().children(self.children))
+            .a11y_state(false, false)
+            .live(live)
     }
 }
 
@@ -471,7 +497,7 @@ impl RenderOnce for Fine {
             .font_family(FONT_SANS.name)
             .text_size(px(FINE_FONT * FONT_SANS.size_adjust))
             .line_height(relative(1.5))
-            .text_color(theme.color(ColorToken::FgFaint))
+            .text_color(theme.color(ColorToken::FgMuted))
             .when(self.centered, |el| el.text_center())
             .children(self.children)
     }

@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4055;
+pub const KEY_COUNT: usize = 4066;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10858,6 +10858,74 @@ pub fn common_something_went_wrong() -> &'static str {
         Locale::Pt => "Ocorreu um erro. Tente novamente.",
     }
 }
+pub fn desktop_a11y_check_met(label: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("label", &label)];
+    match locale() {
+        Locale::En => fill("{label}: done", args),
+        Locale::De => fill("{label}: erledigt", args),
+        Locale::Fr => fill("{label} : fait", args),
+        Locale::Pt => fill("{label}: concluído", args),
+    }
+}
+pub fn desktop_a11y_check_unmet(label: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("label", &label)];
+    match locale() {
+        Locale::En => fill("{label}: not yet", args),
+        Locale::De => fill("{label}: noch nicht", args),
+        Locale::Fr => fill("{label} : pas encore", args),
+        Locale::Pt => fill("{label}: ainda não", args),
+    }
+}
+pub fn desktop_a11y_date() -> &'static str {
+    match locale() {
+        Locale::En => "Date",
+        Locale::De => "Datum",
+        Locale::Fr => "Date",
+        Locale::Pt => "Data",
+    }
+}
+pub fn desktop_a11y_message_actions() -> &'static str {
+    match locale() {
+        Locale::En => "Message actions",
+        Locale::De => "Nachrichtenaktionen",
+        Locale::Fr => "Actions sur le message",
+        Locale::Pt => "Ações da mensagem",
+    }
+}
+pub fn desktop_a11y_step_current() -> &'static str {
+    match locale() {
+        Locale::En => "current step",
+        Locale::De => "aktueller Schritt",
+        Locale::Fr => "étape en cours",
+        Locale::Pt => "passo atual",
+    }
+}
+pub fn desktop_a11y_time() -> &'static str {
+    match locale() {
+        Locale::En => "Time",
+        Locale::De => "Uhrzeit",
+        Locale::Fr => "Heure",
+        Locale::Pt => "Hora",
+    }
+}
+pub fn desktop_a11y_word_hidden(n: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("n", &n)];
+    match locale() {
+        Locale::En => fill("Word {n}, hidden", args),
+        Locale::De => fill("Wort {n}, verborgen", args),
+        Locale::Fr => fill("Mot {n}, masqué", args),
+        Locale::Pt => fill("Palavra {n}, oculta", args),
+    }
+}
+pub fn desktop_a11y_word_shown(n: impl std::fmt::Display, word: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("n", &n), ("word", &word)];
+    match locale() {
+        Locale::En => fill("Word {n}: {word}", args),
+        Locale::De => fill("Wort {n}: {word}", args),
+        Locale::Fr => fill("Mot {n} : {word}", args),
+        Locale::Pt => fill("Palavra {n}: {word}", args),
+    }
+}
 pub fn desktop_about_how_desc_windows() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11216,6 +11284,14 @@ pub fn desktop_menu_about() -> &'static str {
         Locale::Pt => "Acerca do Thelemail",
     }
 }
+pub fn desktop_menu_actual_size() -> &'static str {
+    match locale() {
+        Locale::En => "Actual Size",
+        Locale::De => "Originalgröße",
+        Locale::Fr => "Taille réelle",
+        Locale::Pt => "Tamanho real",
+    }
+}
 pub fn desktop_menu_archive() -> &'static str {
     match locale() {
         Locale::En => "Archive",
@@ -11558,6 +11634,22 @@ pub fn desktop_menu_zoom() -> &'static str {
         Locale::De => "Zoomen",
         Locale::Fr => "Réduire/agrandir",
         Locale::Pt => "Zoom",
+    }
+}
+pub fn desktop_menu_zoom_in() -> &'static str {
+    match locale() {
+        Locale::En => "Zoom In",
+        Locale::De => "Vergrößern",
+        Locale::Fr => "Zoom avant",
+        Locale::Pt => "Ampliar",
+    }
+}
+pub fn desktop_menu_zoom_out() -> &'static str {
+    match locale() {
+        Locale::En => "Zoom Out",
+        Locale::De => "Verkleinern",
+        Locale::Fr => "Zoom arrière",
+        Locale::Pt => "Reduzir",
     }
 }
 pub fn desktop_notify_new_message() -> &'static str {

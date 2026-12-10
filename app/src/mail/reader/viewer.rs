@@ -1,11 +1,12 @@
 use std::rc::Rc;
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, ElementId, FocusHandle, FontWeight, ImageSource, InteractiveElement,
-    IntoElement, KeyDownEvent, ListAlignment, ListState, ParentElement, RenderImage, SharedString,
-    StatefulInteractiveElement, Styled, Window, div, img, list, px,
+    IntoElement, KeyDownEvent, ListAlignment, ListState, ParentElement, RenderImage, Role,
+    SharedString, StatefulInteractiveElement, Styled, Window, div, img, list,
 };
 use smallvec::SmallVec;
 use thelemail_core::attachments::image::{self as decoder, ImageError};
@@ -504,7 +505,10 @@ impl Reader {
 
 fn stage(window: &Window) -> (f32, f32) {
     let viewport = window.viewport_size();
-    let (vw, vh) = (f32::from(viewport.width), f32::from(viewport.height));
+    let (vw, vh) = (
+        thelemail_ui::zoom::unzoom(viewport.width),
+        thelemail_ui::zoom::unzoom(viewport.height),
+    );
     let width = WIDTH.min(vw - EDGE * 2.0) - 2.0;
     let height = (vh * 0.9).min(vh - EDGE * 2.0) - 2.0 - ACCENT - HEAD;
     (width.max(1.0), height.max(1.0))
@@ -739,6 +743,8 @@ pub fn render(
             let (w, h) = (*width as f32 * scale, *height as f32 * scale);
             let picture = div()
                 .id(eid("att-viewer-image", &key))
+                .role(Role::Image)
+                .aria_label(name.clone())
                 .flex_none()
                 .w(px(w))
                 .h(px(h))

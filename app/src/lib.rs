@@ -4,6 +4,7 @@ pub mod bridge;
 mod chooser;
 mod chrome;
 mod confirm;
+mod display;
 #[cfg(debug_assertions)]
 mod gallery;
 mod gate;
@@ -46,6 +47,7 @@ mod updater;
 mod webauthn;
 mod webview_import;
 pub mod window;
+mod zoom;
 
 pub use boot::run;
 

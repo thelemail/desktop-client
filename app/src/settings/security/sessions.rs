@@ -1,9 +1,10 @@
 use std::time::{SystemTime, UNIX_EPOCH};
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, FontWeight, IntoElement, ParentElement, Render, SharedString, Styled,
-    Task, Window, div, px,
+    Task, Text, Window, div,
 };
 use thelemail_core::api::sessions::{self, Client, Session};
 use thelemail_core::trust::format::relative;
@@ -170,12 +171,15 @@ impl Sessions {
         let id = session.id.clone();
         SettingsRow::new(SharedString::from(format!("session-{}", session.id)))
             .icon(client_icon(&session.client))
-            .title(
+            .title_content(
                 div()
                     .flex()
                     .items_center()
                     .gap(px(8.0))
-                    .child(client_name(&session.client))
+                    .child(Text::new(
+                        "client".into(),
+                        client_name(&session.client).into(),
+                    ))
                     .when(session.current, |el| {
                         el.child(
                             div()
@@ -183,7 +187,10 @@ impl Sessions {
                                 .text_size(px(10.5 * FONT_MONO.size_adjust))
                                 .font_weight(FontWeight::MEDIUM)
                                 .text_color(theme.color(ColorToken::Success700))
-                                .child(m::settings_security_this_device()),
+                                .child(Text::new(
+                                    "this-device".into(),
+                                    m::settings_security_this_device().into(),
+                                )),
                         )
                     }),
             )
@@ -254,11 +261,12 @@ impl Render for Sessions {
             let open = this.clone();
             card = card.child(
                 SettingsRow::new("sessions-others")
-                    .title(
-                        div()
-                            .text_color(theme.color(ColorToken::Danger700))
-                            .child(m::settings_security_sign_out_others()),
-                    )
+                    .title_content(div().text_color(theme.color(ColorToken::Danger700)).child(
+                        Text::new(
+                            "label".into(),
+                            m::settings_security_sign_out_others().into(),
+                        ),
+                    ))
                     .control(
                         Button::new("sessions-others-go")
                             .variant(Variant::Danger)
@@ -291,7 +299,10 @@ impl Render for Sessions {
                 .icon(IconName::ArrowRightFromBracket)
                 .busy(self.busy)
                 .theme(theme)
-                .child(div().child(m::settings_security_revoke_all_desc()))
+                .child(div().child(Text::new(
+                    "desc".into(),
+                    m::settings_security_revoke_all_desc().into(),
+                )))
                 .on_confirm(move |_, cx| {
                     let _ = confirm.update(cx, |this, cx| this.revoke(None, cx));
                 })

@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -6,7 +7,7 @@ use gpui_kit::base::{Align, Placement, Root, RootPlugin};
 use gpui_kit::{
     App, Bounds, Context, Div, ElementId, Entity, FocusHandle, FontWeight, InteractiveElement,
     IntoElement, ParentElement, Pixels, Render, Role, SharedString, Stateful,
-    StatefulInteractiveElement, Styled, Task, Window, div, px, relative,
+    StatefulInteractiveElement, Styled, Task, Window, div, relative,
 };
 
 use super::anchor::{self, Place};

@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Entity, EventEmitter, FontWeight, IntoElement,
-    ParentElement, Render, SharedString, Styled, Window, div, px,
+    AnyElement, App, AppContext as _, Context, ElementId, Entity, EventEmitter, FontWeight,
+    IntoElement, ParentElement, Render, Styled, Text, Window, div,
 };
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size, Variant};
@@ -10,6 +10,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{ConfirmDialog, Dialog, DialogSize};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
+use thelemail_ui::zoom::px;
 use zeroize::Zeroizing;
 
 use crate::secure::{self, CaptureGuard};
@@ -134,8 +135,11 @@ fn cell(index: usize, code: &str, theme: Theme) -> AnyElement {
                 .w(px(18.0))
                 .font_family(FONT_MONO.name)
                 .text_size(px(11.0 * FONT_MONO.size_adjust))
-                .text_color(theme.color(ColorToken::FgFaint))
-                .child(SharedString::from((index + 1).to_string())),
+                .text_color(theme.color(ColorToken::FgMuted))
+                .child(Text::new(
+                    ElementId::Name(format!("backup-code-{index}-n").into()),
+                    (index + 1).to_string().into(),
+                )),
         )
         .child(
             div()
@@ -143,7 +147,10 @@ fn cell(index: usize, code: &str, theme: Theme) -> AnyElement {
                 .text_size(px(13.0 * FONT_MONO.size_adjust))
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(theme.color(ColorToken::FgStrong))
-                .child(SharedString::from(code.to_owned())),
+                .child(Text::new(
+                    ElementId::Name(format!("backup-code-{index}").into()),
+                    code.to_owned().into(),
+                )),
         )
         .into_any_element()
 }
@@ -214,7 +221,10 @@ impl Render for Codes {
                                         .size(13.0)
                                         .color(theme.color(ColorToken::Success700)),
                                 )
-                                .child(m::settings_security_backup_saved()),
+                                .child(Text::new(
+                                    "backup-codes-saved".into(),
+                                    m::settings_security_backup_saved().into(),
+                                )),
                         )
                     }),
             )
@@ -278,7 +288,7 @@ pub fn leave_confirm(
     .icon(IconName::TriangleExclamation)
     .cancel_label(m::settings_secret_leave_stay())
     .theme(theme)
-    .child(div().child(text))
+    .child(div().child(Text::new("desc".into(), text.into())))
     .on_confirm(leave)
     .on_close(stay)
 }
@@ -306,7 +316,10 @@ impl Render for BackupCodesDialog {
                             .flex()
                             .flex_col()
                             .gap(px(14.0))
-                            .child(div().child(m::settings_security_backup_new_lede()))
+                            .child(div().child(Text::new(
+                                "lede".into(),
+                                m::settings_security_backup_new_lede().into(),
+                            )))
                             .child(self.codes.clone()),
                     )
                     .footer(

@@ -1,5 +1,6 @@
 use gpui_kit::{
-    Context, EventEmitter, IntoElement, ParentElement, Render, Styled, Window, div, px,
+    Context, EventEmitter, InteractiveElement as _, IntoElement, ParentElement, Render, Styled,
+    Text, Window, div,
 };
 use thelemail_core::members::{self, rules};
 use thelemail_i18n::m;
@@ -7,6 +8,7 @@ use thelemail_ui::icons::IconName;
 use thelemail_ui::overlay::ConfirmDialog;
 use thelemail_ui::theme::ActiveTokens;
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::points;
 use crate::services::Services;
@@ -82,11 +84,16 @@ impl Render for LeaveFamily {
         let confirm = cx.weak_entity();
         let close = cx.weak_entity();
         let body = div()
+            .id("family-leave-body")
             .flex()
             .flex_col()
             .gap(px(14.0))
-            .child(text(13.5, ColorToken::Fg, theme).child(m::settings_family_leave_lede()))
+            .child(text(13.5, ColorToken::Fg, theme).child(Text::new(
+                "lede".into(),
+                m::settings_family_leave_lede().into(),
+            )))
             .child(points(
+                "points",
                 vec![
                     (
                         IconName::Inbox,
@@ -206,11 +213,16 @@ impl Render for RemoveMember {
         let confirm = cx.weak_entity();
         let close = cx.weak_entity();
         let body = div()
+            .id("family-remove-body")
             .flex()
             .flex_col()
             .gap(px(14.0))
-            .child(text(13.5, ColorToken::Fg, theme).child(m::settings_family_remove_lede()))
+            .child(text(13.5, ColorToken::Fg, theme).child(Text::new(
+                "lede".into(),
+                m::settings_family_remove_lede().into(),
+            )))
             .child(points(
+                "points",
                 vec![
                     (
                         IconName::Inbox,

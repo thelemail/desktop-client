@@ -1,10 +1,11 @@
 use std::path::PathBuf;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, ExternalPaths, FontWeight,
     InteractiveElement as _, IntoElement, ParentElement, PathPromptOptions, Render, Role,
-    SharedString, StatefulInteractiveElement as _, Styled, Task, Window, div, px,
+    SharedString, StatefulInteractiveElement as _, Styled, Task, Text, Window, div,
 };
 use thelemail_core::import::{
     self, Failure, FileStatus, ImportItem, ImportSnapshot, MAX_ATTACHMENTS, MAX_EML_BYTES,
@@ -189,7 +190,6 @@ impl Import {
 
     fn drop_zone(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let click = cx.weak_entity();
-        let key = cx.weak_entity();
         let drop = cx.weak_entity();
         div()
             .id("settings-import-zone")
@@ -198,6 +198,7 @@ impl Import {
             .tab_index(0)
             .role(Role::Button)
             .aria_label(m::settings_import_drop())
+            .aria_description(m::settings_import_drop_desc())
             .flex()
             .flex_col()
             .items_center()
@@ -211,13 +212,12 @@ impl Import {
             .bg(theme.color(ColorToken::BgSunken))
             .cursor_pointer()
             .hover(|s| s.border_color(theme.color(ColorToken::Primary)))
+            .focus_visible(|s| {
+                s.border_2()
+                    .border_color(theme.color(ColorToken::FocusRing))
+            })
             .on_click(move |_, window, cx| {
                 let _ = click.update(cx, |this, cx| this.pick(window, cx));
-            })
-            .on_key_down(move |event, window, cx| {
-                if matches!(event.keystroke.key.as_str(), "enter" | "space") {
-                    let _ = key.update(cx, |this, cx| this.pick(window, cx));
-                }
             })
             .on_drop::<ExternalPaths>(move |paths, _, cx| {
                 let paths = paths.paths().to_vec();
@@ -273,12 +273,9 @@ impl Import {
                                 theme.color(ColorToken::FgMuted),
                             ))
                         })
-                        .child(
-                            line(13.0, ColorToken::Fg, theme)
-                                .flex_1()
-                                .min_w_0()
-                                .child(parts.join(" · ")),
-                        )
+                        .child(line(13.0, ColorToken::Fg, theme).flex_1().min_w_0().child(
+                            Text::new("settings-import-summary".into(), parts.join(" · ").into()),
+                        ))
                         .when(!s.running && s.finished() > 0, |el| {
                             el.child(
                                 Button::new("settings-import-clear")
@@ -333,14 +330,14 @@ impl Import {
                             .overflow_hidden()
                             .text_ellipsis()
                             .whitespace_nowrap()
-                            .child(item.name.clone()),
+                            .child(Text::new("name".into(), item.name.clone().into())),
                     )
                     .child(
                         line(12.0, ColorToken::FgMuted, theme)
                             .when(item.status == FileStatus::Failed, |el| {
                                 el.text_color(theme.color(ColorToken::Danger700))
                             })
-                            .child(meta.join(" · ")),
+                            .child(Text::new("meta".into(), meta.join(" · ").into())),
                     ),
             )
             .into_any_element()
@@ -365,7 +362,10 @@ impl Render for Import {
                 SettingsNote::new("settings-import-locked", IconName::Lock)
                     .warn()
                     .theme(theme)
-                    .child(m::settings_import_locked()),
+                    .child(Text::new(
+                        "settings-import-locked-text".into(),
+                        m::settings_import_locked().into(),
+                    )),
             );
         }
         if !s.running && s.pending() > 0 && !self.unavailable {

@@ -1,4 +1,5 @@
-use gpui_kit::{App, IntoElement, RenderOnce, Styled, Window, div, px};
+use crate::zoom::px;
+use gpui_kit::{App, IntoElement, RenderOnce, Styled, Window, div};
 
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::ColorToken;

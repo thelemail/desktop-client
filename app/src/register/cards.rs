@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, Context, FontWeight, IntoElement, ParentElement, SharedString, Styled, Window, div,
-    px, relative,
+    AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
+    SharedString, StatefulInteractiveElement, Styled, Text, Window, div, relative,
 };
 use thelemail_core::password::{self, Confirmation, Requirements};
 use thelemail_core::register::plans::{Product, per_period, tier_name, total_cents};
@@ -20,6 +20,7 @@ use thelemail_ui::rich::Spans;
 use thelemail_ui::state::INDICATOR_MIN;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
+use thelemail_ui::zoom::px;
 
 use super::{Check, Register};
 use crate::recover::strength_label;
@@ -86,12 +87,14 @@ impl Register {
         };
         let lede: AnyElement = match audience {
             Product::Family => Spans::new(&m::auth_register_lede_family(&domain))
-                .styled(&theme)
+                .text("lede", &theme)
                 .into_any_element(),
             Product::Business => Spans::new(&m::auth_register_lede_business(&domain))
-                .styled(&theme)
+                .text("lede", &theme)
                 .into_any_element(),
-            Product::Personal => m::auth_register_address_sub().into_any_element(),
+            Product::Personal => {
+                Text::new("lede".into(), m::auth_register_address_sub().into()).into_any_element()
+            }
         };
         let checking = indicator(
             "register-handle-checking".into(),
@@ -160,7 +163,7 @@ impl Register {
                 card.child(
                     Note::new("register-add-note")
                         .theme(theme)
-                        .child(m::auth_s_add_note()),
+                        .child(Text::new("text".into(), m::auth_s_add_note().into())),
                 )
             })
             .child(
@@ -198,7 +201,7 @@ impl Register {
                     },
                 )),
             );
-        let wide = f32::from(window.viewport_size().width) >= SIDE_MIN_VIEWPORT;
+        let wide = thelemail_ui::zoom::unzoom(window.viewport_size().width) >= SIDE_MIN_VIEWPORT;
         if self.paid || !wide {
             return card.into_any_element();
         }
@@ -287,7 +290,7 @@ impl Register {
         let paid = self.paid;
         let password_ready = self.password_ready(cx);
         AuthCard::new("register-details-card", m::auth_register_details_title())
-            .lede_content(Spans::new(&m::auth_register_details_for(&address)).styled(&theme))
+            .lede_content(Spans::new(&m::auth_register_details_for(&address)).text("lede", &theme))
             .theme(theme)
             .child(StepPills::new("register-pills", self.pill_total(), 1).theme(theme))
             .child(
@@ -306,7 +309,11 @@ impl Register {
                             .theme(theme)
                             .control(name_field),
                     )
-                    .child(Fine::new().theme(theme).child(m::auth_s_name_hint())),
+                    .child(
+                        Fine::new()
+                            .theme(theme)
+                            .child(Text::new("name-hint".into(), m::auth_s_name_hint().into())),
+                    ),
             )
             .child(
                 div()
@@ -384,11 +391,17 @@ impl Register {
                         switch.update(cx, |this, cx| this.choose_paid(cx)).ok();
                     })
             }))
-            .child(Fine::new().center().theme(theme).child(if paid {
-                m::auth_register_legal_paid().to_owned()
-            } else {
-                m::auth_register_legal_free(domains_line(&self.domains))
-            }))
+            .child(
+                Fine::new().center().theme(theme).child(Text::new(
+                    "legal".into(),
+                    if paid {
+                        m::auth_register_legal_paid().to_owned()
+                    } else {
+                        m::auth_register_legal_free(domains_line(&self.domains))
+                    }
+                    .into(),
+                )),
+            )
             .into_any_element()
     }
 
@@ -427,7 +440,7 @@ impl Register {
             .text(m::auth_register_ready_line())
             .theme(theme);
         AuthCard::new("register-working-card", title)
-            .lede_content(Spans::new(&m::auth_register_working_for(&address)).styled(&theme))
+            .lede_content(Spans::new(&m::auth_register_working_for(&address)).text("lede", &theme))
             .theme(theme)
             .child(
                 StepPills::new("register-pills", total, total - 1)
@@ -440,7 +453,11 @@ impl Register {
                 if self.ready {
                     card.children(unfold("register-ready-line", true, ready_line, window, cx))
                 } else {
-                    card.child(Fine::new().theme(theme).child(m::auth_s_work_note()))
+                    card.child(
+                        Fine::new()
+                            .theme(theme)
+                            .child(Text::new("work-note".into(), m::auth_s_work_note().into())),
+                    )
                 }
             })
             .into_any_element()
@@ -466,14 +483,16 @@ impl Register {
             "register-submitted-card",
             m::auth_register_submitted_title(),
         )
-        .lede_content(Spans::new(&m::auth_s_submitted().slot("address", &address)).styled(&theme))
+        .lede_content(
+            Spans::new(&m::auth_s_submitted().slot("address", &address)).text("lede", &theme),
+        )
         .theme(theme)
         .when_some(plan, |card, plan| {
             card.child(
                 Note::new("register-plan-pending")
                     .ok()
                     .theme(theme)
-                    .child(Spans::new(&m::auth_register_plan_pending(plan)).styled(&theme)),
+                    .child(Spans::new(&m::auth_register_plan_pending(plan)).text("text", &theme)),
             )
         })
         .child(
@@ -509,7 +528,12 @@ fn free_side(domain: &str, theme: &Theme) -> impl IntoElement {
             )
             .child(div().flex_1().min_w_0().child(text))
     };
+    let plain = |key: &'static str, text: &'static str| {
+        item(Text::new(key.into(), text.into()).into_any_element())
+    };
+    let title: SharedString = m::auth_register_side_title().into();
     div()
+        .id("register-side")
         .flex()
         .flex_col()
         .flex_none()
@@ -519,11 +543,15 @@ fn free_side(domain: &str, theme: &Theme) -> impl IntoElement {
         .font_family(FONT_SANS.name)
         .child(
             div()
+                .id("title")
+                .role(Role::Heading)
+                .aria_level(2)
+                .aria_label(title.clone())
                 .text_size(px(SIDE_TITLE * FONT_SANS.size_adjust))
                 .font_weight(FontWeight::SEMIBOLD)
                 .line_height(relative(1.25))
                 .text_color(theme.color(ColorToken::FgStrong))
-                .child(m::auth_register_side_title()),
+                .child(title),
         )
         .child(
             div()
@@ -535,13 +563,16 @@ fn free_side(domain: &str, theme: &Theme) -> impl IntoElement {
                         .text_size(px(SIDE_PRICE * FONT_SANS.size_adjust))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(theme.color(ColorToken::FgStrong))
-                        .child(m::auth_plan_free_name()),
+                        .child(Text::new("plan".into(), m::auth_plan_free_name().into())),
                 )
                 .child(
                     div()
                         .text_size(px(14.0 * FONT_SANS.size_adjust))
                         .text_color(theme.color(ColorToken::FgMuted))
-                        .child(m::auth_register_side_price()),
+                        .child(Text::new(
+                            "price".into(),
+                            m::auth_register_side_price().into(),
+                        )),
                 ),
         )
         .child(
@@ -551,12 +582,12 @@ fn free_side(domain: &str, theme: &Theme) -> impl IntoElement {
                 .gap(px(14.0))
                 .child(item(
                     Spans::new(&m::auth_register_side_address(domain))
-                        .styled(theme)
+                        .text("address", theme)
                         .into_any_element(),
                 ))
-                .child(item(m::auth_register_side_storage().into_any_element()))
-                .child(item(m::auth_register_side_no_card().into_any_element()))
-                .child(item(m::auth_register_side_upgrade().into_any_element())),
+                .child(plain("storage", m::auth_register_side_storage()))
+                .child(plain("no-card", m::auth_register_side_no_card()))
+                .child(plain("upgrade", m::auth_register_side_upgrade())),
         )
         .child(
             div()
@@ -566,7 +597,10 @@ fn free_side(domain: &str, theme: &Theme) -> impl IntoElement {
                 .text_size(px(13.0 * FONT_SANS.size_adjust))
                 .line_height(relative(1.5))
                 .text_color(theme.color(ColorToken::FgMuted))
-                .child(m::desktop_register_side_keys()),
+                .child(Text::new(
+                    "keys".into(),
+                    m::desktop_register_side_keys().into(),
+                )),
         )
 }
 

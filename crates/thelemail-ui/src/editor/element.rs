@@ -1,9 +1,10 @@
+use crate::zoom::px;
 use gpui_kit::base::text::editor_host::collect_leaf_geometry;
 use gpui_kit::{
     AnyElement, App, Bounds, CursorStyle, DispatchPhase, Element, ElementId, ElementInputHandler,
     Entity, GlobalElementId, Hitbox, HitboxBehavior, InspectorElementId, LayoutId, MouseButton,
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Style, UnderlineStyle, Window,
-    fill, px, relative, size,
+    fill, relative, size,
 };
 
 use std::time::{Duration, Instant};

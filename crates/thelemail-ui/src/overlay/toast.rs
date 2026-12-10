@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::collections::HashSet;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -9,13 +10,13 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, Context, ElementId, Entity, FocusHandle, FontWeight, Hsla, InteractiveElement,
     IntoElement, MouseButton, ParentElement, Render, Role, SharedString,
-    StatefulInteractiveElement, Styled, Task, Window, accesskit, div, px, relative,
+    StatefulInteractiveElement, Styled, Task, Window, div, relative,
 };
 use thelemail_i18n::m;
 
+use super::announce::{Politeness, announce_with};
 use super::dialog::Action;
 use super::layer::{self, Layer};
-use crate::a11y::A11yStateExt as _;
 use crate::icons::{IconName, glyph};
 use crate::motion::{Moving as _, SLOW, TOAST_IN};
 use crate::theme::ActiveTokens;
@@ -192,6 +193,15 @@ impl Toasts {
         let options = ToastOptions {
             timeout: toast.timeout(),
         };
+        let politeness = match toast.tone {
+            ToastTone::Error => Politeness::Assertive,
+            ToastTone::Success | ToastTone::Info => Politeness::Polite,
+        };
+        let spoken = match &toast.action {
+            Some((label, _)) => SharedString::from(format!("{}. {}", toast.text, label)),
+            None => toast.text.clone(),
+        };
+        announce_with(window, cx, politeness, spoken);
         let live = Live {
             toast,
             action_focus: cx.focus_handle(),
@@ -395,8 +405,6 @@ impl Render for Toasts {
                     )
                     .children(action)
                     .children(dismiss)
-                    .a11y_state(false, false)
-                    .live(accesskit::Live::Polite)
             })
             .collect();
 

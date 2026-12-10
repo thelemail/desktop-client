@@ -1,9 +1,10 @@
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::InputState;
 use gpui_kit::{
     AnyElement, App, AppContext, Context, ElementId, Entity, IntoElement, ParentElement, Render,
-    SharedString, Styled, Subscription, WeakEntity, Window, div, px,
+    SharedString, Styled, Subscription, WeakEntity, Window, div,
 };
 use serde_json::{Value, json};
 use thelemail_core::api::Call;

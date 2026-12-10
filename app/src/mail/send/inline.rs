@@ -1,10 +1,13 @@
 use std::rc::Rc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::{
-    App, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window, div, px,
+    App, InteractiveElement as _, IntoElement, ParentElement, RenderOnce, Role, SharedString,
+    StatefulInteractiveElement as _, Styled, Text, Window, accesskit, div,
 };
 use thelemail_core::send::view::{InlineAction, InlineError, InlineKind, Tone};
 use thelemail_i18n::m;
+use thelemail_ui::a11y::A11yStateExt as _;
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
@@ -102,6 +105,8 @@ impl RenderOnce for InlineSendError {
             Variant::Primary
         };
         div()
+            .id(self.id.clone())
+            .role(Role::Alert)
             .flex()
             .items_start()
             .gap(px(11.0))
@@ -132,13 +137,13 @@ impl RenderOnce for InlineSendError {
                             .mb(px(2.0))
                             .font_weight(gpui_kit::FontWeight::SEMIBOLD)
                             .text_color(c(ColorToken::FgStrong))
-                            .child(self.error.title),
+                            .child(Text::new("title".into(), self.error.title.into())),
                     )
                     .child(
                         sans(12.5)
                             .line_height(px(12.5 * 1.5))
                             .text_color(c(ColorToken::FgMuted))
-                            .child(Spans::new(&self.error.text).styled(&theme)),
+                            .child(Spans::new(&self.error.text).text("text", &theme)),
                     ),
             )
             .child(
@@ -176,5 +181,7 @@ impl RenderOnce for InlineSendError {
                             }),
                     ),
             )
+            .a11y_state(false, false)
+            .live(accesskit::Live::Assertive)
     }
 }

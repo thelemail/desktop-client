@@ -10,6 +10,7 @@ mod selection;
 mod spam;
 
 pub(crate) use row::one_line;
+use thelemail_ui::zoom::px;
 
 use std::collections::HashMap;
 use std::ops::Range;
@@ -21,8 +22,9 @@ use gpui_kit::base::{Scrollbar, VirtualListScrollHandle, v_virtual_list};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext, Context, Entity, FocusHandle, FontWeight, InteractiveElement,
-    IntoElement, ParentElement, Render, ScrollStrategy, SharedString, Styled, Subscription, Task,
-    WeakEntity, Window, div, linear_color_stop, linear_gradient, point, px,
+    IntoElement, ParentElement, Render, Role, ScrollStrategy, SharedString,
+    StatefulInteractiveElement, Styled, Subscription, Task, WeakEntity, Window, div,
+    linear_color_stop, linear_gradient, point,
 };
 use thelemail_core::account::settings::Localization;
 use thelemail_core::api::collections::CollectionKind;
@@ -84,6 +86,7 @@ pub struct Committed {
 
 pub enum ListEvent {
     Search(String),
+    Read,
 }
 
 impl gpui_kit::EventEmitter<ListEvent> for MessageList {}
@@ -447,7 +450,7 @@ impl MessageList {
     }
 
     fn top(&self) -> f32 {
-        -f32::from(self.scroll.offset().y)
+        -thelemail_ui::zoom::unzoom(self.scroll.offset().y)
     }
 
     fn set_top(&self, top: f32) {
@@ -632,6 +635,7 @@ impl MessageList {
     pub fn shortcut(&mut self, shortcut: Shortcut, window: &mut Window, cx: &mut Context<Self>) {
         match shortcut {
             Shortcut::Close => self.close(cx),
+            Shortcut::Read => cx.emit(ListEvent::Read),
             Shortcut::Next | Shortcut::Prev | Shortcut::First => {
                 let ids = self
                     .layout
@@ -915,7 +919,7 @@ impl MessageList {
             self.overlay = header;
             cx.notify();
         }
-        let viewport = f32::from(self.scroll.base_handle().bounds().size.height);
+        let viewport = thelemail_ui::zoom::unzoom(self.scroll.base_handle().bounds().size.height);
         let near_end = self.layout.height - (top + viewport) < LOAD_AHEAD
             || range.end >= self.layout.items.len();
         let snap = &self.snapshot;
@@ -1058,6 +1062,10 @@ impl MessageList {
                 .map(|(_, a)| *a),
             checked: self.selection.contains(&row.id),
             selecting: !self.selection.is_empty(),
+            position: rows
+                .iter()
+                .position(|r| r.id == row.id)
+                .map(|at| (at, rows.len())),
         };
         row::render(
             &view,
@@ -1133,6 +1141,10 @@ impl MessageList {
                 .into_any_element();
         }
         base.into_any_element()
+    }
+
+    pub fn holds_focus(&self, window: &Window, cx: &App) -> bool {
+        self.focus.contains_focused(window, cx)
     }
 
     fn title(&self, cx: &App) -> Option<SharedString> {
@@ -1265,6 +1277,8 @@ impl MessageList {
             .styles(move |_| styles(&theme));
         div()
             .id("mail-list-scroll")
+            .role(Role::ListBox)
+            .aria_label(self.title(cx).unwrap_or_default())
             .relative()
             .flex_1()
             .min_h_0()
@@ -1415,7 +1429,7 @@ fn day_header(label: SharedString, theme: Theme) -> AnyElement {
                 .font_features(tabular())
                 .text_size(px(10.5 * FONT_MONO.size_adjust))
                 .font_weight(FontWeight(600.0))
-                .text_color(theme.color(ColorToken::FgFaint))
+                .text_color(theme.color(ColorToken::FgMuted))
                 .child(label),
         )
         .child(
@@ -1503,6 +1517,7 @@ impl Render for MessageList {
         });
         div()
             .id("mail-list")
+            .role(Role::Main)
             .key_context("MailList")
             .track_focus(&self.focus)
             .size_full()

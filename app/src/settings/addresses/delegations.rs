@@ -1,8 +1,8 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement, Render,
-    SharedString, Styled, Subscription, Window, div, px,
+    AnyElement, App, AppContext as _, Context, ElementId, Entity, IntoElement, ParentElement,
+    Render, SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::addresses::delegates::{self, DelegationStatus};
 use thelemail_core::api::delegations::SigningDelegation;
@@ -19,6 +19,7 @@ use thelemail_ui::rich::Spans;
 use thelemail_ui::settings::{SettingsCard, SettingsNote, UpgradeNudge};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::delegation_ceremony::DelegationCeremony;
 use super::{Ctx, current, mono, text, watch};
@@ -53,7 +54,13 @@ pub(super) fn points(items: Vec<(IconName, String)>, theme: Theme) -> AnyElement
                             .color(theme.color(ColorToken::FgMuted)),
                     ),
                 )
-                .child(text(13.0, ColorToken::Fg, theme).flex_1().child(line))
+                .child(text(13.0, ColorToken::Fg, theme).flex_1().child(Text::new(
+                    ElementId::NamedChild(
+                        ElementId::Name("point".into()).into(),
+                        line.clone().into(),
+                    ),
+                    line.into(),
+                )))
         }))
         .into_any_element()
 }
@@ -70,7 +77,7 @@ pub(super) fn flash(line: SharedString, theme: Theme) -> AnyElement {
                 .size(14.0)
                 .color(theme.color(ColorToken::Success700)),
         )
-        .child(text(12.5, ColorToken::Success700, theme).child(line))
+        .child(text(12.5, ColorToken::Success700, theme).child(Text::new("flash".into(), line)))
         .into_any_element()
 }
 
@@ -224,7 +231,11 @@ impl Delegations {
                             .child(
                                 text(13.5, ColorToken::FgStrong, theme)
                                     .font_weight(gpui_kit::FontWeight::SEMIBOLD)
-                                    .child(d.label.clone()),
+                                    .child(Text::new(
+                                        SharedString::from(format!("delegation-{}-label", d.id))
+                                            .into(),
+                                        d.label.clone().into(),
+                                    )),
                             )
                             .child(
                                 Badge::new(
@@ -242,11 +253,14 @@ impl Delegations {
                             .flex_wrap()
                             .items_center()
                             .gap(px(8.0))
-                            .child(
-                                mono(12.0, ColorToken::FgMuted, theme)
-                                    .child(group_key_id(&d.signer_fingerprint)),
-                            )
-                            .child(text(12.0, ColorToken::FgMuted, theme).child(when)),
+                            .child(mono(12.0, ColorToken::FgMuted, theme).child(Text::new(
+                                SharedString::from(format!("delegation-{}-key", d.id)).into(),
+                                group_key_id(&d.signer_fingerprint).into(),
+                            )))
+                            .child(text(12.0, ColorToken::FgMuted, theme).child(Text::new(
+                                SharedString::from(format!("delegation-{}-when", d.id)).into(),
+                                when.into(),
+                            ))),
                     ),
             )
             .when(status == DelegationStatus::Active, |el| {
@@ -294,7 +308,11 @@ impl Delegations {
             .disabled(!ready)
             .error(self.error.clone())
             .theme(theme)
-            .child(div().pb(px(10.0)).child(Spans::new(&lede).styled(&theme)))
+            .child(
+                div()
+                    .pb(px(10.0))
+                    .child(Spans::new(&lede).text("delegation-revoke-lede", &theme)),
+            )
             .child(points(
                 vec![
                     (
@@ -402,10 +420,10 @@ impl Render for Delegations {
             .flex()
             .items_center()
             .gap(px(10.0))
-            .child(
-                text(12.5, ColorToken::FgMuted, theme)
-                    .child(m::settings_delegation_active_count(active as u64)),
-            )
+            .child(text(12.5, ColorToken::FgMuted, theme).child(Text::new(
+                "delegation-active-count".into(),
+                m::settings_delegation_active_count(active as u64).into(),
+            )))
             .when(can_add, |el| {
                 el.child(
                     Button::new("delegation-authorize")
@@ -429,14 +447,17 @@ impl Render for Delegations {
                 text(13.0, ColorToken::FgMuted, theme)
                     .px(px(16.0))
                     .py(px(12.0))
-                    .child(m::settings_delegation_card_lede(&email)),
+                    .child(Text::new(
+                        "delegation-lede".into(),
+                        m::settings_delegation_card_lede(&email).into(),
+                    )),
             );
         if let Some(note) = blocked.clone() {
             card = card.child(
                 div().px(px(12.0)).py(px(8.0)).child(
                     SettingsNote::new("delegation-blocked", IconName::CircleInfo)
                         .theme(theme)
-                        .child(note),
+                        .child(Text::new("note".into(), note.into())),
                 ),
             );
         }
@@ -461,7 +482,10 @@ impl Render for Delegations {
                 text(12.5, ColorToken::Danger700, theme)
                     .px(px(16.0))
                     .py(px(12.0))
-                    .child(m::store_delegations_load_failed()),
+                    .child(Text::new(
+                        "delegation-failed".into(),
+                        m::store_delegations_load_failed().into(),
+                    )),
             );
         }
         if !can_add {

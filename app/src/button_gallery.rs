@@ -1,11 +1,12 @@
 use gpui_kit::{
     AnyElement, App, Context, ElementId, IntoElement, ParentElement, Render, SharedString, Styled,
-    WeakEntity, Window, div, px,
+    WeakEntity, Window, div,
 };
 use thelemail_ui::button::{Button, Size, SplitButton, Variant};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::{ActiveTokens, Appearance, Theme};
 use thelemail_ui::tokens::{ColorToken, RADIUS_LG};
+use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, frame, section};
 use crate::language::Language;

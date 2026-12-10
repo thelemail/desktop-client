@@ -1,6 +1,6 @@
 use gpui_kit::{
     AnyElement, Context, IntoElement, ParentElement, Render, Styled, Subscription, Task, Window,
-    div, px,
+    div,
 };
 use thelemail_core::api::billing;
 use thelemail_core::register::checkout;
@@ -9,6 +9,7 @@ use thelemail_ui::auth::{AuthCard, HandoffCard};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::feedback::{Link, Status, Tone};
 use thelemail_ui::theme::{ActiveTokens, Theme};
+use thelemail_ui::zoom::px;
 
 use super::parts;
 use crate::settings::task;

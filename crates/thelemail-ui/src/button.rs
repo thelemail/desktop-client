@@ -1,13 +1,14 @@
 mod look;
 mod split;
 
+use crate::zoom::px;
 use std::rc::Rc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ClickEvent, Corners, ElementId, FocusHandle, FontWeight, Hsla,
     InteractiveElement, IntoElement, MouseButton, ParentElement, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement, Styled, Toggled, Window, div, px, relative,
+    StatefulInteractiveElement, Styled, Toggled, Window, div, relative,
 };
 
 use crate::a11y::A11yStateExt as _;
@@ -27,7 +28,6 @@ pub use split::SplitButton;
 
 const NUDGE: f32 = 1.0;
 const BUSY_RISE: f32 = 4.0;
-const RING_WIDTH: f32 = 2.0;
 const RING_OFFSET: f32 = 2.0;
 const LOCKED_OPACITY: f32 = 0.42;
 const COLOR: Spec = Spec::new(BASE, EASE);
@@ -365,6 +365,7 @@ impl Button {
 impl RenderOnce for Button {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
+        let ring_width = theme.ring();
         let metrics = self.size.metrics();
         let height = px(metrics.control.height);
         let radius = px(metrics.control.radius);
@@ -430,8 +431,10 @@ impl RenderOnce for Button {
         let ring = focused && window.last_input_was_keyboard();
 
         let label_for_a11y = self
-            .accessibility_label
+            .busy_label
             .clone()
+            .filter(|_| self.busy)
+            .or_else(|| self.accessibility_label.clone())
             .or_else(|| self.label.clone())
             .or_else(|| self.tooltip.clone());
 
@@ -482,7 +485,7 @@ impl RenderOnce for Button {
             );
 
         let corners = shape::pick(radius, self.corners);
-        let ring_corners = shape::pick(radius + px(RING_OFFSET + RING_WIDTH), self.corners);
+        let ring_corners = shape::pick(radius + px(RING_OFFSET + ring_width), self.corners);
         let ring_color = theme.color(ColorToken::FocusRing);
         let tooltip = self
             .locked
@@ -537,6 +540,10 @@ impl RenderOnce for Button {
             .when(locked, |el| el.opacity(LOCKED_OPACITY))
             .role(Role::Button)
             .when_some(label_for_a11y, |el, label| el.aria_label(label))
+            .when_some(self.shortcut.clone(), |el, keys| el.aria_keyshortcuts(keys))
+            .when_some(self.locked.clone(), |el, reason| {
+                el.aria_description(reason)
+            })
             .when_some(self.pressed, |el, pressed| {
                 el.aria_toggled(if pressed {
                     Toggled::True
@@ -577,16 +584,16 @@ impl RenderOnce for Button {
                 el.child(
                     div()
                         .absolute()
-                        .top(px(-(RING_OFFSET + RING_WIDTH + 1.0)))
-                        .left(px(-(RING_OFFSET + RING_WIDTH + 1.0)))
-                        .right(px(-(RING_OFFSET + RING_WIDTH + 1.0)))
-                        .bottom(px(-(RING_OFFSET + RING_WIDTH + 1.0)))
+                        .top(px(-(RING_OFFSET + ring_width + 1.0)))
+                        .left(px(-(RING_OFFSET + ring_width + 1.0)))
+                        .right(px(-(RING_OFFSET + ring_width + 1.0)))
+                        .bottom(px(-(RING_OFFSET + ring_width + 1.0)))
                         .corners(ring_corners)
-                        .border(px(RING_WIDTH))
+                        .border(px(ring_width))
                         .border_color(ring_color),
                 )
             });
         tooltip_attach(root, tip, Some(&tip_focus), hover, window, cx)
-            .a11y_state(self.busy, self.disabled)
+            .a11y_state(self.busy, self.disabled || locked)
     }
 }

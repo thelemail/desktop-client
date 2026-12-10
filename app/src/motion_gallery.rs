@@ -1,12 +1,13 @@
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
+use thelemail_ui::zoom::px;
 
 use gpui_kit::base::input::{InputEvent, InputState};
 use gpui_kit::base::{ReduceMotionPreference, set_reduce_motion_preference};
 use gpui_kit::{
     AnyElement, App, AppContext, Context, Div, ElementId, Entity, InteractiveElement, IntoElement,
     ParentElement, Render, SharedString, StatefulInteractiveElement, Styled, Subscription,
-    WeakEntity, Window, div, px,
+    WeakEntity, Window, div,
 };
 use thelemail_ui::field::TextField;
 use thelemail_ui::motion::{Look, Moving, NAMED, ROW_ARRIVE, SHIMMER_PERIOD, height_auto, unfold};

@@ -182,5 +182,16 @@
 	"desktop_chooser_manage": "Gerir",
 	"desktop_startup_opening": "A abrir o seu correio…",
 	"desktop_startup_checking": "A verificar a sua conta…",
-	"desktop_startup_slow": "Está a demorar mais do que o habitual. Verifique a sua ligação."
+	"desktop_startup_slow": "Está a demorar mais do que o habitual. Verifique a sua ligação.",
+	"desktop_a11y_check_met": "{label}: concluído",
+	"desktop_a11y_check_unmet": "{label}: ainda não",
+	"desktop_a11y_word_hidden": "Palavra {n}, oculta",
+	"desktop_a11y_word_shown": "Palavra {n}: {word}",
+	"desktop_a11y_step_current": "passo atual",
+	"desktop_a11y_time": "Hora",
+	"desktop_a11y_date": "Data",
+	"desktop_a11y_message_actions": "Ações da mensagem",
+	"desktop_menu_actual_size": "Tamanho real",
+	"desktop_menu_zoom_in": "Ampliar",
+	"desktop_menu_zoom_out": "Reduzir"
 }

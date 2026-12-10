@@ -1,9 +1,10 @@
 use std::time::Duration;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ClipboardItem, Context, IntoElement, ParentElement, SharedString, Styled,
-    Window, div, px, relative,
+    Text, Window, div, relative,
 };
 use thelemail_core::api::messages::ReportKind;
 use thelemail_core::api::{ApiError, ErrorCode};
@@ -589,7 +590,10 @@ fn headers_dialog(
             .theme(theme)
             .into_any_element(),
         Loaded::Ready(text) if text.is_empty() => prose(theme)
-            .child(m::mail_headers_missing())
+            .child(Text::new(
+                "reader-headers-missing".into(),
+                m::mail_headers_missing().into(),
+            ))
             .into_any_element(),
         Loaded::Ready(text) => div()
             .px(px(14.0))
@@ -600,7 +604,10 @@ fn headers_dialog(
             .text_size(px(12.0 * FONT_MONO.size_adjust))
             .line_height(relative(1.6))
             .text_color(theme.color(ColorToken::Fg))
-            .child(text.replace("\r\n", "\n"))
+            .child(Text::new(
+                "reader-headers-text".into(),
+                text.replace("\r\n", "\n").into(),
+            ))
             .into_any_element(),
     };
     let ready = matches!(h.state, Loaded::Ready(ref t) if !t.is_empty());
@@ -671,8 +678,11 @@ fn block_dialog(
     .child(
         prose(theme)
             .when(b.count > 0, |el| el.mb(px(PARAGRAPH_GAP)))
-            .child(Spans::new(&m::mail_block_body(&b.address)).styled(&theme))
-            .child(m::mail_block_unblock_hint()),
+            .child(Spans::new(&m::mail_block_body(&b.address)).text("body", &theme))
+            .child(Text::new(
+                "hint".into(),
+                m::mail_block_unblock_hint().into(),
+            )),
     )
     .when(b.count > 0, |d| {
         d.child(
@@ -712,7 +722,13 @@ fn report_dialog(
             .col_start(1)
             .row_start(1)
             .opacity(if kind == r.kind { 1.0 } else { 0.0 })
-            .child(copy)
+            .map(|el| {
+                if kind == r.kind {
+                    el.child(Text::new("hint".into(), copy.into()))
+                } else {
+                    el.child(copy)
+                }
+            })
     });
     let detail: String = if r.sender.is_empty() {
         m::desktop_report_headers_detail().into()
@@ -753,7 +769,7 @@ fn report_dialog(
     .busy(r.busy)
     .error(r.error.clone())
     .theme(theme)
-    .child(prose(theme).child(m::mail_report_body()))
+    .child(prose(theme).child(Text::new("body".into(), m::mail_report_body().into())))
     .child(
         Segmented::new(
             "reader-report-kind",
@@ -826,7 +842,7 @@ fn unsub_dialog(
         .disabled(no_identity)
         .error(u.error.clone())
         .theme(theme)
-        .child(prose(theme).child(Spans::new(&body).styled(&theme)))
+        .child(prose(theme).child(Spans::new(&body).text("body", &theme)))
         .on_confirm(act(this, |r, window, cx| r.confirm_unsubscribe(window, cx)))
         .on_close(close)
         .into_any_element()

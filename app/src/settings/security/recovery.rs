@@ -2,7 +2,7 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement,
-    Render, SharedString, Styled, Subscription, Window, div, px,
+    Render, SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::api::ApiError;
 use thelemail_core::api::me::Me;
@@ -23,6 +23,7 @@ use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
+use thelemail_ui::zoom::px;
 
 use super::codes::leave_confirm;
 use crate::recovery_page::{kit_bytes, setup_message};
@@ -85,12 +86,15 @@ pub fn card(
             .child(
                 SettingsRow::new("recovery-set")
                     .icon(IconName::ShieldCheck)
-                    .title(
+                    .title_content(
                         div()
                             .flex()
                             .items_center()
                             .gap(px(8.0))
-                            .child(m::settings_security_recovery_title())
+                            .child(Text::new(
+                                "title".into(),
+                                m::settings_security_recovery_title().into(),
+                            ))
                             .child(badge(m::settings_security_on(), BadgeTone::Success, theme)),
                     )
                     .description(m::settings_security_recovery_desc_set())
@@ -110,7 +114,7 @@ pub fn card(
             .child(
                 SettingsRow::new("recovery-unset")
                     .icon(IconName::LifeRing)
-                    .title(
+                    .title_content(
                         div()
                             .flex()
                             .flex_col()
@@ -120,14 +124,20 @@ pub fn card(
                                     .font_family(FONT_MONO.name)
                                     .text_size(px(10.5 * FONT_MONO.size_adjust))
                                     .text_color(theme.color(ColorToken::Warning700))
-                                    .child(m::settings_security_recovery_recommended()),
+                                    .child(Text::new(
+                                        "recommended".into(),
+                                        m::settings_security_recovery_recommended().into(),
+                                    )),
                             )
                             .child(
                                 div()
                                     .flex()
                                     .items_center()
                                     .gap(px(8.0))
-                                    .child(m::settings_security_recovery_title())
+                                    .child(Text::new(
+                                        "title".into(),
+                                        m::settings_security_recovery_title().into(),
+                                    ))
                                     .child(badge(
                                         m::settings_security_recovery_not_set(),
                                         BadgeTone::Warning,
@@ -437,7 +447,7 @@ impl RecoveryCeremony {
 
     fn why(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let this = cx.weak_entity();
-        let point = |icon: IconName, text: &'static str| {
+        let point = |id: &'static str, icon: IconName, text: &'static str| {
             div()
                 .flex()
                 .items_start()
@@ -449,14 +459,26 @@ impl RecoveryCeremony {
                             .color(theme.color(ColorToken::Pine700)),
                     ),
                 )
-                .child(div().flex_1().min_w_0().child(text))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .child(Text::new(id.into(), text.into())),
+                )
         };
         pane()
-            .child(Spans::new(&m::settings_ceremony_recovery_lede_zero_access()).styled(&theme))
-            .child(div().child(m::settings_ceremony_recovery_lede_spare_key()))
+            .child(
+                Spans::new(&m::settings_ceremony_recovery_lede_zero_access())
+                    .text("rc-lede-zero-access", &theme),
+            )
+            .child(div().child(Text::new(
+                "rc-lede-spare-key".into(),
+                m::settings_ceremony_recovery_lede_spare_key().into(),
+            )))
             .when(self.regenerating, |el| {
                 el.child(
-                    Spans::new(&m::settings_ceremony_recovery_lede_regenerate()).styled(&theme),
+                    Spans::new(&m::settings_ceremony_recovery_lede_regenerate())
+                        .text("rc-lede-regenerate", &theme),
                 )
             })
             .child(
@@ -465,14 +487,17 @@ impl RecoveryCeremony {
                     .flex_col()
                     .gap(px(8.0))
                     .child(point(
+                        "rc-point-offline",
                         IconName::ShieldCheck,
                         m::settings_ceremony_recovery_point_offline(),
                     ))
                     .child(point(
+                        "rc-point-gone",
                         IconName::TriangleExclamation,
                         m::settings_ceremony_recovery_point_gone(),
                     ))
                     .child(point(
+                        "rc-point-deed",
                         IconName::Lock,
                         m::settings_ceremony_recovery_point_deed(),
                     )),
@@ -539,13 +564,19 @@ impl RecoveryCeremony {
                 .child(
                     div()
                         .text_color(theme.color(ColorToken::FgMuted))
-                        .child(m::settings_ceremony_recovery_reveal_sub()),
+                        .child(Text::new(
+                            "rc-reveal-sub".into(),
+                            m::settings_ceremony_recovery_reveal_sub().into(),
+                        )),
                 )
         });
         let copy = this.clone();
         let download = this.clone();
         pane()
-            .child(Spans::new(&m::settings_ceremony_recovery_instruct_write()).styled(&theme))
+            .child(
+                Spans::new(&m::settings_ceremony_recovery_instruct_write())
+                    .text("rc-instruct-write", &theme),
+            )
             .child(div().relative().child(grid).children(cover))
             .child(
                 div()
@@ -643,7 +674,10 @@ impl RecoveryCeremony {
                     }))
             });
         pane()
-            .child(div().child(m::settings_ceremony_recovery_instruct_confirm()))
+            .child(div().child(Text::new(
+                "rc-instruct-confirm".into(),
+                m::settings_ceremony_recovery_instruct_confirm().into(),
+            )))
             .child(div().flex().flex_col().gap(px(10.0)).children(rows))
             .child(
                 div().child(
@@ -792,7 +826,10 @@ impl Render for RecoveryCeremony {
                             .size(15.0)
                             .color(theme.color(ColorToken::FgMuted)),
                     )
-                    .child(m::settings_ceremony_recovery_done_reminder()),
+                    .child(Text::new(
+                        "rc-done-reminder".into(),
+                        m::settings_ceremony_recovery_done_reminder().into(),
+                    )),
             )
             .into_any_element(),
         };

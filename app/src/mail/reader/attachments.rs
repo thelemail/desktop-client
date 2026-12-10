@@ -1,22 +1,24 @@
 use std::path::PathBuf;
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, Context, ElementId, InteractiveElement, IntoElement, ParentElement,
-    SharedString, StatefulInteractiveElement, Styled, Window, div, px,
+    AnyElement, App, Context, ElementId, InteractiveElement, IntoElement, ParentElement, Role,
+    SharedString, StatefulInteractiveElement, Styled, Text, Window, div,
 };
 use thelemail_core::api::messages::AttachmentDetail;
 use thelemail_core::attachments::kind::{self, FileKind};
 use thelemail_core::attachments::{self as att, AttError, Item};
 use thelemail_core::shell;
 use thelemail_i18n::m;
+use thelemail_ui::a11y::{KeyRingExt as _, keyed_focus};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Tip, Toast, Toasts, Tooltipped as _};
 use thelemail_ui::skeleton::Skeleton;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD, RADIUS_XS};
 
 use super::{BodyState, Reader};
 use crate::secure;
@@ -565,6 +567,7 @@ fn card(
     let (icon_bg, icon_fg) = kind_colors(file_kind, &theme);
     let ready = row.state == RowState::Ready;
     let previewable = row.previewable();
+    let preview_focus = keyed_focus(eid("reader-att-focus", &key), window, cx);
     let icon = if ready {
         kind_icon(file_kind)
     } else {
@@ -595,12 +598,12 @@ fn card(
             .child(
                 sans(13.0)
                     .text_color(c(ColorToken::Danger700))
-                    .child(error_text(err)),
+                    .child(Text::new("error".into(), error_text(err).into())),
             )
             .child(
                 mono(11.0)
                     .text_color(c(ColorToken::FgMuted))
-                    .child(size_text(row.item.size())),
+                    .child(Text::new("size".into(), size_text(row.item.size()).into())),
             ),
         RowState::Ready => div()
             .flex()
@@ -609,22 +612,38 @@ fn card(
             .min_w_0()
             .child(
                 sans(13.0)
+                    .id(eid("reader-att-name", &key))
                     .min_w_0()
                     .overflow_hidden()
                     .whitespace_nowrap()
                     .text_ellipsis()
                     .text_color(c(ColorToken::FgStrong))
                     .when(previewable, |el| {
-                        el.group_hover(group.clone(), |s| {
-                            s.text_color(c(ColorToken::Pine700)).underline()
-                        })
+                        let (this, message, id) =
+                            (this.clone(), message_id.to_owned(), row.item.id.clone());
+                        el.role(Role::Link)
+                            .aria_label(name.clone())
+                            .aria_description(m::mail_preview_open())
+                            .track_focus(&preview_focus.clone().tab_index(0))
+                            .key_ring(RADIUS_XS, &theme)
+                            .group_hover(group.clone(), |s| {
+                                s.text_color(c(ColorToken::Pine700)).underline()
+                            })
+                            .on_click(move |_, window, cx| {
+                                cx.stop_propagation();
+                                this.update(cx, |r, cx| r.open_viewer(&message, &id, window, cx))
+                                    .ok();
+                            })
                     })
-                    .child(name.clone()),
+                    .when(previewable, |el| el.child(name.clone()))
+                    .when(!previewable, |el| {
+                        el.child(Text::new("name".into(), name.clone().into()))
+                    }),
             )
             .child(
                 mono(11.0)
                     .text_color(c(ColorToken::FgMuted))
-                    .child(size_text(row.item.size())),
+                    .child(Text::new("size".into(), size_text(row.item.size()).into())),
             ),
     };
     let actions = match row.state {
@@ -694,6 +713,8 @@ fn card(
     };
     div()
         .id(eid("reader-att", &key))
+        .role(Role::Group)
+        .aria_label(name.clone())
         .group(group)
         .flex()
         .items_center()

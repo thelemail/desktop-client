@@ -2,7 +2,7 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, EventEmitter, FontWeight, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, Window, div, px,
+    ParentElement, Render, SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::addresses::manage::{
     self, AddressView, AliasCreated, AliasDomain, AliasError, AliasStep, Person,
@@ -19,6 +19,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, RADIUS_MD};
+use thelemail_ui::zoom::px;
 
 use super::{current, mono, text};
 use crate::services::Services;
@@ -461,11 +462,18 @@ impl AliasCeremony {
         } else {
             m::settings_ceremony_alias_lede_own_domain().to_owned()
         };
-        let mut body = pane().child(Self::lede(div().child(lede).into_any_element()));
+        let mut body = pane().child(Self::lede(
+            div()
+                .child(Text::new("alias-lede".into(), lede.into()))
+                .into_any_element(),
+        ));
         if plan.options.is_empty() {
             let need = m::settings_ceremony_alias_need_domain();
             return body
-                .child(Self::warn(Spans::new(&need).styled(&theme), theme))
+                .child(Self::warn(
+                    Spans::new(&need).text("alias-need-domain", &theme),
+                    theme,
+                ))
                 .into_any_element();
         }
         let local = self.local.read(cx).value().to_string();
@@ -481,10 +489,10 @@ impl AliasCeremony {
                             .label(m::settings_ceremony_alias_display_name())
                             .theme(theme),
                     )
-                    .child(
-                        text(12.0, ColorToken::FgMuted, theme)
-                            .child(m::settings_ceremony_alias_display_name_hint()),
-                    ),
+                    .child(text(12.0, ColorToken::FgMuted, theme).child(Text::new(
+                        "alias-name-hint".into(),
+                        m::settings_ceremony_alias_display_name_hint().into(),
+                    ))),
             )
             .child(
                 div()
@@ -523,10 +531,10 @@ impl AliasCeremony {
                 .as_ref()
                 .map(|d| d.name().to_owned())
                 .unwrap_or_default();
-            body = body.child(
-                text(12.0, ColorToken::FgMuted, theme)
-                    .child(m::settings_ceremony_alias_shared_domain_hint(&domain)),
-            );
+            body = body.child(text(12.0, ColorToken::FgMuted, theme).child(Text::new(
+                "alias-shared-domain-hint".into(),
+                m::settings_ceremony_alias_shared_domain_hint(&domain).into(),
+            )));
         } else {
             let this = cx.weak_entity();
             body = body.child(
@@ -571,18 +579,21 @@ impl AliasCeremony {
                 .py(px(10.0))
                 .rounded(px(RADIUS_MD))
                 .bg(theme.color(ColorToken::BgSunken))
-                .child(
-                    text(12.0, ColorToken::FgFaint, theme)
-                        .child(m::settings_ceremony_alias_preview()),
-                )
+                .child(text(12.0, ColorToken::FgFaint, theme).child(Text::new(
+                    "alias-preview-label".into(),
+                    m::settings_ceremony_alias_preview().into(),
+                )))
                 .when(!name.is_empty(), |el| {
                     el.child(
                         text(13.0, ColorToken::FgStrong, theme)
                             .font_weight(FontWeight::SEMIBOLD)
-                            .child(name),
+                            .child(Text::new("alias-preview-name".into(), name.into())),
                     )
                 })
-                .child(mono(12.5, ColorToken::Fg, theme).child(format!("<{}>", plan.full))),
+                .child(mono(12.5, ColorToken::Fg, theme).child(Text::new(
+                    "alias-preview-address".into(),
+                    format!("<{}>", plan.full).into(),
+                ))),
         )
         .into_any_element()
     }
@@ -676,10 +687,13 @@ impl AliasCeremony {
                 let names: Vec<String> = plan.removing.iter().map(name_of).collect();
                 parts.push(m::settings_ceremony_alias_rekey_removing(names.join(", ")));
             }
-            Self::warn(parts.join(" "), theme)
+            Self::warn(
+                Text::new("alias-rekey".into(), parts.join(" ").into()),
+                theme,
+            )
         });
         pane()
-            .child(div().child(Spans::new(&lede).styled(&theme)))
+            .child(Spans::new(&lede).text("alias-people-lede", &theme))
             .child(list)
             .children(rekey)
             .children(
@@ -687,11 +701,10 @@ impl AliasCeremony {
                     .clone()
                     .map(|e| error_line("alias-error", e, theme)),
             )
-            .children(
-                self.progress
-                    .clone()
-                    .map(|p| text(12.5, ColorToken::FgMuted, theme).child(format!("{p}…"))),
-            )
+            .children(self.progress.clone().map(|p| {
+                text(12.5, ColorToken::FgMuted, theme)
+                    .child(Text::new("alias-progress".into(), format!("{p}…").into()))
+            }))
             .into_any_element()
     }
 
@@ -718,13 +731,19 @@ impl AliasCeremony {
                     .py(px(6.0))
                     .rounded_full()
                     .bg(theme.color(ColorToken::BgSunken))
-                    .child(mono(13.0, ColorToken::FgStrong, theme).child(plan.full.clone())),
+                    .child(mono(13.0, ColorToken::FgStrong, theme).child(Text::new(
+                        "alias-done-address".into(),
+                        plan.full.clone().into(),
+                    ))),
             )
             .when(classic, |el| {
                 el.child(
                     text(12.0, ColorToken::FgMuted, theme)
                         .max_w(px(400.0))
-                        .child(m::settings_ceremony_alias_done_classic()),
+                        .child(Text::new(
+                            "alias-done-classic".into(),
+                            m::settings_ceremony_alias_done_classic().into(),
+                        )),
                 )
             })
             .into_any_element()
@@ -828,10 +847,10 @@ impl Render for AliasCeremony {
             let _ = close.update(cx, |this, cx| this.close(cx));
         });
         let Some(plan) = self.plan(cx) else {
-            return dialog.child(
-                text(13.0, ColorToken::FgMuted, theme)
-                    .child(m::settings_ceremony_alias_loading_domains()),
-            );
+            return dialog.child(text(13.0, ColorToken::FgMuted, theme).child(Text::new(
+                "alias-loading-domains".into(),
+                m::settings_ceremony_alias_loading_domains().into(),
+            )));
         };
         let body = if self.step == self.done_step() {
             self.done_view(&plan, theme)

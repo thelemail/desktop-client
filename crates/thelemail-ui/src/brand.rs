@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use gpui_kit::{
     App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement, RenderOnce, Role,
-    SharedString, StatefulInteractiveElement, Styled, Window, div, px, svg,
+    SharedString, StatefulInteractiveElement, Styled, Window, div, svg,
 };
 
 use crate::theme::{ActiveTokens, Appearance, Theme};

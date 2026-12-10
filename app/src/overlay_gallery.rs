@@ -1,10 +1,11 @@
 use std::time::Duration;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::base::{ReduceMotionPreference, set_reduce_motion_preference};
 use gpui_kit::{
     AnyElement, App, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
     ParentElement, Render, Role, SharedString, StatefulInteractiveElement, Styled, Subscription,
-    WeakEntity, Window, div, px,
+    WeakEntity, Window, div,
 };
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::IconName;

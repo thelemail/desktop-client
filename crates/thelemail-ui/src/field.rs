@@ -4,12 +4,13 @@ mod recipients;
 mod search;
 mod select;
 
+use crate::zoom::px;
 use gpui_kit::component::input::{Input, InputContentType, InputState, Textarea, TextareaState};
 use gpui_kit::component::{Sizable as _, Size as KitSize};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Corners, Div, ElementId, Entity, Focusable as _, Hsla, InteractiveElement,
-    IntoElement, ParentElement, RenderOnce, Role, SharedString, Styled, Window, div, px, relative,
+    IntoElement, ParentElement, RenderOnce, Role, SharedString, Styled, Window, div, relative,
 };
 
 use crate::motion::{BASE, EASE, Spec, ease_color};
@@ -28,7 +29,6 @@ pub use search::SearchField;
 pub use select::{Select, SelectChanged, SelectOption};
 
 const BORDER: f32 = 1.0;
-const RING_WIDTH: f32 = 2.0;
 const RING_OFFSET: f32 = 1.0;
 const LINE_HEIGHT: f32 = 1.3;
 const TEXTAREA_LINE_HEIGHT: f32 = 1.5;
@@ -108,11 +108,7 @@ pub fn frame_look(flags: FieldFlags) -> FrameLook {
         (false, true) => ColorToken::SurfaceMuted,
         (false, false) => ColorToken::Surface,
     };
-    let rest = if flags.search {
-        ColorToken::BorderSoft
-    } else {
-        ColorToken::BorderControl
-    };
+    let rest = ColorToken::BorderControl;
     let (border, ring) = match (flags.invalid, flags.focused) {
         (true, true) => (ColorToken::Danger500, Some(ColorToken::Danger500)),
         (true, false) => (ColorToken::Danger500, None),
@@ -155,7 +151,8 @@ impl Frame {
         };
         let ring = self.ink("ring", ring_target, window, cx);
         let radius = px(self.radius);
-        let reach = BORDER + RING_OFFSET + RING_WIDTH;
+        let ring_width = self.theme.ring();
+        let reach = BORDER + RING_OFFSET + ring_width;
         div()
             .relative()
             .flex()
@@ -174,8 +171,8 @@ impl Frame {
                     .left(px(-reach))
                     .right(px(-reach))
                     .bottom(px(-reach))
-                    .rounded(radius + px(RING_OFFSET + RING_WIDTH))
-                    .border(px(RING_WIDTH))
+                    .rounded(radius + px(RING_OFFSET + ring_width))
+                    .border(px(ring_width))
                     .border_color(ring),
             )
     }
@@ -569,13 +566,13 @@ mod tests {
     }
 
     #[test]
-    fn search_is_grey_and_soft_until_focused() {
+    fn search_is_grey_until_focused() {
         let rest = frame_look(FieldFlags {
             search: true,
             ..FieldFlags::default()
         });
         assert_eq!(rest.bg, ColorToken::SurfaceMuted);
-        assert_eq!(rest.border, ColorToken::BorderSoft);
+        assert_eq!(rest.border, ColorToken::BorderControl);
         let focused = frame_look(FieldFlags {
             search: true,
             focused: true,

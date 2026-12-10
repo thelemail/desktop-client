@@ -1,9 +1,10 @@
 use std::time::Instant;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, FontWeight, IntoElement, ParentElement,
-    Render, SharedString, Styled, Task, Window, div, px, relative,
+    Render, SharedString, Styled, Task, Text, Window, div, relative,
 };
 use thelemail_core::recovery::kit::{self, KitInput, KitText};
 use thelemail_core::recovery::{self, Setup, SetupError};
@@ -388,9 +389,15 @@ impl RecoveryPage {
             .font_family(FONT_MONO.name)
             .text_size(px(META_FONT * FONT_MONO.size_adjust))
             .text_color(theme.color(ColorToken::FgMuted))
-            .child(SharedString::from(self.email.clone()))
+            .child(Text::new(
+                "email".into(),
+                SharedString::from(self.email.clone()),
+            ))
             .child("·")
-            .child(m::recovery_start_phrase_meta());
+            .child(Text::new(
+                "meta".into(),
+                m::recovery_start_phrase_meta().into(),
+            ));
         let cover = (!self.revealed).then(|| self.cover(&theme, cx));
         let panel = div()
             .relative()
@@ -441,11 +448,10 @@ impl RecoveryPage {
             .lede(m::auth_s_recovery_sentence())
             .theme(theme)
             .child(panel)
-            .child(
-                Fine::new()
-                    .theme(theme)
-                    .child(m::recovery_start_phrase_note()),
-            )
+            .child(Fine::new().theme(theme).child(Text::new(
+                "note".into(),
+                m::recovery_start_phrase_note().into(),
+            )))
             .child(
                 div()
                     .flex()
@@ -458,7 +464,7 @@ impl RecoveryPage {
                             .text_size(px(13.0 * FONT_SANS.size_adjust))
                             .line_height(relative(1.3))
                             .text_color(theme.color(ColorToken::Fg))
-                            .child(m::auth_s_recovery_keep()),
+                            .child(Text::new("keep".into(), m::auth_s_recovery_keep().into())),
                     )
                     .children(options),
             )
@@ -496,12 +502,10 @@ impl RecoveryPage {
                         finish.update(cx, |this, cx| this.finish(window, cx)).ok();
                     }),
             )
-            .child(
-                Fine::new()
-                    .center()
-                    .theme(theme)
-                    .child(m::recovery_start_footer()),
-            )
+            .child(Fine::new().center().theme(theme).child(Text::new(
+                "footer".into(),
+                m::recovery_start_footer().into(),
+            )))
             .into_any_element()
     }
 

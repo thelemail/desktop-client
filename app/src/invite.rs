@@ -1,10 +1,11 @@
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, FontWeight, IntoElement, ParentElement,
-    Render, SharedString, Styled, Subscription, Task, Window, div, px, relative,
+    Render, SharedString, Styled, Subscription, Task, Text, Window, div, relative,
 };
 use thelemail_core::api::workspaces::{self, InviteKind, InvitePreview};
 use thelemail_core::api::{ApiError, ErrorCode};
@@ -541,7 +542,10 @@ fn inviter_row(preview: &InvitePreview, theme: Theme) -> impl IntoElement {
                         .text_size(px(ROW_FONT * FONT_SANS.size_adjust))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(theme.color(ColorToken::FgStrong))
-                        .child(m::auth_invite_invited_you(&inviter)),
+                        .child(Text::new(
+                            "invited-you".into(),
+                            m::auth_invite_invited_you(&inviter).into(),
+                        )),
                 )
                 .child(
                     div()
@@ -549,7 +553,7 @@ fn inviter_row(preview: &InvitePreview, theme: Theme) -> impl IntoElement {
                         .text_color(theme.color(ColorToken::FgMuted))
                         .child(
                             Spans::new(&m::auth_invite_to_join(&preview.workspace_name))
-                                .styled(&theme),
+                                .text("to-join", &theme),
                         ),
                 ),
         )
@@ -564,7 +568,13 @@ fn inviter_name(preview: &InvitePreview) -> String {
     }
 }
 
-fn term(icon: IconName, text: String, caveat: bool, theme: Theme) -> impl IntoElement {
+fn term(
+    index: usize,
+    icon: IconName,
+    text: String,
+    caveat: bool,
+    theme: Theme,
+) -> impl IntoElement {
     let (fg, tint) = if caveat {
         (ColorToken::FgMuted, ColorToken::FgFaint)
     } else {
@@ -584,7 +594,12 @@ fn term(icon: IconName, text: String, caveat: bool, theme: Theme) -> impl IntoEl
                 .mt(px(2.0))
                 .child(Icon::hidden(icon).size(TERM_ICON).color(tint)),
         )
-        .child(div().flex_1().min_w_0().child(text))
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .child(Text::new(("term", index).into(), text.into())),
+        )
 }
 
 impl InvitePage {
@@ -669,30 +684,35 @@ impl InvitePage {
                             .border_t_1()
                             .border_color(theme.color(ColorToken::Border))
                             .child(term(
+                                0,
                                 IconName::Inbox,
                                 m::auth_family_invite_term_keep(&email),
                                 false,
                                 theme,
                             ))
                             .child(term(
+                                1,
                                 IconName::CalendarDays,
                                 m::auth_family_invite_term_calendar().to_owned(),
                                 false,
                                 theme,
                             ))
                             .child(term(
+                                2,
                                 IconName::Wallet,
                                 m::auth_family_invite_term_free().to_owned(),
                                 false,
                                 theme,
                             ))
                             .child(term(
+                                3,
                                 IconName::User,
                                 m::auth_family_invite_term_privacy(&inviter),
                                 true,
                                 theme,
                             ))
                             .child(term(
+                                4,
                                 IconName::ArrowRightFromBracket,
                                 m::auth_family_invite_term_dissolve().to_owned(),
                                 true,
@@ -704,7 +724,7 @@ impl InvitePage {
                         error.is_some(),
                         Note::error("invite-join-error-note")
                             .theme(theme)
-                            .child(error.unwrap_or_default()),
+                            .child(Text::new("text".into(), error.unwrap_or_default())),
                         window,
                         cx,
                     ))
@@ -817,7 +837,10 @@ impl InvitePage {
                     .size(13.0)
                     .color(ColorToken::FgMuted),
             )
-            .child(m::auth_invite_set_by_admin());
+            .child(Text::new(
+                "set-by-admin".into(),
+                m::auth_invite_set_by_admin().into(),
+            ));
         let email_box = div()
             .flex()
             .items_center()
@@ -830,7 +853,7 @@ impl InvitePage {
             .font_family(thelemail_ui::tokens::FONT_MONO.name)
             .text_size(px(14.0))
             .text_color(theme.color(ColorToken::Fg))
-            .child(email_state);
+            .child(Text::new("invitee-email".into(), email_state.into()));
         let next = this.clone();
         let sign_in = this.clone();
         let ready = self.name_ready(cx);
@@ -846,8 +869,14 @@ impl InvitePage {
                             .flex()
                             .flex_col()
                             .gap(px(2.0))
-                            .child(Spans::new(&m::auth_invite_signed_in_as(&email)).styled(&theme))
-                            .child(m::auth_invite_add_alongside()),
+                            .child(
+                                Spans::new(&m::auth_invite_signed_in_as(&email))
+                                    .text("signed-in-as", &theme),
+                            )
+                            .child(Text::new(
+                                "alongside".into(),
+                                m::auth_invite_add_alongside().into(),
+                            )),
                     ),
                 )
             })
@@ -863,7 +892,10 @@ impl InvitePage {
                             .theme(theme)
                             .control(email_box),
                     )
-                    .child(Fine::new().theme(theme).child(m::auth_invite_email_hint())),
+                    .child(Fine::new().theme(theme).child(Text::new(
+                        "email-hint".into(),
+                        m::auth_invite_email_hint().into(),
+                    ))),
             )
             .child(
                 div()
@@ -880,7 +912,10 @@ impl InvitePage {
                                     .theme(theme),
                             ),
                     )
-                    .child(Fine::new().theme(theme).child(m::auth_invite_name_hint())),
+                    .child(Fine::new().theme(theme).child(Text::new(
+                        "name-hint".into(),
+                        m::auth_invite_name_hint().into(),
+                    ))),
             )
             .child(
                 Button::new("invite-account-next")
@@ -964,7 +999,7 @@ impl InvitePage {
             .eyebrow(m::auth_step_of(2, 2))
             .lede_content(
                 Spans::new(&m::auth_register_password_securing(&preview.invitee_email))
-                    .styled(&theme),
+                    .text("lede", &theme),
             )
             .theme(theme)
             .child(StepPills::new("invite-pills", 3, 1).theme(theme))
@@ -1056,7 +1091,7 @@ impl InvitePage {
         AuthCard::new("invite-working", m::auth_invite_setting_up())
             .lede_content(
                 Spans::new(&m::auth_register_password_securing(&preview.invitee_email))
-                    .styled(&theme),
+                    .text("lede", &theme),
             )
             .theme(theme)
             .child(
@@ -1065,7 +1100,11 @@ impl InvitePage {
                     .theme(theme),
             )
             .child(WorkSteps::new("invite-work", lines, self.stage).theme(theme))
-            .child(Fine::new().theme(theme).child(m::auth_s_work_note()))
+            .child(
+                Fine::new()
+                    .theme(theme)
+                    .child(Text::new("work-note".into(), m::auth_s_work_note().into())),
+            )
             .into_any_element()
     }
 
@@ -1089,7 +1128,7 @@ impl InvitePage {
                     .font_family(thelemail_ui::tokens::FONT_MONO.name)
                     .text_size(px(14.0))
                     .text_color(theme.color(ColorToken::Fg))
-                    .child(email.clone()),
+                    .child(Text::new("email".into(), email.clone().into())),
             )
             .child(
                 Button::new("invite-enter")

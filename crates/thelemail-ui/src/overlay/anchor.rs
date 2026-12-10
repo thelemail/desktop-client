@@ -1,10 +1,11 @@
+use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui_kit::base::{Align, Placement, Positioner};
 use gpui_kit::{
     Anchor, AnyElement, App, Bounds, ElementId, IntoElement, ParentElement, Pixels, Point, Styled,
-    Window, canvas, deferred, div, px,
+    Window, canvas, deferred, div,
 };
 
 use super::layer::{self, Clearance, Layer, clear_of};

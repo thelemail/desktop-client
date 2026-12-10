@@ -1,13 +1,14 @@
 use gpui_kit::component::input::{InputEvent, InputState, TextareaState};
 use gpui_kit::{
     AnyElement, AppContext, Context, Entity, IntoElement, ParentElement, Render, SharedString,
-    Styled, Subscription, Window, div, px,
+    Styled, Subscription, Window, div,
 };
 use thelemail_ui::feedback::{Fine, Link, Note, Status, Tone};
 use thelemail_ui::field::{
     FieldLabel, FieldSize, PasswordField, Select, SelectChanged, SelectOption, TextArea, TextField,
 };
 use thelemail_ui::theme::{ActiveTokens, Theme};
+use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, frame_in, section};
 use crate::language::Language;

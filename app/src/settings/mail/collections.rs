@@ -1,10 +1,11 @@
 use std::collections::HashSet;
 use std::future::Future;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Entity, FontWeight, IntoElement, ParentElement,
-    Render, SharedString, Styled, Subscription, Window, div, px,
+    AnyElement, App, AppContext as _, Context, ElementId, Entity, FontWeight, IntoElement,
+    ParentElement, Render, SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::api::collections::CollectionKind;
 use thelemail_core::collections::ops::{self, CollectionError, Edit};
@@ -329,7 +330,10 @@ impl Collections {
                                     } else {
                                         ColorToken::FgStrong
                                     }))
-                                    .child(name),
+                                    .child(Text::new(
+                                        ElementId::Name(format!("{key}-name").into()),
+                                        name.into(),
+                                    )),
                             )
                             .when(node.favorite, |el| {
                                 el.child(
@@ -352,7 +356,10 @@ impl Collections {
                                 .font_family(FONT_SANS.name)
                                 .text_size(px(12.0 * FONT_SANS.size_adjust))
                                 .text_color(theme.color(ColorToken::FgMuted))
-                                .child(entry.path.clone()),
+                                .child(Text::new(
+                                    ElementId::Name(format!("{key}-path").into()),
+                                    entry.path.clone().into(),
+                                )),
                         )
                     }),
             )
@@ -420,11 +427,15 @@ impl Collections {
                 .font_family(FONT_SANS.name)
                 .text_size(px(12.5 * FONT_SANS.size_adjust))
                 .text_color(theme.color(ColorToken::FgMuted))
-                .child(if label {
-                    m::settings_collections_label_count(count)
-                } else {
-                    m::settings_collections_folder_count(count)
-                }),
+                .child(Text::new(
+                    ElementId::Name(format!("settings-{slug}-count").into()),
+                    if label {
+                        m::settings_collections_label_count(count)
+                    } else {
+                        m::settings_collections_folder_count(count)
+                    }
+                    .into(),
+                )),
         );
         if all.is_empty() {
             card = card.child(
@@ -638,7 +649,10 @@ impl Render for Collections {
             cards.push(
                 SettingsNote::new("settings-collections-locked", IconName::Lock)
                     .theme(theme)
-                    .child(m::settings_collections_locked_note())
+                    .child(Text::new(
+                        "settings-collections-locked-text".into(),
+                        m::settings_collections_locked_note().into(),
+                    ))
                     .into_any_element(),
             );
         }

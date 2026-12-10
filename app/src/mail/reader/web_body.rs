@@ -1,21 +1,26 @@
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
+use thelemail_ui::zoom::px;
 
+use gpui_kit::accesskit;
 use gpui_kit::{
-    AnyElement, Bounds, Context, ElementId, ImageSource, IntoElement, ParentElement, Pixels,
-    RenderImage, Styled, Task, Window, canvas, div, img, px,
+    AnyElement, Bounds, Context, ElementId, ImageSource, InteractiveElement, IntoElement,
+    ParentElement, Pixels, RenderImage, StatefulInteractiveElement, Styled, Task, Window, canvas,
+    div, img,
 };
 #[cfg(target_os = "macos")]
 use smallvec::SmallVec;
 #[cfg(target_os = "macos")]
+use thelemail_body::{Body, OutlineNode, OutlineRole};
 use thelemail_render::CSP;
 use thelemail_render::{Theme as DocTheme, with_theme};
 use thelemail_ui::overlay;
 use thelemail_ui::theme::Theme;
 
 use super::Reader;
+use super::blitz_body::a11y_node;
 use super::surface::{SurfaceKey, doc_theme};
 
 #[cfg(target_os = "macos")]
@@ -42,6 +47,8 @@ impl Geometry {
     }
 }
 
+const OUTLINE_STEP: f32 = 8.0;
+
 pub struct WebSlot {
     src: Arc<String>,
     height: Option<f32>,
@@ -49,6 +56,9 @@ pub struct WebSlot {
     theme: Option<DocTheme>,
     snapshot: Option<(Arc<RenderImage>, f32, f32)>,
     geometry: Rc<Cell<Geometry>>,
+    outline: Rc<Vec<OutlineNode>>,
+    outline_width: f32,
+    outline_job: u64,
 }
 
 impl WebSlot {
@@ -60,6 +70,9 @@ impl WebSlot {
             theme: None,
             snapshot: None,
             geometry: Rc::new(Cell::new(Geometry::default())),
+            outline: Rc::new(Vec::new()),
+            outline_width: 0.0,
+            outline_job: 0,
         }
     }
 
@@ -111,6 +124,7 @@ pub struct WebHost {
     #[cfg(target_os = "macos")]
     hover_busy: bool,
     snapshot_busy: bool,
+    zoom: f32,
     settled: Option<(Bounds<Pixels>, std::time::Instant)>,
     snapped: Option<Bounds<Pixels>>,
     #[cfg(target_os = "macos")]
@@ -269,6 +283,7 @@ impl WebHost {
             covered: false,
             hover_busy: false,
             snapshot_busy: false,
+            zoom: 1.0,
             settled: None,
             snapped: None,
             _monitor: monitor,
@@ -437,7 +452,11 @@ fn take_snapshot(reader: &mut Reader, window: &mut Window, cx: &mut Context<Read
                     host.snapshot_busy = false;
                 }
                 if let (Some(slot), Some(image)) = (reader.web_slot(&key), image)
-                    && let Some((old, _, _)) = slot.snapshot.replace((image, top, height))
+                    && let Some((old, _, _)) = slot.snapshot.replace((
+                        image,
+                        top / thelemail_ui::zoom::factor(),
+                        height / thelemail_ui::zoom::factor(),
+                    ))
                 {
                     reader.retired.push(old);
                 }
@@ -469,6 +488,8 @@ fn pointer(
                 return;
             }
             host.hover_busy = true;
+            let zoom = f64::from(host.zoom);
+            let (x, y) = (x / zoom, y / zoom);
             let script = format!(
                 "(function(){{var e=document.elementFromPoint({x},{y});var a=e&&e.closest('a[href],area[href]');return a?a.getAttribute('href'):'';}})()"
             );
@@ -516,6 +537,30 @@ pub fn sync(
     let stale = slot.theme != Some(wanted) || (slot.width - width).abs() >= 0.5;
     slot.theme = Some(wanted);
     slot.width = width;
+    let css = width / thelemail_ui::zoom::factor();
+    if width > 1.0 && (slot.outline_width - css).abs() >= OUTLINE_STEP {
+        slot.outline_width = css;
+        slot.outline_job += 1;
+        let job = slot.outline_job;
+        let src = slot.src.as_ref().clone();
+        let key = key.clone();
+        let open = Body::open(src, wanted, css, 1.0);
+        cx.spawn(async move |this, cx| {
+            let Some((body, _)) = open.await else {
+                return;
+            };
+            let outline = body.outline().await;
+            let _ = this.update(cx, |reader, cx| {
+                if let Some(slot) = reader.web_slot(&key)
+                    && slot.outline_job == job
+                {
+                    slot.outline = Rc::new(outline);
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
     if !stale {
         return;
     }
@@ -616,6 +661,17 @@ pub fn frame(reader: &mut Reader, theme: Theme, window: &mut Window, cx: &mut Co
             host.load(&target, html);
         }
     }
+    let zoom = thelemail_ui::zoom::factor();
+    if let Some(host) = reader.web.as_mut()
+        && (host.zoom - zoom).abs() > f32::EPSILON
+    {
+        host.zoom = zoom;
+        let _ = host._view.raw().zoom(f64::from(zoom));
+        host.measuring = false;
+        if host.loaded {
+            measure(reader, window, cx);
+        }
+    }
     let covered = overlay::covered(window, cx);
     if let Some(host) = reader.web.as_mut()
         && host.covered != covered
@@ -682,11 +738,39 @@ pub fn element(
     let height = slot.height;
     let geometry = slot.geometry.clone();
     let snapshot = slot.snapshot.clone();
+    let outline = slot.outline.clone();
     let entity = cx.entity().downgrade();
     let surface_id = ElementId::Name(format!("web-{}", key.element_name()).into());
     let tracker = overlay::native_surface(surface_id, window, cx);
     let key = key.clone();
-    let mut root = div().relative().w_full();
+    let links: Rc<RefCell<Vec<(accesskit::NodeId, String)>>> = Rc::default();
+    let found = links.clone();
+    let follow = entity.clone();
+    let a11y_geometry = geometry.clone();
+    let device = window.scale_factor();
+    let mut root = div()
+        .id(ElementId::Name(
+            format!("web-doc-{}", key.element_name()).into(),
+        ))
+        .role(accesskit::Role::Document)
+        .a11y_synthetic_children(move |builder| {
+            let origin = a11y_geometry.get().bounds.origin;
+            let mut found = found.borrow_mut();
+            found.clear();
+            let mut index = 0usize;
+            for node in outline.iter() {
+                for node in std::iter::once(node).chain(node.children.iter()) {
+                    let id = builder.synthetic_node_id(index);
+                    builder.push_child(id, a11y_node(node, origin, device));
+                    if let OutlineRole::Link(href) = &node.role {
+                        found.push((id, href.to_string()));
+                    }
+                    index += 1;
+                }
+            }
+        })
+        .relative()
+        .w_full();
     root = match height {
         Some(h) => root.h(px(h)),
         None => root.h(px(1.0)),
@@ -706,7 +790,15 @@ pub fn element(
                     }
                 });
             },
-            |_, _, _, _| {},
+            move |_, _, window, _| {
+                for (id, href) in links.borrow().iter() {
+                    let follow = follow.clone();
+                    let href = href.clone();
+                    window.on_a11y_action(*id, accesskit::Action::Click, move |_, _, cx| {
+                        let _ = follow.update(cx, |reader, cx| reader.follow_link(&href, cx));
+                    });
+                }
+            },
         )
         .absolute()
         .top_0()

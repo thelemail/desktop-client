@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -9,8 +10,8 @@ use gpui_kit::component::input::{
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AppContext as _, Bounds, Context, ElementId, Entity, EventEmitter, FocusHandle, Focusable,
-    FontWeight, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Pixels, Render,
-    SharedString, StatefulInteractiveElement, Styled, Subscription, Window, div, px, relative,
+    FontWeight, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Pixels, Render, Role,
+    SharedString, StatefulInteractiveElement, Styled, Subscription, Window, div, relative,
 };
 use thelemail_i18n::m;
 
@@ -96,6 +97,14 @@ impl Focusable for RecipientInput {
 
 pub fn has_separator(text: &str) -> bool {
     text.contains([',', ';', '\n', '<'])
+}
+
+fn suggestion_label(name: &str, email: &str) -> String {
+    if name.is_empty() || name == email {
+        email.to_owned()
+    } else {
+        format!("{name}, {email}")
+    }
 }
 
 pub fn step_highlight(current: usize, count: usize, down: bool) -> usize {
@@ -297,12 +306,16 @@ impl RecipientInput {
         }
     }
 
-    fn on_step(&mut self, down: bool, cx: &mut Context<Self>) {
+    fn on_step(&mut self, down: bool, window: &mut Window, cx: &mut Context<Self>) {
         if !self.menu_open() {
             return;
         }
         cx.stop_propagation();
         self.highlight = step_highlight(self.highlight, self.suggestions.len(), down);
+        if let Some(s) = self.suggestions.get(self.highlight) {
+            let spoken = suggestion_label(&s.name, &s.email);
+            crate::overlay::announce(window, cx, spoken);
+        }
         cx.notify();
     }
 
@@ -389,6 +402,7 @@ impl RecipientInput {
             };
             div()
                 .id(ElementId::NamedChild(id.clone().into(), "lock".into()))
+                .role(Role::Image)
                 .flex()
                 .items_center()
                 .aria_label(label)
@@ -422,6 +436,7 @@ impl RecipientInput {
     ) -> gpui_kit::AnyElement {
         let id = ElementId::NamedChild(self.id.clone().into(), "suggest".into());
         let look = MENU.sample(id.clone(), true, window, cx);
+        let count = self.suggestions.len();
         let rows = self.suggestions.iter().enumerate().map(|(i, s)| {
             let active = i == self.highlight;
             let hover = cx.entity().downgrade();
@@ -431,6 +446,12 @@ impl RecipientInput {
                     id.clone().into(),
                     format!("row-{i}").into(),
                 ))
+                .role(Role::ListBoxOption)
+                .aria_label(suggestion_label(&s.name, &s.email))
+                .aria_selected(active)
+                .aria_position_in_set(i + 1)
+                .aria_size_of_set(count)
+                .when(active, |el| el.aria_active_descendant())
                 .flex()
                 .items_center()
                 .gap(px(10.0))
@@ -503,6 +524,9 @@ impl RecipientInput {
                 )
         });
         let panel = div()
+            .id("listbox")
+            .role(Role::ListBox)
+            .aria_label(self.label.clone())
             .min_w(px(MENU_MIN))
             .max_w(px(MENU_MAX))
             .p(px(5.0))
@@ -592,8 +616,12 @@ impl Render for RecipientInput {
                 cx.listener(|this, _: &OutdentInline, window, cx| this.on_tab(window, cx)),
             )
             .capture_action(cx.listener(|this, _: &Backspace, _, cx| this.on_backspace(cx)))
-            .capture_action(cx.listener(|this, _: &MoveUp, _, cx| this.on_step(false, cx)))
-            .capture_action(cx.listener(|this, _: &MoveDown, _, cx| this.on_step(true, cx)))
+            .capture_action(
+                cx.listener(|this, _: &MoveUp, window, cx| this.on_step(false, window, cx)),
+            )
+            .capture_action(
+                cx.listener(|this, _: &MoveDown, window, cx| this.on_step(true, window, cx)),
+            )
             .capture_action(cx.listener(|this, _: &Escape, _, cx| this.on_escape(cx)))
             .on_click(move |_, window, cx| focus.focus(window, cx))
             .children(chips)

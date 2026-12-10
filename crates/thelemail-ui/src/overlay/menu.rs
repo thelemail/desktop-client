@@ -1,5 +1,6 @@
 mod nav;
 
+use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Instant;
@@ -9,7 +10,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Bounds, ElementId, Entity, FocusHandle, FontWeight, InteractiveElement,
     IntoElement, KeyDownEvent, MouseButton, ParentElement, Pixels, Point, RenderOnce, Role,
-    SharedString, StatefulInteractiveElement, Styled, Toggled, Window, div, px, relative,
+    SharedString, StatefulInteractiveElement, Styled, Toggled, Window, div, relative,
 };
 
 use self::nav::{Sideways, Typeahead, find, sideways};
@@ -585,7 +586,7 @@ fn item_row(
                 div()
                     .ml_auto()
                     .pl(px(16.0))
-                    .text_color(theme.color(ColorToken::FgFaint))
+                    .text_color(theme.color(ColorToken::FgMuted))
                     .text_size(px(12.5 * FONT_SANS.size_adjust))
                     .font_weight(FontWeight::NORMAL)
                     .child(meta),
@@ -596,7 +597,7 @@ fn item_row(
                 div()
                     .ml_auto()
                     .pl(px(16.0))
-                    .text_color(theme.color(ColorToken::FgFaint))
+                    .text_color(theme.color(ColorToken::FgMuted))
                     .font_family(FONT_MONO.name)
                     .text_size(px(11.0 * FONT_MONO.size_adjust))
                     .font_weight(FontWeight::MEDIUM)
@@ -675,7 +676,7 @@ fn level_panel(
                     .text_size(px(11.0 * FONT_SANS.size_adjust))
                     .font_weight(FontWeight::SEMIBOLD)
                     .line_height(relative(1.0))
-                    .text_color(theme.color(ColorToken::FgFaint))
+                    .text_color(theme.color(ColorToken::FgMuted))
                     .role(Role::Label)
                     .aria_label(text.clone())
                     .child(SharedString::from(text.to_uppercase()))
@@ -697,7 +698,7 @@ fn level_panel(
                     .text_size(px(12.0 * FONT_SANS.size_adjust))
                     .font_weight(FontWeight::MEDIUM)
                     .line_height(relative(1.0))
-                    .text_color(theme.color(ColorToken::FgFaint))
+                    .text_color(theme.color(ColorToken::FgMuted))
                     .role(Role::Label)
                     .aria_label(text.clone())
                     .child(text.clone())

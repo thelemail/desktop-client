@@ -1,4 +1,7 @@
-use gpui_kit::{AnyElement, Context, IntoElement, ParentElement, Styled, Window, div, px};
+use gpui_kit::{
+    AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement, Role,
+    StatefulInteractiveElement as _, Styled, Window, div,
+};
 use thelemail_core::account::settings::ReplyDefault;
 use thelemail_core::mailbox::SystemFolder;
 use thelemail_core::mailbox::present::{self, QuickAction};
@@ -9,6 +12,7 @@ use thelemail_ui::overlay::{Align, DropdownMenu, MenuEntry, MenuItem, Placement,
 use thelemail_ui::separator::Separator;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::picker::{self, PickerKind};
 use super::{PrintMessage, Reader, actions, snooze, tools};
@@ -214,6 +218,9 @@ pub fn render(
     };
 
     let mut bar = div()
+        .id("reader-bar")
+        .role(Role::Toolbar)
+        .aria_label(m::desktop_a11y_message_actions())
         .h(px(BAR_HEIGHT))
         .flex_none()
         .flex()

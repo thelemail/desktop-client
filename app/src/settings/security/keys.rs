@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, ClipboardItem, Context, FontWeight, IntoElement, ParentElement, Render,
-    SharedString, Styled, Task, Window, div, px,
+    AnyElement, App, ClipboardItem, Context, ElementId, FontWeight, IntoElement, ParentElement,
+    Render, SharedString, Styled, Task, Text, Window, div,
 };
 use thelemail_core::account;
 use thelemail_core::account_keys::{self, Overview, Verification};
@@ -18,6 +18,7 @@ use thelemail_ui::overlay::ConfirmDialog;
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
+use thelemail_ui::zoom::px;
 
 use super::sessions::now_millis;
 use super::{Ctx, Launch, action_error, declined, millis};
@@ -320,7 +321,7 @@ fn codeblock(id: &'static str, hex: &str, theme: Theme) -> impl IntoElement {
                 .font_family(FONT_MONO.name)
                 .text_size(px(12.5 * FONT_MONO.size_adjust))
                 .text_color(theme.color(ColorToken::Fg))
-                .child(fingerprint_hex(hex)),
+                .child(Text::new("fingerprint".into(), fingerprint_hex(hex).into())),
         )
         .child(
             Button::new(id)
@@ -369,16 +370,28 @@ impl Keys {
                         .flex_col()
                         .items_start()
                         .gap(px(8.0))
-                        .child(div().font_weight(FontWeight::SEMIBOLD).child(if mismatch {
-                            m::settings_security_key_unverified_title()
-                        } else {
-                            m::settings_security_key_unchecked_title()
-                        }))
-                        .child(div().child(if mismatch {
-                            m::settings_security_key_unverified()
-                        } else {
-                            m::settings_security_key_unchecked()
-                        }))
+                        .child(
+                            div().font_weight(FontWeight::SEMIBOLD).child(Text::new(
+                                "keys-verify-title".into(),
+                                if mismatch {
+                                    m::settings_security_key_unverified_title()
+                                } else {
+                                    m::settings_security_key_unchecked_title()
+                                }
+                                .into(),
+                            )),
+                        )
+                        .child(
+                            div().child(Text::new(
+                                "keys-verify-desc".into(),
+                                if mismatch {
+                                    m::settings_security_key_unverified()
+                                } else {
+                                    m::settings_security_key_unchecked()
+                                }
+                                .into(),
+                            )),
+                        )
                         .child(
                             Button::new("keys-verify-retry")
                                 .variant(Variant::Neutral)
@@ -405,8 +418,9 @@ impl Keys {
                 let current = o.current.as_ref().expect("current key");
                 row = row
                     .child(codeblock("keys-copy", &current.fingerprint_hex, theme))
-                    .child(meta(theme).child(m::settings_security_key_version(
-                        current.key_version.to_string(),
+                    .child(meta(theme).child(Text::new(
+                        "version".into(),
+                        m::settings_security_key_version(current.key_version.to_string()).into(),
                     )));
                 if !o.history.is_empty() {
                     let earlier = o
@@ -420,20 +434,30 @@ impl Keys {
                             .flex()
                             .flex_wrap()
                             .gap(px(8.0))
-                            .child(m::settings_security_earlier_keys())
+                            .child(Text::new(
+                                "earlier-label".into(),
+                                m::settings_security_earlier_keys().into(),
+                            ))
                             .child(
                                 div()
                                     .font_family(FONT_MONO.name)
                                     .text_color(theme.color(ColorToken::Fg))
-                                    .child(earlier),
+                                    .child(Text::new("earlier".into(), earlier.into())),
                             ),
                     );
                 }
             }
             Some(o) if o.locked => {
-                row = row.child(meta(theme).child(m::settings_security_fingerprint_locked()));
+                row = row.child(meta(theme).child(Text::new(
+                    "locked".into(),
+                    m::settings_security_fingerprint_locked().into(),
+                )));
             }
-            _ => row = row.child(meta(theme).child(m::common_loading())),
+            _ => {
+                row = row.child(
+                    meta(theme).child(Text::new("loading".into(), m::common_loading().into())),
+                )
+            }
         }
         if self.overview.as_ref().is_some_and(|o| o.incomplete) {
             let this = cx.weak_entity();
@@ -443,7 +467,10 @@ impl Keys {
                     .items_center()
                     .gap(px(8.0))
                     .text_color(theme.color(ColorToken::Warning700))
-                    .child(m::settings_security_keys_incomplete())
+                    .child(Text::new(
+                        "incomplete".into(),
+                        m::settings_security_keys_incomplete().into(),
+                    ))
                     .child(
                         Button::new("keys-incomplete-retry")
                             .ghost()
@@ -473,9 +500,13 @@ impl Keys {
         let badge = |label: &'static str, tone: BadgeTone| {
             div().child(Badge::new("keys-pq-state", label).tone(tone).theme(theme))
         };
-        let note = |text: &'static str| meta(theme).child(text);
+        let note = |id: &'static str, text: &'static str| {
+            meta(theme).child(Text::new(id.into(), text.into()))
+        };
         let Some(me) = me else {
-            return row.child(note(m::common_loading())).into_any_element();
+            return row
+                .child(note("loading", m::common_loading()))
+                .into_any_element();
         };
         if me.mail_write_profile.as_deref() == Some("mail-pq-v1") {
             let overview = self.overview.as_ref();
@@ -490,13 +521,13 @@ impl Keys {
                     BadgeTone::Success,
                 ))
             } else if pending {
-                row.child(note(m::common_loading()))
+                row.child(note("loading", m::common_loading()))
             } else {
                 row.child(badge(
                     m::settings_security_pq_profile_unconfirmed(),
                     BadgeTone::Warning,
                 ))
-                .child(note(m::settings_security_pq_unconfirmed()))
+                .child(note("unconfirmed", m::settings_security_pq_unconfirmed()))
             }
             .into_any_element();
         }
@@ -529,22 +560,42 @@ impl Keys {
                                     div()
                                         .flex()
                                         .gap(px(4.0))
-                                        .child(app_name(&device.session.app))
+                                        .child(Text::new(
+                                            ElementId::Name(format!("keys-pq-{id}-app").into()),
+                                            app_name(&device.session.app).into(),
+                                        ))
                                         .child("·")
-                                        .child(div().font_family(FONT_MONO.name).child(
-                                            device.session.version.clone().unwrap_or_else(|| {
-                                                m::settings_security_pq_version_unknown().to_owned()
-                                            }),
-                                        )),
+                                        .child(
+                                            div().font_family(FONT_MONO.name).child(Text::new(
+                                                ElementId::Name(
+                                                    format!("keys-pq-{id}-version").into(),
+                                                ),
+                                                device
+                                                    .session
+                                                    .version
+                                                    .clone()
+                                                    .unwrap_or_else(|| {
+                                                        m::settings_security_pq_version_unknown()
+                                                            .to_owned()
+                                                    })
+                                                    .into(),
+                                            )),
+                                        ),
                                 )
                                 .when_some(
                                     device.last_used_at.as_deref().and_then(millis),
                                     |el, at| {
-                                        el.child(meta(theme).child(
-                                            m::settings_security_session_last_active(relative(
-                                                at, now,
+                                        el.child(
+                                            meta(theme).child(Text::new(
+                                                ElementId::Name(
+                                                    format!("keys-pq-{id}-last").into(),
+                                                ),
+                                                m::settings_security_session_last_active(relative(
+                                                    at, now,
+                                                ))
+                                                .into(),
                                             )),
-                                        ))
+                                        )
                                     },
                                 ),
                         )
@@ -564,22 +615,25 @@ impl Keys {
                                 }),
                         )
                 });
-                row.child(note(m::settings_security_pq_outdated()))
+                row.child(note("outdated", m::settings_security_pq_outdated()))
                     .child(div().flex().flex_col().children(list))
                     .when(this_device, |row| {
-                        row.child(note(m::settings_security_pq_outdated_this_device()))
+                        row.child(note(
+                            "outdated-this-device",
+                            m::settings_security_pq_outdated_this_device(),
+                        ))
                     })
                     .into_any_element()
             }
             Some("rollout_stopped") => row
-                .child(note(m::settings_security_pq_paused()))
+                .child(note("paused", m::settings_security_pq_paused()))
                 .into_any_element(),
             Some(_) => row
-                .child(note(m::settings_security_pq_unavailable()))
+                .child(note("unavailable", m::settings_security_pq_unavailable()))
                 .into_any_element(),
             None => {
                 let this = cx.weak_entity();
-                row.child(note(m::settings_security_pq_ready()))
+                row.child(note("ready", m::settings_security_pq_ready()))
                     .child(
                         div().pt(px(6.0)).child(
                             Button::new("keys-pq-turn-on")
@@ -598,7 +652,10 @@ impl Keys {
                         row.child(
                             meta(theme)
                                 .text_color(theme.color(ColorToken::Warning700))
-                                .child(m::settings_security_pq_failed()),
+                                .child(Text::new(
+                                    "failed".into(),
+                                    m::settings_security_pq_failed().into(),
+                                )),
                         )
                     })
                     .into_any_element()
@@ -632,10 +689,10 @@ impl Render for Keys {
                     .title(m::settings_security_pq_fingerprint())
                     .description(m::settings_security_pq_fingerprint_desc())
                     .child(codeblock("keys-pq-copy", &pq.fingerprint_hex, theme))
-                    .child(
-                        meta(theme)
-                            .child(m::settings_security_key_version(pq.key_version.to_string())),
-                    )
+                    .child(meta(theme).child(Text::new(
+                        "version".into(),
+                        m::settings_security_key_version(pq.key_version.to_string()).into(),
+                    )))
                     .theme(theme),
             );
         }
@@ -686,7 +743,10 @@ impl Render for Keys {
                     row.child(
                         meta(theme)
                             .text_color(theme.color(ColorToken::Danger700))
-                            .child(m::recovery_start_save_failed()),
+                            .child(Text::new(
+                                "export-failed".into(),
+                                m::recovery_start_save_failed().into(),
+                            )),
                     )
                 })
                 .theme(theme),
@@ -708,9 +768,10 @@ impl Render for Keys {
                     .busy(self.sign_out_busy)
                     .error(self.sign_out_error)
                     .theme(theme)
-                    .child(div().child(m::settings_security_pq_sign_out_desc(app_name(
-                        &device.session.app,
-                    ))))
+                    .child(div().child(Text::new(
+                        "keys-pq-sign-out-desc".into(),
+                        m::settings_security_pq_sign_out_desc(app_name(&device.session.app)).into(),
+                    )))
                     .on_confirm(move |_, cx| {
                         let _ = confirm.update(cx, |this, cx| this.sign_out(cx));
                     })

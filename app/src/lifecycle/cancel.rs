@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, Context, IntoElement, ParentElement, Render, Styled, Subscription, Task,
-    Window, div, px,
+    AnyElement, App, Context, ElementId, IntoElement, ParentElement, Render, Styled, Subscription,
+    Task, Text, Window, div,
 };
 use thelemail_core::api::billing::{self, PlanChange, PlanCode};
 use thelemail_core::lifecycle::parse_ms;
@@ -13,6 +13,7 @@ use thelemail_ui::icons::IconName;
 use thelemail_ui::overlay::{Toast, Toasts};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body};
 use crate::router::LifecyclePage;
@@ -216,7 +217,7 @@ impl Cancellation {
             .child(
                 body(12.0, ColorToken::FgFaint, theme)
                     .text_center()
-                    .child(parts::rich(&m::lc_cancel_survey_legal(), theme)),
+                    .child(parts::rich("legal", &m::lc_cancel_survey_legal(), theme)),
             )
             .into_any_element()
     }
@@ -325,7 +326,7 @@ impl Cancellation {
     fn confirm(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let paid = self.paid_through(cx);
         let this = cx.weak_entity();
-        let line = |date: String, text: AnyElement, first: bool| {
+        let line = |key: &'static str, date: String, text: AnyElement, first: bool| {
             div()
                 .flex()
                 .items_start()
@@ -342,7 +343,10 @@ impl Cancellation {
                         .font_family(FONT_MONO.name)
                         .text_size(px(12.5 * FONT_MONO.size_adjust))
                         .text_color(theme.color(ColorToken::Pine700))
-                        .child(date),
+                        .child(Text::new(
+                            ElementId::Name(format!("{key}-date").into()),
+                            date.into(),
+                        )),
                 )
                 .child(body(13.5, ColorToken::Fg, theme).flex_1().child(text))
         };
@@ -355,18 +359,21 @@ impl Cancellation {
                     .flex()
                     .flex_col()
                     .child(line(
+                        "paid",
                         paid,
-                        parts::rich(&m::lc_cancel_confirm_paid(), theme),
+                        parts::rich("paid", &m::lc_cancel_confirm_paid(), theme),
                         true,
                     ))
                     .child(line(
+                        "read-only",
                         m::lc_cancel_confirm_then_read_only().to_owned(),
-                        parts::rich(&m::lc_cancel_confirm_read_only(), theme),
+                        parts::rich("read-only", &m::lc_cancel_confirm_read_only(), theme),
                         false,
                     ))
                     .child(line(
+                        "kept",
                         m::lc_cancel_confirm_months_later().to_owned(),
-                        parts::rich(&m::lc_cancel_confirm_kept(), theme),
+                        parts::rich("kept", &m::lc_cancel_confirm_kept(), theme),
                         false,
                     )),
             )
@@ -410,7 +417,7 @@ impl Cancellation {
         let paid = self.paid_through(cx);
         let this = cx.weak_entity();
         AuthCard::new("lc-cancel-done", m::lc_cancel_done_title())
-            .lede_content(parts::rich(&m::lc_cancel_done_paid(&paid), theme))
+            .lede_content(parts::rich("lede", &m::lc_cancel_done_paid(&paid), theme))
             .theme(theme)
             .child(
                 div()
@@ -420,7 +427,7 @@ impl Cancellation {
             )
             .child(parts::confirmed(
                 IconName::EnvelopeCircleCheck,
-                parts::rich(&m::lc_cancel_done_email(&email), theme),
+                parts::rich("email", &m::lc_cancel_done_email(&email), theme),
                 theme,
             ))
             .child(parts::actions(vec![

@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement,
-    Role, SharedString, StatefulInteractiveElement, Styled, WeakEntity, Window, div, px, relative,
+    Role, SharedString, StatefulInteractiveElement, Styled, WeakEntity, Window, div, relative,
 };
 use thelemail_core::mailbox::present::{
     self, AliasMember, Caps, LabelEntry, QuickAction, quick_actions,
@@ -21,6 +21,7 @@ use thelemail_ui::motion::{
 use thelemail_ui::text::{marked, tabular};
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, ShadowToken};
+use thelemail_ui::zoom::px;
 
 use super::MessageList;
 use super::items::ROW_HEIGHT;
@@ -217,12 +218,24 @@ impl RowView {
         .filter_map(|(on, text)| on.then_some(text))
         .collect();
         let mut described = state.join(", ");
+        let extra: Vec<String> = thread
+            .iter()
+            .map(|(_, said)| said.to_string())
+            .chain(attached.iter().map(|(_, said)| said.to_string()))
+            .chain(wake.iter().map(|said| said.to_string()))
+            .chain(location.iter().map(|(_, _, said)| said.to_string()))
+            .chain(chips.shown.iter().map(|c| c.entry.path.clone()))
+            .chain(more.iter().map(|(_, said)| said.to_string()))
+            .collect();
         for part in [
             who.from.as_str(),
             subject.as_str(),
             time.as_str(),
             row.snippet.as_str(),
-        ] {
+        ]
+        .into_iter()
+        .chain(extra.iter().map(String::as_str))
+        {
             if part.is_empty() {
                 continue;
             }
@@ -358,6 +371,7 @@ pub struct State {
     pub acting: Option<QuickAction>,
     pub checked: bool,
     pub selecting: bool,
+    pub position: Option<(usize, usize)>,
 }
 
 fn id(name: &'static str, key: u64) -> ElementId {
@@ -520,7 +534,7 @@ pub fn render(
                     .flex()
                     .items_center()
                     .gap(px(3.0))
-                    .text_color(c(ColorToken::FgFaint))
+                    .text_color(c(ColorToken::FgMuted))
                     .child(tick(IconName::Paperclip, ColorToken::FgFaint))
                     .child(n),
             )
@@ -597,7 +611,7 @@ pub fn render(
                 .flex_grow(1.0)
                 .flex_shrink(1.0)
                 .line_height(relative(1.4))
-                .text_color(c(ColorToken::FgFaint))
+                .text_color(c(ColorToken::FgMuted))
                 .child(marked(view.snippet.clone(), &view.snippet_marks, &theme)),
         );
 
@@ -680,9 +694,17 @@ pub fn render(
         .border_color(c(ColorToken::BorderSoft))
         .bg(bg)
         .cursor_pointer()
-        .role(Role::Link)
+        .role(Role::ListBoxOption)
         .aria_label(view.described.clone())
-        .aria_selected(state.active || state.checked)
+        .aria_selected(if state.selecting {
+            state.checked
+        } else {
+            state.active
+        })
+        .when(state.active, |el| el.aria_active_descendant())
+        .when_some(state.position, |el, (at, of)| {
+            el.aria_position_in_set(at + 1).aria_size_of_set(of)
+        })
         .on_hover(move |hovered, _, cx| {
             let id = hover_id.clone();
             let hovered = *hovered;

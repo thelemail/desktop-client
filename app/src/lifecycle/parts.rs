@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, FontWeight, IntoElement, ParentElement, SharedString, Styled, div, px,
-    relative,
+    AnyElement, App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
+    SharedString, Styled, Text, div, relative,
 };
 use thelemail_i18n::{Rich, m};
 use thelemail_ui::auth::AuthShell;
@@ -12,6 +12,7 @@ use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{
     ColorToken, FONT_MONO, FONT_SANS, RADIUS_LG, RADIUS_MD, RADIUS_PILL, RADIUS_SM,
 };
+use thelemail_ui::zoom::px;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Sev {
@@ -67,11 +68,11 @@ fn state_badge(badge: Badge, theme: Theme) -> impl IntoElement {
                 .rounded(px(RADIUS_PILL))
                 .bg(theme.color(dot)),
         )
-        .child(badge.label)
+        .child(Text::new("lc-badge".into(), badge.label.into()))
 }
 
-pub fn rich(text: &Rich, theme: Theme) -> AnyElement {
-    Spans::new(text).styled(&theme).into_any_element()
+pub fn rich(id: impl Into<ElementId>, text: &Rich, theme: Theme) -> AnyElement {
+    Spans::new(text).text(id, &theme).into_any_element()
 }
 
 pub fn body(size: f32, color: ColorToken, theme: Theme) -> gpui_kit::Div {
@@ -84,11 +85,13 @@ pub fn body(size: f32, color: ColorToken, theme: Theme) -> gpui_kit::Div {
 }
 
 pub fn listing(
+    id: impl Into<ElementId>,
     heading: Option<SharedString>,
     rows: Vec<(IconName, AnyElement)>,
     theme: Theme,
 ) -> AnyElement {
     div()
+        .id(id)
         .flex()
         .flex_col()
         .gap(px(11.0))
@@ -102,7 +105,7 @@ pub fn listing(
             el.child(
                 body(12.0, ColorToken::FgMuted, theme)
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child(heading),
+                    .child(Text::new("heading".into(), heading)),
             )
         })
         .children(rows.into_iter().map(|(icon, line)| {
@@ -136,12 +139,13 @@ pub fn reassure(icon: IconName, text: impl Into<SharedString>, theme: Theme) -> 
         .child(
             body(13.0, ColorToken::Success700, theme)
                 .font_weight(FontWeight::MEDIUM)
-                .child(text.into()),
+                .child(Text::new("reassure".into(), text.into())),
         )
         .into_any_element()
 }
 
 pub fn summary(
+    id: impl Into<ElementId>,
     icon: IconName,
     name: impl Into<SharedString>,
     sub: impl Into<SharedString>,
@@ -149,6 +153,7 @@ pub fn summary(
     theme: Theme,
 ) -> AnyElement {
     div()
+        .id(id)
         .flex()
         .items_center()
         .gap(px(12.0))
@@ -182,9 +187,12 @@ pub fn summary(
                 .child(
                     body(14.0, ColorToken::FgStrong, theme)
                         .font_weight(FontWeight::SEMIBOLD)
-                        .child(name.into()),
+                        .child(Text::new("name".into(), name.into())),
                 )
-                .child(body(12.5, ColorToken::FgMuted, theme).child(sub.into())),
+                .child(
+                    body(12.5, ColorToken::FgMuted, theme)
+                        .child(Text::new("sub".into(), sub.into())),
+                ),
         )
         .children(right)
         .into_any_element()
@@ -197,7 +205,7 @@ pub fn price(text: impl Into<SharedString>, theme: Theme) -> AnyElement {
         .font_weight(FontWeight::MEDIUM)
         .text_size(px(13.0 * FONT_MONO.size_adjust))
         .text_color(theme.color(ColorToken::FgStrong))
-        .child(text.into())
+        .child(Text::new("price".into(), text.into()))
         .into_any_element()
 }
 
@@ -239,9 +247,12 @@ pub fn offer(
                 .child(
                     body(18.0, ColorToken::FgStrong, theme)
                         .font_weight(FontWeight::MEDIUM)
-                        .child(title.into()),
+                        .child(Text::new("offer-title".into(), title.into())),
                 )
-                .child(body(13.0, ColorToken::FgMuted, theme).child(text.into())),
+                .child(
+                    body(13.0, ColorToken::FgMuted, theme)
+                        .child(Text::new("offer-text".into(), text.into())),
+                ),
         )
         .into_any_element()
 }
@@ -285,7 +296,7 @@ pub fn lock_note(text: impl Into<SharedString>, theme: Theme) -> AnyElement {
         .child(
             body(11.5, ColorToken::Danger700, theme)
                 .flex_1()
-                .child(text.into()),
+                .child(Text::new("lock-note".into(), text.into())),
         )
         .into_any_element()
 }
@@ -293,7 +304,7 @@ pub fn lock_note(text: impl Into<SharedString>, theme: Theme) -> AnyElement {
 pub fn legal(text: impl Into<SharedString>, theme: Theme) -> AnyElement {
     body(12.0, ColorToken::FgFaint, theme)
         .text_center()
-        .child(text.into())
+        .child(Text::new("legal".into(), text.into()))
         .into_any_element()
 }
 

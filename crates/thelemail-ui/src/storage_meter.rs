@@ -1,9 +1,10 @@
+use crate::zoom::px;
 use std::sync::Arc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ElementId, FontFeatures, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, px, relative,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, relative,
 };
 
 use crate::motion::{BASE, EASE, Spec, animate};
@@ -107,7 +108,7 @@ impl RenderOnce for StorageMeter {
                 .font_features(tabular())
                 .text_size(px(LABEL_FONT * FONT_MONO.size_adjust))
                 .line_height(relative(1.3))
-                .text_color(theme.color(ColorToken::FgFaint))
+                .text_color(theme.color(ColorToken::FgMuted))
         };
         div()
             .id(self.id.clone())

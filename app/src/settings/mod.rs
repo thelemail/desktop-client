@@ -12,12 +12,13 @@ pub mod task;
 
 use std::collections::HashMap;
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, FontWeight, InteractiveElement as _,
-    IntoElement, ParentElement, Render, ScrollHandle, SharedString, Styled, Subscription, Task,
-    Window, div, px, relative,
+    IntoElement, ParentElement, Render, Role, ScrollHandle, SharedString,
+    StatefulInteractiveElement as _, Styled, Subscription, Task, Text, Window, div, relative,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::account::draft::{Draft, SaveState};
@@ -321,7 +322,16 @@ impl Settings {
                 SettingsSection::Domains,
                 Some(m::settings_domains_add().to_owned()),
             ),
-            _ => return div().child(label(&self.section)).into_any_element(),
+            _ => {
+                let title = SharedString::from(label(&self.section));
+                return div()
+                    .id("settings-title")
+                    .role(Role::Heading)
+                    .aria_level(1)
+                    .aria_label(title.clone())
+                    .child(title)
+                    .into_any_element();
+            }
         };
         let back = cx.weak_entity();
         div()
@@ -339,13 +349,18 @@ impl Settings {
                     }),
             )
             .when_some(leaf, |el, email| {
+                let email = SharedString::from(email);
                 el.child(
                     div()
-                        .text_color(theme.color(ColorToken::FgFaint))
+                        .text_color(theme.color(ColorToken::FgMuted))
                         .child("/"),
                 )
                 .child(
                     div()
+                        .id("settings-title")
+                        .role(Role::Heading)
+                        .aria_level(1)
+                        .aria_label(email.clone())
                         .min_w_0()
                         .overflow_hidden()
                         .text_ellipsis()
@@ -651,8 +666,14 @@ impl Settings {
             .text_size(px(11.5 * FONT_SANS.size_adjust))
             .line_height(relative(1.5))
             .text_color(theme.color(ColorToken::FgMuted))
-            .child(Spans::new(&m::settings_nav_signed_in_as(&email)).styled(&theme))
-            .child(div().child(domain_of(&email).to_string()));
+            .child(
+                Spans::new(&m::settings_nav_signed_in_as(&email))
+                    .text("settings-nav-signed-in", &theme),
+            )
+            .child(Text::new(
+                "settings-nav-domain".into(),
+                domain_of(&email).to_string().into(),
+            ));
         let group_view = |group: Group| {
             div()
                 .id(SharedString::from(group.id.element_id()))
@@ -665,12 +686,18 @@ impl Settings {
                         .pb(px(6.0))
                         .font_family(FONT_MONO.name)
                         .text_size(px(10.0 * FONT_MONO.size_adjust))
-                        .text_color(theme.color(ColorToken::FgFaint))
-                        .child(SharedString::from(group.id.label().to_uppercase())),
+                        .text_color(theme.color(ColorToken::FgMuted))
+                        .child(Text::new(
+                            "label".into(),
+                            group.id.label().to_uppercase().into(),
+                        )),
                 )
                 .children(group.items.into_iter().map(&row))
         };
         div()
+            .id("settings-nav")
+            .role(Role::Navigation)
+            .aria_label(m::settings_nav_aria())
             .flex_none()
             .w(px(NAV_WIDTH))
             .h_full()
@@ -705,7 +732,9 @@ impl Settings {
 
     fn status(&self, compact: bool, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let state = self.draft.state();
-        let text = |t: &'static str| (!compact).then(|| div().child(t));
+        let text = |t: &'static str| {
+            (!compact).then(|| Text::new("settings-autosave-text".into(), t.into()))
+        };
         let row = div()
             .id("settings-autosave")
             .flex_none()
@@ -766,14 +795,17 @@ impl Drop for Settings {
 fn placeholder(section: &SettingsSection, theme: &Theme) -> impl IntoElement {
     div()
         .text_size(px(13.0 * FONT_SANS.size_adjust))
-        .text_color(theme.color(ColorToken::FgFaint))
-        .child(SharedString::from(label(section)))
+        .text_color(theme.color(ColorToken::FgMuted))
+        .child(Text::new(
+            "settings-placeholder".into(),
+            label(section).into(),
+        ))
 }
 
 impl Render for Settings {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.tokens();
-        let width = f32::from(window.viewport_size().width);
+        let width = thelemail_ui::zoom::unzoom(window.viewport_size().width);
         let narrow = width <= NARROW;
         let compact = width <= COMPACT;
         let failures = self.draft.snapshot().failures;

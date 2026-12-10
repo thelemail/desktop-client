@@ -2,7 +2,7 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement, Render,
-    SharedString, Styled, Subscription, Window, div, px,
+    SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::addresses::delegates::{self, DelegateError};
 use thelemail_core::api::ApiError;
@@ -15,6 +15,7 @@ use thelemail_ui::icons::IconName;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::key_reveal::{self, KeyReveal};
 use super::text;
@@ -163,7 +164,7 @@ impl DelegationCeremony {
         let lede = m::settings_delegation_lede(&self.email);
         let this = cx.weak_entity();
         pane()
-            .child(div().child(Spans::new(&lede).styled(&theme)))
+            .child(Spans::new(&lede).text("delegation-lede", &theme))
             .child(
                 div()
                     .flex()
@@ -175,10 +176,10 @@ impl DelegationCeremony {
                             .disabled(self.busy)
                             .theme(theme),
                     )
-                    .child(
-                        text(12.0, ColorToken::FgMuted, theme)
-                            .child(m::settings_delegation_name_hint()),
-                    ),
+                    .child(text(12.0, ColorToken::FgMuted, theme).child(Text::new(
+                        "delegation-name-hint".into(),
+                        m::settings_delegation_name_hint().into(),
+                    ))),
             )
             .child(
                 div()
@@ -212,10 +213,10 @@ impl DelegationCeremony {
                             });
                         }),
                     )
-                    .child(
-                        text(12.0, ColorToken::FgMuted, theme)
-                            .child(m::settings_delegation_expiry_hint()),
-                    ),
+                    .child(text(12.0, ColorToken::FgMuted, theme).child(Text::new(
+                        "delegation-expiry-hint".into(),
+                        m::settings_delegation_expiry_hint().into(),
+                    ))),
             )
             .when_some(self.error.clone(), |el, error| {
                 el.child(error_line("delegation-error", error, theme))
@@ -288,7 +289,10 @@ impl Render for DelegationCeremony {
                 dialog
                     .child(
                         pane()
-                            .child(div().child(m::settings_delegation_key_once()))
+                            .child(div().child(Text::new(
+                                "delegation-key-once".into(),
+                                m::settings_delegation_key_once().into(),
+                            )))
                             .child(reveal),
                     )
                     .footer(

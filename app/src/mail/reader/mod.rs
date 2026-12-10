@@ -25,7 +25,8 @@ use std::time::{Duration, Instant};
 
 use gpui_kit::{
     App, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement, ParentElement,
-    Render, ScrollHandle, Styled, Subscription, Task, Window, actions, div,
+    Render, ScrollHandle, StatefulInteractiveElement as _, Styled, Subscription, Task, Window,
+    actions, div,
 };
 use thelemail_core::account::AccountSettings;
 use thelemail_core::account::settings::{Localization, ReplyDefault};
@@ -191,6 +192,7 @@ pub struct Reader {
     glide: Option<reply::Glide>,
     reveal_reply: bool,
     heading: FocusHandle,
+    pub(super) pick_focus: Vec<FocusHandle>,
     web: Option<web_body::WebHost>,
     #[cfg(target_os = "macos")]
     web_waiting: bool,
@@ -227,6 +229,12 @@ fn now_ms() -> i64 {
 }
 
 impl Reader {
+    pub fn focus_heading(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.open.is_some() {
+            window.focus(&self.heading, cx);
+        }
+    }
+
     pub fn menu_target(&self) -> Option<Option<super::menu::OpenRow>> {
         let open = self.open.as_ref()?;
         Some(open.row.as_ref().map(|row| super::menu::OpenRow {
@@ -337,6 +345,7 @@ impl Reader {
             glide: None,
             reveal_reply: false,
             heading: cx.focus_handle(),
+            pick_focus: Vec::new(),
             web: None,
             #[cfg(target_os = "macos")]
             web_waiting: false,
@@ -464,7 +473,9 @@ impl Reader {
         self.ticket = Some(bridge::ticket(cx, &self.account_id, Scope::Reader));
         self.scroll
             .set_offset(gpui_kit::point(gpui_kit::px(0.0), gpui_kit::px(0.0)));
-        window.focus(&self.heading, cx);
+        if !self.list.read(cx).holds_focus(window, cx) {
+            window.focus(&self.heading, cx);
+        }
         self.load(window, cx);
         self.watch_presence(cx);
     }
@@ -1036,6 +1047,8 @@ impl Render for Reader {
         web_body::frame(self, theme, window, cx);
         div()
             .id("mail-reader")
+            .role(gpui_kit::Role::Region)
+            .aria_label(thelemail_i18n::m::desktop_menu_message())
             .key_context("MailReader")
             .size_full()
             .flex()

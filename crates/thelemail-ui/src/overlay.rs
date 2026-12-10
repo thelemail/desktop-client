@@ -1,4 +1,5 @@
 pub(crate) mod anchor;
+mod announce;
 mod confirm;
 mod dialog;
 mod drawer;
@@ -16,6 +17,10 @@ mod transition;
 use gpui_kit::{App, KeyBinding, actions};
 
 pub use anchor::{Place, anchored_passive, bounds_of};
+pub use announce::{
+    ANNOUNCE_CLEAR, ANNOUNCE_DELAY, Announcer, Politeness, announce, announce_assertive,
+    announce_with,
+};
 pub use confirm::{ConfirmDialog, ConfirmTone};
 pub use dialog::{
     Dialog, DialogField, DialogSize, NARROW, PARAGRAPH_GAP, Presentation, Sheet, Tone, prose,
@@ -78,4 +83,5 @@ pub fn init(cx: &mut App) {
     ]);
     tooltip::register(cx);
     toast::register(cx);
+    announce::register(cx);
 }

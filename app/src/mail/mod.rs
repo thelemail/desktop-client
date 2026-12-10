@@ -17,13 +17,14 @@ mod top_bar;
 pub(crate) mod trust;
 
 use std::time::Instant;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AnyView, App, AppContext, Context, Entity, FocusHandle, InteractiveElement,
     IntoElement, KeyDownEvent, ParentElement, Render, SharedString, StyleRefinement, Styled,
-    Subscription, Window, actions, div, px,
+    Subscription, Window, actions, div,
 };
 use thelemail_core::account::{self, AccountSettings};
 use thelemail_core::compose::reply_recipients::ReplyMode;
@@ -374,9 +375,15 @@ impl MailShell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let list::ListEvent::Search(text) = event;
-        self.search_box.update(cx, |b, cx| b.show(text, window, cx));
-        self.commit_search(text, window, cx);
+        match event {
+            list::ListEvent::Search(text) => {
+                self.search_box.update(cx, |b, cx| b.show(text, window, cx));
+                self.commit_search(text, window, cx);
+            }
+            list::ListEvent::Read => {
+                self.reader.update(cx, |r, cx| r.focus_heading(window, cx));
+            }
+        }
     }
 
     fn commit_search(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
@@ -504,7 +511,7 @@ impl Render for MailShell {
         let theme = *cx.tokens();
         let route = navigator(cx).read(cx).current().clone();
         let folder = current_folder(&route);
-        let viewport = f32::from(window.viewport_size().width);
+        let viewport = thelemail_ui::zoom::unzoom(window.viewport_size().width);
         let narrow = nav_is_drawer(viewport);
         if !narrow && self.drawer {
             self.drawer = false;
@@ -752,6 +759,7 @@ impl Render for MailShell {
                 el.child(
                     Drawer::new("mail-drawer", RAIL_WIDTH)
                         .open(drawer_open)
+                        .label(m::mail_sidebar_navigation())
                         .theme(theme)
                         .on_close(move |_, cx| {
                             this.update(cx, |this, cx| this.set_drawer(false, cx)).ok();

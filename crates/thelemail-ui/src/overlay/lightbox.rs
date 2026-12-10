@@ -1,10 +1,12 @@
+use crate::zoom::px;
 use std::rc::Rc;
 
+use crate::a11y::A11yStateExt as _;
 use gpui_kit::base::FocusTrapElement as _;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, FocusHandle, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, px,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
 };
 
 use super::dialog::Action;
@@ -172,7 +174,7 @@ impl RenderOnce for Lightbox {
                         }
                     }),
             )
-            .child(surface)
+            .child(surface.a11y_state(false, false).modal())
             .child(layer::tracker(cover));
 
         layer::host(Layer::Dialog, host)

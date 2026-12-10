@@ -1,7 +1,8 @@
+use crate::zoom::px;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, FontWeight, IntoElement, ParentElement, RenderOnce, SharedString, Styled,
-    Window, div, px, relative,
+    Window, div, relative,
 };
 
 use crate::theme::{ActiveTokens, Theme};

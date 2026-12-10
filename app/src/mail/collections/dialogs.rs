@@ -1,11 +1,13 @@
 use std::future::Future;
 use std::sync::Arc;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, AppContext, Context, Entity, EventEmitter, Focusable, IntoElement, ParentElement, Render,
-    SharedString, Styled, Subscription, Window, div, px,
+    App, AppContext, Context, Entity, EventEmitter, Focusable, InteractiveElement as _,
+    IntoElement, ParentElement, Render, Role, SharedString, StatefulInteractiveElement as _,
+    Styled, Subscription, Text, Window, accesskit, div,
 };
 use thelemail_core::Core;
 use thelemail_core::api::collections::{CollectionKind, Destination};
@@ -17,6 +19,7 @@ use thelemail_core::collections::tree::{
     CollectionEntry, CollectionNode, child_ids, filter_entries, without_sealed,
 };
 use thelemail_i18n::m;
+use thelemail_ui::a11y::A11yStateExt as _;
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::{ColorSwatches, RadioGroup, RadioItem};
 use thelemail_ui::feedback::{Status, Tone};
@@ -453,8 +456,17 @@ impl Render for MoveDialog {
                 })
                 .theme(theme)
         });
-        let empty = (filtering && shown.is_empty())
-            .then(|| prose(theme).child(m::mail_sidebar_find_empty()));
+        let empty = (filtering && shown.is_empty()).then(|| {
+            prose(theme)
+                .id("collection-move-empty")
+                .role(Role::Status)
+                .child(Text::new(
+                    "text".into(),
+                    m::mail_sidebar_find_empty().into(),
+                ))
+                .a11y_state(false, false)
+                .live(accesskit::Live::Polite)
+        });
         let confirm = cx.entity().downgrade();
         let close = confirm.clone();
         let pick = confirm.clone();
@@ -480,11 +492,17 @@ impl Render for MoveDialog {
         .on_close(move |_, cx| {
             let _ = close.update(cx, |this, cx| this.close(cx));
         })
-        .child(prose(theme).child(if folder {
-            m::mail_collection_move_desc_folder()
-        } else {
-            m::mail_collection_move_desc_label()
-        }))
+        .child(
+            prose(theme).child(Text::new(
+                "collection-move-desc".into(),
+                if folder {
+                    m::mail_collection_move_desc_folder()
+                } else {
+                    m::mail_collection_move_desc_label()
+                }
+                .into(),
+            )),
+        )
         .when_some(find, |d, find| d.child(div().mt(px(10.0)).child(find)))
         .child(
             div().mt(px(10.0)).child(
@@ -717,11 +735,17 @@ impl Render for DeleteDialog {
                 .flex_col()
                 .items_start()
                 .gap(px(12.0))
-                .child(prose(theme).child(if folder {
-                    m::mail_collection_delete_blocked_folder(kids.len() as u64)
-                } else {
-                    m::mail_collection_delete_blocked_label(kids.len() as u64)
-                }))
+                .child(
+                    prose(theme).child(Text::new(
+                        "collection-delete-blocked".into(),
+                        if folder {
+                            m::mail_collection_delete_blocked_folder(kids.len() as u64)
+                        } else {
+                            m::mail_collection_delete_blocked_label(kids.len() as u64)
+                        }
+                        .into(),
+                    )),
+                )
                 .child(
                     Button::new("collection-delete-lift")
                         .variant(Variant::Neutral)
@@ -736,11 +760,17 @@ impl Render for DeleteDialog {
                             let _ = lift.update(cx, |this, cx| this.lift(window, cx));
                         }),
                 )
-                .child(prose(theme).child(if folder {
-                    m::mail_collection_delete_blocked_hint_folder()
-                } else {
-                    m::mail_collection_delete_blocked_hint_label()
-                }))
+                .child(
+                    prose(theme).child(Text::new(
+                        "collection-delete-hint".into(),
+                        if folder {
+                            m::mail_collection_delete_blocked_hint_folder()
+                        } else {
+                            m::mail_collection_delete_blocked_hint_label()
+                        }
+                        .into(),
+                    )),
+                )
                 .into_any_element()
         } else if folder {
             let pick = cx.entity().downgrade();
@@ -780,13 +810,22 @@ impl Render for DeleteDialog {
                 })
                 .child(
                     prose(theme)
-                        .child(m::mail_collection_delete_folder_body(&place))
-                        .child(m::mail_collection_delete_folder_hint(&place)),
+                        .child(Text::new(
+                            "collection-delete-body".into(),
+                            m::mail_collection_delete_folder_body(&place).into(),
+                        ))
+                        .child(Text::new(
+                            "collection-delete-hint".into(),
+                            m::mail_collection_delete_folder_hint(&place).into(),
+                        )),
                 )
                 .into_any_element()
         } else {
             prose(theme)
-                .child(m::mail_collection_delete_label_body())
+                .child(Text::new(
+                    "collection-delete-body".into(),
+                    m::mail_collection_delete_label_body().into(),
+                ))
                 .into_any_element()
         };
         let confirm = cx.entity().downgrade();

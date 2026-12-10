@@ -1,19 +1,31 @@
+use crate::zoom::px;
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    A11ySubtreeBuilder, App, Bounds, Element, ElementId, GlobalElementId, InspectorElementId,
-    InteractiveElement, Interactivity, LayoutId, Pixels, Role, Window, accesskit,
+    A11ySubtreeBuilder, App, Bounds, Div, Element, ElementId, FocusHandle, GlobalElementId,
+    InspectorElementId, InteractiveElement, Interactivity, LayoutId, ParentElement, Pixels, Role,
+    Stateful, Styled, Window, accesskit, div,
 };
+
+use crate::theme::ActiveTokens as _;
+use crate::tokens::ColorToken;
 
 pub struct A11yState<E> {
     inner: E,
     busy: bool,
     disabled: bool,
     invalid: bool,
+    modal: bool,
     live: Option<accesskit::Live>,
 }
 
 impl<E> A11yState<E> {
     pub fn invalid(mut self, invalid: bool) -> Self {
         self.invalid = invalid;
+        self
+    }
+
+    pub fn modal(mut self) -> Self {
+        self.modal = true;
         self
     }
 
@@ -30,6 +42,7 @@ pub trait A11yStateExt: Sized {
             busy,
             disabled,
             invalid: false,
+            modal: false,
             live: None,
         }
     }
@@ -107,6 +120,9 @@ impl<E: Element> Element for A11yState<E> {
         if self.invalid {
             node.set_invalid(accesskit::Invalid::True);
         }
+        if self.modal {
+            node.set_modal();
+        }
         if let Some(live) = self.live {
             node.set_live(live);
         }
@@ -118,5 +134,57 @@ impl<E: Element> Element for A11yState<E> {
         builder: &mut A11ySubtreeBuilder,
     ) {
         self.inner.a11y_synthetic_children(prepaint, builder);
+    }
+}
+
+pub fn keyed_focus(id: impl Into<ElementId>, window: &mut Window, cx: &mut App) -> FocusHandle {
+    window
+        .use_keyed_state(id.into(), cx, |_, cx| cx.focus_handle())
+        .read(cx)
+        .clone()
+}
+
+pub trait FocusRingExt: Sized {
+    fn focus_ring(self, focus: &FocusHandle, radius: f32, window: &Window, cx: &App) -> Self;
+}
+
+impl FocusRingExt for Stateful<Div> {
+    fn focus_ring(self, focus: &FocusHandle, radius: f32, window: &Window, cx: &App) -> Self {
+        let ringed = focus.is_focused(window) && window.last_input_was_keyboard();
+        let color = cx.tokens().color(ColorToken::FocusRing);
+        let ring = cx.tokens().ring();
+        self.track_focus(&focus.clone().tab_index(0))
+            .relative()
+            .when(ringed, |el| {
+                el.child(
+                    div()
+                        .absolute()
+                        .top(px(-ring))
+                        .left(px(-ring))
+                        .right(px(-ring))
+                        .bottom(px(-ring))
+                        .rounded(px(radius + ring))
+                        .border(px(ring))
+                        .border_color(color),
+                )
+            })
+    }
+}
+
+pub trait KeyRingExt: Sized {
+    fn key_ring(self, radius: f32, theme: &crate::theme::Theme) -> Self;
+}
+
+impl KeyRingExt for Stateful<Div> {
+    fn key_ring(self, radius: f32, theme: &crate::theme::Theme) -> Self {
+        let ring = theme.color(ColorToken::FocusRing);
+        let width = theme.ring();
+        let mut clear = ring;
+        clear.a = 0.0;
+        self.border(px(width))
+            .border_color(clear)
+            .m(px(-width))
+            .rounded(px(radius + width))
+            .focus_visible(move |style| style.border_color(ring))
     }
 }

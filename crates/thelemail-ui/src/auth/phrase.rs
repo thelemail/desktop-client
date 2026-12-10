@@ -1,3 +1,4 @@
+use crate::zoom::px;
 use std::time::Duration;
 
 use gpui_kit::base::input::InputState;
@@ -5,8 +6,9 @@ use gpui_kit::component::input::Input;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, Div, ElementId, Entity, Focusable, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, div, px,
+    ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
 };
+use thelemail_i18n::messages as m;
 
 use crate::motion::{EASE, EASE_OUT, FAST, Spec, ease_color, once};
 use crate::theme::{ActiveTokens, Theme};
@@ -39,7 +41,7 @@ fn number(n: usize, theme: &Theme) -> Div {
         .w(px(NUMBER_W))
         .text_right()
         .text_size(px(NUMBER_FONT * FONT_MONO.size_adjust))
-        .text_color(theme.color(ColorToken::FgFaint))
+        .text_color(theme.color(ColorToken::FgMuted))
         .child(SharedString::from(n.to_string()))
 }
 
@@ -203,6 +205,12 @@ impl RenderOnce for PhraseWord {
         };
         cell(&theme)
             .id(self.id.clone())
+            .role(Role::ListItem)
+            .aria_label(if shown {
+                m::desktop_a11y_word_shown(self.number, &self.word)
+            } else {
+                m::desktop_a11y_word_hidden(self.number)
+            })
             .border_1()
             .border_color(theme.color(ColorToken::Border))
             .child(number(self.number, &theme))

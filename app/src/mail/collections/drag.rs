@@ -1,9 +1,10 @@
 use std::time::Duration;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::{
     AnyElement, App, AppContext, Bounds, Context, DragMoveEvent, FontWeight, InteractiveElement,
     IntoElement, ParentElement, Pixels, Point, Render, SharedString, StatefulInteractiveElement,
-    Styled, Window, div, px,
+    Styled, Window, div,
 };
 use thelemail_core::api::collections::CollectionKind;
 use thelemail_core::collections::tree::{Zone, resolve_drop};

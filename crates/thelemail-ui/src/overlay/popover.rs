@@ -1,10 +1,12 @@
+use crate::zoom::px;
 use std::rc::Rc;
 
+use gpui_kit::base::FocusTrapElement as _;
 use gpui_kit::base::{Align, Placement};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, FocusHandle, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, px,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
 };
 
 use super::anchor::{self, Place};
@@ -198,7 +200,8 @@ impl RenderOnce for Popover {
                 .shadow(theme.shadow(ShadowToken::Md))
                 .font_family(FONT_SANS.name)
                 .text_color(theme.color(ColorToken::Fg))
-                .child(content);
+                .child(content)
+                .focus_trap(self.child_id("trap"), &container);
             Some(anchor::anchored(
                 &panel_id,
                 Layer::Popover,

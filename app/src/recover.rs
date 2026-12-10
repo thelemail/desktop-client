@@ -1,9 +1,11 @@
 use std::time::{Duration, Instant};
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, InteractiveElement, IntoElement,
-    KeyDownEvent, ParentElement, Render, SharedString, Styled, Subscription, Task, Window, div, px,
+    KeyDownEvent, ParentElement, Render, SharedString, Styled, Subscription, Task, Text, Window,
+    div,
 };
 use thelemail_core::api::session::{CodeKind, TwoFactorMethod};
 use thelemail_core::password::{self, Confirmation, Requirements, Strength};
@@ -1151,7 +1153,7 @@ impl Recover {
                 )
                 .child(
                     div()
-                        .text_color(theme.color(ColorToken::FgFaint))
+                        .text_color(theme.color(ColorToken::FgMuted))
                         .child("·"),
                 );
         }
@@ -1276,7 +1278,8 @@ impl Recover {
         let total = self.pill_total();
         AuthCard::new("recover-password-card", m::auth_recover_password_title())
             .lede_content(
-                Spans::new(&m::auth_recover_password_sub(&self.recovered_email)).styled(&theme),
+                Spans::new(&m::auth_recover_password_sub(&self.recovered_email))
+                    .text("lede", &theme),
             )
             .theme(theme)
             .child(StepPills::new("recover-pills", total, total - 2).theme(theme))
@@ -1324,7 +1327,10 @@ impl Recover {
             .child(
                 Note::new("recover-rewrap-note")
                     .theme(theme)
-                    .child(m::auth_s_recover_rewrap_note()),
+                    .child(Text::new(
+                        "text".into(),
+                        m::auth_s_recover_rewrap_note().into(),
+                    )),
             )
             .child(
                 Button::new("recover-reset")
@@ -1383,7 +1389,7 @@ impl Recover {
                 .child(
                     Note::error("recover-work-error")
                         .theme(theme)
-                        .child(error.clone()),
+                        .child(Text::new("text".into(), error.clone())),
                 )
                 .child(
                     Button::new("recover-start-over")
@@ -1428,13 +1434,19 @@ impl Recover {
                 Note::new("recover-done-signed-out")
                     .ok()
                     .theme(theme)
-                    .child(m::auth_recover_done_signed_out()),
+                    .child(Text::new(
+                        "text".into(),
+                        m::auth_recover_done_signed_out().into(),
+                    )),
             )
             .child(
                 Note::new("recover-done-retired")
                     .ok()
                     .theme(theme)
-                    .child(m::auth_recover_done_phrase_retired()),
+                    .child(Text::new(
+                        "text".into(),
+                        m::auth_recover_done_phrase_retired().into(),
+                    )),
             )
             .child(
                 Button::new("recover-done-sign-in")

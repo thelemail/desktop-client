@@ -1,7 +1,7 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
     App, AppContext as _, Context, Entity, IntoElement, ParentElement, Render, SharedString,
-    Styled, Subscription, Window, div, px,
+    Styled, Subscription, Window, div,
 };
 use thelemail_i18n::m;
 use thelemail_ui::auth::AuthCard;
@@ -9,6 +9,7 @@ use thelemail_ui::button::{Button, Size};
 use thelemail_ui::feedback::{Link, Status, Tone};
 use thelemail_ui::field::{FieldLabel, FieldSize, TextField};
 use thelemail_ui::theme::ActiveTokens;
+use thelemail_ui::zoom::px;
 
 use crate::nav::navigator;
 use crate::router::Route;

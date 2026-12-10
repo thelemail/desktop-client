@@ -1,10 +1,11 @@
 use std::time::Instant;
+use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement, Render,
-    SharedString, Styled, Subscription, Task, Window, div, px,
+    SharedString, Styled, Subscription, Task, Text, Window, div,
 };
 use thelemail_core::api::session::{CodeKind, TwoFactorMethod};
 use thelemail_core::signin::{self, Credentials, Outcome, Pending, SignInError, SignedIn};
@@ -988,11 +989,13 @@ impl Login {
         let this = cx.entity().downgrade();
         let lede: AnyElement = match challenge.method {
             Method::App => Spans::new(&m::auth_2fa_code_hint(&challenge.email))
-                .styled(&theme)
+                .text("lede", &theme)
                 .into_any_element(),
-            Method::Backup => m::auth_2fa_backup_hint().into_any_element(),
+            Method::Backup => {
+                Text::new("lede".into(), m::auth_2fa_backup_hint().into()).into_any_element()
+            }
             Method::Key => Spans::new(&m::auth_2fa_key_lede(&challenge.email))
-                .styled(&theme)
+                .text("lede", &theme)
                 .into_any_element(),
         };
         let bad = challenge.error.is_some() && !challenge.edited;
@@ -1010,9 +1013,9 @@ impl Login {
             .lede_content(lede)
             .theme(theme);
         if challenge.again {
-            let note = Note::new("login-2fa-again")
-                .theme(theme)
-                .child(Spans::new(&m::auth_login_2fa_again_lede(&challenge.email)).styled(&theme));
+            let note = Note::new("login-2fa-again").theme(theme).child(
+                Spans::new(&m::auth_login_2fa_again_lede(&challenge.email)).text("text", &theme),
+            );
             card = card.children(unfold("login-2fa-again-unfold", true, note, window, cx));
         }
         if challenge.method == Method::Key {
@@ -1154,7 +1157,7 @@ impl Login {
                 )
                 .child(
                     div()
-                        .text_color(theme.color(ColorToken::FgFaint))
+                        .text_color(theme.color(ColorToken::FgMuted))
                         .child("·"),
                 );
         }

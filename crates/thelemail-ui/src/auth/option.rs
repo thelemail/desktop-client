@@ -1,9 +1,10 @@
+use crate::zoom::px;
 use std::rc::Rc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ClickEvent, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, px, relative,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, relative,
 };
 
 use crate::choice::{child, focus, hovered, ring, set_hover};
@@ -178,6 +179,10 @@ impl RenderOnce for AuthOption {
             .when(interactive || self.disabled, |el| {
                 el.role(Role::Button).aria_label(self.label.clone())
             })
+            .when(!interactive && !self.disabled, |el| {
+                el.role(Role::Group).aria_label(self.label.clone())
+            })
+            .aria_description(self.pick.clone())
             .when(self.disabled, |el| el.opacity(0.5).cursor_not_allowed())
             .when(interactive, |el| {
                 el.cursor_pointer()

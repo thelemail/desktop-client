@@ -1,6 +1,6 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, Context, FontWeight, IntoElement, ParentElement, SharedString, Styled, div, px,
+    AnyElement, Context, FontWeight, IntoElement, ParentElement, SharedString, Styled, Text, div,
     relative,
 };
 use thelemail_core::api::billing::{Plan, PlanCatalog};
@@ -17,6 +17,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_PILL};
+use thelemail_ui::zoom::px;
 
 use super::Register;
 use super::cards::{open_legal, row};
@@ -91,7 +92,10 @@ fn tier_body(
                 .italic()
                 .text_size(px(13.0 * FONT_SANS.size_adjust))
                 .text_color(theme.color(ColorToken::FgMuted))
-                .child(framing.unwrap_or("\u{a0}")),
+                .child(match framing {
+                    Some(framing) => Text::new("framing".into(), framing.into()).into_any_element(),
+                    None => "\u{a0}".into_any_element(),
+                }),
         )
         .child(
             div()
@@ -106,21 +110,30 @@ fn tier_body(
                         .font_weight(FontWeight::MEDIUM)
                         .line_height(relative(1.0))
                         .text_color(theme.color(ColorToken::FgStrong))
-                        .child(eur(per_month_cents(plan, selection.period))),
+                        .child(Text::new(
+                            "price".into(),
+                            eur(per_month_cents(plan, selection.period)).into(),
+                        )),
                 )
-                .child(small(theme, true).whitespace_nowrap().child(per)),
+                .child(
+                    small(theme, true)
+                        .whitespace_nowrap()
+                        .child(Text::new("per".into(), per.into())),
+                ),
         )
-        .child(
-            small(theme, true)
-                .mt(px(5.0))
-                .child(charge_note(plan, product, selection.period)),
-        );
+        .child(small(theme, true).mt(px(5.0)).child(Text::new(
+            "charge".into(),
+            charge_note(plan, product, selection.period).into(),
+        )));
     if selection.period == Period::Month {
         body = body.child(
             small(theme, true)
                 .mt(px(3.0))
                 .text_color(theme.color(ColorToken::Pine700))
-                .child(saving_note(plan, product)),
+                .child(Text::new(
+                    "saving".into(),
+                    saving_note(plan, product).into(),
+                )),
         );
     }
     if product.per_mailbox() {
@@ -141,41 +154,48 @@ fn tier_body(
                     .text_color(theme.color(ink))
                     .when(selected, |el| el.font_weight(FontWeight::SEMIBOLD))
                     .whitespace_nowrap()
-                    .child(m::auth_plan_seats_total(
-                        u64::from(selection.seats),
-                        per_period(total, selection.period),
+                    .child(Text::new(
+                        "seats-total".into(),
+                        m::auth_plan_seats_total(
+                            u64::from(selection.seats),
+                            per_period(total, selection.period),
+                        )
+                        .into(),
                     )),
             ),
         );
     }
-    let rows = tier_rows(plan).into_iter().map(|(key, value)| {
-        div()
-            .flex()
-            .items_baseline()
-            .justify_between()
-            .gap(px(12.0))
-            .py(px(6.5))
-            .border_t_1()
-            .border_color(theme.color(ColorToken::Border))
-            .font_family(FONT_SANS.name)
-            .text_size(px(ROW_TEXT * FONT_SANS.size_adjust))
-            .child(
-                div()
-                    .min_w_0()
-                    .text_color(theme.color(ColorToken::FgMuted))
-                    .child(key),
-            )
-            .child(
-                div()
-                    .flex_none()
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(SMALL * FONT_MONO.size_adjust))
-                    .font_weight(FontWeight::MEDIUM)
-                    .text_color(theme.color(ColorToken::FgStrong))
-                    .whitespace_nowrap()
-                    .child(value),
-            )
-    });
+    let rows = tier_rows(plan)
+        .into_iter()
+        .enumerate()
+        .map(|(i, (key, value))| {
+            div()
+                .flex()
+                .items_baseline()
+                .justify_between()
+                .gap(px(12.0))
+                .py(px(6.5))
+                .border_t_1()
+                .border_color(theme.color(ColorToken::Border))
+                .font_family(FONT_SANS.name)
+                .text_size(px(ROW_TEXT * FONT_SANS.size_adjust))
+                .child(
+                    div()
+                        .min_w_0()
+                        .text_color(theme.color(ColorToken::FgMuted))
+                        .child(Text::new(("row-key", i).into(), key.into())),
+                )
+                .child(
+                    div()
+                        .flex_none()
+                        .font_family(FONT_MONO.name)
+                        .text_size(px(SMALL * FONT_MONO.size_adjust))
+                        .font_weight(FontWeight::MEDIUM)
+                        .text_color(theme.color(ColorToken::FgStrong))
+                        .whitespace_nowrap()
+                        .child(Text::new(("row-value", i).into(), value.into())),
+                )
+        });
     body.child(div().flex().flex_col().mt(px(14.0)).children(rows))
 }
 
@@ -238,7 +258,11 @@ impl Register {
                     small(&theme, true)
                         .text_size(px(11.5 * FONT_MONO.size_adjust))
                         .whitespace_nowrap()
-                        .children(found.and_then(|p| from_price(&catalog, p, period)))
+                        .children(
+                            found
+                                .and_then(|p| from_price(&catalog, p, period))
+                                .map(|price| Text::new("from".into(), price.into())),
+                        )
                         .into_any_element()
                 })
                 .on_change(move |value, _, cx| {
@@ -292,7 +316,10 @@ impl Register {
                         .text_size(px(13.0 * FONT_SANS.size_adjust))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(theme.color(ColorToken::Fg))
-                        .child(m::auth_plan_seats_label()),
+                        .child(Text::new(
+                            "seats-label".into(),
+                            m::auth_plan_seats_label().into(),
+                        )),
                 )
                 .child(
                     div()
@@ -322,7 +349,7 @@ impl Register {
                                 .text_size(px(15.0 * FONT_MONO.size_adjust))
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(theme.color(ColorToken::FgStrong))
-                                .child(count.to_string()),
+                                .child(Text::new("seats-count".into(), count.to_string().into())),
                         )
                         .child(
                             Button::new("register-seats-more")
@@ -345,7 +372,10 @@ impl Register {
                         .text_right()
                         .text_size(px(SMALL * FONT_SANS.size_adjust))
                         .text_color(theme.color(ColorToken::FgMuted))
-                        .child(m::auth_plan_seats_note(MIN_SEATS)),
+                        .child(Text::new(
+                            "seats-note".into(),
+                            m::auth_plan_seats_note(MIN_SEATS).into(),
+                        )),
                 )
         });
         let tiers = {
@@ -397,7 +427,12 @@ impl Register {
                         .color(ColorToken::Pine600),
                 ),
             )
-            .child(div().flex_1().min_w_0().child(product.both_line()));
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .child(Text::new("both".into(), product.both_line().into())),
+            );
         let tier = chosen(&catalog, &selection);
         let cta: SharedString = match tier {
             Some(plan) => m::auth_plan_cta(
@@ -449,7 +484,12 @@ impl Register {
             .child(tiers)
             .child(both)
             .child(actions)
-            .child(Fine::new().center().theme(theme).child(legal))
+            .child(
+                Fine::new()
+                    .center()
+                    .theme(theme)
+                    .child(Text::new("legal".into(), legal.into())),
+            )
             .child(
                 row(&theme).child(Spans::new(&m::auth_register_free_foot()).interactive(
                     "register-free-foot",
@@ -519,9 +559,16 @@ impl Register {
                             .text_size(px(13.5 * FONT_SANS.size_adjust))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(theme.color(ColorToken::FgStrong))
-                            .child(m::auth_payment_plan_name(name)),
+                            .child(Text::new(
+                                "plan".into(),
+                                m::auth_payment_plan_name(name).into(),
+                            )),
                     )
-                    .child(small(&theme, false).whitespace_nowrap().child(sub)),
+                    .child(
+                        small(&theme, false)
+                            .whitespace_nowrap()
+                            .child(Text::new("billed".into(), sub.into())),
+                    ),
             )
             .child(
                 div()
@@ -537,7 +584,10 @@ impl Register {
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(theme.color(ColorToken::FgStrong))
                             .whitespace_nowrap()
-                            .child(per_period(total, selection.period)),
+                            .child(Text::new(
+                                "total".into(),
+                                per_period(total, selection.period).into(),
+                            )),
                     )
                     .child(
                         Link::new("register-payment-change", m::auth_payment_change())
@@ -548,7 +598,7 @@ impl Register {
                             }),
                     ),
             );
-        let method = |icon: IconName, label: &'static str| {
+        let method = |key: &'static str, icon: IconName, label: &'static str| {
             div()
                 .flex()
                 .items_center()
@@ -560,7 +610,7 @@ impl Register {
                 .border_color(theme.color(ColorToken::Border))
                 .bg(theme.color(ColorToken::Bg))
                 .child(Icon::hidden(icon).size(15.0).color(ColorToken::FgMuted))
-                .child(label)
+                .child(Text::new(key.into(), label.into()))
         };
         let handoff = div()
             .flex()
@@ -587,7 +637,10 @@ impl Register {
                                 .color(ColorToken::Pine700),
                         ),
                     )
-                    .child(div().flex_1().min_w_0().child(m::auth_payment_handoff())),
+                    .child(div().flex_1().min_w_0().child(Text::new(
+                        "handoff".into(),
+                        m::auth_payment_handoff().into(),
+                    ))),
             )
             .child(
                 div()
@@ -595,8 +648,16 @@ impl Register {
                     .gap(px(8.0))
                     .text_size(px(SMALL * FONT_SANS.size_adjust))
                     .text_color(theme.color(ColorToken::FgMuted))
-                    .child(method(IconName::CreditCard, m::auth_payment_method_card()))
-                    .child(method(IconName::Landmark, m::auth_payment_method_sepa())),
+                    .child(method(
+                        "card",
+                        IconName::CreditCard,
+                        m::auth_payment_method_card(),
+                    ))
+                    .child(method(
+                        "sepa",
+                        IconName::Landmark,
+                        m::auth_payment_method_sepa(),
+                    )),
             );
         let accept = {
             let this = this.clone();
@@ -668,13 +729,16 @@ impl Register {
                         .color(ColorToken::FgFaint),
                 ),
             )
-            .child(div().min_w_0().child(m::auth_payment_card_note()));
+            .child(div().min_w_0().child(Text::new(
+                "card-note".into(),
+                m::auth_payment_card_note().into(),
+            )));
         let renews = match selection.period {
             Period::Month => m::auth_payment_renews_monthly(),
             Period::Year => m::auth_payment_renews_yearly(),
         };
         AuthCard::new("register-payment-card", m::auth_payment_heading())
-            .lede_content(Spans::new(&m::auth_payment_for(&address)).styled(&theme))
+            .lede_content(Spans::new(&m::auth_payment_for(&address)).text("lede", &theme))
             .theme(theme)
             .child(StepPills::new("register-pills", PILL_COUNT, PAYMENT_STEP).theme(theme))
             .child(summary)
@@ -683,13 +747,18 @@ impl Register {
                 card.child(
                     Note::error("register-payment-error")
                         .theme(theme)
-                        .child(error),
+                        .child(Text::new("text".into(), error)),
                 )
             })
             .child(accept)
             .child(actions)
             .child(note)
-            .child(Fine::new().center().theme(theme).child(renews))
+            .child(
+                Fine::new()
+                    .center()
+                    .theme(theme)
+                    .child(Text::new("renews".into(), renews.into())),
+            )
             .into_any_element()
     }
 }

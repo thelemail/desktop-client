@@ -1,7 +1,7 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
-    AnyElement, AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement, Render,
-    SharedString, Styled, Subscription, Window, div, px,
+    AnyElement, AppContext as _, Context, Entity, EventEmitter, InteractiveElement as _,
+    IntoElement, ParentElement, Render, SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::account::plans::format_bytes;
 use thelemail_core::api::billing::{Plan, PlanCode};
@@ -14,6 +14,7 @@ use thelemail_ui::icons::IconName;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::zoom::px;
 
 use super::{
     InviteLink, billing, callout, copy_link, invite_link_box, membership, reminder, seat_limit,
@@ -175,6 +176,7 @@ impl FamilyInvite {
                 m::settings_ceremony_family_invite_not_charged()
             );
             callout(
+                "seats",
                 IconName::Users,
                 true,
                 m::settings_ceremony_family_invite_seat_uses(total.to_string()),
@@ -183,9 +185,11 @@ impl FamilyInvite {
             )
         });
         pane()
-            .child(
-                text(13.5, ColorToken::Fg, theme).child(m::settings_ceremony_family_invite_lede()),
-            )
+            .id("family-invite-form")
+            .child(text(13.5, ColorToken::Fg, theme).child(Text::new(
+                "lede".into(),
+                m::settings_ceremony_family_invite_lede().into(),
+            )))
             .child(
                 div()
                     .flex()
@@ -234,6 +238,7 @@ impl FamilyInvite {
             m::settings_ceremony_family_invite_done_desc(&invited.email),
             theme,
         )
+        .id("family-invite-done-pane")
         .child(invite_link_box(
             InviteLink {
                 id: "family-copy-link",
@@ -255,7 +260,7 @@ impl FamilyInvite {
                     Spans::new(&m::settings_ceremony_family_invite_also_sent(
                         &invited.email,
                     ))
-                    .styled(&theme),
+                    .text("also-sent", &theme),
                 )
                 .into_any_element(),
             theme,
@@ -263,7 +268,10 @@ impl FamilyInvite {
         .child(reminder(
             None,
             div()
-                .child(m::settings_ceremony_family_invite_nothing_changes())
+                .child(Text::new(
+                    "nothing-changes".into(),
+                    m::settings_ceremony_family_invite_nothing_changes().into(),
+                ))
                 .into_any_element(),
             theme,
         ))
@@ -445,12 +453,12 @@ impl Render for FamilyStart {
         let plan = free_family(cx);
         let seats = plan.as_ref().and_then(|p| p.max_seats);
         let close = cx.weak_entity();
-        let mut body = pane();
+        let mut body = pane().id("family-start-form");
         if let Some(seats) = seats {
-            body = body.child(
-                text(13.5, ColorToken::Fg, theme)
-                    .child(m::settings_ceremony_family_start_lede(seats)),
-            );
+            body = body.child(text(13.5, ColorToken::Fg, theme).child(Text::new(
+                "lede".into(),
+                m::settings_ceremony_family_start_lede(seats).into(),
+            )));
         }
         body = body
             .child(
@@ -483,6 +491,7 @@ impl Render for FamilyStart {
             );
         if let (Some(seats), Some(plan)) = (seats, plan.as_ref()) {
             body = body.child(callout(
+                "callout",
                 IconName::Users,
                 true,
                 m::settings_ceremony_family_start_callout_title(

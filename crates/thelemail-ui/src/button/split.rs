@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use gpui_kit::{
     App, Corners, ElementId, InteractiveElement, IntoElement, ParentElement, RenderOnce, Styled,
-    Window, div, px,
+    Window, div,
 };
 
 use super::{

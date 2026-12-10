@@ -1,11 +1,14 @@
+use crate::zoom::px;
 use std::rc::Rc;
 
 use gpui_kit::base::Link as LinkRoot;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, InteractiveElement,
-    IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window, div, px, relative,
+    IntoElement, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
+    Text, Window, div, relative,
 };
+use thelemail_i18n::m;
 
 use crate::icons::{IconName, glyph};
 use crate::theme::{ActiveTokens, Theme};
@@ -82,6 +85,10 @@ impl RenderOnce for SettingsGroup {
                         .text_size(sized(GROUP_FONT))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(theme.color(ColorToken::FgStrong))
+                        .id("heading")
+                        .role(Role::Heading)
+                        .aria_level(2)
+                        .aria_label(heading.clone())
                         .child(heading),
                 )
             })
@@ -158,7 +165,16 @@ impl RenderOnce for SettingsCard {
                 .text_size(sized(CARD_HEAD_FONT))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(theme.color(heading))
-                .children(self.title)
+                .when_some(self.title, |el, title| {
+                    el.child(
+                        div()
+                            .id("title")
+                            .role(Role::Heading)
+                            .aria_level(3)
+                            .aria_label(title.clone())
+                            .child(title),
+                    )
+                })
                 .children(self.badge)
         });
         let rows = self.rows.into_iter().enumerate().map(|(i, row)| {
@@ -215,12 +231,23 @@ impl SettingsRow {
         self
     }
 
-    pub fn title(mut self, title: impl IntoElement) -> Self {
+    pub fn title(mut self, title: impl Into<SharedString>) -> Self {
+        self.title = Some(Text::new("title".into(), title.into()).into_any_element());
+        self
+    }
+
+    pub fn title_content(mut self, title: impl IntoElement) -> Self {
         self.title = Some(title.into_any_element());
         self
     }
 
-    pub fn description(mut self, description: impl IntoElement) -> Self {
+    pub fn description(mut self, description: impl Into<SharedString>) -> Self {
+        self.description =
+            Some(Text::new("description".into(), description.into()).into_any_element());
+        self
+    }
+
+    pub fn description_content(mut self, description: impl IntoElement) -> Self {
         self.description = Some(description.into_any_element());
         self
     }
@@ -386,7 +413,17 @@ impl RenderOnce for CeremonySteps {
                     }
                 });
             let last = i + 1 == total;
+            let state = if done {
+                format!(", {}", m::settings_step_completed())
+            } else if on {
+                format!(", {}", m::desktop_a11y_step_current())
+            } else {
+                String::new()
+            };
             div()
+                .id(ElementId::NamedInteger("step".into(), i as u64))
+                .role(Role::ListItem)
+                .aria_label(format!("{}: {label}{state}", m::auth_step_of(i + 1, total)))
                 .flex()
                 .items_center()
                 .gap(px(8.0))
@@ -430,6 +467,7 @@ impl RenderOnce for CeremonySteps {
         });
         div()
             .id(self.id)
+            .role(Role::List)
             .w_full()
             .flex()
             .items_center()
@@ -608,14 +646,14 @@ impl RenderOnce for UpgradeNudge {
                             .text_size(sized(13.5))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(theme.color(ColorToken::FgStrong))
-                            .child(self.title),
+                            .child(Text::new("title".into(), self.title)),
                     )
                     .child(
                         div()
                             .text_size(sized(12.0))
                             .line_height(relative(1.5))
                             .text_color(theme.color(ColorToken::FgMuted))
-                            .child(self.description),
+                            .child(Text::new("description".into(), self.description)),
                     ),
             )
             .child(

@@ -12,6 +12,7 @@ pub enum Shortcut {
     ExtendPrev,
     SelectAll,
     ClearSelection,
+    Read,
 }
 
 pub const BLOCKING_CONTEXTS: [&str; 6] = [
@@ -53,6 +54,7 @@ pub fn shortcut(key: &str, mods: Mods, has_open: bool, selecting: bool) -> Optio
         "up" => Some(Shortcut::Prev),
         "x" => letter(Shortcut::Toggle),
         "enter" if !has_open => Some(Shortcut::First),
+        "enter" => Some(Shortcut::Read),
         "c" => letter(Shortcut::Compose),
         "v" => letter(Shortcut::Move),
         "l" => letter(Shortcut::Label),
@@ -111,7 +113,7 @@ mod tests {
         assert_eq!(shortcut("down", none, false, false), Some(Shortcut::Next));
         assert_eq!(shortcut("up", none, true, false), Some(Shortcut::Prev));
         assert_eq!(shortcut("enter", none, false, false), Some(Shortcut::First));
-        assert_eq!(shortcut("enter", none, true, false), None);
+        assert_eq!(shortcut("enter", none, true, false), Some(Shortcut::Read));
         assert_eq!(shortcut("escape", none, true, false), Some(Shortcut::Close));
         assert_eq!(shortcut("escape", none, false, false), None);
         assert_eq!(shortcut("c", none, false, false), Some(Shortcut::Compose));

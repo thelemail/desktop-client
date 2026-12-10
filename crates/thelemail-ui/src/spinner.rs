@@ -1,9 +1,10 @@
+use crate::zoom::px;
 use std::f32::consts::TAU;
 use std::time::Duration;
 
 use gpui_kit::{
     App, ElementId, Hsla, IntoElement, ParentElement, PathBuilder, RenderOnce, Styled, Window,
-    canvas, div, point, px,
+    canvas, div, point,
 };
 
 const STROKE: f32 = 2.0;

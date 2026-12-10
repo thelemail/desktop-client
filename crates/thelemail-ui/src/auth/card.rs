@@ -1,7 +1,8 @@
+use crate::zoom::px;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, px,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Text, Window, div,
 };
 
 use crate::motion::{CARD_IN, Moving as _};
@@ -49,7 +50,7 @@ impl AuthCard {
     }
 
     pub fn lede(mut self, lede: impl Into<SharedString>) -> Self {
-        self.lede = Some(lede.into().into_any_element());
+        self.lede = Some(Text::new("lede".into(), lede.into()).into_any_element());
         self
     }
 
@@ -96,14 +97,16 @@ impl RenderOnce for AuthCard {
                         .font_family(FONT_MONO.name)
                         .font_weight(FontWeight::MEDIUM)
                         .text_size(px(EYEBROW * FONT_MONO.size_adjust))
-                        .text_color(theme.color(ColorToken::FgFaint))
-                        .child(eyebrow.to_uppercase()),
+                        .text_color(theme.color(ColorToken::FgMuted))
+                        .child(Text::new("eyebrow".into(), eyebrow.to_uppercase().into())),
                 )
             })
             .child(
                 div()
                     .id("title")
                     .role(Role::Heading)
+                    .aria_level(1)
+                    .aria_label(self.title.clone())
                     .font_family(FONT_SANS.name)
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_size(px(TITLE * FONT_SANS.size_adjust))
