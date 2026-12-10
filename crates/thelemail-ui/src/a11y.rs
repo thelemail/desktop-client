@@ -160,3 +160,20 @@ impl FocusRingExt for Stateful<Div> {
             })
     }
 }
+
+pub trait KeyRingExt: Sized {
+    fn key_ring(self, radius: f32, theme: &crate::theme::Theme) -> Self;
+}
+
+impl KeyRingExt for Stateful<Div> {
+    fn key_ring(self, radius: f32, theme: &crate::theme::Theme) -> Self {
+        let ring = theme.color(ColorToken::FocusRing);
+        let mut clear = ring;
+        clear.a = 0.0;
+        self.border(px(RING))
+            .border_color(clear)
+            .m(px(-RING))
+            .rounded(px(radius + RING))
+            .focus_visible(move |style| style.border_color(ring))
+    }
+}

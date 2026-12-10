@@ -3,7 +3,8 @@ use std::rc::Rc;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, Context, ElementId, ExternalPaths, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, SharedString, StatefulInteractiveElement, Styled, Window, div, px, relative,
+    ParentElement, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, px,
+    relative,
 };
 use thelemail_core::compose::identities::IdentityKind;
 use thelemail_core::compose::reply::{mode_name, parse_mode};
@@ -27,8 +28,9 @@ use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{
     ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT, RADIUS_PILL,
-    RADIUS_SURFACE,
+    RADIUS_SURFACE, RADIUS_XS,
 };
+use thelemail_ui::a11y::KeyRingExt as _;
 
 use super::session::{Compose, ComposeEvent, Field};
 use super::{CloseCompose, SendMessage};
@@ -279,6 +281,7 @@ impl Compose {
             Some((email, name)) => (name.clone(), email.clone()),
             None => (ident.name.clone(), ident.email.clone()),
         };
+        let from_label = SharedString::from(m::mail_compose_send_from_account(&self.account_email));
         let face = Avatar::new(
             "compose-from-face",
             initials(Some(&name), Some(&email)),
@@ -310,12 +313,16 @@ impl Compose {
             .placement(Placement::Bottom)
             .align(Align::Start)
             .width(340.0)
-            .label(m::mail_compose_send_from_account(&self.account_email))
+            .label(from_label.clone())
             .theme(theme)
             .trigger(move |open, toggle, focus| {
                 div()
                     .id("compose-from-trigger")
+                    .role(Role::Button)
+                    .aria_label(from_label.clone())
+                    .aria_expanded(open)
                     .track_focus(&focus)
+                    .key_ring(RADIUS_CONTROL, &theme)
                     .on_key_down(move |event, window, cx| {
                         trigger_keys
                             .update(cx, |c, cx| c.trigger_key(event, window, cx))
@@ -726,6 +733,11 @@ impl Compose {
                     .child(
                         div()
                             .id("compose-enc-details")
+                            .role(Role::Button)
+                            .aria_label(m::mail_compose_enc_details())
+                            .aria_expanded(self.enc_open)
+                            .track_focus(&self.enc_focus.clone().tab_index(0))
+                            .key_ring(RADIUS_XS, &theme)
                             .font_family(FONT_SANS.name)
                             .text_size(px(12.5))
                             .text_color(c(ColorToken::Link))
@@ -1769,7 +1781,6 @@ impl Compose {
         let open = self.listen(cx, |_, _, cx| cx.emit(ComposeEvent::Focus));
         let open_button = self.listen(cx, |_, _, cx| cx.emit(ComposeEvent::Focus));
         let close = self.listen(cx, |c, window, cx| c.close_keeping_draft(window, cx));
-        let keys = cx.entity().downgrade();
         div()
             .id("compose-dock")
             .flex()
@@ -1779,11 +1790,6 @@ impl Compose {
             .px(px(12.0))
             .cursor_pointer()
             .on_click(move |_, window, cx| open(window, cx))
-            .on_key_down(move |event, _, cx| {
-                if matches!(event.keystroke.key.as_str(), "enter" | "space") {
-                    keys.update(cx, |_, cx| cx.emit(ComposeEvent::Focus)).ok();
-                }
-            })
             .child(glyph(IconName::PenLine, px(15.0), c(ColorToken::FgMuted)))
             .child(
                 div()
