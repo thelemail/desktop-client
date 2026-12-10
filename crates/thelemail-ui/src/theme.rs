@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use gpui_kit::component::{Theme as KitTheme, ThemeMode};
 use gpui_kit::{
-    App, BoxShadow, Context, Global, Hsla, Subscription, Window, WindowAppearance, point, px, rgba,
+    App, BoxShadow, Context, Global, Hsla, Subscription, Window, WindowAppearance, point, rgba,
 };
 
 use crate::tokens::{
@@ -143,6 +144,7 @@ impl Theme {
         KitTheme::update(cx, |kit| {
             kit.font_family = FONT_SANS.name.into();
             kit.mono_font_family = FONT_MONO.name.into();
+            crate::zoom::size_kit(kit);
             let colors = &mut kit.colors;
             colors.background = self.color(ColorToken::Surface);
             colors.foreground = self.color(ColorToken::FgStrong);

@@ -54,7 +54,10 @@ actions!(
         ThemeLight,
         ThemeDark,
         ThemeSystem,
-        TokenGallery
+        TokenGallery,
+        ActualSize,
+        ZoomIn,
+        ZoomOut
     ]
 );
 
@@ -112,6 +115,9 @@ pub fn init(cx: &mut App) {
     });
     cx.on_action(|_: &Help, cx| cx.open_url(HELP_URL));
     cx.on_action(|_: &CloseWindow, cx| crate::window::close_active(cx));
+    cx.on_action(|_: &ActualSize, cx| crate::zoom::set(thelemail_ui::zoom::ACTUAL, cx));
+    cx.on_action(|_: &ZoomIn, cx| crate::zoom::step(true, cx));
+    cx.on_action(|_: &ZoomOut, cx| crate::zoom::step(false, cx));
     cx.on_action(|_: &ThemeLight, cx| crate::appearance::set(ThemeChoice::Light, cx));
     cx.on_action(|_: &ThemeDark, cx| crate::appearance::set(ThemeChoice::Dark, cx));
     cx.on_action(|_: &ThemeSystem, cx| crate::appearance::set(ThemeChoice::System, cx));
@@ -173,6 +179,10 @@ fn bindings() -> Vec<KeyBinding> {
         KeyBinding::new(secondary!("c"), Copy, Some("MailReader")),
         KeyBinding::new("v", OpenMovePicker, Some("MailMenuHint")),
         KeyBinding::new("l", OpenLabelPicker, Some("MailMenuHint")),
+        KeyBinding::new(secondary!("0"), ActualSize, None),
+        KeyBinding::new(secondary!("="), ZoomIn, None),
+        KeyBinding::new(secondary!("+"), ZoomIn, None),
+        KeyBinding::new(secondary!("-"), ZoomOut, None),
         KeyBinding::new(secondary!("r"), Reply, Some("MailApp")),
         KeyBinding::new(secondary!("shift-r"), ReplyAll, Some("MailApp")),
         KeyBinding::new(secondary!("shift-f"), ForwardMessage, Some("MailApp")),
@@ -268,6 +278,10 @@ fn view_items(state: MenuState, theme: Option<ThemeChoice>) -> Vec<MenuItem> {
             .checked(theme == Some(ThemeChoice::Dark)),
         MenuItem::action(m::settings_theme_system(), ThemeSystem)
             .checked(theme == Some(ThemeChoice::System)),
+        MenuItem::separator(),
+        MenuItem::action(m::desktop_menu_actual_size(), ActualSize),
+        MenuItem::action(m::desktop_menu_zoom_in(), ZoomIn),
+        MenuItem::action(m::desktop_menu_zoom_out(), ZoomOut),
         MenuItem::separator(),
         MenuItem::action(sidebar, ToggleSidebar),
     ];

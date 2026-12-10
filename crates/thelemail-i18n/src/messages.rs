@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4063;
+pub const KEY_COUNT: usize = 4066;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11284,6 +11284,14 @@ pub fn desktop_menu_about() -> &'static str {
         Locale::Pt => "Acerca do Thelemail",
     }
 }
+pub fn desktop_menu_actual_size() -> &'static str {
+    match locale() {
+        Locale::En => "Actual Size",
+        Locale::De => "Originalgröße",
+        Locale::Fr => "Taille réelle",
+        Locale::Pt => "Tamanho real",
+    }
+}
 pub fn desktop_menu_archive() -> &'static str {
     match locale() {
         Locale::En => "Archive",
@@ -11626,6 +11634,22 @@ pub fn desktop_menu_zoom() -> &'static str {
         Locale::De => "Zoomen",
         Locale::Fr => "Réduire/agrandir",
         Locale::Pt => "Zoom",
+    }
+}
+pub fn desktop_menu_zoom_in() -> &'static str {
+    match locale() {
+        Locale::En => "Zoom In",
+        Locale::De => "Vergrößern",
+        Locale::Fr => "Zoom avant",
+        Locale::Pt => "Ampliar",
+    }
+}
+pub fn desktop_menu_zoom_out() -> &'static str {
+    match locale() {
+        Locale::En => "Zoom Out",
+        Locale::De => "Verkleinern",
+        Locale::Fr => "Zoom arrière",
+        Locale::Pt => "Reduzir",
     }
 }
 pub fn desktop_notify_new_message() -> &'static str {

@@ -47,6 +47,7 @@ mod updater;
 mod webauthn;
 mod webview_import;
 pub mod window;
+mod zoom;
 
 pub use boot::run;
 

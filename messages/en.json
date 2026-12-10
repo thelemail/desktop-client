@@ -190,5 +190,8 @@
 	"desktop_a11y_step_current": "current step",
 	"desktop_a11y_time": "Time",
 	"desktop_a11y_date": "Date",
-	"desktop_a11y_message_actions": "Message actions"
+	"desktop_a11y_message_actions": "Message actions",
+	"desktop_menu_actual_size": "Actual Size",
+	"desktop_menu_zoom_in": "Zoom In",
+	"desktop_menu_zoom_out": "Zoom Out"
 }

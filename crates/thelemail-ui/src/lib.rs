@@ -44,3 +44,4 @@ pub mod tree_row;
 #[allow(dead_code)]
 #[path = "../build/fa.rs"]
 mod build_fa;
+pub mod zoom;

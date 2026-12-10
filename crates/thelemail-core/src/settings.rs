@@ -29,6 +29,8 @@ pub struct AppSettings {
     pub reply_pane: bool,
     #[serde(default = "shown", skip_serializing_if = "is_shown")]
     pub sidebar: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zoom: Option<u16>,
 }
 
 impl Default for AppSettings {
@@ -40,6 +42,7 @@ impl Default for AppSettings {
             compose_expanded: false,
             reply_pane: true,
             sidebar: true,
+            zoom: None,
         }
     }
 }
