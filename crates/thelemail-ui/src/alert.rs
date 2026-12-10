@@ -1,8 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, SharedString, Styled, Text, Window, div, px,
-    relative,
+    RenderOnce, SharedString, Styled, Text, Window, div, px, relative,
 };
 use thelemail_i18n::Rich;
 

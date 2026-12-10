@@ -1,13 +1,19 @@
+use std::cell::RefCell;
 use std::ops::Range;
+use std::rc::Rc;
 
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, ElementId, FontStyle, FontWeight, HighlightStyle, InteractiveText, SharedString,
-    StyledText, Window,
+    App, Bounds, ElementId, FocusHandle, FontStyle, FontWeight, HighlightStyle, InteractiveElement,
+    InteractiveText, IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString,
+    StatefulInteractiveElement, Styled, StyledText, Window, canvas, div, point, px, size,
 };
 use thelemail_i18n::Rich;
 
 use crate::theme::Theme;
-use crate::tokens::{ColorToken, FONT_MONO};
+use crate::tokens::{ColorToken, FONT_MONO, RADIUS_XS};
+
+const RING: f32 = 2.0;
 
 const LINKS: [&str; 6] = ["link", "a", "retry", "terms", "privacy", "free"];
 const MONO: [&str; 5] = ["mono", "code", "addr", "domain", "address"];
@@ -75,24 +81,186 @@ impl Spans {
             .with_font_family_overrides(families)
     }
 
+    pub fn plain(&self) -> SharedString {
+        self.text.clone()
+    }
+
+    pub fn text(
+        &self,
+        id: impl Into<ElementId>,
+        theme: &Theme,
+    ) -> gpui_kit::Stateful<gpui_kit::Div> {
+        div()
+            .id(id)
+            .role(Role::Label)
+            .aria_value(self.text.clone())
+            .child(self.styled(theme))
+    }
+
     pub fn interactive(
         &self,
         id: impl Into<ElementId>,
         theme: &Theme,
         on_link: impl Fn(&'static str, &mut Window, &mut App) + 'static,
-    ) -> InteractiveText {
-        let links: Vec<_> = self
-            .tagged
-            .iter()
-            .filter(|(_, tag)| LINKS.contains(tag))
-            .cloned()
-            .collect();
-        let ranges = links.iter().map(|(range, _)| range.clone()).collect();
-        InteractiveText::new(id, self.styled(theme)).on_click(ranges, move |index, window, cx| {
-            if let Some((_, tag)) = links.get(index) {
-                on_link(tag, window, cx);
+    ) -> RichLinks {
+        RichLinks {
+            id: id.into(),
+            styled: self.styled(theme),
+            text: self.text.clone(),
+            links: self
+                .tagged
+                .iter()
+                .filter(|(_, tag)| LINKS.contains(tag))
+                .cloned()
+                .collect(),
+            theme: *theme,
+            on_link: Rc::new(on_link),
+        }
+    }
+}
+
+type OnLink = Rc<dyn Fn(&'static str, &mut Window, &mut App)>;
+
+#[derive(IntoElement)]
+pub struct RichLinks {
+    id: ElementId,
+    styled: StyledText,
+    text: SharedString,
+    links: Vec<(Range<usize>, &'static str)>,
+    theme: Theme,
+    on_link: OnLink,
+}
+
+#[derive(Default)]
+struct LinkState {
+    focus: Vec<FocusHandle>,
+    rects: Rc<RefCell<Vec<Bounds<Pixels>>>>,
+}
+
+fn link_rect(
+    layout: &gpui_kit::TextLayout,
+    range: &Range<usize>,
+    origin: gpui_kit::Point<Pixels>,
+) -> Option<Bounds<Pixels>> {
+    let bounds = layout.bounds();
+    let line = layout.line_height();
+    let start = layout.position_for_index(range.start)?;
+    let end = layout
+        .position_for_index(range.end)
+        .unwrap_or(point(bounds.right(), start.y));
+    let right = if end.y > start.y {
+        bounds.right()
+    } else {
+        end.x
+    };
+    Some(Bounds::new(
+        point(start.x - origin.x, start.y - origin.y),
+        size((right - start.x).max(px(1.0)), line),
+    ))
+}
+
+impl RenderOnce for RichLinks {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let count = self.links.len();
+        let state = window.use_keyed_state(
+            ElementId::NamedChild(self.id.clone().into(), "links".into()),
+            cx,
+            |_, _| LinkState::default(),
+        );
+        state.update(cx, |state, cx| {
+            state.focus.resize_with(count, || cx.focus_handle());
+        });
+        let (focus, rects) = {
+            let state = state.read(cx);
+            (state.focus.clone(), state.rects.clone())
+        };
+        let shown = rects.borrow().clone();
+        let layout = self.styled.layout().clone();
+        let ring = self.theme.color(ColorToken::FocusRing);
+        let keyboard = window.last_input_was_keyboard();
+        let ranges: Vec<_> = self.links.iter().map(|(range, _)| range.clone()).collect();
+        let tags: Vec<_> = self.links.iter().map(|(_, tag)| *tag).collect();
+        let on_text = self.on_link.clone();
+        let text = InteractiveText::new(
+            ElementId::NamedChild(self.id.clone().into(), "text".into()),
+            self.styled,
+        )
+        .on_click(ranges.clone(), move |index, window, cx| {
+            if let Some(tag) = tags.get(index) {
+                on_text(tag, window, cx);
             }
-        })
+        });
+        let measure = {
+            let rects = rects.clone();
+            let ranges = ranges.clone();
+            canvas(
+                move |bounds, window, _| {
+                    let next: Vec<_> = ranges
+                        .iter()
+                        .filter_map(|range| link_rect(&layout, range, bounds.origin))
+                        .collect();
+                    if *rects.borrow() != next {
+                        *rects.borrow_mut() = next;
+                        window.refresh();
+                    }
+                },
+                |_, _, _, _| {},
+            )
+            .absolute()
+            .top_0()
+            .left_0()
+            .size_full()
+        };
+        let nodes: Vec<_> = self
+            .links
+            .iter()
+            .enumerate()
+            .filter_map(|(i, (range, tag))| {
+                let rect = shown.get(i).copied()?;
+                let handle = focus.get(i)?.clone();
+                let label = SharedString::from(self.text[range.clone()].to_owned());
+                let on_link = self.on_link.clone();
+                let tag = *tag;
+                let ringed = keyboard && handle.is_focused(window);
+                Some(
+                    div()
+                        .id(ElementId::NamedChild(
+                            self.id.clone().into(),
+                            format!("link-{i}").into(),
+                        ))
+                        .track_focus(&handle.tab_index(0))
+                        .role(Role::Link)
+                        .aria_label(label)
+                        .absolute()
+                        .left(rect.origin.x)
+                        .top(rect.origin.y)
+                        .w(rect.size.width)
+                        .h(rect.size.height)
+                        .cursor_pointer()
+                        .rounded(px(RADIUS_XS))
+                        .when(ringed, |el| {
+                            el.child(
+                                div()
+                                    .absolute()
+                                    .top(px(-RING))
+                                    .left(px(-RING))
+                                    .right(px(-RING))
+                                    .bottom(px(-RING))
+                                    .rounded(px(RADIUS_XS + RING))
+                                    .border(px(RING))
+                                    .border_color(ring),
+                            )
+                        })
+                        .on_click(move |_, window, cx| on_link(tag, window, cx)),
+                )
+            })
+            .collect();
+        div()
+            .id(self.id)
+            .relative()
+            .child(text)
+            .child(measure)
+            .children(nodes)
     }
 }
 
