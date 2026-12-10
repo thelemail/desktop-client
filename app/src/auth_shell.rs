@@ -1,4 +1,4 @@
-use gpui_kit::{App, IntoElement, SharedString};
+use gpui_kit::{App, IntoElement, SharedString, Text};
 use thelemail_i18n::{Locale, m};
 use thelemail_ui::auth::{AuthShell, LanguageTrigger, SignedInStrip};
 use thelemail_ui::avatar::sender;
@@ -146,7 +146,7 @@ fn strip(theme: Theme, cx: &mut App) -> Option<SignedInStrip> {
             let route = Route::inbox(only.slot);
             SignedInStrip::new(
                 "auth-strip",
-                Spans::new(&m::auth_signed_in_as(&only.email)).styled(&theme),
+                Spans::new(&m::auth_signed_in_as(&only.email)).text("auth-strip-text", &theme),
                 m::auth_signed_in_open_mailbox(),
             )
             .avatar(avatar)
@@ -157,7 +157,10 @@ fn strip(theme: Theme, cx: &mut App) -> Option<SignedInStrip> {
         }
         many => SignedInStrip::new(
             "auth-strip",
-            m::auth_signed_in_count(many.len() as u64),
+            Text::new(
+                "auth-strip-text".into(),
+                m::auth_signed_in_count(many.len() as u64).into(),
+            ),
             m::auth_signed_in_choose_account(),
         )
         .on_click(|_, _, cx| {

@@ -1,8 +1,8 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, AppContext as _, Context, IntoElement, ParentElement, Render, Styled, Task, Window,
-    div, px,
+    AnyElement, AppContext as _, Context, IntoElement, ParentElement, Render, Styled, Task, Text,
+    Window, div, px,
 };
 use thelemail_core::api::lifecycle as api;
 use thelemail_core::guard::Stage;
@@ -122,7 +122,11 @@ impl Suspended {
                 .child(
                     body(13.0, ColorToken::Fg, theme)
                         .flex_1()
-                        .child(parts::rich(&m::lc_suspended_email_sent(sent), theme)),
+                        .child(parts::rich(
+                            "lc-email-sent",
+                            &m::lc_suspended_email_sent(sent),
+                            theme,
+                        )),
                 )
                 .into_any_element();
         }
@@ -132,7 +136,10 @@ impl Suspended {
             .flex()
             .flex_col()
             .gap(px(10.0))
-            .child(body(13.0, ColorToken::FgMuted, theme).child(m::lc_suspended_email_intro()))
+            .child(body(13.0, ColorToken::FgMuted, theme).child(Text::new(
+                "lc-email-intro".into(),
+                m::lc_suspended_email_intro().into(),
+            )))
             .child(
                 div()
                     .flex()
@@ -141,6 +148,7 @@ impl Suspended {
                     .child(
                         div().flex_1().child(
                             TextField::new("lc-email-field", &self.email)
+                                .label(m::lc_suspended_add_email())
                                 .disabled(self.busy)
                                 .theme(theme),
                         ),
@@ -185,18 +193,24 @@ impl Render for Suspended {
                 ),
         );
         let honesty = listing(
+            "lc-suspended-honesty",
             None,
             vec![
                 (
                     IconName::ArrowTurnLeftUp,
                     parts::rich(
+                        "returning",
                         &m::lc_suspended_returning(super::medium(ctx.dates.suspend, &style)),
                         theme,
                     ),
                 ),
                 (
                     IconName::TriangleExclamation,
-                    m::lc_suspended_sign_in_errors().into_any_element(),
+                    Text::new(
+                        "sign-in-errors".into(),
+                        m::lc_suspended_sign_in_errors().into(),
+                    )
+                    .into_any_element(),
                 ),
             ],
             theme,
@@ -253,6 +267,7 @@ impl Render for Suspended {
         ]);
         let card = AuthCard::new("lc-suspended", m::lc_suspended_title())
             .lede_content(parts::rich(
+                "lede",
                 &m::lc_suspended_lede(super::full(ctx.dates.remove, &style)),
                 theme,
             ))

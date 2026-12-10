@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use gpui_kit::{
     AnyElement, App, Global, InteractiveElement, IntoElement, ParentElement, SharedString,
-    StatefulInteractiveElement, Styled, div, px, relative,
+    StatefulInteractiveElement, Styled, Text, div, px, relative,
 };
 use thelemail_core::paths;
 use thelemail_core::updates::{self, Notice, Progress, UpdateError, Updater};
@@ -440,6 +440,6 @@ pub fn notes_panel(notes: String, theme: Theme) -> AnyElement {
         .line_height(relative(1.45))
         .text_color(theme.color(ColorToken::FgMuted))
         .whitespace_normal()
-        .child(SharedString::from(notes))
+        .child(Text::new("text".into(), SharedString::from(notes)))
         .into_any_element()
 }

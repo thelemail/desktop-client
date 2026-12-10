@@ -1,4 +1,4 @@
-use gpui_kit::{Context, IntoElement, ParentElement, Render, Styled, Window, div, px};
+use gpui_kit::{Context, IntoElement, ParentElement, Render, Styled, Text, Window, div, px};
 use thelemail_i18n::m;
 use thelemail_ui::auth::AuthCard;
 use thelemail_ui::button::{Button, Size, Variant};
@@ -43,16 +43,20 @@ impl Render for Export {
         let id = super::account_id(self.slot, cx).unwrap_or_default();
         let domain = super::email_domain(&id, cx);
         let gets = listing(
+            "lc-export-gets",
             Some(m::lc_export_get_heading().into()),
             vec![
                 (
                     IconName::Envelope,
-                    parts::rich(&m::lc_export_get_mbox(), theme),
+                    parts::rich("mbox", &m::lc_export_get_mbox(), theme),
                 ),
-                (IconName::Key, parts::rich(&m::lc_export_get_keys(), theme)),
+                (
+                    IconName::Key,
+                    parts::rich("keys", &m::lc_export_get_keys(), theme),
+                ),
                 (
                     IconName::Gear,
-                    parts::rich(&m::lc_export_get_settings(&domain), theme),
+                    parts::rich("settings", &m::lc_export_get_settings(&domain), theme),
                 ),
             ],
             theme,
@@ -72,13 +76,17 @@ impl Render for Export {
                         .on_click(move |_, _, _| open(path)),
                 )
             }));
-        let step = |marker: gpui_kit::AnyElement, text: &'static str| {
+        let step = |n: usize, marker: gpui_kit::AnyElement, text: &'static str| {
             div()
                 .flex()
                 .items_start()
                 .gap(px(10.0))
                 .child(div().flex_none().pt(px(1.0)).child(marker))
-                .child(body(13.0, ColorToken::Fg, theme).flex_1().child(text))
+                .child(
+                    body(13.0, ColorToken::Fg, theme)
+                        .flex_1()
+                        .child(Text::new(("step", n).into(), text.into())),
+                )
         };
         let icon = |icon: IconName| {
             Icon::hidden(icon)
@@ -102,9 +110,17 @@ impl Render for Export {
             .flex()
             .flex_col()
             .gap(px(9.0))
-            .child(step(icon(IconName::Download), m::lc_export_step_download()))
-            .child(step(number, m::lc_export_step_sign_in()))
-            .child(step(icon(IconName::HardDrive), m::lc_export_step_folder()));
+            .child(step(
+                1,
+                icon(IconName::Download),
+                m::lc_export_step_download(),
+            ))
+            .child(step(2, number, m::lc_export_step_sign_in()))
+            .child(step(
+                3,
+                icon(IconName::HardDrive),
+                m::lc_export_step_folder(),
+            ));
         let card = AuthCard::new("lc-export", m::lc_export_title())
             .eyebrow(m::lc_export_eyebrow())
             .lede(m::lc_export_intro())

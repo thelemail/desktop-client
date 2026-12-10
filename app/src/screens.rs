@@ -1,4 +1,4 @@
-use gpui_kit::{AnyElement, App, IntoElement, ParentElement, Styled, div};
+use gpui_kit::{AnyElement, App, IntoElement, ParentElement, Styled, Text, div};
 
 use crate::router::{AccountPage, Route};
 
@@ -28,5 +28,5 @@ fn placeholder(route: &Route) -> impl IntoElement {
         .items_center()
         .justify_center()
         .text_sm()
-        .child(route.path())
+        .child(Text::new("route".into(), route.path().into()))
 }

@@ -2,8 +2,9 @@ use std::collections::HashSet;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, AppContext as _, Context, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    Render, SharedString, StatefulInteractiveElement, Styled, WeakEntity, Window, div, px,
+    AnyElement, App, AppContext as _, Context, Div, ElementId, FontWeight, InteractiveElement,
+    IntoElement, ParentElement, Render, Role, SharedString, Stateful, StatefulInteractiveElement,
+    Styled, Text, WeakEntity, Window, div, px,
 };
 use thelemail_core::accounts::AccountRecord;
 use thelemail_core::{CoreEvent, account, session};
@@ -255,8 +256,15 @@ impl Render for Chooser {
             let unlocked = self.unlocked.contains(&row.record.account_id);
             let opening =
                 showing_opening && self.opening.as_deref() == Some(row.record.account_id.as_str());
-            list =
-                list.child(self.row(index, row, (unlocked, opening, editing), &theme, &this, cx));
+            list = list.child(self.row(
+                index,
+                row,
+                (unlocked, opening, editing),
+                &theme,
+                &this,
+                window,
+                cx,
+            ));
         }
         let more = div()
             .flex()
@@ -270,6 +278,8 @@ impl Render for Chooser {
                 IconName::ArrowRightToBracket,
                 m::auth_picker_sign_in_another(),
                 &theme,
+                window,
+                cx,
                 click(&this, |this, cx| this.add(false, cx)),
             ))
             .child(link(
@@ -277,6 +287,8 @@ impl Render for Chooser {
                 IconName::UserPlus,
                 m::auth_picker_create_new(),
                 &theme,
+                window,
+                cx,
                 click(&this, |this, cx| this.add(true, cx)),
             ));
         let card = AuthCard::new("chooser-card", m::auth_picker_title())
@@ -290,7 +302,7 @@ impl Render for Chooser {
                     .text_size(px(12.0 * FONT_SANS.size_adjust))
                     .line_height(px(12.0 * 1.6))
                     .text_color(theme.color(ColorToken::FgFaint))
-                    .child(m::auth_picker_note()),
+                    .child(Text::new("note".into(), m::auth_picker_note().into())),
             );
         let removing = self.removing.clone();
         let dialog = removing.map(|row| {
@@ -310,9 +322,12 @@ impl Render for Chooser {
             .busy(self.busy)
             .error(self.error.clone())
             .theme(theme)
-            .child(div().text_color(theme.color(ColorToken::FgMuted)).child(
-                Spans::new(&m::mail_remove_account_body_mirrored(&row.record.email)).styled(&theme),
-            ))
+            .child(
+                div().text_color(theme.color(ColorToken::FgMuted)).child(
+                    Spans::new(&m::mail_remove_account_body_mirrored(&row.record.email))
+                        .text("body", &theme),
+                ),
+            )
             .on_confirm(act(&this, |this, cx| this.remove(cx)))
             .on_close(act(&this, |this, cx| {
                 if !this.busy {
@@ -339,6 +354,7 @@ impl Chooser {
         (unlocked, opening, editing): (bool, bool, bool),
         theme: &Theme,
         this: &WeakEntity<Self>,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let who = sender(
@@ -369,6 +385,23 @@ impl Chooser {
             m::auth_picker_state_locked().into()
         };
         let disabled = self.opening.is_some();
+        let actionable = !disabled && !editing;
+        let name = [
+            row.name.as_deref(),
+            Some(row.record.email.as_str()),
+            Some(&state),
+        ]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>()
+        .join(", ");
+        let text = move |id: &'static str, text: SharedString| -> AnyElement {
+            if actionable {
+                text.into_any_element()
+            } else {
+                Text::new(id.into(), text).into_any_element()
+            }
+        };
         let target = row.clone();
         let removing = row.clone();
         let remove = Button::new(("chooser-remove", index))
@@ -386,9 +419,21 @@ impl Chooser {
         let chevron = Icon::hidden(IconName::ChevronRight)
             .size(16.0)
             .color(ColorToken::FgFaint);
-        div()
-            .id(("chooser-row", index))
-            .flex()
+        let el = div().id(("chooser-row", index));
+        let el = if actionable {
+            pressable(
+                el,
+                ("chooser-row-focus", index).into(),
+                name.into(),
+                12.0,
+                theme,
+                window,
+                cx,
+            )
+        } else {
+            el
+        };
+        el.flex()
             .items_center()
             .gap(px(13.0))
             .w_full()
@@ -400,7 +445,7 @@ impl Chooser {
             .border_color(theme.color(ColorToken::Border))
             .rounded(px(12.0))
             .when(disabled, |el| el.opacity(0.6))
-            .when(!disabled && !editing, |el| {
+            .when(actionable, |el| {
                 el.cursor_pointer()
                     .hover(|s| {
                         s.bg(theme.color(ColorToken::BgRaised))
@@ -423,7 +468,7 @@ impl Chooser {
                                 .text_size(px(13.5 * FONT_SANS.size_adjust))
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(theme.color(ColorToken::FgStrong))
-                                .child(name),
+                                .child(text("name", name.into())),
                         )
                     })
                     .child(
@@ -437,7 +482,7 @@ impl Chooser {
                             } else {
                                 ColorToken::FgStrong
                             }))
-                            .child(row.record.email.clone()),
+                            .child(text("email", row.record.email.clone().into())),
                     )
                     .child(
                         div()
@@ -449,7 +494,7 @@ impl Chooser {
                             } else {
                                 ColorToken::FgMuted
                             }))
-                            .child(state.to_uppercase()),
+                            .child(text("state", state.to_uppercase().into())),
                     ),
             )
             .child(div().flex_none().flex().items_center().map(|el| {
@@ -467,24 +512,67 @@ fn link(
     icon: IconName,
     label: &'static str,
     theme: &Theme,
+    window: &mut Window,
+    cx: &mut App,
     on_click: impl Fn(&gpui_kit::ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    div()
-        .id(id)
-        .flex()
-        .items_center()
-        .gap(px(10.0))
-        .py(px(10.0))
-        .px(px(8.0))
-        .rounded(px(10.0))
-        .cursor_pointer()
-        .text_size(px(14.0 * FONT_SANS.size_adjust))
-        .font_weight(FontWeight::SEMIBOLD)
-        .text_color(theme.color(ColorToken::Link))
-        .hover(|s| s.bg(theme.color(ColorToken::BgRaised)))
-        .on_click(on_click)
-        .child(Icon::hidden(icon).size(17.0).color(ColorToken::Link))
-        .child(label)
+    pressable(
+        div().id(id),
+        ElementId::Name(format!("{id}-focus").into()),
+        label.into(),
+        10.0,
+        theme,
+        window,
+        cx,
+    )
+    .flex()
+    .items_center()
+    .gap(px(10.0))
+    .py(px(10.0))
+    .px(px(8.0))
+    .rounded(px(10.0))
+    .cursor_pointer()
+    .text_size(px(14.0 * FONT_SANS.size_adjust))
+    .font_weight(FontWeight::SEMIBOLD)
+    .text_color(theme.color(ColorToken::Link))
+    .hover(|s| s.bg(theme.color(ColorToken::BgRaised)))
+    .on_click(on_click)
+    .child(Icon::hidden(icon).size(17.0).color(ColorToken::Link))
+    .child(label)
+}
+
+fn pressable(
+    el: Stateful<Div>,
+    key: ElementId,
+    label: SharedString,
+    radius: f32,
+    theme: &Theme,
+    window: &mut Window,
+    cx: &mut App,
+) -> Stateful<Div> {
+    let focus = window
+        .use_keyed_state(key, cx, |_, cx| cx.focus_handle())
+        .read(cx)
+        .clone();
+    let keyboard = focus.is_focused(window) && window.last_input_was_keyboard();
+    let ring = theme.color(ColorToken::FocusRing);
+    el.role(Role::Button)
+        .aria_label(label)
+        .track_focus(&focus.tab_index(0))
+        .relative()
+        .when(keyboard, |el| {
+            el.child(
+                div()
+                    .absolute()
+                    .top(px(-3.0))
+                    .left(px(-3.0))
+                    .right(px(-3.0))
+                    .bottom(px(-3.0))
+                    .rounded(px(radius + 3.0))
+                    .border(px(2.0))
+                    .border_color(ring),
+            )
+        })
 }
 
 pub fn new(redirect: Option<String>, cx: &mut App) -> gpui_kit::Entity<Chooser> {

@@ -1,6 +1,6 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    Context, IntoElement, ParentElement, Render, Styled, Subscription, Task, Window, div,
+    Context, IntoElement, ParentElement, Render, Styled, Subscription, Task, Text, Window, div,
 };
 use thelemail_core::api::deletion;
 use thelemail_core::lifecycle::{days_left, parse_ms};
@@ -112,7 +112,7 @@ impl Render for DeletionPending {
         let keep = cx.weak_entity();
         let out = cx.weak_entity();
         let card = AuthCard::new("lc-deletion", m::lc_deletion_title())
-            .lede_content(parts::rich(&lede, theme))
+            .lede_content(parts::rich("lede", &lede, theme))
             .theme(theme)
             .child(
                 div().flex().justify_center().child(
@@ -124,13 +124,19 @@ impl Render for DeletionPending {
             .child(
                 body(14.0, ColorToken::FgMuted, theme)
                     .text_center()
-                    .child(m::lc_deletion_deactivated()),
+                    .child(Text::new(
+                        "deactivated".into(),
+                        m::lc_deletion_deactivated().into(),
+                    )),
             )
             .when(self.failed, |card| {
                 card.child(
                     Note::error("lc-deletion-failed")
                         .theme(theme)
-                        .child(m::lc_deletion_cancel_failed()),
+                        .child(Text::new(
+                            "text".into(),
+                            m::lc_deletion_cancel_failed().into(),
+                        )),
                 )
             })
             .child(parts::actions(vec![

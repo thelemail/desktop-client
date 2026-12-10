@@ -2,8 +2,8 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use gpui_kit::{
-    AnyElement, App, AppContext, Context, Entity, Global, IntoElement, ParentElement, Styled,
-    Subscription, Task, div,
+    AnyElement, App, AppContext, Context, ElementId, Entity, Global, IntoElement, ParentElement,
+    Styled, Subscription, Task, Text, div,
 };
 use thelemail_i18n::m;
 use thelemail_ui::overlay::ConfirmDialog;
@@ -225,7 +225,12 @@ pub fn render(leave: &Entity<Leave>, theme: Theme, cx: &App) -> AnyElement {
             .flex()
             .flex_col()
             .gap_1()
-            .children(reasons.into_iter().map(|r| div().child(r.text()))),
+            .children(reasons.into_iter().enumerate().map(|(i, r)| {
+                div().child(Text::new(
+                    ElementId::Name(format!("reason-{i}").into()),
+                    r.text().into(),
+                ))
+            })),
     )
     .on_cancel(move |_, cx| {
         stay.update(cx, |leave, cx| leave.stay(cx)).ok();

@@ -1,7 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, Context, FontWeight, IntoElement, ParentElement, Render, Styled, Task, Window, div,
-    px, relative,
+    AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Render,
+    Styled, Task, Text, Window, div, px, relative,
 };
 use thelemail_core::api::lifecycle as api;
 use thelemail_core::guard::Stage;
@@ -167,7 +167,10 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
                                     .font_family(FONT_MONO.name)
                                     .text_size(px(11.5 * FONT_MONO.size_adjust))
                                     .text_color(theme.color(ColorToken::FgMuted))
-                                    .child(super::medium(ms, style)),
+                                    .child(Text::new(
+                                        ("date", i).into(),
+                                        super::medium(ms, style).into(),
+                                    )),
                             )
                             .child(
                                 body(
@@ -180,12 +183,15 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
                                     theme,
                                 )
                                 .font_weight(FontWeight::SEMIBOLD)
-                                .child(name),
+                                .child(Text::new(("name", i).into(), name.into())),
                             )
-                            .child(body(12.0, ColorToken::FgMuted, theme).child(sub))
+                            .child(
+                                body(12.0, ColorToken::FgMuted, theme)
+                                    .child(Text::new(("sub", i).into(), sub.into())),
+                            )
                     }),
             );
-    let phase = |icon: IconName, text: Rich, tint: ColorToken| {
+    let phase = |key: &'static str, icon: IconName, text: Rich, tint: ColorToken| {
         let title: String = text
             .runs()
             .iter()
@@ -220,12 +226,16 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
                     .child(
                         body(12.0, ColorToken::FgStrong, theme)
                             .font_weight(FontWeight::SEMIBOLD)
-                            .child(title),
+                            .child(Text::new((key, 0usize).into(), title.into())),
                     )
-                    .child(body(11.5, ColorToken::FgMuted, theme).child(detail.trim().to_owned())),
+                    .child(body(11.5, ColorToken::FgMuted, theme).child(Text::new(
+                        (key, 1usize).into(),
+                        detail.trim().to_owned().into(),
+                    ))),
             )
     };
     div()
+        .id("lc-timeline")
         .flex()
         .flex_col()
         .gap(px(12.0))
@@ -239,7 +249,10 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
                         .size(14.0)
                         .color(theme.color(ColorToken::FgFaint)),
                 )
-                .child(body(12.0, ColorToken::FgMuted, theme).child(m::lc_timeline_caption())),
+                .child(
+                    body(12.0, ColorToken::FgMuted, theme)
+                        .child(Text::new("caption".into(), m::lc_timeline_caption().into())),
+                ),
         )
         .child(track)
         .child(row)
@@ -248,11 +261,13 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
                 .flex()
                 .gap(px(8.0))
                 .child(phase(
+                    "read-only",
                     IconName::Inbox,
                     m::lc_timeline_phase_read_only(),
                     ColorToken::Success700,
                 ))
                 .child(phase(
+                    "inactive",
                     IconName::Ban,
                     m::lc_timeline_phase_inactive(),
                     ColorToken::Warning700,
@@ -277,22 +292,26 @@ impl Render for Expiry {
             }
         };
         let changed = listing(
+            "lc-expiry-changed",
             Some(m::lc_expiry_changed_heading().into()),
             vec![
                 (
                     IconName::PaperPlane,
-                    parts::rich(&m::lc_expiry_changed_sending(), theme),
+                    parts::rich("sending", &m::lc_expiry_changed_sending(), theme),
                 ),
                 (
                     IconName::Share,
                     body(13.5, ColorToken::FgStrong, theme)
                         .font_weight(FontWeight::SEMIBOLD)
-                        .child(m::lc_expiry_changed_forwarding())
+                        .child(Text::new(
+                            "forwarding".into(),
+                            m::lc_expiry_changed_forwarding().into(),
+                        ))
                         .into_any_element(),
                 ),
                 (
                     IconName::Clock,
-                    parts::rich(&m::lc_expiry_changed_scheduled(), theme),
+                    parts::rich("scheduled", &m::lc_expiry_changed_scheduled(), theme),
                 ),
             ],
             theme,
