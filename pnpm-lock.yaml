@@ -17,9 +17,6 @@ importers:
       '@fortawesome/pro-solid-svg-icons':
         specifier: 7.3.1
         version: 7.3.1
-      '@tauri-apps/api':
-        specifier: ^2.12.4
-        version: 2.12.4
 
 packages:
 
@@ -39,9 +36,6 @@ packages:
     resolution: {integrity: sha512-GIpB5nFXFtHJwMSRfNPOP0HekDAUdMi0RgKmMIebXtB8bcPA+vpLmzEryYhdnEpnMRp099u44ewLZ8IIIy9Psw==}
     engines: {node: '>=6'}
 
-  '@tauri-apps/api@2.12.4':
-    resolution: {integrity: sha512-pVmfis+4zT8H0Qhp3xPZx9Ju7kpzvA6rr/PSJPyuwfvucTQ8sVt61NYU9KMkK703UFlYadFmjKA4HhybOtN0gg==}
-
 snapshots:
 
   '@fortawesome/fontawesome-common-types@7.3.1': {}
@@ -57,5 +51,3 @@ snapshots:
   '@fortawesome/pro-solid-svg-icons@7.3.1':
     dependencies:
       '@fortawesome/fontawesome-common-types': 7.3.1
-
-  '@tauri-apps/api@2.12.4': {}
