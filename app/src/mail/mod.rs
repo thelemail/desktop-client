@@ -374,9 +374,15 @@ impl MailShell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let list::ListEvent::Search(text) = event;
-        self.search_box.update(cx, |b, cx| b.show(text, window, cx));
-        self.commit_search(text, window, cx);
+        match event {
+            list::ListEvent::Search(text) => {
+                self.search_box.update(cx, |b, cx| b.show(text, window, cx));
+                self.commit_search(text, window, cx);
+            }
+            list::ListEvent::Read => {
+                self.reader.update(cx, |r, cx| r.focus_heading(window, cx));
+            }
+        }
     }
 
     fn commit_search(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
