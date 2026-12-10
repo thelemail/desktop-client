@@ -758,6 +758,7 @@ impl Render for MailShell {
                 el.child(
                     Drawer::new("mail-drawer", RAIL_WIDTH)
                         .open(drawer_open)
+                        .label(m::mail_sidebar_navigation())
                         .theme(theme)
                         .on_close(move |_, cx| {
                             this.update(cx, |this, cx| this.set_drawer(false, cx)).ok();

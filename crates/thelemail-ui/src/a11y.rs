@@ -13,12 +13,18 @@ pub struct A11yState<E> {
     busy: bool,
     disabled: bool,
     invalid: bool,
+    modal: bool,
     live: Option<accesskit::Live>,
 }
 
 impl<E> A11yState<E> {
     pub fn invalid(mut self, invalid: bool) -> Self {
         self.invalid = invalid;
+        self
+    }
+
+    pub fn modal(mut self) -> Self {
+        self.modal = true;
         self
     }
 
@@ -35,6 +41,7 @@ pub trait A11yStateExt: Sized {
             busy,
             disabled,
             invalid: false,
+            modal: false,
             live: None,
         }
     }
@@ -111,6 +118,9 @@ impl<E: Element> Element for A11yState<E> {
         }
         if self.invalid {
             node.set_invalid(accesskit::Invalid::True);
+        }
+        if self.modal {
+            node.set_modal();
         }
         if let Some(live) = self.live {
             node.set_live(live);

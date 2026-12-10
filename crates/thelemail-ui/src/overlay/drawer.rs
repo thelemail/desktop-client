@@ -1,10 +1,12 @@
 use std::rc::Rc;
 
+use crate::a11y::A11yStateExt as _;
 use gpui_kit::base::FocusTrapElement as _;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ElementId, FocusHandle, InteractiveElement, IntoElement, MouseButton,
-    ParentElement, RenderOnce, Styled, Window, div, px,
+    ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
+    px,
 };
 
 use super::layer::{self, Layer};
@@ -29,6 +31,7 @@ pub struct Drawer {
     content: Vec<AnyElement>,
     on_close: Option<Close>,
     initial_focus: Option<FocusHandle>,
+    label: Option<SharedString>,
     theme: Option<Theme>,
 }
 
@@ -41,8 +44,14 @@ impl Drawer {
             content: Vec::new(),
             on_close: None,
             initial_focus: None,
+            label: None,
             theme: None,
         }
+    }
+
+    pub fn label(mut self, label: impl Into<SharedString>) -> Self {
+        self.label = Some(label.into());
+        self
     }
 
     pub fn open(mut self, open: bool) -> Self {
@@ -110,6 +119,8 @@ impl RenderOnce for Drawer {
         let backdrop = self.on_close.clone();
         let panel = div()
             .id(self.child_id("panel"))
+            .role(Role::Dialog)
+            .when_some(self.label.clone(), |el, label| el.aria_label(label))
             .key_context(MODAL)
             .on_action(move |_: &Dismiss, window, cx| {
                 if let Some(close) = escape.as_ref() {
@@ -148,7 +159,7 @@ impl RenderOnce for Drawer {
                         }),
                 )
             })
-            .child(panel)
+            .child(panel.a11y_state(false, false).modal())
             .child(layer::tracker(cover));
 
         layer::above(Layer::Transition, DEPTH, host)
