@@ -66,7 +66,7 @@ export OPENSSL_SRC_PERL='C:\Strawberry\perl\bin\perl.exe'
 
 ## Configuration
 
-A release build needs no configuration: the API and submission origins are compiled in, and the trust roots come from the pinned web client. For development the following override them at runtime.
+A release build needs no configuration: the API and submission origins are compiled in, and the trust roots come from the pinned web client. For development the following override them at runtime. Only a debug build reads them.
 
 | Variable | Meaning |
 | --- | --- |

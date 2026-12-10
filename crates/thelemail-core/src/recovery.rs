@@ -218,7 +218,7 @@ pub async fn verify_phrase(
             pending_token: Zeroizing::new(two_factor.pending_token.clone()),
             methods: two_factor.methods.clone(),
             email: email.to_owned(),
-            expires_at: Instant::now() + Duration::from_secs(two_factor.expires_in_seconds),
+            expires_at: crate::deadline::after(Duration::from_secs(two_factor.expires_in_seconds)),
             failures: 0,
             held,
         })),
@@ -247,7 +247,7 @@ fn unlock(mut held: Held, email: &str, grant: &RecoveryGrant) -> Result<Ready, R
         held,
         email: email.to_owned(),
         reset_token: Zeroizing::new(grant.reset_token.clone()),
-        expires_at: Instant::now() + lifetime,
+        expires_at: crate::deadline::after(lifetime),
     })
 }
 

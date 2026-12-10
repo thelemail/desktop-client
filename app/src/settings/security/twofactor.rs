@@ -28,6 +28,7 @@ use super::Method;
 use super::codes::{Codes, leave_confirm};
 use super::{date_style, keys_supported};
 use crate::reauth::{Factors, Mode, code_ready, error_text, normalize_code};
+use crate::secure::CaptureGuard;
 use crate::services::Services;
 use crate::settings::ceremony::{CeremonyEvent, done_screen, error_line, pane, shell};
 use crate::settings::task;
@@ -104,6 +105,7 @@ fn now_millis() -> i64 {
 struct Qr {
     image: Arc<Image>,
     secret: Zeroizing<String>,
+    _capture: CaptureGuard,
 }
 
 pub struct TwoFactorCeremony {
@@ -489,6 +491,7 @@ impl TwoFactorCeremony {
                         this.qr = Some(Qr {
                             image: Arc::new(Image::from_bytes(ImageFormat::Png, png)),
                             secret,
+                            _capture: CaptureGuard::new(window),
                         });
                         this.totp.update(cx, |s, cx| s.focus(window, cx));
                     }

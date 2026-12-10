@@ -20,8 +20,8 @@ impl ApiConfig {
             "THELEMAIL_DESKTOP_SUBMISSION_BASE_URL",
             default_submission_base(),
         )?;
-        let web_origin = std::env::var("THELEMAIL_DESKTOP_WEB_ORIGIN")
-            .unwrap_or_else(|_| default_web_origin().to_owned());
+        let web_origin = overridden("THELEMAIL_DESKTOP_WEB_ORIGIN")
+            .unwrap_or_else(|| default_web_origin().to_owned());
 
         Ok(Self {
             api_base,
@@ -45,8 +45,18 @@ fn same_origin(a: &Url, b: &Url) -> bool {
         && a.port_or_known_default() == b.port_or_known_default()
 }
 
+#[cfg(debug_assertions)]
+fn overridden(var: &str) -> Option<String> {
+    std::env::var(var).ok()
+}
+
+#[cfg(not(debug_assertions))]
+fn overridden(_var: &str) -> Option<String> {
+    None
+}
+
 fn parse(var: &'static str, fallback: &str) -> Result<Url, ConfigError> {
-    let raw = std::env::var(var).unwrap_or_else(|_| fallback.to_owned());
+    let raw = overridden(var).unwrap_or_else(|| fallback.to_owned());
     Url::parse(&raw).map_err(|_| ConfigError::InvalidUrl(var))
 }
 
@@ -68,5 +78,16 @@ const fn default_web_origin() -> &'static str {
     match option_env!("THELEMAIL_WEB_ORIGIN") {
         Some(v) => v,
         None => "https://app.thelemail.com",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_debug_build_reads_origins_from_the_environment() {
+        assert!(std::env::var("PATH").is_ok());
+        assert_eq!(overridden("PATH").is_some(), cfg!(debug_assertions));
     }
 }

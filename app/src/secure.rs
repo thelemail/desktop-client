@@ -1,7 +1,8 @@
+use std::cell::RefCell;
 use std::path::PathBuf;
 use std::time::Duration;
 
-use gpui_kit::{App, AsyncApp, Window};
+use gpui_kit::{AnyWindowHandle, App, AsyncApp, Window};
 
 pub const CLIPBOARD_LIFETIME: Duration = Duration::from_secs(60);
 
@@ -223,19 +224,61 @@ mod platform {
 
 pub const CAN_PRINT: bool = cfg!(target_os = "macos");
 
+struct Holds<K, V> {
+    held: Vec<(K, usize, V)>,
+}
+
+impl<K: PartialEq, V> Holds<K, V> {
+    const fn new() -> Self {
+        Self { held: Vec::new() }
+    }
+
+    fn take(&mut self, key: K, first: impl FnOnce() -> V) {
+        match self.held.iter_mut().find(|(held, ..)| *held == key) {
+            Some((_, count, _)) => *count += 1,
+            None => self.held.push((key, 1, first())),
+        }
+    }
+
+    fn release(&mut self, key: &K) -> Option<V> {
+        let at = self.held.iter().position(|(held, ..)| held == key)?;
+        self.held[at].1 -= 1;
+        (self.held[at].1 == 0).then(|| self.held.swap_remove(at).2)
+    }
+}
+
+thread_local! {
+    static EXCLUDED: RefCell<Holds<AnyWindowHandle, Option<platform::Excluded>>> =
+        const { RefCell::new(Holds::new()) };
+}
+
 pub struct CaptureGuard {
-    _excluded: Option<platform::Excluded>,
+    window: AnyWindowHandle,
 }
 
 impl CaptureGuard {
     pub fn new(window: &Window) -> Self {
-        let excluded = platform::Excluded::new(window);
-        if excluded.is_none() {
-            tracing::warn!("secure: the window could not be excluded from capture");
-        }
-        Self {
-            _excluded: excluded,
-        }
+        let handle = window.window_handle();
+        EXCLUDED.with_borrow_mut(|holds| {
+            holds.take(handle, || {
+                let excluded = platform::Excluded::new(window);
+                if excluded.is_none() {
+                    tracing::warn!("secure: the window could not be excluded from capture");
+                }
+                excluded
+            });
+        });
+        Self { window: handle }
+    }
+}
+
+impl Drop for CaptureGuard {
+    fn drop(&mut self) {
+        let last = EXCLUDED
+            .try_with(|holds| holds.borrow_mut().release(&self.window))
+            .ok()
+            .flatten();
+        drop(last);
     }
 }
 
@@ -276,4 +319,27 @@ pub fn write_private(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()
     let mut file = options.open(path)?;
     file.write_all(bytes)?;
     file.sync_all()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Holds;
+
+    #[test]
+    fn a_window_stays_excluded_until_its_last_hold_is_released() {
+        let mut holds = Holds::new();
+        let mut made = 0;
+        for _ in 0..2 {
+            holds.take("main", || {
+                made += 1;
+                "excluded"
+            });
+        }
+        holds.take("other", || "excluded");
+        assert_eq!(made, 1);
+        assert_eq!(holds.release(&"main"), None);
+        assert_eq!(holds.release(&"other"), Some("excluded"));
+        assert_eq!(holds.release(&"main"), Some("excluded"));
+        assert_eq!(holds.release(&"main"), None);
+    }
 }
