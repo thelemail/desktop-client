@@ -134,7 +134,7 @@ impl ChangeToken {
         let ttl = Duration::from_secs(expires_in.unwrap_or(CHANGE_TOKEN_DEFAULT));
         Self {
             token: Zeroizing::new(token.to_owned()),
-            expires: Instant::now() + ttl.saturating_sub(CHANGE_TOKEN_MARGIN),
+            expires: crate::deadline::after(ttl.saturating_sub(CHANGE_TOKEN_MARGIN)),
         }
     }
 

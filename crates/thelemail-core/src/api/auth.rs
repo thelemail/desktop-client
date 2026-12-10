@@ -95,7 +95,7 @@ impl Auth {
             account_id.to_owned(),
             Slot {
                 access: Zeroizing::new(access.to_owned()),
-                expires_at: Instant::now() + expires_in,
+                expires_at: crate::deadline::after(expires_in),
                 csrf,
                 generation,
             },
@@ -331,7 +331,7 @@ impl Auth {
         stalled.insert(
             account_id.to_owned(),
             Stall {
-                until: Instant::now() + pause,
+                until: crate::deadline::after(pause),
                 pause,
                 error: error.clone(),
             },
