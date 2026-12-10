@@ -6,8 +6,8 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext, Context, ElementId, Entity, EventEmitter, FontWeight,
-    InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render, SharedString,
-    StatefulInteractiveElement, Styled, Subscription, Window, div, px,
+    InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render, Role, SharedString,
+    StatefulInteractiveElement, Styled, Subscription, Toggled, Window, div, px,
 };
 use thelemail_core::Core;
 use thelemail_core::account::{self, settings::RecentKind};
@@ -66,6 +66,13 @@ enum Pick {
     Folder(String),
     LabelArchive(String),
     Toggle(String),
+}
+
+fn spoken(row: &Row) -> String {
+    match &row.path {
+        Some(path) => format!("{}, {path}", row.title),
+        None => row.title.clone(),
+    }
 }
 
 struct Row {
@@ -384,6 +391,9 @@ impl CollectionPicker {
         self.cursor = next;
         cx.stop_propagation();
         window.prevent_default();
+        if let Some(row) = self.rows(cx).into_iter().nth(next) {
+            thelemail_ui::overlay::announce(window, cx, spoken(&row));
+        }
         cx.notify();
     }
 
@@ -487,6 +497,7 @@ impl Render for CollectionPicker {
         let mut index = 0usize;
         let mut list = div()
             .id("picker-rows")
+            .role(Role::ListBox)
             .flex()
             .flex_col()
             .max_h(px(320.0))
@@ -541,6 +552,17 @@ impl Render for CollectionPicker {
                             ElementId::Name("picker-row".into()).into(),
                             SharedString::from(row.key.clone()),
                         ))
+                        .role(Role::ListBoxOption)
+                        .aria_label(spoken(&row))
+                        .aria_selected(active)
+                        .when(active, |el| el.aria_active_descendant())
+                        .when_some(row.check, |el, state| {
+                            el.aria_toggled(match state {
+                                CheckState::On => Toggled::True,
+                                CheckState::Mixed => Toggled::Mixed,
+                                CheckState::Off => Toggled::False,
+                            })
+                        })
                         .flex()
                         .items_center()
                         .gap(px(8.0))
