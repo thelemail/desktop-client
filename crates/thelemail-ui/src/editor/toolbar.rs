@@ -1,8 +1,12 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, ElementId, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div, px,
+    AnyElement, App, ElementId, Entity, FocusHandle, InteractiveElement as _, IntoElement,
+    ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
+    Styled as _, Window, div, px,
 };
+use std::rc::Rc;
+
+use crate::choice::roving;
 use thelemail_editor::{ListKind, MarkKind};
 use thelemail_i18n::m;
 
@@ -69,6 +73,7 @@ impl EditorToolbar {
 
     fn button(
         &self,
+        roving: &Roving,
         name: &'static str,
         (icon, active_icon): (IconName, IconName),
         pressed: bool,
@@ -76,10 +81,12 @@ impl EditorToolbar {
         run: impl Fn(&mut RichEditor, &mut gpui_kit::Context<RichEditor>) + 'static,
     ) -> Button {
         let editor = self.editor.clone();
+        let (focus, stop) = roving.slot(name);
         Button::new(self.child_id(name))
             .ghost()
             .size(Size::IconSm)
-            .tab_stop(false)
+            .track_focus(&focus)
+            .tab_stop(stop)
             .icon(icon)
             .active_icon(active_icon)
             .pressed(pressed)
@@ -94,6 +101,19 @@ impl EditorToolbar {
     }
 }
 
+struct Roving {
+    order: Vec<&'static str>,
+    handles: Vec<FocusHandle>,
+    stop: usize,
+}
+
+impl Roving {
+    fn slot(&self, name: &str) -> (FocusHandle, bool) {
+        let ix = self.order.iter().position(|n| *n == name).unwrap_or(0);
+        (self.handles[ix].clone(), ix == self.stop)
+    }
+}
+
 fn separator(cx: &App) -> impl IntoElement {
     div()
         .flex_none()
@@ -104,8 +124,34 @@ fn separator(cx: &App) -> impl IntoElement {
 }
 
 impl RenderOnce for EditorToolbar {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let active = self.editor.read(cx).editor().active();
+        let mut order = vec!["bold", "italic"];
+        if !self.inline_only {
+            order.extend(["underline", "bulleted", "numbered"]);
+        }
+        order.push("link");
+        if !self.inline_only {
+            order.push("quote");
+        }
+        if self.signature.is_some() {
+            order.push("signature");
+        }
+        let handles = roving::handles(&self.id, order.len(), window, cx);
+        let stop_state = window.use_keyed_state(self.child_id("stop"), cx, |_, _| 0usize);
+        let stop = (*stop_state.read(cx)).min(order.len() - 1);
+        let enabled = vec![true; order.len()];
+        let keys_nav = roving::on_key(
+            handles.clone(),
+            enabled,
+            true,
+            Rc::new(move |ix, _, cx| stop_state.update(cx, |s, _| *s = ix)),
+        );
+        let roving = Roving {
+            order,
+            handles,
+            stop,
+        };
         let mark = |kind: MarkKind| {
             move |editor: &mut RichEditor, cx: &mut gpui_kit::Context<RichEditor>| {
                 editor.edit(cx, |e| e.toggle_mark(kind))
@@ -122,9 +168,12 @@ impl RenderOnce for EditorToolbar {
         let signature = self.signature.as_ref().map(|signature| {
             let on = signature.on;
             let toggle = signature.on_toggle.clone();
+            let (focus, stop) = roving.slot("signature");
             Button::new(self.child_id("signature"))
                 .ghost()
                 .size(Size::IconSm)
+                .track_focus(&focus)
+                .tab_stop(stop)
                 .icon(IconName::PenLine)
                 .active_icon(IconName::PenLineSolid)
                 .pressed(on)
@@ -140,6 +189,7 @@ impl RenderOnce for EditorToolbar {
             .id(self.id.clone())
             .role(Role::Toolbar)
             .aria_label(m::mail_toolbar_aria())
+            .on_key_down(keys_nav)
             .flex()
             .flex_none()
             .items_center()
@@ -150,6 +200,7 @@ impl RenderOnce for EditorToolbar {
             .border_color(tokens.color(ColorToken::Border))
             .bg(tokens.color(ColorToken::BgRaised))
             .child(self.button(
+                &roving,
                 "bold",
                 (IconName::Bold, IconName::BoldSolid),
                 active.bold,
@@ -157,6 +208,7 @@ impl RenderOnce for EditorToolbar {
                 mark(MarkKind::Bold),
             ))
             .child(self.button(
+                &roving,
                 "italic",
                 (IconName::Italic, IconName::ItalicSolid),
                 active.italic,
@@ -165,6 +217,7 @@ impl RenderOnce for EditorToolbar {
             ))
             .when(!self.inline_only, |row| {
                 row.child(self.button(
+                    &roving,
                     "underline",
                     (IconName::Underline, IconName::UnderlineSolid),
                     active.underline,
@@ -173,6 +226,7 @@ impl RenderOnce for EditorToolbar {
                 ))
                 .child(separator(cx))
                 .child(self.button(
+                    &roving,
                     "bulleted",
                     (IconName::ListUl, IconName::ListUlSolid),
                     active.bullet_list,
@@ -180,6 +234,7 @@ impl RenderOnce for EditorToolbar {
                     list(ListKind::Bullet),
                 ))
                 .child(self.button(
+                    &roving,
                     "numbered",
                     (IconName::ListOl, IconName::ListOlSolid),
                     active.ordered_list,
@@ -188,6 +243,7 @@ impl RenderOnce for EditorToolbar {
                 ))
             })
             .child(self.button(
+                &roving,
                 "link",
                 (IconName::Link, IconName::LinkSolid),
                 active.link.is_some(),
@@ -196,6 +252,7 @@ impl RenderOnce for EditorToolbar {
             ))
             .when(!self.inline_only, |row| {
                 row.child(self.button(
+                    &roving,
                     "quote",
                     (IconName::QuoteLeft, IconName::QuoteLeftSolid),
                     active.quote,
