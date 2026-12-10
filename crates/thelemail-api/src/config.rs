@@ -87,10 +87,7 @@ mod tests {
 
     #[test]
     fn only_a_debug_build_reads_origins_from_the_environment() {
-        let var = "THELEMAIL_DESKTOP_TEST_ORIGIN_OVERRIDE";
-        unsafe { std::env::set_var(var, "https://elsewhere.test") };
-        let seen = overridden(var);
-        unsafe { std::env::remove_var(var) };
-        assert_eq!(seen.is_some(), cfg!(debug_assertions));
+        assert!(std::env::var("PATH").is_ok());
+        assert_eq!(overridden("PATH").is_some(), cfg!(debug_assertions));
     }
 }
