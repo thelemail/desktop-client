@@ -14,6 +14,7 @@ use thelemail_core::send::block::{attachment_status_text, has_failed_attachment}
 use thelemail_core::send::view::{InlineAction, SendErrorView, send_error_view};
 use thelemail_core::trust::enc::EncTone;
 use thelemail_i18n::m;
+use thelemail_ui::a11y::KeyRingExt as _;
 use thelemail_ui::avatar::{Avatar, initials, palette_slot};
 use thelemail_ui::button::{Button, Size, SplitButton, Variant};
 use thelemail_ui::choice::{SegmentOption, Segmented};
@@ -30,7 +31,6 @@ use thelemail_ui::tokens::{
     ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT, RADIUS_PILL,
     RADIUS_SURFACE, RADIUS_XS,
 };
-use thelemail_ui::a11y::KeyRingExt as _;
 
 use super::session::{Compose, ComposeEvent, Field};
 use super::{CloseCompose, SendMessage};
