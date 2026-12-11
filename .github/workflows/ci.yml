@@ -78,7 +78,9 @@ jobs:
 
       - run: cargo clippy --workspace --all-targets -- -D warnings
 
-      - run: cargo test --workspace
+      - run: cargo test --workspace --exclude thelemail-core
+
+      - run: cargo test -p thelemail-core -- --test-threads=1
 
       - run: cargo test --release -p thelemail-release
 
@@ -153,7 +155,9 @@ jobs:
 
       - run: cargo clippy --workspace --all-targets -- -D warnings
 
-      - run: cargo test --workspace
+      - run: cargo test --workspace --exclude thelemail-core
+
+      - run: cargo test -p thelemail-core -- --test-threads=1
 
       - run: cargo test --release -p thelemail-release
 

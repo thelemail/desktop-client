@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,12 +44,16 @@ jobs:
           git verify-tag --raw "refs/tags/${TAG}" 2>&1 | grep -q "VALIDSIG ${FINGERPRINT}"
 
       - name: Confirm the bundle version matches the tag
+        id: version
         env:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           configured="$(python3 -c "import tomllib;print(tomllib.load(open('Cargo.toml','rb'))['workspace']['package']['version'])")"
-          test "v${configured}" = "$TAG"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            test "v${configured}" = "$TAG"
+          fi
+          echo "version=${configured}" >> "$GITHUB_OUTPUT"
 
   verify:
     needs: preflight
@@ -60,7 +66,7 @@ jobs:
 
   macos:
     needs: [preflight, verify]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     environment: release
     outputs:
@@ -165,7 +171,7 @@ jobs:
 
   windows:
     needs: [preflight, verify]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: windows-2025
     environment: release
     outputs:
@@ -249,8 +255,8 @@ jobs:
           retention-days: 1
 
   manifest:
-    needs: [macos, windows]
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [preflight, macos, windows]
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     environment: release
     outputs:
@@ -295,13 +301,14 @@ jobs:
 
       - name: Write the update manifest
         env:
-          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.preflight.outputs.version }}
         run: |
           set -euo pipefail
-          version="${TAG#v}"
+          version="$VERSION"
+          tag="v${version}"
           updater="Thelemail_${version}_universal.app.tar.gz"
           installer="Thelemail_${version}_x64-setup.exe"
-          download="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+          download="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}"
           digest() { sha256sum "built/$1" | cut -d' ' -f1; }
           size() { stat -c %s "built/$1"; }
           jq -n --arg version "$version" \
