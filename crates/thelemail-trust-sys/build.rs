@@ -4,12 +4,13 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const PACKAGE: &str = "github.com/thelemail/trust/ffi";
-const EXPORTS: [&str; 8] = [
+const EXPORTS: [&str; 9] = [
     "ThelemailFreeCString",
     "ThelemailKeys",
     "ThelemailMail",
     "ThelemailOpaque",
     "ThelemailProof",
+    "ThelemailSearch",
     "ThelemailSession",
     "ThelemailTrust",
     "ThelemailVerifyTlogProof",
