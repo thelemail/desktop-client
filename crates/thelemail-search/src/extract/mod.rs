@@ -1,4 +1,4 @@
-pub mod html;
+pub use thelemail_files::html;
 
 use std::collections::HashSet;
 use std::sync::LazyLock;
@@ -11,6 +11,7 @@ use thelemail_mime::{AttachmentPart, BodyOptions, ParsedBody, parse_body};
 use crate::regions::regions;
 use crate::text::trim;
 use crate::types::{field, role};
+use thelemail_files::js::{utf16_len, utf16_prefix};
 
 pub mod warning {
     pub const CHARSET: i64 = 1 << 0;
@@ -164,21 +165,6 @@ fn unknown_charset(bytes: &[u8]) -> bool {
     CHARSET
         .captures_iter(&head)
         .any(|c| !charset_decodable(&c[1]))
-}
-
-fn utf16_len(text: &str) -> usize {
-    text.chars().map(char::len_utf16).sum()
-}
-
-fn utf16_prefix(text: &str, units: usize) -> &str {
-    let mut count = 0;
-    for (index, c) in text.char_indices() {
-        if count + c.len_utf16() > units {
-            return &text[..index];
-        }
-        count += c.len_utf16();
-    }
-    text
 }
 
 struct Collector {

@@ -1,0 +1,19 @@
+[package]
+name = "thelemail-files"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+encoding_rs.workspace = true
+hayro = "0.9"
+quick-xml = "0.42"
+regex.workspace = true
+serde.workspace = true
+zip = { version = "9.9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[dev-dependencies]
+base64.workspace = true
+serde_json.workspace = true

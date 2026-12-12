@@ -1,5 +1,6 @@
 use std::borrow::Cow;
 use std::sync::LazyLock;
+pub use thelemail_files::js::{is_space, trim, utf16_len};
 
 use icu_normalizer::{ComposingNormalizerBorrowed, DecomposingNormalizerBorrowed};
 use regex::Regex;
@@ -10,24 +11,6 @@ static NFD: DecomposingNormalizerBorrowed<'static> = DecomposingNormalizerBorrow
 
 static IDENTIFIER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[^\p{L}\p{N}\p{M}'’]").unwrap());
 static TOKEN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\p{L}\p{N}]").unwrap());
-
-pub fn is_space(c: char) -> bool {
-    matches!(
-        c,
-        '\t' | '\n' | '\u{0B}' | '\u{0C}' | '\r' | ' ' | '\u{A0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200A}'
-                | '\u{2028}'
-                | '\u{2029}'
-                | '\u{202F}'
-                | '\u{205F}'
-                | '\u{3000}'
-                | '\u{FEFF}'
-    )
-}
-
-pub fn trim(value: &str) -> &str {
-    value.trim_matches(is_space)
-}
 
 pub fn collapse_spaces(value: &str) -> String {
     let mut out = String::with_capacity(value.len());
@@ -72,10 +55,6 @@ pub fn has_tokens(text: &str) -> bool {
 
 pub fn code_points(value: &str) -> usize {
     value.chars().count()
-}
-
-pub fn utf16_len(value: &str) -> usize {
-    value.encode_utf16().count()
 }
 
 pub fn ascii_lower(value: &str) -> String {

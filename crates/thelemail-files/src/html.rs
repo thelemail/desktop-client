@@ -3,7 +3,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::text::{is_space, trim};
+use crate::js::{is_space, trim};
 
 const SKIPPED: &[&str] = &[
     "script", "style", "head", "template", "noscript", "svg", "math", "object", "embed", "iframe",
