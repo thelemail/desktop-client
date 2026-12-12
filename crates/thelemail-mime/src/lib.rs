@@ -7,6 +7,7 @@ mod extract;
 pub mod ical;
 mod import;
 mod pgpmime;
+mod postal_address;
 mod postal_text;
 mod words;
 
@@ -30,5 +31,6 @@ pub use import::{
     replace_image_sources,
 };
 pub use pgpmime::{MAX_PGP_LAYERS, extract_pgp_armor, is_pgp_encrypted_mime};
+pub use postal_address::{PostalAddress, parse_postal_addresses};
 pub use postal_text::iso_date;
 pub use words::decode_words;

@@ -9595,7 +9595,6 @@ dependencies = [
  "fancy-regex",
  "icu_normalizer",
  "jiff",
- "mail-parser",
  "regex",
  "rusqlite",
  "serde",

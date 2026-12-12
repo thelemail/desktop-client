@@ -3,7 +3,6 @@ pub use thelemail_files::html;
 use std::collections::HashSet;
 use std::sync::LazyLock;
 
-use mail_parser::{Address, MessageParser};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use thelemail_mime::{AttachmentPart, BodyOptions, ParsedBody, parse_body};
@@ -248,44 +247,36 @@ struct Mailbox {
     address: String,
 }
 
+fn flatten(list: Vec<thelemail_mime::PostalAddress>) -> Vec<Mailbox> {
+    let mut out = Vec::new();
+    for a in list {
+        match a.group {
+            Some(members) => out.extend(members.into_iter().map(|m| Mailbox {
+                name: m.name,
+                address: m.address,
+            })),
+            None if !a.address.is_empty() => out.push(Mailbox {
+                name: a.name,
+                address: a.address,
+            }),
+            None => {}
+        }
+    }
+    out.retain(|m| !m.address.is_empty());
+    out
+}
+
 fn mailboxes(value: &str) -> Vec<Mailbox> {
-    let raw = format!("To: {value}\r\n\r\n");
-    let Some(message) = MessageParser::default().parse_headers(raw.as_bytes()) else {
-        return Vec::new();
-    };
-    let single = |a: &mail_parser::Addr<'_>| Mailbox {
-        name: a.name.as_deref().unwrap_or_default().to_owned(),
-        address: a.address.as_deref().unwrap_or_default().to_owned(),
-    };
-    let out: Vec<Mailbox> = match message.to() {
-        None => Vec::new(),
-        Some(Address::List(list)) => list.iter().map(single).collect(),
-        Some(Address::Group(groups)) => groups
-            .iter()
-            .flat_map(|g| g.addresses.iter().map(single))
-            .collect(),
-    };
-    out.into_iter().filter(|m| !m.address.is_empty()).collect()
+    flatten(thelemail_mime::parse_postal_addresses(value))
 }
 
 fn first_address(value: &str) -> Vec<Mailbox> {
-    let raw = format!("To: {value}\r\n\r\n");
-    let Some(message) = MessageParser::default().parse_headers(raw.as_bytes()) else {
-        return Vec::new();
-    };
-    let single = |a: &mail_parser::Addr<'_>| Mailbox {
-        name: a.name.as_deref().unwrap_or_default().to_owned(),
-        address: a.address.as_deref().unwrap_or_default().to_owned(),
-    };
-    let out: Vec<Mailbox> = match message.to() {
-        None => Vec::new(),
-        Some(Address::List(list)) => list.first().map(single).into_iter().collect(),
-        Some(Address::Group(groups)) => groups
-            .first()
-            .map(|g| g.addresses.iter().map(single).collect())
-            .unwrap_or_default(),
-    };
-    out.into_iter().filter(|m| !m.address.is_empty()).collect()
+    flatten(
+        thelemail_mime::parse_postal_addresses(value)
+            .into_iter()
+            .take(1)
+            .collect(),
+    )
 }
 
 struct Headers<'a>(&'a [(String, String)]);
@@ -294,8 +285,9 @@ impl Headers<'_> {
     fn last(&self, key: &str) -> Option<&str> {
         self.0
             .iter()
-            .find(|(k, v)| k == key && !v.is_empty())
+            .find(|(k, _)| k == key)
             .map(|(_, v)| v.as_str())
+            .filter(|v| !v.is_empty())
     }
 
     fn all(&self, key: &str) -> impl Iterator<Item = &str> {
