@@ -807,6 +807,7 @@ pub async fn backfill(core: Arc<Core>, account_id: String) {
         mirror.arm_notifications(&account_id);
     }
 
+    core.search().listing(&account_id, true);
     for scope in SCOPES {
         let ks = core.keystore();
         let mirror = core.mirror();
@@ -833,6 +834,7 @@ pub async fn backfill(core: Arc<Core>, account_id: String) {
             }
         }
     }
+    core.search().listing(&account_id, false);
 
     core.mirror().arm_notifications(&account_id);
 

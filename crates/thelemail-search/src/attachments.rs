@@ -391,3 +391,13 @@ pub fn fail_text(conn: &Connection, source_id: &str) -> rusqlite::Result<()> {
     )?;
     Ok(())
 }
+
+pub fn coverage_counts(conn: &Connection) -> rusqlite::Result<Vec<(i64, i64, i64)>> {
+    conn.prepare_cached(
+        "SELECT c.dimension, c.state, count(*) FROM search_coverage c
+         JOIN search_sources s ON s.id = c.source
+         WHERE s.kind = ? GROUP BY c.dimension, c.state",
+    )?
+    .query_map([kind::MESSAGE], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+    .collect()
+}
