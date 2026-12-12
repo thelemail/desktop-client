@@ -892,6 +892,26 @@ fn release_and_hand_off(core: &Arc<Core>, account_id: &str) {
     }
 }
 
+async fn prefetch_arrivals(core: &Arc<Core>, account_id: &str) {
+    let mirror = core.mirror();
+    if mirror.with_conn(account_id, pending_count).unwrap_or(0) == 0 || !mirror.claim(account_id) {
+        return;
+    }
+    let result = prefetch_bodies(
+        core.api(),
+        core.keystore(),
+        mirror,
+        account_id,
+        Some(core),
+        |_, _| {},
+    )
+    .await;
+    if let Err(err) = result {
+        tracing::warn!("mirror: fetching new bodies for {account_id} failed: {err}");
+    }
+    release_and_hand_off(core, account_id);
+}
+
 pub fn request_backfill(core: &Arc<Core>, account_id: &str) {
     core.mirror().want_backfill(account_id);
     if !core.mirror().is_running(account_id) {
@@ -1231,6 +1251,7 @@ pub async fn watch_inbox(core: Arc<Core>, account_id: String) {
                         arrivals.len()
                     );
                     announce(&core, &account_id, &arrivals);
+                    prefetch_arrivals(&core, &account_id).await;
                 }
                 Err(err) => {
                     failures = failures.saturating_add(1);
@@ -2301,11 +2322,20 @@ pub async fn prefetch_bodies(
                     keys.insert(sender, found);
                 }
             }
-            let fetched =
+            let (fetched, gone) =
                 fetch_chunk(api, ks, account_id, chunk, verifier, &keys, next_delay).await?;
 
             if !fetched.is_empty() {
                 mirror.with_conn(account_id, |conn| store_bodies(conn, &fetched))?;
+            }
+            if !gone.is_empty() {
+                mirror.with_conn(account_id, |conn| {
+                    for id in &gone {
+                        thelemail_store::body_failures::strike(conn, id, "gone")
+                            .map_err(|e| e.to_string())?;
+                    }
+                    Ok(())
+                })?;
             }
             done += chunk.len() as u64;
             on_progress(done, total.max(done));
@@ -2334,10 +2364,11 @@ async fn fetch_chunk(
     verifier: Option<&Arc<Core>>,
     keys: &HashMap<String, KeyLookup>,
     backoff: fn(u32) -> std::time::Duration,
-) -> Result<Vec<FetchedBody>, String> {
+) -> Result<(Vec<FetchedBody>, Vec<String>), String> {
     let by_id: HashMap<&str, &PendingBody> = chunk.iter().map(|p| (p.id.as_str(), p)).collect();
     let mut queue: Vec<String> = chunk.iter().map(|p| p.id.clone()).collect();
     let mut fetched = Vec::with_capacity(chunk.len());
+    let mut gone = Vec::new();
     let mut failures: u32 = 0;
     while !queue.is_empty() {
         let items = match fetch_bodies(api, account_id, &queue).await {
@@ -2362,7 +2393,7 @@ async fn fetch_chunk(
                 BodyStatus::Ready => jobs.push(BodyJob::Open(pending, item)),
                 BodyStatus::Single => jobs.push(BodyJob::Single(pending, item)),
                 BodyStatus::Deferred => deferred.push(item.id),
-                BodyStatus::Gone => {}
+                BodyStatus::Gone => gone.push(item.id),
             }
         }
         if deferred.len() == queue.len() {
@@ -2385,7 +2416,7 @@ async fn fetch_chunk(
         }
         queue = deferred;
     }
-    Ok(fetched)
+    Ok((fetched, gone))
 }
 
 async fn run_job(
@@ -2466,8 +2497,9 @@ fn pending_count(conn: &Connection) -> Result<u64, String> {
         "SELECT count(*) FROM messages m \
          LEFT JOIN bodies b ON b.rowid = m.rowid \
          WHERE m.deleted = 0 AND b.rowid IS NULL \
+           AND NOT EXISTS (SELECT 1 FROM body_failures f WHERE f.rowid = m.rowid AND f.failures >= ?2) \
            AND (?1 IS NULL OR m.stored_at >= ?1)",
-        rusqlite::params![floor],
+        rusqlite::params![floor, thelemail_store::body_failures::MAX_FAILURES],
         |r| r.get::<_, i64>(0),
     )
     .map(|n| n.max(0) as u64)
@@ -2485,6 +2517,7 @@ fn pending_bodies(
              FROM messages m \
              LEFT JOIN bodies b ON b.rowid = m.rowid \
              WHERE m.deleted = 0 AND b.rowid IS NULL \
+               AND NOT EXISTS (SELECT 1 FROM body_failures f WHERE f.rowid = m.rowid AND f.failures >= ?5) \
                AND (?1 IS NULL OR m.stored_at >= ?1) \
                AND (?2 IS NULL OR m.stored_at < ?2 OR (m.stored_at = ?2 AND m.rowid < ?3)) \
              ORDER BY m.stored_at DESC, m.rowid DESC LIMIT ?4",
@@ -2496,7 +2529,8 @@ fn pending_bodies(
                 floor,
                 after.map(|(at, _)| at.as_str()),
                 after.map(|(_, rowid)| *rowid),
-                BODY_PAGE
+                BODY_PAGE,
+                thelemail_store::body_failures::MAX_FAILURES
             ],
             read_pending,
         )
@@ -2707,6 +2741,7 @@ fn store_bodies(conn: &Connection, bodies: &[FetchedBody]) -> Result<(), String>
     let now = now_iso();
 
     for body in bodies {
+        thelemail_store::body_failures::settled(&tx, body.rowid).map_err(|e| e.to_string())?;
         tx.execute(
             "INSERT INTO bodies (rowid, mime, plain_text, size_bytes, last_access) \
              VALUES (?1,?2,?3,?4,?5) \
@@ -2976,7 +3011,7 @@ mod body_batch_tests {
     async fn run(
         route: impl Fn(&Seen, usize) -> String + Send + Sync + 'static,
         ids: &[&str],
-    ) -> (Stub, Auth, Result<Vec<FetchedBody>, String>) {
+    ) -> (Stub, Auth, Result<(Vec<FetchedBody>, Vec<String>), String>) {
         let stub = Stub::start(route).await;
         let net = Net::new(stub.config()).expect("net");
         let (tx, _events) = broadcast::channel(16);
@@ -3034,7 +3069,8 @@ mod body_batch_tests {
             &["a", "b", "c", "d"],
         )
         .await;
-        assert!(result.is_ok(), "{:?}", result.err());
+        let (_, gone) = result.expect("chunk");
+        assert_eq!(gone, ["d"]);
         let batches: Vec<_> = stub
             .requests()
             .into_iter()

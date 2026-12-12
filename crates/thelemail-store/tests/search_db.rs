@@ -158,3 +158,71 @@ fn a_hostile_generation_never_becomes_a_path() {
         assert!(search_db_path(dir.path(), ACCOUNT, hostile).is_err());
     }
 }
+
+fn body_coverage(conn: &Connection, id: &str) -> i64 {
+    conn.query_row(
+        "SELECT c.state FROM search_coverage c JOIN search_sources s ON s.id = c.source
+         WHERE s.source_id = ?1 AND c.dimension = 2",
+        [id],
+        |r| r.get(0),
+    )
+    .unwrap()
+}
+
+#[test]
+fn a_body_that_keeps_failing_settles_as_failed_and_retry_reopens_it() {
+    use thelemail_search::types::coverage;
+    use thelemail_store::body_failures::{retry_all, strike};
+    let dir = tempfile::tempdir().unwrap();
+    let conn = mirror(dir.path());
+    attach(
+        &conn,
+        &search_db_path(dir.path(), ACCOUNT, GENERATION).unwrap(),
+        &KEY,
+    )
+    .unwrap();
+    seed(&conn, "m1", "Subject");
+    thelemail_store::index::refresh(&conn, "m1").unwrap();
+    assert_eq!(body_coverage(&conn, "m1"), coverage::PENDING);
+
+    assert_eq!(strike(&conn, "m1", "gone").unwrap(), 1);
+    assert_eq!(strike(&conn, "m1", "gone").unwrap(), 2);
+    assert_eq!(body_coverage(&conn, "m1"), coverage::PENDING);
+    assert_eq!(strike(&conn, "m1", "gone").unwrap(), 3);
+    assert_eq!(body_coverage(&conn, "m1"), coverage::FAILED);
+
+    assert_eq!(retry_all(&conn).unwrap(), ["m1"]);
+    assert_eq!(body_coverage(&conn, "m1"), coverage::PENDING);
+}
+
+#[test]
+fn a_body_that_arrives_after_failures_is_indexed_and_the_count_resets() {
+    use thelemail_search::types::coverage;
+    use thelemail_store::body_failures::{failures, settled, strike};
+    let dir = tempfile::tempdir().unwrap();
+    let conn = mirror(dir.path());
+    attach(
+        &conn,
+        &search_db_path(dir.path(), ACCOUNT, GENERATION).unwrap(),
+        &KEY,
+    )
+    .unwrap();
+    seed(&conn, "m1", "Subject");
+    for _ in 0..3 {
+        strike(&conn, "m1", "gone").unwrap();
+    }
+    let rowid: i64 = conn
+        .query_row("SELECT rowid FROM messages WHERE id = 'm1'", [], |r| {
+            r.get(0)
+        })
+        .unwrap();
+    settled(&conn, rowid).unwrap();
+    conn.execute(
+        "INSERT INTO bodies (rowid, mime, plain_text, size_bytes, last_access) VALUES (?1, ?2, '', 10, 't')",
+        params![rowid, b"Content-Type: text/plain\r\n\r\nlock gates\r\n".to_vec()],
+    )
+    .unwrap();
+    thelemail_store::index::refresh(&conn, "m1").unwrap();
+    assert_eq!(body_coverage(&conn, "m1"), coverage::COMPLETE);
+    assert_eq!(failures(&conn, "m1").unwrap(), None);
+}

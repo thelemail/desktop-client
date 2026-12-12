@@ -180,8 +180,13 @@ fn separate(conn: &Connection, rowid: i64) -> rusqlite::Result<Vec<Separate>> {
     .collect()
 }
 
-fn content_revision(decrypted: bool, body: bool, loaded: usize) -> i64 {
-    i64::from(decrypted) + if body { 2 } else { 0 } + 4 * loaded as i64
+fn content_revision(decrypted: bool, body: bool, loaded: usize, failed: bool) -> i64 {
+    let body = match (body, failed) {
+        (true, _) => 4,
+        (false, true) => 2,
+        (false, false) => 0,
+    };
+    i64::from(decrypted) + body + 8 * loaded as i64
 }
 
 fn participants(row: &Row) -> Vec<Participant> {
@@ -246,7 +251,8 @@ pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
         .optional()?;
     let attachments = separate(conn, row.rowid)?;
     let loaded = attachments.iter().filter(|a| a.loaded).count();
-    let revision = content_revision(row.decrypted, body.is_some(), loaded);
+    let failed = crate::body_failures::failed(conn, row.rowid)?.is_some();
+    let revision = content_revision(row.decrypted, body.is_some(), loaded, failed);
     let existing = writer::find(conn, &key)?;
     let metadata_revision = existing.map_or(1, |e| e.metadata_rev + 1);
     let thread_id = Some(row.thread_root_id.clone().unwrap_or_else(|| row.id.clone()));
@@ -378,7 +384,12 @@ pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
                     place: None,
                 });
             }
-            cov.insert(dimension::BODY, coverage::PENDING);
+            let state = if crate::body_failures::failed(conn, row.rowid)?.is_some() {
+                coverage::FAILED
+            } else {
+                coverage::PENDING
+            };
+            cov.insert(dimension::BODY, state);
         }
     }
     for a in attachments.iter().filter(|a| a.loaded) {

@@ -1,5 +1,6 @@
 pub mod attachments;
 pub mod avatars;
+pub mod body_failures;
 pub mod collections;
 pub mod counts;
 pub mod db;

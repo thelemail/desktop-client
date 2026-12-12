@@ -99,6 +99,11 @@ pub static MIGRATIONS: &[Migration] = &[
         name: "search_moves_out",
         up: m0018_search_moves_out,
     },
+    Migration {
+        version: 19,
+        name: "body_failures",
+        up: m0019_body_failures,
+    },
 ];
 
 pub fn migrate(conn: &Connection) -> Result<(), StoreError> {
@@ -248,6 +253,16 @@ fn m0016_search_index(tx: &Transaction) -> rusqlite::Result<()> {
          ALTER TABLE messages ADD COLUMN participants_json TEXT NOT NULL DEFAULT '[]';
          DELETE FROM bodies;
          UPDATE sync_state SET cursor = NULL;",
+    )
+}
+
+fn m0019_body_failures(tx: &Transaction) -> rusqlite::Result<()> {
+    tx.execute_batch(
+        "CREATE TABLE body_failures (
+           rowid    INTEGER PRIMARY KEY,
+           failures INTEGER NOT NULL DEFAULT 0,
+           reason   TEXT NOT NULL DEFAULT ''
+         );",
     )
 }
 
