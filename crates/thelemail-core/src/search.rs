@@ -52,6 +52,8 @@ type Sessions = HashMap<(String, String), (u64, usize, usize)>;
 pub struct Search {
     engines: Mutex<HashMap<String, Engine>>,
     sessions: Mutex<Sessions>,
+    pub(crate) extracting: Mutex<std::collections::HashSet<String>>,
+    pub(crate) orphaned: Mutex<std::collections::HashSet<(String, String)>>,
 }
 
 impl Search {
@@ -147,7 +149,7 @@ pub fn context(core: &Core, account_id: &str) -> QueryContext {
         identities,
         folders,
         labels,
-        attachment_text: false,
+        attachment_text: true,
         exact_folders: false,
     }
 }

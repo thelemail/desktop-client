@@ -234,6 +234,16 @@ fn participants(row: &Row) -> Vec<Participant> {
     out
 }
 
+pub fn rebuild(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
+    if crate::search_db::is_attached(conn) {
+        conn.prepare_cached(
+            "UPDATE search_sources SET content_rev = 0 WHERE kind = ?1 AND source_id = ?2",
+        )?
+        .execute(rusqlite::params![kind::MESSAGE, id])?;
+    }
+    refresh(conn, id)
+}
+
 pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
     if !crate::search_db::is_attached(conn) {
         crate::search_db::mark_dirty(conn, id)?;

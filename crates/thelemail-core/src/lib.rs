@@ -4,6 +4,7 @@ pub mod accounts;
 pub mod addresses;
 pub mod alerts;
 pub mod api;
+pub mod attachment_text;
 pub mod attachments;
 pub mod avatars;
 pub mod boot;

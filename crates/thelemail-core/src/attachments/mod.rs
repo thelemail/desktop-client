@@ -246,6 +246,18 @@ fn remember_refs(core: &Core, account_id: &str, message_id: &str, details: &[Att
     });
 }
 
+pub(crate) fn mirrored_item(
+    core: &Core,
+    account_id: &str,
+    message_id: &str,
+    attachment_id: &str,
+) -> Option<Item> {
+    mirrored(core, account_id, message_id)?
+        .iter()
+        .find(|m| m.id == attachment_id && !m.pointer_path.is_empty())
+        .map(Item::from_mirror)
+}
+
 pub async fn list(
     core: &Arc<Core>,
     account_id: &str,

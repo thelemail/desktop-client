@@ -776,10 +776,11 @@ pub fn start_sync(core: &Arc<Core>, account_id: &str) -> Result<(), String> {
             .await
         {
             Ok(Ok(())) => {
-                tokio::spawn(crate::search_index::catch_up(
-                    core.clone(),
-                    account_id.clone(),
-                ));
+                let (core, account_id) = (core.clone(), account_id.clone());
+                tokio::spawn(async move {
+                    crate::search_index::catch_up(core.clone(), account_id.clone()).await;
+                    crate::attachment_text::kick(&core, &account_id);
+                });
             }
             Ok(Err(err)) => tracing::warn!("mirror: search index not open: {err:?}"),
             Err(err) => tracing::warn!("mirror: opening the search index failed: {err}"),
@@ -2346,6 +2347,11 @@ pub async fn prefetch_bodies(
         }
     }
 
+    if let Some(core) = verifier
+        && done > 0
+    {
+        crate::attachment_text::kick(core, account_id);
+    }
     Ok(done)
 }
 

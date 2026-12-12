@@ -35,6 +35,7 @@ thelemail-release = { path = "../thelemail-release" }
 thelemail-render = { path = "../thelemail-render" }
 thelemail-keystore = { path = "../thelemail-keystore" }
 thelemail-search = { path = "../thelemail-search" }
+thelemail-files = { path = "../thelemail-files" }
 thelemail-store = { path = "../thelemail-store" }
 thelemail-state = { path = "../thelemail-state" }
 thelemail-trust = { path = "../thelemail-trust" }
