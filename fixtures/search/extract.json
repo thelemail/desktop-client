@@ -1260,6 +1260,1317 @@
 				"listId": null,
 				"warnings": 0
 			}
+		},
+		{
+			"name": "mixed plain and html parts",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogbXVsdGlwYXJ0L21peGVkOyBib3VuZGFyeT0ibSINCg0KLS1tDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9dXRmLTgNCg0KUGxhaW4gZmlyc3QgcGFydC4NCi0tbQ0KQ29udGVudC1UeXBlOiB0ZXh0L2h0bWw7IGNoYXJzZXQ9dXRmLTgNCg0KPCFET0NUWVBFIGh0bWw+PGh0bWw+PGhlYWQ+PHRpdGxlPnQ8L3RpdGxlPjwvaGVhZD48Ym9keT48cD5IdG1sJm5ic3A7cGFydCAmaGVsbGlwOyAmY29weSAyMDI2ICZhbXAgJiNYNDE7ICYjeDFGNjAwOyAmIzU1Mjk2OzwvcD48dWw+PGxpPiBvbmU8L2xpPjxsaT50d288L2xpPjwvdWw+PGEgaHJlZj0iaHR0cHM6Ly9leGFtcGxlLnRlc3QvYSI+bGluazwvYT48c2NyaXB0PmJhZCgpPC9zY3JpcHQ+PCEtLSBub3RlIC0tPjxocj5lbmQ8YnI+bGluZTwvYm9keT48L2h0bWw+DQotLW0tLQ0K",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "Plain first part.\n\n\nHtml part … © 2026 & \u0000 😀 �\n\n * one * two (https://example.test/a) link \n-------------\nend\nline",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 2
+			}
+		},
+		{
+			"name": "html part before plain part",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogbXVsdGlwYXJ0L21peGVkOyBib3VuZGFyeT0ibSINCg0KLS1tDQpDb250ZW50LVR5cGU6IHRleHQvaHRtbDsgY2hhcnNldD11dGYtOA0KDQo8ZGl2PkNoYXJ0cyA8Yj5hdHRhY2hlZDwvYj48L2Rpdj48dGFibGU+PHRyPjx0ZD5BPC90ZD48dGQ+QjwvdGQ+PC90cj48L3RhYmxlPg0KLS1tDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9dXRmLTgNCg0KUGxhaW4gPHNlY29uZD4gcGFydCAmIG1vcmU/DQotLW0tLQ0K",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "Charts attached\n\nA\n\nB\n\nPlain <second> part & more?",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "rfc2231 continuations",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogbXVsdGlwYXJ0L21peGVkOyBib3VuZGFyeT0ibSINCg0KLS1tDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW4NCg0KZmlsZXMNCi0tbQ0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9wZGYNCkNvbnRlbnQtRGlzcG9zaXRpb246IGF0dGFjaG1lbnQ7IGZpbGVuYW1lKjAqPXV0Zi04JyclRDAlOUUlRDElODIlRDElODc7IGZpbGVuYW1lKjE9JUQwJUI1JUQxJTgyLnBkZg0KDQp4DQotLW0NCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgbmFtZSo9aXNvLTg4NTktMSdmcidjYWYlRTkudHh0DQpDb250ZW50LURpc3Bvc2l0aW9uOiBhdHRhY2htZW50DQoNCnkNCi0tbQ0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9vY3RldC1zdHJlYW07IG5hbWU9InBsYWluIG5hbWUuYmluIjsgTkFNRSoyPWlnbm9yZWQNCkNvbnRlbnQtRGlzcG9zaXRpb246IGF0dGFjaG1lbnQ7IGZpbGVuYW1lKjE9ImIuYmluIjsgZmlsZW5hbWUqMD0iYSAiDQoNCnoNCi0tbS0tDQo=",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "files",
+						"locator": 0
+					}
+				],
+				"attachments": [
+					{
+						"attachmentId": "mime:0",
+						"filename": "Отчет.pdf",
+						"mime": "application/pdf",
+						"size": 2,
+						"inline": false
+					},
+					{
+						"attachmentId": "mime:1",
+						"filename": "café.txt",
+						"mime": "text/plain",
+						"size": 2,
+						"inline": false
+					},
+					{
+						"attachmentId": "mime:2",
+						"filename": "ab.bin",
+						"mime": "application/octet-stream",
+						"size": 2,
+						"inline": false
+					}
+				],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "encoded words joined and mixed",
+			"mime": "RnJvbTogPT91dGYtOD9RP01hcmFfPUMzPTk2YmVyZz89IDxtYXJhQHRoZWxlbWFpbC50ZXN0Pg0KVG86ID0/VVRGLTg/Qj8wSmpRc3RDKz89IDxpdm9AdGhlbGVtYWlsLnRlc3Q+LCA9P0lTTy04ODU5LTE/UT9Kb3M9RTk/PSA8am9zZUB0aGVsZW1haWwudGVzdD4NClN1YmplY3Q6ID0/VVRGLTg/Qj84SitNaWc9PT89ID0/VVRGLTg/Qj9JSFJwWkdVPT89ICA9P1VURi04P0I/dzZrPT89IHBsYWluID0/VVRGLTg/UT9hPz0gPT9VVEYtOD9RP19iPz0gPT9pc28tODg1OS0xP3E/Y2FmPUU5Pz0NCk1lc3NhZ2UtSUQ6ID0/VVRGLTg/UT88d2VpcmRAdGhlbGVtYWlsLnRlc3Q+Pz0NCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbg0KDQp4DQo=",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "🌊 tideé plain a bcafé",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Öberg",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Иво",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "José",
+						"address": "jose@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "x",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": "<weird@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "encoded words split multibyte",
+			"mime": "RnJvbTogYUB0aGVsZW1haWwudGVzdA0KU3ViamVjdDogPT9VVEYtOD9CP3c2bkRxUT09Pz0gPT9VVEYtOD9CP3c2az0/PSA9P1VURi04P0I/NG9Lcz89ID0/VVRGLTg/Qj80bz89ID0/VVRGLTg/Qj9Lc0lBPT0/PQ0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluDQoNCngNCg==",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "ééé€�*�\u0000\u0000",
+				"participants": [
+					{
+						"role": 1,
+						"name": "",
+						"address": "a@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "x",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": null,
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "address edge cases",
+			"mime": "RnJvbTogIkNhbGxvd2F5LCBNYXJhIiAoaGFyYm91cikgPG1hcmFAdGhlbGVtYWlsLnRlc3Q+DQpUbzogdW5kaXNjbG9zZWQtcmVjaXBpZW50czo7LCBJdm8gaXZvQHRoZWxlbWFpbC50ZXN0LCAicXVvdGVkQGV2aWwudGVzdCIgPHJlYWxAdGhlbGVtYWlsLnRlc3Q+LCAob25seSBjb21tZW50KSBiYXJlQHRoZWxlbWFpbC50ZXN0LCAiTmFtZSBPbmx5IiwgPGFuZ2xlQHRoZWxlbWFpbC50ZXN0PiwgYUB0aGVsZW1haWwudGVzdCBiQHRoZWxlbWFpbC50ZXN0LCA9P1VURi04P0I/UEdWdVkwQjBhR1ZzWlcxaGFXd3VkR1Z6ZEQ0PT89DQpDYzogVGVhbTogb25lQHRoZWxlbWFpbC50ZXN0LCBJbm5lcjogdHdvQHRoZWxlbWFpbC50ZXN0OzssIHRocmVlQHRoZWxlbWFpbC50ZXN0DQpCY2M6ICJlc2NcImFwZWQiIDxlc2NAdGhlbGVtYWlsLnRlc3Q+OyBzZW1pQHRoZWxlbWFpbC50ZXN0DQpSZXBseS1UbzogPT9VVEYtOD9RP0Rlc2s/PSA8ZGVza0B0aGVsZW1haWwudGVzdD4NClN1YmplY3Q6IGFkZHJlc3Nlcw0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluDQoNCngNCg==",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "addresses",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Calloway, Mara",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "quoted@evil.test",
+						"address": "real@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "only comment",
+						"address": "bare@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "",
+						"address": "angle@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "b@thelemail.test",
+						"address": "a@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "<enc@thelemail.test>",
+						"address": "=?UTF-8?B?PGVuY0B0aGVsZW1haWwudGVzdD4=?="
+					},
+					{
+						"role": 3,
+						"name": "",
+						"address": "one@thelemail.test"
+					},
+					{
+						"role": 3,
+						"name": "",
+						"address": "two@thelemail.test"
+					},
+					{
+						"role": 3,
+						"name": "",
+						"address": "three@thelemail.test"
+					},
+					{
+						"role": 4,
+						"name": "esc\"aped",
+						"address": "esc@thelemail.test"
+					},
+					{
+						"role": 4,
+						"name": "",
+						"address": "semi@thelemail.test"
+					},
+					{
+						"role": 5,
+						"name": "Desk",
+						"address": "desk@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "x",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": null,
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "quoted printable edges",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD11dGYtOA0KQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogUXVvdGVkLVByaW50YWJsZQ0KDQpzb2Z0PQ0Kd3JhcHBlZCA9M0QgZXF1YWxzID09M0QgPVpaID00DQpsb3dlciA9YzM9YTkgYW5kIHRyYWlsaW5nPTIwPTIwDQo9RTI9ODINCj1BQyBldXJvDQpsYXN0IGxpbmU9DQo=",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "softwrapped = equals == =ZZ =4\nlower é and trailing  \n�\n� euro\nlast line",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 2
+			}
+		},
+		{
+			"name": "quoted printable latin1 raw bytes",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1pc28tODg1OS0xDQpDb250ZW50LVRyYW5zZmVyLUVuY29kaW5nOiBxdW90ZWQtcHJpbnRhYmxlDQoNCnLpc3Vt6SBhbmQgY2FmPUU5DQo=",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "rÃ©sumÃ© and café",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "base64 unpadded and junk",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD11dGYtOA0KQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogQkFTRTY0IChjb21tZW50KQ0KDQpTR0Z5WW05MWNpQnpkWEoyDQohIVpYa2daRzl1WlENCg==",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "Harbour survey done",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "base64 one extra char",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD11dGYtOA0KQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogYmFzZTY0DQoNClNHVnNiRzhnZDI5eWJHUWhRDQo=",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "Hello world!@\u0000\u0000",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "utf16 body with bom",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD11dGYtMTYNCkNvbnRlbnQtVHJhbnNmZXItRW5jb2Rpbmc6IGJhc2U2NA0KDQovLzVVQUdrQVpBQmxBQ0FBUE5nSzN5QUFkQUJoQUdJQWJBQmxBQT09DQo=",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "Tide 🌊 table",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "iso-2022-jp body",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1JU08tMjAyMi1KUA0KQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogN2JpdA0KDQobJEJGfEtcOGwbKEIgb2sNCg==",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "日本語 ok",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "shift_jis and koi8 parts",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogbXVsdGlwYXJ0L21peGVkOyBib3VuZGFyeT0ibSINCg0KLS1tDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9c2hpZnRfamlzDQoNCpP6lnsNCi0tbQ0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluOyBjaGFyc2V0PWtvaTgtcg0KDQrw0snXxdQNCi0tbS0tDQo=",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "日本\n\nПривет",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "charset outside whatwg",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1jcDQzNw0KDQqCIIENCg==",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "‚ ",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 1
+			}
+		},
+		{
+			"name": "charset label padding",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD0iIFVURi04ICINCg0KcGFkZGVkIGxhYmVsDQo=",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "padded label",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "digest",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogbXVsdGlwYXJ0L2RpZ2VzdDsgYm91bmRhcnk9ImQiDQoNCi0tZA0KDQpGcm9tOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4NClN1YmplY3Q6IEZpcnN0DQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9dXRmLTgNCg0KZmlyc3QgZGlnZXN0IGJvZHkNCi0tZA0KDQpGcm9tOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4NClN1YmplY3Q6IFNlY29uZA0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluOyBjaGFyc2V0PXV0Zi04DQoNCnNlY29uZCBkaWdlc3QgYm9keQ0KLS1kLS0NCg==",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "First",
+						"locator": 1
+					},
+					{
+						"field": 3,
+						"text": "Ivo Calloway <ivo@thelemail.test>",
+						"locator": 1
+					},
+					{
+						"field": 3,
+						"text": "first digest body",
+						"locator": 1
+					},
+					{
+						"field": 3,
+						"text": "Second",
+						"locator": 2
+					},
+					{
+						"field": 3,
+						"text": "Ivo Calloway <ivo@thelemail.test>",
+						"locator": 2
+					},
+					{
+						"field": 3,
+						"text": "second digest body",
+						"locator": 2
+					}
+				],
+				"attachments": [
+					{
+						"attachmentId": "mime:0",
+						"filename": "",
+						"mime": "message/rfc822",
+						"size": 114,
+						"inline": false
+					},
+					{
+						"attachmentId": "mime:1",
+						"filename": "",
+						"mime": "message/rfc822",
+						"size": 116,
+						"inline": false
+					}
+				],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "folded headers",
+			"mime": "RnJvbTogTWFyYQ0KCTxtYXJhQHRoZWxlbWFpbC50ZXN0Pg0KU3ViamVjdDogSGFyYm91cg0KICBzdXJ2ZXkJZm9sZGVkDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW47DQogY2hhcnNldD0idXRmLTgiOw0KCWZvcm1hdD1mbG93ZWQ7IGRlbHNwPXllcw0KDQpTb2Z0IA0Kam9pbiB3aXRoIGRlbHNwLg0K",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey folded",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara",
+						"address": "mara@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "Softjoin with delsp.",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": null,
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "content type comments and case",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogVEVYVC9IVE1MIChyaWNoKSA7IENIQVJTRVQ9IlVURi04IiAoeCkNCg0KPFA+U2hvdXRpbmcgPEJSPnRhZ3M8L1A+DQo=",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "Shouting\ntags",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "boundary prefix and trailing space",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogbXVsdGlwYXJ0L21peGVkOyBib3VuZGFyeT0iYiINCg0KLS1iICANCkNvbnRlbnQtVHlwZTogbXVsdGlwYXJ0L2FsdGVybmF0aXZlOyBib3VuZGFyeT0iYjEiDQoNCi0tYjENCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbg0KDQppbm5lciBwbGFpbg0KLS1iMQ0KQ29udGVudC1UeXBlOiB0ZXh0L2h0bWwNCg0KPHA+aW5uZXIgaHRtbCBleHRyYSB3b3JkczwvcD4NCi0tYjEtLQ0KLS1iIAkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbg0KDQpzZWNvbmQNCi0tYngNCm5vdCBhIGJvdW5kYXJ5DQotLWItLQ0KZXBpbG9ndWUNCg==",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "inner plain\n\nsecond\n--bx\nnot a boundary",
+						"locator": 0
+					},
+					{
+						"field": 3,
+						"text": "inner html extra words\n\nsecond\n--bx\nnot a boundary",
+						"locator": 1
+					}
+				],
+				"attachments": [],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "missing terminator",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogbXVsdGlwYXJ0L21peGVkOyBib3VuZGFyeT0ibSINCg0KcHJlYW1ibGUNCi0tbQ0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluDQoNCnVudGVybWluYXRlZCBwYXJ0DQotLW0NCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vemlwOyBuYW1lPWFyY2hpdmUuemlwDQoNClBL",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "unterminated part",
+						"locator": 0
+					}
+				],
+				"attachments": [
+					{
+						"attachmentId": "mime:0",
+						"filename": "archive.zip",
+						"mime": "application/zip",
+						"size": 3,
+						"inline": false
+					}
+				],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "attachment names and global",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogbXVsdGlwYXJ0L21peGVkOyBib3VuZGFyeT0ibSINCg0KLS1tDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW4NCg0KYm9keQ0KLS1tDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL29jdGV0LXN0cmVhbQ0KQ29udGVudC1EaXNwb3NpdGlvbjogYXR0YWNobWVudA0KDQpub25hbWUNCi0tbQ0KQ29udGVudC1UeXBlOiBtZXNzYWdlL2dsb2JhbA0KDQpGcm9tOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4NClN1YmplY3Q6IEdsb2JhbCBpbm5lcg0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluOyBjaGFyc2V0PXV0Zi04DQoNCmdsb2JhbCBib2R5DQotLW0NCkNvbnRlbnQtVHlwZTogSU1BR0UvUE5HOyBuYW1lPSI9P1VURi04P0I/dzZrdWNHNW4/PSINCkNvbnRlbnQtRGlzcG9zaXRpb246IElOTElORQ0KDQpwbmcNCi0tbQ0KQ29udGVudC1UeXBlOiB0ZXh0L2NhbGVuZGFyOyBjaGFyc2V0PXV0Zi04OyBtZXRob2Q9IiBwdWJsaXNoICINCkNvbnRlbnQtVHJhbnNmZXItRW5jb2Rpbmc6IGJhc2U2NA0KDQpRa1ZIU1U0NlZrTkJURVZPUkVGU0RRb05DZ289DQotLW0tLQ0K",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "body",
+						"locator": 0
+					},
+					{
+						"field": 3,
+						"text": "Global inner",
+						"locator": 1
+					},
+					{
+						"field": 3,
+						"text": "Ivo Calloway <ivo@thelemail.test>",
+						"locator": 1
+					},
+					{
+						"field": 3,
+						"text": "global body",
+						"locator": 1
+					}
+				],
+				"attachments": [
+					{
+						"attachmentId": "mime:0",
+						"filename": "",
+						"mime": "application/octet-stream",
+						"size": 7,
+						"inline": false
+					},
+					{
+						"attachmentId": "mime:1",
+						"filename": "",
+						"mime": "message/global",
+						"size": 115,
+						"inline": false
+					},
+					{
+						"attachmentId": "mime:2",
+						"filename": "é.png",
+						"mime": "image/png",
+						"size": 4,
+						"inline": true
+					},
+					{
+						"attachmentId": "mime:3",
+						"filename": "",
+						"mime": "text/calendar",
+						"size": 16,
+						"inline": false
+					}
+				],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "bom and empty list id",
+			"mime": "77u/RnJvbTogYUB0aGVsZW1haWwudGVzdA0KTGlzdC1JRDogICANClN1YmplY3Q6IGJvbQ0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluOyBjaGFyc2V0PXV0Zi04DQoNCu+7v2JvZHkgYWZ0ZXIgYm9tDQo=",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "bom",
+				"participants": [
+					{
+						"role": 1,
+						"name": "",
+						"address": "a@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "body after bom",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": null,
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "no blank line",
+			"mime": "RnJvbTogYUB0aGVsZW1haWwudGVzdA0KU3ViamVjdDogaGVhZGVycyBvbmx5",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "headers only",
+				"participants": [
+					{
+						"role": 1,
+						"name": "",
+						"address": "a@thelemail.test"
+					}
+				],
+				"parts": [],
+				"attachments": [],
+				"messageId": null,
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "lf only and bare cr",
+			"mime": "RnJvbTogYUB0aGVsZW1haWwudGVzdApTdWJqZWN0OiBsZgpDb250ZW50LVR5cGU6IHRleHQvcGxhaW4KCmxpbmUgb25lDXN0aWxsIG9uZQpsaW5lIHR3bwo=",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "lf",
+				"participants": [
+					{
+						"role": 1,
+						"name": "",
+						"address": "a@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "line one\nstill one\nline two",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": null,
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "message id and subject encoded",
+			"mime": "RnJvbTogYUB0aGVsZW1haWwudGVzdA0KTWVzc2FnZS1JRDogICA8c3BhY2VkQHRoZWxlbWFpbC50ZXN0PiAgDQpTdWJqZWN0OiA9P1VURi04P1E/PUUyPTlDPTkzX2RvbmU/PQ0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluDQoNCngNCg==",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "✓ done",
+				"participants": [
+					{
+						"role": 1,
+						"name": "",
+						"address": "a@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "x",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": "<spaced@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "nested html only rfc822",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogbXVsdGlwYXJ0L21peGVkOyBib3VuZGFyeT0ibSINCg0KLS1tDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW4NCg0Kb3V0ZXINCi0tbQ0KQ29udGVudC1UeXBlOiBtZXNzYWdlL3JmYzgyMg0KQ29udGVudC1EaXNwb3NpdGlvbjogaW5saW5lDQoNCkZyb206ICJJdm8iIDxpdm9AdGhlbGVtYWlsLnRlc3Q+DQpUbzogQ3JldzogYUB0aGVsZW1haWwudGVzdDsNClN1YmplY3Q6IGlubmVyIGh0bWwNCkNvbnRlbnQtVHlwZTogdGV4dC9odG1sDQoNCjxwPmlubmVyIDxiPmh0bWw8L2I+IGJvZHk8L3A+DQotLW0tLQ0K",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "outer",
+						"locator": 0
+					},
+					{
+						"field": 3,
+						"text": "inner html",
+						"locator": 1
+					},
+					{
+						"field": 3,
+						"text": "Ivo <ivo@thelemail.test>, a@thelemail.test",
+						"locator": 1
+					},
+					{
+						"field": 3,
+						"text": "inner html body",
+						"locator": 1
+					}
+				],
+				"attachments": [
+					{
+						"attachmentId": "mime:0",
+						"filename": "",
+						"mime": "message/rfc822",
+						"size": 136,
+						"inline": true
+					}
+				],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "html with plain alternative empty",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogbXVsdGlwYXJ0L2FsdGVybmF0aXZlOyBib3VuZGFyeT0iYSINCg0KLS1hDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW4NCg0KICAgDQotLWENCkNvbnRlbnQtVHlwZTogdGV4dC9odG1sDQoNCjxwPm9ubHkgaHRtbCBjb3VudHM8L3A+DQotLWEtLQ0K",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [
+					{
+						"field": 3,
+						"text": "only html counts",
+						"locator": 0
+					}
+				],
+				"attachments": [],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
+		},
+		{
+			"name": "attachment disposition on text",
+			"mime": "RnJvbTogTWFyYSBDYWxsb3dheSA8bWFyYUB0aGVsZW1haWwudGVzdD4NClRvOiBJdm8gQ2FsbG93YXkgPGl2b0B0aGVsZW1haWwudGVzdD4sICJDYWxsb3dheSwgSnVuZSIgPGp1bmVAdGhlbGVtYWlsLnRlc3Q+DQpTdWJqZWN0OiBIYXJib3VyIHN1cnZleQ0KTWVzc2FnZS1JRDogPHN1cnZleS0xQHRoZWxlbWFpbC50ZXN0Pg0KRGF0ZTogVHVlLCAwMSBTZXAgMjAyNiAxMDowMDowMCArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogbXVsdGlwYXJ0L21peGVkOyBib3VuZGFyeT0ibSINCg0KLS1tDQpDb250ZW50LVR5cGU6IHRleHQvaHRtbDsgY2hhcnNldD11dGYtOA0KQ29udGVudC1EaXNwb3NpdGlvbjogYXR0YWNobWVudDsgZmlsZW5hbWU9cGFnZS5odG1sDQoNCjxwPmF0dGFjaGVkIHBhZ2U8L3A+DQotLW0NCkNvbnRlbnQtVHlwZTogdGV4dC9jc3Y7IG5hbWU9cm93cy5jc3YNCg0KYSxiDQotLW0tLQ0K",
+			"limits": {
+				"maxText": 4194304,
+				"maxParts": 512,
+				"maxDepth": 3,
+				"maxAttachments": 256
+			},
+			"expected": {
+				"outcome": "complete",
+				"subject": "Harbour survey",
+				"participants": [
+					{
+						"role": 1,
+						"name": "Mara Calloway",
+						"address": "mara@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Ivo Calloway",
+						"address": "ivo@thelemail.test"
+					},
+					{
+						"role": 2,
+						"name": "Calloway, June",
+						"address": "june@thelemail.test"
+					}
+				],
+				"parts": [],
+				"attachments": [
+					{
+						"attachmentId": "mime:0",
+						"filename": "page.html",
+						"mime": "text/html",
+						"size": 21,
+						"inline": false
+					},
+					{
+						"attachmentId": "mime:1",
+						"filename": "rows.csv",
+						"mime": "text/csv",
+						"size": 4,
+						"inline": false
+					}
+				],
+				"messageId": "<survey-1@thelemail.test>",
+				"listId": null,
+				"warnings": 0
+			}
 		}
 	],
 	"html": [
@@ -1334,6 +2645,58 @@
 		{
 			"input": "&#55296; &#x110000; &#65; &lt;&GT;",
 			"expected": "� � A <>"
+		},
+		{
+			"input": "<a href=https://u.test/x?a=1&amp;b=2>unquoted</a> <a HREF = \"  MAILTO:Desk@thelemail.test \">desk@thelemail.test</a>",
+			"expected": "unquoted https://u.test/x?a=1&b=2 desk@thelemail.test MAILTO:Desk@thelemail.test"
+		},
+		{
+			"input": "<div style=\"DISPLAY:NONE\"><p>nested <span>hidden</span></p></div>shown <p style=\"visibility : hidden\">no</p><p style=\"x;  visibility:hidden\">no</p>",
+			"expected": "shown"
+		},
+		{
+			"input": "<div hidden=false>gone</div><template><p>t</p></template><noscript>n</noscript><iframe>f</iframe>ok",
+			"expected": "ok"
+		},
+		{
+			"input": "&#x1F30A; &#0; &#xD800; &AMP; &Nbsp; &shy;soft &zwnj;x &unknown; & bare &#; &#x;",
+			"expected": "🌊 � � & soft ‌x &unknown; & bare &#; &#x;"
+		},
+		{
+			"input": "<p>tab\there</p><pre>  pre  </pre><h1>Head</h1>text nbsp sep",
+			"expected": "tab here\n\npre\n\nHead\ntext nbsp sep"
+		},
+		{
+			"input": "<xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx a=1>long tag</xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>",
+			"expected": "long tag"
+		},
+		{
+			"input": "<img alt=\"Chart &amp; table\" src=x><img alt=\"\">",
+			"expected": "Chart & table"
+		},
+		{
+			"input": "<a href=\"https://a.test\">outer <a href=\"https://b.test\">inner</a> tail</a>",
+			"expected": "outer inner https://b.test tail https://a.test"
+		},
+		{
+			"input": "<p>unclosed <b attr=\"never closed",
+			"expected": "unclosed <b attr=\"never closed"
+		},
+		{
+			"input": "<style>p{}</style><STYLE>q{}</STYLE>after style",
+			"expected": "after style"
+		},
+		{
+			"input": "<br><br><br><br>gap",
+			"expected": "gap"
+		},
+		{
+			"input": "<td> cell </td><th>head</th>",
+			"expected": "cell head"
+		},
+		{
+			"input": "<span style=\"mso-hide: ALL ;\">x</span><span style=\";display:none\">y</span><span style=\"xdisplay:none\">z</span>",
+			"expected": "z"
 		}
 	],
 	"regions": [
@@ -1408,6 +2771,84 @@
 				{
 					"field": 3,
 					"text": "a\n -- \nb"
+				}
+			]
+		},
+		{
+			"input": "Thanks\n\nOn Tue, Ivo Calloway <ivo@thelemail.test> wrote:\n\n\n> one\n>two",
+			"expected": [
+				{
+					"field": 3,
+					"text": "Thanks"
+				},
+				{
+					"field": 4,
+					"text": "On Tue, Ivo Calloway <ivo@thelemail.test> wrote:\n\n\n> one\n>two"
+				}
+			]
+		},
+		{
+			"input": "Merci\nLe lundi, Ivo a écrit :\n> salut",
+			"expected": [
+				{
+					"field": 3,
+					"text": "Merci"
+				},
+				{
+					"field": 4,
+					"text": "Le lundi, Ivo a écrit :\n> salut"
+				}
+			]
+		},
+		{
+			"input": "Спасибо\nИво написала:\n> привет",
+			"expected": [
+				{
+					"field": 3,
+					"text": "Спасибо"
+				},
+				{
+					"field": 4,
+					"text": "Иво написала:\n> привет"
+				}
+			]
+		},
+		{
+			"input": "Top\n-- Original Message --\nrest\n> q\n-- \nnot sig",
+			"expected": [
+				{
+					"field": 3,
+					"text": "Top"
+				},
+				{
+					"field": 4,
+					"text": "-- Original Message --\nrest\n> q\n-- \nnot sig"
+				}
+			]
+		},
+		{
+			"input": "Text\n  > indented quote\nWROTE:\n> upper",
+			"expected": [
+				{
+					"field": 3,
+					"text": "Text"
+				},
+				{
+					"field": 4,
+					"text": "> indented quote\nWROTE:\n> upper"
+				}
+			]
+		},
+		{
+			"input": "Para\n\n-----Ursprüngliche Nachricht-----\nVon: x",
+			"expected": [
+				{
+					"field": 3,
+					"text": "Para"
+				},
+				{
+					"field": 4,
+					"text": "-----Ursprüngliche Nachricht-----\nVon: x"
 				}
 			]
 		}
