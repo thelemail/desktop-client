@@ -133,6 +133,9 @@ pub fn ensure(core: &Core, account_id: &str) -> Result<(), Unavailable> {
 
 pub fn detach(core: &Core, account_id: &str) {
     core.search().forget(account_id);
+    if !attached(core, account_id) {
+        return;
+    }
     if let Err(err) = core.mirror().with_conn(account_id, |conn| {
         search_db::detach(conn).map_err(|e| e.to_string())
     }) {
