@@ -46,9 +46,24 @@ fn main() {
     std::process::exit(0);
 }
 
+fn extract(out: &mut impl Write, bytes: &[u8], filename: &str, mime: &str) {
+    let text = thelemail_files::extract_file(bytes, filename, mime, thelemail_files::LIMITS);
+    let Ok(json) = serde_json::to_vec(&text) else {
+        return;
+    };
+    let Ok(len) = u32::try_from(json.len()) else {
+        return;
+    };
+    send(out, &Reply::Extracted { bytes: len }, &json);
+}
+
 fn serve(rx: &Receiver<Frame>, out: &mut impl Write) {
     let bytes = match rx.recv_timeout(IDLE) {
         Ok((Request::Open { .. }, bytes)) => bytes,
+        Ok((Request::Extract { filename, mime, .. }, bytes)) => {
+            extract(out, &bytes, &filename, &mime);
+            return;
+        }
         _ => return,
     };
     let pdf = match render::open(bytes) {
@@ -117,6 +132,6 @@ fn apply((request, _): Frame, queue: &mut Vec<(u64, u32, f32)>) {
             queue.push((id, page, scale));
         }
         Request::Cancel { id } => queue.retain(|(queued, ..)| *queued != id),
-        Request::Open { .. } => {}
+        Request::Open { .. } | Request::Extract { .. } => {}
     }
 }

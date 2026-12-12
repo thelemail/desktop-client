@@ -10,13 +10,29 @@ pub const MAX_SCALE: f32 = 8.0;
 pub const MAX_HEADER: usize = 4096;
 pub const MAX_BITMAP: usize = MAX_PIXELS as usize * 4;
 pub const MAX_SIZES: usize = MAX_PAGES * 8;
+pub const MAX_EXTRACTED: usize = 64 * 1024 * 1024;
+pub const MAX_NAME: usize = 256;
+pub const MAX_MIME: usize = 128;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Request {
-    Open { bytes: u32 },
-    Render { id: u64, page: u32, scale: f32 },
-    Cancel { id: u64 },
+    Open {
+        bytes: u32,
+    },
+    Extract {
+        bytes: u32,
+        filename: String,
+        mime: String,
+    },
+    Render {
+        id: u64,
+        page: u32,
+        scale: f32,
+    },
+    Cancel {
+        id: u64,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -28,12 +44,15 @@ pub enum Reply {
     Failed,
     Page { id: u64, width: u32, height: u32 },
     PageFailed { id: u64 },
+    Extracted { bytes: u32 },
 }
 
 impl Request {
     pub fn max_payload(&self) -> usize {
         match self {
-            Request::Open { bytes } => (*bytes as usize).min(MAX_INPUT),
+            Request::Open { bytes } | Request::Extract { bytes, .. } => {
+                (*bytes as usize).min(MAX_INPUT)
+            }
             _ => 0,
         }
     }
@@ -49,6 +68,10 @@ impl Reply {
             Reply::Page { width, height, .. } => {
                 let pixels = u64::from(*width) * u64::from(*height);
                 (pixels > 0 && pixels <= MAX_PIXELS).then_some(pixels as usize * 4)
+            }
+            Reply::Extracted { bytes } => {
+                let bytes = *bytes as usize;
+                (bytes <= MAX_EXTRACTED).then_some(bytes)
             }
             _ => Some(0),
         }
@@ -140,6 +163,14 @@ pub fn read_reply<R: Read>(input: &mut R) -> io::Result<Option<(Reply, Vec<u8>)>
         return Err(invalid("payload length mismatch"));
     }
     Ok(frame)
+}
+
+pub fn clip(value: &str, max: usize) -> String {
+    let mut end = value.len().min(max);
+    while !value.is_char_boundary(end) {
+        end -= 1;
+    }
+    value[..end].to_owned()
 }
 
 pub fn encode_sizes(sizes: &[(f32, f32)]) -> Vec<u8> {
@@ -269,6 +300,44 @@ mod tests {
         buf.extend_from_slice(&head);
         buf.extend_from_slice(&(MAX_INPUT as u32 + 1).to_le_bytes());
         assert!(read_request(&mut buf.as_slice()).is_err());
+    }
+
+    #[test]
+    fn extraction_round_trips_with_its_payload() {
+        let request = Request::Extract {
+            bytes: 4,
+            filename: "notes.txt".into(),
+            mime: "text/plain".into(),
+        };
+        assert_eq!(
+            roundtrip_request(request.clone(), b"tide"),
+            (request, b"tide".to_vec())
+        );
+        let mut buf = Vec::new();
+        write_frame(&mut buf, &Reply::Extracted { bytes: 2 }, b"{}").unwrap();
+        assert_eq!(
+            read_reply(&mut buf.as_slice()).unwrap().unwrap(),
+            (Reply::Extracted { bytes: 2 }, b"{}".to_vec())
+        );
+    }
+
+    #[test]
+    fn oversized_extraction_replies_are_refused() {
+        let head = serde_json::to_vec(&Reply::Extracted {
+            bytes: MAX_EXTRACTED as u32 + 1,
+        })
+        .unwrap();
+        let mut buf = Vec::new();
+        buf.extend_from_slice(&(head.len() as u32).to_le_bytes());
+        buf.extend_from_slice(&head);
+        buf.extend_from_slice(&0u32.to_le_bytes());
+        assert!(read_reply(&mut buf.as_slice()).is_err());
+    }
+
+    #[test]
+    fn clipping_keeps_whole_characters() {
+        assert_eq!(clip("Grüße.pdf", 3), "Gr");
+        assert_eq!(clip("short", 64), "short");
     }
 
     #[test]

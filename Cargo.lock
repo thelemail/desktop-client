@@ -9529,6 +9529,8 @@ version = "0.25.0"
 dependencies = [
  "hayro",
  "libc",
+ "serde_json",
+ "thelemail-files",
  "thelemail-preview-proto",
  "winresource",
 ]
