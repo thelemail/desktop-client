@@ -280,6 +280,7 @@ fn m0018_search_moves_out(tx: &Transaction) -> rusqlite::Result<()> {
          DROP TABLE IF EXISTS search_collections;
          DROP TABLE IF EXISTS search_participants;
          DROP TABLE IF EXISTS search_sources;
+         DROP TABLE IF EXISTS search_attachment_queue;
          CREATE TABLE search_dirty (id TEXT PRIMARY KEY);",
     )
 }

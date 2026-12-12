@@ -355,6 +355,74 @@ pub fn update_metadata(
     })
 }
 
+pub fn put_attachment_text(
+    conn: &Connection,
+    key: &SourceKey,
+    content_revision: i64,
+    attachment_id: &str,
+    parts: &[(String, String)],
+) -> rusqlite::Result<bool> {
+    atomic(conn, || {
+        let Some(existing) = find(conn, key)? else {
+            return Ok(false);
+        };
+        if existing.content_rev != content_revision {
+            return Ok(false);
+        }
+        let old: Vec<i64> = conn
+            .prepare_cached(
+                "SELECT id FROM search_parts WHERE source = ? AND field = ? AND attachment_id = ?",
+            )?
+            .query_map(
+                params![existing.id, field::ATTACHMENT_TEXT, attachment_id],
+                |r| r.get(0),
+            )?
+            .collect::<rusqlite::Result<_>>()?;
+        for part in old {
+            for literal in ids(conn, "SELECT id FROM search_literals WHERE part = ?", part)? {
+                conn.prepare_cached("DELETE FROM search_literals_fts WHERE rowid = ?")?
+                    .execute([literal])?;
+                conn.prepare_cached("DELETE FROM search_literals WHERE id = ?")?
+                    .execute([literal])?;
+            }
+            conn.prepare_cached("DELETE FROM search_parts_fts WHERE rowid = ?")?
+                .execute([part])?;
+            conn.prepare_cached("DELETE FROM search_parts WHERE id = ?")?
+                .execute([part])?;
+        }
+        for (locator, (place, text)) in parts.iter().enumerate() {
+            if text.is_empty() {
+                continue;
+            }
+            let part = add_part(
+                conn,
+                existing.id,
+                field::ATTACHMENT_TEXT,
+                text,
+                Some(attachment_id),
+                Some(locator as i64),
+                Some(place),
+            )?;
+            add_literals(
+                conn,
+                existing.id,
+                field::ATTACHMENT_TEXT,
+                Some(part),
+                literals(text),
+            )?;
+        }
+        Ok(true)
+    })
+}
+
+pub fn clear_coverage(conn: &Connection, key: &SourceKey, dimension: i64) -> rusqlite::Result<()> {
+    if let Some(existing) = find(conn, key)? {
+        conn.prepare_cached("DELETE FROM search_coverage WHERE source = ? AND dimension = ?")?
+            .execute(params![existing.id, dimension])?;
+    }
+    Ok(())
+}
+
 pub fn set_coverage(
     conn: &Connection,
     key: &SourceKey,
@@ -381,6 +449,10 @@ pub fn delete(conn: &Connection, key: &SourceKey) -> rusqlite::Result<Option<i64
             .execute([existing.id])?;
         conn.prepare_cached("DELETE FROM search_sources WHERE id = ?")?
             .execute([existing.id])?;
+        if key.kind == crate::types::kind::MESSAGE {
+            conn.prepare_cached("DELETE FROM search_attachment_queue WHERE source_id = ?")?
+                .execute([&key.source_id])?;
+        }
         Ok(Some(existing.id))
     })
 }

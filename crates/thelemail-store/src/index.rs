@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
+use thelemail_search::attachments::Queued;
 use thelemail_search::extract::{LIMITS, Outcome, extract_mime};
 use thelemail_search::regions::regions;
 use thelemail_search::types::{
@@ -408,6 +409,29 @@ pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
             coverage::PENDING
         };
         cov.insert(dimension::ATTACHMENT_METADATA, state);
+    }
+    let settled_body = body.is_some() || failed;
+    let mut queued: Vec<Queued> = Vec::new();
+    if settled_body {
+        queued.extend(
+            doc_attachments
+                .iter()
+                .filter(|a| !a.inline && a.attachment_id.starts_with("mime:"))
+                .map(|a| Queued {
+                    attachment_id: a.attachment_id.clone(),
+                    filename: a.filename.clone(),
+                    mime: a.mime.clone(),
+                }),
+        );
+        queued.extend(attachments.iter().filter(|a| !a.inline).map(|a| Queued {
+            attachment_id: a.id.clone(),
+            filename: a.filename.clone(),
+            mime: a.mime.to_lowercase(),
+        }));
+        thelemail_search::attachments::queue(conn, &row.id, revision, &queued)?;
+        if !queued.is_empty() {
+            cov.insert(dimension::ATTACHMENT_TEXT, coverage::PENDING);
+        }
     }
     let has_attachments = if body.is_some() {
         doc_attachments.iter().any(|a| !a.inline) || attachments.iter().any(|a| !a.inline)

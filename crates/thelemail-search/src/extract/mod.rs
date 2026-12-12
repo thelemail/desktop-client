@@ -502,3 +502,25 @@ pub fn extract_mime(bytes: &[u8], limits: Limits) -> Extracted {
         warnings: collector.warnings,
     }
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AttachmentFile {
+    pub filename: String,
+    pub mime: String,
+    pub bytes: Vec<u8>,
+}
+
+pub fn attachment_file(mime: &[u8], attachment_id: &str) -> Option<AttachmentFile> {
+    let index: usize = attachment_id.strip_prefix("mime:")?.parse().ok()?;
+    let parsed = parse_body(mime, options()).ok()?;
+    let part = parsed.attachments.into_iter().nth(index)?;
+    Some(AttachmentFile {
+        filename: part.filename.unwrap_or_default(),
+        mime: if part.mime_type.is_empty() {
+            "application/octet-stream".to_owned()
+        } else {
+            part.mime_type.to_lowercase()
+        },
+        bytes: part.content,
+    })
+}

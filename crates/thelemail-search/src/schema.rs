@@ -59,6 +59,22 @@ CREATE TABLE search_coverage (
     PRIMARY KEY (source, dimension)
 ) WITHOUT ROWID;
 CREATE INDEX search_coverage_state ON search_coverage (dimension, state);
+CREATE TABLE search_attachment_queue (
+    source_id TEXT NOT NULL,
+    attachment_id TEXT NOT NULL,
+    content_rev INTEGER NOT NULL,
+    filename TEXT NOT NULL,
+    mime TEXT NOT NULL,
+    state INTEGER NOT NULL DEFAULT 0,
+    epoch INTEGER NOT NULL DEFAULT 0,
+    reason TEXT,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    failures INTEGER NOT NULL DEFAULT 0,
+    next_at INTEGER NOT NULL DEFAULT 0,
+    lease_until INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (source_id, attachment_id)
+) WITHOUT ROWID;
+CREATE INDEX search_attachment_queue_due ON search_attachment_queue (state, next_at);
 
 CREATE TABLE search_parts (
     id INTEGER PRIMARY KEY,
@@ -99,7 +115,7 @@ CREATE TABLE search_history (
 );
 ";
 
-pub const SCHEMA_VERSION: i64 = 1;
+pub const SCHEMA_VERSION: i64 = 2;
 
 pub fn home(conn: &Connection) -> rusqlite::Result<&'static str> {
     let attached: bool = conn.query_row(
@@ -156,6 +172,7 @@ pub fn clear(conn: &Connection) -> rusqlite::Result<()> {
     conn.execute_batch(
         "INSERT INTO search_parts_fts (search_parts_fts) VALUES ('delete-all');
          INSERT INTO search_literals_fts (search_literals_fts) VALUES ('delete-all');
-         DELETE FROM search_sources;",
+         DELETE FROM search_sources;
+         DELETE FROM search_attachment_queue;",
     )
 }

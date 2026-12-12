@@ -1,4 +1,5 @@
 pub mod analysis;
+pub mod attachments;
 pub mod compile;
 pub mod engine;
 pub mod excerpt;
