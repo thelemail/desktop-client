@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
-use thelemail_search::attachments::Queued;
+use thelemail_search::attachments::{Queued, rollup};
 use thelemail_search::extract::{LIMITS, Outcome, extract_mime};
 use thelemail_search::regions::regions;
 use thelemail_search::types::{
@@ -181,13 +181,13 @@ fn separate(conn: &Connection, rowid: i64) -> rusqlite::Result<Vec<Separate>> {
     .collect()
 }
 
-fn content_revision(decrypted: bool, body: bool, loaded: usize, failed: bool) -> i64 {
+fn content_revision(decrypted: bool, body: bool, known: usize, loaded: usize, failed: bool) -> i64 {
     let body = match (body, failed) {
         (true, _) => 4,
         (false, true) => 2,
         (false, false) => 0,
     };
-    i64::from(decrypted) + body + 8 * loaded as i64
+    i64::from(decrypted) + body + 8 * (known + loaded) as i64
 }
 
 fn participants(row: &Row) -> Vec<Participant> {
@@ -253,7 +253,13 @@ pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
     let attachments = separate(conn, row.rowid)?;
     let loaded = attachments.iter().filter(|a| a.loaded).count();
     let failed = crate::body_failures::failed(conn, row.rowid)?.is_some();
-    let revision = content_revision(row.decrypted, body.is_some(), loaded, failed);
+    let revision = content_revision(
+        row.decrypted,
+        body.is_some(),
+        attachments.len(),
+        loaded,
+        failed,
+    );
     let existing = writer::find(conn, &key)?;
     let metadata_revision = existing.map_or(1, |e| e.metadata_rev + 1);
     let thread_id = Some(row.thread_root_id.clone().unwrap_or_else(|| row.id.clone()));
@@ -410,28 +416,25 @@ pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
         };
         cov.insert(dimension::ATTACHMENT_METADATA, state);
     }
-    let settled_body = body.is_some() || failed;
-    let mut queued: Vec<Queued> = Vec::new();
-    if settled_body {
-        queued.extend(
-            doc_attachments
-                .iter()
-                .filter(|a| !a.inline && a.attachment_id.starts_with("mime:"))
-                .map(|a| Queued {
-                    attachment_id: a.attachment_id.clone(),
-                    filename: a.filename.clone(),
-                    mime: a.mime.clone(),
-                }),
-        );
-        queued.extend(attachments.iter().filter(|a| !a.inline).map(|a| Queued {
+    let queued: Vec<Queued> = doc_attachments
+        .iter()
+        .filter(|a| !a.inline && a.attachment_id.starts_with("mime:"))
+        .map(|a| Queued {
+            attachment_id: a.attachment_id.clone(),
+            filename: a.filename.clone(),
+            mime: a.mime.clone(),
+        })
+        .chain(attachments.iter().filter(|a| !a.inline).map(|a| Queued {
             attachment_id: a.id.clone(),
             filename: a.filename.clone(),
             mime: a.mime.to_lowercase(),
-        }));
-        thelemail_search::attachments::queue(conn, &row.id, revision, &queued)?;
-        if !queued.is_empty() {
-            cov.insert(dimension::ATTACHMENT_TEXT, coverage::PENDING);
-        }
+        }))
+        .collect();
+    thelemail_search::attachments::queue(conn, &row.id, revision, &queued)?;
+    if let Some(state) = rollup(&thelemail_search::attachments::states(
+        conn, &row.id, revision,
+    )?) {
+        cov.insert(dimension::ATTACHMENT_TEXT, state);
     }
     let has_attachments = if body.is_some() {
         doc_attachments.iter().any(|a| !a.inline) || attachments.iter().any(|a| !a.inline)

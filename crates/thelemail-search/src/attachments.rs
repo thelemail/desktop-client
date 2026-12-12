@@ -73,10 +73,6 @@ pub fn queue(
     content_rev: i64,
     items: &[Queued],
 ) -> rusqlite::Result<()> {
-    conn.prepare_cached(
-        "DELETE FROM search_attachment_queue WHERE source_id = ? AND content_rev != ?",
-    )?
-    .execute(params![source_id, content_rev])?;
     let keep: Vec<&str> = items.iter().map(|i| i.attachment_id.as_str()).collect();
     let current: Vec<String> = conn
         .prepare_cached("SELECT attachment_id FROM search_attachment_queue WHERE source_id = ?")?
@@ -92,7 +88,8 @@ pub fn queue(
         conn.prepare_cached(
             "INSERT INTO search_attachment_queue (source_id, attachment_id, content_rev, filename, mime)
              VALUES (?, ?, ?, ?, ?)
-             ON CONFLICT (source_id, attachment_id) DO UPDATE SET filename = excluded.filename, mime = excluded.mime",
+             ON CONFLICT (source_id, attachment_id) DO UPDATE SET
+               content_rev = excluded.content_rev, filename = excluded.filename, mime = excluded.mime",
         )?
         .execute(params![source_id, item.attachment_id, content_rev, item.filename, item.mime])?;
     }
@@ -154,7 +151,7 @@ pub fn next_wake(conn: &Connection, now: i64) -> rusqlite::Result<Option<i64>> {
 }
 
 fn row_where() -> &'static str {
-    "WHERE source_id = ? AND attachment_id = ? AND content_rev = ?"
+    "WHERE source_id = ? AND attachment_id = ?"
 }
 
 pub fn begin(conn: &Connection, due: &Due, lease_until: i64) -> rusqlite::Result<bool> {
@@ -169,7 +166,6 @@ pub fn begin(conn: &Connection, due: &Due, lease_until: i64) -> rusqlite::Result
             lease_until,
             due.source_id,
             due.attachment_id,
-            due.content_rev,
             coverage::PENDING
         ])?;
     Ok(changed == 1)
@@ -184,11 +180,10 @@ pub fn settle(
 ) -> rusqlite::Result<()> {
     conn.execute_batch("SAVEPOINT attachment_settle")?;
     let result = (|| {
-        if !parts.is_empty() {
+        if state != coverage::PENDING {
             writer::put_attachment_text(
                 conn,
                 &SourceKey::message(&due.source_id),
-                due.content_rev,
                 &due.attachment_id,
                 parts,
             )?;
@@ -204,7 +199,6 @@ pub fn settle(
             FILE_EXTRACTOR_EPOCH,
             due.source_id,
             due.attachment_id,
-            due.content_rev
         ])?;
         refresh_coverage(conn, &due.source_id)
     })();
@@ -229,7 +223,6 @@ pub fn refund(conn: &Connection, due: &Due, next_at: i64, reason: &str) -> rusql
         reason,
         due.source_id,
         due.attachment_id,
-        due.content_rev
     ])?;
     Ok(())
 }
@@ -246,10 +239,7 @@ pub fn strike(
             "SELECT failures FROM search_attachment_queue {}",
             row_where()
         ))?
-        .query_row(
-            params![due.source_id, due.attachment_id, due.content_rev],
-            |r| r.get(0),
-        )
+        .query_row(params![due.source_id, due.attachment_id], |r| r.get(0))
         .optional()?
         .unwrap_or(MAX_FAILURES);
     if failures >= MAX_FAILURES {
@@ -266,7 +256,6 @@ pub fn strike(
         reason,
         due.source_id,
         due.attachment_id,
-        due.content_rev
     ])?;
     Ok(false)
 }

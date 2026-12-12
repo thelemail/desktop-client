@@ -124,7 +124,7 @@ fn a_body_queues_its_non_inline_attachments_and_a_settle_makes_them_searchable()
 }
 
 #[test]
-fn a_message_without_a_body_has_no_attachment_text_row_yet() {
+fn a_message_without_a_body_or_attachments_has_no_attachment_text_row() {
     let (_dir, conn) = setup();
     message(&conn, "m1", "2026-08-31T10:00:00Z", None);
     assert!(queue_state(&conn, "m1").is_empty());
@@ -248,4 +248,47 @@ fn newer_mail_is_extracted_first() {
     let rows = due(&conn, 0, 10).unwrap();
     assert_eq!(rows[0].source_id, "new");
     assert_eq!(rows[1].source_id, "old");
+}
+
+#[test]
+fn extracted_text_survives_a_content_revision_bump() {
+    let (_dir, conn) = setup();
+    message(&conn, "m1", "2026-08-31T10:00:00Z", Some(MIME));
+    let row = only_due(&conn);
+    begin(&conn, &row, 100).unwrap();
+    settle(
+        &conn,
+        &row,
+        coverage::COMPLETE,
+        None,
+        &[("line:1".to_owned(), "High tide at six".to_owned())],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO attachments (id, message_rowid, ordinal, pointer_path, pointer_size, is_inline, header_loaded, filename, content_type, disposition, plaintext_size) \
+         SELECT 'att-1', rowid, 0, '/v1/blobs/x', 10, 0, 1, 'chart.pdf', 'application/pdf', 'attachment', 10 FROM messages WHERE id = 'm1'",
+        [],
+    )
+    .unwrap();
+    refresh(&conn, "m1").unwrap();
+    assert_eq!(hits(&conn, "tide"), 1);
+    assert_eq!(
+        queue_state(&conn, "m1"),
+        [("att-1".to_owned(), 0, 0), ("mime:0".to_owned(), 2, 0)]
+    );
+    assert_eq!(text_coverage(&conn, "m1"), Some(coverage::PENDING));
+}
+
+#[test]
+fn separate_attachments_queue_before_the_body_arrives() {
+    let (_dir, conn) = setup();
+    message(&conn, "m1", "2026-08-31T10:00:00Z", None);
+    conn.execute(
+        "INSERT INTO attachments (id, message_rowid, ordinal, pointer_path, pointer_size, is_inline, header_loaded, filename, content_type, disposition, plaintext_size) \
+         SELECT 'att-1', rowid, 0, '/v1/blobs/x', 10, 0, 0, '', '', '', 0 FROM messages WHERE id = 'm1'",
+        [],
+    )
+    .unwrap();
+    refresh(&conn, "m1").unwrap();
+    assert_eq!(queue_state(&conn, "m1"), [("att-1".to_owned(), 0, 0)]);
 }
