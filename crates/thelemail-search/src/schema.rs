@@ -15,6 +15,7 @@ CREATE TABLE search_sources (
     flags INTEGER NOT NULL,
     known_flags INTEGER NOT NULL,
     size_version INTEGER NOT NULL DEFAULT 0,
+    warnings INTEGER NOT NULL DEFAULT 0,
     UNIQUE (kind, source_id)
 );
 CREATE INDEX search_sources_date ON search_sources (date DESC, kind, source_id);

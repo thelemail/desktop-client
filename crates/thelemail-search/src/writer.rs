@@ -261,8 +261,8 @@ pub fn put(conn: &Connection, doc: &SearchDocument) -> rusqlite::Result<PutResul
             .map(list_key);
         let Some(existing) = find(conn, &key)? else {
             conn.prepare_cached(
-                "INSERT INTO search_sources (kind, source_id, content_rev, metadata_rev, thread_id, message_id, list_id, date, size, flags, known_flags, size_version)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO search_sources (kind, source_id, content_rev, metadata_rev, thread_id, message_id, list_id, date, size, flags, known_flags, size_version, warnings)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             )?
             .execute(params![
                 doc.kind,
@@ -277,6 +277,7 @@ pub fn put(conn: &Connection, doc: &SearchDocument) -> rusqlite::Result<PutResul
                 doc.flags,
                 doc.known_flags,
                 doc.size_version.unwrap_or(0),
+                doc.warnings,
             ])?;
             let id = conn.last_insert_rowid();
             write_content(conn, id, doc, &doc.collections)?;
@@ -307,7 +308,7 @@ pub fn put(conn: &Connection, doc: &SearchDocument) -> rusqlite::Result<PutResul
         };
         clear_content(conn, existing.id)?;
         conn.prepare_cached(
-            "UPDATE search_sources SET content_rev = ?, metadata_rev = ?, thread_id = ?, message_id = ?, list_id = ?, date = ?, size = ?, flags = ?, known_flags = ?, size_version = ?
+            "UPDATE search_sources SET content_rev = ?, metadata_rev = ?, thread_id = ?, message_id = ?, list_id = ?, date = ?, size = ?, flags = ?, known_flags = ?, size_version = ?, warnings = ?
              WHERE id = ?",
         )?
         .execute(params![
@@ -321,6 +322,7 @@ pub fn put(conn: &Connection, doc: &SearchDocument) -> rusqlite::Result<PutResul
             meta.flags,
             meta.known_flags,
             doc.size_version.unwrap_or(0),
+            doc.warnings,
             existing.id,
         ])?;
         write_content(conn, existing.id, doc, &meta.collections)?;

@@ -17,6 +17,8 @@ pub struct InlinePart {
 
 pub type InlineParts = BTreeMap<String, InlinePart>;
 
+pub type Headers = Vec<(String, String)>;
+
 pub const MAX_MIME_DEPTH: usize = 256;
 
 pub const MAX_EMBEDDED_MESSAGES: usize = 64;
@@ -35,6 +37,17 @@ pub enum BodyError {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct BodyOptions {
     pub utc_offset_seconds: i32,
+    pub force_rfc822_attachments: bool,
+    pub collect_attachments: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AttachmentPart {
+    pub filename: Option<String>,
+    pub mime_type: String,
+    pub disposition: Option<String>,
+    pub related: bool,
+    pub content: Vec<u8>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -43,6 +56,8 @@ pub struct ParsedBody {
     pub text: Option<String>,
     pub inline: InlineParts,
     pub calendar: Vec<CalendarSource>,
+    pub attachments: Vec<AttachmentPart>,
+    pub headers: Headers,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -85,6 +100,7 @@ struct MimeNode {
     multipart: Option<String>,
     disposition: Structured,
     content_id: Option<String>,
+    headers: Vec<(String, String)>,
     decoder: Decoder,
     content: Option<Vec<u8>>,
 }
@@ -103,6 +119,7 @@ impl MimeNode {
             multipart: None,
             disposition: Structured::default(),
             content_id: None,
+            headers: Vec::new(),
             decoder: Decoder::Pass(Vec::new()),
             content: None,
         }
@@ -556,6 +573,9 @@ impl Tree {
                 ),
                 None => (js_trim(&normalized).to_lowercase(), String::new()),
             };
+            if id == 0 {
+                node.headers.push((key.clone(), value.clone()));
+            }
             match key.as_str() {
                 "content-type" => {
                     content_type.get_or_insert(value);
@@ -765,6 +785,7 @@ struct Collected {
     types: Vec<TextType>,
     inline: Vec<(String, InlinePart)>,
     calendar: Vec<CalendarSource>,
+    attachments: Vec<AttachmentPart>,
 }
 
 impl Collected {
@@ -857,17 +878,26 @@ fn sub_message_headers(content: &[u8], html: Option<String>, text: Option<String
 
 impl Parse<'_> {
     fn run(&mut self, raw: &[u8]) -> Result<(Collected, ParsedTexts), BodyError> {
+        let (collected, texts, _) = self.run_with_headers(raw)?;
+        Ok((collected, texts))
+    }
+
+    fn run_with_headers(
+        &mut self,
+        raw: &[u8],
+    ) -> Result<(Collected, ParsedTexts, Headers), BodyError> {
         let mut tree = Tree::new();
         for (line, last) in read_lines(raw) {
             tree.process_line(line, last)?;
         }
-        let force_attachments = tree.nodes.iter().any(|node| {
-            node.multipart.is_none()
-                && matches!(
-                    node.content_type.value.as_str(),
-                    "message/delivery-status" | "message/feedback-report"
-                )
-        });
+        let force_attachments = self.options.force_rfc822_attachments
+            || tree.nodes.iter().any(|node| {
+                node.multipart.is_none()
+                    && matches!(
+                        node.content_type.value.as_str(),
+                        "message/delivery-status" | "message/feedback-report"
+                    )
+            });
         let scope = *self.next_scope;
         *self.next_scope += 1;
         let mut collected = Collected::default();
@@ -897,7 +927,8 @@ impl Parse<'_> {
             }
         }
         let texts = assemble(&collected, self.options)?;
-        Ok((collected, texts))
+        let headers = std::mem::take(&mut tree.nodes[0].headers);
+        Ok((collected, texts, headers))
     }
 
     fn visit_leaf(
@@ -950,6 +981,7 @@ impl Parse<'_> {
             }
             collected.entries.extend(sub.entries);
             collected.inline.extend(sub.inline);
+            collected.attachments.extend(sub.attachments);
             collected.calendar.extend(sub.calendar);
             collected.calendar.truncate(MAX_CALENDAR_PARTS);
             return Ok(());
@@ -969,6 +1001,31 @@ impl Parse<'_> {
             return Ok(());
         }
         let calendar = matches!(kind, "text/calendar" | "application/ics");
+        if self.options.collect_attachments
+            && let Some(content) = &node.content
+        {
+            let filename = [
+                node.disposition.params.get("filename"),
+                node.content_type.params.get("name"),
+            ]
+            .into_iter()
+            .flatten()
+            .find(|name| !name.is_empty())
+            .map(|name| crate::decode_words(name));
+            let content = if calendar {
+                let text = node.text_content().replace("\r\n", "\n");
+                format!("{}\n", text.trim_end_matches('\n')).into_bytes()
+            } else {
+                content.clone()
+            };
+            collected.attachments.push(AttachmentPart {
+                filename,
+                mime_type: kind.to_owned(),
+                disposition: Some(disposition.to_owned()).filter(|d| !d.is_empty()),
+                related: related && node.content_id.as_ref().is_some_and(|c| !c.is_empty()),
+                content,
+            });
+        }
         if (calendar || node.is_ics_file())
             && collected.calendar.len() < MAX_CALENDAR_PARTS
             && let Some(content) = &node.content
@@ -1064,12 +1121,12 @@ fn assemble(collected: &Collected, options: BodyOptions) -> Result<ParsedTexts, 
 
 pub fn parse_body(raw: &[u8], options: BodyOptions) -> Result<ParsedBody, BodyError> {
     let mut next_scope = 0;
-    let (collected, texts) = Parse {
+    let (collected, texts, headers) = Parse {
         options,
         embedded: 0,
         next_scope: &mut next_scope,
     }
-    .run(raw)?;
+    .run_with_headers(raw)?;
     let mut inline = InlineParts::new();
     for (cid, part) in collected.inline {
         inline.insert(cid, part);
@@ -1079,6 +1136,8 @@ pub fn parse_body(raw: &[u8], options: BodyOptions) -> Result<ParsedBody, BodyEr
         text: texts.text,
         inline,
         calendar: collected.calendar,
+        attachments: collected.attachments,
+        headers,
     })
 }
 

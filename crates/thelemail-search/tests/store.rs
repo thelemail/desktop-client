@@ -61,6 +61,7 @@ fn doc(id: &str, subject: &str, body: Option<&str>) -> SearchDocument {
             .unwrap_or_default(),
         coverage: cov,
         size_version: Some(1),
+        warnings: 0,
     }
 }
 

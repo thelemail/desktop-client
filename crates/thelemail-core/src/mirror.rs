@@ -2020,8 +2020,12 @@ mod tests {
         if !body.is_empty() {
             conn.execute(
                 "INSERT INTO bodies (rowid, mime, plain_text, size_bytes, last_access) \
-                 VALUES (?1, x'00', ?2, 1, '2026-12-01T00:00:00Z')",
-                params![rowid, body],
+                 VALUES (?1, ?2, ?3, 1, '2026-12-01T00:00:00Z')",
+                params![
+                    rowid,
+                    format!("Content-Type: text/plain\r\n\r\n{body}\r\n").into_bytes(),
+                    body
+                ],
             )
             .expect("body");
             let refs = [thelemail_store::attachments::AttachmentRef {

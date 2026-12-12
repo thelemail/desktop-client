@@ -170,6 +170,7 @@ fn corpus(conn: &Connection) {
                 (dimension::BODY, coverage::COMPLETE),
             ]),
             size_version: Some(1),
+            warnings: 0,
         };
         writer::put(conn, &doc).unwrap();
     }

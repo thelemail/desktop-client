@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
+use thelemail_search::extract::{LIMITS, Outcome, extract_mime};
 use thelemail_search::regions::regions;
 use thelemail_search::types::{
     Attachment, Collection, CollectionType, Part, Participant, PutResult, SearchDocument,
@@ -288,38 +289,75 @@ pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
     );
     let pending_headers = attachments.iter().any(|a| !a.loaded);
 
+    let mut warnings = 0;
+    let mut subject = Some(row.subject.clone()).filter(|s| !s.is_empty());
+    let mut doc_participants = participants(&row);
     match &body {
         Some((text, mime, stored)) => {
-            let extracted = mime
-                .as_deref()
-                .map(|m| thelemail_mime::extract(m, thelemail_mime::DEFAULT_MAX_TEXT_BYTES));
-            if let Some(ex) = &extracted {
-                for (i, a) in ex.attachments.iter().enumerate() {
-                    doc_attachments.push(Attachment {
-                        attachment_id: format!("mime:{i}"),
+            match mime.as_deref().map(|m| extract_mime(m, LIMITS)) {
+                Some(ex) if ex.outcome == Outcome::Malformed => {
+                    cov.insert(dimension::BODY, coverage::FAILED);
+                }
+                Some(ex) => {
+                    doc_attachments.extend(ex.attachments.iter().map(|a| Attachment {
+                        attachment_id: a.attachment_id.clone(),
                         filename: a.filename.clone(),
-                        mime: a.content_type.to_lowercase(),
-                        size: a.plaintext_size as i64,
-                        inline: a.is_inline,
-                    });
+                        mime: a.mime.clone(),
+                        size: a.size,
+                        inline: a.inline,
+                    }));
+                    if message_id.is_none() {
+                        message_id = ex.message_id.clone();
+                    }
+                    list_id = ex.list_id.clone();
+                    if ex.subject.is_some() {
+                        subject = ex.subject.clone();
+                    }
+                    if !ex.participants.is_empty() {
+                        let delivered: Vec<Participant> = doc_participants
+                            .into_iter()
+                            .filter(|p| p.role == role::DELIVERED_TO)
+                            .collect();
+                        doc_participants = ex
+                            .participants
+                            .iter()
+                            .map(|p| Participant {
+                                role: p.role,
+                                name: p.name.clone(),
+                                address: p.address.clone(),
+                            })
+                            .chain(delivered)
+                            .collect();
+                    }
+                    warnings = ex.warnings;
+                    parts.extend(ex.parts.into_iter().map(|p| Part {
+                        field: p.field,
+                        text: p.text,
+                        attachment_id: None,
+                        locator: Some(p.locator),
+                        place: None,
+                    }));
+                    cov.insert(
+                        dimension::BODY,
+                        match ex.outcome {
+                            Outcome::ResourceLimited => coverage::RESOURCE_LIMITED,
+                            _ => coverage::COMPLETE,
+                        },
+                    );
                 }
-                if message_id.is_none() {
-                    message_id = ex.message_id.clone();
+                None => {
+                    parts.extend(regions(text.as_deref().unwrap_or("")).into_iter().map(|r| {
+                        Part {
+                            field: r.field,
+                            text: r.text,
+                            attachment_id: None,
+                            locator: Some(0),
+                            place: None,
+                        }
+                    }));
+                    cov.insert(dimension::BODY, coverage::COMPLETE);
                 }
-                list_id = ex.list_id.clone();
             }
-            let text = text
-                .as_deref()
-                .or(extracted.as_ref().map(|e| e.plain_text.as_str()))
-                .unwrap_or("");
-            parts.extend(regions(text).into_iter().map(|r| Part {
-                field: r.field,
-                text: r.text,
-                attachment_id: None,
-                locator: Some(0),
-                place: None,
-            }));
-            cov.insert(dimension::BODY, coverage::COMPLETE);
             size = stored
                 + attachments
                     .iter()
@@ -378,12 +416,13 @@ pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
         flags: flags(&row, has_attachments),
         known_flags: MESSAGE_FLAGS,
         collections: collections(&row),
-        subject: Some(row.subject.clone()).filter(|s| !s.is_empty()),
-        participants: participants(&row),
+        subject,
+        participants: doc_participants,
         attachments: doc_attachments,
         parts,
         coverage: cov,
         size_version: Some(size_version),
+        warnings,
     };
     match writer::put(conn, &doc)? {
         PutResult::Stale => Ok(existing.map(|e| e.id)),

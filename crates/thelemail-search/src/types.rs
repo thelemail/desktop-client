@@ -146,6 +146,8 @@ pub struct SearchDocument {
     pub coverage: BTreeMap<i64, i64>,
     #[serde(default)]
     pub size_version: Option<i64>,
+    #[serde(default)]
+    pub warnings: i64,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

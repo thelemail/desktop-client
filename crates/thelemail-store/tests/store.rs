@@ -566,6 +566,7 @@ fn deleting_or_tombstoning_a_message_drops_its_search_source() {
         parts: Vec::new(),
         coverage: Default::default(),
         size_version: None,
+        warnings: 0,
     };
     for id in ["m1", "m2", "m3"] {
         seed(&conn, id, "Subject", "a@example.com", "snippet");

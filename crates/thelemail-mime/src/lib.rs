@@ -15,8 +15,8 @@ pub use address::{
     sanitize_display_name, split_address_list,
 };
 pub use body::{
-    BodyError, BodyOptions, CalendarSource, InlinePart, InlineParts, MAX_CALENDAR_PARTS,
-    MAX_EMBEDDED_MESSAGES, MAX_MIME_DEPTH, ParsedBody, parse_body,
+    AttachmentPart, BodyError, BodyOptions, CalendarSource, InlinePart, InlineParts,
+    MAX_CALENDAR_PARTS, MAX_EMBEDDED_MESSAGES, MAX_MIME_DEPTH, ParsedBody, parse_body,
 };
 pub use build::{
     BASE64_WINDOW, Boundaries, CalendarPart, Disposition, IssuedHeaders, MimeArgs, MimeAttachment,

@@ -9552,13 +9552,17 @@ dependencies = [
 name = "thelemail-search"
 version = "0.25.0"
 dependencies = [
+ "base64 0.22.1",
+ "encoding_rs",
  "fancy-regex",
  "icu_normalizer",
  "jiff",
+ "mail-parser",
  "regex",
  "rusqlite",
  "serde",
  "serde_json",
+ "thelemail-mime",
  "url",
 ]
 
