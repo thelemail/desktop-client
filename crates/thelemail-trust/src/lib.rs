@@ -15,6 +15,7 @@ pub enum Family {
     Keys,
     Trust,
     Proof,
+    Search,
     Tlog,
     #[cfg(feature = "testkit")]
     Testkit,
@@ -97,6 +98,7 @@ fn raw(family: Family, request: &CStr) -> Result<Zeroizing<Vec<u8>>, TrustError>
         Family::Keys => sys::ThelemailKeys,
         Family::Trust => sys::ThelemailTrust,
         Family::Proof => sys::ThelemailProof,
+        Family::Search => sys::ThelemailSearch,
         Family::Tlog => sys::ThelemailVerifyTlogProof,
         #[cfg(feature = "testkit")]
         Family::Testkit => sys::ThelemailTestkit,
