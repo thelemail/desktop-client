@@ -11,6 +11,10 @@ const REFRESH_SERVICE: &str = "com.thelemail.desktop.dev.refresh";
 #[cfg(debug_assertions)]
 const LOCAL_HALF_SERVICE: &str = "com.thelemail.desktop.dev.localhalf";
 #[cfg(not(debug_assertions))]
+const SEARCH_SERVICE: &str = "com.thelemail.desktop.search";
+#[cfg(debug_assertions)]
+const SEARCH_SERVICE: &str = "com.thelemail.desktop.dev.search";
+#[cfg(not(debug_assertions))]
 const UPDATES_SERVICE: &str = "com.thelemail.desktop.updates";
 #[cfg(debug_assertions)]
 const UPDATES_SERVICE: &str = "com.thelemail.desktop.dev.updates";
@@ -70,6 +74,18 @@ pub fn forget_db_key(account_id: &str) -> Result<(), String> {
     remove(DB_KEY_SERVICE, account_id)
 }
 
+pub fn search_record(account_id: &str) -> Read {
+    read(SEARCH_SERVICE, account_id)
+}
+
+pub fn put_search_record(account_id: &str, value: &str) -> Result<(), String> {
+    write(SEARCH_SERVICE, account_id, value)
+}
+
+pub fn forget_search_record(account_id: &str) -> Result<(), String> {
+    remove(SEARCH_SERVICE, account_id)
+}
+
 pub fn refresh_cookie(account_id: &str) -> Read {
     read(REFRESH_SERVICE, account_id)
 }
@@ -124,7 +140,12 @@ mod tests {
 
     #[test]
     fn a_debug_build_never_reads_the_installed_app_keychain() {
-        for service in [DB_KEY_SERVICE, REFRESH_SERVICE, LOCAL_HALF_SERVICE] {
+        for service in [
+            DB_KEY_SERVICE,
+            REFRESH_SERVICE,
+            LOCAL_HALF_SERVICE,
+            SEARCH_SERVICE,
+        ] {
             assert_eq!(
                 cfg!(debug_assertions),
                 service.starts_with("com.thelemail.desktop.dev."),

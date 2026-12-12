@@ -98,8 +98,57 @@ CREATE TABLE search_history (
 );
 ";
 
+pub const SCHEMA_VERSION: i64 = 1;
+
+pub fn home(conn: &Connection) -> rusqlite::Result<&'static str> {
+    let attached: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM pragma_database_list WHERE name = 'search')",
+        [],
+        |r| r.get(0),
+    )?;
+    Ok(if attached { "search" } else { "main" })
+}
+
+pub fn forget_views(conn: &Connection) -> rusqlite::Result<()> {
+    conn.execute_batch("DROP TABLE IF EXISTS temp.tl_vocab")
+}
+
 pub fn install(conn: &Connection) -> rusqlite::Result<()> {
     conn.execute_batch(SCHEMA)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Prepared {
+    Fresh,
+    Current,
+    Incompatible,
+}
+
+pub fn prepare(conn: &Connection) -> rusqlite::Result<Prepared> {
+    let version: i64 = conn.pragma_query_value(None, "user_version", |r| r.get(0))?;
+    if version == 0 {
+        let tx = conn.unchecked_transaction()?;
+        tx.execute_batch(SCHEMA)?;
+        tx.execute_batch("CREATE TABLE search_meta (key TEXT PRIMARY KEY, value INTEGER NOT NULL) WITHOUT ROWID;")?;
+        tx.execute(
+            "INSERT INTO search_meta (key, value) VALUES ('analyzer_version', ?1)",
+            [crate::analysis::ANALYZER_VERSION],
+        )?;
+        tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
+        tx.commit()?;
+        return Ok(Prepared::Fresh);
+    }
+    let analyzer: Option<i64> = conn
+        .query_row(
+            "SELECT value FROM search_meta WHERE key = 'analyzer_version'",
+            [],
+            |r| r.get(0),
+        )
+        .ok();
+    if version != SCHEMA_VERSION || analyzer != Some(crate::analysis::ANALYZER_VERSION) {
+        return Ok(Prepared::Incompatible);
+    }
+    Ok(Prepared::Current)
 }
 
 pub fn clear(conn: &Connection) -> rusqlite::Result<()> {

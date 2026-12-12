@@ -11,6 +11,8 @@ pub enum StoreError {
     PlaintextDatabase,
     #[error("not a valid account id")]
     InvalidAccountId,
+    #[error("not a valid search generation id")]
+    InvalidGenerationId,
     #[error("refusing to touch a path outside the application directory")]
     PathEscapesRoot,
     #[error("sqlcipher is not active")]

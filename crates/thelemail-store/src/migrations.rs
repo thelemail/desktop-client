@@ -94,6 +94,11 @@ pub static MIGRATIONS: &[Migration] = &[
         name: "import_files",
         up: m0017_import_files,
     },
+    Migration {
+        version: 18,
+        name: "search_moves_out",
+        up: m0018_search_moves_out,
+    },
 ];
 
 pub fn migrate(conn: &Connection) -> Result<(), StoreError> {
@@ -243,6 +248,24 @@ fn m0016_search_index(tx: &Transaction) -> rusqlite::Result<()> {
          ALTER TABLE messages ADD COLUMN participants_json TEXT NOT NULL DEFAULT '[]';
          DELETE FROM bodies;
          UPDATE sync_state SET cursor = NULL;",
+    )
+}
+
+fn m0018_search_moves_out(tx: &Transaction) -> rusqlite::Result<()> {
+    tx.execute_batch(
+        "DROP TRIGGER IF EXISTS trg_messages_search_ad;
+         DROP TRIGGER IF EXISTS trg_messages_search_tombstone;
+         DROP TABLE IF EXISTS search_parts_fts;
+         DROP TABLE IF EXISTS search_literals_fts;
+         DROP TABLE IF EXISTS search_history;
+         DROP TABLE IF EXISTS search_literals;
+         DROP TABLE IF EXISTS search_parts;
+         DROP TABLE IF EXISTS search_coverage;
+         DROP TABLE IF EXISTS search_attachments;
+         DROP TABLE IF EXISTS search_collections;
+         DROP TABLE IF EXISTS search_participants;
+         DROP TABLE IF EXISTS search_sources;
+         CREATE TABLE search_dirty (id TEXT PRIMARY KEY);",
     )
 }
 

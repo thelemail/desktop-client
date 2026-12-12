@@ -228,6 +228,10 @@ fn participants(row: &Row) -> Vec<Participant> {
 }
 
 pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
+    if !crate::search_db::is_attached(conn) {
+        crate::search_db::mark_dirty(conn, id)?;
+        return Ok(None);
+    }
     let key = SourceKey::message(id);
     let Some(row) = load(conn, id)? else {
         return Ok(writer::delete(conn, &key)?);
@@ -385,6 +389,23 @@ pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
         PutResult::Stale => Ok(existing.map(|e| e.id)),
         _ => Ok(writer::find(conn, &key)?.map(|e| e.id)),
     }
+}
+
+pub fn forget(conn: &Connection, id: &str) -> Result<(), StoreError> {
+    if crate::search_db::is_attached(conn) {
+        writer::delete(conn, &SourceKey::message(id))?;
+    } else {
+        crate::search_db::mark_dirty(conn, id)?;
+    }
+    Ok(())
+}
+
+pub fn clear(conn: &Connection) -> Result<(), StoreError> {
+    conn.execute_batch("DELETE FROM search_dirty")?;
+    if crate::search_db::is_attached(conn) {
+        thelemail_search::schema::clear(conn)?;
+    }
+    Ok(())
 }
 
 pub fn set_participants(

@@ -543,8 +543,10 @@ fn a_cached_message_carries_everything_the_reader_needs() {
 
 #[test]
 fn deleting_or_tombstoning_a_message_drops_its_search_source() {
-    let (_dir, path) = temp_db();
+    let (dir, path) = temp_db();
     let conn = open_account_db(&path, &generate_db_key(), ACCOUNT).expect("open");
+    thelemail_store::search_db::attach(&conn, &dir.path().join("search.db"), &[7; 32])
+        .expect("attach");
     let doc = |id: &str| thelemail_search::types::SearchDocument {
         kind: thelemail_search::types::kind::MESSAGE,
         source_id: id.to_owned(),
@@ -634,8 +636,12 @@ fn the_search_index_migration_replaces_the_old_index_and_rewalks() {
         .query_row("SELECT cursor FROM sync_state", [], |r| r.get(0))
         .expect("cursor");
     assert_eq!(cursor, None);
-    let sources: i64 = conn
-        .query_row("SELECT count(*) FROM search_sources", [], |r| r.get(0))
+    let left_in_mirror: i64 = conn
+        .query_row(
+            "SELECT count(*) FROM sqlite_master WHERE name LIKE 'search\\_%' ESCAPE '\\' AND name <> 'search_dirty'",
+            [],
+            |r| r.get(0),
+        )
         .expect("search tables");
-    assert_eq!(sources, 0);
+    assert_eq!(left_in_mirror, 0);
 }

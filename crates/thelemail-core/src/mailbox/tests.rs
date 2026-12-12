@@ -69,6 +69,7 @@ struct Rig {
     stub: Stub,
     core: Arc<Core>,
     script: Script,
+    search_dir: Option<tempfile::TempDir>,
 }
 
 impl Rig {
@@ -81,12 +82,21 @@ impl Rig {
         ));
         core.auth()
             .adopt(ACCOUNT, "held", Duration::from_secs(900), None);
-        Self { stub, core, script }
+        Self {
+            stub,
+            core,
+            script,
+            search_dir: None,
+        }
     }
 
-    fn with_mirror(self) -> Self {
+    fn with_mirror(mut self) -> Self {
         let conn = rusqlite::Connection::open_in_memory().expect("db");
         thelemail_store::migrations::migrate(&conn).expect("migrate");
+        let dir = tempfile::tempdir().expect("search dir");
+        thelemail_store::search_db::attach(&conn, &dir.path().join("search.db"), &[5; 32])
+            .expect("attach search");
+        self.search_dir = Some(dir);
         self.core
             .mirror()
             .adopt_connection(ACCOUNT, conn)

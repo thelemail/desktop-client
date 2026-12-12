@@ -16,6 +16,7 @@ serde_json.workspace = true
 thelemail-mime = { path = "../thelemail-mime" }
 thelemail-search = { path = "../thelemail-search" }
 thiserror.workspace = true
+zeroize.workspace = true
 
 [dev-dependencies]
 tempfile = "3"

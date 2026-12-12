@@ -44,6 +44,7 @@ pub mod recovery;
 pub mod register;
 pub mod scheduled;
 pub mod search;
+pub mod search_index;
 pub mod security;
 pub mod send;
 pub mod sender;

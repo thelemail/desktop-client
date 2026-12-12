@@ -77,6 +77,7 @@ impl Search {
         account_id: &str,
         f: impl FnOnce(&mut Engine, &rusqlite::Connection) -> Result<T, String>,
     ) -> Result<T, String> {
+        crate::search_index::ensure(core, account_id).map_err(|e| format!("{e:?}"))?;
         let mut engines = self.engines.lock().expect("search engines");
         let engine = engines.entry(account_id.to_owned()).or_default();
         core.mirror().with_conn(account_id, |conn| f(engine, conn))
@@ -366,6 +367,7 @@ pub(crate) fn next_page(core: &Core, account_id: &str, key: &str) -> Result<Outc
 
 pub fn history(core: &Core, account_id: &str) -> Result<Vec<String>, String> {
     let now = jiff::Timestamp::now().as_millisecond();
+    crate::search_index::ensure(core, account_id).map_err(|e| format!("{e:?}"))?;
     core.mirror().with_conn(account_id, |conn| {
         thelemail_search::history::list(conn, now).map_err(|e| e.to_string())
     })
@@ -373,6 +375,7 @@ pub fn history(core: &Core, account_id: &str) -> Result<Vec<String>, String> {
 
 pub fn remember(core: &Core, account_id: &str, text: &str) -> Result<(), String> {
     let now = jiff::Timestamp::now().as_millisecond();
+    crate::search_index::ensure(core, account_id).map_err(|e| format!("{e:?}"))?;
     core.mirror().with_conn(account_id, |conn| {
         thelemail_search::history::add(conn, text, now).map_err(|e| e.to_string())
     })

@@ -9580,6 +9580,7 @@ dependencies = [
  "thelemail-mime",
  "thelemail-search",
  "thiserror 2.0.20",
+ "zeroize",
 ]
 
 [[package]]

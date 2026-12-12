@@ -770,6 +770,20 @@ pub fn start_sync(core: &Arc<Core>, account_id: &str) -> Result<(), String> {
         if !crate::productkeys::verify_or_clear(&core, &account_id).await {
             return;
         }
+        let attaching = core.clone();
+        let id = account_id.clone();
+        match tokio::task::spawn_blocking(move || crate::search_index::ensure(&attaching, &id))
+            .await
+        {
+            Ok(Ok(())) => {
+                tokio::spawn(crate::search_index::catch_up(
+                    core.clone(),
+                    account_id.clone(),
+                ));
+            }
+            Ok(Err(err)) => tracing::warn!("mirror: search index not open: {err:?}"),
+            Err(err) => tracing::warn!("mirror: opening the search index failed: {err}"),
+        }
         tokio::spawn(backfill(core.clone(), account_id.clone()));
         tokio::spawn(watch_inbox(core, account_id));
     });
@@ -1019,7 +1033,7 @@ fn preview_bimi_domain(item: &MessageListItem, preview: &MessagePreview) -> Stri
 
 fn reset_for_resync(conn: &Connection, watermark_cursor: &str) -> Result<(), String> {
     let tx = conn.unchecked_transaction().map_err(|e| e.to_string())?;
-    thelemail_search::schema::clear(&tx).map_err(|e| e.to_string())?;
+    thelemail_store::index::clear(&tx).map_err(|e| e.to_string())?;
     for table in ["bodies", "messages"] {
         tx.execute(&format!("DELETE FROM {table}"), [])
             .map_err(|e| e.to_string())?;
@@ -1251,6 +1265,13 @@ pub async fn watch_inbox(core: Arc<Core>, account_id: String) {
 mod tests {
     use super::*;
 
+    fn searchable(conn: &Connection) -> tempfile::TempDir {
+        let dir = tempfile::tempdir().expect("search dir");
+        thelemail_store::search_db::attach(conn, &dir.path().join("search.db"), &[5; 32])
+            .expect("attach search");
+        dir
+    }
+
     fn search_hits(conn: &Connection, text: &str) -> i64 {
         use thelemail_search::compile::{Grouping, QueryContext, Sort};
         use thelemail_search::engine::{Engine, QueryOptions};
@@ -1278,6 +1299,7 @@ mod tests {
     fn a_plus_tagged_delivery_is_kept_for_the_reader_and_search() {
         let conn = Connection::open_in_memory().expect("db");
         thelemail_store::migrations::migrate(&conn).expect("migrate");
+        let _search = searchable(&conn);
         let item: MessageListItem = serde_json::from_value(serde_json::json!({
             "id": "m1",
             "direction": "received",
@@ -1395,6 +1417,7 @@ mod tests {
     fn an_undecryptable_update_never_blanks_a_decrypted_preview() {
         let conn = Connection::open_in_memory().expect("db");
         thelemail_store::migrations::migrate(&conn).expect("migrate");
+        let _search = searchable(&conn);
         let item = |starred: bool| -> MessageListItem {
             serde_json::from_value(serde_json::json!({
                 "id": "m1",
@@ -1439,6 +1462,7 @@ mod tests {
     fn a_recovered_preview_replaces_an_undecryptable_row() {
         let conn = Connection::open_in_memory().expect("db");
         thelemail_store::migrations::migrate(&conn).expect("migrate");
+        let _search = searchable(&conn);
         let item: MessageListItem = serde_json::from_value(serde_json::json!({
             "id": "m2",
             "direction": "received",
@@ -2031,6 +2055,7 @@ mod tests {
     fn narrowing_the_scope_drops_old_bodies_blobs_and_their_search_text() {
         let conn = Connection::open_in_memory().expect("db");
         thelemail_store::migrations::migrate(&conn).expect("migrate");
+        let _search = searchable(&conn);
         stored(&conn, "old", "2026-01-10T09:00:00Z", "harpsichord tuning");
         stored(&conn, "new", "2026-11-20T09:00:00Z", "marimba practice");
         assert_eq!(search_hits(&conn, "harpsichord"), 1);
@@ -2517,8 +2542,7 @@ fn prune_below(conn: &Connection, floor: &str) -> Result<usize, String> {
                 [rowid],
             )
             .map_err(|e| e.to_string())?;
-            thelemail_search::writer::delete(&tx, &thelemail_search::types::SourceKey::message(id))
-                .map_err(|e| e.to_string())?;
+            thelemail_store::index::forget(&tx, id).map_err(|e| e.to_string())?;
             reindex(&tx, id).map_err(|e| e.to_string())?;
         }
         tx.commit().map_err(|e| e.to_string())?;
