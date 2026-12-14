@@ -46,6 +46,7 @@ pub mod register;
 pub mod scheduled;
 pub mod search;
 pub mod search_index;
+pub mod search_share;
 pub mod security;
 pub mod send;
 pub mod sender;
@@ -323,6 +324,7 @@ impl Core {
     }
 
     pub fn shutdown(&self) {
+        crate::search_share::halt_all(self);
         self.realtime.close_all();
         self.mirror.shutdown();
     }
