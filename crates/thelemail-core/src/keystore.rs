@@ -574,18 +574,21 @@ pub fn try_restore_from_persistent(core: &Core, args: TryRestoreArgs) -> Restore
 }
 
 pub fn clear_account(core: &Core, account_id: &str) {
+    crate::search_share::halt(core, account_id);
     crate::search_index::detach(core, account_id);
     core.halves().forget(account_id);
     core.keystore().clear(account_id);
 }
 
 pub fn lock(core: &Core, account_id: &str) {
+    crate::search_share::halt(core, account_id);
     crate::search_index::detach(core, account_id);
     core.halves().forget(account_id);
     core.keystore().lock(account_id);
 }
 
 pub fn clear_all(core: &Core) {
+    crate::search_share::halt_all(core);
     core.halves().forget_all();
     core.keystore().clear_all();
 }

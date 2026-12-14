@@ -107,6 +107,7 @@ pub fn forget(
 
 pub async fn sign_out(core: &Arc<Core>, account_id: &str) -> Result<(), String> {
     crate::ids::account_id(account_id)?;
+    crate::search_share::stop(core, account_id).await;
     if let Err(err) = crate::api::session::logout(core.api(), account_id).await {
         tracing::warn!("session: server sign-out failed: {err}");
     }
@@ -130,6 +131,9 @@ pub async fn sign_out_all(core: &Arc<Core>) -> Result<(), String> {
         .active()
         .filter(|id| records.iter().any(|r| r.account_id == *id))
         .or_else(|| records.first().map(|r| r.account_id.clone()));
+    for r in &records {
+        crate::search_share::stop(core, &r.account_id).await;
+    }
     if let Some(current) = current
         && let Err(err) = crate::api::session::logout_all(core.api(), &current).await
     {

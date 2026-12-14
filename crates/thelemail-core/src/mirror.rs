@@ -776,8 +776,10 @@ pub fn start_sync(core: &Arc<Core>, account_id: &str) -> Result<(), String> {
             .await
         {
             Ok(Ok(())) => {
+                let first = crate::search_share::start(&core, &account_id);
                 let (core, account_id) = (core.clone(), account_id.clone());
                 tokio::spawn(async move {
+                    crate::search_share::hydrated(first).await;
                     crate::search_index::catch_up(core.clone(), account_id.clone()).await;
                     crate::attachment_text::kick(&core, &account_id);
                 });
@@ -837,6 +839,7 @@ pub async fn backfill(core: Arc<Core>, account_id: String) {
     core.search().listing(&account_id, false);
 
     core.mirror().arm_notifications(&account_id);
+    crate::search_share::barrier(&core, &account_id).await;
 
     {
         let ks = core.keystore();
