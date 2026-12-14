@@ -9,6 +9,8 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use serde::Serialize;
 
+use crate::epoch::SEMANTIC_EPOCH;
+use crate::manifest::MANIFEST;
 use crate::model::{EmbedInput, Failure, Model, Runtime};
 use crate::pool::{DIMENSIONS, encode_half};
 
@@ -39,6 +41,24 @@ struct WirePassage {
 #[derive(Serialize)]
 struct WireEmbedded {
     passages: Vec<WirePassage>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct WireAsset {
+    file: String,
+    path: String,
+    size: u64,
+    sha256: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct WireAssets {
+    hash: String,
+    semantic_epoch: i64,
+    total: u64,
+    assets: Vec<WireAsset>,
 }
 
 fn code(f: Failure) -> i32 {
@@ -90,6 +110,31 @@ unsafe fn handle<'a>(h: *mut Handle) -> Option<&'a Handle> {
     } else {
         Some(unsafe { &*h })
     }
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn thelemail_embed_assets(out: *mut *mut u8, out_len: *mut usize) -> i32 {
+    guarded(|| {
+        let wire = WireAssets {
+            hash: MANIFEST.hash.clone(),
+            semantic_epoch: *SEMANTIC_EPOCH,
+            total: MANIFEST.total(),
+            assets: MANIFEST
+                .assets
+                .iter()
+                .map(|a| WireAsset {
+                    file: a.file_name(),
+                    path: a.url_path(),
+                    size: a.size,
+                    sha256: a.sha256.clone(),
+                })
+                .collect(),
+        };
+        match serde_json::to_vec(&wire) {
+            Ok(data) => unsafe { hand_out(data, out, out_len) },
+            Err(_) => INVALID,
+        }
+    })
 }
 
 #[unsafe(no_mangle)]
