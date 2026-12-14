@@ -96,6 +96,22 @@ pub fn queue(
     Ok(())
 }
 
+pub fn adopt(
+    conn: &Connection,
+    source_id: &str,
+    attachment_id: &str,
+    state: i64,
+    epoch: i64,
+) -> rusqlite::Result<()> {
+    conn.prepare_cached(&format!(
+        "UPDATE search_attachment_queue SET state = ?, epoch = ?, reason = NULL, attempts = 0, failures = 0, next_at = 0, lease_until = 0
+         {}",
+        row_where()
+    ))?
+    .execute(params![state, epoch, source_id, attachment_id])?;
+    Ok(())
+}
+
 pub fn states(conn: &Connection, source_id: &str, content_rev: i64) -> rusqlite::Result<Vec<i64>> {
     conn.prepare_cached(
         "SELECT state FROM search_attachment_queue WHERE source_id = ? AND content_rev = ?",

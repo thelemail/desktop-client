@@ -11,6 +11,7 @@ pub mod list;
 pub mod migrations;
 pub mod pending_drafts;
 pub mod search_db;
+pub mod share;
 pub mod tlog;
 pub mod trust;
 pub mod view;

@@ -95,13 +95,11 @@ pub fn encode(d: &DocumentPayload) -> Vec<u8> {
         m: d.message_id.as_deref(),
         l: d.list_id.as_deref(),
         j: d.subject.as_deref(),
-        p: d
-            .participants
+        p: d.participants
             .iter()
             .map(|p| (p.role, p.name.as_str(), p.address.as_str()))
             .collect(),
-        a: d
-            .attachments
+        a: d.attachments
             .iter()
             .map(|a| {
                 (
@@ -113,8 +111,7 @@ pub fn encode(d: &DocumentPayload) -> Vec<u8> {
                 )
             })
             .collect(),
-        t: d
-            .parts
+        t: d.parts
             .iter()
             .map(|p| {
                 (
@@ -126,8 +123,7 @@ pub fn encode(d: &DocumentPayload) -> Vec<u8> {
                 )
             })
             .collect(),
-        q: d
-            .attachment_states
+        q: d.attachment_states
             .iter()
             .map(|a| (a.attachment_id.as_str(), a.state, a.epoch))
             .collect(),
@@ -248,8 +244,10 @@ pub fn decode(bytes: &[u8]) -> Result<DocumentPayload, DocumentError> {
             inline,
         });
     }
-    let ids: std::collections::HashSet<&str> =
-        attachments.iter().map(|a| a.attachment_id.as_str()).collect();
+    let ids: std::collections::HashSet<&str> = attachments
+        .iter()
+        .map(|a| a.attachment_id.as_str())
+        .collect();
     if ids.len() != attachments.len() {
         return fail("duplicate attachment");
     }

@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
+use thelemail_search::artifact::{DocumentPayload, SETTLED_ATTACHMENT};
 use thelemail_search::attachments::{Queued, rollup};
 use thelemail_search::extract::{LIMITS, Outcome, extract_mime};
 use thelemail_search::regions::regions;
@@ -275,8 +276,9 @@ pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
     let thread_id = Some(row.thread_root_id.clone().unwrap_or_else(|| row.id.clone()));
     let date = millis(&row.stored_at);
 
+    let hydrated = thelemail_search::share::is_hydrated(conn, id)?;
     if let Some(existing) = existing
-        && existing.content_rev >= revision
+        && (existing.content_rev >= revision || hydrated)
     {
         let has_attachments: bool = conn
             .prepare_cached("SELECT flags FROM search_sources WHERE id = ?1")?
@@ -475,6 +477,92 @@ pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
     match writer::put(conn, &doc)? {
         PutResult::Stale => Ok(existing.map(|e| e.id)),
         _ => Ok(writer::find(conn, &key)?.map(|e| e.id)),
+    }
+}
+
+pub fn hydrate(conn: &Connection, id: &str, doc: &DocumentPayload) -> Result<bool, StoreError> {
+    if !crate::search_db::is_attached(conn) {
+        return Ok(false);
+    }
+    let Some(row) = load(conn, id)? else {
+        return Ok(false);
+    };
+    if row.deleted {
+        return Ok(false);
+    }
+    let key = SourceKey::message(id);
+    conn.execute_batch("SAVEPOINT search_hydrate")?;
+    let result = (|| {
+        let existing = writer::find(conn, &key)?;
+        let revision = existing.map_or(1, |e| e.content_rev + 1);
+        let metadata_revision = existing.map_or(1, |e| e.metadata_rev + 1);
+        writer::delete(conn, &key)?;
+        let queued: Vec<Queued> = doc
+            .attachments
+            .iter()
+            .filter(|a| !a.inline)
+            .map(|a| Queued {
+                attachment_id: a.attachment_id.clone(),
+                filename: a.filename.clone(),
+                mime: a.mime.clone(),
+            })
+            .collect();
+        thelemail_search::attachments::queue(conn, id, revision, &queued)?;
+        for st in &doc.attachment_states {
+            if SETTLED_ATTACHMENT.contains(&st.state)
+                && queued.iter().any(|q| q.attachment_id == st.attachment_id)
+            {
+                thelemail_search::attachments::adopt(
+                    conn,
+                    id,
+                    &st.attachment_id,
+                    st.state,
+                    st.epoch,
+                )?;
+            }
+        }
+        let mut cov = BTreeMap::new();
+        cov.insert(dimension::METADATA, coverage::COMPLETE);
+        cov.insert(dimension::BODY, doc.body);
+        if let Some(state) = doc.attachment_metadata {
+            cov.insert(dimension::ATTACHMENT_METADATA, state);
+        }
+        if let Some(state) = rollup(&thelemail_search::attachments::states(conn, id, revision)?) {
+            cov.insert(dimension::ATTACHMENT_TEXT, state);
+        }
+        let has_attachments = !queued.is_empty() || row.attachment_count > 0;
+        let search = SearchDocument {
+            kind: kind::MESSAGE,
+            source_id: row.id.clone(),
+            content_revision: revision,
+            metadata_revision,
+            thread_id: Some(row.thread_root_id.clone().unwrap_or_else(|| row.id.clone())),
+            message_id: doc.message_id.clone(),
+            list_id: doc.list_id.clone(),
+            date: millis(&row.stored_at),
+            size: doc.size,
+            flags: flags(&row, has_attachments),
+            known_flags: MESSAGE_FLAGS,
+            collections: collections(&row),
+            subject: doc.subject.clone(),
+            participants: doc.participants.clone(),
+            attachments: doc.attachments.clone(),
+            parts: doc.parts.clone(),
+            coverage: cov,
+            size_version: Some(doc.size_version),
+            warnings: doc.warnings,
+        };
+        writer::put(conn, &search)
+    })();
+    match result {
+        Ok(_) => {
+            conn.execute_batch("RELEASE search_hydrate")?;
+            Ok(true)
+        }
+        Err(err) => {
+            let _ = conn.execute_batch("ROLLBACK TO search_hydrate; RELEASE search_hydrate");
+            Err(err.into())
+        }
     }
 }
 
