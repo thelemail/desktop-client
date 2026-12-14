@@ -193,5 +193,8 @@
 	"desktop_a11y_message_actions": "Nachrichtenaktionen",
 	"desktop_menu_actual_size": "Originalgröße",
 	"desktop_menu_zoom_in": "Vergrößern",
-	"desktop_menu_zoom_out": "Verkleinern"
+	"desktop_menu_zoom_out": "Verkleinern",
+	"desktop_search_desc": "Die Suche läuft auf diesem Computer. Ihre Suchanfragen werden nie an Thelemail gesendet.",
+	"desktop_search_meaning_unsupported": "Dieser Computer kann die Suche nach Bedeutung nicht ausführen. Die Wortsuche funktioniert weiter.",
+	"desktop_search_meaning_ready": "Das Suchmodell liegt auf diesem Computer und belegt {size} MB."
 }

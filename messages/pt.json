@@ -193,5 +193,8 @@
 	"desktop_a11y_message_actions": "Ações da mensagem",
 	"desktop_menu_actual_size": "Tamanho real",
 	"desktop_menu_zoom_in": "Ampliar",
-	"desktop_menu_zoom_out": "Reduzir"
+	"desktop_menu_zoom_out": "Reduzir",
+	"desktop_search_desc": "A pesquisa é feita neste computador. O que pesquisa nunca é enviado para a Thelemail.",
+	"desktop_search_meaning_unsupported": "Este computador não consegue fazer a pesquisa por significado. A pesquisa por palavras continua a funcionar.",
+	"desktop_search_meaning_ready": "O modelo de pesquisa está neste computador e ocupa {size} MB."
 }

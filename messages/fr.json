@@ -193,5 +193,8 @@
   "desktop_a11y_message_actions": "Actions sur le message",
   "desktop_menu_actual_size": "Taille réelle",
   "desktop_menu_zoom_in": "Zoom avant",
-  "desktop_menu_zoom_out": "Zoom arrière"
+  "desktop_menu_zoom_out": "Zoom arrière",
+  "desktop_search_desc": "La recherche s’exécute sur cet ordinateur. Vos recherches ne sont jamais envoyées à Thelemail.",
+  "desktop_search_meaning_unsupported": "Cet ordinateur ne peut pas faire la recherche par le sens. La recherche par mots fonctionne toujours.",
+  "desktop_search_meaning_ready": "Le modèle de recherche est sur cet ordinateur et occupe {size} Mo."
 }

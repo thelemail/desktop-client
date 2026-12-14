@@ -193,5 +193,8 @@
 	"desktop_a11y_message_actions": "Message actions",
 	"desktop_menu_actual_size": "Actual Size",
 	"desktop_menu_zoom_in": "Zoom In",
-	"desktop_menu_zoom_out": "Zoom Out"
+	"desktop_menu_zoom_out": "Zoom Out",
+	"desktop_search_desc": "Search runs on this computer. What you search for is never sent to Thelemail.",
+	"desktop_search_meaning_unsupported": "This computer cannot run search by meaning. Word search still works.",
+	"desktop_search_meaning_ready": "The search model is on this computer and takes {size} MB."
 }
