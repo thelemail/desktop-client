@@ -953,3 +953,303 @@ async fn a_failed_refresh_backs_off_instead_of_retrying_at_once() {
     assert_eq!(rig.stub.hits("/v1/auth/refresh"), 1);
     assert!(rig.stub.hits("/v1/me") == 0);
 }
+
+const GENERATION: &str = "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1";
+const SOURCE: &str = "b2b2b2b2-b2b2-4b2b-8b2b-b2b2b2b2b2b2";
+const LIMITS: &str = r#"{"maxBytes":1,"maxObjects":1,"batchItems":200,"batchBytes":8388608,"minArtifactBytes":4096,"maxArtifactBytes":8388608,"pageSize":500}"#;
+
+fn ascii_frame(manifest: &str, items: &[&str]) -> String {
+    let mut head = manifest.to_owned();
+    while head.len() % 256 >= 128 || (head.len() / 256) % 256 >= 128 {
+        head.push(' ');
+    }
+    let mut out = String::from_utf8((head.len() as u32).to_be_bytes().to_vec()).unwrap();
+    out.push_str(&head);
+    for item in items {
+        out.push_str(item);
+    }
+    out
+}
+
+#[tokio::test]
+async fn search_sync_is_read_and_turned_on() {
+    let rig = Rig::new(|_, _| {
+        json(
+            "200 OK",
+            &format!(r#"{{"enabled":true,"policyRevision":1,"usedBytes":0,"usedObjects":0,"limits":{LIMITS},"defaultOn":true}}"#),
+        )
+    })
+    .await
+    .signed_in("t");
+    let state = search_sync::state(rig.api(), ACCOUNT).await.unwrap();
+    assert!(state.enabled && state.default_on && state.generation.is_none());
+    assert_eq!(state.limits.batch_items, 200);
+    search_sync::enable(rig.api(), ACCOUNT).await.unwrap();
+    let seen = rig.stub.requests();
+    assert_eq!(
+        (seen[0].method.as_str(), seen[0].path.as_str()),
+        ("GET", "/v1/search/sync/state")
+    );
+    assert_eq!(
+        (seen[1].method.as_str(), seen[1].path.as_str()),
+        ("PUT", "/v1/search/sync/settings")
+    );
+    assert_eq!(seen[1].body, r#"{"enabled":true}"#);
+}
+
+#[tokio::test]
+async fn a_generation_is_registered_only_if_none_is_current() {
+    let rig = Rig::new(|_, hits| {
+        if hits == 1 {
+            json(
+                "201 Created",
+                &format!(r#"{{"generationId":"{GENERATION}","productKeyEpoch":2,"bundle":"YQ==","createdAt":"2026-12-14T10:00:00Z"}}"#),
+            )
+        } else {
+            error("412 Precondition Failed", "search_generation_exists")
+        }
+    })
+    .await
+    .signed_in("t");
+    let fresh = search_sync::NewGeneration {
+        generation_id: GENERATION.to_owned(),
+        product_key_epoch: 2,
+        bundle: "YQ==".to_owned(),
+    };
+    let first = search_sync::register(rig.api(), ACCOUNT, &fresh)
+        .await
+        .unwrap();
+    assert!(
+        matches!(first, search_sync::Registered::Created(ref g) if g.generation_id == GENERATION)
+    );
+    let second = search_sync::register(rig.api(), ACCOUNT, &fresh)
+        .await
+        .unwrap();
+    assert_eq!(second, search_sync::Registered::Exists);
+    let seen = &rig.stub.requests()[0];
+    assert_eq!(seen.path, "/v1/search/sync/generations");
+    assert_eq!(seen.header("if-none-match"), Some("*"));
+    assert_eq!(
+        seen.body,
+        format!(r#"{{"generationId":"{GENERATION}","productKeyEpoch":2,"bundle":"YQ=="}}"#)
+    );
+}
+
+#[tokio::test]
+async fn artifacts_are_listed_by_sequence() {
+    let rig = Rig::new(|_, _| {
+        json(
+            "200 OK",
+            &format!(r#"{{"items":[{{"kind":"document","sourceKind":"message","sourceId":"{SOURCE}","contentRevision":7,"componentEpoch":1001,"extractionRevision":1,"length":4096,"sha256":"00","seq":12}}],"throughSeq":12,"complete":true}}"#),
+        )
+    })
+    .await
+    .signed_in("t");
+    let page = search_sync::list(rig.api(), ACCOUNT, GENERATION, 5, 500)
+        .await
+        .unwrap();
+    assert!(page.complete);
+    assert_eq!(page.items[0].content_revision, 7);
+    assert_eq!(
+        rig.stub.requests()[0].path,
+        format!("/v1/search/artifacts?generationId={GENERATION}&afterSeq=5&limit=500")
+    );
+}
+
+#[tokio::test]
+async fn fetched_artifacts_are_split_out_of_the_frame() {
+    let manifest = format!(
+        r#"{{"items":[{{"kind":"document","sourceKind":"message","sourceId":"{SOURCE}","contentRevision":7,"componentEpoch":1001,"status":"ready","extractionRevision":2,"length":5}},{{"kind":"document","sourceKind":"message","sourceId":"{GENERATION}","contentRevision":1,"componentEpoch":1001,"status":"gone"}},{{"kind":"document","sourceKind":"message","sourceId":"{ACCOUNT}","contentRevision":1,"componentEpoch":1001,"status":"ready","length":3}}]}}"#
+    );
+    let frame = ascii_frame(&manifest, &["hello", "abc"]);
+    let rig = Rig::new(move |_, _| {
+        format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{frame}",
+            frame.len()
+        )
+    })
+    .await
+    .signed_in("t");
+    let key = search_sync::ArtifactKey {
+        kind: search_sync::ArtifactKind::Document,
+        source_kind: search_sync::MESSAGE.to_owned(),
+        source_id: SOURCE.to_owned(),
+        content_revision: 7,
+        component_epoch: 1001,
+    };
+    let got = search_sync::fetch(rig.api(), ACCOUNT, GENERATION, &[key])
+        .await
+        .unwrap();
+    assert_eq!(got.len(), 3);
+    assert_eq!(got[0].bytes.as_deref(), Some(&b"hello"[..]));
+    assert_eq!(got[0].item.extraction_revision, Some(2));
+    assert_eq!(got[1].item.status, search_sync::FetchStatus::Gone);
+    assert!(got[1].bytes.is_none());
+    assert_eq!(got[2].bytes.as_deref(), Some(&b"abc"[..]));
+    let seen = &rig.stub.requests()[0];
+    assert_eq!(
+        (seen.method.as_str(), seen.path.as_str()),
+        ("POST", "/v1/search/artifacts/fetch")
+    );
+    assert_eq!(
+        seen.body,
+        format!(
+            r#"{{"generationId":"{GENERATION}","items":[{{"kind":"document","sourceKind":"message","sourceId":"{SOURCE}","contentRevision":7,"componentEpoch":1001}}]}}"#
+        )
+    );
+}
+
+#[test]
+fn a_broken_frame_is_refused() {
+    let good = search_sync::encode_frames(&serde_json::json!({"items": []}), &[]).unwrap();
+    assert!(search_sync::decode_fetch(&good).unwrap().is_empty());
+    assert!(search_sync::decode_fetch(&good[..3]).is_err());
+    let mut trailing = good.clone();
+    trailing.push(0);
+    assert!(search_sync::decode_fetch(&trailing).is_err());
+    let short = search_sync::encode_frames(
+        &serde_json::json!({"items": [{"kind":"document","sourceKind":"message","sourceId":SOURCE,"contentRevision":1,"componentEpoch":1001,"status":"ready","length":4}]}),
+        &[b"abc"],
+    )
+    .unwrap();
+    assert!(search_sync::decode_fetch(&short).is_err());
+    let mut huge = vec![0, 4, 0, 1];
+    huge.extend_from_slice(b"{}");
+    assert!(search_sync::decode_fetch(&huge).is_err());
+}
+
+#[tokio::test]
+async fn uploads_frame_the_manifest_before_the_bytes() {
+    let rig = Rig::new(|_, _| {
+        json(
+            "200 OK",
+            &format!(r#"{{"results":[{{"kind":"document","sourceKind":"message","sourceId":"{SOURCE}","contentRevision":7,"componentEpoch":1001,"extractionRevision":1,"status":"stored","seq":3}}]}}"#),
+        )
+    })
+    .await
+    .signed_in("t");
+    let item = search_sync::UploadItem {
+        kind: search_sync::ArtifactKind::Document,
+        source_kind: search_sync::MESSAGE.to_owned(),
+        source_id: SOURCE.to_owned(),
+        content_revision: 7,
+        component_epoch: 1001,
+        extraction_revision: 1,
+        length: 4,
+        sha256: "ab".repeat(32),
+    };
+    let out = search_sync::upload(rig.api(), ACCOUNT, GENERATION, &[(item, vec![1, 2, 3, 4])])
+        .await
+        .unwrap();
+    assert_eq!(out.results[0].status, search_sync::UploadStatus::Stored);
+    let seen = &rig.stub.requests()[0];
+    assert_eq!(
+        (seen.method.as_str(), seen.path.as_str()),
+        ("PUT", "/v1/search/artifacts")
+    );
+    assert_eq!(
+        seen.header("content-type"),
+        Some("application/octet-stream")
+    );
+    let size = u32::from_be_bytes(seen.bytes[..4].try_into().unwrap()) as usize;
+    let manifest: serde_json::Value = serde_json::from_slice(&seen.bytes[4..4 + size]).unwrap();
+    assert_eq!(manifest["generationId"], GENERATION);
+    assert_eq!(manifest["items"][0]["sha256"], "ab".repeat(32));
+    assert_eq!(manifest["items"][0]["extractionRevision"], 1);
+    assert_eq!(&seen.bytes[4 + size..], &[1, 2, 3, 4]);
+}
+
+#[tokio::test]
+async fn claims_are_taken_renewed_released_and_listed_as_failed() {
+    let rig = Rig::new(|s, _| match s.path.split('?').next().unwrap_or_default() {
+        "/v1/search/claims" => json(
+            "200 OK",
+            &format!(r#"{{"claimId":"{GENERATION}","expiresAt":"2026-12-14T10:10:00Z","items":[{{"kind":"document","sourceKind":"message","sourceId":"{SOURCE}","contentRevision":7}}]}}"#),
+        ),
+        "/v1/search/claims/renew" => json(
+            "200 OK",
+            &format!(r#"{{"claimId":"{GENERATION}","expiresAt":"2026-12-14T10:20:00Z","renewed":1}}"#),
+        ),
+        "/v1/search/claims/release" => no_content(),
+        "/v1/search/claims/failed" => json(
+            "200 OK",
+            &format!(r#"{{"items":[{{"kind":"document","sourceKind":"message","sourceId":"{SOURCE}","contentRevision":7,"reason":"malformed"}}],"next":"c1"}}"#),
+        ),
+        _ => json(
+            "200 OK",
+            &format!(r#"{{"results":[{{"kind":"message","sourceId":"{SOURCE}","status":"ready","descriptor":{{"contentRevision":9}}}}],"deferred":[]}}"#),
+        ),
+    })
+    .await
+    .signed_in("t");
+    let api = rig.api();
+    let batch = search_sync::claim(
+        api,
+        ACCOUNT,
+        &search_sync::ClaimRequest {
+            generation_id: GENERATION,
+            kinds: &[search_sync::ArtifactKind::Document],
+            device_class: search_sync::DESKTOP,
+            limit: 50,
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(batch.items[0].content_revision, 7);
+    let renewal = search_sync::renew(api, ACCOUNT, GENERATION, &batch.claim_id)
+        .await
+        .unwrap();
+    assert_eq!(renewal.renewed, 1);
+    let report = search_sync::ClaimReport {
+        kind: search_sync::ArtifactKind::Document,
+        source_kind: search_sync::MESSAGE.to_owned(),
+        source_id: SOURCE.to_owned(),
+        content_revision: 7,
+        outcome: search_sync::Outcome::Failed,
+        reason: Some("malformed".to_owned()),
+    };
+    search_sync::release(api, ACCOUNT, GENERATION, &batch.claim_id, &[report])
+        .await
+        .unwrap();
+    let page = search_sync::failed(api, ACCOUNT, GENERATION, Some("c0"))
+        .await
+        .unwrap();
+    assert_eq!(page.next.as_deref(), Some("c1"));
+    assert_eq!(page.items[0].reason, "malformed");
+    let found = search_sync::descriptors(api, ACCOUNT, &[SOURCE.to_owned()])
+        .await
+        .unwrap();
+    assert_eq!(
+        found.results[0]
+            .descriptor
+            .as_ref()
+            .map(|d| d.content_revision),
+        Some(9)
+    );
+    let seen = rig.stub.requests();
+    assert_eq!(
+        seen[0].body,
+        format!(
+            r#"{{"generationId":"{GENERATION}","kinds":["document"],"deviceClass":"desktop","limit":50}}"#
+        )
+    );
+    assert_eq!(
+        seen[1].body,
+        format!(r#"{{"generationId":"{GENERATION}","claimId":"{GENERATION}"}}"#)
+    );
+    assert_eq!(
+        seen[2].body,
+        format!(
+            r#"{{"generationId":"{GENERATION}","claimId":"{GENERATION}","items":[{{"kind":"document","sourceKind":"message","sourceId":"{SOURCE}","contentRevision":7,"outcome":"failed","reason":"malformed"}}]}}"#
+        )
+    );
+    assert_eq!(
+        seen[3].path,
+        format!("/v1/search/claims/failed?generationId={GENERATION}&after=c0")
+    );
+    assert_eq!(seen[4].path, "/v1/search/sources/descriptors");
+    assert_eq!(
+        seen[4].body,
+        format!(r#"{{"items":[{{"kind":"message","sourceId":"{SOURCE}"}}]}}"#)
+    );
+}

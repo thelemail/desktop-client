@@ -18,6 +18,7 @@ CREATE TEMP TRIGGER IF NOT EXISTS search_message_ad AFTER DELETE ON main.message
     WHERE s.kind = 1 AND s.source_id = old.id);
   DELETE FROM search.search_sources WHERE kind = 1 AND source_id = old.id;
   DELETE FROM search.search_attachment_queue WHERE source_id = old.id;
+  DELETE FROM search.search_artifacts WHERE source_id = old.id;
 END;
 CREATE TEMP TRIGGER IF NOT EXISTS search_message_tombstone AFTER UPDATE OF deleted ON main.messages
 WHEN new.deleted = 1 AND old.deleted = 0 BEGIN
@@ -29,6 +30,7 @@ WHEN new.deleted = 1 AND old.deleted = 0 BEGIN
     WHERE s.kind = 1 AND s.source_id = old.id);
   DELETE FROM search.search_sources WHERE kind = 1 AND source_id = old.id;
   DELETE FROM search.search_attachment_queue WHERE source_id = old.id;
+  DELETE FROM search.search_artifacts WHERE source_id = old.id;
 END;
 ";
 

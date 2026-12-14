@@ -24,6 +24,7 @@ pub mod read_delegations;
 pub mod recovery;
 pub mod register;
 pub mod scheduled;
+pub mod search_sync;
 pub mod security_events;
 pub mod send;
 pub mod session;

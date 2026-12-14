@@ -115,7 +115,33 @@ CREATE TABLE search_history (
 );
 ";
 
-pub const SCHEMA_VERSION: i64 = 2;
+pub const SHARE: &str = "
+CREATE TABLE search_artifacts (
+    source_id TEXT PRIMARY KEY,
+    content_rev INTEGER NOT NULL,
+    component_epoch INTEGER NOT NULL,
+    extraction_rev INTEGER NOT NULL DEFAULT 0,
+    seq INTEGER NOT NULL DEFAULT 0,
+    length INTEGER NOT NULL DEFAULT 0,
+    state INTEGER NOT NULL,
+    reason TEXT,
+    upload_at INTEGER NOT NULL DEFAULT 0
+) WITHOUT ROWID;
+CREATE INDEX search_artifacts_state ON search_artifacts (state, upload_at);
+
+CREATE TABLE search_held_claims (
+    kind INTEGER NOT NULL,
+    source_id TEXT NOT NULL,
+    content_rev INTEGER NOT NULL,
+    claim_id TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    PRIMARY KEY (kind, source_id)
+) WITHOUT ROWID;
+CREATE INDEX search_held_claims_claim ON search_held_claims (claim_id);
+";
+
+pub const SCHEMA_VERSION: i64 = 3;
+const SHARED_SINCE: i64 = 3;
 
 pub fn home(conn: &Connection) -> rusqlite::Result<&'static str> {
     let attached: bool = conn.query_row(
@@ -146,6 +172,7 @@ pub fn prepare(conn: &Connection) -> rusqlite::Result<Prepared> {
     if version == 0 {
         let tx = conn.unchecked_transaction()?;
         tx.execute_batch(SCHEMA)?;
+        tx.execute_batch(SHARE)?;
         tx.execute_batch("CREATE TABLE search_meta (key TEXT PRIMARY KEY, value INTEGER NOT NULL) WITHOUT ROWID;")?;
         tx.execute(
             "INSERT INTO search_meta (key, value) VALUES ('analyzer_version', ?1)",
@@ -162,9 +189,19 @@ pub fn prepare(conn: &Connection) -> rusqlite::Result<Prepared> {
             |r| r.get(0),
         )
         .ok();
-    if version != SCHEMA_VERSION || analyzer != Some(crate::analysis::ANALYZER_VERSION) {
+    if analyzer != Some(crate::analysis::ANALYZER_VERSION) || version > SCHEMA_VERSION {
         return Ok(Prepared::Incompatible);
     }
+    if version == SCHEMA_VERSION {
+        return Ok(Prepared::Current);
+    }
+    if version != SHARED_SINCE - 1 {
+        return Ok(Prepared::Incompatible);
+    }
+    let tx = conn.unchecked_transaction()?;
+    tx.execute_batch(SHARE)?;
+    tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
+    tx.commit()?;
     Ok(Prepared::Current)
 }
 
@@ -173,6 +210,7 @@ pub fn clear(conn: &Connection) -> rusqlite::Result<()> {
         "INSERT INTO search_parts_fts (search_parts_fts) VALUES ('delete-all');
          INSERT INTO search_literals_fts (search_literals_fts) VALUES ('delete-all');
          DELETE FROM search_sources;
-         DELETE FROM search_attachment_queue;",
+         DELETE FROM search_attachment_queue;
+         UPDATE search_artifacts SET state = 0 WHERE state IN (1, 4);",
     )
 }

@@ -1,4 +1,5 @@
 pub mod analysis;
+pub mod artifact;
 pub mod attachments;
 pub mod compile;
 pub mod engine;
@@ -9,6 +10,7 @@ pub mod history;
 pub mod query;
 pub mod regions;
 pub mod schema;
+pub mod share;
 pub mod suggest;
 pub mod text;
 pub mod types;

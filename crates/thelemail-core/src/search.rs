@@ -171,9 +171,14 @@ pub struct Search {
     pub(crate) extracting: Mutex<std::collections::HashSet<String>>,
     pub(crate) orphaned: Mutex<std::collections::HashSet<(String, String)>>,
     pub(crate) listing: Mutex<std::collections::HashSet<String>>,
+    shares: crate::search_share::Shares,
 }
 
 impl Search {
+    pub(crate) fn shares(&self) -> &crate::search_share::Shares {
+        &self.shares
+    }
+
     pub fn forget(&self, account_id: &str) {
         self.engines
             .lock()
