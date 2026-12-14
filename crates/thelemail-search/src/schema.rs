@@ -157,8 +157,7 @@ pub fn forget_views(conn: &Connection) -> rusqlite::Result<()> {
 }
 
 pub fn install(conn: &Connection) -> rusqlite::Result<()> {
-    conn.execute_batch(SCHEMA)?;
-    conn.execute_batch(SHARE)
+    conn.execute_batch(SCHEMA)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
