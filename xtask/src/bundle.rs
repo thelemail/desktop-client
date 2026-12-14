@@ -110,6 +110,14 @@ pub fn run(root: &Path, options: Options) -> Result<PathBuf, String> {
         }
         check_binary(&binary, universal)?;
     }
+    let frameworks = contents.join("Frameworks");
+    std::fs::create_dir_all(&frameworks)
+        .map_err(|e| format!("creating {}: {e}", frameworks.display()))?;
+    let runtime = frameworks.join("libonnxruntime.dylib");
+    copy(
+        &crate::onnxruntime::library(&target_dir, &crate::onnxruntime::MACOS_ARM64)?,
+        &runtime,
+    )?;
     compile_icon(root, &resources)?;
     copy(&root.join(ICON_FALLBACK), &resources.join("AppIcon.icns"))?;
     let identifier = if profile == Profile::Release || signing.is_some() {
@@ -126,6 +134,7 @@ pub fn run(root: &Path, options: Options) -> Result<PathBuf, String> {
         )?;
     }
     let identity = signing.as_ref().map(|s| s.identity.as_str());
+    sign(&runtime, identity, None, true)?;
     let helper = macos.join(HELPER);
     sign(
         &helper,

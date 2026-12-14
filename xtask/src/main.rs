@@ -3,6 +3,7 @@ mod color;
 mod css;
 mod i18n;
 mod installer;
+mod onnxruntime;
 mod tokens;
 
 use std::io::Write;
