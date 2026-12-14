@@ -117,7 +117,7 @@ fn settle(
                 state,
             },
             restarted,
-        )) => (rows, has_more, more && !restarted, state),
+        )) => (rows, has_more, more && !restarted, state.map(|s| *s)),
     };
     let entry = book.searches.entry(key.to_owned()).or_default();
     if let Some(state) = state {

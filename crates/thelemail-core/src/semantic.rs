@@ -60,7 +60,7 @@ struct Run {
 
 pub struct Semantic {
     status: watch::Sender<ModelStatus>,
-    model: Mutex<Option<Loaded>>,
+    model: Arc<Mutex<Option<Loaded>>>,
     failed: Mutex<Option<Failure>>,
     runs: Mutex<HashMap<String, Run>>,
     fetching: tokio::sync::Mutex<()>,
@@ -78,7 +78,7 @@ impl Semantic {
         let (status, _) = watch::channel(ModelStatus::Missing);
         Self {
             status,
-            model: Mutex::new(None),
+            model: Arc::new(Mutex::new(None)),
             failed: Mutex::new(None),
             runs: Mutex::new(HashMap::new()),
             fetching: tokio::sync::Mutex::new(()),
@@ -127,6 +127,7 @@ impl Semantic {
                         used: Instant::now(),
                     });
                     self.set(ModelStatus::Ready);
+                    self.reap();
                 }
                 Err(failure) => {
                     if failure.marks_device() {
@@ -144,14 +145,28 @@ impl Semantic {
         f(&mut loaded.model)
     }
 
-    fn release_idle(&self) {
-        let mut slot = self.model.lock().unwrap_or_else(|e| e.into_inner());
-        if slot
-            .as_ref()
-            .is_some_and(|l| l.used.elapsed() >= RELEASE_AFTER)
-        {
-            *slot = None;
-        }
+    fn reap(&self) {
+        let Ok(handle) = tokio::runtime::Handle::try_current() else {
+            return;
+        };
+        let slot = Arc::downgrade(&self.model);
+        handle.spawn(async move {
+            loop {
+                tokio::time::sleep(RELEASE_AFTER / 2).await;
+                let Some(slot) = slot.upgrade() else {
+                    return;
+                };
+                let mut slot = slot.lock().unwrap_or_else(|e| e.into_inner());
+                match slot.as_ref() {
+                    None => return,
+                    Some(l) if l.used.elapsed() >= RELEASE_AFTER => {
+                        *slot = None;
+                        return;
+                    }
+                    Some(_) => {}
+                }
+            }
+        });
     }
 
     pub fn query(&self, text: &str) -> Result<[f32; DIMENSIONS], Failure> {
@@ -212,9 +227,7 @@ pub fn enabled(core: &Core) -> bool {
 
 pub fn available(core: &Core) -> bool {
     let semantic = core.search().semantic();
-    enabled(core)
-        && !matches!(semantic.status(), ModelStatus::Unavailable(_))
-        && semantic.present()
+    enabled(core) && !matches!(semantic.status(), ModelStatus::Unavailable(_)) && semantic.present()
 }
 
 fn client() -> reqwest::Result<reqwest::Client> {
@@ -739,11 +752,6 @@ async fn run(core: &Arc<Core>, account_id: &str, cancel: CancellationToken, wake
         match blocked {
             Ok(Ok(Pass::Idle)) => {
                 crate::search_share::nudge(core, account_id);
-                let release = core.clone();
-                tokio::spawn(async move {
-                    tokio::time::sleep(RELEASE_AFTER).await;
-                    release.search().semantic().release_idle();
-                });
             }
             Ok(Ok(Pass::Stopped)) => {
                 if cancel.is_cancelled() {

@@ -1,12 +1,16 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
+use thelemail_embed::{DIMENSIONS, Failure};
 use thelemail_search::compile::{Folder, Grouping, Label, QueryContext, Resolution, Sort};
 use thelemail_search::engine::{
-    Completions, Engine, PageError, QueryOptions, ResultRow, RunError, Suggestion,
+    Channel, Completions, Engine, PageError, QueryOptions, ResultRow, RunError, Suggestion,
 };
 use thelemail_search::excerpt::{Excerpt, Span};
-use thelemail_search::query::{ParsedQuery, QueryError, QuerySnapshot, parse_query};
+use thelemail_search::meaning::{MATRIX_CAPACITY, MeaningError, MeaningOptions};
+use thelemail_search::query::{
+    Eligibility, ParsedQuery, QueryError, QuerySnapshot, meaning_split, parse_query,
+};
 use thelemail_search::types::{coverage, dimension};
 
 use crate::Core;
@@ -23,6 +27,47 @@ pub struct RowMatch {
     pub excerpt: Option<Excerpt>,
     pub filename: Option<String>,
     pub fields: Vec<i64>,
+    pub channel: Option<Channel>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SimilarStatus {
+    Ready,
+    TooLong,
+    Preparing,
+    Unavailable(Failure),
+    Failed,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Similar {
+    pub status: SimilarStatus,
+    pub main: bool,
+    pub groups: i64,
+    pub incomplete: i64,
+    pub capped: i64,
+    pub rebuilding: bool,
+}
+
+impl Similar {
+    fn status(status: SimilarStatus, main: bool) -> Self {
+        Self {
+            status,
+            main,
+            groups: 0,
+            incomplete: 0,
+            capped: 0,
+            rebuilding: false,
+        }
+    }
+}
+
+pub fn related_allowed(eligibility: Eligibility, exact: i64) -> bool {
+    match eligibility {
+        Eligibility::Related => true,
+        Eligibility::Meaning => exact == 0,
+        Eligibility::Words => false,
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -59,11 +104,12 @@ pub struct CoverageView {
     pub complete: bool,
 }
 
-pub const SHOWN_DIMENSIONS: [i64; 4] = [
+pub const SHOWN_DIMENSIONS: [i64; 5] = [
     dimension::METADATA,
     dimension::BODY,
     dimension::ATTACHMENT_METADATA,
     dimension::ATTACHMENT_TEXT,
+    dimension::SEMANTIC,
 ];
 
 fn gap_of(state: i64) -> Gap {
@@ -151,6 +197,7 @@ pub struct SearchState {
     pub coverage: Option<CoverageView>,
     pub suggestions: Vec<Suggestion>,
     pub resolved: Vec<Resolution>,
+    pub similar: Option<Similar>,
     pub hits: HashMap<String, Arc<RowMatch>>,
 }
 
@@ -162,7 +209,32 @@ pub struct Preview {
     pub completions: Completions,
 }
 
-type Sessions = HashMap<(String, String), (u64, usize, usize)>;
+#[derive(Debug, Clone, Copy)]
+struct Paging {
+    id: u64,
+    loaded: usize,
+    pages: usize,
+}
+
+impl Paging {
+    fn more(&self) -> bool {
+        self.loaded < self.pages
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Pages {
+    exact: Paging,
+    similar: Option<Paging>,
+}
+
+impl Pages {
+    fn more(&self) -> bool {
+        self.exact.more() || self.similar.is_some_and(|s| s.more())
+    }
+}
+
+type Sessions = HashMap<(String, String), Pages>;
 
 #[derive(Default)]
 pub struct Search {
@@ -291,18 +363,140 @@ pub fn context(core: &Core, account_id: &str) -> QueryContext {
 }
 
 fn row_match(row: &ResultRow) -> RowMatch {
+    let subject_spans = if row.subject.is_some() {
+        row.subject_spans.clone()
+    } else {
+        Vec::new()
+    };
+    let passage = row
+        .passage
+        .as_ref()
+        .filter(|_| matches!(row.channel, Some(Channel::Meaning | Channel::Both)));
+    if let Some(p) = passage {
+        let filename = row
+            .excerpt
+            .as_ref()
+            .filter(|e| p.attachment_id.is_some() && e.attachment_id == p.attachment_id)
+            .and(row.filename.clone());
+        return RowMatch {
+            matches: row.group.matches,
+            exact: row.group.exact,
+            subject_spans,
+            excerpt: Some(Excerpt {
+                text: p.text.clone(),
+                spans: Vec::new(),
+                field: Some(p.field),
+                attachment_id: p.attachment_id.clone(),
+                locator: None,
+                place: p.place.clone(),
+                clipped_start: false,
+                clipped_end: false,
+            }),
+            filename,
+            fields: vec![p.field],
+            channel: row.channel,
+        };
+    }
     RowMatch {
         matches: row.group.matches,
         exact: row.group.exact,
-        subject_spans: if row.subject.is_some() {
-            row.subject_spans.clone()
-        } else {
-            Vec::new()
-        },
+        subject_spans,
         excerpt: row.excerpt.clone(),
         filename: row.filename.clone(),
         fields: row.fields.clone(),
+        channel: row.channel,
     }
+}
+
+fn query_vector(core: &Core, parsed: &ParsedQuery) -> Option<Result<[f32; DIMENSIONS], Failure>> {
+    if parsed.eligibility == Eligibility::Words || !crate::semantic::enabled(core) {
+        return None;
+    }
+    let text = meaning_split(parsed.root.as_ref())?.text;
+    Some(core.search().semantic().query(&text))
+}
+
+fn similar_status(failure: Failure) -> SimilarStatus {
+    match failure {
+        Failure::Assets => SimilarStatus::Preparing,
+        Failure::TooLong => SimilarStatus::TooLong,
+        Failure::Memory | Failure::Runtime => SimilarStatus::Unavailable(failure),
+        Failure::TooMany | Failure::Invalid => SimilarStatus::Failed,
+    }
+}
+
+fn similar_run(
+    engine: &mut Engine,
+    conn: &rusqlite::Connection,
+    parsed: &ParsedQuery,
+    ctx: &QueryContext,
+    exact: (u64, i64),
+    vector: Option<Result<[f32; DIMENSIONS], Failure>>,
+) -> Option<(Similar, Option<Paging>)> {
+    let vector = vector?;
+    if !related_allowed(parsed.eligibility, exact.1) {
+        return None;
+    }
+    let main = exact.1 == 0;
+    let vector = match vector {
+        Ok(v) => v,
+        Err(failure) => return Some((Similar::status(similar_status(failure), main), None)),
+    };
+    let epoch = match thelemail_search::passages::scan_epoch(conn, crate::semantic::model_id()) {
+        Ok(Some(epoch)) => epoch,
+        Ok(None) => return Some((Similar::status(SimilarStatus::Preparing, main), None)),
+        Err(_) => return Some((Similar::status(SimilarStatus::Failed, main), None)),
+    };
+    let options = MeaningOptions {
+        group: Grouping::Thread,
+        exclude: Some(exact.0),
+        vector: &vector,
+        epoch,
+        capacity: MATRIX_CAPACITY,
+    };
+    match engine.meaning(conn, parsed, ctx, options) {
+        Ok(summary) => Some((
+            Similar {
+                status: SimilarStatus::Ready,
+                main,
+                groups: summary.groups,
+                incomplete: summary.incomplete,
+                capped: summary.capped,
+                rebuilding: summary.rebuilding,
+            },
+            Some(Paging {
+                id: summary.id,
+                loaded: 0,
+                pages: summary.pages,
+            }),
+        )),
+        Err(MeaningError::Words | MeaningError::Query(_)) => None,
+        Err(MeaningError::Stale | MeaningError::Sql(_)) => {
+            Some((Similar::status(SimilarStatus::Failed, main), None))
+        }
+    }
+}
+
+fn next_rows(
+    engine: &mut Engine,
+    conn: &rusqlite::Connection,
+    pages: &mut Pages,
+) -> Result<Vec<ResultRow>, PageError> {
+    let mut rows = Vec::new();
+    if pages.exact.more() {
+        rows = engine.page(conn, pages.exact.id, pages.exact.loaded)?;
+        pages.exact.loaded += 1;
+        if pages.exact.more() {
+            return Ok(rows);
+        }
+    }
+    if let Some(similar) = pages.similar.as_mut()
+        && similar.more()
+    {
+        rows.extend(engine.page(conn, similar.id, similar.loaded)?);
+        similar.loaded += 1;
+    }
+    Ok(rows)
 }
 
 fn mail_rows(
@@ -344,6 +538,10 @@ pub fn preview(core: &Core, account_id: &str, text: &str) -> Result<Preview, Str
     let ctx = context(core, account_id);
     let last = text.split_whitespace().last().unwrap_or("");
     let parsed = parse(text);
+    let vector = parsed
+        .as_ref()
+        .ok()
+        .and_then(|query| query_vector(core, query));
     core.search().with_engine(core, account_id, |engine, conn| {
         let completions = if !last.is_empty() && !last.contains(':') {
             engine.complete(conn, last).unwrap_or_default()
@@ -376,9 +574,28 @@ pub fn preview(core: &Core, account_id: &str, text: &str) -> Result<Preview, Str
             }
             Err(RunError::Sql(err)) => return Err(err.to_string()),
         };
-        let top = engine.top(conn, summary.id, PREVIEW_ROWS);
+        let mut top = engine
+            .top(conn, summary.id, PREVIEW_ROWS)
+            .unwrap_or_default();
+        if top.len() < PREVIEW_ROWS
+            && let Some((_, Some(similar))) = similar_run(
+                engine,
+                conn,
+                &query,
+                &ctx,
+                (summary.id, summary.matches),
+                vector,
+            )
+        {
+            top.extend(
+                engine
+                    .top(conn, similar.id, PREVIEW_ROWS - top.len())
+                    .unwrap_or_default(),
+            );
+            engine.close(conn, similar.id);
+        }
         engine.close(conn, summary.id);
-        let rows = mail_rows(conn, &top.unwrap_or_default())?;
+        let rows = mail_rows(conn, &top)?;
         Ok(Preview {
             rows,
             matches: summary.matches,
@@ -392,7 +609,7 @@ pub(crate) enum Outcome {
     Rows {
         rows: Vec<(MailRow, Arc<RowMatch>)>,
         more: bool,
-        state: Option<SearchState>,
+        state: Option<Box<SearchState>>,
     },
     Invalid(QueryError, ParsedQuery),
     Rejected(QueryError),
@@ -418,6 +635,8 @@ pub(crate) fn first_page(
     };
     let ctx = context(core, account_id);
     let search = core.search();
+    let meaning = crate::semantic::enabled(core);
+    let vector = query_vector(core, &parsed);
     let inventory_done = !search.listing.lock().expect("listing").contains(account_id);
     let previous = search
         .sessions
@@ -425,26 +644,40 @@ pub(crate) fn first_page(
         .expect("search sessions")
         .remove(&(account_id.to_owned(), key.to_owned()));
     search.with_engine(core, account_id, |engine, conn| {
-        if let Some((id, _, _)) = previous {
-            engine.close(conn, id);
+        if let Some(previous) = previous {
+            engine.close(conn, previous.exact.id);
+            if let Some(similar) = previous.similar {
+                engine.close(conn, similar.id);
+            }
         }
         let summary = match engine.run(conn, &parsed, &ctx, options(spec.relevance, query.sort)) {
             Ok(summary) => summary,
             Err(RunError::Query(error)) => return Ok(Outcome::Invalid(error, parsed)),
             Err(RunError::Sql(err)) => return Err(err.to_string()),
         };
-        let page = if summary.pages > 0 {
-            engine
-                .page(conn, summary.id, 0)
-                .map_err(|e| format!("{e:?}"))?
-        } else {
-            Vec::new()
-        };
-        let rows = mail_rows(conn, &page)?;
-        search.sessions.lock().expect("search sessions").insert(
-            (account_id.to_owned(), key.to_owned()),
-            (summary.id, 1, summary.pages),
+        let similar = similar_run(
+            engine,
+            conn,
+            &parsed,
+            &ctx,
+            (summary.id, summary.matches),
+            vector,
         );
+        let mut pages = Pages {
+            exact: Paging {
+                id: summary.id,
+                loaded: 0,
+                pages: summary.pages,
+            },
+            similar: similar.as_ref().and_then(|(_, p)| *p),
+        };
+        let page = next_rows(engine, conn, &mut pages).map_err(|e| format!("{e:?}"))?;
+        let rows = mail_rows(conn, &page)?;
+        search
+            .sessions
+            .lock()
+            .expect("search sessions")
+            .insert((account_id.to_owned(), key.to_owned()), pages);
         let state = SearchState {
             parsed: Some(parsed),
             error: None,
@@ -455,15 +688,22 @@ pub(crate) fn first_page(
             excluded: summary.excluded,
             coverage: thelemail_search::attachments::coverage_counts(conn)
                 .ok()
-                .map(|counts| coverage_of(&counts, inventory_done)),
+                .map(|counts| {
+                    let counts: Vec<_> = counts
+                        .into_iter()
+                        .filter(|(d, _, _)| meaning || *d != dimension::SEMANTIC)
+                        .collect();
+                    coverage_of(&counts, inventory_done)
+                }),
             suggestions: summary.suggestions,
             resolved: summary.resolved,
+            similar: similar.map(|(s, _)| s),
             hits: HashMap::new(),
         };
         Ok(Outcome::Rows {
             rows,
-            more: summary.pages > 1,
-            state: Some(state),
+            more: pages.more(),
+            state: Some(Box::new(state)),
         })
     })
 }
@@ -471,7 +711,7 @@ pub(crate) fn first_page(
 pub(crate) fn next_page(core: &Core, account_id: &str, key: &str) -> Result<Outcome, String> {
     let search = core.search();
     let session_key = (account_id.to_owned(), key.to_owned());
-    let Some((id, loaded, pages)) = search
+    let Some(mut pages) = search
         .sessions
         .lock()
         .expect("search sessions")
@@ -480,7 +720,7 @@ pub(crate) fn next_page(core: &Core, account_id: &str, key: &str) -> Result<Outc
     else {
         return Ok(Outcome::Restart);
     };
-    if loaded >= pages {
+    if !pages.more() {
         return Ok(Outcome::Rows {
             rows: Vec::new(),
             more: false,
@@ -488,17 +728,17 @@ pub(crate) fn next_page(core: &Core, account_id: &str, key: &str) -> Result<Outc
         });
     }
     search.with_engine(core, account_id, |engine, conn| {
-        match engine.page(conn, id, loaded) {
+        match next_rows(engine, conn, &mut pages) {
             Ok(page) => {
                 let rows = mail_rows(conn, &page)?;
                 search
                     .sessions
                     .lock()
                     .expect("search sessions")
-                    .insert(session_key.clone(), (id, loaded + 1, pages));
+                    .insert(session_key.clone(), pages);
                 Ok(Outcome::Rows {
                     rows,
-                    more: loaded + 1 < pages,
+                    more: pages.more(),
                     state: None,
                 })
             }
@@ -508,6 +748,9 @@ pub(crate) fn next_page(core: &Core, account_id: &str, key: &str) -> Result<Outc
 }
 
 pub fn history(core: &Core, account_id: &str) -> Result<Vec<String>, String> {
+    if !core.settings().current().recent_searches {
+        return Ok(Vec::new());
+    }
     let now = jiff::Timestamp::now().as_millisecond();
     crate::search_index::ensure(core, account_id).map_err(|e| format!("{e:?}"))?;
     core.mirror().with_conn(account_id, |conn| {
@@ -516,11 +759,36 @@ pub fn history(core: &Core, account_id: &str) -> Result<Vec<String>, String> {
 }
 
 pub fn remember(core: &Core, account_id: &str, text: &str) -> Result<(), String> {
+    if !core.settings().current().recent_searches {
+        return Ok(());
+    }
     let now = jiff::Timestamp::now().as_millisecond();
     crate::search_index::ensure(core, account_id).map_err(|e| format!("{e:?}"))?;
     core.mirror().with_conn(account_id, |conn| {
         thelemail_search::history::add(conn, text, now).map_err(|e| e.to_string())
     })
+}
+
+pub fn set_recent_searches(core: &Core, on: bool) {
+    if core.settings().edit(|s| s.recent_searches = on)
+        && let Err(err) = core.settings().save()
+    {
+        tracing::warn!("settings: saving failed: {err}");
+    }
+    if on {
+        return;
+    }
+    for account in core.accounts().list() {
+        if !crate::search_index::attached(core, &account.account_id) {
+            continue;
+        }
+        let cleared = core.mirror().with_conn(&account.account_id, |conn| {
+            thelemail_search::history::clear(conn).map_err(|e| e.to_string())
+        });
+        if let Err(err) = cleared {
+            tracing::warn!("search: clearing recent searches failed: {err}");
+        }
+    }
 }
 
 #[cfg(test)]
@@ -557,5 +825,34 @@ mod tests {
         assert!(coverage_of(&counts, true).complete);
         assert!(!coverage_of(&counts, false).complete);
         assert_eq!(worst(&coverage_of(&counts, true)), None);
+    }
+
+    #[test]
+    fn one_word_gets_similar_mail_only_without_exact_matches() {
+        assert!(related_allowed(Eligibility::Meaning, 0));
+        assert!(!related_allowed(Eligibility::Meaning, 2));
+        assert!(related_allowed(Eligibility::Related, 2));
+        assert!(!related_allowed(Eligibility::Words, 0));
+    }
+
+    #[test]
+    fn similar_pages_follow_the_last_exact_page() {
+        let mut pages = Pages {
+            exact: Paging {
+                id: 1,
+                loaded: 0,
+                pages: 2,
+            },
+            similar: Some(Paging {
+                id: 2,
+                loaded: 0,
+                pages: 1,
+            }),
+        };
+        assert!(pages.more());
+        pages.exact.loaded = 2;
+        assert!(pages.more());
+        pages.similar = pages.similar.map(|s| Paging { loaded: 1, ..s });
+        assert!(!pages.more());
     }
 }
