@@ -9,11 +9,29 @@ use ort::session::builder::GraphOptimizationLevel;
 use ort::value::Tensor;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use tokenizers::Tokenizer;
+use tokenizers::decoders::DecoderWrapper;
+use tokenizers::normalizers::NormalizerWrapper;
+use tokenizers::pre_tokenizers::PreTokenizerWrapper;
+use tokenizers::processors::PostProcessorWrapper;
+use tokenizers::tokenizer::TokenizerImpl;
 
 use crate::manifest::{AssetId, MANIFEST};
 use crate::pool::{DIMENSIONS, mean_pool, normalized};
 use crate::recipe::{Passage, RECIPE, RecipeError, SourcePart, Specials, chunk, query_input};
+use crate::unigram::CompactUnigram;
+
+pub type Tokenizer = TokenizerImpl<
+    CompactUnigram,
+    NormalizerWrapper,
+    PreTokenizerWrapper,
+    PostProcessorWrapper,
+    DecoderWrapper,
+>;
+
+pub fn load_tokenizer(path: &Path) -> Result<Tokenizer, Failure> {
+    let raw = std::fs::read_to_string(path).map_err(|_| Failure::Assets)?;
+    serde_json::from_str(&raw).map_err(|_| Failure::Assets)
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, thiserror::Error)]
 #[serde(rename_all = "camelCase")]
@@ -145,11 +163,10 @@ impl Model {
     pub fn load(runtime: &Runtime, dir: &Path) -> Result<Self, Failure> {
         verify_assets(dir)?;
         let env = environment(runtime)?;
-        let tokenizer = Tokenizer::from_file(asset_path(dir, AssetId::Tokenizer))
-            .map_err(|_| Failure::Assets)?;
+        let tokenizer = load_tokenizer(&asset_path(dir, AssetId::Tokenizer))?;
         let session = Session::builder(env)
             .and_then(|b| {
-                b.with_optimization_level(GraphOptimizationLevel::Level3)
+                b.with_optimization_level(GraphOptimizationLevel::Disable)
                     .map_err(Into::into)
             })
             .and_then(|b| {
