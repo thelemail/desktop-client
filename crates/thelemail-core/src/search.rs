@@ -172,9 +172,14 @@ pub struct Search {
     pub(crate) orphaned: Mutex<std::collections::HashSet<(String, String)>>,
     pub(crate) listing: Mutex<std::collections::HashSet<String>>,
     shares: crate::search_share::Shares,
+    semantic: crate::semantic::Semantic,
 }
 
 impl Search {
+    pub fn semantic(&self) -> &crate::semantic::Semantic {
+        &self.semantic
+    }
+
     pub(crate) fn shares(&self) -> &crate::search_share::Shares {
         &self.shares
     }

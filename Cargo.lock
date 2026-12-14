@@ -9672,6 +9672,7 @@ dependencies = [
  "tar",
  "tempfile",
  "thelemail-api",
+ "thelemail-embed",
  "thelemail-files",
  "thelemail-i18n",
  "thelemail-keystore",

@@ -28,6 +28,7 @@ serde_json.workspace = true
 jiff.workspace = true
 sha2.workspace = true
 thelemail-api = { path = "../thelemail-api" }
+thelemail-embed = { path = "../thelemail-embed" }
 thelemail-i18n = { path = "../thelemail-i18n" }
 thelemail-mime = { path = "../thelemail-mime" }
 thelemail-preview-host = { path = "../thelemail-preview-host" }

@@ -80,6 +80,7 @@ struct Server {
     generation: Option<String>,
     min_epoch: i64,
     artifacts: BTreeMap<String, Stored>,
+    vectors: BTreeMap<String, Stored>,
     seq: i64,
     claims: VecDeque<ClaimBatch>,
     renewed: i64,
@@ -99,6 +100,8 @@ struct Fake {
     bodies: Mutex<HashMap<String, String>>,
     fetched: Mutex<Vec<String>>,
     clock: Mutex<i64>,
+    model: std::sync::atomic::AtomicBool,
+    changed: std::sync::atomic::AtomicUsize,
     _dir: tempfile::TempDir,
 }
 
@@ -124,6 +127,8 @@ impl Fake {
             bodies: Mutex::default(),
             fetched: Mutex::default(),
             clock: Mutex::new(NOW),
+            model: std::sync::atomic::AtomicBool::new(false),
+            changed: std::sync::atomic::AtomicUsize::new(0),
             _dir: dir,
         })
     }
@@ -311,24 +316,38 @@ impl Env for Fake {
         self.log(&format!("list {after_seq}"))?;
         let s = self.server();
         assert_eq!(s.generation.as_deref(), Some(generation_id.as_str()));
-        let mut rows: Vec<(&String, &Stored)> = s
+        let mut rows: Vec<(ArtifactKind, &String, &Stored)> = s
             .artifacts
             .iter()
-            .filter(|(_, a)| a.seq > after_seq)
+            .map(|(id, a)| (ArtifactKind::Document, id, a))
+            .chain(
+                s.vectors
+                    .iter()
+                    .map(|(id, a)| (ArtifactKind::Vectors, id, a)),
+            )
+            .filter(|(_, _, a)| a.seq > after_seq)
             .collect();
-        rows.sort_by_key(|(_, a)| a.seq);
+        rows.sort_by_key(|(_, _, a)| a.seq);
         let page: Vec<_> = rows.into_iter().take(limit as usize).collect();
-        let through_seq = page.last().map(|(_, a)| a.seq).unwrap_or(after_seq);
-        let complete = !s.artifacts.values().any(|a| a.seq > through_seq);
+        let through_seq = page.last().map(|(_, _, a)| a.seq).unwrap_or(after_seq);
+        let complete = !s
+            .artifacts
+            .values()
+            .chain(s.vectors.values())
+            .any(|a| a.seq > through_seq);
         Ok(ArtifactPage {
             items: page
                 .into_iter()
-                .map(|(id, a)| wire::ArtifactInfo {
-                    kind: ArtifactKind::Document,
+                .map(|(kind, id, a)| wire::ArtifactInfo {
+                    component_epoch: if kind == ArtifactKind::Vectors {
+                        crate::semantic::epoch()
+                    } else {
+                        DOCUMENT_EPOCH
+                    },
+                    kind,
                     source_kind: wire::MESSAGE.to_owned(),
                     source_id: id.clone(),
                     content_revision: a.content_rev,
-                    component_epoch: DOCUMENT_EPOCH,
                     extraction_revision: a.extraction_rev,
                     length: a.bytes.len() as i64,
                     sha256: hex::encode(Sha256::digest(&a.bytes)),
@@ -350,10 +369,13 @@ impl Env for Fake {
         Ok(keys
             .into_iter()
             .map(|k| {
-                let found = s
-                    .artifacts
-                    .get(&k.source_id)
-                    .filter(|a| a.content_rev == k.content_revision);
+                let found = if k.kind == ArtifactKind::Vectors {
+                    &s.vectors
+                } else {
+                    &s.artifacts
+                }
+                .get(&k.source_id)
+                .filter(|a| a.content_rev == k.content_revision);
                 Fetched {
                     item: FetchItem {
                         kind: k.kind,
@@ -388,12 +410,23 @@ impl Env for Fake {
         for (item, bytes) in items {
             assert_eq!(item.length, bytes.len() as i64);
             assert_eq!(item.sha256, hex::encode(Sha256::digest(&bytes)));
-            let status = if s.artifacts.contains_key(&item.source_id) {
+            let vectors = item.kind == ArtifactKind::Vectors;
+            let exists = if vectors {
+                s.vectors.contains_key(&item.source_id)
+            } else {
+                s.artifacts.contains_key(&item.source_id)
+            };
+            let status = if exists {
                 UploadStatus::Exists
             } else {
                 s.seq += 1;
                 let seq = s.seq;
-                s.artifacts.insert(
+                let store = if vectors {
+                    &mut s.vectors
+                } else {
+                    &mut s.artifacts
+                };
+                store.insert(
                     item.source_id.clone(),
                     Stored {
                         content_rev: item.content_revision,
@@ -577,7 +610,12 @@ impl Env for Fake {
     }
 
     fn has_model(&self) -> bool {
-        false
+        self.model.load(std::sync::atomic::Ordering::SeqCst)
+    }
+
+    fn vectors_changed(&self) {
+        self.changed
+            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     }
 }
 
@@ -859,5 +897,262 @@ async fn going_offline_stops_the_round_and_a_generation_change_regenerates() {
     assert_eq!(
         stop_of(&conflict(ErrorCode::SearchProductEpochStale)),
         Stop::Regenerate
+    );
+}
+
+fn embed_locally(fake: &Fake, id: &str) -> i64 {
+    fake.with(|c| {
+        vectors::adopt(c, crate::semantic::epoch(), crate::semantic::model_id()).unwrap();
+        vectors::seed(c).unwrap();
+        let (source, content_rev): (i64, i64) = c
+            .query_row(
+                "SELECT id, content_rev FROM search_sources WHERE source_id = ?1",
+                [id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        let (_, parts) = vectors::input(c, source).unwrap();
+        let part = &parts[0];
+        let mut v = [0.0f32; thelemail_embed::DIMENSIONS];
+        v[3] = 1.0;
+        let passage = thelemail_search::passages::LocalPassage {
+            field: i64::from(part.field),
+            attachment_id: None,
+            place: None,
+            refs: vec![thelemail_search::passages::LocalRef {
+                part: part.ordinal,
+                start: 0,
+                end: thelemail_embed::utf16_len(&part.text) as i64,
+            }],
+            vector: thelemail_embed::encode_half(&v),
+        };
+        assert!(
+            vectors::put(
+                c,
+                source,
+                content_rev,
+                crate::semantic::epoch(),
+                &[passage],
+                None
+            )
+            .unwrap()
+        );
+        content_rev
+    })
+}
+
+fn upload_row(fake: &Fake, id: &str) -> Option<(i64, i64)> {
+    fake.with(|c| {
+        c.query_row(
+            "SELECT u.state, u.rev FROM search_vector_uploads u
+             JOIN search_sources s ON s.id = u.source WHERE s.source_id = ?1",
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .ok()
+    })
+}
+
+#[tokio::test]
+async fn embedded_sources_upload_their_vectors_only_with_a_model() {
+    let fake = Fake::new();
+    fake.message(M1, "2026-01-02T00:00:00Z");
+    fake.body(M1, "harbour");
+    embed_locally(&fake, M1);
+    let mut engine = ready(&fake).await;
+    engine.hydrate().await.unwrap();
+    engine.round().await.unwrap();
+    assert!(fake.server().vectors.is_empty());
+
+    fake.model.store(true, std::sync::atomic::Ordering::SeqCst);
+    engine.hydrate().await.unwrap();
+    engine.upload_vectors().await.unwrap();
+    let s = fake.server();
+    let sent: Vec<_> = s
+        .uploads
+        .iter()
+        .filter(|u| u.kind == ArtifactKind::Vectors)
+        .collect();
+    assert_eq!(sent.len(), 1);
+    assert_eq!(sent[0].source_id, M1);
+    assert_eq!(sent[0].component_epoch, crate::semantic::epoch());
+    assert_eq!(sent[0].extraction_revision, 1);
+    drop(s);
+    assert_eq!(upload_row(&fake, M1), Some((upload::CLEAN, 1)));
+}
+
+#[tokio::test]
+async fn another_devices_vectors_are_hydrated_instead_of_embedded() {
+    let first = Fake::new();
+    first.message(M1, "2026-01-02T00:00:00Z");
+    first.body(M1, "harbour");
+    embed_locally(&first, M1);
+    first.model.store(true, std::sync::atomic::Ordering::SeqCst);
+    let mut engine = ready(&first).await;
+    engine.hydrate().await.unwrap();
+    engine.upload_vectors().await.unwrap();
+    let shared = first.server().vectors.clone();
+    let seq = first.server().seq;
+
+    let second = Fake::new();
+    second.message(M1, "2026-01-02T00:00:00Z");
+    second.body(M1, "harbour");
+    second.message(M2, "2026-01-03T00:00:00Z");
+    second.body(M2, "lighthouse");
+    second.with(|c| {
+        vectors::adopt(c, crate::semantic::epoch(), crate::semantic::model_id()).unwrap();
+        vectors::seed(c).unwrap();
+    });
+    {
+        let mut s = second.server();
+        s.vectors = shared;
+        s.seq = seq;
+    }
+    second
+        .model
+        .store(true, std::sync::atomic::Ordering::SeqCst);
+    let mut engine = ready(&second).await;
+    engine.hydrate().await.unwrap();
+
+    let pending = second.with(|c| vectors::pending(c, 10).unwrap());
+    let ids: Vec<String> = second.with(|c| {
+        pending
+            .iter()
+            .map(|p| {
+                c.query_row(
+                    "SELECT source_id FROM search_sources WHERE id = ?1",
+                    [p.id],
+                    |r| r.get(0),
+                )
+                .unwrap()
+            })
+            .collect()
+    });
+    assert_eq!(ids, [M2]);
+    assert_eq!(upload_row(&second, M1), Some((upload::CLEAN, 1)));
+    let passages: i64 = second.with(|c| {
+        c.query_row("SELECT count(*) FROM search_passages", [], |r| r.get(0))
+            .unwrap()
+    });
+    assert_eq!(passages, 1);
+    assert!(second.changed.load(std::sync::atomic::Ordering::SeqCst) > 0);
+}
+
+#[tokio::test]
+async fn a_vectors_payload_for_other_text_is_rejected() {
+    let first = Fake::new();
+    first.message(M1, "2026-01-02T00:00:00Z");
+    first.body(M1, "harbour");
+    embed_locally(&first, M1);
+    first.model.store(true, std::sync::atomic::Ordering::SeqCst);
+    let mut engine = ready(&first).await;
+    engine.hydrate().await.unwrap();
+    engine.upload_vectors().await.unwrap();
+    let shared = first.server().vectors.clone();
+    let seq = first.server().seq;
+
+    let second = Fake::new();
+    second.message(M1, "2026-01-02T00:00:00Z");
+    second.body(M1, "lighthouse");
+    second.with(|c| {
+        vectors::adopt(c, crate::semantic::epoch(), crate::semantic::model_id()).unwrap();
+        vectors::seed(c).unwrap();
+    });
+    {
+        let mut s = second.server();
+        s.vectors = shared;
+        s.seq = seq;
+    }
+    second
+        .model
+        .store(true, std::sync::atomic::Ordering::SeqCst);
+    let mut engine = ready(&second).await;
+    engine.hydrate().await.unwrap();
+    assert_eq!(second.with(|c| vectors::pending(c, 10).unwrap()).len(), 1);
+    let state: i64 = second.with(|c| {
+        c.query_row(
+            "SELECT state FROM search_vector_index WHERE source_id = ?1",
+            [M1],
+            |r| r.get(0),
+        )
+        .unwrap()
+    });
+    assert_eq!(state, vector_index::REJECTED);
+}
+
+#[tokio::test]
+async fn claimed_vectors_settle_once_uploaded() {
+    let fake = Fake::new();
+    fake.message(M1, "2026-01-02T00:00:00Z");
+    fake.body(M1, "harbour");
+    fake.model.store(true, std::sync::atomic::Ordering::SeqCst);
+    let rev = embed_locally(&fake, M1);
+    fake.with(|c| {
+        c.execute(
+            "UPDATE search_vector_uploads SET state = ?1",
+            [upload::CLEAN],
+        )
+        .unwrap()
+    });
+    let mut batch = claim("v1", &[(M1, rev)], NOW + 600_000);
+    batch.items[0].kind = ArtifactKind::Vectors;
+    fake.server().claims.push_back(batch);
+    let mut engine = ready(&fake).await;
+    engine.hydrate().await.unwrap();
+    assert!(fake.server().vectors.is_empty());
+    for _ in 0..5 {
+        engine.round().await.unwrap();
+    }
+    assert!(
+        fake.calls()
+            .contains(&"claim [Document, Vectors] 20".to_owned())
+    );
+    assert_eq!(upload_row(&fake, M1), Some((upload::CLEAN, 1)));
+    assert_eq!(fake.server().vectors.len(), 1);
+    assert!(fake.server().releases.is_empty());
+    assert!(fake.with(|c| table::held(c).unwrap()).is_empty());
+}
+
+#[tokio::test]
+async fn vectors_failures_from_the_server_fail_the_local_source() {
+    let fake = Fake::new();
+    fake.message(M1, "2026-01-02T00:00:00Z");
+    fake.body(M1, "harbour");
+    fake.model.store(true, std::sync::atomic::Ordering::SeqCst);
+    let rev = fake.with(|c| {
+        vectors::adopt(c, crate::semantic::epoch(), crate::semantic::model_id()).unwrap();
+        vectors::seed(c).unwrap();
+        c.query_row(
+            "SELECT content_rev FROM search_sources WHERE source_id = ?1",
+            [M1],
+            |r| r.get::<_, i64>(0),
+        )
+        .unwrap()
+    });
+    fake.server().failures.push(ClaimFailure {
+        kind: ArtifactKind::Vectors,
+        source_kind: wire::MESSAGE.to_owned(),
+        source_id: M1.to_owned(),
+        content_revision: rev,
+        reason: "tooLarge".to_owned(),
+    });
+    let mut engine = ready(&fake).await;
+    engine.hydrate().await.unwrap();
+    engine.sync_failed().await.unwrap();
+    let state: (i64, Option<String>) = fake.with(|c| {
+        c.query_row(
+            "SELECT c.state, c.reason FROM search_coverage c JOIN search_sources s ON s.id = c.source
+             WHERE s.source_id = ?1 AND c.dimension = ?2",
+            params![M1, thelemail_search::types::dimension::SEMANTIC],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap()
+    });
+    assert_eq!(
+        state,
+        (
+            thelemail_search::types::coverage::FAILED,
+            Some("tooLarge".to_owned())
+        )
     );
 }

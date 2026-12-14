@@ -48,6 +48,7 @@ pub mod search;
 pub mod search_index;
 pub mod search_share;
 pub mod security;
+pub mod semantic;
 pub mod send;
 pub mod sender;
 pub mod session;

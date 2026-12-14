@@ -782,6 +782,7 @@ pub fn start_sync(core: &Arc<Core>, account_id: &str) -> Result<(), String> {
                     crate::search_share::hydrated(first).await;
                     crate::search_index::catch_up(core.clone(), account_id.clone()).await;
                     crate::attachment_text::kick(&core, &account_id);
+                    crate::semantic::start(&core, &account_id);
                 });
             }
             Ok(Err(err)) => tracing::warn!("mirror: search index not open: {err:?}"),
@@ -2356,6 +2357,7 @@ pub async fn prefetch_bodies(
         && done > 0
     {
         crate::attachment_text::kick(core, account_id);
+        crate::semantic::kick(core, account_id);
     }
     Ok(done)
 }
