@@ -681,7 +681,7 @@ impl<E: Env> Engine<E> {
                             if vectors::put(
                                 &tx,
                                 row.source,
-                                row.content_rev,
+                                row.local_rev,
                                 epoch,
                                 &passages,
                                 Some(*rev),

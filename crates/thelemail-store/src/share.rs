@@ -153,17 +153,11 @@ fn vectors_settlement(conn: &Connection, held: &Held) -> Result<Settlement, Stor
     if !live {
         return Ok(Settlement::Released);
     }
-    let Some(v) = passages::vector_state(conn, &held.source_id, held.content_rev)? else {
-        let rev: Option<i64> = conn
-            .prepare_cached(
-                "SELECT content_rev FROM search_sources WHERE kind = ? AND source_id = ?",
-            )?
-            .query_row(params![kind::MESSAGE, held.source_id], |r| r.get(0))
-            .optional()?;
-        return Ok(match rev {
-            Some(rev) if rev > held.content_rev => Settlement::Released,
-            _ => Settlement::Uploading,
-        });
+    if share::get(conn, &held.source_id)?.is_some_and(|a| a.content_rev > held.content_rev) {
+        return Ok(Settlement::Released);
+    }
+    let Some(v) = passages::vector_state(conn, &held.source_id)? else {
+        return Ok(Settlement::Uploading);
     };
     Ok(match v.coverage {
         coverage::PENDING | coverage::PROCESSING => Settlement::Uploading,

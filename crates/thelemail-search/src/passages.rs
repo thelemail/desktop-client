@@ -64,6 +64,22 @@ pub struct VectorRow {
     pub source_id: String,
     pub content_rev: i64,
     pub rev: i64,
+    pub local_rev: i64,
+}
+
+const DOCUMENT_REV: &str =
+    "coalesce((SELECT d.content_rev FROM search_artifacts d WHERE d.source_id = {id}), 0)";
+
+fn document_rev(id: &str) -> String {
+    DOCUMENT_REV.replace("{id}", id)
+}
+
+fn server_rev(id: &str) -> String {
+    format!(
+        "(SELECT max(r) FROM (SELECT content_rev AS r FROM search_artifacts WHERE source_id = {id}
+           UNION ALL SELECT content_rev FROM search_held_claims WHERE source_id = {id}
+           UNION ALL SELECT content_rev FROM search_vector_index WHERE source_id = {id}))"
+    )
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -349,10 +365,11 @@ pub fn pending(conn: &Connection, limit: usize) -> rusqlite::Result<Vec<Pending>
          WHERE c.dimension = ?3 AND c.state = ?4 AND b.state NOT IN ({w})
            AND (a.state IS NULL OR a.state NOT IN ({w}))
            AND NOT EXISTS (SELECT 1 FROM search_vector_index v
-             WHERE s.kind = ?5 AND v.source_id = s.source_id AND v.content_rev = s.content_rev
+             WHERE s.kind = ?5 AND v.source_id = s.source_id AND v.content_rev >= {listed}
                AND v.component_epoch = ?6 AND v.state = 0)
          ORDER BY s.date DESC, s.id DESC
-         LIMIT ?7"
+         LIMIT ?7",
+        listed = document_rev("s.source_id")
     ))?
     .query_map(
         params![
@@ -577,16 +594,17 @@ pub fn list_vectors(conn: &Connection, items: &[Listed]) -> rusqlite::Result<()>
             i.seq,
             index::LISTED
         ])?;
-        conn.prepare_cached(
-            "UPDATE search_vector_uploads SET rev = max(rev, ?) WHERE epoch = ? AND source = (
-               SELECT id FROM search_sources WHERE kind = ? AND source_id = ? AND content_rev = ?)",
-        )?
+        conn.prepare_cached(&format!(
+            "UPDATE search_vector_uploads SET rev = max(rev, ?1) WHERE epoch = ?2 AND ?3 >= {current} AND source = (
+               SELECT id FROM search_sources WHERE kind = ?4 AND source_id = ?5)",
+            current = document_rev("?5")
+        ))?
         .execute(params![
             i.extraction_rev,
             i.component_epoch,
+            i.content_rev,
             kind::MESSAGE,
-            i.source_id,
-            i.content_rev
+            i.source_id
         ])?;
     }
     Ok(())
@@ -604,6 +622,7 @@ fn vector_rows(
                 source_id: r.get(1)?,
                 content_rev: r.get(2)?,
                 rev: r.get(3)?,
+                local_rev: r.get(4)?,
             })
         })?
         .collect()
@@ -614,13 +633,14 @@ pub fn to_hydrate(conn: &Connection, epoch: i64, limit: usize) -> rusqlite::Resu
     vector_rows(
         conn,
         &format!(
-            "SELECT s.id, v.source_id, v.content_rev, v.extraction_rev FROM search_vector_index v
-             JOIN search_sources s ON s.kind = ?1 AND s.source_id = v.source_id AND s.content_rev = v.content_rev
+            "SELECT s.id, v.source_id, v.content_rev, v.extraction_rev, s.content_rev FROM search_vector_index v
+             JOIN search_sources s ON s.kind = ?1 AND s.source_id = v.source_id AND v.content_rev >= {listed}
              JOIN search_coverage c ON c.source = s.id AND c.dimension = ?2 AND c.state = ?3
              JOIN search_coverage b ON b.source = s.id AND b.dimension = ?4 AND b.state NOT IN ({w})
              LEFT JOIN search_coverage a ON a.source = s.id AND a.dimension = ?5
              WHERE v.component_epoch = ?6 AND v.state = 0 AND (a.state IS NULL OR a.state NOT IN ({w}))
-             ORDER BY s.date DESC, s.id DESC LIMIT ?7"
+             ORDER BY s.date DESC, s.id DESC LIMIT ?7",
+            listed = document_rev("v.source_id")
         ),
         params![
             kind::MESSAGE,
@@ -636,10 +656,13 @@ pub fn to_hydrate(conn: &Connection, epoch: i64, limit: usize) -> rusqlite::Resu
 
 pub fn unhydrated(conn: &Connection, epoch: i64) -> rusqlite::Result<i64> {
     conn.query_row(
-        "SELECT count(*) FROM search_vector_index v
-         JOIN search_sources s ON s.kind = ?1 AND s.source_id = v.source_id AND s.content_rev = v.content_rev
+        &format!(
+            "SELECT count(*) FROM search_vector_index v
+         JOIN search_sources s ON s.kind = ?1 AND s.source_id = v.source_id AND v.content_rev >= {listed}
          JOIN search_coverage c ON c.source = s.id AND c.dimension = ?2 AND c.state = ?3
          WHERE v.component_epoch = ?4 AND v.state = 0",
+            listed = document_rev("v.source_id")
+        ),
         params![kind::MESSAGE, dimension::SEMANTIC, coverage::PENDING, epoch],
         |r| r.get(0),
     )
@@ -674,10 +697,16 @@ pub fn to_upload(
 ) -> rusqlite::Result<Vec<VectorRow>> {
     vector_rows(
         conn,
-        "SELECT u.source, s.source_id, s.content_rev, u.rev FROM search_vector_uploads u
-         JOIN search_sources s ON s.id = u.source
-         WHERE u.state = ? AND u.epoch = ? AND u.upload_at <= ? AND s.kind = ?
-         ORDER BY s.date DESC, s.id DESC LIMIT ?",
+        &format!(
+            "SELECT source, source_id, server, rev, local FROM (
+               SELECT u.source, s.source_id, {server} AS server, u.rev, s.content_rev AS local, s.date, s.id
+               FROM search_vector_uploads u
+               JOIN search_sources s ON s.id = u.source
+               WHERE u.state = ?1 AND u.epoch = ?2 AND u.upload_at <= ?3 AND s.kind = ?4)
+             WHERE server > 0
+             ORDER BY date DESC, id DESC LIMIT ?5",
+            server = server_rev("s.source_id")
+        ),
         params![upload::DUE, epoch, now, kind::MESSAGE, limit as i64],
     )
 }
@@ -738,12 +767,13 @@ pub fn next_upload(conn: &Connection, epoch: i64, now: i64) -> rusqlite::Result<
 }
 
 pub fn hold_upload(conn: &Connection, source_id: &str, content_rev: i64) -> rusqlite::Result<()> {
-    conn.prepare_cached(
-        "UPDATE search_vector_uploads SET state = ?, upload_at = 0 WHERE state = ? AND source = (
+    conn.prepare_cached(&format!(
+        "UPDATE search_vector_uploads SET state = ?1, upload_at = 0 WHERE state = ?2 AND ?7 >= {current} AND source = (
            SELECT s.id FROM search_sources s
-           JOIN search_coverage c ON c.source = s.id AND c.dimension = ? AND c.state = ?
-           WHERE s.kind = ? AND s.source_id = ? AND s.content_rev = ?)",
-    )?
+           JOIN search_coverage c ON c.source = s.id AND c.dimension = ?3 AND c.state = ?4
+           WHERE s.kind = ?5 AND s.source_id = ?6)",
+        current = document_rev("?6")
+    ))?
     .execute(params![
         upload::DUE,
         upload::CLEAN,
@@ -762,10 +792,11 @@ pub fn fail_vectors(
     content_rev: i64,
     reason: &str,
 ) -> rusqlite::Result<()> {
-    conn.prepare_cached(
-        "UPDATE search_coverage SET state = ?, reason = ? WHERE dimension = ? AND state = ? AND source = (
-           SELECT id FROM search_sources WHERE kind = ? AND source_id = ? AND content_rev = ?)",
-    )?
+    conn.prepare_cached(&format!(
+        "UPDATE search_coverage SET state = ?1, reason = ?2 WHERE dimension = ?3 AND state = ?4 AND ?7 >= {current} AND source = (
+           SELECT id FROM search_sources WHERE kind = ?5 AND source_id = ?6)",
+        current = document_rev("?6")
+    ))?
     .execute(params![
         coverage::FAILED,
         reason,
@@ -778,19 +809,15 @@ pub fn fail_vectors(
     Ok(())
 }
 
-pub fn vector_state(
-    conn: &Connection,
-    source_id: &str,
-    content_rev: i64,
-) -> rusqlite::Result<Option<VectorState>> {
+pub fn vector_state(conn: &Connection, source_id: &str) -> rusqlite::Result<Option<VectorState>> {
     conn.prepare_cached(
         "SELECT c.state, c.reason, u.state, u.rev FROM search_sources s
          JOIN search_coverage c ON c.source = s.id AND c.dimension = ?
          LEFT JOIN search_vector_uploads u ON u.source = s.id
-         WHERE s.kind = ? AND s.source_id = ? AND s.content_rev = ?",
+         WHERE s.kind = ? AND s.source_id = ?",
     )?
     .query_row(
-        params![dimension::SEMANTIC, kind::MESSAGE, source_id, content_rev],
+        params![dimension::SEMANTIC, kind::MESSAGE, source_id],
         |r| {
             Ok(VectorState {
                 coverage: r.get(0)?,

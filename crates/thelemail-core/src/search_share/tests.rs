@@ -900,6 +900,8 @@ async fn going_offline_stops_the_round_and_a_generation_change_regenerates() {
     );
 }
 
+const SERVER_REV: i64 = 21;
+
 fn embed_locally(fake: &Fake, id: &str) -> i64 {
     fake.with(|c| {
         vectors::adopt(c, crate::semantic::epoch(), crate::semantic::model_id()).unwrap();
@@ -967,6 +969,11 @@ async fn embedded_sources_upload_their_vectors_only_with_a_model() {
     fake.model.store(true, std::sync::atomic::Ordering::SeqCst);
     engine.hydrate().await.unwrap();
     engine.upload_vectors().await.unwrap();
+    assert!(fake.server().vectors.is_empty());
+
+    fake.publish(M1, SERVER_REV, "harbour");
+    engine.hydrate().await.unwrap();
+    engine.upload_vectors().await.unwrap();
     let s = fake.server();
     let sent: Vec<_> = s
         .uploads
@@ -975,6 +982,7 @@ async fn embedded_sources_upload_their_vectors_only_with_a_model() {
         .collect();
     assert_eq!(sent.len(), 1);
     assert_eq!(sent[0].source_id, M1);
+    assert_eq!(sent[0].content_revision, SERVER_REV);
     assert_eq!(sent[0].component_epoch, crate::semantic::epoch());
     assert_eq!(sent[0].extraction_revision, 1);
     drop(s);
@@ -986,12 +994,15 @@ async fn another_devices_vectors_are_hydrated_instead_of_embedded() {
     let first = Fake::new();
     first.message(M1, "2026-01-02T00:00:00Z");
     first.body(M1, "harbour");
+    first.publish(M1, SERVER_REV, "harbour");
     embed_locally(&first, M1);
     first.model.store(true, std::sync::atomic::Ordering::SeqCst);
     let mut engine = ready(&first).await;
     engine.hydrate().await.unwrap();
     engine.upload_vectors().await.unwrap();
+    assert_eq!(first.server().vectors.len(), 1);
     let shared = first.server().vectors.clone();
+    let documents = first.server().artifacts.clone();
     let seq = first.server().seq;
 
     let second = Fake::new();
@@ -1006,6 +1017,7 @@ async fn another_devices_vectors_are_hydrated_instead_of_embedded() {
     {
         let mut s = second.server();
         s.vectors = shared;
+        s.artifacts = documents;
         s.seq = seq;
     }
     second
@@ -1043,12 +1055,15 @@ async fn a_vectors_payload_for_other_text_is_rejected() {
     let first = Fake::new();
     first.message(M1, "2026-01-02T00:00:00Z");
     first.body(M1, "harbour");
+    first.publish(M1, SERVER_REV, "harbour");
     embed_locally(&first, M1);
     first.model.store(true, std::sync::atomic::Ordering::SeqCst);
     let mut engine = ready(&first).await;
     engine.hydrate().await.unwrap();
     engine.upload_vectors().await.unwrap();
+    assert_eq!(first.server().vectors.len(), 1);
     let shared = first.server().vectors.clone();
+    let documents = first.server().artifacts.clone();
     let seq = first.server().seq;
 
     let second = Fake::new();
@@ -1061,6 +1076,7 @@ async fn a_vectors_payload_for_other_text_is_rejected() {
     {
         let mut s = second.server();
         s.vectors = shared;
+        s.artifacts = documents;
         s.seq = seq;
     }
     second
@@ -1086,7 +1102,8 @@ async fn claimed_vectors_settle_once_uploaded() {
     fake.message(M1, "2026-01-02T00:00:00Z");
     fake.body(M1, "harbour");
     fake.model.store(true, std::sync::atomic::Ordering::SeqCst);
-    let rev = embed_locally(&fake, M1);
+    let local = embed_locally(&fake, M1);
+    assert_ne!(local, SERVER_REV);
     fake.with(|c| {
         c.execute(
             "UPDATE search_vector_uploads SET state = ?1",
@@ -1094,7 +1111,7 @@ async fn claimed_vectors_settle_once_uploaded() {
         )
         .unwrap()
     });
-    let mut batch = claim("v1", &[(M1, rev)], NOW + 600_000);
+    let mut batch = claim("v1", &[(M1, SERVER_REV)], NOW + 600_000);
     batch.items[0].kind = ArtifactKind::Vectors;
     fake.server().claims.push_back(batch);
     let mut engine = ready(&fake).await;
@@ -1109,6 +1126,12 @@ async fn claimed_vectors_settle_once_uploaded() {
     );
     assert_eq!(upload_row(&fake, M1), Some((upload::CLEAN, 1)));
     assert_eq!(fake.server().vectors.len(), 1);
+    assert!(
+        fake.server()
+            .uploads
+            .iter()
+            .any(|u| u.kind == ArtifactKind::Vectors && u.content_revision == SERVER_REV)
+    );
     assert!(fake.server().releases.is_empty());
     assert!(fake.with(|c| table::held(c).unwrap()).is_empty());
 }
@@ -1119,21 +1142,15 @@ async fn vectors_failures_from_the_server_fail_the_local_source() {
     fake.message(M1, "2026-01-02T00:00:00Z");
     fake.body(M1, "harbour");
     fake.model.store(true, std::sync::atomic::Ordering::SeqCst);
-    let rev = fake.with(|c| {
+    fake.with(|c| {
         vectors::adopt(c, crate::semantic::epoch(), crate::semantic::model_id()).unwrap();
         vectors::seed(c).unwrap();
-        c.query_row(
-            "SELECT content_rev FROM search_sources WHERE source_id = ?1",
-            [M1],
-            |r| r.get::<_, i64>(0),
-        )
-        .unwrap()
     });
     fake.server().failures.push(ClaimFailure {
         kind: ArtifactKind::Vectors,
         source_kind: wire::MESSAGE.to_owned(),
         source_id: M1.to_owned(),
-        content_revision: rev,
+        content_revision: SERVER_REV,
         reason: "tooLarge".to_owned(),
     });
     let mut engine = ready(&fake).await;
