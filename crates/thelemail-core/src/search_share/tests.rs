@@ -1097,6 +1097,42 @@ async fn a_vectors_payload_for_other_text_is_rejected() {
 }
 
 #[tokio::test]
+async fn a_vectors_claim_held_across_a_restart_still_uploads() {
+    let fake = Fake::new();
+    fake.message(M1, "2026-01-02T00:00:00Z");
+    fake.body(M1, "harbour");
+    fake.model.store(true, std::sync::atomic::Ordering::SeqCst);
+    embed_locally(&fake, M1);
+    fake.with(|c| {
+        c.execute(
+            "UPDATE search_vector_uploads SET state = ?1, rev = 0",
+            [upload::CLEAN],
+        )
+        .unwrap();
+        table::hold(
+            c,
+            "v0",
+            NOW + 600_000,
+            &[(claim::VECTORS, M1.to_owned(), SERVER_REV)],
+        )
+        .unwrap();
+    });
+    let mut engine = ready(&fake).await;
+    engine.hydrate().await.unwrap();
+    for _ in 0..5 {
+        engine.round().await.unwrap();
+    }
+    assert_eq!(upload_row(&fake, M1), Some((upload::CLEAN, 1)));
+    assert!(
+        fake.server()
+            .uploads
+            .iter()
+            .any(|u| u.kind == ArtifactKind::Vectors && u.content_revision == SERVER_REV)
+    );
+    assert!(fake.with(|c| table::held(c).unwrap()).is_empty());
+}
+
+#[tokio::test]
 async fn claimed_vectors_settle_once_uploaded() {
     let fake = Fake::new();
     fake.message(M1, "2026-01-02T00:00:00Z");

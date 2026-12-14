@@ -168,6 +168,10 @@ fn vectors_settlement(conn: &Connection, held: &Held) -> Result<Settlement, Stor
         coverage::COMPLETE => match v.upload {
             Some(passages::upload::LOCAL) => Settlement::Failed("tooLarge".to_owned()),
             Some(passages::upload::CLEAN) if v.rev > 0 => Settlement::Done,
+            Some(passages::upload::CLEAN) => {
+                passages::hold_upload(conn, &held.source_id, held.content_rev)?;
+                Settlement::Uploading
+            }
             _ => Settlement::Uploading,
         },
         _ => Settlement::Failed(reason_code(v.reason.as_deref(), "failed")),
