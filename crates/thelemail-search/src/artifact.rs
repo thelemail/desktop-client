@@ -67,6 +67,8 @@ impl std::fmt::Display for DocumentError {
 
 impl std::error::Error for DocumentError {}
 
+type WirePart<'a> = (i64, &'a str, Option<&'a str>, Option<i64>, Option<&'a str>);
+
 #[derive(Serialize)]
 struct Wire<'a> {
     v: i64,
@@ -79,7 +81,7 @@ struct Wire<'a> {
     j: Option<&'a str>,
     p: Vec<(i64, &'a str, &'a str)>,
     a: Vec<(&'a str, &'a str, &'a str, i64, u8)>,
-    t: Vec<(i64, &'a str, Option<&'a str>, Option<i64>, Option<&'a str>)>,
+    t: Vec<WirePart<'a>>,
     q: Vec<(&'a str, i64, i64)>,
     b: i64,
     am: Option<i64>,
