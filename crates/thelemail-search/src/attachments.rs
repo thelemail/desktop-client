@@ -187,6 +187,7 @@ pub fn settle(
                 &due.attachment_id,
                 parts,
             )?;
+            crate::share::redo(conn, &due.source_id)?;
         }
         conn.prepare_cached(&format!(
             "UPDATE search_attachment_queue SET state = ?, reason = ?, epoch = ?, attempts = 0, failures = 0, next_at = 0, lease_until = 0
