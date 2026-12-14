@@ -5,6 +5,7 @@ use thelemail_embed::PassageRef;
 use thelemail_search::types::dimension;
 
 use super::*;
+use std::path::PathBuf;
 
 const ACCOUNT: &str = "11111111-2222-4333-8444-555555555555";
 const GENERATION: &str = "aaaaaaaa-0000-4000-8000-000000000001";
@@ -46,13 +47,13 @@ impl Db {
         let conn = self.conn.lock().unwrap();
         conn.execute(
             "INSERT INTO messages (id, direction, mailbox_state, stored_at, subject, sender_display, \
-             sender_address, snippet, synced_at, preview_state) VALUES (?1,'received','inbox',?2,'Harbour survey','Mara Calloway','mara@thelemail.test','','t','ok')",
-            params![id, at],
+             sender_address, snippet, synced_at, preview_state) VALUES (?1,'received','inbox',?2,?3,'Mara Calloway','mara@thelemail.test','','t','ok')",
+            params![id, at, word],
         )
         .unwrap();
         let mime = format!(
-            "From: Mara Calloway <mara@thelemail.test>\r\nSubject: Harbour survey\r\n\
-             Content-Type: text/plain\r\n\r\nThe {word} opens at dawn.\r\n"
+            "From: Mara Calloway <mara@thelemail.test>\r\nSubject: {word}\r\n\
+             Content-Type: text/plain\r\n\r\n{word}\r\n"
         );
         conn.execute(
             "INSERT INTO bodies (rowid, mime, plain_text, size_bytes, last_access) \
@@ -280,4 +281,95 @@ fn oversized_sources_are_resource_limited_with_the_reason() {
         (coverage::RESOURCE_LIMITED, 1, Some("tooMany".to_owned()))
     );
     assert_eq!(db.live(), Some(epoch()));
+}
+
+fn staged_model() -> Option<PathBuf> {
+    let cache = std::env::var_os("THELEMAIL_MODEL_CACHE")
+        .map(PathBuf::from)
+        .or_else(|| {
+            std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache/thelemail/models"))
+        })?;
+    let dir = tempfile::tempdir().ok()?.keep();
+    for id in [AssetId::Model, AssetId::Tokenizer, AssetId::TokenizerConfig] {
+        let asset = MANIFEST.asset(id);
+        let from = cache.join(&asset.sha256);
+        if !from.exists() {
+            return None;
+        }
+        std::os::unix::fs::symlink(&from, asset_path(&dir, id)).ok()?;
+    }
+    Some(dir)
+}
+
+#[test]
+fn the_real_model_finds_mail_by_meaning() {
+    let required = std::env::var("THELEMAIL_EMBED").as_deref() == Ok("require");
+    let ready = std::env::var_os("ORT_DYLIB_PATH").is_some();
+    let Some(dir) = staged_model().filter(|_| ready) else {
+        assert!(
+            !required,
+            "THELEMAIL_EMBED=require but the model is missing"
+        );
+        return;
+    };
+    let semantic = Semantic::new(dir);
+    let db = Db::new();
+    db.message(
+        A,
+        "2026-03-03T00:00:00Z",
+        "The ferry to the island leaves from pier four every morning",
+    );
+    db.message(
+        B,
+        "2026-03-02T00:00:00Z",
+        "Your quarterly invoice is attached, payment is due in thirty days",
+    );
+    db.message(
+        C,
+        "2026-03-01T00:00:00Z",
+        "Boat crossings run hourly in summer, see the sailing schedule",
+    );
+    assert_eq!(prepare(&db, NOW).unwrap(), None);
+    assert_eq!(
+        pass(&db, &mut Shared(&semantic), NOW, &never).unwrap(),
+        Pass::Idle
+    );
+    assert_eq!(db.live(), Some(epoch()));
+    let vector = semantic.query("ship timetable").unwrap();
+    let conn = db.conn.lock().unwrap();
+    let query = crate::search::parse("ship timetable").unwrap();
+    let mut engine = thelemail_search::engine::Engine::new();
+    let exact = engine
+        .run(
+            &conn,
+            &query,
+            &Default::default(),
+            thelemail_search::engine::QueryOptions::new(
+                thelemail_search::compile::Sort::Relevance,
+                thelemail_search::compile::Grouping::Thread,
+            ),
+        )
+        .unwrap();
+    let summary = engine
+        .meaning(
+            &conn,
+            &query,
+            &Default::default(),
+            thelemail_search::meaning::MeaningOptions {
+                group: thelemail_search::compile::Grouping::Thread,
+                exclude: Some(exact.id),
+                vector: &vector,
+                epoch: store::scan_epoch(&conn, model_id()).unwrap().unwrap(),
+                capacity: thelemail_search::meaning::MATRIX_CAPACITY,
+            },
+        )
+        .unwrap();
+    let ids: Vec<String> = engine
+        .page(&conn, summary.id, 0)
+        .unwrap()
+        .into_iter()
+        .map(|r| r.group.best.source_id)
+        .collect();
+    assert_eq!(ids.last().map(String::as_str), Some(B));
+    assert!(ids[..2].contains(&A.to_owned()) && ids[..2].contains(&C.to_owned()));
 }
