@@ -81,18 +81,47 @@ fn ids(conn: &Connection, sql: &str, source: i64) -> rusqlite::Result<Vec<i64>> 
         .collect()
 }
 
-fn clear_content(conn: &Connection, id: i64) -> rusqlite::Result<()> {
-    for rowid in ids(conn, "SELECT id FROM search_parts WHERE source = ?", id)? {
-        conn.prepare_cached("DELETE FROM search_parts_fts WHERE rowid = ?")?
-            .execute([rowid])?;
-    }
-    for rowid in ids(conn, "SELECT id FROM search_literals WHERE source = ?", id)? {
+const KEPT_TEXT: &str = "SELECT p.id FROM search_parts p JOIN search_sources s ON s.id = p.source
+    WHERE p.source = ?1 AND p.field = 6 AND EXISTS (
+      SELECT 1 FROM search_attachment_queue q
+      WHERE q.source_id = s.source_id AND q.attachment_id = p.attachment_id)";
+
+fn drop_part(conn: &Connection, part: i64) -> rusqlite::Result<()> {
+    for literal in ids(conn, "SELECT id FROM search_literals WHERE part = ?", part)? {
         conn.prepare_cached("DELETE FROM search_literals_fts WHERE rowid = ?")?
+            .execute([literal])?;
+        conn.prepare_cached("DELETE FROM search_literals WHERE id = ?")?
+            .execute([literal])?;
+    }
+    conn.prepare_cached("DELETE FROM search_parts_fts WHERE rowid = ?")?
+        .execute([part])?;
+    conn.prepare_cached("DELETE FROM search_parts WHERE id = ?")?
+        .execute([part])?;
+    Ok(())
+}
+
+fn clear_content(conn: &Connection, id: i64, keep_text: bool) -> rusqlite::Result<()> {
+    let kept = if keep_text {
+        ids(conn, KEPT_TEXT, id)?
+    } else {
+        Vec::new()
+    };
+    for part in ids(conn, "SELECT id FROM search_parts WHERE source = ?", id)? {
+        if !kept.contains(&part) {
+            drop_part(conn, part)?;
+        }
+    }
+    for rowid in ids(
+        conn,
+        "SELECT id FROM search_literals WHERE source = ? AND part IS NULL",
+        id,
+    )? {
+        conn.prepare_cached("DELETE FROM search_literals_fts WHERE rowid = ?")?
+            .execute([rowid])?;
+        conn.prepare_cached("DELETE FROM search_literals WHERE id = ?")?
             .execute([rowid])?;
     }
     for table in [
-        "search_parts",
-        "search_literals",
         "search_participants",
         "search_attachments",
         "search_coverage",
@@ -261,8 +290,8 @@ pub fn put(conn: &Connection, doc: &SearchDocument) -> rusqlite::Result<PutResul
             .map(list_key);
         let Some(existing) = find(conn, &key)? else {
             conn.prepare_cached(
-                "INSERT INTO search_sources (kind, source_id, content_rev, metadata_rev, thread_id, message_id, list_id, date, size, flags, known_flags, size_version)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO search_sources (kind, source_id, content_rev, metadata_rev, thread_id, message_id, list_id, date, size, flags, known_flags, size_version, warnings)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             )?
             .execute(params![
                 doc.kind,
@@ -277,6 +306,7 @@ pub fn put(conn: &Connection, doc: &SearchDocument) -> rusqlite::Result<PutResul
                 doc.flags,
                 doc.known_flags,
                 doc.size_version.unwrap_or(0),
+                doc.warnings,
             ])?;
             let id = conn.last_insert_rowid();
             write_content(conn, id, doc, &doc.collections)?;
@@ -305,9 +335,9 @@ pub fn put(conn: &Connection, doc: &SearchDocument) -> rusqlite::Result<PutResul
         } else {
             current_metadata(conn, existing.id, existing.metadata_rev)?
         };
-        clear_content(conn, existing.id)?;
+        clear_content(conn, existing.id, true)?;
         conn.prepare_cached(
-            "UPDATE search_sources SET content_rev = ?, metadata_rev = ?, thread_id = ?, message_id = ?, list_id = ?, date = ?, size = ?, flags = ?, known_flags = ?, size_version = ?
+            "UPDATE search_sources SET content_rev = ?, metadata_rev = ?, thread_id = ?, message_id = ?, list_id = ?, date = ?, size = ?, flags = ?, known_flags = ?, size_version = ?, warnings = ?
              WHERE id = ?",
         )?
         .execute(params![
@@ -321,6 +351,7 @@ pub fn put(conn: &Connection, doc: &SearchDocument) -> rusqlite::Result<PutResul
             meta.flags,
             meta.known_flags,
             doc.size_version.unwrap_or(0),
+            doc.warnings,
             existing.id,
         ])?;
         write_content(conn, existing.id, doc, &meta.collections)?;
@@ -353,6 +384,61 @@ pub fn update_metadata(
     })
 }
 
+pub fn put_attachment_text(
+    conn: &Connection,
+    key: &SourceKey,
+    attachment_id: &str,
+    parts: &[(String, String)],
+) -> rusqlite::Result<bool> {
+    atomic(conn, || {
+        let Some(existing) = find(conn, key)? else {
+            return Ok(false);
+        };
+        let old: Vec<i64> = conn
+            .prepare_cached(
+                "SELECT id FROM search_parts WHERE source = ? AND field = ? AND attachment_id = ?",
+            )?
+            .query_map(
+                params![existing.id, field::ATTACHMENT_TEXT, attachment_id],
+                |r| r.get(0),
+            )?
+            .collect::<rusqlite::Result<_>>()?;
+        for part in old {
+            drop_part(conn, part)?;
+        }
+        for (locator, (place, text)) in parts.iter().enumerate() {
+            if text.is_empty() {
+                continue;
+            }
+            let part = add_part(
+                conn,
+                existing.id,
+                field::ATTACHMENT_TEXT,
+                text,
+                Some(attachment_id),
+                Some(locator as i64),
+                Some(place),
+            )?;
+            add_literals(
+                conn,
+                existing.id,
+                field::ATTACHMENT_TEXT,
+                Some(part),
+                literals(text),
+            )?;
+        }
+        Ok(true)
+    })
+}
+
+pub fn clear_coverage(conn: &Connection, key: &SourceKey, dimension: i64) -> rusqlite::Result<()> {
+    if let Some(existing) = find(conn, key)? {
+        conn.prepare_cached("DELETE FROM search_coverage WHERE source = ? AND dimension = ?")?
+            .execute(params![existing.id, dimension])?;
+    }
+    Ok(())
+}
+
 pub fn set_coverage(
     conn: &Connection,
     key: &SourceKey,
@@ -374,11 +460,15 @@ pub fn delete(conn: &Connection, key: &SourceKey) -> rusqlite::Result<Option<i64
         let Some(existing) = find(conn, key)? else {
             return Ok(None);
         };
-        clear_content(conn, existing.id)?;
+        clear_content(conn, existing.id, false)?;
         conn.prepare_cached("DELETE FROM search_collections WHERE source = ?")?
             .execute([existing.id])?;
         conn.prepare_cached("DELETE FROM search_sources WHERE id = ?")?
             .execute([existing.id])?;
+        if key.kind == crate::types::kind::MESSAGE {
+            conn.prepare_cached("DELETE FROM search_attachment_queue WHERE source_id = ?")?
+                .execute([&key.source_id])?;
+        }
         Ok(Some(existing.id))
     })
 }

@@ -1,5 +1,6 @@
 pub mod attachments;
 pub mod avatars;
+pub mod body_failures;
 pub mod collections;
 pub mod counts;
 pub mod db;
@@ -9,6 +10,7 @@ pub mod index;
 pub mod list;
 pub mod migrations;
 pub mod pending_drafts;
+pub mod search_db;
 pub mod tlog;
 pub mod trust;
 pub mod view;

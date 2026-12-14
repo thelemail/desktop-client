@@ -722,7 +722,10 @@ impl Engine {
     }
 
     fn vocab(conn: &Connection) -> rusqlite::Result<()> {
-        conn.execute_batch("CREATE VIRTUAL TABLE IF NOT EXISTS temp.tl_vocab USING fts5vocab (main, search_parts_fts, row)")
+        conn.execute_batch(&format!(
+            "CREATE VIRTUAL TABLE IF NOT EXISTS temp.tl_vocab USING fts5vocab ({}, search_parts_fts, row)",
+            crate::schema::home(conn)?
+        ))
     }
 
     fn suggest(&mut self, conn: &Connection, plan: &Plan) -> rusqlite::Result<Vec<Suggestion>> {

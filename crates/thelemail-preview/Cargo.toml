@@ -15,7 +15,12 @@ winresource.workspace = true
 
 [dependencies]
 hayro = "0.9"
+serde_json.workspace = true
+thelemail-files = { path = "../thelemail-files" }
 thelemail-preview-proto = { path = "../thelemail-preview-proto" }
 
 [target."cfg(unix)".dependencies]
 libc = "0.2"
+
+[dev-dependencies]
+serde_json.workspace = true

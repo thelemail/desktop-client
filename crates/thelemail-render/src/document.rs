@@ -137,6 +137,7 @@ pub fn render_body_with(
                     raw,
                     BodyOptions {
                         utc_offset_seconds: options.utc_offset_seconds,
+                        ..BodyOptions::default()
                     },
                 ) {
                     Ok(parsed) => {

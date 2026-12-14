@@ -15,6 +15,7 @@ CREATE TABLE search_sources (
     flags INTEGER NOT NULL,
     known_flags INTEGER NOT NULL,
     size_version INTEGER NOT NULL DEFAULT 0,
+    warnings INTEGER NOT NULL DEFAULT 0,
     UNIQUE (kind, source_id)
 );
 CREATE INDEX search_sources_date ON search_sources (date DESC, kind, source_id);
@@ -58,6 +59,22 @@ CREATE TABLE search_coverage (
     PRIMARY KEY (source, dimension)
 ) WITHOUT ROWID;
 CREATE INDEX search_coverage_state ON search_coverage (dimension, state);
+CREATE TABLE search_attachment_queue (
+    source_id TEXT NOT NULL,
+    attachment_id TEXT NOT NULL,
+    content_rev INTEGER NOT NULL,
+    filename TEXT NOT NULL,
+    mime TEXT NOT NULL,
+    state INTEGER NOT NULL DEFAULT 0,
+    epoch INTEGER NOT NULL DEFAULT 0,
+    reason TEXT,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    failures INTEGER NOT NULL DEFAULT 0,
+    next_at INTEGER NOT NULL DEFAULT 0,
+    lease_until INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (source_id, attachment_id)
+) WITHOUT ROWID;
+CREATE INDEX search_attachment_queue_due ON search_attachment_queue (state, next_at);
 
 CREATE TABLE search_parts (
     id INTEGER PRIMARY KEY,
@@ -98,14 +115,64 @@ CREATE TABLE search_history (
 );
 ";
 
+pub const SCHEMA_VERSION: i64 = 2;
+
+pub fn home(conn: &Connection) -> rusqlite::Result<&'static str> {
+    let attached: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM pragma_database_list WHERE name = 'search')",
+        [],
+        |r| r.get(0),
+    )?;
+    Ok(if attached { "search" } else { "main" })
+}
+
+pub fn forget_views(conn: &Connection) -> rusqlite::Result<()> {
+    conn.execute_batch("DROP TABLE IF EXISTS temp.tl_vocab")
+}
+
 pub fn install(conn: &Connection) -> rusqlite::Result<()> {
     conn.execute_batch(SCHEMA)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Prepared {
+    Fresh,
+    Current,
+    Incompatible,
+}
+
+pub fn prepare(conn: &Connection) -> rusqlite::Result<Prepared> {
+    let version: i64 = conn.pragma_query_value(None, "user_version", |r| r.get(0))?;
+    if version == 0 {
+        let tx = conn.unchecked_transaction()?;
+        tx.execute_batch(SCHEMA)?;
+        tx.execute_batch("CREATE TABLE search_meta (key TEXT PRIMARY KEY, value INTEGER NOT NULL) WITHOUT ROWID;")?;
+        tx.execute(
+            "INSERT INTO search_meta (key, value) VALUES ('analyzer_version', ?1)",
+            [crate::analysis::ANALYZER_VERSION],
+        )?;
+        tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
+        tx.commit()?;
+        return Ok(Prepared::Fresh);
+    }
+    let analyzer: Option<i64> = conn
+        .query_row(
+            "SELECT value FROM search_meta WHERE key = 'analyzer_version'",
+            [],
+            |r| r.get(0),
+        )
+        .ok();
+    if version != SCHEMA_VERSION || analyzer != Some(crate::analysis::ANALYZER_VERSION) {
+        return Ok(Prepared::Incompatible);
+    }
+    Ok(Prepared::Current)
 }
 
 pub fn clear(conn: &Connection) -> rusqlite::Result<()> {
     conn.execute_batch(
         "INSERT INTO search_parts_fts (search_parts_fts) VALUES ('delete-all');
          INSERT INTO search_literals_fts (search_literals_fts) VALUES ('delete-all');
-         DELETE FROM search_sources;",
+         DELETE FROM search_sources;
+         DELETE FROM search_attachment_queue;",
     )
 }

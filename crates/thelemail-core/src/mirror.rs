@@ -770,6 +770,21 @@ pub fn start_sync(core: &Arc<Core>, account_id: &str) -> Result<(), String> {
         if !crate::productkeys::verify_or_clear(&core, &account_id).await {
             return;
         }
+        let attaching = core.clone();
+        let id = account_id.clone();
+        match tokio::task::spawn_blocking(move || crate::search_index::ensure(&attaching, &id))
+            .await
+        {
+            Ok(Ok(())) => {
+                let (core, account_id) = (core.clone(), account_id.clone());
+                tokio::spawn(async move {
+                    crate::search_index::catch_up(core.clone(), account_id.clone()).await;
+                    crate::attachment_text::kick(&core, &account_id);
+                });
+            }
+            Ok(Err(err)) => tracing::warn!("mirror: search index not open: {err:?}"),
+            Err(err) => tracing::warn!("mirror: opening the search index failed: {err}"),
+        }
         tokio::spawn(backfill(core.clone(), account_id.clone()));
         tokio::spawn(watch_inbox(core, account_id));
     });
@@ -792,6 +807,7 @@ pub async fn backfill(core: Arc<Core>, account_id: String) {
         mirror.arm_notifications(&account_id);
     }
 
+    core.search().listing(&account_id, true);
     for scope in SCOPES {
         let ks = core.keystore();
         let mirror = core.mirror();
@@ -818,6 +834,7 @@ pub async fn backfill(core: Arc<Core>, account_id: String) {
             }
         }
     }
+    core.search().listing(&account_id, false);
 
     core.mirror().arm_notifications(&account_id);
 
@@ -876,6 +893,26 @@ fn release_and_hand_off(core: &Arc<Core>, account_id: &str) {
     if mirror.take_backfill(account_id) {
         tokio::spawn(backfill(core.clone(), account_id.to_owned()));
     }
+}
+
+async fn prefetch_arrivals(core: &Arc<Core>, account_id: &str) {
+    let mirror = core.mirror();
+    if mirror.with_conn(account_id, pending_count).unwrap_or(0) == 0 || !mirror.claim(account_id) {
+        return;
+    }
+    let result = prefetch_bodies(
+        core.api(),
+        core.keystore(),
+        mirror,
+        account_id,
+        Some(core),
+        |_, _| {},
+    )
+    .await;
+    if let Err(err) = result {
+        tracing::warn!("mirror: fetching new bodies for {account_id} failed: {err}");
+    }
+    release_and_hand_off(core, account_id);
 }
 
 pub fn request_backfill(core: &Arc<Core>, account_id: &str) {
@@ -1019,7 +1056,7 @@ fn preview_bimi_domain(item: &MessageListItem, preview: &MessagePreview) -> Stri
 
 fn reset_for_resync(conn: &Connection, watermark_cursor: &str) -> Result<(), String> {
     let tx = conn.unchecked_transaction().map_err(|e| e.to_string())?;
-    thelemail_search::schema::clear(&tx).map_err(|e| e.to_string())?;
+    thelemail_store::index::clear(&tx).map_err(|e| e.to_string())?;
     for table in ["bodies", "messages"] {
         tx.execute(&format!("DELETE FROM {table}"), [])
             .map_err(|e| e.to_string())?;
@@ -1217,6 +1254,7 @@ pub async fn watch_inbox(core: Arc<Core>, account_id: String) {
                         arrivals.len()
                     );
                     announce(&core, &account_id, &arrivals);
+                    prefetch_arrivals(&core, &account_id).await;
                 }
                 Err(err) => {
                     failures = failures.saturating_add(1);
@@ -1251,6 +1289,13 @@ pub async fn watch_inbox(core: Arc<Core>, account_id: String) {
 mod tests {
     use super::*;
 
+    fn searchable(conn: &Connection) -> tempfile::TempDir {
+        let dir = tempfile::tempdir().expect("search dir");
+        thelemail_store::search_db::attach(conn, &dir.path().join("search.db"), &[5; 32])
+            .expect("attach search");
+        dir
+    }
+
     fn search_hits(conn: &Connection, text: &str) -> i64 {
         use thelemail_search::compile::{Grouping, QueryContext, Sort};
         use thelemail_search::engine::{Engine, QueryOptions};
@@ -1278,6 +1323,7 @@ mod tests {
     fn a_plus_tagged_delivery_is_kept_for_the_reader_and_search() {
         let conn = Connection::open_in_memory().expect("db");
         thelemail_store::migrations::migrate(&conn).expect("migrate");
+        let _search = searchable(&conn);
         let item: MessageListItem = serde_json::from_value(serde_json::json!({
             "id": "m1",
             "direction": "received",
@@ -1395,6 +1441,7 @@ mod tests {
     fn an_undecryptable_update_never_blanks_a_decrypted_preview() {
         let conn = Connection::open_in_memory().expect("db");
         thelemail_store::migrations::migrate(&conn).expect("migrate");
+        let _search = searchable(&conn);
         let item = |starred: bool| -> MessageListItem {
             serde_json::from_value(serde_json::json!({
                 "id": "m1",
@@ -1439,6 +1486,7 @@ mod tests {
     fn a_recovered_preview_replaces_an_undecryptable_row() {
         let conn = Connection::open_in_memory().expect("db");
         thelemail_store::migrations::migrate(&conn).expect("migrate");
+        let _search = searchable(&conn);
         let item: MessageListItem = serde_json::from_value(serde_json::json!({
             "id": "m2",
             "direction": "received",
@@ -1996,8 +2044,12 @@ mod tests {
         if !body.is_empty() {
             conn.execute(
                 "INSERT INTO bodies (rowid, mime, plain_text, size_bytes, last_access) \
-                 VALUES (?1, x'00', ?2, 1, '2026-12-01T00:00:00Z')",
-                params![rowid, body],
+                 VALUES (?1, ?2, ?3, 1, '2026-12-01T00:00:00Z')",
+                params![
+                    rowid,
+                    format!("Content-Type: text/plain\r\n\r\n{body}\r\n").into_bytes(),
+                    body
+                ],
             )
             .expect("body");
             let refs = [thelemail_store::attachments::AttachmentRef {
@@ -2031,6 +2083,7 @@ mod tests {
     fn narrowing_the_scope_drops_old_bodies_blobs_and_their_search_text() {
         let conn = Connection::open_in_memory().expect("db");
         thelemail_store::migrations::migrate(&conn).expect("migrate");
+        let _search = searchable(&conn);
         stored(&conn, "old", "2026-01-10T09:00:00Z", "harpsichord tuning");
         stored(&conn, "new", "2026-11-20T09:00:00Z", "marimba practice");
         assert_eq!(search_hits(&conn, "harpsichord"), 1);
@@ -2272,11 +2325,20 @@ pub async fn prefetch_bodies(
                     keys.insert(sender, found);
                 }
             }
-            let fetched =
+            let (fetched, gone) =
                 fetch_chunk(api, ks, account_id, chunk, verifier, &keys, next_delay).await?;
 
             if !fetched.is_empty() {
                 mirror.with_conn(account_id, |conn| store_bodies(conn, &fetched))?;
+            }
+            if !gone.is_empty() {
+                mirror.with_conn(account_id, |conn| {
+                    for id in &gone {
+                        thelemail_store::body_failures::strike(conn, id, "gone")
+                            .map_err(|e| e.to_string())?;
+                    }
+                    Ok(())
+                })?;
             }
             done += chunk.len() as u64;
             on_progress(done, total.max(done));
@@ -2287,6 +2349,11 @@ pub async fn prefetch_bodies(
         }
     }
 
+    if let Some(core) = verifier
+        && done > 0
+    {
+        crate::attachment_text::kick(core, account_id);
+    }
     Ok(done)
 }
 
@@ -2305,10 +2372,11 @@ async fn fetch_chunk(
     verifier: Option<&Arc<Core>>,
     keys: &HashMap<String, KeyLookup>,
     backoff: fn(u32) -> std::time::Duration,
-) -> Result<Vec<FetchedBody>, String> {
+) -> Result<(Vec<FetchedBody>, Vec<String>), String> {
     let by_id: HashMap<&str, &PendingBody> = chunk.iter().map(|p| (p.id.as_str(), p)).collect();
     let mut queue: Vec<String> = chunk.iter().map(|p| p.id.clone()).collect();
     let mut fetched = Vec::with_capacity(chunk.len());
+    let mut gone = Vec::new();
     let mut failures: u32 = 0;
     while !queue.is_empty() {
         let items = match fetch_bodies(api, account_id, &queue).await {
@@ -2333,7 +2401,7 @@ async fn fetch_chunk(
                 BodyStatus::Ready => jobs.push(BodyJob::Open(pending, item)),
                 BodyStatus::Single => jobs.push(BodyJob::Single(pending, item)),
                 BodyStatus::Deferred => deferred.push(item.id),
-                BodyStatus::Gone => {}
+                BodyStatus::Gone => gone.push(item.id),
             }
         }
         if deferred.len() == queue.len() {
@@ -2356,7 +2424,7 @@ async fn fetch_chunk(
         }
         queue = deferred;
     }
-    Ok(fetched)
+    Ok((fetched, gone))
 }
 
 async fn run_job(
@@ -2437,8 +2505,9 @@ fn pending_count(conn: &Connection) -> Result<u64, String> {
         "SELECT count(*) FROM messages m \
          LEFT JOIN bodies b ON b.rowid = m.rowid \
          WHERE m.deleted = 0 AND b.rowid IS NULL \
+           AND NOT EXISTS (SELECT 1 FROM body_failures f WHERE f.rowid = m.rowid AND f.failures >= ?2) \
            AND (?1 IS NULL OR m.stored_at >= ?1)",
-        rusqlite::params![floor],
+        rusqlite::params![floor, thelemail_store::body_failures::MAX_FAILURES],
         |r| r.get::<_, i64>(0),
     )
     .map(|n| n.max(0) as u64)
@@ -2456,6 +2525,7 @@ fn pending_bodies(
              FROM messages m \
              LEFT JOIN bodies b ON b.rowid = m.rowid \
              WHERE m.deleted = 0 AND b.rowid IS NULL \
+               AND NOT EXISTS (SELECT 1 FROM body_failures f WHERE f.rowid = m.rowid AND f.failures >= ?5) \
                AND (?1 IS NULL OR m.stored_at >= ?1) \
                AND (?2 IS NULL OR m.stored_at < ?2 OR (m.stored_at = ?2 AND m.rowid < ?3)) \
              ORDER BY m.stored_at DESC, m.rowid DESC LIMIT ?4",
@@ -2467,7 +2537,8 @@ fn pending_bodies(
                 floor,
                 after.map(|(at, _)| at.as_str()),
                 after.map(|(_, rowid)| *rowid),
-                BODY_PAGE
+                BODY_PAGE,
+                thelemail_store::body_failures::MAX_FAILURES
             ],
             read_pending,
         )
@@ -2517,8 +2588,7 @@ fn prune_below(conn: &Connection, floor: &str) -> Result<usize, String> {
                 [rowid],
             )
             .map_err(|e| e.to_string())?;
-            thelemail_search::writer::delete(&tx, &thelemail_search::types::SourceKey::message(id))
-                .map_err(|e| e.to_string())?;
+            thelemail_store::index::forget(&tx, id).map_err(|e| e.to_string())?;
             reindex(&tx, id).map_err(|e| e.to_string())?;
         }
         tx.commit().map_err(|e| e.to_string())?;
@@ -2679,6 +2749,7 @@ fn store_bodies(conn: &Connection, bodies: &[FetchedBody]) -> Result<(), String>
     let now = now_iso();
 
     for body in bodies {
+        thelemail_store::body_failures::settled(&tx, body.rowid).map_err(|e| e.to_string())?;
         tx.execute(
             "INSERT INTO bodies (rowid, mime, plain_text, size_bytes, last_access) \
              VALUES (?1,?2,?3,?4,?5) \
@@ -2948,7 +3019,7 @@ mod body_batch_tests {
     async fn run(
         route: impl Fn(&Seen, usize) -> String + Send + Sync + 'static,
         ids: &[&str],
-    ) -> (Stub, Auth, Result<Vec<FetchedBody>, String>) {
+    ) -> (Stub, Auth, Result<(Vec<FetchedBody>, Vec<String>), String>) {
         let stub = Stub::start(route).await;
         let net = Net::new(stub.config()).expect("net");
         let (tx, _events) = broadcast::channel(16);
@@ -3006,7 +3077,8 @@ mod body_batch_tests {
             &["a", "b", "c", "d"],
         )
         .await;
-        assert!(result.is_ok(), "{:?}", result.err());
+        let (_, gone) = result.expect("chunk");
+        assert_eq!(gone, ["d"]);
         let batches: Vec<_> = stub
             .requests()
             .into_iter()

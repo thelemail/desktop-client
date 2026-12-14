@@ -109,6 +109,21 @@ impl Helper {
         }
     }
 
+    fn extract(&mut self, bytes: &[u8], filename: &str, mime: &str) -> serde_json::Value {
+        let request = Request::Extract {
+            bytes: bytes.len() as u32,
+            filename: filename.into(),
+            mime: mime.into(),
+        };
+        assert!(self.send(&request, bytes));
+        match self.next() {
+            Some((Reply::Extracted { .. }, payload)) => {
+                serde_json::from_slice(&payload).expect("file text")
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+    }
+
     fn render(&mut self, id: u64, page: u32, scale: f32) -> Option<(Reply, Vec<u8>)> {
         if !self.send(&Request::Render { id, page, scale }, &[]) {
             return None;
@@ -359,4 +374,34 @@ fn renders_a_folder_for_comparison() {
             started.elapsed()
         );
     }
+}
+
+#[test]
+fn attachment_text_comes_back_with_its_places() {
+    let text = Helper::spawn().extract(b"Tide tables\nBerth seven", "notes.txt", "text/plain");
+    assert_eq!(
+        text,
+        serde_json::json!({
+            "state": "complete",
+            "parts": [{ "place": "lines:1-2", "text": "Tide tables\nBerth seven" }],
+            "warnings": 0
+        })
+    );
+}
+
+#[test]
+fn a_pdf_is_read_page_by_page_and_a_locked_one_reported() {
+    let bytes = std::fs::read(fixture("plain.pdf")).unwrap();
+    let text = Helper::spawn().extract(&bytes, "plain.pdf", "application/pdf");
+    assert_eq!(text["state"], "complete");
+    let locked = std::fs::read(fixture("locked.pdf")).unwrap();
+    let text = Helper::spawn().extract(&locked, "locked.pdf", "application/pdf");
+    assert_eq!(text["state"], "password_required");
+}
+
+#[test]
+fn the_helper_exits_after_one_extraction() {
+    let mut helper = Helper::spawn();
+    helper.extract(b"once", "a.txt", "text/plain");
+    assert!(helper.child.wait().unwrap().success());
 }

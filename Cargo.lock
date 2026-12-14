@@ -1259,6 +1259,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "constant_time_eq"
+version = "0.6.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "144e7f1de087984240b7816d47f698b414979faa6f40839c5b86d6bd47db57b7"
+dependencies = [
+ "rustversion",
+]
+
+[[package]]
 name = "convert_case"
 version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5789,6 +5798,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 
 [[package]]
+name = "nix"
+version = "0.32.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "77730ed34f01f4990cb2ea67fec715ecebc6fab9a6396cf83c5529b13f581bdc"
+dependencies = [
+ "bitflags 2.13.1",
+ "cfg-if",
+ "cfg_aliases",
+ "libc",
+]
+
+[[package]]
 name = "no-std-compat"
 version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9408,6 +9429,7 @@ dependencies = [
  "tar",
  "tempfile",
  "thelemail-api",
+ "thelemail-files",
  "thelemail-i18n",
  "thelemail-keystore",
  "thelemail-mime",
@@ -9441,6 +9463,20 @@ dependencies = [
  "thelemail-render",
  "unicode-segmentation",
  "whatlang",
+]
+
+[[package]]
+name = "thelemail-files"
+version = "0.25.0"
+dependencies = [
+ "base64 0.22.1",
+ "encoding_rs",
+ "hayro",
+ "quick-xml 0.42.0",
+ "regex",
+ "serde",
+ "serde_json",
+ "zip",
 ]
 
 [[package]]
@@ -9494,6 +9530,8 @@ version = "0.25.0"
 dependencies = [
  "hayro",
  "libc",
+ "serde_json",
+ "thelemail-files",
  "thelemail-preview-proto",
  "winresource",
 ]
@@ -9552,6 +9590,8 @@ dependencies = [
 name = "thelemail-search"
 version = "0.25.0"
 dependencies = [
+ "base64 0.22.1",
+ "encoding_rs",
  "fancy-regex",
  "icu_normalizer",
  "jiff",
@@ -9559,6 +9599,8 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
+ "thelemail-files",
+ "thelemail-mime",
  "url",
 ]
 
@@ -9580,6 +9622,7 @@ dependencies = [
  "thelemail-mime",
  "thelemail-search",
  "thiserror 2.0.20",
+ "zeroize",
 ]
 
 [[package]]
@@ -10171,6 +10214,12 @@ checksum = "d2df906b07856748fa3f6e0ad0cbaa047052d4a7dd609e231c4f72cee8c36f31"
 dependencies = [
  "core_maths",
 ]
+
+[[package]]
+name = "typed-path"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9ce898823d8cd0f028662d2f349694b1af0a5cc9be83f1d213a00d3147445e1e"
 
 [[package]]
 name = "typenum"
@@ -12310,6 +12359,25 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.4",
+]
+
+[[package]]
+name = "zip"
+version = "9.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "07db37dec4a7c468df4723fba4cadb4822d1d0f10dbea367100b6a6881b2a9c9"
+dependencies = [
+ "constant_time_eq",
+ "crc32fast",
+ "flate2",
+ "getrandom 0.4.3",
+ "indexmap",
+ "libc",
+ "memchr",
+ "nix",
+ "typed-path",
+ "windows-sys 0.61.2",
+ "zeroize",
 ]
 
 [[package]]

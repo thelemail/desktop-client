@@ -2,6 +2,8 @@ use std::collections::BTreeMap;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
+use thelemail_search::attachments::{Queued, rollup};
+use thelemail_search::extract::{LIMITS, Outcome, extract_mime};
 use thelemail_search::regions::regions;
 use thelemail_search::types::{
     Attachment, Collection, CollectionType, Part, Participant, PutResult, SearchDocument,
@@ -179,8 +181,13 @@ fn separate(conn: &Connection, rowid: i64) -> rusqlite::Result<Vec<Separate>> {
     .collect()
 }
 
-fn content_revision(decrypted: bool, body: bool, loaded: usize) -> i64 {
-    i64::from(decrypted) + if body { 2 } else { 0 } + 4 * loaded as i64
+fn content_revision(decrypted: bool, body: bool, known: usize, loaded: usize, failed: bool) -> i64 {
+    let body = match (body, failed) {
+        (true, _) => 4,
+        (false, true) => 2,
+        (false, false) => 0,
+    };
+    i64::from(decrypted) + body + 8 * (known + loaded) as i64
 }
 
 fn participants(row: &Row) -> Vec<Participant> {
@@ -227,7 +234,21 @@ fn participants(row: &Row) -> Vec<Participant> {
     out
 }
 
+pub fn rebuild(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
+    if crate::search_db::is_attached(conn) {
+        conn.prepare_cached(
+            "UPDATE search_sources SET content_rev = 0 WHERE kind = ?1 AND source_id = ?2",
+        )?
+        .execute(rusqlite::params![kind::MESSAGE, id])?;
+    }
+    refresh(conn, id)
+}
+
 pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
+    if !crate::search_db::is_attached(conn) {
+        crate::search_db::mark_dirty(conn, id)?;
+        return Ok(None);
+    }
     let key = SourceKey::message(id);
     let Some(row) = load(conn, id)? else {
         return Ok(writer::delete(conn, &key)?);
@@ -241,7 +262,14 @@ pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
         .optional()?;
     let attachments = separate(conn, row.rowid)?;
     let loaded = attachments.iter().filter(|a| a.loaded).count();
-    let revision = content_revision(row.decrypted, body.is_some(), loaded);
+    let failed = crate::body_failures::failed(conn, row.rowid)?.is_some();
+    let revision = content_revision(
+        row.decrypted,
+        body.is_some(),
+        attachments.len(),
+        loaded,
+        failed,
+    );
     let existing = writer::find(conn, &key)?;
     let metadata_revision = existing.map_or(1, |e| e.metadata_rev + 1);
     let thread_id = Some(row.thread_root_id.clone().unwrap_or_else(|| row.id.clone()));
@@ -284,38 +312,75 @@ pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
     );
     let pending_headers = attachments.iter().any(|a| !a.loaded);
 
+    let mut warnings = 0;
+    let mut subject = Some(row.subject.clone()).filter(|s| !s.is_empty());
+    let mut doc_participants = participants(&row);
     match &body {
         Some((text, mime, stored)) => {
-            let extracted = mime
-                .as_deref()
-                .map(|m| thelemail_mime::extract(m, thelemail_mime::DEFAULT_MAX_TEXT_BYTES));
-            if let Some(ex) = &extracted {
-                for (i, a) in ex.attachments.iter().enumerate() {
-                    doc_attachments.push(Attachment {
-                        attachment_id: format!("mime:{i}"),
+            match mime.as_deref().map(|m| extract_mime(m, LIMITS)) {
+                Some(ex) if ex.outcome == Outcome::Malformed => {
+                    cov.insert(dimension::BODY, coverage::FAILED);
+                }
+                Some(ex) => {
+                    doc_attachments.extend(ex.attachments.iter().map(|a| Attachment {
+                        attachment_id: a.attachment_id.clone(),
                         filename: a.filename.clone(),
-                        mime: a.content_type.to_lowercase(),
-                        size: a.plaintext_size as i64,
-                        inline: a.is_inline,
-                    });
+                        mime: a.mime.clone(),
+                        size: a.size,
+                        inline: a.inline,
+                    }));
+                    if message_id.is_none() {
+                        message_id = ex.message_id.clone();
+                    }
+                    list_id = ex.list_id.clone();
+                    if ex.subject.is_some() {
+                        subject = ex.subject.clone();
+                    }
+                    if !ex.participants.is_empty() {
+                        let delivered: Vec<Participant> = doc_participants
+                            .into_iter()
+                            .filter(|p| p.role == role::DELIVERED_TO)
+                            .collect();
+                        doc_participants = ex
+                            .participants
+                            .iter()
+                            .map(|p| Participant {
+                                role: p.role,
+                                name: p.name.clone(),
+                                address: p.address.clone(),
+                            })
+                            .chain(delivered)
+                            .collect();
+                    }
+                    warnings = ex.warnings;
+                    parts.extend(ex.parts.into_iter().map(|p| Part {
+                        field: p.field,
+                        text: p.text,
+                        attachment_id: None,
+                        locator: Some(p.locator),
+                        place: None,
+                    }));
+                    cov.insert(
+                        dimension::BODY,
+                        match ex.outcome {
+                            Outcome::ResourceLimited => coverage::RESOURCE_LIMITED,
+                            _ => coverage::COMPLETE,
+                        },
+                    );
                 }
-                if message_id.is_none() {
-                    message_id = ex.message_id.clone();
+                None => {
+                    parts.extend(regions(text.as_deref().unwrap_or("")).into_iter().map(|r| {
+                        Part {
+                            field: r.field,
+                            text: r.text,
+                            attachment_id: None,
+                            locator: Some(0),
+                            place: None,
+                        }
+                    }));
+                    cov.insert(dimension::BODY, coverage::COMPLETE);
                 }
-                list_id = ex.list_id.clone();
             }
-            let text = text
-                .as_deref()
-                .or(extracted.as_ref().map(|e| e.plain_text.as_str()))
-                .unwrap_or("");
-            parts.extend(regions(text).into_iter().map(|r| Part {
-                field: r.field,
-                text: r.text,
-                attachment_id: None,
-                locator: Some(0),
-                place: None,
-            }));
-            cov.insert(dimension::BODY, coverage::COMPLETE);
             size = stored
                 + attachments
                     .iter()
@@ -336,7 +401,12 @@ pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
                     place: None,
                 });
             }
-            cov.insert(dimension::BODY, coverage::PENDING);
+            let state = if crate::body_failures::failed(conn, row.rowid)?.is_some() {
+                coverage::FAILED
+            } else {
+                coverage::PENDING
+            };
+            cov.insert(dimension::BODY, state);
         }
     }
     for a in attachments.iter().filter(|a| a.loaded) {
@@ -356,6 +426,26 @@ pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
         };
         cov.insert(dimension::ATTACHMENT_METADATA, state);
     }
+    let queued: Vec<Queued> = doc_attachments
+        .iter()
+        .filter(|a| !a.inline && a.attachment_id.starts_with("mime:"))
+        .map(|a| Queued {
+            attachment_id: a.attachment_id.clone(),
+            filename: a.filename.clone(),
+            mime: a.mime.clone(),
+        })
+        .chain(attachments.iter().filter(|a| !a.inline).map(|a| Queued {
+            attachment_id: a.id.clone(),
+            filename: a.filename.clone(),
+            mime: a.mime.to_lowercase(),
+        }))
+        .collect();
+    thelemail_search::attachments::queue(conn, &row.id, revision, &queued)?;
+    if let Some(state) = rollup(&thelemail_search::attachments::states(
+        conn, &row.id, revision,
+    )?) {
+        cov.insert(dimension::ATTACHMENT_TEXT, state);
+    }
     let has_attachments = if body.is_some() {
         doc_attachments.iter().any(|a| !a.inline) || attachments.iter().any(|a| !a.inline)
     } else {
@@ -374,17 +464,35 @@ pub fn refresh(conn: &Connection, id: &str) -> Result<Option<i64>, StoreError> {
         flags: flags(&row, has_attachments),
         known_flags: MESSAGE_FLAGS,
         collections: collections(&row),
-        subject: Some(row.subject.clone()).filter(|s| !s.is_empty()),
-        participants: participants(&row),
+        subject,
+        participants: doc_participants,
         attachments: doc_attachments,
         parts,
         coverage: cov,
         size_version: Some(size_version),
+        warnings,
     };
     match writer::put(conn, &doc)? {
         PutResult::Stale => Ok(existing.map(|e| e.id)),
         _ => Ok(writer::find(conn, &key)?.map(|e| e.id)),
     }
+}
+
+pub fn forget(conn: &Connection, id: &str) -> Result<(), StoreError> {
+    if crate::search_db::is_attached(conn) {
+        writer::delete(conn, &SourceKey::message(id))?;
+    } else {
+        crate::search_db::mark_dirty(conn, id)?;
+    }
+    Ok(())
+}
+
+pub fn clear(conn: &Connection) -> Result<(), StoreError> {
+    conn.execute_batch("DELETE FROM search_dirty")?;
+    if crate::search_db::is_attached(conn) {
+        thelemail_search::schema::clear(conn)?;
+    }
+    Ok(())
 }
 
 pub fn set_participants(

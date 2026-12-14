@@ -1,6 +1,8 @@
+mod extract;
 mod launch;
 mod session;
 
+pub use extract::{Extraction, extract};
 pub use session::{Event, Session};
 
 use std::path::PathBuf;

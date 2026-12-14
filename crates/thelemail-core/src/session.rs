@@ -101,7 +101,8 @@ pub fn forget(
     let purged = purge(account_id);
     let cookie = keychain::forget_refresh_cookie(account_id);
     let db_key = keychain::forget_db_key(account_id);
-    purged.and(cookie).and(db_key)
+    let search = keychain::forget_search_record(account_id);
+    purged.and(cookie).and(db_key).and(search)
 }
 
 pub async fn sign_out(core: &Arc<Core>, account_id: &str) -> Result<(), String> {

@@ -15,6 +15,9 @@ use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use thelemail_ui::zoom::px;
 
+use thelemail_core::search::{CoverageView, DimensionCoverage, Gap, SHOWN_DIMENSIONS, worst};
+use thelemail_search::types::dimension;
+
 use super::{ListEvent, MessageList, SearchSort};
 use crate::mail::search::logic;
 
@@ -34,6 +37,157 @@ fn text(size: f32, theme: Theme, tone: ColorToken) -> gpui_kit::Div {
         .text_size(px(size * FONT_SANS.size_adjust))
         .line_height(relative(1.4))
         .text_color(theme.color(tone))
+}
+
+fn dimension_label(dim: i64) -> &'static str {
+    match dim {
+        dimension::METADATA => m::mail_search_dim_metadata(),
+        dimension::BODY => m::mail_search_dim_body(),
+        dimension::ATTACHMENT_METADATA => m::mail_search_dim_attachment_names(),
+        _ => m::mail_search_dim_attachment_text(),
+    }
+}
+
+fn gap_label(gap: Gap, count: i64) -> String {
+    let count = count.to_string();
+    match gap {
+        Gap::Waiting => m::mail_search_gap_waiting(count),
+        Gap::Locked => m::mail_search_gap_locked(count),
+        Gap::Failed => m::mail_search_gap_failed(count),
+        Gap::TooLarge => m::mail_search_gap_too_large(count),
+        Gap::Unsupported => m::mail_search_gap_unsupported(count),
+        Gap::Password => m::mail_search_gap_password(count),
+        Gap::Partial => m::mail_search_gap_partial(count),
+        Gap::Timeout => m::mail_search_gap_timeout(count),
+    }
+}
+
+fn dimension_line(d: &DimensionCoverage) -> String {
+    m::mail_search_coverage(
+        dimension_label(d.dimension),
+        d.done.to_string(),
+        d.total.to_string(),
+    )
+}
+
+pub fn coverage_line(view: &CoverageView) -> Option<String> {
+    if !view.inventory_done {
+        return Some(m::mail_search_inventory().to_owned());
+    }
+    worst(view).map(dimension_line)
+}
+
+fn retryable(view: &CoverageView) -> bool {
+    view.dimensions.iter().any(|d| {
+        d.gaps
+            .iter()
+            .any(|(g, n)| *n > 0 && matches!(g, Gap::Failed | Gap::Timeout))
+    })
+}
+
+fn coverage_rows(
+    list: &MessageList,
+    view: &CoverageView,
+    theme: Theme,
+    cx: &mut Context<MessageList>,
+) -> Option<gpui_kit::Div> {
+    let line = coverage_line(view)?;
+    let this = cx.entity().downgrade();
+    let shown: Vec<DimensionCoverage> = view
+        .dimensions
+        .iter()
+        .filter(|d| SHOWN_DIMENSIONS.contains(&d.dimension))
+        .cloned()
+        .collect();
+    let open = list.coverage_open;
+    let toggle = this.clone();
+    let head = row(theme)
+        .pb(px(8.0))
+        .child(
+            Icon::hidden(IconName::ShieldCheck)
+                .size(13.0)
+                .color(theme.color(ColorToken::FgMuted)),
+        )
+        .child(
+            text(13.0, theme, ColorToken::FgMuted)
+                .min_w_0()
+                .child(Text::new("mail-search-coverage".into(), line.into())),
+        )
+        .when(!shown.is_empty(), |el| {
+            el.child(
+                Link::new(
+                    "mail-search-coverage-details",
+                    m::mail_search_coverage_details(),
+                )
+                .theme(theme)
+                .on_click(move |_, _, cx| {
+                    toggle
+                        .update(cx, |l, cx| {
+                            l.coverage_open = !l.coverage_open;
+                            cx.notify();
+                        })
+                        .ok();
+                }),
+            )
+            .child(
+                Icon::hidden(if open {
+                    IconName::ChevronUp
+                } else {
+                    IconName::ChevronDown
+                })
+                .size(12.0)
+                .color(theme.color(ColorToken::Link)),
+            )
+        });
+    let details = open.then(|| {
+        let account = list.account_id.clone();
+        let retry = retryable(view).then(|| {
+            let this = this.clone();
+            Link::new("mail-search-coverage-retry", m::common_retry())
+                .theme(theme)
+                .on_click(move |_, window, cx| {
+                    let account = account.clone();
+                    this.update(cx, |l, cx| {
+                        let core = MessageList::core(cx);
+                        if let Err(err) = thelemail_core::attachment_text::retry(&core, &account) {
+                            tracing::warn!("search: retrying the index failed: {err}");
+                        }
+                        thelemail_core::attachment_text::kick(&core, &account);
+                        thelemail_core::mirror::request_backfill(&core, &account);
+                        l.retry(window, cx);
+                    })
+                    .ok();
+                })
+        });
+        div()
+            .id("mail-search-coverage-list")
+            .role(Role::List)
+            .flex()
+            .flex_col()
+            .gap(px(4.0))
+            .px(px(31.0))
+            .pb(px(10.0))
+            .children(shown.into_iter().map(|d| {
+                div()
+                    .id(("mail-search-dim-row", d.dimension as usize))
+                    .role(Role::ListItem)
+                    .flex()
+                    .flex_wrap()
+                    .gap(px(8.0))
+                    .child(text(12.5, theme, ColorToken::Fg).child(Text::new(
+                        ("mail-search-dim", d.dimension as usize).into(),
+                        dimension_line(&d).into(),
+                    )))
+                    .children(d.gaps.iter().filter(|(_, n)| *n > 0).map(|(gap, n)| {
+                        text(12.5, theme, ColorToken::FgMuted).child(Text::new(
+                            ("mail-search-gap", *gap as usize).into(),
+                            gap_label(*gap, *n).into(),
+                        ))
+                    }))
+            }))
+            .children(retry)
+    });
+    Some(div().flex().flex_col().child(head).children(details))
 }
 
 fn row(theme: Theme) -> gpui_kit::Div {
@@ -217,6 +371,12 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
             .live(accesskit::Live::Assertive)
     });
 
+    let coverage = state
+        .as_ref()
+        .filter(|s| s.error.is_none() && !s.failed)
+        .and_then(|s| s.coverage.clone())
+        .and_then(|view| coverage_rows(list, &view, theme, cx));
+
     div()
         .flex_none()
         .flex()
@@ -227,6 +387,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
         .child(head)
         .children(chip_row)
         .children(suggest_row)
+        .children(coverage)
         .children(error_row)
         .into_any_element()
 }
@@ -253,7 +414,7 @@ pub fn empty(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) ->
     let empty = match &state.error {
         Some(error) => EmptyState::new("mail-search-empty", m::mail_search_query_invalid())
             .description(logic::error_message(error)),
-        None if state.incomplete > 0 => {
+        None if state.incomplete > 0 || state.coverage.as_ref().is_some_and(|c| !c.complete) => {
             EmptyState::new("mail-search-empty", m::mail_search_none_indexed())
                 .description(m::mail_search_none_indexed_detail())
         }
@@ -264,4 +425,49 @@ pub fn empty(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) ->
         .flex_1()
         .child(empty.icon(IconName::MagnifyingGlass).theme(theme))
         .into_any_element()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use thelemail_core::search::coverage_of;
+    use thelemail_search::types::coverage;
+
+    #[test]
+    fn listing_comes_before_any_count() {
+        let view = coverage_of(&[(dimension::METADATA, coverage::COMPLETE, 3)], false);
+        assert_eq!(
+            coverage_line(&view).as_deref(),
+            Some(m::mail_search_inventory())
+        );
+    }
+
+    #[test]
+    fn the_dimension_missing_most_is_named() {
+        let view = coverage_of(
+            &[
+                (dimension::METADATA, coverage::COMPLETE, 10),
+                (dimension::BODY, coverage::COMPLETE, 4),
+                (dimension::BODY, coverage::PENDING, 6),
+                (dimension::ATTACHMENT_TEXT, coverage::FAILED, 1),
+            ],
+            true,
+        );
+        assert_eq!(
+            coverage_line(&view),
+            Some(m::mail_search_coverage(
+                m::mail_search_dim_body(),
+                "4",
+                "10"
+            ))
+        );
+        assert!(retryable(&view));
+    }
+
+    #[test]
+    fn full_coverage_shows_no_line() {
+        let view = coverage_of(&[(dimension::BODY, coverage::COMPLETE, 2)], true);
+        assert_eq!(coverage_line(&view), None);
+        assert!(!retryable(&view));
+    }
 }
