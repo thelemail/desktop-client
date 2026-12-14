@@ -7,6 +7,7 @@ pub mod excerpt;
 pub mod extract;
 pub mod functions;
 pub mod history;
+pub mod meaning;
 pub mod passages;
 pub mod query;
 pub mod regions;

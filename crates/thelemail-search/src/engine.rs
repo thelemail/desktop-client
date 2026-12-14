@@ -136,6 +136,30 @@ pub struct ResultRow {
     pub excerpt: Option<Excerpt>,
     pub filename: Option<String>,
     pub fields: Vec<i64>,
+    pub passage: Option<MatchedPassage>,
+    pub channel: Option<Channel>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MatchedPassage {
+    pub field: i64,
+    pub attachment_id: Option<String>,
+    pub place: Option<String>,
+    pub text: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Channel {
+    Words,
+    Meaning,
+    Both,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct PassageAt {
+    pub epoch: i64,
+    pub source: i64,
+    pub ordinal: i64,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -150,18 +174,39 @@ pub struct Completions {
     pub people: Vec<Person>,
 }
 
-struct Session {
-    prefix: String,
-    sort: Sort,
-    tables: Vec<String>,
-    invalid: bool,
-    highlights: Vec<Highlight>,
+pub(crate) struct Session {
+    pub prefix: String,
+    pub sort: Sort,
+    pub group: Grouping,
+    pub tables: Vec<String>,
+    pub invalid: bool,
+    pub done: bool,
+    pub highlights: Vec<Highlight>,
+    pub passages: HashMap<String, PassageAt>,
+    pub channels: HashMap<String, Channel>,
+}
+
+impl Session {
+    pub(crate) fn new(id: u64, sort: Sort, group: Grouping, highlights: Vec<Highlight>) -> Self {
+        Self {
+            prefix: format!("temp.q{id}"),
+            sort,
+            group,
+            tables: Vec::new(),
+            invalid: false,
+            done: false,
+            highlights,
+            passages: HashMap::new(),
+            channels: HashMap::new(),
+        }
+    }
 }
 
 #[derive(Default)]
 pub struct Engine {
-    next: u64,
-    sessions: HashMap<u64, Session>,
+    pub(crate) next: u64,
+    pub(crate) sessions: HashMap<u64, Session>,
+    pub(crate) matrix: Option<crate::meaning::Matrix>,
 }
 
 const ORDER: [(Sort, &[(&str, bool)]); 3] = [
@@ -193,7 +238,7 @@ fn columns(sort: Sort) -> &'static [(&'static str, bool)] {
         .unwrap()
 }
 
-fn order_by(sort: Sort) -> String {
+pub(crate) fn order_by(sort: Sort) -> String {
     columns(sort)
         .iter()
         .map(|(c, desc)| {
@@ -218,7 +263,7 @@ fn better(sort: Sort) -> String {
     format!("({}) < ({})", side("excluded."), side(""))
 }
 
-fn group_key(group: Grouping) -> String {
+pub(crate) fn group_key(group: Grouping) -> String {
     match group {
         Grouping::Thread => format!(
             "CASE WHEN s.kind = {} AND s.thread_id IS NOT NULL THEN 't' || s.thread_id ELSE s.kind || ':' || s.source_id END",
@@ -271,7 +316,7 @@ fn and(parts: Vec<Fragment>) -> Fragment {
     )
 }
 
-fn range_of(conn: &Connection, table: &str) -> rusqlite::Result<(i64, i64)> {
+pub(crate) fn range_of(conn: &Connection, table: &str) -> rusqlite::Result<(i64, i64)> {
     let (lo, hi): (Option<i64>, Option<i64>) = conn.query_row(
         &format!("SELECT min(rowid), max(rowid) FROM {table}"),
         [],
@@ -298,16 +343,15 @@ impl Engine {
         let plan = compile(query, ctx).map_err(RunError::Query)?;
         self.next += 1;
         let id = self.next;
-        let session = Session {
-            prefix: format!("temp.q{id}"),
-            sort: options.sort,
-            tables: Vec::new(),
-            invalid: false,
-            highlights: plan.highlights.clone(),
-        };
+        let session = Session::new(id, options.sort, options.group, plan.highlights.clone());
         self.sessions.insert(id, session);
         match self.execute(conn, id, &plan, options) {
-            Ok(summary) => Ok(summary),
+            Ok(summary) => {
+                if let Some(s) = self.sessions.get_mut(&id) {
+                    s.done = true;
+                }
+                Ok(summary)
+            }
             Err(err) => {
                 self.close(conn, id);
                 Err(RunError::Sql(err))
@@ -315,7 +359,7 @@ impl Engine {
         }
     }
 
-    fn table(
+    pub(crate) fn table(
         &mut self,
         conn: &Connection,
         id: u64,
@@ -334,7 +378,7 @@ impl Engine {
         Ok(table)
     }
 
-    fn execute(
+    pub(crate) fn execute(
         &mut self,
         conn: &Connection,
         id: u64,
@@ -534,7 +578,7 @@ impl Engine {
         })
     }
 
-    fn step(
+    pub(crate) fn step(
         &mut self,
         conn: &Connection,
         step: &Step,
@@ -978,7 +1022,7 @@ impl Engine {
     }
 }
 
-fn drop_tables(conn: &Connection, session: &mut Session) {
+pub(crate) fn drop_tables(conn: &Connection, session: &mut Session) {
     for table in session.tables.drain(..).rev() {
         let _ = conn.execute_batch(&format!("DROP TABLE IF EXISTS {table}"));
     }
@@ -1042,7 +1086,17 @@ fn rows(
     groups(conn, session, index)?
         .into_iter()
         .take(limit)
-        .map(|g| hydrate(conn, g, &session.highlights))
+        .map(|g| {
+            let at = session.passages.get(&g.key).copied();
+            let channel = session.channels.get(&g.key).copied();
+            let mut row = hydrate(conn, g, &session.highlights)?;
+            row.passage = match at {
+                Some(at) => crate::meaning::passage(conn, at)?,
+                None => None,
+            };
+            row.channel = channel;
+            Ok(row)
+        })
         .collect()
 }
 
@@ -1074,6 +1128,8 @@ pub fn hydrate(
             excerpt: None,
             filename: None,
             fields: Vec::new(),
+            passage: None,
+            channel: None,
         });
     };
     let mut subject: Option<String> = None;
@@ -1164,6 +1220,8 @@ pub fn hydrate(
         excerpt: lit.excerpt,
         filename,
         fields: lit.fields,
+        passage: None,
+        channel: None,
     })
 }
 
