@@ -71,6 +71,7 @@ pub struct Settings {
     blocked: Option<Entity<mail::blocked::Blocked>>,
     collections: Option<Entity<mail::collections::Collections>>,
     import: Option<Entity<mail::import::Import>>,
+    search: Option<Entity<mail::search::Search>>,
     region: Option<Entity<app::region::Region>>,
     notify: Option<Entity<app::notify::Notify>>,
     ceremonies: Entity<CeremonyHost>,
@@ -155,6 +156,7 @@ impl Settings {
             blocked: None,
             collections: None,
             import: None,
+            search: None,
             region: None,
             notify: None,
             ceremonies,
@@ -225,6 +227,9 @@ impl Settings {
         }
         if !keep(SettingsSection::Notify) {
             self.notify = None;
+        }
+        if !keep(SettingsSection::Search) {
+            self.search = None;
         }
     }
 
@@ -550,6 +555,17 @@ impl Settings {
                 };
                 section.into_any_element()
             }
+            SettingsSection::Search => {
+                let section = match &self.search {
+                    Some(section) => section.clone(),
+                    None => {
+                        let section = mail::search::new(self.account_id.clone(), cx);
+                        self.search = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
             SettingsSection::Notify => {
                 let section = match &self.notify {
                     Some(section) => section.clone(),
@@ -574,7 +590,6 @@ impl Settings {
             }
             SettingsSection::Appearance => app::appearance::view(cx).into_any_element(),
             SettingsSection::About => app::about::view(&self.account_id, cx).into_any_element(),
-            other => placeholder(other, cx.tokens()).into_any_element(),
         }
     }
 
@@ -790,16 +805,6 @@ impl Drop for Settings {
     fn drop(&mut self) {
         self.flush();
     }
-}
-
-fn placeholder(section: &SettingsSection, theme: &Theme) -> impl IntoElement {
-    div()
-        .text_size(px(13.0 * FONT_SANS.size_adjust))
-        .text_color(theme.color(ColorToken::FgMuted))
-        .child(Text::new(
-            "settings-placeholder".into(),
-            label(section).into(),
-        ))
 }
 
 impl Render for Settings {
