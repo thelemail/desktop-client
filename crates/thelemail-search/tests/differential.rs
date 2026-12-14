@@ -10,7 +10,7 @@ fn database(docs: &[SearchDocument]) -> Connection {
     let conn = Connection::open_in_memory().unwrap();
     conn.pragma_update(None, "foreign_keys", "ON").unwrap();
     functions::register(&conn).unwrap();
-    schema::install(&conn).unwrap();
+    schema::prepare(&conn).unwrap();
     for doc in docs {
         writer::put(&conn, doc).unwrap();
     }

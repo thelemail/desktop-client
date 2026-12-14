@@ -188,7 +188,7 @@ fn preview_stays_under_fifty_milliseconds_on_a_large_mirror() {
     conn.pragma_update(None, "foreign_keys", "ON").unwrap();
     conn.pragma_update(None, "temp_store", "MEMORY").unwrap();
     functions::register(&conn).unwrap();
-    schema::install(&conn).unwrap();
+    schema::prepare(&conn).unwrap();
     let seeded = Instant::now();
     corpus(&conn);
     eprintln!("seeded {} in {:?}", sources(), seeded.elapsed());

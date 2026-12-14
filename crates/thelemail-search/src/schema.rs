@@ -140,7 +140,60 @@ CREATE TABLE search_held_claims (
 CREATE INDEX search_held_claims_claim ON search_held_claims (claim_id);
 ";
 
-pub const SCHEMA_VERSION: i64 = 3;
+pub const SEMANTIC: &str = "
+ALTER TABLE search_coverage ADD COLUMN failures INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE search_coverage ADD COLUMN reason TEXT;
+
+CREATE TABLE search_passages (
+    epoch INTEGER NOT NULL,
+    source INTEGER NOT NULL,
+    ordinal INTEGER NOT NULL,
+    field INTEGER NOT NULL,
+    attachment_id TEXT,
+    place TEXT,
+    vector BLOB NOT NULL,
+    PRIMARY KEY (epoch, source, ordinal)
+) WITHOUT ROWID;
+CREATE INDEX search_passages_source ON search_passages (source);
+
+CREATE TABLE search_passage_refs (
+    epoch INTEGER NOT NULL,
+    source INTEGER NOT NULL,
+    ordinal INTEGER NOT NULL,
+    part INTEGER NOT NULL,
+    start INTEGER NOT NULL,
+    end INTEGER NOT NULL,
+    PRIMARY KEY (epoch, source, ordinal, part, start)
+) WITHOUT ROWID;
+CREATE INDEX search_passage_refs_source ON search_passage_refs (source);
+
+CREATE TABLE search_vector_uploads (
+    source INTEGER PRIMARY KEY,
+    epoch INTEGER NOT NULL,
+    state INTEGER NOT NULL,
+    rev INTEGER NOT NULL DEFAULT 0,
+    upload_at INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX search_vector_uploads_due ON search_vector_uploads (upload_at) WHERE state = 1;
+
+CREATE TABLE search_vector_index (
+    source_id TEXT NOT NULL,
+    content_rev INTEGER NOT NULL,
+    component_epoch INTEGER NOT NULL,
+    extraction_rev INTEGER NOT NULL,
+    seq INTEGER NOT NULL,
+    state INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (source_id, component_epoch)
+) WITHOUT ROWID;
+CREATE INDEX search_vector_index_listed ON search_vector_index (source_id, content_rev) WHERE state = 0;
+
+CREATE TABLE search_vector_log (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    source INTEGER NOT NULL
+);
+";
+
+pub const SCHEMA_VERSION: i64 = 4;
 const SHARED_SINCE: i64 = 3;
 
 pub fn home(conn: &Connection) -> rusqlite::Result<&'static str> {
@@ -173,6 +226,7 @@ pub fn prepare(conn: &Connection) -> rusqlite::Result<Prepared> {
         let tx = conn.unchecked_transaction()?;
         tx.execute_batch(SCHEMA)?;
         tx.execute_batch(SHARE)?;
+        tx.execute_batch(SEMANTIC)?;
         tx.execute_batch("CREATE TABLE search_meta (key TEXT PRIMARY KEY, value INTEGER NOT NULL) WITHOUT ROWID;")?;
         tx.execute(
             "INSERT INTO search_meta (key, value) VALUES ('analyzer_version', ?1)",
@@ -195,11 +249,14 @@ pub fn prepare(conn: &Connection) -> rusqlite::Result<Prepared> {
     if version == SCHEMA_VERSION {
         return Ok(Prepared::Current);
     }
-    if version != SHARED_SINCE - 1 {
+    if version < SHARED_SINCE - 1 {
         return Ok(Prepared::Incompatible);
     }
     let tx = conn.unchecked_transaction()?;
-    tx.execute_batch(SHARE)?;
+    if version < SHARED_SINCE {
+        tx.execute_batch(SHARE)?;
+    }
+    tx.execute_batch(SEMANTIC)?;
     tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     tx.commit()?;
     Ok(Prepared::Current)
@@ -211,6 +268,12 @@ pub fn clear(conn: &Connection) -> rusqlite::Result<()> {
          INSERT INTO search_literals_fts (search_literals_fts) VALUES ('delete-all');
          DELETE FROM search_sources;
          DELETE FROM search_attachment_queue;
+         DELETE FROM search_passage_refs;
+         DELETE FROM search_passages;
+         DELETE FROM search_vector_uploads;
+         DELETE FROM search_vector_index;
+         DELETE FROM search_vector_log;
+         DELETE FROM search_meta WHERE key IN ('semantic_epoch', 'semantic_model', 'semantic_live', 'semantic_live_model');
          UPDATE search_artifacts SET state = 0 WHERE state IN (1, 4);",
     )
 }

@@ -129,7 +129,7 @@ fn clear_content(conn: &Connection, id: i64, keep_text: bool) -> rusqlite::Resul
         conn.prepare_cached(&format!("DELETE FROM {table} WHERE source = ?"))?
             .execute([id])?;
     }
-    Ok(())
+    crate::passages::clear_source(conn, id)
 }
 
 fn write_collections(
@@ -406,6 +406,7 @@ pub fn put_attachment_text(
         for part in old {
             drop_part(conn, part)?;
         }
+        crate::passages::clear_source(conn, existing.id)?;
         for (locator, (place, text)) in parts.iter().enumerate() {
             if text.is_empty() {
                 continue;
