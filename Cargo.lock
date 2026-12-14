@@ -9712,6 +9712,7 @@ dependencies = [
 name = "thelemail-embed"
 version = "0.25.0"
 dependencies = [
+ "base64 0.22.1",
  "hex",
  "ort",
  "regex",
@@ -9850,12 +9851,15 @@ dependencies = [
  "base64 0.22.1",
  "encoding_rs",
  "fancy-regex 0.20.2",
+ "hex",
  "icu_normalizer",
  "jiff",
  "regex",
  "rusqlite",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
+ "thelemail-embed",
  "thelemail-files",
  "thelemail-mime",
  "url",

@@ -9,9 +9,10 @@ publish = false
 [features]
 default = ["dynamic"]
 dynamic = ["ort/load-dynamic"]
-ffi = []
+ffi = ["dep:base64"]
 
 [dependencies]
+base64 = { workspace = true, optional = true }
 hex.workspace = true
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "api-31"] }
 regex.workspace = true

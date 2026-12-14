@@ -1,4 +1,6 @@
 pub mod epoch;
+#[cfg(feature = "ffi")]
+pub mod ffi;
 pub mod json;
 pub mod manifest;
 pub mod model;
