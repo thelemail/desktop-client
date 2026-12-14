@@ -211,6 +211,6 @@ pub fn clear(conn: &Connection) -> rusqlite::Result<()> {
          INSERT INTO search_literals_fts (search_literals_fts) VALUES ('delete-all');
          DELETE FROM search_sources;
          DELETE FROM search_attachment_queue;
-         UPDATE search_artifacts SET state = 0 WHERE state = 1;",
+         UPDATE search_artifacts SET state = 0 WHERE state IN (1, 4);",
     )
 }
