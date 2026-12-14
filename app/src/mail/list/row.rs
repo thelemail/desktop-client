@@ -318,6 +318,15 @@ struct HitView {
     hits: Option<String>,
 }
 
+fn channel_label(channel: thelemail_search::engine::Channel) -> &'static str {
+    use thelemail_search::engine::Channel;
+    match channel {
+        Channel::Words => m::mail_search_channel_words(),
+        Channel::Meaning => m::mail_search_channel_meaning(),
+        Channel::Both => m::mail_search_channel_both(),
+    }
+}
+
 fn hit_view(row: &MailRow, hit: &thelemail_core::search::RowMatch) -> HitView {
     use crate::mail::search::logic::bytes;
     use thelemail_search::query::Range as Units;
@@ -350,8 +359,11 @@ fn hit_view(row: &MailRow, hit: &thelemail_core::search::RowMatch) -> HitView {
         Some(name) => Some(m::mail_search_in_attachment(name)),
         None => quoted.then(|| m::mail_search_in_quoted().to_owned()),
     };
-    let hits = (hit.matches > 1)
-        .then(|| m::mail_search_row_matches(hit.matches as u64, hit.matches.to_string()));
+    let hits = match hit.channel {
+        Some(channel) => Some(channel_label(channel).to_owned()),
+        None => (hit.matches > 1)
+            .then(|| m::mail_search_row_matches(hit.matches as u64, hit.matches.to_string())),
+    };
     HitView {
         subject: row.subject.clone(),
         snippet,

@@ -15,7 +15,10 @@ use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use thelemail_ui::zoom::px;
 
-use thelemail_core::search::{CoverageView, DimensionCoverage, Gap, SHOWN_DIMENSIONS, worst};
+use thelemail_core::search::{
+    CoverageView, DimensionCoverage, Gap, SHOWN_DIMENSIONS, Similar, SimilarStatus, worst,
+};
+use thelemail_embed::Failure;
 use thelemail_search::types::dimension;
 
 use super::{ListEvent, MessageList, SearchSort};
@@ -44,6 +47,7 @@ fn dimension_label(dim: i64) -> &'static str {
         dimension::METADATA => m::mail_search_dim_metadata(),
         dimension::BODY => m::mail_search_dim_body(),
         dimension::ATTACHMENT_METADATA => m::mail_search_dim_attachment_names(),
+        dimension::SEMANTIC => m::mail_search_dim_meaning(),
         _ => m::mail_search_dim_attachment_text(),
     }
 }
@@ -190,6 +194,91 @@ fn coverage_rows(
     Some(div().flex().flex_col().child(head).children(details))
 }
 
+pub fn similar_line(similar: &Similar) -> Option<&'static str> {
+    match similar.status {
+        SimilarStatus::TooLong => return Some(m::mail_search_related_too_long()),
+        SimilarStatus::Preparing => return Some(m::mail_search_related_preparing()),
+        SimilarStatus::Failed => return Some(m::mail_search_related_failed()),
+        SimilarStatus::Unavailable(Failure::Memory) => {
+            return Some(m::settings_search_meaning_no_memory());
+        }
+        SimilarStatus::Unavailable(_) => return Some(m::desktop_search_meaning_unsupported()),
+        SimilarStatus::Ready => {}
+    }
+    if similar.rebuilding {
+        return Some(m::mail_search_related_rebuilding());
+    }
+    if similar.capped > 0 {
+        return Some(m::mail_search_related_capped());
+    }
+    if similar.incomplete > 0 {
+        return Some(m::mail_search_related_incomplete());
+    }
+    match (similar.main, similar.groups > 0) {
+        (true, true) => Some(m::mail_search_related_similar()),
+        (true, false) => Some(m::mail_search_related_empty()),
+        (false, true) => Some(m::mail_search_related_note()),
+        (false, false) => None,
+    }
+}
+
+fn similar_retry(similar: &Similar) -> bool {
+    !matches!(
+        similar.status,
+        SimilarStatus::Ready | SimilarStatus::TooLong
+    )
+}
+
+fn similar_row(
+    list: &MessageList,
+    similar: &Similar,
+    theme: Theme,
+    cx: &mut Context<MessageList>,
+) -> Option<gpui_kit::Div> {
+    let line = similar_line(similar)?;
+    let retry = similar_retry(similar).then(|| {
+        let this = cx.entity().downgrade();
+        let account = list.account_id.clone();
+        let unavailable = matches!(similar.status, SimilarStatus::Unavailable(_));
+        Link::new("mail-search-similar-retry", m::common_retry())
+            .theme(theme)
+            .on_click(move |_, window, cx| {
+                let account = account.clone();
+                this.update(cx, |l, cx| {
+                    if unavailable {
+                        let core = MessageList::core(cx);
+                        let _guard = cx.global::<crate::services::Services>().runtime().enter();
+                        if let Err(err) = thelemail_core::semantic::retry(&core, &account) {
+                            tracing::warn!("search: retrying meaning search failed: {err}");
+                        }
+                    }
+                    l.retry(window, cx);
+                })
+                .ok();
+            })
+    });
+    Some(
+        row(theme)
+            .pb(px(8.0))
+            .flex_wrap()
+            .child(
+                Icon::hidden(IconName::CircleInfo)
+                    .size(13.0)
+                    .color(theme.color(ColorToken::FgMuted)),
+            )
+            .child(
+                text(13.0, theme, ColorToken::FgMuted)
+                    .id("mail-search-similar")
+                    .role(Role::Status)
+                    .min_w_0()
+                    .child(Text::new("text".into(), line.into()))
+                    .a11y_state(false, false)
+                    .live(accesskit::Live::Polite),
+            )
+            .children(retry),
+    )
+}
+
 fn row(theme: Theme) -> gpui_kit::Div {
     div()
         .flex()
@@ -210,6 +299,9 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
     let status: SharedString = match &state {
         Some(s) if s.error.is_some() => m::mail_search_query_invalid().into(),
         Some(s) if s.failed => m::mail_search_failed().into(),
+        Some(s) if snap.loaded && s.groups == 0 && s.similar.as_ref().is_some_and(|r| r.main) => {
+            m::mail_search_related_no_exact().into()
+        }
         Some(s) if snap.loaded => {
             let groups = s.groups.max(0) as u64;
             m::mail_search_count(groups, groups.to_string()).into()
@@ -376,6 +468,11 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
         .filter(|s| s.error.is_none() && !s.failed)
         .and_then(|s| s.coverage.clone())
         .and_then(|view| coverage_rows(list, &view, theme, cx));
+    let similar = state
+        .as_ref()
+        .filter(|s| s.error.is_none() && !s.failed && snap.loaded)
+        .and_then(|s| s.similar.clone())
+        .and_then(|similar| similar_row(list, &similar, theme, cx));
 
     div()
         .flex_none()
@@ -388,6 +485,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
         .children(chip_row)
         .children(suggest_row)
         .children(coverage)
+        .children(similar)
         .children(error_row)
         .into_any_element()
 }

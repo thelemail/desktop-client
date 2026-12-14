@@ -9581,6 +9581,7 @@ dependencies = [
  "thelemail-body",
  "thelemail-core",
  "thelemail-editor",
+ "thelemail-embed",
  "thelemail-i18n",
  "thelemail-keystore",
  "thelemail-mime",
