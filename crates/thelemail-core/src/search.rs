@@ -171,6 +171,112 @@ pub fn coverage_of(counts: &[(i64, i64, i64)], inventory_done: bool) -> Coverage
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ProgressState {
+    Previews,
+    Reading,
+    Attention,
+    Model,
+    Preparing,
+    Meaning,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Progress {
+    pub state: ProgressState,
+    pub done: u64,
+    pub total: u64,
+    pub fraction: f32,
+}
+
+impl Progress {
+    fn of(state: ProgressState, done: u64, total: u64) -> Self {
+        let fraction = if total == 0 {
+            0.0
+        } else {
+            (done as f64 / total as f64).min(1.0) as f32
+        };
+        Self {
+            state,
+            done,
+            total,
+            fraction,
+        }
+    }
+}
+
+fn waiting(d: &DimensionCoverage) -> bool {
+    d.gaps.iter().any(|(g, n)| *g == Gap::Waiting && *n > 0)
+}
+
+pub fn progress_of(view: &CoverageView, model: crate::semantic::ModelStatus) -> Option<Progress> {
+    use crate::semantic::ModelStatus;
+    let find = |dim| view.dimensions.iter().find(|d| d.dimension == dim);
+    if !view.inventory_done {
+        let d = find(dimension::METADATA)?;
+        return Some(Progress::of(
+            ProgressState::Previews,
+            (d.done + d.excluded) as u64,
+            d.total as u64,
+        ));
+    }
+    if let Some(d) = find(dimension::BODY).filter(|d| d.total > 0 && waiting(d)) {
+        let stuck = d
+            .gaps
+            .iter()
+            .any(|(g, n)| matches!(g, Gap::Locked | Gap::Failed) && *n > 0);
+        let state = if stuck {
+            ProgressState::Attention
+        } else {
+            ProgressState::Reading
+        };
+        return Some(Progress::of(
+            state,
+            (d.done + d.excluded) as u64,
+            d.total as u64,
+        ));
+    }
+    match model {
+        ModelStatus::Fetching { loaded, total } => {
+            Some(Progress::of(ProgressState::Model, loaded, total))
+        }
+        ModelStatus::Missing => Some(Progress {
+            state: ProgressState::Preparing,
+            done: 0,
+            total: 0,
+            fraction: 1.0,
+        }),
+        ModelStatus::Ready => {
+            let d = find(dimension::SEMANTIC).filter(|d| d.total > 0 && waiting(d))?;
+            Some(Progress::of(
+                ProgressState::Meaning,
+                (d.done + d.excluded) as u64,
+                d.total as u64,
+            ))
+        }
+        _ => None,
+    }
+}
+
+pub fn progress(core: &Core, account_id: &str) -> Result<Option<Progress>, String> {
+    crate::search_index::ensure(core, account_id).map_err(|e| format!("{e:?}"))?;
+    let inventory_done = !core
+        .search()
+        .listing
+        .lock()
+        .expect("listing")
+        .contains(account_id);
+    let counts = core.mirror().with_conn(account_id, |conn| {
+        thelemail_search::attachments::coverage_counts(conn).map_err(|e| e.to_string())
+    })?;
+    let model = if crate::semantic::enabled(core) {
+        core.search().semantic().status()
+    } else {
+        crate::semantic::ModelStatus::Off
+    };
+    Ok(progress_of(&coverage_of(&counts, inventory_done), model))
+}
+
 pub fn worst(view: &CoverageView) -> Option<&DimensionCoverage> {
     let mut pick: Option<&DimensionCoverage> = None;
     for d in view
@@ -817,6 +923,80 @@ mod tests {
         assert_eq!((text.total, text.excluded, text.missing()), (3, 2, 1));
         assert_eq!(text.gaps, [(Gap::Password, 1)]);
         assert_eq!(worst(&view).map(|d| d.dimension), Some(dimension::BODY));
+    }
+
+    #[test]
+    fn progress_follows_listing_then_bodies_then_meaning() {
+        use crate::semantic::ModelStatus;
+        let listing = coverage_of(&[(dimension::METADATA, coverage::COMPLETE, 40)], false);
+        let p = progress_of(&listing, ModelStatus::Ready).unwrap();
+        assert_eq!(
+            (p.state, p.done, p.total),
+            (ProgressState::Previews, 40, 40)
+        );
+
+        let bodies = coverage_of(
+            &[
+                (dimension::METADATA, coverage::COMPLETE, 10),
+                (dimension::BODY, coverage::COMPLETE, 4),
+                (dimension::BODY, coverage::PENDING, 6),
+                (dimension::SEMANTIC, coverage::PENDING, 10),
+            ],
+            true,
+        );
+        let p = progress_of(&bodies, ModelStatus::Ready).unwrap();
+        assert_eq!((p.state, p.done, p.total), (ProgressState::Reading, 4, 10));
+        assert!((p.fraction - 0.4).abs() < 1e-6);
+
+        let meaning = coverage_of(
+            &[
+                (dimension::BODY, coverage::COMPLETE, 10),
+                (dimension::SEMANTIC, coverage::COMPLETE, 3),
+                (dimension::SEMANTIC, coverage::PENDING, 7),
+            ],
+            true,
+        );
+        let p = progress_of(&meaning, ModelStatus::Ready).unwrap();
+        assert_eq!((p.state, p.done, p.total), (ProgressState::Meaning, 3, 10));
+        let p = progress_of(
+            &meaning,
+            ModelStatus::Fetching {
+                loaded: 30,
+                total: 120,
+            },
+        )
+        .unwrap();
+        assert_eq!((p.state, p.done, p.total), (ProgressState::Model, 30, 120));
+        assert_eq!(
+            progress_of(&meaning, ModelStatus::Missing).map(|p| p.state),
+            Some(ProgressState::Preparing)
+        );
+        assert_eq!(progress_of(&meaning, ModelStatus::Off), None);
+    }
+
+    #[test]
+    fn progress_flags_stuck_bodies_and_ends_when_done() {
+        use crate::semantic::ModelStatus;
+        let stuck = coverage_of(
+            &[
+                (dimension::BODY, coverage::PENDING, 2),
+                (dimension::BODY, coverage::LOCKED, 1),
+            ],
+            true,
+        );
+        assert_eq!(
+            progress_of(&stuck, ModelStatus::Ready).map(|p| p.state),
+            Some(ProgressState::Attention)
+        );
+        let done = coverage_of(
+            &[
+                (dimension::BODY, coverage::COMPLETE, 5),
+                (dimension::SEMANTIC, coverage::COMPLETE, 4),
+                (dimension::SEMANTIC, coverage::FAILED, 1),
+            ],
+            true,
+        );
+        assert_eq!(progress_of(&done, ModelStatus::Ready), None);
     }
 
     #[test]
