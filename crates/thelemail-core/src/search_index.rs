@@ -81,19 +81,70 @@ fn open_root(core: &Core, account_id: &str) -> Result<(SearchSession, Record), U
         .open_search_root(account_id, None)
         .map_err(|err| refused(&err))?;
     let bundle = opened.minted_bundle.ok_or(Unavailable::Failed)?;
-    let mut salt = [0u8; 32];
-    rand::rngs::OsRng.fill_bytes(&mut salt);
+    let record = save(account_id, opened.session.generation_id(), &bundle)?;
+    Ok((opened.session, record))
+}
+
+pub fn record(account_id: &str) -> Option<(String, Vec<u8>)> {
+    let record = load(account_id).ok()??;
+    let bundle = b64().decode(&record.bundle).ok()?;
+    Some((record.generation_id, bundle))
+}
+
+fn save(account_id: &str, generation_id: &str, bundle: &[u8]) -> Result<Record, Unavailable> {
+    let kept = load(account_id)
+        .ok()
+        .flatten()
+        .filter(|r| r.generation_id == generation_id && salt_of(r).is_some())
+        .map(|r| r.installation_salt);
+    let installation_salt = kept.unwrap_or_else(|| {
+        let mut salt = [0u8; 32];
+        rand::rngs::OsRng.fill_bytes(&mut salt);
+        b64().encode(salt)
+    });
     let record = Record {
-        generation_id: opened.session.generation_id().to_owned(),
+        generation_id: generation_id.to_owned(),
         bundle: b64().encode(bundle),
-        installation_salt: b64().encode(salt),
+        installation_salt,
     };
     let raw = serde_json::to_string(&record).map_err(|_| Unavailable::Failed)?;
     keychain::put_search_record(account_id, &raw).map_err(|err| {
         tracing::warn!("search: saving the search record failed: {err}");
         Unavailable::Failed
     })?;
-    Ok((opened.session, record))
+    Ok(record)
+}
+
+pub fn adopt(
+    core: &Core,
+    account_id: &str,
+    generation_id: &str,
+    bundle: &[u8],
+) -> Result<(), Unavailable> {
+    crate::ids::account_id(account_id).map_err(|_| Unavailable::Failed)?;
+    let current = load(account_id)?.map(|r| r.generation_id);
+    if current.as_deref() == Some(generation_id) && attached(core, account_id) {
+        return Ok(());
+    }
+    save(account_id, generation_id, bundle)?;
+    detach(core, account_id);
+    Ok(())
+}
+
+pub fn prune(core: &Core, account_id: &str) {
+    let Ok(Some(record)) = load(account_id) else {
+        return;
+    };
+    if !attached(core, account_id) {
+        return;
+    }
+    let root = crate::mirror::Mirror::root();
+    let Ok(dir) = search_db::search_dir(&root, account_id) else {
+        return;
+    };
+    if let Err(err) = search_db::remove_other_generations(&dir, &record.generation_id) {
+        tracing::warn!("search: removing old generations failed: {err}");
+    }
 }
 
 pub fn attached(core: &Core, account_id: &str) -> bool {
@@ -123,11 +174,6 @@ pub fn ensure(core: &Core, account_id: &str) -> Result<(), Unavailable> {
             Unavailable::Failed
         })?;
     core.search().forget(account_id);
-    if let Some(dir) = path.parent()
-        && let Err(err) = search_db::remove_other_generations(dir, &record.generation_id)
-    {
-        tracing::warn!("search: removing old generations failed: {err}");
-    }
     Ok(())
 }
 

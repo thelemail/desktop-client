@@ -157,7 +157,12 @@ pub fn settlement(conn: &Connection, held: &Held) -> Result<Settlement, StoreErr
         if a.content_rev == held.content_rev {
             match a.state {
                 state::HYDRATED | state::UPLOADED | state::LISTED => return Ok(Settlement::Done),
-                state::LOCAL => return Ok(Settlement::Failed("tooLarge".to_owned())),
+                state::LOCAL => {
+                    return Ok(Settlement::Failed(reason_code(
+                        a.reason.as_deref(),
+                        "tooLarge",
+                    )));
+                }
                 state::FAILED => {
                     return Ok(Settlement::Failed(reason_code(
                         a.reason.as_deref(),
