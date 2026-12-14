@@ -1,4 +1,5 @@
 pub mod analysis;
+pub mod artifact;
 pub mod attachments;
 pub mod compile;
 pub mod engine;
