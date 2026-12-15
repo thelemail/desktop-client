@@ -66,6 +66,7 @@ pub fn groups() -> Vec<Group> {
                 item(SettingsSection::Sending, IconName::PaperPlane),
                 item(SettingsSection::Reading, IconName::EnvelopeOpen),
                 item(SettingsSection::Offline, IconName::HardDrive),
+                item(SettingsSection::Search, IconName::MagnifyingGlass),
                 item(SettingsSection::Collections, IconName::FolderTree),
                 item(SettingsSection::Blocked, IconName::UserXmark),
                 item(SettingsSection::Import, IconName::Upload),
@@ -131,9 +132,9 @@ mod tests {
     }
 
     #[test]
-    fn desktop_hides_search_and_shows_notifications_and_about() {
+    fn desktop_shows_search_notifications_and_about() {
         let shown = sections();
-        assert!(!shown.contains(&SettingsSection::Search));
+        assert!(shown.contains(&SettingsSection::Search));
         assert!(shown.contains(&SettingsSection::Notify));
         assert!(shown.contains(&SettingsSection::About));
     }
@@ -157,7 +158,7 @@ mod tests {
         for (i, s) in shown.iter().enumerate() {
             assert!(!shown[i + 1..].contains(s), "{s:?} listed twice");
         }
-        assert_eq!(shown.len(), 15);
+        assert_eq!(shown.len(), 16);
     }
 
     #[test]

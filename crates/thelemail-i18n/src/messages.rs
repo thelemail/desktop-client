@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4066;
+pub const KEY_COUNT: usize = 4069;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11872,6 +11872,57 @@ pub fn desktop_report_headers_detail_sender(sender: impl std::fmt::Display) -> S
             "Anexa à denúncia o bloco de cabeçalhos decifrado e {sender}, para podermos rastrear o percurso da mensagem e treinar o filtro de spam. Nada sai deste dispositivo sem assinalar esta opção.",
             args,
         ),
+    }
+}
+pub fn desktop_search_desc() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Search runs on this computer. What you search for is never sent to Thelemail."
+        }
+        Locale::De => {
+            "Die Suche läuft auf diesem Computer. Ihre Suchanfragen werden nie an Thelemail gesendet."
+        }
+        Locale::Fr => {
+            "La recherche s’exécute sur cet ordinateur. Vos recherches ne sont jamais envoyées à Thelemail."
+        }
+        Locale::Pt => {
+            "A pesquisa é feita neste computador. O que pesquisa nunca é enviado para a Thelemail."
+        }
+    }
+}
+pub fn desktop_search_meaning_ready(size: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("size", &size)];
+    match locale() {
+        Locale::En => fill(
+            "The search model is on this computer and takes {size} MB.",
+            args,
+        ),
+        Locale::De => fill(
+            "Das Suchmodell liegt auf diesem Computer und belegt {size} MB.",
+            args,
+        ),
+        Locale::Fr => fill(
+            "Le modèle de recherche est sur cet ordinateur et occupe {size} Mo.",
+            args,
+        ),
+        Locale::Pt => fill(
+            "O modelo de pesquisa está neste computador e ocupa {size} MB.",
+            args,
+        ),
+    }
+}
+pub fn desktop_search_meaning_unsupported() -> &'static str {
+    match locale() {
+        Locale::En => "This computer cannot run search by meaning. Word search still works.",
+        Locale::De => {
+            "Dieser Computer kann die Suche nach Bedeutung nicht ausführen. Die Wortsuche funktioniert weiter."
+        }
+        Locale::Fr => {
+            "Cet ordinateur ne peut pas faire la recherche par le sens. La recherche par mots fonctionne toujours."
+        }
+        Locale::Pt => {
+            "Este computador não consegue fazer a pesquisa por significado. A pesquisa por palavras continua a funcionar."
+        }
     }
 }
 pub fn desktop_signature_choose_image() -> &'static str {

@@ -127,6 +127,7 @@ pub fn eligibility_of(root: Option<&Node>) -> Eligibility {
 pub struct MeaningSplit {
     pub text: String,
     pub rest: Option<Node>,
+    pub lexical: Node,
 }
 
 pub fn meaning_split(root: Option<&Node>) -> Option<MeaningSplit> {
@@ -134,24 +135,45 @@ pub fn meaning_split(root: Option<&Node>) -> Option<MeaningSplit> {
     if eligibility_of(Some(root)) == Eligibility::Words {
         return None;
     }
-    let mut words = Vec::new();
+    let mut words: Vec<Node> = Vec::new();
     let mut rest = Vec::new();
     for part in root.conjuncts() {
         match &part.kind {
             NodeKind::Term {
-                text,
                 lane: TextLane::Word,
-            } => words.push(text.clone()),
+                ..
+            } => words.push(part.clone()),
             _ => rest.push(part.clone()),
         }
     }
+    let text = words
+        .iter()
+        .filter_map(|w| match &w.kind {
+            NodeKind::Term { text, .. } => Some(text.as_str()),
+            _ => None,
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+    let any = if words.len() == 1 {
+        words.pop().expect("one word")
+    } else {
+        Node::new(NodeKind::Or(words), root.range)
+    };
+    let lexical = if rest.is_empty() {
+        any
+    } else {
+        let mut all = rest.clone();
+        all.push(any);
+        Node::new(NodeKind::And(all), root.range)
+    };
     let rest = match rest.len() {
         0 => None,
         1 => rest.pop(),
         _ => Some(Node::new(NodeKind::And(rest), root.range)),
     };
     Some(MeaningSplit {
-        text: words.join(" "),
+        text,
         rest,
+        lexical,
     })
 }

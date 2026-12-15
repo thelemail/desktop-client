@@ -1,4 +1,5 @@
 use rusqlite::{Connection, OptionalExtension, params};
+use thelemail_search::passages;
 use thelemail_search::share::{self, Artifact, Held, claim, state};
 use thelemail_search::types::{coverage, dimension, kind};
 
@@ -143,7 +144,44 @@ fn body(conn: &Connection, source_id: &str) -> Result<Option<(i64, Option<String
     Ok(Some((state.unwrap_or(coverage::PENDING), reason)))
 }
 
+fn vectors_settlement(conn: &Connection, held: &Held) -> Result<Settlement, StoreError> {
+    let live = conn
+        .prepare_cached("SELECT 1 FROM messages WHERE id = ?1 AND deleted = 0")?
+        .query_row([&held.source_id], |_| Ok(()))
+        .optional()?
+        .is_some();
+    if !live {
+        return Ok(Settlement::Released);
+    }
+    if share::get(conn, &held.source_id)?.is_some_and(|a| a.content_rev > held.content_rev) {
+        return Ok(Settlement::Released);
+    }
+    let Some(v) = passages::vector_state(conn, &held.source_id)? else {
+        return Ok(Settlement::Uploading);
+    };
+    Ok(match v.coverage {
+        coverage::PENDING | coverage::PROCESSING => Settlement::Uploading,
+        coverage::LOCKED => Settlement::Released,
+        coverage::RESOURCE_LIMITED => {
+            Settlement::Failed(reason_code(v.reason.as_deref(), "tooLarge"))
+        }
+        coverage::COMPLETE => match v.upload {
+            Some(passages::upload::LOCAL) => Settlement::Failed("tooLarge".to_owned()),
+            Some(passages::upload::CLEAN) if v.rev > 0 => Settlement::Done,
+            Some(passages::upload::CLEAN) => {
+                passages::hold_upload(conn, &held.source_id, held.content_rev)?;
+                Settlement::Uploading
+            }
+            _ => Settlement::Uploading,
+        },
+        _ => Settlement::Failed(reason_code(v.reason.as_deref(), "failed")),
+    })
+}
+
 pub fn settlement(conn: &Connection, held: &Held) -> Result<Settlement, StoreError> {
+    if held.kind == claim::VECTORS {
+        return vectors_settlement(conn, held);
+    }
     if held.kind != claim::DOCUMENT {
         return Ok(Settlement::Released);
     }

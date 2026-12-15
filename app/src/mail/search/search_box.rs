@@ -12,7 +12,7 @@ use gpui_kit::{
 };
 use thelemail_core::api::collections::CollectionKind;
 use thelemail_core::mailbox::MailRow;
-use thelemail_core::search::{self, Preview};
+use thelemail_core::search::{self, Preview, Progress, ProgressState};
 use thelemail_i18n::dates::format_row_time;
 use thelemail_i18n::m;
 use thelemail_ui::a11y::A11yStateExt as _;
@@ -21,10 +21,12 @@ use thelemail_ui::field::SearchField;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::motion::{MENU, Moving as _};
 use thelemail_ui::overlay::{Align, Layer, Place, Placement, anchored_passive, bounds_of};
+use thelemail_ui::progress::ProgressBar;
 use thelemail_ui::state::Latest;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{
-    ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL_COMPACT, RADIUS_MENU, ShadowToken,
+    ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT, RADIUS_MENU,
+    ShadowToken,
 };
 
 use super::logic::{self, Choice, Pools};
@@ -34,6 +36,9 @@ const DEBOUNCE: Duration = Duration::from_millis(180);
 const MENU_OFFSET: f32 = 6.0;
 const MENU_MAX_HEIGHT: f32 = 460.0;
 const ROW_ICON: f32 = 14.0;
+const PROGRESS_BUSY: Duration = Duration::from_secs(1);
+const PROGRESS_IDLE: Duration = Duration::from_secs(5);
+const PROGRESS_LINE: f32 = 2.0;
 
 pub enum SearchEvent {
     Commit(String),
@@ -56,6 +61,8 @@ pub struct SearchBox {
     latest: Latest,
     pending: Option<Task<()>>,
     label: SharedString,
+    progress: Option<Progress>,
+    _poll: Task<()>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -84,9 +91,60 @@ pub fn new(
             latest: Latest::new(),
             pending: None,
             label: m::mail_search_placeholder().into(),
+            progress: None,
+            _poll: poll(cx),
             _subscriptions: subscriptions,
         }
     })
+}
+
+fn poll(cx: &mut Context<SearchBox>) -> Task<()> {
+    cx.spawn(async move |this, cx| {
+        loop {
+            let Ok(account) = this.read_with(cx, |this, _| this.account_id.clone()) else {
+                return;
+            };
+            let (core, runtime) = cx.update(|cx| {
+                let services = cx.global::<Services>();
+                (services.core().clone(), services.runtime().clone())
+            });
+            let (tx, rx) = async_channel::bounded(1);
+            runtime.spawn_blocking(move || {
+                let _ = tx.send_blocking(search::progress(&core, &account).ok().flatten());
+            });
+            let progress = rx.recv().await.ok().flatten();
+            let busy = progress.is_some();
+            if this
+                .update(cx, |this, cx| {
+                    if this.progress != progress {
+                        this.progress = progress;
+                        cx.notify();
+                    }
+                })
+                .is_err()
+            {
+                return;
+            }
+            let wait = if busy { PROGRESS_BUSY } else { PROGRESS_IDLE };
+            cx.background_executor().timer(wait).await;
+        }
+    })
+}
+
+fn progress_text(p: &Progress) -> String {
+    let done = p.done.to_string();
+    let total = p.total.to_string();
+    match p.state {
+        ProgressState::Previews => m::mail_search_progress_previews(&done, &total),
+        ProgressState::Reading => m::mail_search_progress_reading(&done, &total),
+        ProgressState::Attention => m::mail_search_progress_attention(&done, &total),
+        ProgressState::Model => m::mail_search_progress_model(
+            (p.done / 1_000_000).to_string(),
+            p.total.div_ceil(1_000_000).to_string(),
+        ),
+        ProgressState::Preparing => m::mail_search_progress_preparing().to_owned(),
+        ProgressState::Meaning => m::mail_search_progress_meaning(&done, &total),
+    }
 }
 
 impl SearchBox {
@@ -238,7 +296,10 @@ impl SearchBox {
     }
 
     fn open(&self, cx: &App) -> bool {
-        self.enabled && self.focused && !self.dismissed && !self.choices(cx).is_empty()
+        self.enabled
+            && self.focused
+            && !self.dismissed
+            && (self.progress.is_some() || !self.choices(cx).is_empty())
     }
 
     fn on_step(&mut self, down: bool, cx: &mut Context<Self>) {
@@ -367,6 +428,37 @@ impl SearchBox {
                 }
             }
             rows.push(self.row(i, choice, &typed, theme, cx));
+        }
+        if let Some(p) = self.progress {
+            let text = progress_text(&p);
+            let separated = !rows.is_empty();
+            rows.push(
+                div()
+                    .id("mail-search-progress")
+                    .role(Role::Status)
+                    .flex()
+                    .flex_col()
+                    .gap(px(7.0))
+                    .px(px(8.0))
+                    .pt(px(9.0))
+                    .pb(px(5.0))
+                    .when(separated, |el| {
+                        el.mt(px(4.0))
+                            .border_t_1()
+                            .border_color(theme.color(ColorToken::BorderSoft))
+                    })
+                    .text_size(px(12.0 * FONT_SANS.size_adjust))
+                    .text_color(theme.color(ColorToken::FgMuted))
+                    .child(Text::new("text".into(), text.clone().into()))
+                    .child(
+                        ProgressBar::new("mail-search-progress-bar", p.fraction)
+                            .label(text)
+                            .theme(theme),
+                    )
+                    .a11y_state(false, false)
+                    .live(accesskit::Live::Polite)
+                    .into_any_element(),
+            );
         }
         let panel = div()
             .id("mail-search-suggest-panel")
@@ -635,6 +727,27 @@ impl Render for SearchBox {
             .capture_action(cx.listener(|this, _: &Enter, window, cx| this.on_enter(window, cx)))
             .capture_action(cx.listener(|this, _: &Escape, _, cx| this.on_escape(cx)))
             .child(field)
+            .children(self.progress.map(|p| {
+                let color = match p.state {
+                    ProgressState::Attention => ColorToken::Brass500,
+                    _ => ColorToken::Primary,
+                };
+                div()
+                    .id("mail-search-progress-track")
+                    .absolute()
+                    .inset_0()
+                    .rounded(px(RADIUS_CONTROL))
+                    .overflow_hidden()
+                    .child(
+                        div()
+                            .absolute()
+                            .left_0()
+                            .bottom_0()
+                            .h(px(PROGRESS_LINE))
+                            .w(gpui_kit::relative(p.fraction))
+                            .bg(theme.color(color)),
+                    )
+            }))
             .child(bounds_of(self.field.clone()))
             .children(menu)
     }

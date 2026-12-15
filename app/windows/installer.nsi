@@ -432,6 +432,7 @@ Section Install
 
   File "${MAINBINARYSRCPATH}"
   File "/oname=thelemail_trust.dll" "${STAGE}\thelemail_trust.dll"
+  File "/oname=onnxruntime.dll" "${STAGE}\onnxruntime.dll"
   File "/oname=thelemail-preview.exe" "${STAGE}\thelemail-preview.exe"
 
   WriteUninstaller "$INSTDIR\uninstall.exe"
@@ -508,6 +509,7 @@ Section Uninstall
 
   Delete "$INSTDIR\${MAINBINARYNAME}.exe"
   Delete "$INSTDIR\thelemail_trust.dll"
+  Delete "$INSTDIR\onnxruntime.dll"
   Delete "$INSTDIR\thelemail-preview.exe"
 
   Delete "$INSTDIR\uninstall.exe"

@@ -31,6 +31,10 @@ pub struct AppSettings {
     pub sidebar: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zoom: Option<u16>,
+    #[serde(default = "shown", skip_serializing_if = "is_shown")]
+    pub meaning_search: bool,
+    #[serde(default = "shown", skip_serializing_if = "is_shown")]
+    pub recent_searches: bool,
 }
 
 impl Default for AppSettings {
@@ -43,6 +47,8 @@ impl Default for AppSettings {
             reply_pane: true,
             sidebar: true,
             zoom: None,
+            meaning_search: true,
+            recent_searches: true,
         }
     }
 }

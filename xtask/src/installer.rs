@@ -11,6 +11,7 @@ const HELPER: &str = "thelemail-preview";
 const INSTALLED_EXECUTABLE: &str = "thelemail-desktop.exe";
 const HELPER_FILE: &str = "thelemail-preview.exe";
 const TRUST_LIBRARY: &str = "thelemail_trust.dll";
+const RUNTIME_LIBRARY: &str = "onnxruntime.dll";
 const SCRIPT: &str = "app/windows/installer.nsi";
 const ICON: &str = "app/windows/icon.ico";
 const PLUGIN: &str = "nsis_tauri_utils.dll";
@@ -37,7 +38,10 @@ pub fn run(root: &Path, profile: Profile) -> Result<PathBuf, String> {
         (HELPER_FILE.to_string(), HELPER_FILE),
         (TRUST_LIBRARY.to_string(), TRUST_LIBRARY),
     ];
-    let mut size = 0;
+    let runtime = crate::onnxruntime::library(&target_dir, &crate::onnxruntime::WINDOWS_X64)?;
+    let runtime_size = std::fs::copy(&runtime, stage.join(RUNTIME_LIBRARY))
+        .map_err(|e| format!("copying {}: {e}", runtime.display()))?;
+    let mut size = runtime_size;
     for (from, to) in &files {
         let source = built.join(from);
         let bytes =

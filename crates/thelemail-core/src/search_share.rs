@@ -8,6 +8,7 @@ use rusqlite::Connection;
 use sha2::{Digest, Sha256};
 use thelemail_keystore::{ArtifactContext, ArtifactKind as Sealed, SearchRefusal, SourceKind};
 use thelemail_search::artifact::{self, DOCUMENT_EPOCH};
+use thelemail_search::passages::{self as vectors, VectorRow, index as vector_index, upload};
 use thelemail_search::share::{self as table, Held, Listed, claim, state};
 use thelemail_store::StoreError;
 use thelemail_store::share::{self as store, Settlement};
@@ -154,6 +155,7 @@ pub trait Env: Send + Sync + 'static {
     fn fetch_body(&self, id: String) -> impl Future<Output = Result<(), String>> + Send;
     fn now(&self) -> i64;
     fn has_model(&self) -> bool;
+    fn vectors_changed(&self);
 }
 
 struct Live<S> {
@@ -227,6 +229,29 @@ fn document(source_id: &str, content_rev: i64, epoch: i64, extraction_rev: i64) 
         content_revision: content_rev.max(0) as u64,
         component_epoch: epoch.max(0) as u64,
         extraction_revision: extraction_rev.max(0) as u64,
+    }
+}
+
+fn vectors_context(
+    source_id: &str,
+    content_rev: i64,
+    epoch: i64,
+    extraction_rev: i64,
+) -> ArtifactContext {
+    ArtifactContext {
+        kind: Sealed::Vectors,
+        ..document(source_id, content_rev, epoch, extraction_rev)
+    }
+}
+
+fn listed_row(i: &wire::ArtifactInfo) -> Listed {
+    Listed {
+        source_id: i.source_id.clone(),
+        content_rev: i.content_revision,
+        component_epoch: i.component_epoch,
+        extraction_rev: i.extraction_revision,
+        seq: i.seq,
+        length: i.length,
     }
 }
 
@@ -417,22 +442,21 @@ impl<E: Env> Engine<E> {
                 .list(generation_id.clone(), cursor.after_seq, page_size)
                 .await
                 .map_err(|e| stop_of(&e))?;
+            let usable =
+                |i: &&wire::ArtifactInfo| i.source_kind == wire::MESSAGE && is_uuid(&i.source_id);
             let rows: Vec<Listed> = page
                 .items
                 .iter()
-                .filter(|i| {
-                    i.kind == ArtifactKind::Document
-                        && i.source_kind == wire::MESSAGE
-                        && is_uuid(&i.source_id)
-                })
-                .map(|i| Listed {
-                    source_id: i.source_id.clone(),
-                    content_rev: i.content_revision,
-                    component_epoch: i.component_epoch,
-                    extraction_rev: i.extraction_revision,
-                    seq: i.seq,
-                    length: i.length,
-                })
+                .filter(usable)
+                .filter(|i| i.kind == ArtifactKind::Document)
+                .map(listed_row)
+                .collect();
+            let listed_vectors: Vec<Listed> = page
+                .items
+                .iter()
+                .filter(usable)
+                .filter(|i| i.kind == ArtifactKind::Vectors)
+                .map(listed_row)
                 .collect();
             let next = table::Cursor {
                 after_seq: cursor.after_seq.max(page.through_seq),
@@ -442,6 +466,7 @@ impl<E: Env> Engine<E> {
             self.index(move |c| {
                 let tx = c.unchecked_transaction()?;
                 table::list(&tx, &rows)?;
+                vectors::list_vectors(&tx, &listed_vectors)?;
                 store::settle_listed(&tx)?;
                 table::save_cursor(&tx, next)?;
                 tx.commit()?;
@@ -457,6 +482,15 @@ impl<E: Env> Engine<E> {
 
     pub async fn hydrate(&mut self) -> Result<(), Stop> {
         self.relist().await?;
+        self.hydrate_documents().await?;
+        if self.env.has_model() {
+            self.index(|c| Ok(vectors::recover_uploads(c)?)).await?;
+            self.hydrate_vectors().await?;
+        }
+        Ok(())
+    }
+
+    async fn hydrate_documents(&mut self) -> Result<(), Stop> {
         loop {
             let (generation_id, session, items, bytes) = {
                 let live = self.live()?;
@@ -559,15 +593,317 @@ impl<E: Env> Engine<E> {
         }
     }
 
+    pub async fn hydrate_vectors(&mut self) -> Result<(), Stop> {
+        loop {
+            let (generation_id, session, items) = {
+                let live = self.live()?;
+                (
+                    live.generation_id.clone(),
+                    live.session.clone(),
+                    live.limits.batch_items.clamp(1, MAX_FETCH) as usize,
+                )
+            };
+            let found = self
+                .index(move |c| {
+                    let Some(epoch) = vectors::target(c)? else {
+                        return Ok(None);
+                    };
+                    Ok(Some((epoch, vectors::to_hydrate(c, epoch, items)?)))
+                })
+                .await?;
+            let Some((epoch, rows)) = found.filter(|(_, rows)| !rows.is_empty()) else {
+                return Ok(());
+            };
+            let keys: Vec<ArtifactKey> = rows
+                .iter()
+                .map(|r| ArtifactKey {
+                    kind: ArtifactKind::Vectors,
+                    source_kind: wire::MESSAGE.to_owned(),
+                    source_id: r.source_id.clone(),
+                    content_revision: r.content_rev,
+                    component_epoch: epoch,
+                })
+                .collect();
+            let fetched = self
+                .env
+                .fetch(generation_id, keys)
+                .await
+                .map_err(|e| stop_of(&e))?;
+            let by_id: HashMap<&str, &VectorRow> =
+                rows.iter().map(|r| (r.source_id.as_str(), r)).collect();
+            let mut opened: Vec<(VectorRow, i64, Vec<u8>)> = Vec::new();
+            let mut rejected = Vec::new();
+            let mut gone = Vec::new();
+            let mut progressed = false;
+            let mut keyless = false;
+            for Fetched { item, bytes } in fetched {
+                let Some(row) = by_id.get(item.source_id.as_str()) else {
+                    continue;
+                };
+                if item.kind != ArtifactKind::Vectors
+                    || item.content_revision != row.content_rev
+                    || item.component_epoch != epoch
+                {
+                    continue;
+                }
+                match (&item.status, bytes, item.extraction_revision) {
+                    (FetchStatus::Deferred, _, _) => continue,
+                    (FetchStatus::Ready, Some(bytes), Some(rev)) => {
+                        progressed = true;
+                        let context = vectors_context(&row.source_id, row.content_rev, epoch, rev);
+                        match self.env.open(session.clone(), context, bytes).await {
+                            Ok(plain) => opened.push(((*row).clone(), rev, plain)),
+                            Err(SealError::Unavailable) => {
+                                keyless = true;
+                                break;
+                            }
+                            Err(_) => rejected.push(row.source_id.clone()),
+                        }
+                    }
+                    _ => {
+                        progressed = true;
+                        gone.push(row.source_id.clone());
+                    }
+                }
+            }
+            self.index(move |c| {
+                let tx = c.unchecked_transaction()?;
+                for id in &rejected {
+                    vectors::mark_vectors(&tx, id, epoch, vector_index::REJECTED)?;
+                }
+                for id in &gone {
+                    vectors::drop_vectors(&tx, id, epoch)?;
+                }
+                for (row, rev, plain) in &opened {
+                    let parts = thelemail_search::vectors::local_parts(&tx, row.source)?;
+                    let state = match thelemail_search::vectors::usable(plain, epoch, &parts) {
+                        Some(passages)
+                            if vectors::put(
+                                &tx,
+                                row.source,
+                                row.local_rev,
+                                epoch,
+                                &passages,
+                                Some(*rev),
+                            )? =>
+                        {
+                            vector_index::HYDRATED
+                        }
+                        Some(_) => continue,
+                        None => vector_index::REJECTED,
+                    };
+                    vectors::mark_vectors(&tx, &row.source_id, epoch, state)?;
+                }
+                tx.commit()?;
+                Ok(())
+            })
+            .await?;
+            self.env.vectors_changed();
+            if keyless {
+                return Err(Stop::Locked);
+            }
+            if !progressed {
+                return Ok(());
+            }
+        }
+    }
+
+    async fn upload_vectors(&mut self) -> Result<(), Stop> {
+        loop {
+            let (generation_id, session, limits, full) = {
+                let live = self.live()?;
+                (
+                    live.generation_id.clone(),
+                    live.session.clone(),
+                    live.limits.clone(),
+                    live.full,
+                )
+            };
+            if full {
+                return Ok(());
+            }
+            let now = self.env.now();
+            let limit = limits.batch_items.clamp(1, 200) as usize;
+            let found = self
+                .index(move |c| {
+                    let Some(epoch) = vectors::target(c)? else {
+                        return Ok(None);
+                    };
+                    let rows: Vec<VectorRow> = vectors::to_upload(c, epoch, limit, now)?
+                        .into_iter()
+                        .filter(|r| is_uuid(&r.source_id))
+                        .collect();
+                    vectors::claim_uploads(c, &rows)?;
+                    let mut out = Vec::with_capacity(rows.len());
+                    for row in rows {
+                        let payload = thelemail_search::vectors::read(c, epoch, row.source)?;
+                        out.push((row, payload));
+                    }
+                    Ok(Some((epoch, out)))
+                })
+                .await?;
+            let Some((epoch, rows)) = found.filter(|(_, rows)| !rows.is_empty()) else {
+                return Ok(());
+            };
+            let mut items: Vec<(UploadItem, Vec<u8>)> = Vec::new();
+            let mut sent: HashMap<String, i64> = HashMap::new();
+            let mut local = Vec::new();
+            let mut skipped = Vec::new();
+            let mut keyless = false;
+            let mut bytes = 0i64;
+            for (row, payload) in rows {
+                if keyless {
+                    skipped.push(row.source);
+                    continue;
+                }
+                let Some(payload) = payload else {
+                    local.push(row.source);
+                    continue;
+                };
+                let rev = row.rev + 1;
+                let context = vectors_context(&row.source_id, row.content_rev, epoch, rev);
+                let sealed = match self
+                    .env
+                    .seal(
+                        session.clone(),
+                        context,
+                        thelemail_search::vectors::encode(&payload),
+                    )
+                    .await
+                {
+                    Ok(sealed) => sealed,
+                    Err(SealError::TooLarge | SealError::Invalid) => {
+                        local.push(row.source);
+                        continue;
+                    }
+                    Err(SealError::Unavailable) => {
+                        keyless = true;
+                        skipped.push(row.source);
+                        continue;
+                    }
+                };
+                let n = sealed.len() as i64;
+                if n > limits.max_artifact_bytes {
+                    local.push(row.source);
+                    continue;
+                }
+                if !items.is_empty() && bytes + n > limits.batch_bytes {
+                    skipped.push(row.source);
+                    continue;
+                }
+                bytes += n;
+                sent.insert(row.source_id.clone(), row.source);
+                items.push((
+                    UploadItem {
+                        kind: ArtifactKind::Vectors,
+                        source_kind: wire::MESSAGE.to_owned(),
+                        source_id: row.source_id,
+                        content_revision: row.content_rev,
+                        component_epoch: epoch,
+                        extraction_revision: rev,
+                        length: n,
+                        sha256: hex::encode(Sha256::digest(&sealed)),
+                    },
+                    sealed,
+                ));
+            }
+            let settled = !local.is_empty();
+            self.index(move |c| {
+                for source in &local {
+                    vectors::settle_upload(c, *source, upload::LOCAL)?;
+                }
+                for source in &skipped {
+                    vectors::defer_upload(c, *source, 0)?;
+                }
+                Ok(())
+            })
+            .await?;
+            if items.is_empty() {
+                if keyless {
+                    return Err(Stop::Locked);
+                }
+                if settled {
+                    continue;
+                }
+                return Ok(());
+            }
+            let response = match self.env.upload(generation_id, items).await {
+                Ok(r) => r,
+                Err(err) => {
+                    let full = err.code() == Some(&ErrorCode::SearchCapacityExceeded)
+                        || err.status() == Some(507);
+                    let stop = stop_of(&err);
+                    let at = match &stop {
+                        Stop::Failed(_) => now + BACKOFF_MAX.as_millis() as i64,
+                        _ if full => 0,
+                        _ => now + BACKOFF_MIN.as_millis() as i64,
+                    };
+                    let sources: Vec<i64> = sent.values().copied().collect();
+                    self.index(move |c| {
+                        for source in &sources {
+                            vectors::defer_upload(c, *source, at)?;
+                        }
+                        Ok(())
+                    })
+                    .await?;
+                    if full {
+                        if let Some(live) = self.live.as_mut() {
+                            live.full = true;
+                        }
+                        return Ok(());
+                    }
+                    if matches!(stop, Stop::Failed(_)) {
+                        return Ok(());
+                    }
+                    return Err(stop);
+                }
+            };
+            let retry_at = now + BACKOFF_MIN.as_millis() as i64;
+            self.index(move |c| {
+                let tx = c.unchecked_transaction()?;
+                let mut waiting = sent;
+                for r in response
+                    .results
+                    .iter()
+                    .filter(|r| r.kind == ArtifactKind::Vectors)
+                {
+                    let Some(source) = waiting.remove(&r.source_id) else {
+                        continue;
+                    };
+                    match r.status {
+                        UploadStatus::Stored | UploadStatus::Exists => {
+                            vectors::uploaded(&tx, source, r.extraction_revision)?
+                        }
+                        _ => vectors::settle_upload(&tx, source, upload::CLEAN)?,
+                    }
+                }
+                for source in waiting.values() {
+                    vectors::defer_upload(&tx, *source, retry_at)?;
+                }
+                tx.commit()?;
+                Ok(())
+            })
+            .await?;
+            if keyless {
+                return Err(Stop::Locked);
+            }
+        }
+    }
+
     async fn flush(&mut self) -> Result<(), Stop> {
         let generation_id = self.live()?.generation_id.clone();
         let now = self.env.now();
+        let model = self.env.has_model();
         let settled = self
             .index(move |c| {
                 table::expire(c, now)?;
                 let mut out = Vec::new();
                 for h in table::held(c)? {
-                    let s = store::settlement(c, &h)?;
+                    let s = if h.kind == claim::VECTORS && !model {
+                        Settlement::Released
+                    } else {
+                        store::settlement(c, &h)?
+                    };
                     out.push((h, s));
                 }
                 Ok(out)
@@ -656,11 +992,11 @@ impl<E: Env> Engine<E> {
                 .failed(generation_id.clone(), after.clone())
                 .await
                 .map_err(|e| stop_of(&e))?;
-            failures.extend(page.items.into_iter().filter(|f| {
-                f.kind == ArtifactKind::Document
-                    && f.source_kind == wire::MESSAGE
-                    && is_uuid(&f.source_id)
-            }));
+            failures.extend(
+                page.items
+                    .into_iter()
+                    .filter(|f| f.source_kind == wire::MESSAGE && is_uuid(&f.source_id)),
+            );
             match page.next {
                 Some(next) if Some(&next) != after.as_ref() => after = Some(next),
                 _ => break,
@@ -674,7 +1010,14 @@ impl<E: Env> Engine<E> {
             let tx = c.unchecked_transaction()?;
             for f in &failures {
                 let reason = store::reason_code(Some(&f.reason), "failed");
-                store::fail(&tx, &f.source_id, f.content_revision, &reason)?;
+                match f.kind {
+                    ArtifactKind::Vectors => {
+                        vectors::fail_vectors(&tx, &f.source_id, f.content_revision, &reason)?
+                    }
+                    _ => {
+                        store::fail(&tx, &f.source_id, f.content_revision, &reason)?;
+                    }
+                }
             }
             tx.commit()?;
             Ok(())
@@ -862,6 +1205,9 @@ impl<E: Env> Engine<E> {
             .await?;
         if ids.is_empty() {
             self.upload().await?;
+            if self.env.has_model() {
+                self.upload_vectors().await?;
+            }
             return Ok(false);
         }
         self.relist().await?;
@@ -904,13 +1250,26 @@ impl<E: Env> Engine<E> {
             .await?;
         }
         self.upload().await?;
+        if self.env.has_model() {
+            self.upload_vectors().await?;
+        }
         Ok(moved)
     }
 
     pub async fn round(&mut self) -> Result<Round, Stop> {
         let now = self.env.now();
         let waiting = self.index(store::waiting).await?;
-        if waiting > 0 && now - self.relisted_at >= RELIST_EVERY {
+        let model = self.env.has_model();
+        let vectors_waiting = model
+            && self
+                .index(|c| {
+                    Ok(match vectors::target(c)? {
+                        Some(epoch) => vectors::unhydrated(c, epoch)? > 0,
+                        None => false,
+                    })
+                })
+                .await?;
+        if (waiting > 0 || vectors_waiting) && now - self.relisted_at >= RELIST_EVERY {
             self.hydrate().await?;
         }
         self.flush().await?;
@@ -960,9 +1319,21 @@ impl<E: Env> Engine<E> {
         if items.is_empty() {
             return Ok(Round::Idle);
         }
+        let items_have_vectors = items.iter().any(|(k, _, _)| *k == claim::VECTORS);
         let claim_id = batch.claim_id;
-        self.index(move |c| Ok(table::hold(c, &claim_id, at, &items)?))
-            .await?;
+        self.index(move |c| {
+            table::hold(c, &claim_id, at, &items)?;
+            for (kind, source_id, content_rev) in &items {
+                if *kind == claim::VECTORS {
+                    vectors::hold_upload(c, source_id, *content_rev)?;
+                }
+            }
+            Ok(())
+        })
+        .await?;
+        if items_have_vectors {
+            self.env.vectors_changed();
+        }
         Ok(Round::Busy)
     }
 
@@ -998,6 +1369,7 @@ pub async fn run<E: Env>(
     env: Arc<E>,
     cancel: CancellationToken,
     first: watch::Sender<bool>,
+    wake: Arc<tokio::sync::Notify>,
 ) {
     let mut backoff = BACKOFF_MIN;
     'outer: loop {
@@ -1040,6 +1412,7 @@ pub async fn run<E: Env>(
                                 Ok(Round::Idle) => {
                                     tokio::select! {
                                         _ = cancel.cancelled() => return,
+                                        _ = wake.notified() => {}
                                         _ = tokio::time::sleep(IDLE) => {}
                                     }
                                 }
@@ -1323,16 +1696,17 @@ impl Env for CoreEnv {
     }
 
     fn has_model(&self) -> bool {
-        has_model()
+        crate::semantic::available(&self.core)
     }
-}
 
-pub fn has_model() -> bool {
-    false
+    fn vectors_changed(&self) {
+        crate::semantic::kick(&self.core, &self.account_id);
+    }
 }
 
 pub struct Handle {
     cancel: CancellationToken,
+    wake: Arc<tokio::sync::Notify>,
     env: Arc<CoreEnv>,
     engine: Arc<tokio::sync::Mutex<Engine<CoreEnv>>>,
     current: Arc<Mutex<Option<String>>>,
@@ -1389,8 +1763,10 @@ pub fn start(core: &Arc<Core>, account_id: &str) -> watch::Receiver<bool> {
     let current = engine.current.clone();
     let engine = Arc::new(tokio::sync::Mutex::new(engine));
     let (tx, rx) = watch::channel(false);
+    let wake = Arc::new(tokio::sync::Notify::new());
     let handle = Arc::new(Handle {
         cancel: CancellationToken::new(),
+        wake: wake.clone(),
         env: env.clone(),
         engine: engine.clone(),
         current,
@@ -1401,8 +1777,22 @@ pub fn start(core: &Arc<Core>, account_id: &str) -> watch::Receiver<bool> {
         .lock()
         .expect("search shares")
         .insert(account_id.to_owned(), handle.clone());
-    tokio::spawn(run(engine, env, handle.cancel.clone(), tx));
+    tokio::spawn(run(engine, env, handle.cancel.clone(), tx, wake));
     rx
+}
+
+pub fn nudge(core: &Core, account_id: &str) {
+    if let Some(handle) = core.search().shares().get(account_id) {
+        handle.wake.notify_one();
+    }
+}
+
+pub async fn listed(core: &Core, account_id: &str) {
+    let Some(handle) = core.search().shares().get(account_id) else {
+        return;
+    };
+    let mut first = handle.first.clone();
+    let _ = tokio::time::timeout(FIRST_WAIT, first.wait_for(|done| *done)).await;
 }
 
 pub async fn hydrated(mut first: watch::Receiver<bool>) {
@@ -1430,6 +1820,7 @@ pub async fn barrier(core: &Core, account_id: &str) {
 }
 
 pub async fn stop(core: &Core, account_id: &str) {
+    crate::semantic::stop(core, account_id);
     let Some(handle) = core.search().shares().take(account_id) else {
         return;
     };
@@ -1461,6 +1852,7 @@ fn held_now(core: &Core, account_id: &str) -> Vec<Held> {
 }
 
 pub fn halt(core: &Core, account_id: &str) {
+    crate::semantic::stop(core, account_id);
     let shares = core.search().shares();
     let Some(handle) = shares.take(account_id) else {
         return;
@@ -1493,6 +1885,7 @@ pub fn halt(core: &Core, account_id: &str) {
 }
 
 pub fn halt_all(core: &Core) {
+    crate::semantic::stop_all(core);
     for id in core.search().shares().ids() {
         halt(core, &id);
     }

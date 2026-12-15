@@ -93,6 +93,7 @@ pub fn kick(core: &Arc<Core>, account_id: &str) {
             .lock()
             .expect("extracting")
             .remove(&account);
+        crate::semantic::kick(&core, &account);
     });
 }
 
