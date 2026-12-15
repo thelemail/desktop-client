@@ -13,6 +13,7 @@ use thelemail_core::attachments::image::{self as decoder, ImageError};
 use thelemail_core::attachments::kind::{self, PreviewKind};
 use thelemail_core::attachments::pdf::{self as pdf_preview, Event as PdfEvent};
 use thelemail_core::attachments::{self as att, AttError, Frame, Item};
+use thelemail_core::ocr_text::ScanTarget;
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::icons::{Icon, IconName};
@@ -73,8 +74,22 @@ impl Viewer {
         &self.items[self.index.min(self.items.len() - 1)]
     }
 
-    pub(super) fn attachment_id(&self) -> String {
-        self.item().id.clone()
+    pub(super) fn scan_target(&self) -> ScanTarget {
+        let item = self.item();
+        let filename = item.header.as_ref().map(|h| h.filename.clone());
+        let nth = filename.as_ref().map_or(0, |name| {
+            self.items
+                .iter()
+                .take_while(|i| i.id != item.id)
+                .filter(|i| i.header.as_ref().is_some_and(|h| &h.filename == name))
+                .count() as i64
+        });
+        ScanTarget {
+            message_id: self.message_id.clone(),
+            attachment_id: item.id.clone(),
+            filename,
+            nth,
+        }
     }
 
     fn name(&self) -> String {
@@ -306,7 +321,8 @@ impl Reader {
         let item = viewer.item().clone();
         let (message, attempt, wanted) =
             (viewer.message_id.clone(), viewer.attempt, item.id.clone());
-        let scan = self.scan_panel_for(&message, &wanted, cx);
+        let target = viewer.scan_target();
+        let scan = self.scan_panel_for(&target, cx);
         if let Some(viewer) = self.viewer.as_mut() {
             viewer.scan = scan;
         }

@@ -92,13 +92,11 @@ fn note_text(note: Note) -> (&'static str, Tone) {
 impl Reader {
     pub(super) fn scan_panel_for(
         &self,
-        message_id: &str,
-        attachment_id: &str,
+        target: &ocr_text::ScanTarget,
         cx: &Context<Self>,
     ) -> Option<ScanPanel> {
         let core = cx.global::<Services>().core().clone();
-        ocr_text::scan_languages(&core, &self.account_id, message_id, attachment_id)
-            .map(|scan| ScanPanel::of(&scan))
+        ocr_text::scan_languages(&core, &self.account_id, target).map(|scan| ScanPanel::of(&scan))
     }
 
     fn scan_panel(&mut self) -> Option<&mut ScanPanel> {
@@ -127,7 +125,7 @@ impl Reader {
         let Some(viewer) = self.viewer.as_ref() else {
             return;
         };
-        let (message, attachment) = (viewer.message_id.clone(), viewer.attachment_id());
+        let target = viewer.scan_target();
         let Some(picked) = viewer.scan.as_ref().map(|p| p.picked.clone()) else {
             return;
         };
@@ -137,7 +135,7 @@ impl Reader {
             let services = cx.global::<Services>();
             let core = services.core().clone();
             let _guard = services.runtime().enter();
-            match ocr_text::narrow(&core, &self.account_id, &message, &attachment, &picked) {
+            match ocr_text::narrow(&core, &self.account_id, &target, &picked) {
                 Ok(true) => Note::Started,
                 Ok(false) => Note::Gone,
                 Err(err) => {

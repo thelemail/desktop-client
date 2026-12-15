@@ -743,6 +743,35 @@ pub struct OcrScan {
     pub langs: Option<String>,
 }
 
+pub fn ocr_target(
+    conn: &Connection,
+    source_id: &str,
+    attachment_id: &str,
+    filename: Option<&str>,
+    nth: i64,
+) -> rusqlite::Result<Option<String>> {
+    let exact: Option<String> = conn
+        .prepare_cached(
+            "SELECT attachment_id FROM search_attachment_queue WHERE source_id = ? AND attachment_id = ?",
+        )?
+        .query_row(params![source_id, attachment_id], |r| r.get(0))
+        .optional()?;
+    if exact.is_some() {
+        return Ok(exact);
+    }
+    let Some(filename) = filename.filter(|f| !f.is_empty()) else {
+        return Ok(None);
+    };
+    conn.prepare_cached(
+        "SELECT q.attachment_id FROM search_attachment_queue q
+         JOIN search_sources s ON s.kind = ? AND s.source_id = q.source_id AND s.content_rev = q.content_rev
+         WHERE q.source_id = ? AND q.attachment_id LIKE 'mime:%' AND q.filename = ?
+         ORDER BY CAST(substr(q.attachment_id, 6) AS INTEGER) LIMIT 1 OFFSET ?",
+    )?
+    .query_row(params![kind::MESSAGE, source_id, filename, nth], |r| r.get(0))
+    .optional()
+}
+
 pub fn ocr_scan(
     conn: &Connection,
     source_id: &str,

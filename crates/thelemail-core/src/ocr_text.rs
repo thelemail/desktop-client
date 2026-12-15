@@ -211,18 +211,38 @@ pub fn partial(core: &Core, account_id: &str) -> i64 {
     with_index(core, account_id, queue::ocr_partial).unwrap_or_default()
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ScanTarget {
+    pub message_id: String,
+    pub attachment_id: String,
+    pub filename: Option<String>,
+    pub nth: i64,
+}
+
+impl ScanTarget {
+    fn resolve(&self, conn: &rusqlite::Connection) -> rusqlite::Result<Option<String>> {
+        queue::ocr_target(
+            conn,
+            &self.message_id,
+            &self.attachment_id,
+            self.filename.as_deref(),
+            self.nth,
+        )
+    }
+}
+
 pub fn scan_languages(
     core: &Core,
     account_id: &str,
-    message_id: &str,
-    attachment_id: &str,
+    target: &ScanTarget,
 ) -> Option<queue::OcrScan> {
     if !enabled(core) {
         return None;
     }
-    let (message, attachment) = (message_id.to_owned(), attachment_id.to_owned());
-    with_index(core, account_id, move |c| {
-        queue::ocr_scan(c, &message, &attachment)
+    let target = target.clone();
+    with_index(core, account_id, move |c| match target.resolve(c)? {
+        Some(id) => queue::ocr_scan(c, &target.message_id, &id),
+        None => Ok(None),
     })
     .ok()
     .flatten()
@@ -231,8 +251,7 @@ pub fn scan_languages(
 pub fn narrow(
     core: &Arc<Core>,
     account_id: &str,
-    message_id: &str,
-    attachment_id: &str,
+    target: &ScanTarget,
     langs: &[&str],
 ) -> Result<bool, String> {
     let picked: Vec<&str> = OCR_LANGS
@@ -244,9 +263,10 @@ pub fn narrow(
         return Err("langs".to_owned());
     }
     let joined = (picked.len() < OCR_LANGS.len()).then(|| picked.join("+"));
-    let (message, attachment) = (message_id.to_owned(), attachment_id.to_owned());
-    let changed = with_index(core, account_id, move |c| {
-        queue::narrow_ocr(c, &message, &attachment, joined.as_deref())
+    let target = target.clone();
+    let changed = with_index(core, account_id, move |c| match target.resolve(c)? {
+        Some(id) => queue::narrow_ocr(c, &target.message_id, &id, joined.as_deref()),
+        None => Ok(false),
     })?;
     if changed {
         kick(core, account_id);

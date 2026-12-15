@@ -307,3 +307,27 @@ fn an_unfinished_scan_keeps_the_claim_open() {
     queue::ocred(&conn, &due, coverage::FAILED, 60).unwrap();
     assert!(!queue::ocr_pending(&conn, M1, 2).unwrap());
 }
+
+#[test]
+fn a_viewed_attachment_finds_its_scan_by_name_when_indexed_from_the_body() {
+    let conn = seeded(&[
+        ("mime:0", "scan.png", "image/png"),
+        ("mime:1", "notes.txt", "text/plain"),
+        ("mime:2", "scan.png", "image/png"),
+    ]);
+    let found = |id: &str, name: Option<&str>, nth: i64| {
+        queue::ocr_target(&conn, M1, id, name, nth).unwrap()
+    };
+    assert_eq!(found("mime:1", None, 0).as_deref(), Some("mime:1"));
+    assert_eq!(
+        found("9b1e0c55-server", Some("scan.png"), 0).as_deref(),
+        Some("mime:0")
+    );
+    assert_eq!(
+        found("9b1e0c56-server", Some("scan.png"), 1).as_deref(),
+        Some("mime:2")
+    );
+    assert_eq!(found("9b1e0c57-server", Some("scan.png"), 2), None);
+    assert_eq!(found("9b1e0c58-server", Some("other.png"), 0), None);
+    assert_eq!(found("9b1e0c59-server", None, 0), None);
+}

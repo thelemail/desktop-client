@@ -129,6 +129,11 @@ fn a_local_document_reads_back_into_a_hydrated_twin() {
         )
         .unwrap();
     assert_eq!(ocr, coverage::PARTIAL);
+    let scan =
+        thelemail_search::attachments::ocr_scan(&conn, "m2", &decoded.ocr_states[0].attachment_id)
+            .unwrap()
+            .expect("hydrated scan");
+    assert_eq!(scan.state, coverage::PARTIAL);
 }
 
 #[test]
