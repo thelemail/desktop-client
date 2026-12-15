@@ -96,10 +96,18 @@ fn a_local_document_reads_back_into_a_hydrated_twin() {
         [coverage::UNSUPPORTED],
     )
     .unwrap();
+    conn.execute(
+        "UPDATE search_attachment_queue SET ocr_state = ?1, ocr_epoch = 1, ocr_pack = 'tessdata_fast-65727574',
+           ocr_confidence = 54, ocr_low = 1, ocr_from = 1, ocr_to = 50 WHERE source_id = 'm1'",
+        [coverage::PARTIAL],
+    )
+    .unwrap();
     let local = artifact::read(&conn, "m1").unwrap().unwrap();
     assert_eq!(local.body, coverage::COMPLETE);
     assert_eq!(local.subject.as_deref(), Some("Harbour survey"));
     assert_eq!(local.attachment_states.len(), 1);
+    assert_eq!(local.ocr_states.len(), 1);
+    assert!(local.ocr_states[0].low);
     let wire = encode(&local);
     let decoded = decode(&wire).unwrap();
     assert_eq!(decoded, local);
@@ -112,6 +120,20 @@ fn a_local_document_reads_back_into_a_hydrated_twin() {
     let twin = artifact::read(&conn, "m2").unwrap().unwrap();
     assert_eq!(encode(&twin), wire);
     assert_eq!(hits(&conn, "dawn"), 2);
+    let ocr: i64 = conn
+        .query_row(
+            "SELECT c.state FROM search_sources s JOIN search_coverage c ON c.source = s.id AND c.dimension = ?1
+             WHERE s.source_id = 'm2'",
+            [dimension::OCR],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(ocr, coverage::PARTIAL);
+    let scan =
+        thelemail_search::attachments::ocr_scan(&conn, "m2", &decoded.ocr_states[0].attachment_id)
+            .unwrap()
+            .expect("hydrated scan");
+    assert_eq!(scan.state, coverage::PARTIAL);
 }
 
 #[test]
@@ -132,6 +154,7 @@ fn a_hydrated_source_is_never_extracted_from_its_body() {
         attachments: Vec::new(),
         parts: Vec::new(),
         attachment_states: Vec::new(),
+        ocr_states: Vec::new(),
         body: coverage::COMPLETE,
         attachment_metadata: None,
     }))

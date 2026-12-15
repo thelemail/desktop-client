@@ -434,6 +434,10 @@ Section Install
   File "/oname=thelemail_trust.dll" "${STAGE}\thelemail_trust.dll"
   File "/oname=onnxruntime.dll" "${STAGE}\onnxruntime.dll"
   File "/oname=thelemail-preview.exe" "${STAGE}\thelemail-preview.exe"
+  File "${STAGE}\ocr\*.dll"
+  SetOutPath "$INSTDIR\tessdata"
+  File "${STAGE}\tessdata\*.traineddata"
+  SetOutPath $INSTDIR
 
   WriteUninstaller "$INSTDIR\uninstall.exe"
 
@@ -511,6 +515,10 @@ Section Uninstall
   Delete "$INSTDIR\thelemail_trust.dll"
   Delete "$INSTDIR\onnxruntime.dll"
   Delete "$INSTDIR\thelemail-preview.exe"
+  Delete "$INSTDIR\thelemail_ocr.dll"
+  Delete "$INSTDIR\tesseract*.dll"
+  Delete "$INSTDIR\leptonica*.dll"
+  RMDir /r "$INSTDIR\tessdata"
 
   Delete "$INSTDIR\uninstall.exe"
 

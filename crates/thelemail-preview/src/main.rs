@@ -1,6 +1,8 @@
 mod alloc;
+mod ocr;
 mod probe;
 mod render;
+mod scan;
 
 use std::io::{self, BufWriter, Write};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, TryRecvError};
@@ -9,7 +11,10 @@ use std::time::Duration;
 
 use hayro::RenderCache;
 use hayro::hayro_interpret::InterpreterSettings;
-use thelemail_preview_proto::{Reply, Request, encode_sizes, read_request, write_frame};
+use thelemail_preview_proto::{
+    MAX_RECOGNIZED, OCR_LANGS, OcrPage, Reply, Request, encode_sizes, ocr_langs, read_request,
+    write_frame,
+};
 
 #[global_allocator]
 static GLOBAL: alloc::Capped = alloc::Capped::new();
@@ -57,11 +62,101 @@ fn extract(out: &mut impl Write, bytes: &[u8], filename: &str, mime: &str) {
     send(out, &Reply::Extracted { bytes: len }, &json);
 }
 
+fn recognized(out: &mut impl Write, page: &OcrPage) -> bool {
+    let mut page = page.clone();
+    if let OcrPage::Page { text, .. } = &mut page
+        && text.len() > MAX_RECOGNIZED / 2
+    {
+        let mut end = MAX_RECOGNIZED / 2;
+        while !text.is_char_boundary(end) {
+            end -= 1;
+        }
+        text.truncate(end);
+    }
+    let Ok(json) = serde_json::to_vec(&page) else {
+        return false;
+    };
+    let Ok(len) = u32::try_from(json.len()) else {
+        return false;
+    };
+    send(out, &Reply::Recognized { bytes: len }, &json)
+}
+
+fn ocr_session(rx: &Receiver<Frame>, out: &mut impl Write, first: Frame) {
+    let mut data: Vec<(&'static str, Vec<u8>)> = Vec::new();
+    let mut frame = first;
+    let (bytes, filename, mime, langs) = loop {
+        match frame {
+            (Request::Tessdata { lang, .. }, bytes) => {
+                let Some(known) = OCR_LANGS.iter().copied().find(|l| *l == lang) else {
+                    return;
+                };
+                if data.iter().any(|(l, _)| *l == known) {
+                    return;
+                }
+                data.push((known, bytes));
+            }
+            (
+                Request::Scan {
+                    filename,
+                    mime,
+                    langs,
+                    ..
+                },
+                bytes,
+            ) => break (bytes, filename, mime, langs),
+            _ => return,
+        }
+        frame = match rx.recv_timeout(IDLE) {
+            Ok(frame) => frame,
+            Err(_) => return,
+        };
+    };
+    let document = match scan::prepare(bytes, &filename, &mime) {
+        scan::Prepared::Ready(document) => document,
+        scan::Prepared::Done(page) => {
+            recognized(out, &page);
+            return;
+        }
+    };
+    let langs = ocr_langs(&langs);
+    let wanted: Vec<(&str, Vec<u8>)> = data
+        .into_iter()
+        .filter(|(l, _)| langs.contains(l))
+        .collect();
+    let engine = (wanted.len() == langs.len())
+        .then(|| ocr::Engine::start(&wanted, &langs.join("+")))
+        .flatten();
+    drop(wanted);
+    let Some(engine) = engine else {
+        send(out, &Reply::OcrUnavailable, &[]);
+        return;
+    };
+    if !send(out, &Reply::Scanning, &[]) {
+        return;
+    }
+    loop {
+        match rx.recv_timeout(IDLE) {
+            Ok((Request::Next { from }, _)) => {
+                let page = scan::next(&engine, &document, from);
+                if !recognized(out, &page) {
+                    return;
+                }
+            }
+            _ => return,
+        }
+    }
+}
+
 fn serve(rx: &Receiver<Frame>, out: &mut impl Write) {
     let bytes = match rx.recv_timeout(IDLE) {
         Ok((Request::Open { .. }, bytes)) => bytes,
         Ok((Request::Extract { filename, mime, .. }, bytes)) => {
             extract(out, &bytes, &filename, &mime);
+            return;
+        }
+        Ok(frame @ (Request::Tessdata { .. } | Request::Scan { .. }, _)) => {
+            ocr_session(rx, out, frame);
             return;
         }
         _ => return,
@@ -132,6 +227,10 @@ fn apply((request, _): Frame, queue: &mut Vec<(u64, u32, f32)>) {
             queue.push((id, page, scale));
         }
         Request::Cancel { id } => queue.retain(|(queued, ..)| *queued != id),
-        Request::Open { .. } | Request::Extract { .. } => {}
+        Request::Open { .. }
+        | Request::Extract { .. }
+        | Request::Tessdata { .. }
+        | Request::Scan { .. }
+        | Request::Next { .. } => {}
     }
 }

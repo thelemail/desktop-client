@@ -144,6 +144,31 @@ fn body(conn: &Connection, source_id: &str) -> Result<Option<(i64, Option<String
     Ok(Some((state.unwrap_or(coverage::PENDING), reason)))
 }
 
+fn ocr_settlement(conn: &Connection, held: &Held) -> Result<Settlement, StoreError> {
+    let Some((body, _)) = body(conn, &held.source_id)? else {
+        return Ok(Settlement::Released);
+    };
+    let key = thelemail_search::types::SourceKey::message(&held.source_id);
+    match thelemail_search::writer::find(conn, &key)? {
+        Some(src) if src.content_rev != held.content_rev => return Ok(Settlement::Released),
+        None => return Ok(Settlement::NeedsBody),
+        _ => {}
+    }
+    if body == coverage::PENDING || body == coverage::PROCESSING {
+        return Ok(Settlement::NeedsBody);
+    }
+    if body != coverage::COMPLETE {
+        return Ok(Settlement::Done);
+    }
+    if thelemail_search::attachments::ocr_pending(conn, &held.source_id, held.content_rev)? {
+        return Ok(Settlement::Uploading);
+    }
+    if share::get(conn, &held.source_id)?.is_some_and(|a| a.state == state::DUE) {
+        return Ok(Settlement::Uploading);
+    }
+    Ok(Settlement::Done)
+}
+
 fn vectors_settlement(conn: &Connection, held: &Held) -> Result<Settlement, StoreError> {
     let live = conn
         .prepare_cached("SELECT 1 FROM messages WHERE id = ?1 AND deleted = 0")?
@@ -181,6 +206,9 @@ fn vectors_settlement(conn: &Connection, held: &Held) -> Result<Settlement, Stor
 pub fn settlement(conn: &Connection, held: &Held) -> Result<Settlement, StoreError> {
     if held.kind == claim::VECTORS {
         return vectors_settlement(conn, held);
+    }
+    if held.kind == claim::OCR {
+        return ocr_settlement(conn, held);
     }
     if held.kind != claim::DOCUMENT {
         return Ok(Settlement::Released);

@@ -9679,6 +9679,7 @@ dependencies = [
  "thelemail-keystore",
  "thelemail-mime",
  "thelemail-preview-host",
+ "thelemail-preview-proto",
  "thelemail-release",
  "thelemail-render",
  "thelemail-search",
@@ -9789,7 +9790,9 @@ name = "thelemail-preview"
 version = "0.25.0"
 dependencies = [
  "hayro",
+ "image",
  "libc",
+ "libloading 0.9.1",
  "serde_json",
  "thelemail-files",
  "thelemail-preview-proto",
@@ -9801,6 +9804,9 @@ name = "thelemail-preview-host"
 version = "0.25.0"
 dependencies = [
  "async-channel",
+ "hex",
+ "serde_json",
+ "sha2 0.10.9",
  "thelemail-preview-proto",
  "windows-sys 0.61.2",
 ]

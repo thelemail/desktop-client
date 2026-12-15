@@ -729,6 +729,7 @@ async fn run(core: &Arc<Core>, account_id: &str, cancel: CancellationToken, wake
             core: core.clone(),
             account_id: account_id.to_owned(),
         };
+        let heavy = core.search().heavy.lock().await;
         let blocked = {
             let (core, cancel) = (core.clone(), cancel.clone());
             tokio::task::spawn_blocking(move || {
@@ -749,6 +750,7 @@ async fn run(core: &Arc<Core>, account_id: &str, cancel: CancellationToken, wake
             })
             .await
         };
+        drop(heavy);
         match blocked {
             Ok(Ok(Pass::Idle)) => {
                 crate::search_share::nudge(core, account_id);

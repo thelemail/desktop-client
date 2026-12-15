@@ -10,11 +10,39 @@ fn tables(conn: &Connection) -> Vec<String> {
         .unwrap()
 }
 
+fn drop_ocr(conn: &Connection) {
+    conn.execute_batch("DROP INDEX search_attachment_queue_ocr_due;")
+        .unwrap();
+    for column in [
+        "ocr_state",
+        "ocr_epoch",
+        "ocr_pack",
+        "ocr_confidence",
+        "ocr_low",
+        "ocr_from",
+        "ocr_to",
+        "ocr_langs",
+        "ocr_attempts",
+        "ocr_next_at",
+        "ocr_lease_until",
+        "ocr_pages",
+        "ocr_slice",
+        "ocr_ms",
+        "ocr_local",
+    ] {
+        conn.execute_batch(&format!(
+            "ALTER TABLE search_attachment_queue DROP COLUMN {column};"
+        ))
+        .unwrap();
+    }
+}
+
 #[test]
 fn an_index_from_before_sharing_gains_the_share_tables_and_keeps_its_rows() {
     let conn = Connection::open_in_memory().unwrap();
     assert_eq!(prepare(&conn).unwrap(), Prepared::Fresh);
     assert!(tables(&conn).contains(&"search_artifacts".to_owned()));
+    drop_ocr(&conn);
     conn.execute_batch(
         "DROP TABLE search_artifacts;
          DROP TABLE search_held_claims;
@@ -49,6 +77,7 @@ fn an_index_from_before_sharing_gains_the_share_tables_and_keeps_its_rows() {
 fn a_shared_index_gains_the_passage_tables_and_semantic_coverage_columns() {
     let conn = Connection::open_in_memory().unwrap();
     prepare(&conn).unwrap();
+    drop_ocr(&conn);
     conn.execute_batch(
         "DROP TABLE search_passages;
          DROP TABLE search_passage_refs;
@@ -82,6 +111,28 @@ fn a_shared_index_gains_the_passage_tables_and_semantic_coverage_columns() {
         )
         .unwrap();
     assert_eq!((failures, reason), (0, None));
+}
+
+#[test]
+fn a_semantic_index_gains_the_ocr_columns_and_keeps_its_queue() {
+    let conn = Connection::open_in_memory().unwrap();
+    prepare(&conn).unwrap();
+    drop_ocr(&conn);
+    conn.execute_batch(
+        "INSERT INTO search_attachment_queue (source_id, attachment_id, content_rev, filename, mime, state, epoch)
+           VALUES ('m1', 'a1', 1, 'scan.pdf', 'application/pdf', 2, 1);
+         PRAGMA user_version = 4;",
+    )
+    .unwrap();
+    assert_eq!(prepare(&conn).unwrap(), Prepared::Current);
+    let (state, ocr): (i64, Option<i64>) = conn
+        .query_row(
+            "SELECT state, ocr_state FROM search_attachment_queue WHERE attachment_id = 'a1'",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!((state, ocr), (2, None));
 }
 
 #[test]

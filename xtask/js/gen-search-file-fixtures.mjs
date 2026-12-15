@@ -27,6 +27,22 @@ setPdfAssets(assets);
 const { docxFiles, odfFiles, pdf, cjkPdf, pptxFiles, xlsxFiles, zip } = await import(core + 'search/extract/files/fixtures.ts');
 
 const enc = (s) => new TextEncoder().encode(s);
+const scan = (name) => new Uint8Array(readFileSync(new URL('search/extract/files/ocr-fixtures/' + name, core)));
+const bmpHeader = (w, h) => {
+	const b = new Uint8Array(26);
+	b.set(enc('BM'));
+	new DataView(b.buffer).setInt32(18, w, true);
+	new DataView(b.buffer).setInt32(22, h, true);
+	return b;
+};
+const pngHeader = (w, h) => {
+	const b = new Uint8Array(24);
+	b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+	b.set(enc('IHDR'), 12);
+	new DataView(b.buffer).setUint32(16, w);
+	new DataView(b.buffer).setUint32(20, h);
+	return b;
+};
 const OLE = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
 
 const docx = (mutate) => {
@@ -90,7 +106,15 @@ const cases = [
 	['pdf page limit', pdf(['one', 'two', 'three']), 'long.pdf', 'application/pdf', { maxPages: 2 }],
 	['pdf broken', enc('%PDF-1.4\ngarbage'), 'broken.pdf', 'application/pdf'],
 	['pdf empty page', pdf(['', 'second']), 'blank.pdf', 'application/pdf'],
-	['pdf after junk', new Uint8Array([...enc('junk\n'), ...pdf(['shifted header'])]), 'junk.pdf', 'application/octet-stream']
+	['pdf after junk', new Uint8Array([...enc('junk\n'), ...pdf(['shifted header'])]), 'junk.pdf', 'application/octet-stream'],
+	['png image', scan('eng.png'), 'scan.png', 'image/png'],
+	['jpeg by name', scan('por.jpg'), 'photo.JPG', 'application/octet-stream'],
+	['webp image', scan('rus.webp'), 'note.webp', 'image/webp'],
+	['gif image', scan('deu.gif'), 'n.gif', 'image/gif'],
+	['bmp header', bmpHeader(3, -2), 'tiny.bmp', 'image/bmp'],
+	['png over the pixel cap', pngHeader(100_000, 7), 'wide.png', 'image/png'],
+	['heic not read', enc('....ftypheic'), 'a.heic', 'image/heic'],
+	['scanned pdf', scan('scan.pdf'), 'scan.pdf', 'application/pdf']
 ];
 
 let cjk = null;

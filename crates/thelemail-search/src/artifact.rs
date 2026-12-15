@@ -2,7 +2,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::attachments::FILE_EXTRACTOR_EPOCH;
+use crate::attachments::{FILE_EXTRACTOR_EPOCH, OCR_EPOCH};
 use crate::types::{Attachment, Part, Participant, coverage, dimension, field, kind};
 
 pub const DOCUMENT_VERSION: i64 = 1;
@@ -13,6 +13,36 @@ const MAX_ITEMS: usize = 100_000;
 const MAX_TEXT: usize = 8 << 20;
 const MAX_ID: usize = 512;
 const MAX_SAFE: i64 = (1 << 53) - 1;
+const MAX_PACK: usize = 64;
+
+pub const SETTLED_OCR: [i64; 3] = [coverage::COMPLETE, coverage::PARTIAL, coverage::FAILED];
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OcrState {
+    pub attachment_id: String,
+    pub state: i64,
+    pub epoch: i64,
+    pub pack: String,
+    pub confidence: i64,
+    pub low: bool,
+    pub from: i64,
+    pub to: i64,
+}
+
+impl OcrState {
+    pub fn pending(attachment_id: String) -> Self {
+        Self {
+            attachment_id,
+            state: coverage::PENDING,
+            epoch: 0,
+            pack: String::new(),
+            confidence: 0,
+            low: false,
+            from: 0,
+            to: 0,
+        }
+    }
+}
 
 const SKIPPED_FIELDS: [i64; 3] = [field::SUBJECT, field::PARTICIPANT, field::ATTACHMENT_NAME];
 const FIELDS: [i64; 5] = [
@@ -52,6 +82,7 @@ pub struct DocumentPayload {
     pub attachments: Vec<Attachment>,
     pub parts: Vec<Part>,
     pub attachment_states: Vec<AttachmentState>,
+    pub ocr_states: Vec<OcrState>,
     pub body: i64,
     pub attachment_metadata: Option<i64>,
 }
@@ -68,6 +99,7 @@ impl std::fmt::Display for DocumentError {
 impl std::error::Error for DocumentError {}
 
 type WirePart<'a> = (i64, &'a str, Option<&'a str>, Option<i64>, Option<&'a str>);
+type WireOcr<'a> = (&'a str, i64, i64, &'a str, i64, u8, i64, i64);
 
 #[derive(Serialize)]
 struct Wire<'a> {
@@ -85,6 +117,7 @@ struct Wire<'a> {
     q: Vec<(&'a str, i64, i64)>,
     b: i64,
     am: Option<i64>,
+    o: Vec<WireOcr<'a>>,
 }
 
 pub fn encode(d: &DocumentPayload) -> Vec<u8> {
@@ -131,6 +164,21 @@ pub fn encode(d: &DocumentPayload) -> Vec<u8> {
             .collect(),
         b: d.body,
         am: d.attachment_metadata,
+        o: d.ocr_states
+            .iter()
+            .map(|o| {
+                (
+                    o.attachment_id.as_str(),
+                    o.state,
+                    o.epoch,
+                    o.pack.as_str(),
+                    o.confidence,
+                    u8::from(o.low),
+                    o.from,
+                    o.to,
+                )
+            })
+            .collect(),
     };
     serde_json::to_vec(&wire).unwrap_or_default()
 }
@@ -309,6 +357,53 @@ pub fn decode(bytes: &[u8]) -> Result<DocumentPayload, DocumentError> {
             epoch: if current { epoch } else { 0 },
         });
     }
+    let mut ocr_seen = std::collections::HashSet::new();
+    let mut ocr_states = Vec::new();
+    let ocr_items: &[Value] = match w.get("o") {
+        None => &[],
+        other => list(other, "ocr states")?,
+    };
+    for o in ocr_items {
+        let t = tuple(o, 8, "ocr state")?;
+        let id = string(t.first(), "ocr state id", MAX_ID)?;
+        if !ids.contains(id.as_str()) || ocr_seen.contains(&id) {
+            return fail("ocr state id");
+        }
+        ocr_seen.insert(id.clone());
+        let state = coverage_of(t.get(1), "ocr state")?;
+        if state != coverage::PENDING && !SETTLED_OCR.contains(&state) {
+            return fail("ocr state");
+        }
+        let epoch = int(t.get(2), "ocr epoch")?;
+        if epoch > OCR_EPOCH {
+            return fail("ocr epoch");
+        }
+        let pack = string(t.get(3), "ocr pack", MAX_PACK)?;
+        let confidence = int_in(t.get(4), "ocr confidence", 0, 100)?;
+        let low = int_in(t.get(5), "ocr low", 0, 1)? == 1;
+        let from = int(t.get(6), "ocr from")?;
+        let to = int(t.get(7), "ocr to")?;
+        if to < from {
+            return fail("ocr range");
+        }
+        if state != coverage::PENDING && (pack.is_empty() || from < 1) {
+            return fail("ocr range");
+        }
+        ocr_states.push(if state == coverage::PENDING || epoch < OCR_EPOCH {
+            OcrState::pending(id)
+        } else {
+            OcrState {
+                attachment_id: id,
+                state,
+                epoch,
+                pack,
+                confidence,
+                low,
+                from,
+                to,
+            }
+        });
+    }
     let body = coverage_of(w.get("b"), "body")?;
     if body != coverage::COMPLETE {
         return fail("body");
@@ -335,6 +430,7 @@ pub fn decode(bytes: &[u8]) -> Result<DocumentPayload, DocumentError> {
         attachments,
         parts,
         attachment_states,
+        ocr_states,
         body,
         attachment_metadata,
     })
@@ -435,6 +531,31 @@ pub fn read(conn: &Connection, source_id: &str) -> rusqlite::Result<Option<Docum
             })
         })?
         .collect::<rusqlite::Result<_>>()?;
+    let ocr_states = conn
+        .prepare_cached(
+            "SELECT attachment_id, ocr_state, ocr_epoch, ocr_pack, ocr_confidence, ocr_low, ocr_from, ocr_to
+             FROM search_attachment_queue
+             WHERE source_id = ? AND content_rev = ? AND ocr_state IS NOT NULL ORDER BY attachment_id",
+        )?
+        .query_map(params![source_id, content_rev], |r| {
+            let id: String = r.get(0)?;
+            let state: i64 = r.get(1)?;
+            let pack: Option<String> = r.get(3)?;
+            Ok(match pack {
+                Some(pack) if SETTLED_OCR.contains(&state) => OcrState {
+                    attachment_id: id,
+                    state,
+                    epoch: r.get(2)?,
+                    pack,
+                    confidence: r.get(4)?,
+                    low: r.get::<_, i64>(5)? != 0,
+                    from: r.get(6)?,
+                    to: r.get(7)?,
+                },
+                _ => OcrState::pending(id),
+            })
+        })?
+        .collect::<rusqlite::Result<_>>()?;
     Ok(Some(DocumentPayload {
         extractor_epoch: EXTRACTOR_EPOCH,
         size,
@@ -447,6 +568,7 @@ pub fn read(conn: &Connection, source_id: &str) -> rusqlite::Result<Option<Docum
         attachments,
         parts,
         attachment_states,
+        ocr_states,
         body,
         attachment_metadata: of(dimension::ATTACHMENT_METADATA),
     }))

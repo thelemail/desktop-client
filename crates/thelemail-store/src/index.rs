@@ -521,6 +521,11 @@ pub fn hydrate(conn: &Connection, id: &str, doc: &DocumentPayload) -> Result<boo
                 )?;
             }
         }
+        for ocr in &doc.ocr_states {
+            if queued.iter().any(|q| q.attachment_id == ocr.attachment_id) {
+                thelemail_search::attachments::adopt_ocr(conn, id, ocr)?;
+            }
+        }
         let mut cov = BTreeMap::new();
         cov.insert(dimension::METADATA, coverage::COMPLETE);
         cov.insert(dimension::BODY, doc.body);
@@ -529,6 +534,11 @@ pub fn hydrate(conn: &Connection, id: &str, doc: &DocumentPayload) -> Result<boo
         }
         if let Some(state) = rollup(&thelemail_search::attachments::states(conn, id, revision)?) {
             cov.insert(dimension::ATTACHMENT_TEXT, state);
+        }
+        if let Some(state) = rollup(&thelemail_search::attachments::ocr_states(
+            conn, id, revision,
+        )?) {
+            cov.insert(dimension::OCR, state);
         }
         let has_attachments = !queued.is_empty() || row.attachment_count > 0;
         let search = SearchDocument {

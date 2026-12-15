@@ -48,6 +48,7 @@ fn dimension_label(dim: i64) -> &'static str {
         dimension::BODY => m::mail_search_dim_body(),
         dimension::ATTACHMENT_METADATA => m::mail_search_dim_attachment_names(),
         dimension::SEMANTIC => m::mail_search_dim_meaning(),
+        dimension::OCR => m::desktop_search_dim_ocr(),
         _ => m::mail_search_dim_attachment_text(),
     }
 }

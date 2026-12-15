@@ -32,6 +32,7 @@ thelemail-embed = { path = "../thelemail-embed" }
 thelemail-i18n = { path = "../thelemail-i18n" }
 thelemail-mime = { path = "../thelemail-mime" }
 thelemail-preview-host = { path = "../thelemail-preview-host" }
+thelemail-preview-proto = { path = "../thelemail-preview-proto" }
 thelemail-release = { path = "../thelemail-release" }
 thelemail-render = { path = "../thelemail-render" }
 thelemail-keystore = { path = "../thelemail-keystore" }

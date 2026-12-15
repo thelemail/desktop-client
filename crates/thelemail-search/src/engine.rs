@@ -135,6 +135,7 @@ pub struct ResultRow {
     pub labels: Vec<String>,
     pub excerpt: Option<Excerpt>,
     pub filename: Option<String>,
+    pub ocr_low: bool,
     pub fields: Vec<i64>,
     pub passage: Option<MatchedPassage>,
     pub channel: Option<Channel>,
@@ -1127,6 +1128,7 @@ pub fn hydrate(
             labels: Vec::new(),
             excerpt: None,
             filename: None,
+            ocr_low: false,
             fields: Vec::new(),
             passage: None,
             channel: None,
@@ -1206,6 +1208,18 @@ pub fn hydrate(
             .optional()?,
         None => None,
     };
+    let ocr_low = match lit.excerpt.as_ref() {
+        Some(e) if e.place.as_deref().is_some_and(|p| p.starts_with("ocr:")) => conn
+            .prepare_cached(
+                "SELECT q.ocr_low FROM search_attachment_queue q
+                 JOIN search_sources s ON s.source_id = q.source_id AND s.content_rev = q.content_rev
+                 WHERE s.id = ? AND q.attachment_id = ?",
+            )?
+            .query_row(params![id, e.attachment_id], |r| r.get::<_, i64>(0))
+            .optional()?
+            .is_some_and(|low| low == 1),
+        _ => false,
+    };
     Ok(ResultRow {
         group,
         subject,
@@ -1219,6 +1233,7 @@ pub fn hydrate(
         labels,
         excerpt: lit.excerpt,
         filename,
+        ocr_low,
         fields: lit.fields,
         passage: None,
         channel: None,

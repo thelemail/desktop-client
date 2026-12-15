@@ -8,6 +8,9 @@ publish = false
 
 [dependencies]
 async-channel.workspace = true
+hex.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
 thelemail-preview-proto = { path = "../thelemail-preview-proto" }
 
 [target."cfg(windows)".dependencies]

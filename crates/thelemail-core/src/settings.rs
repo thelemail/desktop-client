@@ -35,6 +35,8 @@ pub struct AppSettings {
     pub meaning_search: bool,
     #[serde(default = "shown", skip_serializing_if = "is_shown")]
     pub recent_searches: bool,
+    #[serde(default = "shown", skip_serializing_if = "is_shown")]
+    pub scan_text: bool,
 }
 
 impl Default for AppSettings {
@@ -49,6 +51,7 @@ impl Default for AppSettings {
             zoom: None,
             meaning_search: true,
             recent_searches: true,
+            scan_text: true,
         }
     }
 }

@@ -28,6 +28,35 @@ The {word} opens at dawn.\r\n"
     )
 }
 
+fn scan_mime(word: &str) -> String {
+    format!(
+        "From: Mara Calloway <mara@thelemail.test>\r\n\
+To: Ivo Calloway <ivo@thelemail.test>\r\n\
+Subject: Harbour survey\r\n\
+Content-Type: multipart/mixed; boundary=\"b\"\r\n\
+\r\n\
+--b\r\n\
+Content-Type: text/plain\r\n\
+\r\n\
+The {word} opens at dawn.\r\n\
+--b\r\n\
+Content-Type: image/png; name=\"invoice.png\"\r\n\
+Content-Disposition: attachment; filename=\"invoice.png\"\r\n\
+Content-Transfer-Encoding: base64\r\n\
+\r\n\
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGP4DwABAQEAWk1v8QAAAABJRU5ErkJggg==\r\n\
+--b--\r\n"
+    )
+}
+
+fn ocr_claim(id: &str, items: &[(&str, i64)], expires: i64) -> ClaimBatch {
+    let mut batch = claim(id, items, expires);
+    for item in &mut batch.items {
+        item.kind = ArtifactKind::Ocr;
+    }
+    batch
+}
+
 fn bundle(generation_id: &str, epoch: i64) -> Vec<u8> {
     format!(r#"{{"bundleId":"{generation_id}","productKeyEpoch":{epoch}}}"#).into_bytes()
 }
@@ -102,6 +131,8 @@ struct Fake {
     clock: Mutex<i64>,
     model: std::sync::atomic::AtomicBool,
     changed: std::sync::atomic::AtomicUsize,
+    ocr: std::sync::atomic::AtomicBool,
+    ocr_kicks: std::sync::atomic::AtomicUsize,
     _dir: tempfile::TempDir,
 }
 
@@ -129,6 +160,8 @@ impl Fake {
             clock: Mutex::new(NOW),
             model: std::sync::atomic::AtomicBool::new(false),
             changed: std::sync::atomic::AtomicUsize::new(0),
+            ocr: std::sync::atomic::AtomicBool::new(false),
+            ocr_kicks: std::sync::atomic::AtomicUsize::new(0),
             _dir: dir,
         })
     }
@@ -414,7 +447,10 @@ impl Env for Fake {
             let exists = if vectors {
                 s.vectors.contains_key(&item.source_id)
             } else {
-                s.artifacts.contains_key(&item.source_id)
+                s.artifacts.get(&item.source_id).is_some_and(|a| {
+                    a.content_rev == item.content_revision
+                        && a.extraction_rev >= item.extraction_revision
+                })
             };
             let status = if exists {
                 UploadStatus::Exists
@@ -615,6 +651,15 @@ impl Env for Fake {
 
     fn vectors_changed(&self) {
         self.changed
+            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    }
+
+    fn ocr(&self) -> bool {
+        self.ocr.load(std::sync::atomic::Ordering::SeqCst)
+    }
+
+    fn ocr_changed(&self) {
+        self.ocr_kicks
             .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     }
 }
@@ -1208,4 +1253,140 @@ async fn vectors_failures_from_the_server_fail_the_local_source() {
             Some("tooLarge".to_owned())
         )
     );
+}
+
+#[tokio::test]
+async fn an_ocr_claim_with_nothing_to_read_is_reported_done() {
+    let fake = Fake::new();
+    fake.ocr.store(true, std::sync::atomic::Ordering::SeqCst);
+    fake.message(M1, "2026-01-02T00:00:00Z");
+    fake.body(M1, "lighthouse");
+    let rev = fake.with(|c| {
+        thelemail_search::writer::find(c, &thelemail_search::types::SourceKey::message(M1))
+            .unwrap()
+            .unwrap()
+            .content_rev
+    });
+    fake.server()
+        .claims
+        .push_back(ocr_claim("c1", &[(M1, rev)], NOW + 600_000));
+    let mut engine = ready(&fake).await;
+    engine.hydrate().await.unwrap();
+    for _ in 0..3 {
+        engine.round().await.unwrap();
+    }
+    assert!(
+        fake.calls()
+            .contains(&"claim [Document, Ocr] 50".to_owned())
+    );
+    assert_eq!(fake.ocr_kicks.load(std::sync::atomic::Ordering::SeqCst), 1);
+    let s = fake.server();
+    assert_eq!(s.releases.len(), 1);
+    let (claim_id, report) = &s.releases[0];
+    assert_eq!(claim_id, "c1");
+    assert_eq!(report.kind, ArtifactKind::Ocr);
+    assert_eq!(report.outcome, Outcome::Done);
+    drop(s);
+    assert!(fake.with(|c| table::held(c).unwrap()).is_empty());
+}
+
+#[tokio::test]
+async fn an_ocr_claim_waits_for_the_scan_then_reseals_and_reports_done() {
+    let fake = Fake::new();
+    fake.ocr.store(true, std::sync::atomic::Ordering::SeqCst);
+    fake.message(M1, "2026-01-02T00:00:00Z");
+    fake.with(|c| Fake::store_body(c, M1, &scan_mime("lighthouse")));
+    fake.publish(M1, 21, "lighthouse");
+    let mut engine = ready(&fake).await;
+    engine.hydrate().await.unwrap();
+    let due = fake.with(|c| {
+        let due = thelemail_search::attachments::due(c, i64::MAX, 1)
+            .unwrap()
+            .remove(0);
+        thelemail_search::attachments::settle(
+            c,
+            &due,
+            thelemail_search::types::coverage::UNSUPPORTED,
+            None,
+            &[],
+        )
+        .unwrap();
+        thelemail_search::attachments::ocr_candidate(c, M1, &due.attachment_id, due.content_rev)
+            .unwrap();
+        due
+    });
+    fake.server()
+        .claims
+        .push_back(ocr_claim("c1", &[(M1, due.content_rev)], NOW + 600_000));
+    engine.round().await.unwrap();
+    for _ in 0..3 {
+        engine.round().await.unwrap();
+    }
+    assert!(fake.server().releases.is_empty());
+
+    fake.with(|c| {
+        let row = thelemail_search::attachments::ocr_due(c, i64::MAX, 1, true)
+            .unwrap()
+            .remove(0);
+        let step = crate::ocr_text::step_of(thelemail_preview_proto::OcrPage::Page {
+            page: 1,
+            pages: 1,
+            text: "Rechnung Hafengebühr".to_owned(),
+            confidence: 91,
+            reduced: false,
+            image: true,
+        });
+        assert!(crate::ocr_text::apply(c, &row, &step, 40).unwrap());
+    });
+    assert_eq!(fake.hits("Rechnung"), 1);
+    for _ in 0..4 {
+        engine.round().await.unwrap();
+    }
+    let stored = {
+        let s = fake.server();
+        assert_eq!(s.uploads.last().unwrap().source_id, M1);
+        assert_eq!(s.releases.len(), 1);
+        assert_eq!(s.releases[0].1.kind, ArtifactKind::Ocr);
+        assert_eq!(s.releases[0].1.outcome, Outcome::Done);
+        s.artifacts.get(M1).unwrap().clone()
+    };
+    let context = document(
+        M1,
+        stored.content_rev,
+        DOCUMENT_EPOCH,
+        stored.extraction_rev,
+    );
+    let plain = fake
+        .open(Arc::default(), context, stored.bytes)
+        .await
+        .unwrap();
+    let doc = artifact::decode(&plain).unwrap();
+    let ocr = &doc.ocr_states[0];
+    assert_eq!(
+        (ocr.state, ocr.confidence, ocr.low),
+        (thelemail_search::types::coverage::COMPLETE, 91, false)
+    );
+    assert!(
+        doc.parts
+            .iter()
+            .any(|p| p.place.as_deref() == Some("ocr:image"))
+    );
+}
+
+#[tokio::test]
+async fn ocr_failures_from_the_server_never_fail_the_document() {
+    let fake = Fake::new();
+    fake.message(M1, "2026-01-02T00:00:00Z");
+    fake.body(M1, "lighthouse");
+    fake.server().failures.push(ClaimFailure {
+        kind: ArtifactKind::Ocr,
+        source_kind: wire::MESSAGE.to_owned(),
+        source_id: M1.to_owned(),
+        content_revision: 21,
+        reason: "failed".to_owned(),
+    });
+    let mut engine = ready(&fake).await;
+    engine.hydrate().await.unwrap();
+    engine.round().await.unwrap();
+    assert!(fake.row(M1).is_none_or(|a| a.state != table::state::FAILED));
 }

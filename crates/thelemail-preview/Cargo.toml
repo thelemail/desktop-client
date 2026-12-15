@@ -15,6 +15,8 @@ winresource.workspace = true
 
 [dependencies]
 hayro = "0.9"
+image.workspace = true
+libloading = "0.9.1"
 serde_json.workspace = true
 thelemail-files = { path = "../thelemail-files" }
 thelemail-preview-proto = { path = "../thelemail-preview-proto" }

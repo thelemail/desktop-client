@@ -106,6 +106,8 @@ mod win {
 
     struct Owned(HANDLE);
 
+    unsafe impl Send for Owned {}
+
     impl Owned {
         fn take(mut self) -> HANDLE {
             std::mem::replace(&mut self.0, null_mut())
@@ -160,6 +162,32 @@ mod win {
         } else {
             Err(io::Error::from_raw_os_error(hr))
         }
+    }
+
+    fn ocr_library(name: &str) -> bool {
+        let name = name.to_ascii_lowercase();
+        name.ends_with(".dll")
+            && (name == "thelemail_ocr.dll"
+                || name.starts_with("tesseract")
+                || name.starts_with("leptonica"))
+    }
+
+    fn grant_all(path: &Path) -> bool {
+        if grant_packages(path).is_err() {
+            return false;
+        }
+        let Some(dir) = path.parent() else {
+            return true;
+        };
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            return true;
+        };
+        for entry in entries.flatten() {
+            if entry.file_name().to_str().is_some_and(ocr_library) {
+                let _ = grant_packages(&entry.path());
+            }
+        }
+        true
     }
 
     fn grant_packages(path: &Path) -> io::Result<()> {
@@ -341,7 +369,7 @@ mod win {
     static GRANTED: OnceLock<bool> = OnceLock::new();
 
     pub fn launch(path: &Path) -> io::Result<Launched> {
-        if !*GRANTED.get_or_init(|| grant_packages(path).is_ok()) {
+        if !*GRANTED.get_or_init(|| grant_all(path)) {
             return Err(io::ErrorKind::PermissionDenied.into());
         }
         let sid = container_sid()?;

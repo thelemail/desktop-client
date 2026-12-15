@@ -193,8 +193,28 @@ CREATE TABLE search_vector_log (
 );
 ";
 
-pub const SCHEMA_VERSION: i64 = 4;
+const OCR: &str = "
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_state INTEGER;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_epoch INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_pack TEXT;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_confidence INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_low INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_from INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_to INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_langs TEXT;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_attempts INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_next_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_lease_until INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_pages INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_slice INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_ms INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_local INTEGER NOT NULL DEFAULT 0;
+CREATE INDEX search_attachment_queue_ocr_due ON search_attachment_queue (ocr_state, ocr_next_at);
+";
+
+pub const SCHEMA_VERSION: i64 = 5;
 const SHARED_SINCE: i64 = 3;
+const SEMANTIC_SINCE: i64 = 4;
 
 pub fn home(conn: &Connection) -> rusqlite::Result<&'static str> {
     let attached: bool = conn.query_row(
@@ -227,6 +247,7 @@ pub fn prepare(conn: &Connection) -> rusqlite::Result<Prepared> {
         tx.execute_batch(SCHEMA)?;
         tx.execute_batch(SHARE)?;
         tx.execute_batch(SEMANTIC)?;
+        tx.execute_batch(OCR)?;
         tx.execute_batch("CREATE TABLE search_meta (key TEXT PRIMARY KEY, value INTEGER NOT NULL) WITHOUT ROWID;")?;
         tx.execute(
             "INSERT INTO search_meta (key, value) VALUES ('analyzer_version', ?1)",
@@ -256,7 +277,10 @@ pub fn prepare(conn: &Connection) -> rusqlite::Result<Prepared> {
     if version < SHARED_SINCE {
         tx.execute_batch(SHARE)?;
     }
-    tx.execute_batch(SEMANTIC)?;
+    if version < SEMANTIC_SINCE {
+        tx.execute_batch(SEMANTIC)?;
+    }
+    tx.execute_batch(OCR)?;
     tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     tx.commit()?;
     Ok(Prepared::Current)
