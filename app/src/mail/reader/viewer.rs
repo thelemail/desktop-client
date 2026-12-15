@@ -25,6 +25,7 @@ use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
 use super::Reader;
 use super::attachments::{self, Listing, RowState, kind_colors, kind_icon, size_text};
 use super::pdf_view::{self, PdfDoc, RAIL};
+use super::scan_langs::{self, ScanPanel};
 
 const STEPS: [f32; 9] = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0];
 const WIDTH: f32 = 960.0;
@@ -57,18 +58,23 @@ pub enum Content {
 }
 
 pub struct Viewer {
-    message_id: String,
+    pub(super) message_id: String,
     items: Vec<Item>,
     index: usize,
     zoom: Zoom,
     content: Content,
     focus: FocusHandle,
     attempt: u64,
+    pub(super) scan: Option<ScanPanel>,
 }
 
 impl Viewer {
     fn item(&self) -> &Item {
         &self.items[self.index.min(self.items.len() - 1)]
+    }
+
+    pub(super) fn attachment_id(&self) -> String {
+        self.item().id.clone()
     }
 
     fn name(&self) -> String {
@@ -162,6 +168,7 @@ impl Reader {
             content: Content::Loading,
             focus: cx.focus_handle(),
             attempt: 0,
+            scan: None,
         });
         self.load_viewer(window, cx);
         cx.notify();
@@ -299,6 +306,10 @@ impl Reader {
         let item = viewer.item().clone();
         let (message, attempt, wanted) =
             (viewer.message_id.clone(), viewer.attempt, item.id.clone());
+        let scan = self.scan_panel_for(&message, &wanted, cx);
+        if let Some(viewer) = self.viewer.as_mut() {
+            viewer.scan = scan;
+        }
         self.set_content(Content::Loading);
         let header = item.header.clone();
         let preview = header
@@ -701,6 +712,9 @@ pub fn render(
                 )
                 .on_click(listen(|r, w, cx| r.step_viewer(1, w, cx))),
             )
+        })
+        .when_some(viewer.scan.as_ref(), |el, panel| {
+            el.child(scan_langs::control(panel, &key, theme, this.clone()))
         })
         .child(
             button(

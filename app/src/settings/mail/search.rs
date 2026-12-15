@@ -51,6 +51,8 @@ fn retryable(status: ModelStatus) -> bool {
 pub struct Search {
     account_id: String,
     status: ModelStatus,
+    partial: i64,
+    continued: bool,
     _watch: Task<()>,
     _events: gpui_kit::Subscription,
 }
@@ -88,9 +90,12 @@ impl Search {
                 cx.notify();
             }
         });
+        let partial = thelemail_core::ocr_text::partial(&core, &account_id);
         Self {
             account_id,
             status,
+            partial,
+            continued: false,
             _watch: watch,
             _events: events,
         }
@@ -102,6 +107,27 @@ impl Search {
         let _guard = services.runtime().enter();
         semantic::set_enabled(&core, on);
         self.status = core.search().semantic().status();
+        cx.notify();
+    }
+
+    fn set_scans(&mut self, on: bool, cx: &mut Context<Self>) {
+        let services = cx.global::<Services>();
+        let core = services.core().clone();
+        let _guard = services.runtime().enter();
+        thelemail_core::ocr_text::set_enabled(&core, on);
+        self.partial = thelemail_core::ocr_text::partial(&core, &self.account_id);
+        cx.notify();
+    }
+
+    fn continue_scans(&mut self, cx: &mut Context<Self>) {
+        let services = cx.global::<Services>();
+        let core = services.core().clone();
+        let _guard = services.runtime().enter();
+        match thelemail_core::ocr_text::continue_partial(&core, &self.account_id) {
+            Ok(_) => self.continued = true,
+            Err(err) => tracing::warn!("search: continuing long scans failed: {err}"),
+        }
+        self.partial = thelemail_core::ocr_text::partial(&core, &self.account_id);
         cx.notify();
     }
 
@@ -180,6 +206,49 @@ impl Render for Search {
                 )
             })
             .theme(theme);
+        let scans = current.scan_text;
+        let scans_toggle = this.clone();
+        let scans_row = SettingsRow::new("search-scans-row")
+            .title(m::desktop_search_ocr())
+            .description(if scans {
+                m::desktop_search_ocr_on_desc()
+            } else {
+                m::desktop_search_ocr_off_desc()
+            })
+            .control(
+                Switch::new("search-scans-switch")
+                    .checked(scans)
+                    .accessibility_label(m::desktop_search_ocr())
+                    .theme(theme)
+                    .on_change(move |on, _, cx| {
+                        scans_toggle
+                            .update(cx, |this, cx| this.set_scans(on, cx))
+                            .ok();
+                    }),
+            )
+            .theme(theme);
+        let resume = this.clone();
+        let continue_row = (scans && (self.partial > 0 || self.continued)).then(|| {
+            SettingsRow::new("search-scans-continue-row")
+                .title(m::desktop_search_ocr_continue())
+                .description(if self.continued && self.partial == 0 {
+                    m::desktop_search_ocr_continue_started().to_owned()
+                } else {
+                    m::desktop_search_ocr_continue_desc(self.partial)
+                })
+                .when(self.partial > 0, |row| {
+                    row.control(
+                        Button::new("search-scans-continue")
+                            .size(Size::Sm)
+                            .label(m::desktop_search_ocr_continue_action())
+                            .theme(theme)
+                            .on_click(move |_, _, cx| {
+                                resume.update(cx, |this, cx| this.continue_scans(cx)).ok();
+                            }),
+                    )
+                })
+                .theme(theme)
+        });
         let history_row = SettingsRow::new("search-history-row")
             .title(m::settings_search_history())
             .description(m::settings_search_history_desc())
@@ -202,6 +271,8 @@ impl Render for Search {
                     .title(m::settings_search_device_title())
                     .theme(theme)
                     .child(meaning_row)
+                    .child(scans_row)
+                    .children(continue_row)
                     .into_any_element(),
                 SettingsCard::new("search-history-card")
                     .title(m::settings_search_history_title())

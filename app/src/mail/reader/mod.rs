@@ -8,6 +8,7 @@ mod pdf_view;
 mod picker;
 mod print;
 mod reply;
+mod scan_langs;
 pub(crate) mod snooze;
 mod surface;
 mod toolbar;

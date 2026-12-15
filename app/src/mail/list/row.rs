@@ -355,8 +355,9 @@ fn hit_view(row: &MailRow, hit: &thelemail_core::search::RowMatch) -> HitView {
         .excerpt
         .as_ref()
         .is_some_and(|e| e.field == Some(thelemail_search::types::field::QUOTED));
+    let place = hit.excerpt.as_ref().and_then(|e| e.place.as_deref());
     let matched_in = match &hit.filename {
-        Some(name) => Some(m::mail_search_in_attachment(name)),
+        Some(name) => Some(attachment_place(name, place, hit.ocr_low)),
         None => quoted.then(|| m::mail_search_in_quoted().to_owned()),
     };
     let hits = match hit.channel {
@@ -930,6 +931,19 @@ fn qa_icon(action: QuickAction) -> &'static str {
         QuickAction::Spam => "qa-spam-icon",
         QuickAction::Trash => "qa-trash-icon",
         QuickAction::Delete => "qa-delete-icon",
+    }
+}
+
+pub(crate) fn attachment_place(name: &str, place: Option<&str>, low: bool) -> String {
+    let page = place
+        .and_then(|p| p.strip_prefix("ocr:page:"))
+        .and_then(|n| n.parse::<u32>().ok());
+    match (page, place) {
+        (Some(page), _) if low => m::desktop_search_in_scan_page_unsure(name, page),
+        (Some(page), _) => m::desktop_search_in_scan_page(name, page),
+        (None, Some("ocr:image")) if low => m::desktop_search_in_image_unsure(name),
+        (None, Some("ocr:image")) => m::desktop_search_in_image(name),
+        _ => m::mail_search_in_attachment(name),
     }
 }
 
