@@ -116,13 +116,16 @@ pub(crate) fn extract(bytes: &[u8], sink: &mut Sink) -> Step {
     }
     let pages = total.min(sink.limits.max_pages);
     let cache = InterpreterCache::new();
+    let mut poor = false;
     for index in 0..pages {
         let text = catch_unwind(AssertUnwindSafe(|| page_text(&pdf, index, &cache)))
             .ok()
             .flatten()
             .ok_or(Stop(State::Malformed))?;
+        poor = poor || crate::scan::poor_text_layer(&text);
         sink.add(&format!("page:{}", index + 1), &text)?;
     }
+    sink.ocr = poor;
     if total > pages {
         return Err(Stop(State::Partial));
     }

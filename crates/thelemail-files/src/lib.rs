@@ -4,6 +4,7 @@ pub mod js;
 mod odf;
 mod ooxml;
 mod pdf;
+pub mod scan;
 mod text;
 mod xml;
 mod zip;
@@ -72,6 +73,8 @@ pub struct FileText {
     pub state: State,
     pub parts: Vec<Part>,
     pub warnings: u32,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ocr: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -83,6 +86,7 @@ pub(crate) struct Sink {
     pub limits: Limits,
     pub parts: Vec<Part>,
     pub warnings: u32,
+    pub ocr: bool,
     size: usize,
 }
 
@@ -129,6 +133,7 @@ impl Sink {
             limits,
             parts: Vec::new(),
             warnings: 0,
+            ocr: false,
             size: 0,
         }
     }
@@ -166,6 +171,7 @@ impl Sink {
             state,
             parts: self.parts,
             warnings: self.warnings,
+            ocr: self.ocr,
         }
     }
 }
@@ -283,6 +289,8 @@ fn dispatch(bytes: &[u8], filename: &str, mime: &str, sink: &mut Sink) -> Step {
     if TEXT_MIME.is_match(kind) || TEXT_EXT.contains(&ext.as_str()) {
         return text::extract_plain(bytes, charset.as_deref(), sink);
     }
+    sink.ocr = scan::source(filename, kind, false) == Some(scan::Source::Image)
+        && scan::image_size(bytes).is_some();
     Err(Stop(State::Unsupported))
 }
 
