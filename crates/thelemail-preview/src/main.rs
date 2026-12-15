@@ -132,6 +132,10 @@ fn apply((request, _): Frame, queue: &mut Vec<(u64, u32, f32)>) {
             queue.push((id, page, scale));
         }
         Request::Cancel { id } => queue.retain(|(queued, ..)| *queued != id),
-        Request::Open { .. } | Request::Extract { .. } => {}
+        Request::Open { .. }
+        | Request::Extract { .. }
+        | Request::Tessdata { .. }
+        | Request::Scan { .. }
+        | Request::Next { .. } => {}
     }
 }

@@ -13,6 +13,9 @@ pub const MAX_SIZES: usize = MAX_PAGES * 8;
 pub const MAX_EXTRACTED: usize = 64 * 1024 * 1024;
 pub const MAX_NAME: usize = 256;
 pub const MAX_MIME: usize = 128;
+pub const MAX_TESSDATA: usize = 16 * 1024 * 1024;
+pub const MAX_LANGS: usize = 32;
+pub const MAX_RECOGNIZED: usize = 4 * 1024 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
@@ -33,6 +36,19 @@ pub enum Request {
     Cancel {
         id: u64,
     },
+    Tessdata {
+        lang: String,
+        bytes: u32,
+    },
+    Scan {
+        bytes: u32,
+        filename: String,
+        mime: String,
+        langs: String,
+    },
+    Next {
+        from: u32,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -45,14 +61,38 @@ pub enum Reply {
     Page { id: u64, width: u32, height: u32 },
     PageFailed { id: u64 },
     Extracted { bytes: u32 },
+    Scanning,
+    Recognized { bytes: u32 },
+    OcrUnavailable,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "state", rename_all = "snake_case", deny_unknown_fields)]
+pub enum OcrPage {
+    Page {
+        page: u32,
+        pages: u32,
+        text: String,
+        confidence: u32,
+        reduced: bool,
+        image: bool,
+    },
+    Done {
+        pages: u32,
+    },
+    Limit,
+    Malformed,
+    PasswordRequired,
+    Unsupported,
 }
 
 impl Request {
     pub fn max_payload(&self) -> usize {
         match self {
-            Request::Open { bytes } | Request::Extract { bytes, .. } => {
-                (*bytes as usize).min(MAX_INPUT)
-            }
+            Request::Open { bytes }
+            | Request::Extract { bytes, .. }
+            | Request::Scan { bytes, .. } => (*bytes as usize).min(MAX_INPUT),
+            Request::Tessdata { bytes, .. } => (*bytes as usize).min(MAX_TESSDATA),
             _ => 0,
         }
     }
@@ -72,6 +112,10 @@ impl Reply {
             Reply::Extracted { bytes } => {
                 let bytes = *bytes as usize;
                 (bytes <= MAX_EXTRACTED).then_some(bytes)
+            }
+            Reply::Recognized { bytes } => {
+                let bytes = *bytes as usize;
+                (bytes <= MAX_RECOGNIZED).then_some(bytes)
             }
             _ => Some(0),
         }
@@ -222,6 +266,71 @@ mod tests {
         let mut buf = Vec::new();
         write_frame(&mut buf, &req, payload).unwrap();
         read_request(&mut buf.as_slice()).unwrap().unwrap()
+    }
+
+    #[test]
+    fn scan_requests_round_trip() {
+        let tessdata = Request::Tessdata {
+            lang: "eng".into(),
+            bytes: 3,
+        };
+        assert_eq!(
+            roundtrip_request(tessdata.clone(), b"abc"),
+            (tessdata, b"abc".to_vec())
+        );
+        let scan = Request::Scan {
+            bytes: 4,
+            filename: "scan.pdf".into(),
+            mime: "application/pdf".into(),
+            langs: "eng+deu".into(),
+        };
+        assert_eq!(
+            roundtrip_request(scan.clone(), b"%PDF"),
+            (scan, b"%PDF".to_vec())
+        );
+        let next = Request::Next { from: 3 };
+        assert_eq!(roundtrip_request(next.clone(), &[]), (next, Vec::new()));
+    }
+
+    #[test]
+    fn tessdata_and_recognized_payloads_are_capped() {
+        let mut buf = Vec::new();
+        let head = serde_json::to_vec(&Request::Tessdata {
+            lang: "eng".into(),
+            bytes: u32::MAX,
+        })
+        .unwrap();
+        buf.extend_from_slice(&(head.len() as u32).to_le_bytes());
+        buf.extend_from_slice(&head);
+        buf.extend_from_slice(&((MAX_TESSDATA + 1) as u32).to_le_bytes());
+        assert!(read_request(&mut buf.as_slice()).is_err());
+        assert_eq!(
+            Reply::Recognized {
+                bytes: (MAX_RECOGNIZED + 1) as u32
+            }
+            .expected_payload(),
+            None
+        );
+    }
+
+    #[test]
+    fn ocr_pages_use_the_web_shape() {
+        let page = OcrPage::Page {
+            page: 2,
+            pages: 3,
+            text: "Rechnung".into(),
+            confidence: 91,
+            reduced: false,
+            image: false,
+        };
+        assert_eq!(
+            serde_json::to_string(&page).unwrap(),
+            r#"{"state":"page","page":2,"pages":3,"text":"Rechnung","confidence":91,"reduced":false,"image":false}"#
+        );
+        assert_eq!(
+            serde_json::from_str::<OcrPage>(r#"{"state":"password_required"}"#).unwrap(),
+            OcrPage::PasswordRequired
+        );
     }
 
     #[test]
