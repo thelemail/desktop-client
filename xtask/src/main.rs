@@ -4,6 +4,7 @@ mod css;
 mod i18n;
 mod installer;
 mod onnxruntime;
+mod tesseract;
 mod tokens;
 
 use std::io::Write;
@@ -27,11 +28,13 @@ fn main() -> ExitCode {
         ["app", flags @ ..] => run_app(flags),
         ["installer"] => run_installer(bundle::Profile::Debug),
         ["installer", "--release"] => run_installer(bundle::Profile::Release),
+        ["tesseract"] => run_tesseract(bundle::Profile::Debug),
+        ["tesseract", "--release"] => run_tesseract(bundle::Profile::Release),
         ["preview"] => run_preview(false, None),
         ["preview", "--release"] => run_preview(true, None),
         ["preview", "--release", "--identity", identity] => run_preview(true, Some(identity)),
         _ => Err(
-            "usage: cargo xtask <tokens|i18n> [--check] | app [--release | --profiling] [--universal] [--signed] | installer [--release] | preview [--release [--identity ID]]"
+            "usage: cargo xtask <tokens|i18n> [--check] | app [--release | --profiling] [--universal] [--signed] | installer [--release] | tesseract [--release] | preview [--release [--identity ID]]"
                 .to_string(),
         ),
     };
@@ -171,6 +174,19 @@ fn run_i18n(check: bool) -> Result<(), String> {
             unused.join(", ")
         ));
     }
+    Ok(())
+}
+
+fn target_dir(root: &Path) -> PathBuf {
+    std::env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("target"))
+}
+
+fn run_tesseract(profile: bundle::Profile) -> Result<(), String> {
+    let root = root();
+    let dest = tesseract::install_dev(&root, &target_dir(&root), profile.dir())?;
+    println!("{}", dest.display());
     Ok(())
 }
 
