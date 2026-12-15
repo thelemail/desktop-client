@@ -92,6 +92,12 @@ jobs:
         if: github.event_name != 'pull_request'
         run: cargo xtask app --universal
 
+      - run: cargo xtask tesseract
+
+      - run: cargo test -p thelemail-preview --test ocr
+        env:
+          THELEMAIL_OCR: require
+
   windows:
     if: github.event_name != 'pull_request'
     runs-on: windows-2025
@@ -164,6 +170,12 @@ jobs:
       - uses: ./.github/actions/nsis
 
       - run: cargo xtask installer
+
+      - run: cargo xtask tesseract
+
+      - run: cargo test -p thelemail-preview --test ocr
+        env:
+          THELEMAIL_OCR: require
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
