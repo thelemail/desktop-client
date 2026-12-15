@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4069;
+pub const KEY_COUNT: usize = 4089;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11874,6 +11874,78 @@ pub fn desktop_report_headers_detail_sender(sender: impl std::fmt::Display) -> S
         ),
     }
 }
+pub fn desktop_scan_languages() -> &'static str {
+    match locale() {
+        Locale::En => "Scan languages",
+        Locale::De => "Sprachen des Scans",
+        Locale::Fr => "Langues du scan",
+        Locale::Pt => "Idiomas da digitalização",
+    }
+}
+pub fn desktop_scan_languages_action() -> &'static str {
+    match locale() {
+        Locale::En => "Read again",
+        Locale::De => "Erneut lesen",
+        Locale::Fr => "Relire",
+        Locale::Pt => "Ler novamente",
+    }
+}
+pub fn desktop_scan_languages_desc() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Read the text again using only the languages you pick. This happens on this computer."
+        }
+        Locale::De => {
+            "Liest den Text erneut, nur mit den gewählten Sprachen. Das geschieht auf diesem Computer."
+        }
+        Locale::Fr => {
+            "Relire le texte avec seulement les langues choisies. Cela se fait sur cet ordinateur."
+        }
+        Locale::Pt => {
+            "Volte a ler o texto apenas com os idiomas escolhidos. Isto acontece neste computador."
+        }
+    }
+}
+pub fn desktop_scan_languages_failed() -> &'static str {
+    match locale() {
+        Locale::En => "Could not start. Try again.",
+        Locale::De => "Konnte nicht gestartet werden. Versuchen Sie es erneut.",
+        Locale::Fr => "Impossible de démarrer. Réessayez.",
+        Locale::Pt => "Não foi possível iniciar. Tente novamente.",
+    }
+}
+pub fn desktop_scan_languages_gone() -> &'static str {
+    match locale() {
+        Locale::En => "This attachment is not in search on this computer yet.",
+        Locale::De => "Dieser Anhang ist auf diesem Computer noch nicht in der Suche.",
+        Locale::Fr => "Cette pièce jointe n'est pas encore dans la recherche sur cet ordinateur.",
+        Locale::Pt => "Este anexo ainda não está na pesquisa neste computador.",
+    }
+}
+pub fn desktop_scan_languages_pick() -> &'static str {
+    match locale() {
+        Locale::En => "Pick at least one language.",
+        Locale::De => "Wählen Sie mindestens eine Sprache.",
+        Locale::Fr => "Choisissez au moins une langue.",
+        Locale::Pt => "Escolha pelo menos um idioma.",
+    }
+}
+pub fn desktop_scan_languages_started() -> &'static str {
+    match locale() {
+        Locale::En => "Reading again. Search updates when it finishes.",
+        Locale::De => "Wird erneut gelesen. Die Suche wird danach aktualisiert.",
+        Locale::Fr => "Relecture en cours. La recherche sera mise à jour ensuite.",
+        Locale::Pt => "A ler novamente. A pesquisa é atualizada quando terminar.",
+    }
+}
+pub fn desktop_scan_languages_title() -> &'static str {
+    match locale() {
+        Locale::En => "Languages in this scan",
+        Locale::De => "Sprachen in diesem Scan",
+        Locale::Fr => "Langues de ce scan",
+        Locale::Pt => "Idiomas nesta digitalização",
+    }
+}
 pub fn desktop_search_desc() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11888,6 +11960,59 @@ pub fn desktop_search_desc() -> &'static str {
         Locale::Pt => {
             "A pesquisa é feita neste computador. O que pesquisa nunca é enviado para a Thelemail."
         }
+    }
+}
+pub fn desktop_search_dim_ocr() -> &'static str {
+    match locale() {
+        Locale::En => "Text in images and scans",
+        Locale::De => "Text in Bildern und Scans",
+        Locale::Fr => "Texte des images et des scans",
+        Locale::Pt => "Texto em imagens e digitalizações",
+    }
+}
+pub fn desktop_search_in_image(name: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
+    match locale() {
+        Locale::En => fill("Read from {name}", args),
+        Locale::De => fill("Gelesen aus {name}", args),
+        Locale::Fr => fill("Lu dans {name}", args),
+        Locale::Pt => fill("Lido em {name}", args),
+    }
+}
+pub fn desktop_search_in_image_unsure(name: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
+    match locale() {
+        Locale::En => fill("Read from {name}, may be inaccurate", args),
+        Locale::De => fill("Gelesen aus {name}, möglicherweise ungenau", args),
+        Locale::Fr => fill("Lu dans {name}, peut être inexact", args),
+        Locale::Pt => fill("Lido em {name}, pode ser impreciso", args),
+    }
+}
+pub fn desktop_search_in_scan_page(
+    name: impl std::fmt::Display,
+    page: impl std::fmt::Display,
+) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name), ("page", &page)];
+    match locale() {
+        Locale::En => fill("Read from {name}, page {page}", args),
+        Locale::De => fill("Gelesen aus {name}, Seite {page}", args),
+        Locale::Fr => fill("Lu dans {name}, page {page}", args),
+        Locale::Pt => fill("Lido em {name}, página {page}", args),
+    }
+}
+pub fn desktop_search_in_scan_page_unsure(
+    name: impl std::fmt::Display,
+    page: impl std::fmt::Display,
+) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name), ("page", &page)];
+    match locale() {
+        Locale::En => fill("Read from {name}, page {page}, may be inaccurate", args),
+        Locale::De => fill(
+            "Gelesen aus {name}, Seite {page}, möglicherweise ungenau",
+            args,
+        ),
+        Locale::Fr => fill("Lu dans {name}, page {page}, peut être inexact", args),
+        Locale::Pt => fill("Lido em {name}, página {page}, pode ser impreciso", args),
     }
 }
 pub fn desktop_search_meaning_ready(size: impl std::fmt::Display) -> String {
@@ -11922,6 +12047,91 @@ pub fn desktop_search_meaning_unsupported() -> &'static str {
         }
         Locale::Pt => {
             "Este computador não consegue fazer a pesquisa por significado. A pesquisa por palavras continua a funcionar."
+        }
+    }
+}
+pub fn desktop_search_ocr() -> &'static str {
+    match locale() {
+        Locale::En => "Read text in images and scans",
+        Locale::De => "Text in Bildern und Scans lesen",
+        Locale::Fr => "Lire le texte des images et des scans",
+        Locale::Pt => "Ler texto em imagens e digitalizações",
+    }
+}
+pub fn desktop_search_ocr_continue() -> &'static str {
+    match locale() {
+        Locale::En => "Continue indexing",
+        Locale::De => "Indexierung fortsetzen",
+        Locale::Fr => "Poursuivre l'indexation",
+        Locale::Pt => "Continuar a indexação",
+    }
+}
+pub fn desktop_search_ocr_continue_action() -> &'static str {
+    match locale() {
+        Locale::En => "Continue",
+        Locale::De => "Fortsetzen",
+        Locale::Fr => "Poursuivre",
+        Locale::Pt => "Continuar",
+    }
+}
+pub fn desktop_search_ocr_continue_desc(count: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
+    match locale() {
+        Locale::En => fill(
+            "{count} long scans stopped at the automatic limit of 50 pages or one minute.",
+            args,
+        ),
+        Locale::De => fill(
+            "{count} lange Scans wurden an der automatischen Grenze von 50 Seiten oder einer Minute angehalten.",
+            args,
+        ),
+        Locale::Fr => fill(
+            "{count} longs scans se sont arrêtés à la limite automatique de 50 pages ou d'une minute.",
+            args,
+        ),
+        Locale::Pt => fill(
+            "{count} digitalizações longas pararam no limite automático de 50 páginas ou um minuto.",
+            args,
+        ),
+    }
+}
+pub fn desktop_search_ocr_continue_started() -> &'static str {
+    match locale() {
+        Locale::En => "Reading the remaining pages.",
+        Locale::De => "Die restlichen Seiten werden gelesen.",
+        Locale::Fr => "Lecture des pages restantes.",
+        Locale::Pt => "A ler as páginas restantes.",
+    }
+}
+pub fn desktop_search_ocr_off_desc() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Also find words in scanned PDFs and photos of documents. Reading happens on this computer, one scan at a time."
+        }
+        Locale::De => {
+            "Findet auch Wörter in gescannten PDFs und Fotos von Dokumenten. Gelesen wird auf diesem Computer, ein Scan nach dem anderen."
+        }
+        Locale::Fr => {
+            "Retrouvez aussi les mots des PDF scannés et des photos de documents. La lecture se fait sur cet ordinateur, un scan à la fois."
+        }
+        Locale::Pt => {
+            "Encontre também palavras em PDF digitalizados e fotografias de documentos. A leitura é feita neste computador, uma digitalização de cada vez."
+        }
+    }
+}
+pub fn desktop_search_ocr_on_desc() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Scans and photos are read on this computer. Your other devices get the text without reading them again."
+        }
+        Locale::De => {
+            "Scans und Fotos werden auf diesem Computer gelesen. Ihre anderen Geräte erhalten den Text, ohne sie erneut zu lesen."
+        }
+        Locale::Fr => {
+            "Les scans et les photos sont lus sur cet ordinateur. Vos autres appareils reçoivent le texte sans les relire."
+        }
+        Locale::Pt => {
+            "As digitalizações e fotografias são lidas neste computador. Os seus outros dispositivos recebem o texto sem as voltar a ler."
         }
     }
 }
