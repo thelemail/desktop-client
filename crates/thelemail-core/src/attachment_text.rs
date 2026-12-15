@@ -28,7 +28,7 @@ fn now() -> i64 {
 }
 
 enum Outcome {
-    Settled(i64, Option<&'static str>, Vec<(String, String)>),
+    Settled(i64, Option<&'static str>, Vec<(String, String)>, bool),
     Strike(&'static str),
     Timeout,
     Refund(i64, &'static str),
@@ -93,6 +93,7 @@ pub fn kick(core: &Arc<Core>, account_id: &str) {
             .lock()
             .expect("extracting")
             .remove(&account);
+        crate::ocr_text::kick(&core, &account);
         crate::semantic::kick(&core, &account);
     });
 }
@@ -169,7 +170,13 @@ async fn run(core: &Arc<Core>, account_id: &str) {
 
 fn settle(conn: &rusqlite::Connection, due: &Due, outcome: Outcome) -> rusqlite::Result<()> {
     match outcome {
-        Outcome::Settled(state, reason, parts) => queue::settle(conn, due, state, reason, &parts),
+        Outcome::Settled(state, reason, parts, ocr) => {
+            queue::settle(conn, due, state, reason, &parts)?;
+            if ocr {
+                queue::ocr_candidate(conn, &due.source_id, &due.attachment_id, due.content_rev)?;
+            }
+            Ok(())
+        }
         Outcome::Strike(reason) => {
             queue::strike(conn, due, 0, reason, coverage::FAILED).map(|_| ())
         }
@@ -201,6 +208,7 @@ async fn work(core: &Arc<Core>, account_id: &str, due: &Due) -> Outcome {
                     state,
                     reason,
                     text.parts.into_iter().map(|p| (p.place, p.text)).collect(),
+                    text.ocr,
                 )
             }
             Err(_) => Outcome::Strike("reply"),
@@ -258,6 +266,7 @@ async fn bytes(core: &Arc<Core>, account_id: &str, due: &Due) -> Result<File, Ou
             coverage::RESOURCE_LIMITED,
             Some("size"),
             Vec::new(),
+            false,
         ));
     }
     match attachments::frame(core, account_id, &due.source_id, &item).await {
@@ -394,7 +403,12 @@ High tide at six\r\n\
         let (_dir, conn) = setup();
         let due = claim(&conn);
         let (state, reason) = file_state(State::Malformed);
-        settle(&conn, &due, Outcome::Settled(state, reason, Vec::new())).unwrap();
+        settle(
+            &conn,
+            &due,
+            Outcome::Settled(state, reason, Vec::new(), false),
+        )
+        .unwrap();
         assert_eq!(
             row(&conn),
             (coverage::FAILED, 0, Some("malformed".to_owned()))
@@ -436,7 +450,7 @@ High tide at six\r\n\
         );
         let (state, reason) = file_state(text.state);
         let parts = text.parts.into_iter().map(|p| (p.place, p.text)).collect();
-        settle(&conn, &due, Outcome::Settled(state, reason, parts)).unwrap();
+        settle(&conn, &due, Outcome::Settled(state, reason, parts, false)).unwrap();
         let hits: i64 = conn
             .query_row(
                 "SELECT count(*) FROM search_parts p JOIN search_parts_fts f ON f.rowid = p.id

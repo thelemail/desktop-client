@@ -9679,6 +9679,7 @@ dependencies = [
  "thelemail-keystore",
  "thelemail-mime",
  "thelemail-preview-host",
+ "thelemail-preview-proto",
  "thelemail-release",
  "thelemail-render",
  "thelemail-search",

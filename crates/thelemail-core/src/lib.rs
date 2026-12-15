@@ -30,6 +30,7 @@ pub mod members;
 pub mod mirror;
 pub mod net;
 pub mod notify;
+pub mod ocr_text;
 #[cfg(test)]
 pub(crate) mod opaque_server;
 pub mod password;

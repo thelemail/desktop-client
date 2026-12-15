@@ -26,6 +26,7 @@ pub struct RowMatch {
     pub subject_spans: Vec<Span>,
     pub excerpt: Option<Excerpt>,
     pub filename: Option<String>,
+    pub ocr_low: bool,
     pub fields: Vec<i64>,
     pub channel: Option<Channel>,
 }
@@ -104,11 +105,12 @@ pub struct CoverageView {
     pub complete: bool,
 }
 
-pub const SHOWN_DIMENSIONS: [i64; 5] = [
+pub const SHOWN_DIMENSIONS: [i64; 6] = [
     dimension::METADATA,
     dimension::BODY,
     dimension::ATTACHMENT_METADATA,
     dimension::ATTACHMENT_TEXT,
+    dimension::OCR,
     dimension::SEMANTIC,
 ];
 
@@ -266,9 +268,15 @@ pub fn progress(core: &Core, account_id: &str) -> Result<Option<Progress>, Strin
         .lock()
         .expect("listing")
         .contains(account_id);
-    let counts = core.mirror().with_conn(account_id, |conn| {
-        thelemail_search::attachments::coverage_counts(conn).map_err(|e| e.to_string())
-    })?;
+    let scans = crate::ocr_text::enabled(core);
+    let counts: Vec<_> = core
+        .mirror()
+        .with_conn(account_id, |conn| {
+            thelemail_search::attachments::coverage_counts(conn).map_err(|e| e.to_string())
+        })?
+        .into_iter()
+        .filter(|(d, _, _)| scans || *d != dimension::OCR)
+        .collect();
     let model = if crate::semantic::enabled(core) {
         core.search().semantic().status()
     } else {
@@ -347,6 +355,8 @@ pub struct Search {
     engines: Mutex<HashMap<String, Engine>>,
     sessions: Mutex<Sessions>,
     pub(crate) extracting: Mutex<std::collections::HashSet<String>>,
+    pub(crate) reading: Mutex<std::collections::HashSet<String>>,
+    pub(crate) heavy: tokio::sync::Mutex<()>,
     pub(crate) orphaned: Mutex<std::collections::HashSet<(String, String)>>,
     pub(crate) listing: Mutex<std::collections::HashSet<String>>,
     shares: crate::search_share::Shares,
@@ -499,6 +509,7 @@ fn row_match(row: &ResultRow) -> RowMatch {
                 clipped_end: false,
             }),
             filename,
+            ocr_low: row.ocr_low,
             fields: vec![p.field],
             channel: row.channel,
         };
@@ -509,6 +520,7 @@ fn row_match(row: &ResultRow) -> RowMatch {
         subject_spans,
         excerpt: row.excerpt.clone(),
         filename: row.filename.clone(),
+        ocr_low: row.ocr_low,
         fields: row.fields.clone(),
         channel: row.channel,
     }
@@ -742,6 +754,7 @@ pub(crate) fn first_page(
     let ctx = context(core, account_id);
     let search = core.search();
     let meaning = crate::semantic::enabled(core);
+    let scans = crate::ocr_text::enabled(core);
     let vector = query_vector(core, &parsed);
     let inventory_done = !search.listing.lock().expect("listing").contains(account_id);
     let previous = search
@@ -798,6 +811,7 @@ pub(crate) fn first_page(
                     let counts: Vec<_> = counts
                         .into_iter()
                         .filter(|(d, _, _)| meaning || *d != dimension::SEMANTIC)
+                        .filter(|(d, _, _)| scans || *d != dimension::OCR)
                         .collect();
                     coverage_of(&counts, inventory_done)
                 }),

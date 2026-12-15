@@ -156,6 +156,8 @@ pub trait Env: Send + Sync + 'static {
     fn now(&self) -> i64;
     fn has_model(&self) -> bool;
     fn vectors_changed(&self);
+    fn ocr(&self) -> bool;
+    fn ocr_changed(&self);
 }
 
 struct Live<S> {
@@ -255,13 +257,17 @@ fn listed_row(i: &wire::ArtifactInfo) -> Listed {
     }
 }
 
+fn kind_of(held: i64) -> ArtifactKind {
+    match held {
+        claim::VECTORS => ArtifactKind::Vectors,
+        claim::OCR => ArtifactKind::Ocr,
+        _ => ArtifactKind::Document,
+    }
+}
+
 fn report(held: &Held, outcome: Outcome, reason: Option<String>) -> ClaimReport {
     ClaimReport {
-        kind: if held.kind == claim::VECTORS {
-            ArtifactKind::Vectors
-        } else {
-            ArtifactKind::Document
-        },
+        kind: kind_of(held.kind),
         source_kind: wire::MESSAGE.to_owned(),
         source_id: held.source_id.clone(),
         content_revision: held.content_rev,
@@ -914,6 +920,10 @@ impl<E: Env> Engine<E> {
         let mut bodies = Vec::new();
         for (h, s) in settled {
             match s {
+                Settlement::Done if h.kind == claim::OCR => {
+                    let r = report(&h, Outcome::Done, None);
+                    reports.entry(h.claim_id.clone()).or_default().push((h, r));
+                }
                 Settlement::Done => done.push(h),
                 Settlement::Released => {
                     let r = report(&h, Outcome::Released, None);
@@ -935,7 +945,11 @@ impl<E: Env> Engine<E> {
             *tries += 1;
             if *tries >= BODY_ATTEMPTS {
                 self.body_tries.remove(&h.source_id);
-                let r = report(&h, Outcome::Failed, Some("body".to_owned()));
+                let r = if h.kind == claim::OCR {
+                    report(&h, Outcome::Done, None)
+                } else {
+                    report(&h, Outcome::Failed, Some("body".to_owned()))
+                };
                 reports.entry(h.claim_id.clone()).or_default().push((h, r));
             }
         }
@@ -992,11 +1006,11 @@ impl<E: Env> Engine<E> {
                 .failed(generation_id.clone(), after.clone())
                 .await
                 .map_err(|e| stop_of(&e))?;
-            failures.extend(
-                page.items
-                    .into_iter()
-                    .filter(|f| f.source_kind == wire::MESSAGE && is_uuid(&f.source_id)),
-            );
+            failures.extend(page.items.into_iter().filter(|f| {
+                f.source_kind == wire::MESSAGE
+                    && f.kind != ArtifactKind::Ocr
+                    && is_uuid(&f.source_id)
+            }));
             match page.next {
                 Some(next) if Some(&next) != after.as_ref() => after = Some(next),
                 _ => break,
@@ -1290,7 +1304,10 @@ impl<E: Env> Engine<E> {
         if self.env.has_model() {
             kinds.push(ArtifactKind::Vectors);
         }
-        let limit = if kinds.len() > 1 {
+        if self.env.ocr() {
+            kinds.push(ArtifactKind::Ocr);
+        }
+        let limit = if kinds.contains(&ArtifactKind::Vectors) {
             VECTOR_BATCH
         } else {
             DOCUMENT_BATCH
@@ -1307,19 +1324,21 @@ impl<E: Env> Engine<E> {
             .items
             .iter()
             .filter(|i| i.source_kind == wire::MESSAGE && is_uuid(&i.source_id))
-            .map(|i| {
-                let kind = if i.kind == ArtifactKind::Vectors {
-                    claim::VECTORS
-                } else {
-                    claim::DOCUMENT
+            .filter_map(|i| {
+                let kind = match i.kind {
+                    ArtifactKind::Vectors => claim::VECTORS,
+                    ArtifactKind::Ocr => claim::OCR,
+                    ArtifactKind::Document => claim::DOCUMENT,
+                    ArtifactKind::Other(_) => return None,
                 };
-                (kind, i.source_id.clone(), i.content_revision)
+                Some((kind, i.source_id.clone(), i.content_revision))
             })
             .collect();
         if items.is_empty() {
             return Ok(Round::Idle);
         }
         let items_have_vectors = items.iter().any(|(k, _, _)| *k == claim::VECTORS);
+        let items_have_ocr = items.iter().any(|(k, _, _)| *k == claim::OCR);
         let claim_id = batch.claim_id;
         self.index(move |c| {
             table::hold(c, &claim_id, at, &items)?;
@@ -1327,12 +1346,18 @@ impl<E: Env> Engine<E> {
                 if *kind == claim::VECTORS {
                     vectors::hold_upload(c, source_id, *content_rev)?;
                 }
+                if *kind == claim::OCR {
+                    thelemail_search::attachments::wake_ocr(c, source_id, *content_rev)?;
+                }
             }
             Ok(())
         })
         .await?;
         if items_have_vectors {
             self.env.vectors_changed();
+        }
+        if items_have_ocr {
+            self.env.ocr_changed();
         }
         Ok(Round::Busy)
     }
@@ -1702,6 +1727,14 @@ impl Env for CoreEnv {
     fn vectors_changed(&self) {
         crate::semantic::kick(&self.core, &self.account_id);
     }
+
+    fn ocr(&self) -> bool {
+        crate::ocr_text::enabled(&self.core)
+    }
+
+    fn ocr_changed(&self) {
+        crate::ocr_text::kick(&self.core, &self.account_id);
+    }
 }
 
 pub struct Handle {
@@ -1779,6 +1812,12 @@ pub fn start(core: &Arc<Core>, account_id: &str) -> watch::Receiver<bool> {
         .insert(account_id.to_owned(), handle.clone());
     tokio::spawn(run(engine, env, handle.cancel.clone(), tx, wake));
     rx
+}
+
+pub fn sharing(core: &Core, account_id: &str) -> bool {
+    core.search().shares().get(account_id).is_some_and(|h| {
+        !h.cancel.is_cancelled() && h.current.lock().expect("search generation").is_some()
+    })
 }
 
 pub fn nudge(core: &Core, account_id: &str) {

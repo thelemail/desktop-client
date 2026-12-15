@@ -10,6 +10,7 @@ const MAX_MANIFEST: usize = 256 << 10;
 wire_enum!(ArtifactKind {
     Document => "document",
     Vectors => "vectors",
+    Ocr => "ocr",
 });
 
 wire_enum!(FetchStatus {
@@ -29,6 +30,7 @@ wire_enum!(UploadStatus {
 wire_enum!(Outcome {
     Released => "released",
     Failed => "failed",
+    Done => "done",
 });
 
 wire_enum!(DescriptorStatus {
