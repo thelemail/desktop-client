@@ -9789,7 +9789,9 @@ name = "thelemail-preview"
 version = "0.25.0"
 dependencies = [
  "hayro",
+ "image",
  "libc",
+ "libloading 0.9.1",
  "serde_json",
  "thelemail-files",
  "thelemail-preview-proto",

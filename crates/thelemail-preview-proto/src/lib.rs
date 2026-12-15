@@ -16,6 +16,7 @@ pub const MAX_MIME: usize = 128;
 pub const MAX_TESSDATA: usize = 16 * 1024 * 1024;
 pub const MAX_LANGS: usize = 32;
 pub const MAX_RECOGNIZED: usize = 4 * 1024 * 1024;
+pub const OCR_LANGS: [&str; 5] = ["eng", "por", "rus", "fra", "deu"];
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
@@ -209,6 +210,20 @@ pub fn read_reply<R: Read>(input: &mut R) -> io::Result<Option<(Reply, Vec<u8>)>
     Ok(frame)
 }
 
+pub fn ocr_langs(langs: &str) -> Vec<&'static str> {
+    let wanted: Vec<&str> = langs.split('+').collect();
+    let picked: Vec<&'static str> = OCR_LANGS
+        .iter()
+        .copied()
+        .filter(|l| wanted.contains(l))
+        .collect();
+    if picked.is_empty() {
+        OCR_LANGS.to_vec()
+    } else {
+        picked
+    }
+}
+
 pub fn clip(value: &str, max: usize) -> String {
     let mut end = value.len().min(max);
     while !value.is_char_boundary(end) {
@@ -261,6 +276,14 @@ pub fn fit_pixels(width: f32, height: f32, scale: f32) -> Option<(u32, u32)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ocr_languages_narrow_in_pack_order() {
+        assert_eq!(ocr_langs(""), OCR_LANGS);
+        assert_eq!(ocr_langs("deu+eng"), ["eng", "deu"]);
+        assert_eq!(ocr_langs("xx+rus"), ["rus"]);
+        assert_eq!(ocr_langs("xx"), OCR_LANGS);
+    }
 
     fn roundtrip_request(req: Request, payload: &[u8]) -> (Request, Vec<u8>) {
         let mut buf = Vec::new();

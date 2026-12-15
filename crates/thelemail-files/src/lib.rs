@@ -5,6 +5,8 @@ mod odf;
 mod ooxml;
 mod pdf;
 pub mod scan;
+
+pub use pdf::page_scan;
 mod text;
 mod xml;
 mod zip;
@@ -245,7 +247,7 @@ fn charset_of(mime: &str) -> Option<String> {
     CHARSET.captures(mime).map(|c| c[1].to_owned())
 }
 
-fn is_pdf(bytes: &[u8]) -> bool {
+pub fn is_pdf(bytes: &[u8]) -> bool {
     bytes[..bytes.len().min(1024)]
         .windows(5)
         .any(|w| w == b"%PDF-")

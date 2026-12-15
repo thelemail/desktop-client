@@ -18,6 +18,7 @@ struct TextDevice {
     out: String,
     end: Option<(f64, f64, f64)>,
     previous_run: Vec<(u32, i64, i64)>,
+    images: bool,
 }
 
 fn unicode(value: Option<BfString>) -> Option<String> {
@@ -65,7 +66,9 @@ impl<'a> Device<'a> for TextDevice {
     fn draw_path(&mut self, _: &BezPath, _: DrawProps<'a>, _: &DrawMode) {}
     fn push_clip_path(&mut self, _: &ClipPath) {}
     fn push_transparency_group(&mut self, _: f32, _: Option<SoftMask<'a>>, _: BlendMode) {}
-    fn draw_image(&mut self, _: Image<'a, '_>, _: ImageDrawProps<'a>) {}
+    fn draw_image(&mut self, _: Image<'a, '_>, _: ImageDrawProps<'a>) {
+        self.images = true;
+    }
     fn pop_clip(&mut self) {}
     fn pop_transparency_group(&mut self) {}
 
@@ -89,6 +92,21 @@ impl<'a> Device<'a> for TextDevice {
 }
 
 fn page_text<'a>(pdf: &'a Pdf, index: usize, cache: &InterpreterCache<'a>) -> Option<String> {
+    page_device(pdf, index, cache).map(|d| d.out)
+}
+
+pub fn page_scan<'a>(
+    pdf: &'a Pdf,
+    index: usize,
+    cache: &InterpreterCache<'a>,
+) -> Option<(String, bool)> {
+    catch_unwind(AssertUnwindSafe(|| page_device(pdf, index, cache)))
+        .ok()
+        .flatten()
+        .map(|d| (d.out, d.images))
+}
+
+fn page_device<'a>(pdf: &'a Pdf, index: usize, cache: &InterpreterCache<'a>) -> Option<TextDevice> {
     let page = pdf.pages().get(index)?;
     let mut context = Context::new(
         Affine::IDENTITY,
@@ -99,7 +117,7 @@ fn page_text<'a>(pdf: &'a Pdf, index: usize, cache: &InterpreterCache<'a>) -> Op
     );
     let mut device = TextDevice::default();
     interpret_page(page, &mut context, &mut device);
-    Some(device.out)
+    Some(device)
 }
 
 pub(crate) fn extract(bytes: &[u8], sink: &mut Sink) -> Step {
