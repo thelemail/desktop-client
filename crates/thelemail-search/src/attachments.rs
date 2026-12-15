@@ -457,6 +457,324 @@ pub fn fail_text(conn: &Connection, source_id: &str) -> rusqlite::Result<()> {
     Ok(())
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OcrDue {
+    pub source_id: String,
+    pub attachment_id: String,
+    pub content_rev: i64,
+    pub filename: String,
+    pub mime: String,
+    pub from: i64,
+    pub langs: Option<String>,
+    pub attempts: i64,
+    pub slice: i64,
+    pub ms: i64,
+}
+
+const OCR_IMAGE_MIME: &str = "('image/png', 'image/jpeg', 'image/pjpeg', 'image/webp', 'image/bmp', 'image/x-ms-bmp', 'image/gif')";
+const OCR_IMAGE_EXT: [&str; 8] = ["png", "jpg", "jpeg", "jpe", "webp", "bmp", "dib", "gif"];
+
+fn ext_match(column: &str, exts: &[&str]) -> String {
+    exts.iter()
+        .map(|e| format!("lower({column}) LIKE '%.{e}'"))
+        .collect::<Vec<_>>()
+        .join(" OR ")
+}
+
+pub fn ocr_candidate(
+    conn: &Connection,
+    source_id: &str,
+    attachment_id: &str,
+    content_rev: i64,
+) -> rusqlite::Result<()> {
+    conn.prepare_cached(
+        "UPDATE search_attachment_queue SET ocr_state = ?, ocr_next_at = 0
+         WHERE source_id = ? AND attachment_id = ? AND content_rev = ? AND ocr_state IS NULL",
+    )?
+    .execute(params![
+        coverage::PENDING,
+        source_id,
+        attachment_id,
+        content_rev
+    ])?;
+    refresh_coverage(conn, source_id)
+}
+
+pub fn ocr_backfill(conn: &Connection) -> rusqlite::Result<usize> {
+    let changed = conn.prepare_cached(&format!(
+        "UPDATE search_attachment_queue SET ocr_state = {pending}, ocr_next_at = 0 WHERE ocr_state IS NULL AND (
+           (state = {unsupported} AND (lower(mime) IN {OCR_IMAGE_MIME} OR {images}))
+           OR (state IN ({complete}, {partial}) AND (lower(mime) = 'application/pdf' OR {pdf})
+             AND NOT EXISTS (SELECT 1 FROM search_parts p JOIN search_sources s ON s.id = p.source
+               WHERE s.kind = {message} AND s.source_id = search_attachment_queue.source_id
+                 AND p.field = {field} AND p.attachment_id = search_attachment_queue.attachment_id)))",
+        pending = coverage::PENDING,
+        unsupported = coverage::UNSUPPORTED,
+        complete = coverage::COMPLETE,
+        partial = coverage::PARTIAL,
+        images = ext_match("filename", &OCR_IMAGE_EXT),
+        pdf = ext_match("filename", &["pdf"]),
+        message = kind::MESSAGE,
+        field = crate::types::field::ATTACHMENT_TEXT,
+    ))?
+    .execute([])?;
+    if changed > 0 {
+        let touched = sources_with(
+            conn,
+            &format!(
+                "SELECT DISTINCT source_id FROM search_attachment_queue WHERE ocr_state = {} AND ocr_to = 0",
+                coverage::PENDING
+            ),
+        )?;
+        for source in &touched {
+            refresh_coverage(conn, source)?;
+        }
+    }
+    Ok(changed)
+}
+
+pub fn ocr_due(
+    conn: &Connection,
+    now: i64,
+    limit: usize,
+    gated: bool,
+) -> rusqlite::Result<Vec<OcrDue>> {
+    let gate = if gated {
+        format!(
+            " AND (q.ocr_local = 1
+               OR EXISTS (SELECT 1 FROM search_artifacts a WHERE a.source_id = q.source_id AND a.state = {local})
+               OR EXISTS (SELECT 1 FROM search_held_claims h WHERE h.kind = {ocr} AND h.source_id = q.source_id AND h.content_rev = q.content_rev))",
+            local = crate::share::state::LOCAL,
+            ocr = crate::share::claim::OCR,
+        )
+    } else {
+        String::new()
+    };
+    conn.prepare(&format!(
+        "SELECT q.source_id, q.attachment_id, q.content_rev, q.filename, q.mime,
+                CASE WHEN q.ocr_to > 0 THEN q.ocr_to + 1 ELSE 1 END, q.ocr_langs, q.ocr_attempts, q.ocr_slice, q.ocr_ms
+         FROM search_attachment_queue q
+         JOIN search_sources s ON s.kind = ? AND s.source_id = q.source_id AND s.content_rev = q.content_rev
+         WHERE q.ocr_state = ? AND q.state NOT IN (?, ?) AND q.ocr_next_at <= ?{gate}
+         ORDER BY s.date DESC, q.source_id, q.attachment_id LIMIT ?"
+    ))?
+    .query_map(
+        params![
+            kind::MESSAGE,
+            coverage::PENDING,
+            coverage::PENDING,
+            coverage::PROCESSING,
+            now,
+            limit as i64
+        ],
+        |r| {
+            Ok(OcrDue {
+                source_id: r.get(0)?,
+                attachment_id: r.get(1)?,
+                content_rev: r.get(2)?,
+                filename: r.get(3)?,
+                mime: r.get(4)?,
+                from: r.get(5)?,
+                langs: r.get(6)?,
+                attempts: r.get(7)?,
+                slice: r.get(8)?,
+                ms: r.get(9)?,
+            })
+        },
+    )?
+    .collect()
+}
+
+pub fn wake_ocr(conn: &Connection, source_id: &str, content_rev: i64) -> rusqlite::Result<()> {
+    conn.prepare_cached(
+        "UPDATE search_attachment_queue SET ocr_next_at = 0 WHERE source_id = ? AND content_rev = ? AND ocr_state = 0",
+    )?
+    .execute(params![source_id, content_rev])?;
+    Ok(())
+}
+
+pub fn ocr_next_wake(conn: &Connection, now: i64) -> rusqlite::Result<Option<i64>> {
+    conn.query_row(
+        "SELECT min(q.ocr_next_at) FROM search_attachment_queue q
+         JOIN search_sources s ON s.kind = ? AND s.source_id = q.source_id AND s.content_rev = q.content_rev
+         WHERE q.ocr_state = ? AND q.ocr_next_at > ?",
+        params![kind::MESSAGE, coverage::PENDING, now],
+        |r| r.get(0),
+    )
+}
+
+fn ocr_where() -> &'static str {
+    "WHERE source_id = ? AND attachment_id = ? AND content_rev = ? AND ocr_state = 0"
+}
+
+pub fn ocr_page(
+    conn: &Connection,
+    due: &OcrDue,
+    page: i64,
+    confidence: Option<i64>,
+    ms: i64,
+) -> rusqlite::Result<()> {
+    conn.prepare_cached(
+        "UPDATE search_attachment_queue SET
+           ocr_from = 1, ocr_to = max(ocr_to, ?1),
+           ocr_confidence = CASE WHEN ?2 IS NULL THEN ocr_confidence ELSE (ocr_confidence * ocr_pages + ?2) / (ocr_pages + 1) END,
+           ocr_pages = ocr_pages + CASE WHEN ?2 IS NULL THEN 0 ELSE 1 END,
+           ocr_slice = ocr_slice + CASE WHEN ?2 IS NULL THEN 0 ELSE 1 END,
+           ocr_ms = ocr_ms + ?3, ocr_attempts = 0, ocr_next_at = 0
+         WHERE source_id = ?4 AND attachment_id = ?5 AND content_rev = ?6 AND ocr_state = 0",
+    )?
+    .execute(params![
+        page,
+        confidence,
+        ms.max(0),
+        due.source_id,
+        due.attachment_id,
+        due.content_rev
+    ])?;
+    Ok(())
+}
+
+pub fn ocred(conn: &Connection, due: &OcrDue, state: i64, low_below: i64) -> rusqlite::Result<()> {
+    conn.execute_batch("SAVEPOINT ocr_settle")?;
+    let result = (|| {
+        conn.prepare_cached(&format!(
+            "UPDATE search_attachment_queue SET ocr_state = ?, ocr_epoch = ?, ocr_pack = ?,
+               ocr_low = CASE WHEN ocr_pages > 0 AND ocr_confidence < ? THEN 1 ELSE 0 END,
+               ocr_from = CASE WHEN ocr_to > 0 THEN ocr_from ELSE 1 END, ocr_to = max(ocr_to, 1),
+               ocr_attempts = 0, ocr_next_at = 0, ocr_local = 0
+             {}",
+            ocr_where()
+        ))?
+        .execute(params![
+            state,
+            OCR_EPOCH,
+            OCR_PACK,
+            low_below,
+            due.source_id,
+            due.attachment_id,
+            due.content_rev
+        ])?;
+        crate::share::redo(conn, &due.source_id)?;
+        refresh_coverage(conn, &due.source_id)
+    })();
+    match result {
+        Ok(()) => conn.execute_batch("RELEASE ocr_settle"),
+        Err(err) => {
+            let _ = conn.execute_batch("ROLLBACK TO ocr_settle; RELEASE ocr_settle");
+            Err(err)
+        }
+    }
+}
+
+pub fn defer_ocr(conn: &Connection, due: &OcrDue, until: i64) -> rusqlite::Result<()> {
+    conn.prepare_cached(
+        "UPDATE search_attachment_queue SET ocr_next_at = ?, ocr_attempts = ocr_attempts + 1
+         WHERE source_id = ? AND attachment_id = ? AND content_rev = ?",
+    )?
+    .execute(params![
+        until,
+        due.source_id,
+        due.attachment_id,
+        due.content_rev
+    ])?;
+    Ok(())
+}
+
+pub fn continue_ocr(conn: &Connection) -> rusqlite::Result<usize> {
+    let touched = sources_with(
+        conn,
+        &format!(
+            "SELECT DISTINCT source_id FROM search_attachment_queue WHERE ocr_state = {}",
+            coverage::PARTIAL
+        ),
+    )?;
+    conn.prepare_cached(
+        "UPDATE search_attachment_queue SET ocr_state = ?, ocr_next_at = 0, ocr_attempts = 0, ocr_slice = 0, ocr_ms = 0, ocr_local = 1
+         WHERE ocr_state = ?",
+    )?
+    .execute(params![coverage::PENDING, coverage::PARTIAL])?;
+    for source in &touched {
+        refresh_coverage(conn, source)?;
+    }
+    Ok(touched.len())
+}
+
+pub fn narrow_ocr(
+    conn: &Connection,
+    source_id: &str,
+    attachment_id: &str,
+    langs: Option<&str>,
+) -> rusqlite::Result<bool> {
+    let changed = conn
+        .prepare_cached(
+            "UPDATE search_attachment_queue SET ocr_langs = ?, ocr_state = ?, ocr_from = 0, ocr_to = 0, ocr_pages = 0,
+               ocr_confidence = 0, ocr_slice = 0, ocr_ms = 0, ocr_next_at = 0, ocr_attempts = 0, ocr_local = 1
+             WHERE source_id = ? AND attachment_id = ? AND ocr_state IS NOT NULL
+               AND content_rev = (SELECT content_rev FROM search_sources WHERE kind = ? AND source_id = ?)",
+        )?
+        .execute(params![
+            langs,
+            coverage::PENDING,
+            source_id,
+            attachment_id,
+            kind::MESSAGE,
+            source_id
+        ])?;
+    if changed == 0 {
+        return Ok(false);
+    }
+    writer::clear_ocr_text(conn, &SourceKey::message(source_id), attachment_id)?;
+    refresh_coverage(conn, source_id)?;
+    Ok(true)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OcrScan {
+    pub state: i64,
+    pub langs: Option<String>,
+}
+
+pub fn ocr_scan(
+    conn: &Connection,
+    source_id: &str,
+    attachment_id: &str,
+) -> rusqlite::Result<Option<OcrScan>> {
+    conn.prepare_cached(
+        "SELECT q.ocr_state, q.ocr_langs FROM search_attachment_queue q
+         JOIN search_sources s ON s.kind = ? AND s.source_id = q.source_id AND s.content_rev = q.content_rev
+         WHERE q.source_id = ? AND q.attachment_id = ? AND q.ocr_state IS NOT NULL",
+    )?
+    .query_row(params![kind::MESSAGE, source_id, attachment_id], |r| {
+        Ok(OcrScan {
+            state: r.get(0)?,
+            langs: r.get(1)?,
+        })
+    })
+    .optional()
+}
+
+pub fn ocr_partial(conn: &Connection) -> rusqlite::Result<i64> {
+    conn.prepare_cached("SELECT count(*) FROM search_attachment_queue WHERE ocr_state = ?")?
+        .query_row([coverage::PARTIAL], |r| r.get(0))
+}
+
+pub fn ocr_pending(conn: &Connection, source_id: &str, content_rev: i64) -> rusqlite::Result<bool> {
+    conn.prepare_cached(
+        "SELECT EXISTS (SELECT 1 FROM search_attachment_queue WHERE source_id = ? AND content_rev = ?
+           AND (state IN (?, ?) OR ocr_state = ?))",
+    )?
+    .query_row(
+        params![
+            source_id,
+            content_rev,
+            coverage::PENDING,
+            coverage::PROCESSING,
+            coverage::PENDING
+        ],
+        |r| r.get(0),
+    )
+}
+
 pub fn coverage_counts(conn: &Connection) -> rusqlite::Result<Vec<(i64, i64, i64)>> {
     conn.prepare_cached(
         "SELECT c.dimension, c.state, count(*) FROM search_coverage c

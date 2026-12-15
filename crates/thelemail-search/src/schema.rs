@@ -205,6 +205,10 @@ ALTER TABLE search_attachment_queue ADD COLUMN ocr_langs TEXT;
 ALTER TABLE search_attachment_queue ADD COLUMN ocr_attempts INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE search_attachment_queue ADD COLUMN ocr_next_at INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE search_attachment_queue ADD COLUMN ocr_lease_until INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_pages INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_slice INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_ms INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE search_attachment_queue ADD COLUMN ocr_local INTEGER NOT NULL DEFAULT 0;
 CREATE INDEX search_attachment_queue_ocr_due ON search_attachment_queue (ocr_state, ocr_next_at);
 ";
 

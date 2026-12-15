@@ -25,6 +25,10 @@ fn drop_ocr(conn: &Connection) {
         "ocr_attempts",
         "ocr_next_at",
         "ocr_lease_until",
+        "ocr_pages",
+        "ocr_slice",
+        "ocr_ms",
+        "ocr_local",
     ] {
         conn.execute_batch(&format!(
             "ALTER TABLE search_attachment_queue DROP COLUMN {column};"

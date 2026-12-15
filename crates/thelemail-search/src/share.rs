@@ -15,6 +15,7 @@ pub mod state {
 pub mod claim {
     pub const DOCUMENT: i64 = 1;
     pub const VECTORS: i64 = 2;
+    pub const OCR: i64 = 3;
 }
 
 const AFTER_SEQ: &str = "artifacts_after_seq";

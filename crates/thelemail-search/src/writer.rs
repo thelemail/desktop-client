@@ -396,7 +396,8 @@ pub fn put_attachment_text(
         };
         let old: Vec<i64> = conn
             .prepare_cached(
-                "SELECT id FROM search_parts WHERE source = ? AND field = ? AND attachment_id = ?",
+                "SELECT id FROM search_parts WHERE source = ? AND field = ? AND attachment_id = ?
+                 AND (place IS NULL OR place NOT LIKE 'ocr:%')",
             )?
             .query_map(
                 params![existing.id, field::ATTACHMENT_TEXT, attachment_id],
@@ -429,6 +430,82 @@ pub fn put_attachment_text(
             )?;
         }
         Ok(true)
+    })
+}
+
+pub fn put_ocr_text(
+    conn: &Connection,
+    key: &SourceKey,
+    attachment_id: &str,
+    place: &str,
+    locator: i64,
+    text: &str,
+) -> rusqlite::Result<bool> {
+    atomic(conn, || {
+        let Some(existing) = find(conn, key)? else {
+            return Ok(false);
+        };
+        let old: Vec<i64> = conn
+            .prepare_cached(
+                "SELECT id FROM search_parts WHERE source = ? AND field = ? AND attachment_id = ? AND place = ?",
+            )?
+            .query_map(
+                params![existing.id, field::ATTACHMENT_TEXT, attachment_id, place],
+                |r| r.get(0),
+            )?
+            .collect::<rusqlite::Result<_>>()?;
+        for part in old {
+            drop_part(conn, part)?;
+        }
+        crate::passages::clear_source(conn, existing.id)?;
+        if text.is_empty() {
+            return Ok(true);
+        }
+        let part = add_part(
+            conn,
+            existing.id,
+            field::ATTACHMENT_TEXT,
+            text,
+            Some(attachment_id),
+            Some(locator),
+            Some(place),
+        )?;
+        add_literals(
+            conn,
+            existing.id,
+            field::ATTACHMENT_TEXT,
+            Some(part),
+            literals(text),
+        )?;
+        Ok(true)
+    })
+}
+
+pub fn clear_ocr_text(
+    conn: &Connection,
+    key: &SourceKey,
+    attachment_id: &str,
+) -> rusqlite::Result<()> {
+    atomic(conn, || {
+        let Some(existing) = find(conn, key)? else {
+            return Ok(());
+        };
+        let old: Vec<i64> = conn
+            .prepare_cached(
+                "SELECT id FROM search_parts WHERE source = ? AND field = ? AND attachment_id = ? AND place LIKE 'ocr:%'",
+            )?
+            .query_map(
+                params![existing.id, field::ATTACHMENT_TEXT, attachment_id],
+                |r| r.get(0),
+            )?
+            .collect::<rusqlite::Result<_>>()?;
+        if old.is_empty() {
+            return Ok(());
+        }
+        for part in old {
+            drop_part(conn, part)?;
+        }
+        crate::passages::clear_source(conn, existing.id)
     })
 }
 
