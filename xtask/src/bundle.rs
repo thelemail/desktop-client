@@ -118,6 +118,25 @@ pub fn run(root: &Path, options: Options) -> Result<PathBuf, String> {
         &crate::onnxruntime::library(&target_dir, &crate::onnxruntime::MACOS_ARM64)?,
         &runtime,
     )?;
+    let ocr = crate::tesseract::build(root, &target_dir)?;
+    let mut libraries = Vec::new();
+    for library in &ocr.libraries {
+        let name = library
+            .file_name()
+            .ok_or_else(|| format!("{} has no file name", library.display()))?;
+        let into = frameworks.join(name);
+        copy(library, &into)?;
+        libraries.push(into);
+    }
+    let tessdata = resources.join("tessdata");
+    std::fs::create_dir_all(&tessdata)
+        .map_err(|e| format!("creating {}: {e}", tessdata.display()))?;
+    for file in &ocr.tessdata {
+        let name = file
+            .file_name()
+            .ok_or_else(|| format!("{} has no file name", file.display()))?;
+        copy(file, &tessdata.join(name))?;
+    }
     compile_icon(root, &resources)?;
     copy(&root.join(ICON_FALLBACK), &resources.join("AppIcon.icns"))?;
     let identifier = if profile == Profile::Release || signing.is_some() {
@@ -135,12 +154,15 @@ pub fn run(root: &Path, options: Options) -> Result<PathBuf, String> {
     }
     let identity = signing.as_ref().map(|s| s.identity.as_str());
     sign(&runtime, identity, None, true)?;
+    for library in &libraries {
+        sign(library, identity, None, true)?;
+    }
     let helper = macos.join(HELPER);
     sign(
         &helper,
         identity,
         Some(&root.join(HELPER_ENTITLEMENTS)),
-        true,
+        signing.is_some(),
     )?;
     let entitlements = signing.as_ref().map(|_| root.join(ENTITLEMENTS));
     sign(&app, identity, entitlements.as_deref(), signing.is_some())?;

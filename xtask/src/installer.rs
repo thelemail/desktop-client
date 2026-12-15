@@ -42,6 +42,18 @@ pub fn run(root: &Path, profile: Profile) -> Result<PathBuf, String> {
     let runtime_size = std::fs::copy(&runtime, stage.join(RUNTIME_LIBRARY))
         .map_err(|e| format!("copying {}: {e}", runtime.display()))?;
     let mut size = runtime_size;
+    let ocr = crate::tesseract::build(root, &target_dir)?;
+    for (dir, files) in [("ocr", &ocr.libraries), ("tessdata", &ocr.tessdata)] {
+        let into = stage.join(dir);
+        std::fs::create_dir_all(&into).map_err(|e| format!("creating {}: {e}", into.display()))?;
+        for file in files {
+            let name = file
+                .file_name()
+                .ok_or_else(|| format!("{} has no file name", file.display()))?;
+            size += std::fs::copy(file, into.join(name))
+                .map_err(|e| format!("copying {}: {e}", file.display()))?;
+        }
+    }
     for (from, to) in &files {
         let source = built.join(from);
         let bytes =
