@@ -100,13 +100,46 @@ fn hits(conn: &Connection, word: &str) -> i64 {
     .unwrap()
 }
 
-fn ocr_coverage(conn: &Connection) -> Option<i64> {
+fn coverage_of(conn: &Connection, dim: i64) -> Option<i64> {
     conn.query_row(
         "SELECT c.state FROM search_coverage c JOIN search_sources s ON s.id = c.source WHERE s.source_id = ?1 AND c.dimension = ?2",
-        rusqlite::params![M1, dimension::OCR],
+        rusqlite::params![M1, dim],
         |r| r.get(0),
     )
     .ok()
+}
+
+fn ocr_coverage(conn: &Connection) -> Option<i64> {
+    coverage_of(conn, dimension::OCR)
+}
+
+#[test]
+fn an_image_read_by_ocr_counts_its_text_as_indexed() {
+    let conn = seeded(&[("a1", "photo.png", "image/png")]);
+    extracted(&conn, "a1", coverage::UNSUPPORTED, "", true);
+    assert_eq!(
+        coverage_of(&conn, dimension::ATTACHMENT_TEXT),
+        Some(coverage::UNSUPPORTED)
+    );
+
+    let due = ocr_due(&conn);
+    writer::put_ocr_text(
+        &conn,
+        &SourceKey::message(M1),
+        "a1",
+        "ocr:image",
+        1_000_001,
+        "Quittung",
+    )
+    .unwrap();
+    queue::ocr_page(&conn, &due, 1, Some(90), 500).unwrap();
+    queue::ocred(&conn, &due, coverage::COMPLETE, 90).unwrap();
+
+    assert_eq!(
+        coverage_of(&conn, dimension::ATTACHMENT_TEXT),
+        Some(coverage::COMPLETE)
+    );
+    assert_eq!(ocr_coverage(&conn), Some(coverage::COMPLETE));
 }
 
 #[test]

@@ -156,9 +156,18 @@ pub fn ocr_states(
 
 pub fn states(conn: &Connection, source_id: &str, content_rev: i64) -> rusqlite::Result<Vec<i64>> {
     conn.prepare_cached(
-        "SELECT state FROM search_attachment_queue WHERE source_id = ? AND content_rev = ?",
+        "SELECT CASE WHEN state = ?3 AND ocr_state = ?4 THEN ?4 ELSE state END
+         FROM search_attachment_queue WHERE source_id = ?1 AND content_rev = ?2",
     )?
-    .query_map(params![source_id, content_rev], |r| r.get(0))?
+    .query_map(
+        params![
+            source_id,
+            content_rev,
+            coverage::UNSUPPORTED,
+            coverage::COMPLETE
+        ],
+        |r| r.get(0),
+    )?
     .collect()
 }
 
