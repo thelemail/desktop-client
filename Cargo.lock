@@ -9803,6 +9803,9 @@ name = "thelemail-preview-host"
 version = "0.25.0"
 dependencies = [
  "async-channel",
+ "hex",
+ "serde_json",
+ "sha2 0.10.9",
  "thelemail-preview-proto",
  "windows-sys 0.61.2",
 ]

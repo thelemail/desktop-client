@@ -1,9 +1,12 @@
 mod extract;
 mod launch;
+mod scan;
 mod session;
 
 pub use extract::{Extraction, extract};
+pub use scan::{Scan, ScanError, TESSDATA, TessdataError, tessdata};
 pub use session::{Event, Session};
+pub use thelemail_preview_proto::{OCR_LANGS, OcrPage};
 
 use std::path::PathBuf;
 
