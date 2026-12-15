@@ -5,6 +5,9 @@ use crate::writer;
 
 pub const MAX_FAILURES: i64 = 3;
 pub const FILE_EXTRACTOR_EPOCH: i64 = 1;
+pub const OCR_EPOCH: i64 = 1;
+pub const OCR_PACK: &str = "tessdata_fast-65727574";
+pub const OCR_LANGS: [&str; 5] = ["eng", "por", "rus", "fra", "deu"];
 pub const ORPHANS: [&str; 6] = [
     "unqueued",
     "gone",
@@ -112,6 +115,45 @@ pub fn adopt(
     Ok(())
 }
 
+pub fn adopt_ocr(
+    conn: &Connection,
+    source_id: &str,
+    ocr: &crate::artifact::OcrState,
+) -> rusqlite::Result<()> {
+    let settled = crate::artifact::SETTLED_OCR.contains(&ocr.state);
+    conn.prepare_cached(&format!(
+        "UPDATE search_attachment_queue SET ocr_state = ?, ocr_epoch = ?, ocr_pack = ?, ocr_confidence = ?, ocr_low = ?,
+           ocr_from = ?, ocr_to = ?, ocr_attempts = 0, ocr_next_at = 0, ocr_lease_until = 0
+         {}",
+        row_where()
+    ))?
+    .execute(params![
+        if settled { ocr.state } else { coverage::PENDING },
+        if settled { ocr.epoch } else { 0 },
+        settled.then_some(ocr.pack.as_str()),
+        if settled { ocr.confidence } else { 0 },
+        i64::from(settled && ocr.low),
+        if settled { ocr.from } else { 0 },
+        if settled { ocr.to } else { 0 },
+        source_id,
+        ocr.attachment_id
+    ])?;
+    Ok(())
+}
+
+pub fn ocr_states(
+    conn: &Connection,
+    source_id: &str,
+    content_rev: i64,
+) -> rusqlite::Result<Vec<i64>> {
+    conn.prepare_cached(
+        "SELECT ocr_state FROM search_attachment_queue
+         WHERE source_id = ? AND content_rev = ? AND ocr_state IS NOT NULL",
+    )?
+    .query_map(params![source_id, content_rev], |r| r.get(0))?
+    .collect()
+}
+
 pub fn states(conn: &Connection, source_id: &str, content_rev: i64) -> rusqlite::Result<Vec<i64>> {
     conn.prepare_cached(
         "SELECT state FROM search_attachment_queue WHERE source_id = ? AND content_rev = ?",
@@ -130,6 +172,12 @@ pub fn refresh_coverage(conn: &Connection, source_id: &str) -> rusqlite::Result<
             writer::set_coverage(conn, &key, dimension::ATTACHMENT_TEXT, state)?;
         }
         None => writer::clear_coverage(conn, &key, dimension::ATTACHMENT_TEXT)?,
+    }
+    match rollup(&ocr_states(conn, source_id, existing.content_rev)?) {
+        Some(state) => {
+            writer::set_coverage(conn, &key, dimension::OCR, state)?;
+        }
+        None => writer::clear_coverage(conn, &key, dimension::OCR)?,
     }
     Ok(())
 }
