@@ -119,7 +119,9 @@ fn staged_assets() -> Option<PathBuf> {
         }
         let to = dir.join(asset.file_name());
         if !to.exists() {
-            std::os::unix::fs::symlink(&from, &to).ok()?;
+            std::fs::hard_link(&from, &to)
+                .or_else(|_| std::fs::copy(&from, &to).map(|_| ()))
+                .ok()?;
         }
     }
     Some(dir)

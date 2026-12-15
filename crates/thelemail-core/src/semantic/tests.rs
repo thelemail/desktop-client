@@ -296,7 +296,10 @@ fn staged_model() -> Option<PathBuf> {
         if !from.exists() {
             return None;
         }
-        std::os::unix::fs::symlink(&from, asset_path(&dir, id)).ok()?;
+        let to = asset_path(&dir, id);
+        std::fs::hard_link(&from, &to)
+            .or_else(|_| std::fs::copy(&from, &to).map(|_| ()))
+            .ok()?;
     }
     Some(dir)
 }
