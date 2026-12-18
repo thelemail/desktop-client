@@ -17,6 +17,7 @@ pub mod deadline;
 pub mod deletion;
 pub mod directory;
 pub mod domains;
+pub mod dpop;
 pub mod drafts;
 pub mod guard;
 pub mod ids;

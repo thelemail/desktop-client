@@ -19,6 +19,10 @@ const UPDATES_SERVICE: &str = "com.thelemail.desktop.updates";
 #[cfg(debug_assertions)]
 const UPDATES_SERVICE: &str = "com.thelemail.desktop.dev.updates";
 const UPDATES_ACCOUNT: &str = "accepted-release";
+#[cfg(not(debug_assertions))]
+pub(crate) const DPOP_SERVICE: &str = "com.thelemail.desktop.dpop";
+#[cfg(debug_assertions)]
+pub(crate) const DPOP_SERVICE: &str = "com.thelemail.desktop.dev.dpop";
 
 #[cfg(all(target_os = "macos", debug_assertions))]
 mod dev;
@@ -110,6 +114,21 @@ pub fn forget_local_half(account_id: &str) -> Result<(), String> {
     remove(LOCAL_HALF_SERVICE, account_id)
 }
 
+#[cfg_attr(any(test, all(windows, not(debug_assertions))), allow(dead_code))]
+pub(crate) fn dpop_key(account_id: &str) -> Read {
+    read(DPOP_SERVICE, account_id)
+}
+
+#[cfg_attr(any(test, all(windows, not(debug_assertions))), allow(dead_code))]
+pub(crate) fn put_dpop_key(account_id: &str, value: &str) -> Result<(), String> {
+    write(DPOP_SERVICE, account_id, value)
+}
+
+#[cfg_attr(any(test, all(windows, not(debug_assertions))), allow(dead_code))]
+pub(crate) fn forget_dpop_key(account_id: &str) -> Result<(), String> {
+    remove(DPOP_SERVICE, account_id)
+}
+
 pub fn accepted_release() -> Read {
     platform::read(UPDATES_SERVICE, UPDATES_ACCOUNT)
 }
@@ -145,6 +164,7 @@ mod tests {
             REFRESH_SERVICE,
             LOCAL_HALF_SERVICE,
             SEARCH_SERVICE,
+            DPOP_SERVICE,
         ] {
             assert_eq!(
                 cfg!(debug_assertions),

@@ -26,6 +26,7 @@ semver = "1"
 serde.workspace = true
 serde_json.workspace = true
 jiff.workspace = true
+p256 = { version = "0.14", default-features = false, features = ["ecdsa", "std"] }
 sha2.workspace = true
 thelemail-api = { path = "../thelemail-api" }
 thelemail-embed = { path = "../thelemail-embed" }
@@ -84,6 +85,7 @@ windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
     "Win32_Security",
     "Win32_Security_Authorization",
+    "Win32_Security_Cryptography",
     "Win32_Security_Credentials",
     "Win32_Storage_FileSystem",
     "Win32_System_Threading",
