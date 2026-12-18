@@ -35,7 +35,7 @@ pub mod twofactor;
 pub(crate) mod wire;
 pub mod workspaces;
 
-pub use auth::{Auth, REFRESH_SKEW, ReauthHandler, Token};
+pub use auth::{Auth, REFRESH_SKEW, ReauthHandler, Token, TokenType};
 pub use client::{
     ATTACHMENT_CHUNK_BYTES, Api, CLIENT, CLIENT_HEADER, Call, Method, PutError, Response,
 };

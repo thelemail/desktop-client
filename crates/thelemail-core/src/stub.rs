@@ -22,6 +22,20 @@ impl Seen {
             .find(|(n, _)| n.eq_ignore_ascii_case(name))
             .map(|(_, v)| v.as_str())
     }
+
+    pub fn proof(&self) -> Option<(serde_json::Value, serde_json::Value)> {
+        use base64::Engine;
+        let decode = |part: &str| {
+            base64::engine::general_purpose::URL_SAFE_NO_PAD
+                .decode(part)
+                .ok()
+                .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+        };
+        let mut parts = self.header("dpop")?.split('.');
+        let header = decode(parts.next()?)?;
+        let claims = decode(parts.next()?)?;
+        Some((header, claims))
+    }
 }
 
 pub type Reply = std::pin::Pin<Box<dyn std::future::Future<Output = String> + Send>>;

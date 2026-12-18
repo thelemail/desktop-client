@@ -11,14 +11,43 @@ use zeroize::Zeroizing;
 use super::client::{Api, Call};
 use super::error::ApiError;
 use crate::CoreEvent;
+use crate::dpop::Dpop;
 
 pub const REFRESH_SKEW: Duration = Duration::from_secs(60);
 
 pub type ReauthHandler =
     Arc<dyn Fn(String) -> futures_util::future::BoxFuture<'static, bool> + Send + Sync>;
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum TokenType {
+    #[default]
+    Bearer,
+    Dpop,
+}
+
+impl TokenType {
+    pub fn scheme(self) -> &'static str {
+        match self {
+            Self::Bearer => "Bearer",
+            Self::Dpop => "DPoP",
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for TokenType {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let raw = Option::<String>::deserialize(d)?.unwrap_or_default();
+        Ok(if raw.eq_ignore_ascii_case("dpop") {
+            Self::Dpop
+        } else {
+            Self::Bearer
+        })
+    }
+}
+
 struct Slot {
     access: Zeroizing<String>,
+    token_type: TokenType,
     expires_at: Instant,
     csrf: Option<Zeroizing<String>>,
     generation: u64,
@@ -27,6 +56,7 @@ struct Slot {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Token {
     pub access: Zeroizing<String>,
+    pub token_type: TokenType,
     pub generation: u64,
 }
 
@@ -34,6 +64,8 @@ pub struct Token {
 #[serde(rename_all = "camelCase")]
 struct RefreshResponse {
     access_token: String,
+    #[serde(default)]
+    token_type: TokenType,
     expires_in_seconds: u64,
     account_id: String,
     #[serde(default)]
@@ -54,6 +86,7 @@ pub struct Auth {
     prompts: Mutex<HashMap<String, Arc<tokio::sync::Mutex<Option<Instant>>>>>,
     outdated: AtomicBool,
     stalled: Mutex<HashMap<String, Stall>>,
+    dpop: Dpop,
 }
 
 const STALL_FIRST: Duration = Duration::from_secs(2);
@@ -82,10 +115,26 @@ impl Auth {
             prompts: Mutex::default(),
             outdated: AtomicBool::new(false),
             stalled: Mutex::default(),
+            dpop: Dpop::default(),
         }
     }
 
+    pub(crate) fn dpop(&self) -> &Dpop {
+        &self.dpop
+    }
+
     pub fn adopt(&self, account_id: &str, access: &str, expires_in: Duration, csrf: Option<&str>) {
+        self.adopt_typed(account_id, access, TokenType::Bearer, expires_in, csrf);
+    }
+
+    pub fn adopt_typed(
+        &self,
+        account_id: &str,
+        access: &str,
+        token_type: TokenType,
+        expires_in: Duration,
+        csrf: Option<&str>,
+    ) {
         let generation = self.generation.fetch_add(1, Ordering::Relaxed) + 1;
         let mut slots = self.slots.lock().expect("auth slots");
         let csrf = csrf
@@ -95,6 +144,7 @@ impl Auth {
             account_id.to_owned(),
             Slot {
                 access: Zeroizing::new(access.to_owned()),
+                token_type,
                 expires_at: crate::deadline::after(expires_in),
                 csrf,
                 generation,
@@ -121,6 +171,7 @@ impl Auth {
             .lock()
             .expect("auth devices")
             .remove(account_id);
+        self.dpop.release(account_id);
     }
 
     pub fn is_lost(&self, account_id: &str) -> bool {
@@ -220,6 +271,7 @@ impl Auth {
         let slot = slots.get(account_id)?;
         (slot.expires_at.saturating_duration_since(Instant::now()) > skew).then(|| Token {
             access: slot.access.clone(),
+            token_type: slot.token_type,
             generation: slot.generation,
         })
     }
@@ -294,9 +346,10 @@ impl Auth {
         let refreshed = Box::pin(api.json::<RefreshResponse>(account_id, call));
         match refreshed.await {
             Ok(res) if res.account_id == account_id => {
-                self.adopt(
+                self.adopt_typed(
                     account_id,
                     &res.access_token,
+                    res.token_type,
                     Duration::from_secs(res.expires_in_seconds),
                     res.csrf_token.as_deref(),
                 );
