@@ -201,11 +201,12 @@ fn one_key_per_account_until_it_is_forgotten() {
     };
     let first = jwk(&dpop);
     assert_eq!(jwk(&dpop), first);
-    assert_eq!(jwk(&Dpop::default()), first);
-    assert!(super::store::holds(&account));
-    super::forget(&account).expect("forget");
     dpop.release(&account);
-    assert!(!super::store::holds(&account));
+    assert_eq!(jwk(&dpop), first);
+    assert!(dpop.holds(&account));
+    assert!(!Dpop::default().holds(&account));
+    dpop.forget(&account).expect("forget");
+    assert!(!dpop.holds(&account));
     assert_ne!(jwk(&dpop), first);
 }
 

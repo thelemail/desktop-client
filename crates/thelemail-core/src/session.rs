@@ -102,7 +102,7 @@ pub fn forget(
     let cookie = keychain::forget_refresh_cookie(account_id);
     let db_key = keychain::forget_db_key(account_id);
     let search = keychain::forget_search_record(account_id);
-    let dpop = crate::dpop::forget(account_id);
+    let dpop = core.auth().dpop().forget(account_id);
     purged.and(cookie).and(db_key).and(search).and(dpop)
 }
 
@@ -302,7 +302,7 @@ mod tests {
                 .dpop()
                 .proof(Some(id), "GET", "https://api.thelemail.test/v1/me", None, 0)
                 .expect("proof key");
-            assert!(crate::dpop::store::holds(id));
+            assert!(core.auth().dpop().holds(id));
             core.accounts().add(id, &format!("ada{n}@thelemail.test"));
             core.net()
                 .import_cookie(&refresh_cookie_name(id), &format!("rt-{n}"))
@@ -332,7 +332,7 @@ mod tests {
                 keychain::Read::NotPresent
             ));
             assert!(!crate::paths::accounts_root().join(id).exists());
-            assert!(!crate::dpop::store::holds(id));
+            assert!(!core.auth().dpop().holds(id));
         }
         assert!(core.accounts().is_empty());
         assert!(

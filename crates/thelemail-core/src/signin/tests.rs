@@ -240,6 +240,92 @@ async fn a_bound_grant_ties_later_calls_to_the_key_that_signed_in() {
 }
 
 #[tokio::test]
+async fn a_refused_login_leaves_no_proof_key() {
+    let f = fixture(|seen, _, _| {
+        (seen.path == "/v1/auth/login/complete")
+            .then(|| error("401 Unauthorized", "invalid_credentials"))
+    })
+    .await;
+    assert_eq!(
+        run(&f.core, PASSWORD, None).await.err(),
+        Some(SignInError::WrongCredentials)
+    );
+    assert!(last(&f.stub, "/v1/auth/login/complete").proof().is_some());
+    assert!(!f.core.auth().dpop().holds(ACCOUNT));
+}
+
+#[tokio::test]
+async fn the_decoy_account_of_an_unknown_email_leaves_no_proof_key() {
+    let f = fixture(|seen, _, _| match seen.path.as_str() {
+        "/v1/auth/login/init" => Some(reply(
+            "200 OK",
+            &json!({"challengeId": "c1", "accountId": OTHER, "ke2": "AAAA"}).to_string(),
+        )),
+        "/v1/auth/login/complete" => Some(error("401 Unauthorized", "invalid_credentials")),
+        _ => None,
+    })
+    .await;
+    assert!(run(&f.core, PASSWORD, None).await.is_err());
+    assert_eq!(f.stub.hits("/v1/auth/login/complete"), 0);
+    assert!(!f.core.auth().dpop().holds(OTHER));
+}
+
+#[tokio::test]
+async fn a_failed_login_keeps_the_key_of_a_signed_in_account() {
+    let f = fixture(|seen, _, _| {
+        (seen.path == "/v1/auth/login/complete")
+            .then(|| error("401 Unauthorized", "invalid_credentials"))
+    })
+    .await;
+    f.core.accounts().add(ACCOUNT, EMAIL);
+    let held = f
+        .core
+        .auth()
+        .dpop()
+        .proof(
+            Some(ACCOUNT),
+            "GET",
+            "https://api.thelemail.test/v1/me",
+            None,
+            0,
+        )
+        .expect("proof key");
+    assert!(run(&f.core, PASSWORD, None).await.is_err());
+    assert!(f.core.auth().dpop().holds(ACCOUNT));
+    let (header, _) = last(&f.stub, "/v1/auth/login/complete")
+        .proof()
+        .expect("login proof");
+    let held: Value = serde_json::from_slice(
+        &base64::Engine::decode(
+            &base64::engine::general_purpose::URL_SAFE_NO_PAD,
+            held.split('.').next().expect("header"),
+        )
+        .expect("base64"),
+    )
+    .expect("json");
+    assert_eq!(header["jwk"], held["jwk"]);
+}
+
+#[tokio::test]
+async fn an_abandoned_second_factor_leaves_no_proof_key() {
+    let f = fixture(|seen, _, _| two_factor(seen)).await;
+    let pending = pending(&f).await;
+    assert!(f.core.auth().dpop().holds(ACCOUNT));
+    drop(pending);
+    assert!(!f.core.auth().dpop().holds(ACCOUNT));
+}
+
+#[tokio::test]
+async fn a_successful_login_keeps_its_proof_key() {
+    let f = fixture(|_, _, _| None).await;
+    assert!(matches!(
+        run(&f.core, PASSWORD, None).await,
+        Ok(Outcome::SignedIn(_))
+    ));
+    assert!(f.core.auth().dpop().holds(ACCOUNT));
+}
+
+#[tokio::test]
 async fn a_wrong_password_never_reaches_completion() {
     let f = fixture(|_, _, _| None).await;
     let err = run(&f.core, "not the passphrase", None).await.err();

@@ -95,14 +95,54 @@ impl Signer {
     }
 }
 
-#[derive(Default)]
 pub(crate) struct Dpop {
     signers: Mutex<HashMap<String, Arc<Signer>>>,
     ephemeral: OnceLock<Option<Arc<Signer>>>,
     nonces: Mutex<HashMap<String, String>>,
+    #[cfg(test)]
+    scope: String,
+}
+
+impl Default for Dpop {
+    fn default() -> Self {
+        Self {
+            signers: Mutex::default(),
+            ephemeral: OnceLock::new(),
+            nonces: Mutex::default(),
+            #[cfg(test)]
+            scope: uuid::Uuid::new_v4().to_string(),
+        }
+    }
 }
 
 impl Dpop {
+    #[cfg(not(test))]
+    fn slot(&self, account_id: &str) -> String {
+        account_id.to_owned()
+    }
+
+    #[cfg(test)]
+    fn slot(&self, account_id: &str) -> String {
+        format!("{}/{account_id}", self.scope)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn holds(&self, account_id: &str) -> bool {
+        store::holds(&self.slot(account_id))
+    }
+
+    pub(crate) fn forget(&self, account_id: &str) -> Result<(), String> {
+        crate::ids::account_id(account_id)?;
+        self.release(account_id);
+        store::remove(&self.slot(account_id))
+    }
+
+    pub(crate) fn discard(&self, account_id: &str) {
+        if let Err(err) = self.forget(account_id) {
+            tracing::warn!("dpop: proof key not removed: {err}");
+        }
+    }
+
     fn signer(&self, account_id: Option<&str>) -> Option<Arc<Signer>> {
         let Some(account_id) = account_id else {
             return self
@@ -120,7 +160,7 @@ impl Dpop {
         if let Some(signer) = signers.get(account_id) {
             return Some(signer.clone());
         }
-        match store::load_or_create(account_id).and_then(Signer::new) {
+        match store::load_or_create(&self.slot(account_id)).and_then(Signer::new) {
             Ok(signer) => {
                 let signer = Arc::new(signer);
                 signers.insert(account_id.to_owned(), signer.clone());
@@ -217,11 +257,6 @@ fn generate() -> Result<SigningKey, String> {
     SigningKey::try_generate().map_err(|err| err.to_string())
 }
 
-pub fn forget(account_id: &str) -> Result<(), String> {
-    crate::ids::account_id(account_id)?;
-    store::remove(account_id)
-}
-
 #[cfg_attr(any(test, debug_assertions), allow(dead_code))]
 fn label(account_id: &str) -> String {
     format!("{}.{account_id}", crate::keychain::DPOP_SERVICE)
@@ -259,7 +294,7 @@ mod software {
 }
 
 #[cfg(test)]
-pub(crate) mod store {
+mod store {
     use std::collections::HashMap;
     use std::sync::Mutex;
 
@@ -294,7 +329,7 @@ pub(crate) mod store {
         Ok(())
     }
 
-    pub(crate) fn holds(account_id: &str) -> bool {
+    pub(super) fn holds(account_id: &str) -> bool {
         MEMORY
             .lock()
             .unwrap_or_else(|p| p.into_inner())

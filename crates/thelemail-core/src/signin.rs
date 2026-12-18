@@ -122,9 +122,39 @@ pub enum Outcome {
     TwoFactor(Pending),
 }
 
+struct Claim {
+    core: Arc<Core>,
+    account_id: String,
+    held: bool,
+}
+
+impl Claim {
+    fn new(core: &Arc<Core>, account_id: &str) -> Self {
+        let live = core.accounts().by_id(account_id).is_some() || core.auth().has_token(account_id);
+        Self {
+            core: core.clone(),
+            account_id: account_id.to_owned(),
+            held: !live,
+        }
+    }
+
+    fn settle(&mut self) {
+        self.held = false;
+    }
+}
+
+impl Drop for Claim {
+    fn drop(&mut self) {
+        if self.held {
+            self.core.auth().dpop().discard(&self.account_id);
+        }
+    }
+}
+
 pub struct Pending {
     core: Arc<Core>,
     account_id: String,
+    claim: Claim,
     operation_id: String,
     pending_token: Zeroizing<String>,
     methods: Vec<TwoFactorMethod>,
@@ -256,6 +286,7 @@ async fn attempt(
     if expect.is_some_and(|id| id != account_id) {
         return Err(SignInError::AccountMismatch.into());
     }
+    let mut claim = Claim::new(core, account_id);
     let proof = match &init.proof_challenge {
         Some(challenge) => {
             verifying(true);
@@ -306,6 +337,7 @@ async fn attempt(
             let pending = Pending {
                 core: core.clone(),
                 account_id: account_id.to_owned(),
+                claim,
                 pending_token: Zeroizing::new(two_factor.pending_token.clone()),
                 methods: two_factor.methods.clone(),
                 email: credentials.email.clone(),
@@ -330,6 +362,7 @@ async fn attempt(
                 credentials.remember,
             )
             .await?;
+            claim.settle();
             Ok(Outcome::SignedIn(signed))
         }
     }
@@ -411,6 +444,9 @@ async fn settle(
     )
     .await
     .map_err(Failure::settle);
+    if result.is_ok() {
+        pending.claim.settle();
+    }
     pending.spend();
     result
 }
