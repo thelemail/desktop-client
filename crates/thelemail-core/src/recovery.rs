@@ -297,6 +297,7 @@ pub async fn verify_two_factor_key(
     let core = pending.held.core.clone();
     let verified = crate::api::twofactor::webauthn_login_verify(
         core.api(),
+        None,
         &pending.pending_token,
         credential,
         false,

@@ -214,6 +214,32 @@ async fn a_password_signs_in_and_opens_the_vault() {
 }
 
 #[tokio::test]
+async fn a_bound_grant_ties_later_calls_to_the_key_that_signed_in() {
+    let f = fixture(|seen, _, granted| {
+        (seen.path == "/v1/auth/login/complete")
+            .then(|| reply("200 OK", &granted.replace("\"Bearer\"", "\"DPoP\"")))
+    })
+    .await;
+    assert!(matches!(
+        run(&f.core, PASSWORD, None).await,
+        Ok(Outcome::SignedIn(_))
+    ));
+    let complete = last(&f.stub, "/v1/auth/login/complete");
+    let (bound, claims) = complete.proof().expect("login proof");
+    assert_eq!(claims["htm"], "POST");
+    assert!(claims.get("ath").is_none());
+    assert!(complete.header("authorization").is_none());
+    let me = last(&f.stub, "/v1/me");
+    assert_eq!(me.header("authorization"), Some("DPoP access"));
+    let (header, claims) = me.proof().expect("resource proof");
+    assert_eq!(header["jwk"], bound["jwk"]);
+    assert_eq!(
+        claims["ath"],
+        crate::dpop::proof::access_token_hash("access")
+    );
+}
+
+#[tokio::test]
 async fn a_wrong_password_never_reaches_completion() {
     let f = fixture(|_, _, _| None).await;
     let err = run(&f.core, "not the passphrase", None).await.err();
@@ -410,6 +436,13 @@ async fn an_authenticator_code_finishes_after_a_rejection() {
         body(&last(&f.stub, "/v1/auth/2fa/totp/verify")),
         json!({"pendingToken": "pt", "code": "123456", "enrollPersistentSession": false})
     );
+    let (login, _) = last(&f.stub, "/v1/auth/login/complete")
+        .proof()
+        .expect("login proof");
+    let (verify, _) = last(&f.stub, "/v1/auth/2fa/totp/verify")
+        .proof()
+        .expect("verify proof");
+    assert_eq!(login["jwk"], verify["jwk"]);
 }
 
 #[tokio::test]
@@ -495,6 +528,11 @@ async fn a_step_up_rotates_the_session() {
         json!({"method": "totp", "code": "123456"})
     );
     assert_eq!(confirm.header("Authorization"), Some("Bearer access"));
+    let (_, claims) = confirm.proof().expect("step-up proof");
+    assert_eq!(
+        claims["ath"],
+        crate::dpop::proof::access_token_hash("access")
+    );
 }
 
 #[tokio::test]

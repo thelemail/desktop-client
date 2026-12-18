@@ -3,7 +3,7 @@ use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 use super::twofactor::Proof;
 use super::wire::wire_enum;
-use super::{Api, ApiError, Call};
+use super::{Api, ApiError, Call, TokenType};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -77,6 +77,9 @@ pub struct SessionGrant {
     #[serde(default)]
     pub access_token: String,
     #[serde(default)]
+    #[zeroize(skip)]
+    pub token_type: TokenType,
+    #[serde(default)]
     pub expires_in_seconds: u64,
     #[serde(default)]
     pub account_id: String,
@@ -148,6 +151,7 @@ struct LoginCompleteRequest {
 
 pub async fn login_complete(
     api: Api<'_>,
+    account_id: &str,
     challenge_id: &str,
     ke3: &str,
     remember: bool,
@@ -159,7 +163,9 @@ pub async fn login_complete(
         enroll_persistent_session: remember,
         proof: proof.map(str::to_owned),
     };
-    let call = Call::post("/v1/auth/login/complete").json(&request);
+    let call = Call::post("/v1/auth/login/complete")
+        .json(&request)
+        .holder(account_id);
     let mut response: LoginCompleteResponse = api.public(call).await?;
     Ok(match response.two_factor.take() {
         Some(pending) => LoginStep::TwoFactor(pending),
@@ -184,6 +190,7 @@ pub enum CodeKind {
 
 pub async fn verify_two_factor(
     api: Api<'_>,
+    account_id: &str,
     kind: CodeKind,
     pending_token: &str,
     code: &str,
@@ -198,7 +205,8 @@ pub async fn verify_two_factor(
         code: code.to_owned(),
         enroll_persistent_session: remember,
     };
-    api.public(Call::post(path).json(&request)).await
+    api.public(Call::post(path).json(&request).holder(account_id))
+        .await
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -238,6 +246,9 @@ struct StepUpConfirmRequest<'a> {
 #[serde(rename_all = "camelCase")]
 pub struct Rotated {
     pub access_token: String,
+    #[serde(default)]
+    #[zeroize(skip)]
+    pub token_type: TokenType,
     pub expires_in_seconds: u64,
     pub account_id: String,
     #[serde(default)]
