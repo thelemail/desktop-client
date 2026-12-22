@@ -146,6 +146,7 @@ pub async fn check(core: &Arc<Core>, account_id: &str) -> Outcome {
                 .any(|a| a.account_id == account_id);
             if !known {
                 core.accounts().remove(account_id);
+                core.auth().dpop().discard(account_id);
                 return Outcome::Forgotten;
             }
             return Outcome::SignIn;

@@ -9,6 +9,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::auth::Auth;
 use super::error::{ApiError, ErrorCode};
+use crate::dpop;
 
 pub const CLIENT_HEADER: &str = "X-Client";
 pub const CLIENT: &str = "desktop";
@@ -87,6 +88,7 @@ pub struct Call {
     retry_unauthorized: bool,
     reauth: bool,
     csrf: bool,
+    holder: Option<String>,
     headers: Vec<(String, String)>,
 }
 
@@ -101,6 +103,7 @@ impl Call {
             retry_unauthorized: true,
             reauth: true,
             csrf: false,
+            holder: None,
             headers: Vec::new(),
         }
     }
@@ -164,6 +167,11 @@ impl Call {
 
     pub fn csrf(mut self) -> Self {
         self.csrf = true;
+        self
+    }
+
+    pub fn holder(mut self, account_id: &str) -> Self {
+        self.holder = Some(account_id.to_owned());
         self
     }
 
@@ -417,17 +425,26 @@ impl<'a> Api<'a> {
                 return Err(PutError::Cancelled);
             }
             let token = self.auth.fresh(self.net, account_id).await?;
-            let headers = HashMap::from([
+            let mut headers = HashMap::from([
                 (CLIENT_HEADER.to_owned(), CLIENT.to_owned()),
                 (CLIENT_VERSION_HEADER.to_owned(), CLIENT_VERSION.to_owned()),
                 ("X-Device-Id".to_owned(), self.auth.device(account_id)),
                 ("X-Account-Id".to_owned(), account_id.to_owned()),
                 (
                     "Authorization".to_owned(),
-                    format!("Bearer {}", token.access.as_str()),
+                    format!("{} {}", token.token_type.scheme(), token.access.as_str()),
                 ),
                 ("Content-Type".to_owned(), content_type.to_owned()),
             ]);
+            if let Some(proof) = self.auth.dpop().proof(
+                Some(account_id),
+                Method::Put.as_str(),
+                &url,
+                Some(token.access.as_str()),
+                self.net.clock_offset_ms(),
+            ) {
+                headers.insert(dpop::HEADER.to_owned(), proof);
+            }
             let id = self.net.upload_begin(UploadBegin {
                 url: url.clone(),
                 target,
@@ -457,6 +474,7 @@ impl<'a> Api<'a> {
                     }
                 },
             };
+            self.auth.dpop().observe(&url, &resp.headers);
             if (200..300).contains(&resp.status) {
                 return Ok(Response {
                     status: resp.status,
@@ -536,7 +554,7 @@ impl<'a> Api<'a> {
         if let Some(token) = &token {
             headers.insert(
                 "Authorization".to_owned(),
-                format!("Bearer {}", token.access.as_str()),
+                format!("{} {}", token.token_type.scheme(), token.access.as_str()),
             );
         }
         if call.body.is_some() {
@@ -547,16 +565,43 @@ impl<'a> Api<'a> {
         {
             headers.insert("X-CSRF-Token".to_owned(), csrf.as_str().to_owned());
         }
-        let req = ApiRequest {
-            url: self.url(call)?,
-            method: call.method.as_str().to_owned(),
-            headers,
-            body: call.body.clone(),
-        };
-        let resp = match call.target {
-            Target::Api => self.net.request(req).await?,
-            Target::Submission => self.net.submit(req).await?,
-            Target::Blob => self.net.fetch_blob(req).await?,
+        let url = self.url(call)?;
+        let holder = account_id.or(call.holder.as_deref());
+        let access = token.as_ref().map(|t| t.access.as_str());
+        let mut challenged = false;
+        let resp = loop {
+            let mut headers = headers.clone();
+            let proof = self.auth.dpop().proof(
+                holder,
+                call.method.as_str(),
+                &url,
+                access,
+                self.net.clock_offset_ms(),
+            );
+            let proved = proof.is_some();
+            if let Some(proof) = proof {
+                headers.insert(dpop::HEADER.to_owned(), proof);
+            }
+            let req = ApiRequest {
+                url: url.clone(),
+                method: call.method.as_str().to_owned(),
+                headers,
+                body: call.body.clone(),
+            };
+            let resp = match call.target {
+                Target::Api => self.net.request(req).await?,
+                Target::Submission => self.net.submit(req).await?,
+                Target::Blob => self.net.fetch_blob(req).await?,
+            };
+            self.auth.dpop().observe(&url, &resp.headers);
+            if proved
+                && !challenged
+                && dpop::wants_nonce(resp.status, &resp.headers, resp.body.as_deref())
+            {
+                challenged = true;
+                continue;
+            }
+            break resp;
         };
         if let Some(id) = account_id
             && call.target == Target::Api

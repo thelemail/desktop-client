@@ -1151,6 +1151,13 @@ async fn uploads_frame_the_manifest_before_the_bytes() {
         seen.header("content-type"),
         Some("application/octet-stream")
     );
+    let (_, claims) = seen.proof().expect("upload proof");
+    assert_eq!(claims["htm"], "PUT");
+    assert_eq!(
+        claims["htu"],
+        format!("{}v1/search/artifacts", rig.stub.base)
+    );
+    assert_eq!(claims["ath"], ath("t"));
     let size = u32::from_be_bytes(seen.bytes[..4].try_into().unwrap()) as usize;
     let manifest: serde_json::Value = serde_json::from_slice(&seen.bytes[4..4 + size]).unwrap();
     assert_eq!(manifest["generationId"], GENERATION);
@@ -1252,4 +1259,143 @@ async fn claims_are_taken_renewed_released_and_listed_as_failed() {
         seen[4].body,
         format!(r#"{{"items":[{{"kind":"message","sourceId":"{SOURCE}"}}]}}"#)
     );
+}
+
+fn ath(token: &str) -> String {
+    crate::dpop::proof::access_token_hash(token)
+}
+
+#[tokio::test]
+async fn a_bound_token_goes_out_under_the_dpop_scheme_with_a_fresh_proof_each_time() {
+    let rig = Rig::new(|_, _| json("200 OK", "{}")).await;
+    rig.auth.adopt_typed(
+        ACCOUNT,
+        "t1",
+        TokenType::Dpop,
+        Duration::from_secs(900),
+        None,
+    );
+    rig.api()
+        .empty(ACCOUNT, Call::get("/v1/me?x=1"))
+        .await
+        .unwrap();
+    rig.api()
+        .empty(ACCOUNT, Call::post("/v1/me"))
+        .await
+        .unwrap();
+    let seen = rig.stub.requests();
+    let (header, first) = seen[0].proof().expect("proof");
+    let (again, second) = seen[1].proof().expect("proof");
+    assert_eq!(bearer(&seen[0]), "DPoP t1");
+    assert_eq!(header["typ"], "dpop+jwt");
+    assert_eq!(header["jwk"], again["jwk"]);
+    assert_eq!(first["htm"], "GET");
+    assert_eq!(second["htm"], "POST");
+    assert_eq!(first["htu"], format!("{}v1/me", rig.stub.base));
+    assert_eq!(first["ath"], ath("t1"));
+    assert_ne!(first["jti"], second["jti"]);
+}
+
+#[tokio::test]
+async fn an_unbound_token_stays_bearer_but_still_carries_a_proof() {
+    let rig = Rig::new(|_, _| json("200 OK", "{}")).await.signed_in("t1");
+    rig.api().empty(ACCOUNT, Call::get("/v1/me")).await.unwrap();
+    let seen = rig.stub.requests();
+    assert_eq!(bearer(&seen[0]), "Bearer t1");
+    assert!(seen[0].proof().is_some());
+}
+
+fn nonce_challenge(nonce: &str) -> String {
+    with_headers(
+        "400 Bad Request",
+        &format!(
+            "DPoP-Nonce: {nonce}\r\nWWW-Authenticate: DPoP algs=\"ES256\", error=\"use_dpop_nonce\""
+        ),
+        r#"{"error":{"code":"use_dpop_nonce","message":"nonce"}}"#,
+    )
+}
+
+#[tokio::test]
+async fn a_nonce_challenge_on_refresh_is_answered_once_and_the_token_type_is_kept() {
+    let rig = Rig::new(|s, hit| match (s.path.as_str(), hit) {
+        ("/v1/auth/refresh", 1) => nonce_challenge("n1"),
+        ("/v1/auth/refresh", _) => with_headers(
+            "200 OK",
+            "DPoP-Nonce: n2",
+            &format!(
+                r#"{{"accessToken":"bound","tokenType":"DPoP","expiresInSeconds":900,"accountId":"{ACCOUNT}"}}"#
+            ),
+        ),
+        _ => json("200 OK", "{}"),
+    })
+    .await;
+    rig.api().empty(ACCOUNT, Call::get("/v1/me")).await.unwrap();
+    let seen = rig.stub.requests();
+    let refreshes: Vec<_> = seen
+        .iter()
+        .filter(|s| s.path == "/v1/auth/refresh")
+        .collect();
+    assert_eq!(refreshes.len(), 2);
+    let (_, first) = refreshes[0].proof().expect("proof");
+    let (_, retried) = refreshes[1].proof().expect("proof");
+    assert!(first.get("nonce").is_none());
+    assert!(first.get("ath").is_none());
+    assert_eq!(retried["nonce"], "n1");
+    assert_ne!(first["jti"], retried["jti"]);
+    let me = seen.iter().find(|s| s.path == "/v1/me").expect("me");
+    assert_eq!(bearer(me), "DPoP bound");
+    assert_eq!(me.proof().expect("proof").1["nonce"], "n2");
+}
+
+#[tokio::test]
+async fn a_second_nonce_challenge_is_not_chased() {
+    let rig = Rig::new(|s, hit| match s.path.as_str() {
+        "/v1/auth/refresh" => nonce_challenge(&format!("n{hit}")),
+        _ => json("200 OK", "{}"),
+    })
+    .await;
+    let err = rig.api().empty(ACCOUNT, Call::get("/v1/me")).await;
+    assert!(err.is_err());
+    assert_eq!(rig.stub.hits("/v1/auth/refresh"), 2);
+    assert_eq!(rig.stub.hits("/v1/me"), 0);
+}
+
+#[tokio::test]
+async fn a_nonce_challenge_does_not_use_up_the_refresh_retry() {
+    let rig = Rig::new(|s, hit| match (s.path.as_str(), hit) {
+        ("/v1/me", 1) => with_headers(
+            "401 Unauthorized",
+            "DPoP-Nonce: n1\r\nWWW-Authenticate: DPoP error=\"use_dpop_nonce\"",
+            r#"{"error":{"code":"use_dpop_nonce","message":"nonce"}}"#,
+        ),
+        ("/v1/me", 2) => error("401 Unauthorized", "invalid_credentials"),
+        ("/v1/auth/refresh", _) => refreshed("fresh"),
+        _ => json("200 OK", "{}"),
+    })
+    .await
+    .signed_in("stale");
+    rig.api().empty(ACCOUNT, Call::get("/v1/me")).await.unwrap();
+    assert_eq!(rig.stub.hits("/v1/me"), 3);
+    assert_eq!(rig.stub.hits("/v1/auth/refresh"), 1);
+    let me = rig.stub.requests();
+    let me: Vec<_> = me.iter().filter(|s| s.path == "/v1/me").collect();
+    assert_eq!(me[1].proof().expect("proof").1["nonce"], "n1");
+    assert_eq!(bearer(me[2]), "Bearer fresh");
+}
+
+#[tokio::test]
+async fn a_refused_refresh_of_a_bound_session_ends_it_cleanly() {
+    let mut rig = Rig::new(|s, _| match s.path.as_str() {
+        "/v1/auth/refresh" => error("401 Unauthorized", "invalid_credentials"),
+        _ => json("200 OK", "{}"),
+    })
+    .await;
+    let err = rig.api().empty(ACCOUNT, Call::get("/v1/me")).await;
+    assert_eq!(err, Err(ApiError::SessionLost));
+    assert!(rig.auth.is_lost(ACCOUNT));
+    assert!(matches!(
+        rig.events.try_recv(),
+        Ok(CoreEvent::SessionLost { .. })
+    ));
+    assert_eq!(rig.stub.hits("/v1/auth/refresh"), 1);
 }

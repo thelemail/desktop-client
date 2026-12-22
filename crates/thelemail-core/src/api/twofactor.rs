@@ -409,6 +409,7 @@ struct WebauthnVerifyRequest<'a> {
 
 pub async fn webauthn_login_verify<T: serde::de::DeserializeOwned>(
     api: Api<'_>,
+    holder: Option<&str>,
     pending_token: &str,
     credential: &Value,
     remember: bool,
@@ -418,8 +419,12 @@ pub async fn webauthn_login_verify<T: serde::de::DeserializeOwned>(
         credential,
         enroll_persistent_session: remember,
     };
-    api.public(Call::post("/v1/auth/2fa/webauthn/verify").json(&request))
-        .await
+    let call = Call::post("/v1/auth/2fa/webauthn/verify").json(&request);
+    let call = match holder {
+        Some(account_id) => call.holder(account_id),
+        None => call,
+    };
+    api.public(call).await
 }
 
 fn segment(id: &str) -> String {

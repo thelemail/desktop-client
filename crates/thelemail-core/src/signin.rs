@@ -122,8 +122,39 @@ pub enum Outcome {
     TwoFactor(Pending),
 }
 
+struct Claim {
+    core: Arc<Core>,
+    account_id: String,
+    held: bool,
+}
+
+impl Claim {
+    fn new(core: &Arc<Core>, account_id: &str) -> Self {
+        let live = core.accounts().by_id(account_id).is_some() || core.auth().has_token(account_id);
+        Self {
+            core: core.clone(),
+            account_id: account_id.to_owned(),
+            held: !live,
+        }
+    }
+
+    fn settle(&mut self) {
+        self.held = false;
+    }
+}
+
+impl Drop for Claim {
+    fn drop(&mut self) {
+        if self.held {
+            self.core.auth().dpop().discard(&self.account_id);
+        }
+    }
+}
+
 pub struct Pending {
     core: Arc<Core>,
+    account_id: String,
+    claim: Claim,
     operation_id: String,
     pending_token: Zeroizing<String>,
     methods: Vec<TwoFactorMethod>,
@@ -255,6 +286,7 @@ async fn attempt(
     if expect.is_some_and(|id| id != account_id) {
         return Err(SignInError::AccountMismatch.into());
     }
+    let mut claim = Claim::new(core, account_id);
     let proof = match &init.proof_challenge {
         Some(challenge) => {
             verifying(true);
@@ -292,6 +324,7 @@ async fn attempt(
     check(cancel)?;
     let step = session::login_complete(
         core.api(),
+        account_id,
         &init.challenge_id,
         &ke3,
         credentials.remember,
@@ -303,6 +336,8 @@ async fn attempt(
         LoginStep::TwoFactor(two_factor) => {
             let pending = Pending {
                 core: core.clone(),
+                account_id: account_id.to_owned(),
+                claim,
                 pending_token: Zeroizing::new(two_factor.pending_token.clone()),
                 methods: two_factor.methods.clone(),
                 email: credentials.email.clone(),
@@ -327,6 +362,7 @@ async fn attempt(
                 credentials.remember,
             )
             .await?;
+            claim.settle();
             Ok(Outcome::SignedIn(signed))
         }
     }
@@ -344,6 +380,7 @@ pub async fn verify_two_factor(
     let core = pending.core.clone();
     let grant = session::verify_two_factor(
         core.api(),
+        &pending.account_id,
         kind,
         &pending.pending_token,
         code,
@@ -376,6 +413,7 @@ pub async fn verify_two_factor_key(
     let core = pending.core.clone();
     let grant = crate::api::twofactor::webauthn_login_verify::<SessionGrant>(
         core.api(),
+        Some(&pending.account_id),
         &pending.pending_token,
         credential,
         pending.remember,
@@ -406,6 +444,9 @@ async fn settle(
     )
     .await
     .map_err(Failure::settle);
+    if result.is_ok() {
+        pending.claim.settle();
+    }
     pending.spend();
     result
 }
@@ -421,9 +462,10 @@ async fn finish(
         return Err(SignInError::UnexpectedResponse.into());
     }
     let account_id = grant.account_id.as_str();
-    core.auth().adopt(
+    core.auth().adopt_typed(
         account_id,
         &grant.access_token,
+        grant.token_type,
         Duration::from_secs(grant.expires_in_seconds),
         grant.csrf_token.as_deref(),
     );
@@ -720,9 +762,10 @@ pub async fn step_up(
     if rotated.account_id != account_id {
         return Err(StepUpError::Network);
     }
-    core.auth().adopt(
+    core.auth().adopt_typed(
         account_id,
         &rotated.access_token,
+        rotated.token_type,
         Duration::from_secs(rotated.expires_in_seconds),
         rotated.csrf_token.as_deref(),
     );

@@ -238,3 +238,27 @@ fn components_are_encoded_like_the_browser() {
     );
     assert_eq!(encode_uri_component("A-z_0.!~*'()"), "A-z_0.!~*'()");
 }
+
+#[tokio::test]
+async fn an_account_the_keystore_forgot_loses_its_proof_key() {
+    let stub = crate::stub::Stub::start(|_, _| crate::stub::json("200 OK", "{}")).await;
+    let core = Arc::new(Core::with_net(
+        thelemail_api::Net::new(stub.config()).expect("net"),
+    ));
+    let id = uuid::Uuid::new_v4().to_string();
+    core.accounts().add(&id, "ada@thelemail.test");
+    core.auth()
+        .dpop()
+        .proof(
+            Some(&id),
+            "GET",
+            "https://api.thelemail.test/v1/me",
+            None,
+            0,
+        )
+        .expect("proof key");
+    assert!(core.auth().dpop().holds(&id));
+    assert_eq!(check(&core, &id).await, Outcome::Forgotten);
+    assert!(core.accounts().by_id(&id).is_none());
+    assert!(!core.auth().dpop().holds(&id));
+}

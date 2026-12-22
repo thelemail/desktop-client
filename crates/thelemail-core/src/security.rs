@@ -33,9 +33,10 @@ pub fn adopt(core: &Core, account_id: &str, rotated: &Rotated) -> bool {
     if rotated.account_id != account_id || rotated.access_token.is_empty() {
         return false;
     }
-    core.auth().adopt(
+    core.auth().adopt_typed(
         account_id,
         &rotated.access_token,
+        rotated.token_type,
         Duration::from_secs(rotated.expires_in_seconds),
         rotated.csrf_token.as_deref(),
     );
@@ -254,7 +255,9 @@ pub async fn password_second_factor_key(
     pending: &str,
     credential: &serde_json::Value,
 ) -> Result<ChangeToken, CodeError> {
-    change_token(twofactor::webauthn_login_verify(core.api(), pending, credential, false).await)
+    change_token(
+        twofactor::webauthn_login_verify(core.api(), None, pending, credential, false).await,
+    )
 }
 
 fn code_error(err: &ApiError) -> CodeError {

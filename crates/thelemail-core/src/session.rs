@@ -102,7 +102,8 @@ pub fn forget(
     let cookie = keychain::forget_refresh_cookie(account_id);
     let db_key = keychain::forget_db_key(account_id);
     let search = keychain::forget_search_record(account_id);
-    purged.and(cookie).and(db_key).and(search)
+    let dpop = core.auth().dpop().forget(account_id);
+    purged.and(cookie).and(db_key).and(search).and(dpop)
 }
 
 pub async fn sign_out(core: &Arc<Core>, account_id: &str) -> Result<(), String> {
@@ -297,6 +298,11 @@ mod tests {
         ));
         let ids: Vec<String> = (0..3).map(|_| uuid::Uuid::new_v4().to_string()).collect();
         for (n, id) in ids.iter().enumerate() {
+            core.auth()
+                .dpop()
+                .proof(Some(id), "GET", "https://api.thelemail.test/v1/me", None, 0)
+                .expect("proof key");
+            assert!(core.auth().dpop().holds(id));
             core.accounts().add(id, &format!("ada{n}@thelemail.test"));
             core.net()
                 .import_cookie(&refresh_cookie_name(id), &format!("rt-{n}"))
@@ -326,6 +332,7 @@ mod tests {
                 keychain::Read::NotPresent
             ));
             assert!(!crate::paths::accounts_root().join(id).exists());
+            assert!(!core.auth().dpop().holds(id));
         }
         assert!(core.accounts().is_empty());
         assert!(
