@@ -5,6 +5,7 @@ pub mod collections;
 pub mod counts;
 pub mod db;
 pub mod directory;
+pub mod head_mark;
 pub mod import_files;
 pub mod index;
 pub mod list;

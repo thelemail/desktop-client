@@ -104,6 +104,11 @@ pub static MIGRATIONS: &[Migration] = &[
         name: "body_failures",
         up: m0019_body_failures,
     },
+    Migration {
+        version: 20,
+        name: "account_head_mark",
+        up: m0020_account_head_mark,
+    },
 ];
 
 pub fn migrate(conn: &Connection) -> Result<(), StoreError> {
@@ -253,6 +258,16 @@ fn m0016_search_index(tx: &Transaction) -> rusqlite::Result<()> {
          ALTER TABLE messages ADD COLUMN participants_json TEXT NOT NULL DEFAULT '[]';
          DELETE FROM bodies;
          UPDATE sync_state SET cursor = NULL;",
+    )
+}
+
+fn m0020_account_head_mark(tx: &Transaction) -> rusqlite::Result<()> {
+    tx.execute_batch(
+        "CREATE TABLE account_head_mark (
+           account_id     TEXT PRIMARY KEY,
+           state_revision INTEGER NOT NULL,
+           mark           TEXT NOT NULL
+         ) WITHOUT ROWID;",
     )
 }
 
