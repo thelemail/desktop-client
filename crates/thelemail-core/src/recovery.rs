@@ -17,6 +17,7 @@ use crate::Core;
 use crate::api::recovery::{self, RecoveryGrant, RecoveryStep, Rewrapped};
 use crate::api::session::{CodeKind, TwoFactorMethod};
 use crate::api::{ApiError, ErrorCode};
+use crate::productkeys::{self, Blocked};
 
 pub const MAX_CODE_FAILURES: u32 = 5;
 
@@ -395,6 +396,8 @@ async fn reset(
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum SetupError {
+    #[error(transparent)]
+    Head(#[from] Blocked),
     #[error("vault locked")]
     Locked,
     #[error("confirmation needed")]
@@ -444,6 +447,7 @@ impl std::fmt::Debug for Setup {
 }
 
 pub async fn setup_start(core: &Arc<Core>, account_id: &str) -> Result<Setup, SetupError> {
+    productkeys::require(core, account_id).await?;
     let started = core
         .keystore()
         .opaque_recovery_setup_start(OpaqueRecoverySetupStartArgs {

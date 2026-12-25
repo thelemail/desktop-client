@@ -216,5 +216,9 @@
 	"desktop_scan_languages_action": "Ler novamente",
 	"desktop_scan_languages_started": "A ler novamente. A pesquisa é atualizada quando terminar.",
 	"desktop_scan_languages_gone": "Este anexo ainda não está na pesquisa neste computador.",
-	"desktop_scan_languages_failed": "Não foi possível iniciar. Tente novamente."
+	"desktop_scan_languages_failed": "Não foi possível iniciar. Tente novamente.",
+	"desktop_account_head_refused_title": "Não foi possível confirmar as chaves desta conta",
+	"desktop_account_head_refused_body": "O registo de chaves enviado pelo nosso servidor é mais antigo do que o último aceite por este computador, ou não corresponde a ele. A sessão desta conta foi terminada aqui. Inicie sessão para tentar novamente e contacte o suporte se isto continuar a acontecer.",
+	"desktop_account_head_refused": "O registo de chaves enviado pelo nosso servidor é mais antigo do que o último aceite por este computador, ou não corresponde a ele. Nada foi alterado.",
+	"desktop_account_head_held": "Não foi possível verificar as chaves desta conta, por isso nada foi alterado. Verifique a sua ligação e tente novamente."
 }

@@ -66,6 +66,7 @@ impl V2Account {
                 product_keys,
                 &self.fixture["rootDescriptor"],
                 bundles,
+                None,
             )
             .map_err(|err| err.message().to_owned())
             .and_then(|read| match read.refused.clone() {
@@ -119,6 +120,7 @@ fn a_locked_account_is_an_error_not_a_refusal() {
             &a.fixture["productKeys"],
             &a.fixture["rootDescriptor"],
             bundles,
+            None,
         )
         .is_err()
     );

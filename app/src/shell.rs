@@ -598,6 +598,7 @@ impl Render for Shell {
         root.child(framed)
             .children(prompt)
             .child(self.reauth.clone())
+            .child(crate::account_head::dialog(&self.gate, theme, cx))
             .child(AccountTransition::new("account-transition", transition).theme(theme))
     }
 }

@@ -55,6 +55,7 @@ fn route(server: &Server, state: &Mutex<State>, seen: &Seen) -> String {
     let account = account.as_str();
     match seen.path.as_str() {
         "/v1/me" => reply("200 OK", &me(account, false)),
+        "/v1/me/product-keys/app" => reply("200 OK", r#"{"head":null}"#),
         "/v1/auth/recovery/opaque/registration-init" => {
             let response = server.ask(json!({
                 "op": "register", "accountId": account,
@@ -199,6 +200,9 @@ async fn fixture(
     owner
         .auth()
         .adopt(&account, "access", Duration::from_secs(900), Some("csrf"));
+    let conn = rusqlite::Connection::open_in_memory().unwrap();
+    thelemail_store::migrations::migrate(&conn).unwrap();
+    owner.mirror().adopt_connection(&account, conn).unwrap();
     Fixture {
         account,
         owner,
@@ -541,6 +545,20 @@ async fn a_locked_vault_cannot_generate_a_phrase() {
     assert_eq!(
         setup_start(&f.owner, &f.account).await.err(),
         Some(SetupError::Locked)
+    );
+    assert_eq!(f.stub.hits("/v1/auth/recovery/opaque/registration-init"), 0);
+}
+
+#[tokio::test]
+async fn an_unchecked_account_head_holds_the_phrase() {
+    let f = fixture(|seen, _| {
+        (seen.path == "/v1/me/product-keys/app")
+            .then(|| error("503 Service Unavailable", "unavailable"))
+    })
+    .await;
+    assert_eq!(
+        setup_start(&f.owner, &f.account).await.err(),
+        Some(SetupError::Head(Blocked::Held))
     );
     assert_eq!(f.stub.hits("/v1/auth/recovery/opaque/registration-init"), 0);
 }

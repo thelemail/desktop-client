@@ -106,6 +106,9 @@ pub enum CoreEvent {
     SessionLost {
         account_id: String,
     },
+    AccountHeadRefused {
+        account_id: String,
+    },
     ProfileChanged {
         account_id: String,
     },

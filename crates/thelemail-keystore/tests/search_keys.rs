@@ -75,6 +75,7 @@ fn unlocked_with_product_keys() -> (Keystore, String) {
             &fixture["productKeys"],
             &fixture["rootDescriptor"],
             fixture["productBundles"].as_array().unwrap(),
+            None,
         )
         .expect("read product keys");
     assert!(read.refused.is_none(), "{:?}", read.refused);

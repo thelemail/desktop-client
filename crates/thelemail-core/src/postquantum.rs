@@ -51,6 +51,10 @@ pub async fn activate(core: &Arc<Core>, account_id: &str) -> Activation {
         .filter(|a| !a.shared)
         .map(|a| a.email)
         .collect();
+    if let Err(err) = crate::productkeys::require(core, account_id).await {
+        tracing::warn!("postquantum: {account_id} not switched: {err}");
+        return Activation::Failed;
+    }
     let clock = core.net().clock_offset_ms();
     let (c, id) = (core.clone(), account_id.to_owned());
     let prepared = tokio::task::spawn_blocking(move || {

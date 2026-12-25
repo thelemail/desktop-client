@@ -18,6 +18,7 @@ use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use zeroize::Zeroizing;
 
+use crate::account_head::blocked_message;
 use crate::reauth::{Mode, code_ready, normalize_code};
 use crate::services::Services;
 use crate::settings::ceremony::{CeremonyEvent, done_screen, error_line, pane, shell};
@@ -53,6 +54,7 @@ pub fn code_message(err: CodeError) -> &'static str {
 
 pub fn change_message(err: ChangeError) -> &'static str {
     match err {
+        ChangeError::Head(blocked) => blocked_message(blocked),
         ChangeError::Locked => m::settings_ceremony_password_err_locked(),
         ChangeError::Expired => m::settings_ceremony_password_err_expired(),
         ChangeError::Rejected => m::settings_ceremony_password_err_rejected(),
