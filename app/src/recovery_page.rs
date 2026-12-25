@@ -20,6 +20,7 @@ use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
 use zeroize::Zeroizing;
 
+use crate::account_head::blocked_message;
 use crate::nav::navigator;
 use crate::router::{Route, resolve_return_to};
 use crate::secure::{self, CaptureGuard};
@@ -69,6 +70,7 @@ impl Saved {
 
 pub fn setup_message(err: SetupError) -> SharedString {
     match err {
+        SetupError::Head(blocked) => blocked_message(blocked).into(),
         SetupError::ConfirmNeeded => m::recovery_start_confirm_needed().into(),
         SetupError::Locked => m::settings_ceremony_recovery_err_locked().into(),
         SetupError::Failed => m::settings_ceremony_recovery_err_generate().into(),

@@ -15,6 +15,7 @@ use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
 use thelemail_ui::zoom::px;
 
 use super::keys::rotation_blocker;
+use crate::account_head::blocked_message;
 use crate::services::Services;
 use crate::settings::ceremony::{CeremonyEvent, done_screen, error_line, pane, shell};
 use crate::settings::task;
@@ -22,6 +23,7 @@ use crate::settings::task;
 pub fn rotate_message(err: RotateError) -> Option<&'static str> {
     Some(match err {
         RotateError::Cancelled => return None,
+        RotateError::Head(blocked) => blocked_message(blocked),
         RotateError::SignIn => m::settings_security_rotate_blocked_sign_in(),
         RotateError::History => m::settings_ceremony_keys_err_history(),
         RotateError::Locked => m::settings_ceremony_keys_err_locked(),

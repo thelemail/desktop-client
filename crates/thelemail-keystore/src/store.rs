@@ -2127,6 +2127,7 @@ impl Keystore {
         product_keys: &serde_json::Value,
         root_descriptor: &serde_json::Value,
         product_bundles: &[serde_json::Value],
+        head_mark: Option<&serde_json::Value>,
     ) -> Result<ProductKeysRead, TrustError> {
         trust(
             Family::Session,
@@ -2136,6 +2137,7 @@ impl Keystore {
                 "productKeys": product_keys,
                 "rootDescriptor": root_descriptor,
                 "productBundles": product_bundles,
+                "headMark": head_mark,
             }),
         )
     }

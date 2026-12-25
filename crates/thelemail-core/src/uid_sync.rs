@@ -169,6 +169,10 @@ async fn sync_scope(core: &Arc<Core>, account_id: &str, scope: &str, emails: &[S
                 return false;
             }
         };
+        if let Err(err) = crate::productkeys::require(core, account_id).await {
+            tracing::warn!("uid sync: {scope} key not published: {err}");
+            return false;
+        }
         match upload(core, account_id, scope, &rebuilt).await {
             Ok(()) => {
                 pending().lock().expect("uid sync").remove(&slot);

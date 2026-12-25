@@ -1,11 +1,18 @@
+use std::sync::Arc;
+
 use base64::Engine as _;
 use serde::Deserialize;
 use serde_json::Value;
-use thelemail_keystore::{AccountKeyList, Keystore, LoadAccountKeysArgs, LoadAccountKeysResponse};
+use thelemail_keystore::{
+    AccountKeyList, GetPublicKeyResponse, Keystore, LoadAccountKeysArgs, LoadAccountKeysResponse,
+    ProductKeysRead,
+};
+use thelemail_store::head_mark;
 
-use crate::Core;
 use crate::api::{Api, Call};
 use crate::keystore::clear_account;
+use crate::mirror::Mirror;
+use crate::{Core, CoreEvent};
 
 const PRODUCT: &str = "app";
 
@@ -20,6 +27,14 @@ pub enum Outcome {
 pub struct Refused {
     pub reason: String,
     pub enforce: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum Blocked {
+    #[error("account head refused")]
+    Refused,
+    #[error("account head not checked")]
+    Held,
 }
 
 #[derive(Deserialize)]
@@ -72,7 +87,49 @@ fn bundle_refs(product_keys: &Value) -> Result<Vec<BundleRef>, String> {
     Ok(manifest.bundles)
 }
 
-pub async fn verify(api: Api<'_>, ks: &Keystore, account_id: &str) -> Result<Outcome, Refused> {
+fn accepted(mirror: &Mirror, account_id: &str) -> Result<Option<Value>, String> {
+    let raw = mirror.with_conn(account_id, |conn| {
+        head_mark::mark(conn, account_id).map_err(|e| e.to_string())
+    })?;
+    Ok(raw.and_then(|raw| serde_json::from_str(&raw).ok()))
+}
+
+fn keep(mirror: &Mirror, account_id: &str, read: &ProductKeysRead) -> Result<(), String> {
+    let mark = read.head_mark.as_ref().ok_or("no head mark returned")?;
+    let revision = mark
+        .get("stateRevision")
+        .and_then(Value::as_i64)
+        .ok_or("head mark without a revision")?;
+    mirror.with_conn(account_id, |conn| {
+        head_mark::advance(conn, account_id, revision, &mark.to_string()).map_err(|e| e.to_string())
+    })
+}
+
+pub async fn verify(
+    api: Api<'_>,
+    ks: &Keystore,
+    mirror: &Mirror,
+    account_id: &str,
+) -> Result<Outcome, Refused> {
+    match check(api, ks, mirror, account_id).await {
+        Err(Refused { reason, .. }) => {
+            tracing::info!("productkeys: {account_id} refused, reading again: {reason}");
+            check(api, ks, mirror, account_id).await
+        }
+        outcome => outcome,
+    }
+}
+
+async fn check(
+    api: Api<'_>,
+    ks: &Keystore,
+    mirror: &Mirror,
+    account_id: &str,
+) -> Result<Outcome, Refused> {
+    let mark = match accepted(mirror, account_id) {
+        Ok(mark) => mark,
+        Err(err) => return Ok(Outcome::Unreachable(format!("head mark not read: {err}"))),
+    };
     let product_keys = match get(api, account_id, &format!("v1/me/product-keys/{PRODUCT}")).await {
         Fetched::Body(v) => v,
         Fetched::Refused(status) => {
@@ -87,12 +144,19 @@ pub async fn verify(api: Api<'_>, ks: &Keystore, account_id: &str) -> Result<Out
         .and_then(Value::as_i64)
         != Some(2)
     {
-        return Ok(Outcome::NoHead);
+        return match mark {
+            None => Ok(Outcome::NoHead),
+            Some(_) => Err(Refused {
+                reason: "an accepted account head is gone".to_owned(),
+                enforce: true,
+            }),
+        };
     }
-    let enforce = product_keys
-        .get("nativeEnforcement")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
+    let enforce = mark.is_some()
+        || product_keys
+            .get("nativeEnforcement")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
     let refuse = |reason: String| Refused { reason, enforce };
     let refs = bundle_refs(&product_keys).map_err(refuse)?;
     let root = match get(
@@ -136,17 +200,49 @@ pub async fn verify(api: Api<'_>, ks: &Keystore, account_id: &str) -> Result<Out
     {
         tracing::warn!("product keys: loading account keys refused: {code}");
     }
-    match ks.read_product_keys(account_id, &product_keys, &root, &bundles) {
-        Ok(read) => match read.refused {
-            Some(reason) => Err(refuse(reason)),
-            None => Ok(Outcome::Verified),
+    match ks.read_product_keys(account_id, &product_keys, &root, &bundles, mark.as_ref()) {
+        Ok(read) => match &read.refused {
+            Some(reason) => Err(refuse(reason.clone())),
+            None => match keep(mirror, account_id, &read) {
+                Ok(()) => Ok(Outcome::Verified),
+                Err(err) => Ok(Outcome::Unreachable(format!("head mark not kept: {err}"))),
+            },
         },
         Err(err) => Ok(Outcome::Unreachable(err.message().to_owned())),
     }
 }
 
+pub async fn require(core: &Arc<Core>, account_id: &str) -> Result<(), Blocked> {
+    if matches!(
+        core.keystore().get_public_key(account_id),
+        GetPublicKeyResponse::Err { code: "locked", .. }
+    ) {
+        return Ok(());
+    }
+    let (opening, id) = (core.clone(), account_id.to_owned());
+    let opened = tokio::task::spawn_blocking(move || opening.mirror().open(&id)).await;
+    if !matches!(opened, Ok(Ok(()))) {
+        tracing::warn!("productkeys: {account_id} has no store for the head: {opened:?}");
+        return Err(Blocked::Held);
+    }
+    match verify(core.api(), core.keystore(), core.mirror(), account_id).await {
+        Ok(Outcome::Unreachable(err)) => {
+            tracing::warn!("productkeys: key change for {account_id} held: {err}");
+            Err(Blocked::Held)
+        }
+        Ok(_) => Ok(()),
+        Err(refused) => {
+            tracing::warn!(
+                "productkeys: key change for {account_id} refused: {}",
+                refused.reason
+            );
+            Err(Blocked::Refused)
+        }
+    }
+}
+
 pub async fn verify_or_clear(core: &Core, account_id: &str) -> bool {
-    match verify(core.api(), core.keystore(), account_id).await {
+    match verify(core.api(), core.keystore(), core.mirror(), account_id).await {
         Ok(Outcome::Unreachable(err)) => {
             tracing::warn!("productkeys: could not check {account_id}: {err}");
             true
@@ -164,6 +260,9 @@ pub async fn verify_or_clear(core: &Core, account_id: &str) -> bool {
             enforce: true,
         }) => {
             tracing::warn!("productkeys: {account_id} refused: {reason}");
+            core.emit(CoreEvent::AccountHeadRefused {
+                account_id: account_id.to_owned(),
+            });
             clear_account(core, account_id);
             false
         }
@@ -232,6 +331,8 @@ mod tests {
     struct Fixture {
         ks: Keystore,
         account_id: String,
+        account: Value,
+        mirror: Mirror,
         routes: Routes,
     }
 
@@ -271,6 +372,20 @@ mod tests {
             persisted["wrapVersion"].as_i64().unwrap(),
             &half,
         ));
+        let mirror = Mirror::default();
+        let conn = rusqlite::Connection::open_in_memory().expect("db");
+        thelemail_store::migrations::migrate(&conn).expect("migrate");
+        mirror.adopt_connection(&account_id, conn).expect("adopt");
+        Fixture {
+            ks,
+            routes: routes(&account),
+            account_id,
+            account,
+            mirror,
+        }
+    }
+
+    fn routes(account: &Value) -> Routes {
         let mut routes = Routes::new();
         routes.insert(
             "/v1/me/product-keys/app".to_owned(),
@@ -294,11 +409,20 @@ mod tests {
                 (200, b.clone()),
             );
         }
-        Fixture {
-            ks,
-            account_id,
-            routes,
+        routes
+    }
+
+    fn advance(f: &Fixture) -> Value {
+        let mut account = f.account.clone();
+        let newer = testkit(json!({
+            "op": "advanceAccountHead",
+            "accountId": f.account_id,
+            "account": account,
+        }));
+        for (key, value) in newer.as_object().expect("account") {
+            account[key] = value.clone();
         }
+        account
     }
 
     fn run(f: &Fixture) -> Result<Outcome, Refused> {
@@ -313,7 +437,12 @@ mod tests {
         );
         tokio::runtime::Runtime::new()
             .expect("runtime")
-            .block_on(verify(Api::new(&net, &auth), &f.ks, &f.account_id))
+            .block_on(verify(
+                Api::new(&net, &auth),
+                &f.ks,
+                &f.mirror,
+                &f.account_id,
+            ))
     }
 
     fn route<'a>(f: &'a mut Fixture, suffix: &str) -> &'a mut (u16, Value) {
@@ -327,6 +456,46 @@ mod tests {
     #[test]
     fn a_v2_account_verifies_after_loading_its_rotated_key_list() {
         assert_eq!(run(&fixture()), Ok(Outcome::Verified));
+    }
+
+    #[test]
+    fn an_older_head_is_refused_once_a_newer_one_was_accepted() {
+        let mut f = fixture();
+        assert_eq!(run(&f), Ok(Outcome::Verified));
+        let newer = advance(&f);
+        f.routes = routes(&newer);
+        assert_eq!(run(&f), Ok(Outcome::Verified));
+        f.routes = routes(&f.account);
+        assert!(matches!(run(&f), Err(Refused { enforce: true, .. })));
+        f.routes = routes(&newer);
+        assert_eq!(run(&f), Ok(Outcome::Verified));
+    }
+
+    #[test]
+    fn an_account_whose_accepted_head_is_gone_is_refused() {
+        let mut f = fixture();
+        assert_eq!(run(&f), Ok(Outcome::Verified));
+        route(&mut f, "/product-keys/app").1["head"] = Value::Null;
+        assert!(matches!(run(&f), Err(Refused { enforce: true, .. })));
+    }
+
+    #[test]
+    fn a_forged_head_is_enforced_after_one_was_accepted() {
+        let mut f = fixture();
+        assert_eq!(run(&f), Ok(Outcome::Verified));
+        let keys = &mut route(&mut f, "/product-keys/app").1;
+        keys["head"]["mac"] = json!(base64::engine::general_purpose::STANDARD.encode([0u8; 32]));
+        keys["nativeEnforcement"] = json!(false);
+        assert!(matches!(run(&f), Err(Refused { enforce: true, .. })));
+    }
+
+    #[test]
+    fn a_head_that_cannot_be_kept_is_not_verified() {
+        let f = Fixture {
+            mirror: Mirror::default(),
+            ..fixture()
+        };
+        assert!(matches!(run(&f), Ok(Outcome::Unreachable(_))));
     }
 
     #[test]

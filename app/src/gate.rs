@@ -45,6 +45,7 @@ pub struct Gate {
     switch: Option<Switch>,
     opened: Option<NotificationTarget>,
     linked: Option<Route>,
+    head_refused: Option<String>,
     started_at: Instant,
     phase_since: Instant,
     _check: Option<Task<()>>,
@@ -104,6 +105,7 @@ pub fn init(cx: &mut App) -> Entity<Gate> {
         switch: None,
         opened: None,
         linked: None,
+        head_refused: None,
         started_at: Instant::now(),
         phase_since: Instant::now(),
         _check: None,
@@ -172,6 +174,30 @@ where
 }
 
 impl Gate {
+    pub fn head_refused(&self) -> Option<&str> {
+        self.head_refused.as_deref()
+    }
+
+    pub fn dismiss_refusal(&mut self, cx: &mut Context<Self>) {
+        self.head_refused = None;
+        cx.notify();
+    }
+
+    pub fn sign_in_again(&mut self, cx: &mut Context<Self>) {
+        let Some(account_id) = self.head_refused.take() else {
+            return;
+        };
+        let entry = Self::core(cx)
+            .accounts()
+            .recent()
+            .into_iter()
+            .find(|r| r.account_id == account_id)
+            .map(|r| Entry::for_slot(r.slot, None))
+            .unwrap_or_default();
+        self.redirect(Route::login(entry), cx);
+        cx.notify();
+    }
+
     pub fn phase(&self) -> Phase {
         self.phase
     }
@@ -723,6 +749,10 @@ impl Gate {
                 if let Some(slot) = route.slot() {
                     self.redirect(Route::login(Entry::for_slot(slot, Some(route.path()))), cx);
                 }
+            }
+            CoreEvent::AccountHeadRefused { account_id } => {
+                self.head_refused = Some(account_id.clone());
+                cx.notify();
             }
             CoreEvent::Keystore(Broadcast::Locked { account_id }) => {
                 self.stop_services(account_id, cx);

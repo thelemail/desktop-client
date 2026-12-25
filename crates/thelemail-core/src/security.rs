@@ -13,6 +13,7 @@ use crate::api::ApiError;
 use crate::api::password::{self, Complete};
 use crate::api::session::{CodeKind, Rotated, TwoFactorMethod, TwoFactorPending};
 use crate::api::twofactor::{self, EnrollAction, Proof};
+use crate::productkeys::{self, Blocked};
 use crate::signin::StepUpError;
 
 const CHANGE_TOKEN_DEFAULT: u64 = 600;
@@ -283,6 +284,8 @@ fn change_token(
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum ChangeError {
+    #[error(transparent)]
+    Head(#[from] Blocked),
     #[error("vault locked")]
     Locked,
     #[error("change token expired")]
@@ -299,7 +302,10 @@ pub enum ChangeError {
 
 impl ChangeError {
     pub fn retryable(self) -> bool {
-        matches!(self, Self::RateLimited | Self::Server | Self::Unconfirmed)
+        matches!(
+            self,
+            Self::Head(_) | Self::RateLimited | Self::Server | Self::Unconfirmed
+        )
     }
 }
 
@@ -323,6 +329,7 @@ pub async fn change_password(
     if token.expired() {
         return Err(ChangeError::Expired);
     }
+    productkeys::require(core, account_id).await?;
     let started = core
         .keystore()
         .opaque_password_change_start(OpaquePasswordChangeStartArgs {
@@ -443,6 +450,7 @@ mod tests {
         assert!(ChangeError::RateLimited.retryable());
         assert!(ChangeError::Unconfirmed.retryable());
         assert!(ChangeError::Server.retryable());
+        assert!(ChangeError::Head(Blocked::Held).retryable());
         assert!(!ChangeError::Expired.retryable());
         assert!(!ChangeError::Rejected.retryable());
         assert!(!ChangeError::Locked.retryable());

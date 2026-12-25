@@ -13,6 +13,7 @@ use tokio::sync::OwnedMutexGuard;
 use crate::Core;
 use crate::api::{ApiError, Call, ErrorCode, addresses};
 use crate::keystore::OwnKeyBlock;
+use crate::productkeys::{self, Blocked};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Key {
@@ -47,6 +48,8 @@ pub struct Rotated {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum RotateError {
+    #[error(transparent)]
+    Head(#[from] Blocked),
     #[error("sign-in upgrade required")]
     SignIn,
     #[error("key history incomplete")]
@@ -245,6 +248,7 @@ pub async fn rotate(
 ) -> Result<Rotated, RotateError> {
     let _guard = key_lock(account_id).await;
     progress(1);
+    productkeys::require(core, account_id).await?;
     let list = reload(core, account_id)
         .await
         .map_err(|e| api_failure(&e))?;

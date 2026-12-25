@@ -977,6 +977,8 @@ pub struct ProductKeysRead {
     pub authority_key_id: Option<String>,
     #[serde(default)]
     pub state_revision: Option<i64>,
+    #[serde(default)]
+    pub head_mark: Option<serde_json::Value>,
 }
 
 #[derive(Debug, Deserialize)]

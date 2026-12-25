@@ -202,7 +202,11 @@ pub(crate) async fn rig_as(
     route: impl Fn(&crate::stub::Seen, usize) -> String + Send + Sync + 'static,
     account: String,
 ) -> (Stub, Arc<Core>, String) {
-    let stub = Stub::start(route).await;
+    let stub = Stub::start(move |seen, hit| match seen.path.as_str() {
+        "/v1/me/product-keys/app" => reply("200 OK", r#"{"head":null}"#),
+        _ => route(seen, hit),
+    })
+    .await;
     let core = Arc::new(Core::with_net(Net::new(stub.config()).expect("net")));
     core.auth()
         .adopt(&account, "t1", Duration::from_secs(900), None);

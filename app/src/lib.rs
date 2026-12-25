@@ -1,3 +1,4 @@
+mod account_head;
 mod appearance;
 mod auth_shell;
 pub mod bridge;
