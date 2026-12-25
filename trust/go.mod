@@ -27,7 +27,7 @@ require (
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/thelemail/go-crypto v0.3.0 // indirect
 	github.com/thelemail/sqlite3mc-go v0.0.0-20261212224249-f9c28bda52ce // indirect
-	github.com/thelemail/trust v0.27.0 // indirect
+	github.com/thelemail/trust v0.29.0 // indirect
 	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
