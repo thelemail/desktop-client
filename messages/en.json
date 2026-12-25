@@ -216,5 +216,9 @@
 	"desktop_scan_languages_action": "Read again",
 	"desktop_scan_languages_started": "Reading again. Search updates when it finishes.",
 	"desktop_scan_languages_gone": "This attachment is not in search on this computer yet.",
-	"desktop_scan_languages_failed": "Could not start. Try again."
+	"desktop_scan_languages_failed": "Could not start. Try again.",
+	"desktop_account_head_refused_title": "We couldn’t confirm this account’s keys",
+	"desktop_account_head_refused_body": "The key record our server sent is older than the one this computer last accepted, or doesn’t match it. You’ve been signed out of this account here. Sign in to try again, and contact support if this keeps happening.",
+	"desktop_account_head_refused": "The key record our server sent is older than the one this computer last accepted, or doesn’t match it. Nothing was changed.",
+	"desktop_account_head_held": "We couldn’t check this account’s keys, so nothing was changed. Check your connection and try again."
 }

@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4089;
+pub const KEY_COUNT: usize = 4093;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -10948,6 +10948,62 @@ pub fn desktop_about_windows_title() -> &'static str {
         Locale::De => "Thelemail für Windows",
         Locale::Fr => "Thelemail pour Windows",
         Locale::Pt => "Thelemail para Windows",
+    }
+}
+pub fn desktop_account_head_held() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "We couldn’t check this account’s keys, so nothing was changed. Check your connection and try again."
+        }
+        Locale::De => {
+            "Die Schlüssel dieses Kontos konnten nicht geprüft werden, daher wurde nichts geändert. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+        }
+        Locale::Fr => {
+            "Nous n’avons pas pu vérifier les clés de ce compte, rien n’a donc été modifié. Vérifiez votre connexion et réessayez."
+        }
+        Locale::Pt => {
+            "Não foi possível verificar as chaves desta conta, por isso nada foi alterado. Verifique a sua ligação e tente novamente."
+        }
+    }
+}
+pub fn desktop_account_head_refused() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "The key record our server sent is older than the one this computer last accepted, or doesn’t match it. Nothing was changed."
+        }
+        Locale::De => {
+            "Der Schlüsselnachweis von unserem Server ist älter als der zuletzt auf diesem Computer akzeptierte oder stimmt nicht damit überein. Es wurde nichts geändert."
+        }
+        Locale::Fr => {
+            "L’état des clés envoyé par notre serveur est plus ancien que le dernier accepté par cet ordinateur, ou ne lui correspond pas. Rien n’a été modifié."
+        }
+        Locale::Pt => {
+            "O registo de chaves enviado pelo nosso servidor é mais antigo do que o último aceite por este computador, ou não corresponde a ele. Nada foi alterado."
+        }
+    }
+}
+pub fn desktop_account_head_refused_body() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "The key record our server sent is older than the one this computer last accepted, or doesn’t match it. You’ve been signed out of this account here. Sign in to try again, and contact support if this keeps happening."
+        }
+        Locale::De => {
+            "Der Schlüsselnachweis von unserem Server ist älter als der zuletzt auf diesem Computer akzeptierte oder stimmt nicht damit überein. Sie wurden hier von diesem Konto abgemeldet. Melden Sie sich erneut an und wenden Sie sich an den Support, falls das wieder passiert."
+        }
+        Locale::Fr => {
+            "L’état des clés envoyé par notre serveur est plus ancien que le dernier accepté par cet ordinateur, ou ne lui correspond pas. Vous avez été déconnecté de ce compte ici. Reconnectez-vous pour réessayer, et contactez l’assistance si cela se reproduit."
+        }
+        Locale::Pt => {
+            "O registo de chaves enviado pelo nosso servidor é mais antigo do que o último aceite por este computador, ou não corresponde a ele. A sessão desta conta foi terminada aqui. Inicie sessão para tentar novamente e contacte o suporte se isto continuar a acontecer."
+        }
+    }
+}
+pub fn desktop_account_head_refused_title() -> &'static str {
+    match locale() {
+        Locale::En => "We couldn’t confirm this account’s keys",
+        Locale::De => "Die Schlüssel dieses Kontos konnten nicht bestätigt werden",
+        Locale::Fr => "Impossible de confirmer les clés de ce compte",
+        Locale::Pt => "Não foi possível confirmar as chaves desta conta",
     }
 }
 pub fn desktop_attach_save_failed(name: impl std::fmt::Display) -> String {
