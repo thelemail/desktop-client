@@ -446,7 +446,6 @@ impl Forwarding {
             .flex()
             .items_start()
             .gap(px(12.0))
-            .px(px(16.0))
             .py(px(12.0))
             .child(info)
             .child(actions)
@@ -591,7 +590,6 @@ impl Render for Forwarding {
             .theme(theme)
             .child(
                 text(13.0, ColorToken::FgMuted, theme)
-                    .px(px(16.0))
                     .py(px(12.0))
                     .child(Text::new(
                         "forwarding-lede".into(),
@@ -624,15 +622,12 @@ impl Render for Forwarding {
             );
         }
         if failed && items.is_none() {
-            card = card.child(
-                text(12.5, ColorToken::Danger700, theme)
-                    .px(px(16.0))
-                    .py(px(12.0))
-                    .child(Text::new(
-                        "forwarding-failed".into(),
-                        m::store_forwarding_load_failed().into(),
-                    )),
-            );
+            card = card.child(text(12.5, ColorToken::Danger700, theme).py(px(12.0)).child(
+                Text::new(
+                    "forwarding-failed".into(),
+                    m::store_forwarding_load_failed().into(),
+                ),
+            ));
         }
         if !can_add {
             let upgrade = self.ctx.upgrade.clone();

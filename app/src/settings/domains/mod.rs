@@ -454,14 +454,7 @@ impl Domains {
                 .on_click(move |_, _, cx| open(SettingsSection::NewDomain, cx))
                 .into_any_element(),
         };
-        Some(
-            div()
-                .flex()
-                .px(px(18.0))
-                .py(px(14.0))
-                .child(element)
-                .into_any_element(),
-        )
+        Some(div().flex().py(px(14.0)).child(element).into_any_element())
     }
 }
 
@@ -494,7 +487,6 @@ impl Render for Domains {
                     .flex()
                     .flex_col()
                     .gap(px(10.0))
-                    .px(px(18.0))
                     .py(px(16.0))
                     .children(rows)
                     .into_any_element()
@@ -528,7 +520,7 @@ impl Render for Domains {
                     .child(body)
                     .children(footer)
                     .when(stale, |card| {
-                        card.child(div().px(px(18.0)).py(px(12.0)).child(warn_line(
+                        card.child(div().py(px(12.0)).child(warn_line(
                             "domains-stale",
                             m::settings_domains_load_failed().to_owned(),
                             theme,

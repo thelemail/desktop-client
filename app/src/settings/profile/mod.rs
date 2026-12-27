@@ -458,7 +458,6 @@ impl Profile {
             .flex()
             .items_center()
             .gap(px(16.0))
-            .px(px(20.0))
             .py(px(18.0))
             .child(
                 div()
@@ -612,7 +611,6 @@ impl Profile {
             return card
                 .child(
                     div()
-                        .px(px(20.0))
                         .py(px(16.0))
                         .font_family(FONT_SANS.name)
                         .text_size(px(13.0 * FONT_SANS.size_adjust))
@@ -665,7 +663,6 @@ impl Profile {
                 .flex()
                 .flex_col()
                 .gap(px(12.0))
-                .px(px(20.0))
                 .py(px(16.0))
                 .child(
                     div()

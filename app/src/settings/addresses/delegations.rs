@@ -70,7 +70,6 @@ pub(super) fn flash(line: SharedString, theme: Theme) -> AnyElement {
         .flex()
         .items_center()
         .gap(px(6.0))
-        .px(px(16.0))
         .py(px(10.0))
         .child(
             Icon::hidden(IconName::Check)
@@ -213,7 +212,6 @@ impl Delegations {
             .flex()
             .items_start()
             .gap(px(12.0))
-            .px(px(16.0))
             .py(px(12.0))
             .child(
                 div()
@@ -445,7 +443,6 @@ impl Render for Delegations {
             .theme(theme)
             .child(
                 text(13.0, ColorToken::FgMuted, theme)
-                    .px(px(16.0))
                     .py(px(12.0))
                     .child(Text::new(
                         "delegation-lede".into(),
@@ -478,15 +475,12 @@ impl Render for Delegations {
             );
         }
         if failed && items.is_none() {
-            card = card.child(
-                text(12.5, ColorToken::Danger700, theme)
-                    .px(px(16.0))
-                    .py(px(12.0))
-                    .child(Text::new(
-                        "delegation-failed".into(),
-                        m::store_delegations_load_failed().into(),
-                    )),
-            );
+            card = card.child(text(12.5, ColorToken::Danger700, theme).py(px(12.0)).child(
+                Text::new(
+                    "delegation-failed".into(),
+                    m::store_delegations_load_failed().into(),
+                ),
+            ));
         }
         if !can_add {
             let upgrade = self.ctx.upgrade.clone();

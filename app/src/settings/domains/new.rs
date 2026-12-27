@@ -114,7 +114,6 @@ impl NewDomain {
             .flex()
             .flex_col()
             .gap(px(14.0))
-            .px(px(18.0))
             .py(px(18.0))
             .child(
                 div()
@@ -142,7 +141,6 @@ impl NewDomain {
         let foot = div()
             .flex()
             .items_center()
-            .px(px(18.0))
             .py(px(14.0))
             .child(
                 Button::new("domain-new-cancel")

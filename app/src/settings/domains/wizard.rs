@@ -647,7 +647,6 @@ impl Wizard {
             .flex()
             .items_center()
             .gap(px(8.0))
-            .px(px(18.0))
             .py(px(14.0))
             .when(step != DomainStep::Ownership, |el| {
                 el.child(
@@ -839,7 +838,6 @@ impl Render for Wizard {
                             .flex()
                             .flex_col()
                             .gap(px(14.0))
-                            .px(px(18.0))
                             .py(px(18.0))
                             .children(pane),
                     )

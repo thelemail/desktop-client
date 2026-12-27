@@ -15,20 +15,24 @@ use crate::icons::{IconName, glyph};
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_SANS};
 
-pub const CONTENT_MAX: f32 = 768.0;
-pub const CONTENT_PAD_X: f32 = 40.0;
-pub const CONTENT_PAD_TOP: f32 = 34.0;
+pub const CONTENT_MAX: f32 = 800.0;
+pub const CONTENT_PAD_X: f32 = 38.0;
+pub const CONTENT_PAD_TOP: f32 = 28.0;
 pub const CONTENT_PAD_BOTTOM: f32 = 120.0;
 pub const GROUP_GAP: f32 = 36.0;
 const CARD_GAP: f32 = 16.0;
 const GROUP_FONT: f32 = 15.0;
-const CARD_HEAD_FONT: f32 = 12.0;
-const ROW_PAD_X: f32 = 18.0;
-const ROW_PAD_Y: f32 = 15.0;
+const CARD_HEAD_FONT: f32 = 16.0;
+const CARD_HEAD_WEIGHT: f32 = 660.0;
+const CARD_HEAD_H: f32 = 32.0;
+const NOTE_PAD_X: f32 = 14.0;
+const ROW_MIN_H: f32 = 56.0;
+const ROW_PAD_Y: f32 = 13.0;
 const ROW_GAP: f32 = 18.0;
-const ROW_TITLE: f32 = 14.0;
-const ROW_DESC: f32 = 12.5;
-const ROW_DESC_MAX: f32 = 380.0;
+const ROW_TITLE: f32 = 14.75;
+const ROW_TITLE_WEIGHT: f32 = 555.0;
+const ROW_DESC: f32 = 13.5;
+const ROW_DESC_MAX: f32 = 400.0;
 const TILE: f32 = 40.0;
 const TILE_ICON: f32 = 18.0;
 
@@ -150,21 +154,24 @@ impl RenderOnce for SettingsCard {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
         let border = theme.color(ColorToken::BorderSoft);
-        let (edge, heading) = if self.danger {
-            (ColorToken::Danger100, ColorToken::Danger700)
+        let heading = if self.danger {
+            ColorToken::Danger700
         } else {
-            (ColorToken::BorderSoft, ColorToken::FgMuted)
+            ColorToken::FgStrong
         };
         let head = (self.title.is_some() || self.badge.is_some()).then(|| {
             div()
                 .flex()
                 .items_center()
                 .justify_between()
-                .gap(px(8.0))
-                .px(px(2.0))
+                .gap(px(10.0))
+                .min_h(px(CARD_HEAD_H))
+                .pb(px(8.0))
+                .border_b_1()
+                .border_color(border)
                 .font_family(FONT_SANS.name)
                 .text_size(sized(CARD_HEAD_FONT))
-                .font_weight(FontWeight::SEMIBOLD)
+                .font_weight(FontWeight(CARD_HEAD_WEIGHT))
                 .text_color(theme.color(heading))
                 .when_some(self.title, |el, title| {
                     el.child(
@@ -187,16 +194,8 @@ impl RenderOnce for SettingsCard {
             .id(self.id)
             .flex()
             .flex_col()
-            .gap(px(8.0))
             .children(head)
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .face(Face::new(theme.color(ColorToken::Surface)).edge(theme.color(edge)))
-                    .overflow_hidden()
-                    .children(rows),
-            )
+            .children(rows)
     }
 }
 
@@ -285,8 +284,8 @@ impl RenderOnce for SettingsRow {
             .flex()
             .items_center()
             .gap(px(ROW_GAP))
-            .px(px(ROW_PAD_X))
-            .py(px(if self.icon.is_some() { 14.0 } else { ROW_PAD_Y }))
+            .min_h(px(ROW_MIN_H))
+            .py(px(ROW_PAD_Y))
             .font_family(FONT_SANS.name)
             .children(tile)
             .child(
@@ -300,7 +299,7 @@ impl RenderOnce for SettingsRow {
                         el.child(
                             div()
                                 .text_size(sized(ROW_TITLE))
-                                .font_weight(FontWeight::SEMIBOLD)
+                                .font_weight(FontWeight(ROW_TITLE_WEIGHT))
                                 .text_color(theme.color(ColorToken::FgStrong))
                                 .child(title),
                         )
@@ -522,9 +521,10 @@ impl RenderOnce for SettingsNote {
             .flex()
             .items_start()
             .gap(px(8.0))
-            .px(px(ROW_PAD_X))
+            .my(px(12.0))
+            .px(px(NOTE_PAD_X))
             .py(px(11.0))
-            .bg(theme.color(bg))
+            .face(Face::new(theme.color(bg)))
             .font_family(FONT_SANS.name)
             .text_size(sized(12.5))
             .line_height(relative(1.45))

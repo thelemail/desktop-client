@@ -178,7 +178,6 @@ impl CatchAll {
                 .flex()
                 .items_center()
                 .gap(px(6.0))
-                .px(px(18.0))
                 .py(px(12.0))
                 .border_t_1()
                 .border_color(theme.color(ColorToken::BorderSoft))

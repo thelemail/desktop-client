@@ -573,7 +573,7 @@ impl Account {
             .gap(px(16.0))
             .px(px(18.0))
             .py(px(20.0))
-            .bg(theme.color(ColorToken::BgInverse))
+            .face(Face::new(theme.color(ColorToken::BgInverse)))
             .text_color(on_pine)
             .child(
                 div()
@@ -654,11 +654,9 @@ impl Account {
             .child(top)
             .children(storage)
             .children(self.portal_error.map(|error| {
-                div().px(px(18.0)).py(px(12.0)).child(warn_line(
-                    "account-portal-error",
-                    error.to_owned(),
-                    theme,
-                ))
+                div()
+                    .py(px(12.0))
+                    .child(warn_line("account-portal-error", error.to_owned(), theme))
             }))
             .children(self.pending_line(sub, theme, cx))
             .into_any_element()
@@ -795,7 +793,6 @@ impl Account {
         let slot = self.slot(cx)?;
         Some(
             div()
-                .px(px(18.0))
                 .py(px(12.0))
                 .flex()
                 .flex_col()
@@ -963,7 +960,7 @@ impl Render for Account {
                     div()
                         .px(px(18.0))
                         .py(px(20.0))
-                        .bg(theme.color(ColorToken::BgInverse))
+                        .face(Face::new(theme.color(ColorToken::BgInverse)))
                         .figures(10.0)
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(theme.color(ColorToken::BrassOnInverse))

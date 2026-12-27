@@ -290,7 +290,6 @@ impl Collections {
             .items_center()
             .gap(px(10.0))
             .min_h(px(44.0))
-            .px(px(16.0))
             .py(px(6.0))
             .border_t_1()
             .border_color(theme.color(ColorToken::BorderSoft))
@@ -473,7 +472,6 @@ impl Collections {
         let label = is_label(&kind);
         let this = cx.weak_entity();
         let row = div()
-            .px(px(16.0))
             .py(px(12.0))
             .border_t_1()
             .border_color(theme.color(ColorToken::BorderSoft));

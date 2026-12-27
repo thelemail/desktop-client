@@ -297,7 +297,6 @@ impl Blocked {
             .flex()
             .flex_col()
             .gap(px(6.0))
-            .px(px(16.0))
             .py(px(12.0))
             .on_key_down(move |event, window, cx| {
                 if event.keystroke.key == "escape" {

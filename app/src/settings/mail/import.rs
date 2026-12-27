@@ -351,12 +351,7 @@ impl Render for Import {
         let mut card = SettingsCard::new("settings-import-card")
             .title(m::settings_import_title())
             .theme(theme);
-        let mut body = div()
-            .flex()
-            .flex_col()
-            .gap(px(14.0))
-            .px(px(16.0))
-            .py(px(14.0));
+        let mut body = div().flex().flex_col().gap(px(14.0)).py(px(14.0));
         if s.locked || self.unavailable {
             body = body.child(
                 SettingsNote::new("settings-import-locked", IconName::Secure)

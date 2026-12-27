@@ -412,7 +412,6 @@ impl Detail {
             if let Some(error) = self.name_error.clone() {
                 card = card.child(
                     text(12.5, ColorToken::Danger700, theme)
-                        .px(px(18.0))
                         .pb(px(12.0))
                         .child(Text::new("name-error".into(), error)),
                 );
@@ -453,7 +452,6 @@ impl Detail {
             if let Some(error) = self.promote_error.clone() {
                 card = card.child(
                     text(12.5, ColorToken::Danger700, theme)
-                        .px(px(18.0))
                         .pb(px(12.0))
                         .child(Text::new("promote-error".into(), error)),
                 );
@@ -502,7 +500,6 @@ impl Detail {
                     .flex()
                     .items_center()
                     .gap(px(12.0))
-                    .px(px(18.0))
                     .py(px(10.0))
                     .border_t_1()
                     .border_color(theme.color(ColorToken::BorderSoft))

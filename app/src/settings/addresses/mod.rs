@@ -521,7 +521,6 @@ impl Addresses {
                     .flex()
                     .items_center()
                     .gap(px(14.0))
-                    .px(px(18.0))
                     .py(px(12.0))
                     .child(main)
                     .child(used)
@@ -530,16 +529,12 @@ impl Addresses {
             .when(
                 self.promote_failed.as_deref() == Some(row.id.as_str()),
                 |el| {
-                    el.child(
-                        text(12.5, ColorToken::Danger700, theme)
-                            .px(px(18.0))
-                            .pb(px(10.0))
-                            .child(Text::new(
-                                SharedString::from(format!("address-promote-failed-{}", row.id))
-                                    .into(),
-                                m::settings_address_promote_failed().into(),
-                            )),
-                    )
+                    el.child(text(12.5, ColorToken::Danger700, theme).pb(px(10.0)).child(
+                        Text::new(
+                            SharedString::from(format!("address-promote-failed-{}", row.id)).into(),
+                            m::settings_address_promote_failed().into(),
+                        ),
+                    ))
                 },
             )
             .into_any_element()
@@ -652,7 +647,6 @@ impl Addresses {
             .flex()
             .items_center()
             .gap(px(14.0))
-            .px(px(18.0))
             .py(px(8.0))
             .font_family(FONT_SANS.name)
             .text_size(px(11.0 * FONT_SANS.size_adjust))

@@ -387,9 +387,8 @@ impl Account {
             .flex()
             .items_start()
             .gap(px(8.0))
-            .px(px(18.0))
             .pb(px(12.0))
-            .pl(px(64.0))
+            .pl(px(46.0))
             .child(
                 div()
                     .flex_none()
@@ -474,7 +473,6 @@ impl Account {
                     .flex_wrap()
                     .items_center()
                     .gap(px(12.0))
-                    .px(px(18.0))
                     .py(px(12.0))
                     .child(
                         Avatar::new(
@@ -586,7 +584,6 @@ impl Account {
                 .flex_wrap()
                 .items_center()
                 .gap(px(12.0))
-                .px(px(18.0))
                 .py(px(13.0))
                 .bg(theme.color(ColorToken::BgRaised))
                 .children(total.map(|total| seat_meter(used.min(total), total, theme)))
@@ -762,7 +759,6 @@ impl Account {
                         .flex_wrap()
                         .items_center()
                         .gap(px(14.0))
-                        .px(px(18.0))
                         .py(px(14.0))
                         .children(foot),
                 )

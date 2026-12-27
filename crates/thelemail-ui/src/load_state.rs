@@ -26,7 +26,6 @@ const ERROR_ICON: f32 = 16.0;
 const ERROR_FONT: f32 = 13.5;
 const ERROR_LINE: f32 = 1.45;
 const ROW_PAD_Y: f32 = 14.0;
-const ROW_PAD_X: f32 = 16.0;
 const ROW_TITLE: (f32, f32, f32) = (0.44, 200.0, 11.0);
 const ROW_DETAIL: (f32, f32, f32) = (0.72, 320.0, 8.0);
 const ROW_DETAIL_GAP: f32 = 9.0;
@@ -229,7 +228,6 @@ fn placeholder(id: &ElementId, row: usize, theme: &Theme) -> AnyElement {
     };
     div()
         .py(px(ROW_PAD_Y))
-        .px(px(ROW_PAD_X))
         .child(bar("title", ROW_TITLE))
         .child(
             div()
