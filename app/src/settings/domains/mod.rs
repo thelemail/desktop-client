@@ -6,6 +6,7 @@ mod wizard;
 
 use std::rc::Rc;
 use std::sync::Arc;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -34,7 +35,7 @@ use thelemail_ui::overlay::{Align, DropdownMenu, MenuItem, Placement, Toast, Toa
 use thelemail_ui::settings::{GROUP_GAP, SettingsCard, UpgradeNudge};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL, RADIUS_SURFACE};
+use thelemail_ui::tokens::{ColorToken, RADIUS_SURFACE};
 
 pub use self::new::{NewDomain, new as new_domain};
 use self::polling::{Polling, Run, clock};
@@ -139,8 +140,7 @@ pub(crate) fn warn_line(id: impl Into<SharedString>, line: String, theme: Theme)
         .gap(px(7.0))
         .px(px(12.0))
         .py(px(9.0))
-        .rounded(px(RADIUS_CONTROL))
-        .bg(theme.color(ColorToken::Warning100))
+        .face(Face::new(theme.color(ColorToken::Warning100)))
         .child(
             div().flex_none().pt(px(2.0)).child(
                 Icon::hidden(IconName::Error)

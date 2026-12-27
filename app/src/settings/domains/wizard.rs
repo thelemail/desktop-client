@@ -1,6 +1,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::base::Link as LinkRoot;
@@ -28,7 +29,7 @@ use thelemail_ui::rich::Spans;
 use thelemail_ui::settings::{GROUP_GAP, SettingsCard};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL, RADIUS_PILL};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
 
 use super::polling::{Polling, Run, clock};
 use super::records::{CheckView, NoteTone, OnCopy, check_status, note, record_list};
@@ -254,7 +255,7 @@ impl Wizard {
                             div()
                                 .flex_none()
                                 .size(px(DOT))
-                                .rounded(px(RADIUS_PILL))
+                                .rounded_full()
                                 .border_1()
                                 .border_color(theme.color(border))
                                 .bg(theme.color(dot_bg))
@@ -514,8 +515,7 @@ impl Wizard {
                 .gap(px(6.0))
                 .px(px(10.0))
                 .py(px(5.0))
-                .rounded(px(RADIUS_PILL))
-                .bg(theme.color(ColorToken::Success100))
+                .face(Face::new(theme.color(ColorToken::Success100)))
                 .child(
                     Icon::hidden(IconName::Check)
                         .size(12.0)
@@ -536,8 +536,7 @@ impl Wizard {
                 div()
                     .flex_none()
                     .size(px(48.0))
-                    .rounded(px(RADIUS_PILL))
-                    .bg(theme.color(ColorToken::Success100))
+                    .face(Face::new(theme.color(ColorToken::Success100)))
                     .flex()
                     .items_center()
                     .justify_center()

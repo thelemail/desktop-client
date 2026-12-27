@@ -9,11 +9,12 @@ use thelemail_core::guard::Stage;
 use thelemail_i18n::m;
 use thelemail_ui::auth::AuthCard;
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::field::TextField;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Toast, Toasts};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_PILL};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, body, listing};
@@ -185,8 +186,7 @@ impl Render for Suspended {
                 .items_center()
                 .justify_center()
                 .size(px(60.0))
-                .rounded(px(RADIUS_PILL))
-                .bg(theme.color(ColorToken::Danger100))
+                .face(Face::new(theme.color(ColorToken::Danger100)))
                 .child(
                     Icon::hidden(IconName::Secure)
                         .size(24.0)

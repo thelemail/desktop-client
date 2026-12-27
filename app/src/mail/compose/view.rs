@@ -1,4 +1,5 @@
 use std::rc::Rc;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -28,8 +29,7 @@ use thelemail_ui::overlay::{
 use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{
-    ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT, RADIUS_PILL,
-    RADIUS_SURFACE,
+    ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT,
 };
 
 use super::session::{Compose, ComposeEvent, Field};
@@ -96,8 +96,7 @@ fn banner(theme: Theme, tone: ColorToken, text: impl Into<SharedString>) -> gpui
         .my(px(6.0))
         .px(px(12.0))
         .py(px(8.0))
-        .rounded(px(RADIUS_CONTROL))
-        .bg(theme.color(ColorToken::Warning100))
+        .face(Face::new(theme.color(ColorToken::Warning100)))
         .text_color(theme.color(tone))
         .font_family(FONT_SANS.name)
         .text_size(px(13.0))
@@ -493,12 +492,11 @@ impl Compose {
                                         .flex_none()
                                         .px(px(7.0))
                                         .py(px(1.0))
-                                        .rounded(px(RADIUS_PILL))
-                                        .bg(c(if gone {
+                                        .face(Face::new(c(if gone {
                                             ColorToken::Danger100
                                         } else {
                                             ColorToken::Brass100
-                                        }))
+                                        })))
                                         .text_color(c(if gone {
                                             ColorToken::Danger700
                                         } else {
@@ -1333,12 +1331,11 @@ impl Compose {
                 .my(px(6.0))
                 .px(px(12.0))
                 .py(px(8.0))
-                .rounded(px(RADIUS_CONTROL))
-                .bg(theme.color(if warn {
+                .face(Face::new(theme.color(if warn {
                     ColorToken::Warning100
                 } else {
                     ColorToken::BgSunken
-                }))
+                })))
                 .text_color(theme.color(tone))
                 .font_family(FONT_SANS.name)
                 .text_size(px(13.0))
@@ -1731,10 +1728,7 @@ impl Compose {
             .when(expanded, |el| el.size_full().bg(c(ColorToken::Bg)))
             .when(!expanded, |el| {
                 el.mt(px(28.0))
-                    .border_1()
-                    .border_color(c(ColorToken::BorderStrong))
-                    .rounded(px(RADIUS_SURFACE))
-                    .bg(c(ColorToken::Surface))
+                    .face(Face::new(c(ColorToken::Surface)).edge(c(ColorToken::BorderStrong)))
                     .overflow_hidden()
             })
             .on_drop::<ExternalPaths>(move |paths, _, cx| {

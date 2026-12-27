@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -426,14 +427,14 @@ impl RenderOnce for TreeRow {
             .pl(px(PAD_LEFT + indent))
             .pr(px(PAD_RIGHT))
             .when(touch, |el| el.min_h(px(HEIGHT_TOUCH)))
-            .rounded(px(RADIUS_CONTROL))
-            .bg(bg)
+            .face(if keyboard {
+                Face::new(bg).edge_width(theme.color(ColorToken::Pine600), 2.0)
+            } else {
+                Face::new(bg)
+            })
             .opacity(opacity)
             .when(settled < 1.0, |el| {
                 el.top(px(SETTLE_RISE * (1.0 - settled)))
-            })
-            .when(keyboard, |el| {
-                el.border_2().border_color(theme.color(ColorToken::Pine600))
             })
             .on_hover(move |hovered, _, cx| {
                 hover.update(cx, |state, cx| {

@@ -1,4 +1,5 @@
 use std::rc::Rc;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -226,10 +227,7 @@ fn link_pill(url: String, theme: Theme) -> AnyElement {
         .flex()
         .items_center()
         .px(px(8.0))
-        .rounded(px(RADIUS_CONTROL))
-        .border_1()
-        .border_color(c(ColorToken::BorderSoft))
-        .bg(c(ColorToken::BgRaised))
+        .face(Face::new(c(ColorToken::BgRaised)).edge(c(ColorToken::BorderSoft)))
         .child(
             sans(11.5)
                 .text_color(c(ColorToken::FgMuted))

@@ -1,4 +1,5 @@
 use std::rc::Rc;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -13,7 +14,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Dialog, DialogSize, Tone};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
+use thelemail_ui::tokens::ColorToken;
 
 use super::{Disclose, disclose, mono, sans};
 
@@ -129,8 +130,7 @@ impl RenderOnce for DirectoryFailDialog {
             .gap(px(9.0))
             .px(px(12.0))
             .py(px(10.0))
-            .rounded(px(RADIUS_CONTROL))
-            .bg(c(ColorToken::Pine100))
+            .face(Face::new(c(ColorToken::Pine100)))
             .text_color(c(ColorToken::Pine700))
             .line_height(relative(1.5))
             .child(
@@ -148,10 +148,7 @@ impl RenderOnce for DirectoryFailDialog {
             );
         let table = div()
             .mt(px(8.0))
-            .rounded(px(RADIUS_CONTROL))
-            .border_1()
-            .border_color(c(ColorToken::BorderSoft))
-            .bg(c(ColorToken::BgRaised))
+            .face(Face::new(c(ColorToken::BgRaised)).edge(c(ColorToken::BorderSoft)))
             .children(rows.into_iter().enumerate().map(|(i, row)| {
                 div()
                     .flex()

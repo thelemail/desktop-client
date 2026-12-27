@@ -4,6 +4,7 @@ mod recipients;
 mod search;
 mod select;
 
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use gpui_kit::component::input::{Input, InputContentType, InputState, Textarea, TextareaState};
 use gpui_kit::component::{Sizable as _, Size as KitSize};
@@ -160,10 +161,7 @@ impl Frame {
             .items_center()
             .w_full()
             .when_some(self.height, |el, height| el.h(px(height)))
-            .rounded(radius)
-            .border_1()
-            .border_color(border)
-            .bg(bg)
+            .face(Face::new(bg).edge(border))
             .text_color(self.theme.color(self.look.fg))
             .child(
                 div()

@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -11,7 +12,7 @@ use super::card::CARD_WIDTH;
 use crate::feedback::Link;
 use crate::icons::{Icon, IconName};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_PANEL};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 const GAP: f32 = 10.0;
 const PAD_Y: f32 = 9.0;
@@ -82,10 +83,7 @@ impl RenderOnce for SignedInStrip {
             .pb(px(PAD_Y))
             .pl(px(PAD_LEFT))
             .pr(px(PAD_RIGHT))
-            .bg(theme.color(ColorToken::Surface))
-            .border_1()
-            .border_color(theme.color(ColorToken::Border))
-            .rounded(px(RADIUS_PANEL))
+            .face(Face::new(theme.color(ColorToken::Surface)).edge(theme.color(ColorToken::Border)))
             .font_family(FONT_SANS.name)
             .text_size(px(FONT * FONT_SANS.size_adjust))
             .line_height(relative(1.3))

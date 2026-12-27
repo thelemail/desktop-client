@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -14,7 +15,7 @@ use super::anchor::{self, Place};
 use super::layer::{self, Layer};
 use crate::motion::{Moving as _, TOOLTIP};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_MENU};
+use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 
 pub const TOOLTIP_DELAY: Duration = Duration::from_millis(350);
 pub const TOOLTIP_SKIP: Duration = Duration::from_millis(300);
@@ -178,8 +179,7 @@ impl Render for Tips {
             .max_w(px(MAX_WIDTH))
             .px(px(10.0))
             .py(px(7.0))
-            .rounded(px(RADIUS_MENU))
-            .bg(theme.color(ColorToken::BgInverse))
+            .face(Face::new(theme.color(ColorToken::BgInverse)))
             .text_color(fg)
             .font_family(FONT_SANS.name)
             .text_size(px(12.5 * FONT_SANS.size_adjust))

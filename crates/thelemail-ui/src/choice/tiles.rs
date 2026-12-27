@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -17,7 +18,7 @@ use crate::button::Phase;
 use crate::icons::{IconName, glyph};
 use crate::motion::{BASE, EASE, EASE_OUT, FAST, Spec, animate, ease_color};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_PILL, RADIUS_SURFACE};
+use crate::tokens::{ColorToken, FONT_SANS, RADIUS_SURFACE};
 
 const GAP: f32 = 10.0;
 const MIN_WIDTH: f32 = 170.0;
@@ -190,8 +191,7 @@ fn badge(text: SharedString, theme: &Theme) -> impl IntoElement {
         .items_center()
         .h(px(BADGE_HEIGHT))
         .px(px(BADGE_PAD))
-        .rounded(px(RADIUS_PILL))
-        .bg(theme.color(ColorToken::Pine100))
+        .face(Face::new(theme.color(ColorToken::Pine100)))
         .text_color(theme.color(ColorToken::Pine700))
         .text_size(px(BADGE_FONT * FONT_SANS.size_adjust))
         .font_weight(FontWeight::SEMIBOLD)
@@ -353,10 +353,7 @@ impl RenderOnce for OptionTiles {
                     .gap(px(BODY_GAP))
                     .py(px(PAD_Y))
                     .px(px(PAD_X))
-                    .rounded(px(RADIUS_SURFACE))
-                    .border_1()
-                    .border_color(border)
-                    .bg(bg)
+                    .face(Face::new(bg).edge(border))
                     .font_family(FONT_SANS.name)
                     .text_color(theme.color(ColorToken::Fg))
                     .when(interactive, |el| el.cursor_pointer())

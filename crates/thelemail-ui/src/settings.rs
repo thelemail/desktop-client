@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _, FaceHoverExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -12,7 +13,7 @@ use thelemail_i18n::m;
 
 use crate::icons::{IconName, glyph};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL, RADIUS_SURFACE};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 pub const CONTENT_MAX: f32 = 768.0;
 pub const CONTENT_PAD_X: f32 = 40.0;
@@ -192,10 +193,7 @@ impl RenderOnce for SettingsCard {
                 div()
                     .flex()
                     .flex_col()
-                    .bg(theme.color(ColorToken::Surface))
-                    .border_1()
-                    .border_color(theme.color(edge))
-                    .rounded(px(RADIUS_SURFACE))
+                    .face(Face::new(theme.color(ColorToken::Surface)).edge(theme.color(edge)))
                     .overflow_hidden()
                     .children(rows),
             )
@@ -276,8 +274,7 @@ impl RenderOnce for SettingsRow {
             div()
                 .flex_none()
                 .size(px(TILE))
-                .rounded(px(RADIUS_CONTROL))
-                .bg(theme.color(ColorToken::BgSunken))
+                .face(Face::new(theme.color(ColorToken::BgSunken)))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -609,21 +606,20 @@ impl RenderOnce for UpgradeNudge {
             .gap(px(14.0))
             .px(px(18.0))
             .py(px(15.0))
-            .rounded(px(RADIUS_SURFACE))
-            .border_1()
-            .border_color(theme.color(if ring {
-                ColorToken::FocusRing
-            } else {
-                ColorToken::Border
-            }))
-            .bg(theme.color(ColorToken::Surface))
-            .hover(move |style| style.border_color(edge).bg(lift))
+            .face_hover(
+                Face::new(theme.color(ColorToken::Surface)).edge(theme.color(if ring {
+                    ColorToken::FocusRing
+                } else {
+                    ColorToken::Border
+                })),
+                lift,
+                edge,
+            )
             .child(
                 div()
                     .flex_none()
                     .size(px(TILE))
-                    .rounded(px(RADIUS_CONTROL))
-                    .bg(theme.color(ColorToken::Pine100))
+                    .face(Face::new(theme.color(ColorToken::Pine100)))
                     .flex()
                     .items_center()
                     .justify_center()

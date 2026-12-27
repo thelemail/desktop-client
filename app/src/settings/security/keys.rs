@@ -13,11 +13,12 @@ use thelemail_i18n::m;
 use thelemail_keystore::GetPublicKeyResponse;
 use thelemail_ui::badge::{Badge, BadgeTone};
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::ConfirmDialog;
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO};
 use thelemail_ui::zoom::px;
 
 use super::sessions::now_millis;
@@ -310,10 +311,7 @@ fn codeblock(id: &'static str, hex: &str, theme: Theme) -> impl IntoElement {
         .gap(px(10.0))
         .px(px(12.0))
         .py(px(8.0))
-        .rounded(px(RADIUS_CONTROL))
-        .bg(theme.color(ColorToken::BgSunken))
-        .border_1()
-        .border_color(theme.color(ColorToken::Border))
+        .face(Face::new(theme.color(ColorToken::BgSunken)).edge(theme.color(ColorToken::Border)))
         .child(
             div()
                 .flex_1()

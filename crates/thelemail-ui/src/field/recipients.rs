@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -22,9 +23,7 @@ use crate::motion::{MENU, Moving as _};
 use crate::overlay::Layer;
 use crate::overlay::anchor::{Place, anchored_passive, bounds_of};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{
-    ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL_COMPACT, RADIUS_MENU, ShadowToken,
-};
+use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL_COMPACT, ShadowToken};
 
 const CHIP_AVATAR: f32 = 18.0;
 const ROW_AVATAR: f32 = 28.0;
@@ -530,10 +529,10 @@ impl RecipientInput {
             .min_w(px(MENU_MIN))
             .max_w(px(MENU_MAX))
             .p(px(5.0))
-            .rounded(px(RADIUS_MENU))
-            .border_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
-            .bg(theme.color(ColorToken::Surface))
+            .face(
+                Face::new(theme.color(ColorToken::Surface))
+                    .edge(theme.color(ColorToken::BorderSoft)),
+            )
             .shadow(theme.shadow(ShadowToken::Lg))
             .look(&look)
             .children(rows);

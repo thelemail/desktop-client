@@ -1,4 +1,5 @@
 use std::rc::Rc;
+use thelemail_ui::icon_tile::IconTile;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::{
@@ -9,7 +10,7 @@ use thelemail_core::send::view::{InlineAction, InlineError, InlineKind, Tone};
 use thelemail_i18n::m;
 use thelemail_ui::a11y::A11yStateExt as _;
 use thelemail_ui::button::{Button, Size, Variant};
-use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::icons::IconName;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
@@ -114,18 +115,13 @@ impl RenderOnce for InlineSendError {
             .border_t_1()
             .border_color(c(ColorToken::Border))
             .bg(c(bg))
-            .child(
-                div()
-                    .flex_none()
-                    .size(px(30.0))
-                    .mt(px(1.0))
-                    .rounded_full()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .bg(c(ColorToken::Surface))
-                    .child(Icon::hidden(glyph(self.error.kind)).size(17.0).color(c(ic))),
-            )
+            .child(div().flex_none().mt(px(1.0)).child(IconTile::new(
+                glyph(self.error.kind),
+                30.0,
+                17.0,
+                c(ColorToken::Surface),
+                c(ic),
+            )))
             .child(
                 div()
                     .flex_1()

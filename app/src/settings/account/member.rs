@@ -12,6 +12,7 @@ use thelemail_core::members::{self, rules};
 use thelemail_i18n::m;
 use thelemail_ui::badge::{Badge, BadgeTone};
 use thelemail_ui::button::{Button, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Status, Tone};
 use thelemail_ui::field::{FieldLabel, Select, SelectChanged, SelectOption, TextField};
 use thelemail_ui::icons::IconName;
@@ -484,10 +485,10 @@ impl AddMember {
                 .gap(px(9.0))
                 .px(px(14.0))
                 .py(px(9.0))
-                .rounded_full()
-                .border_1()
-                .border_color(theme.color(ColorToken::Pine500))
-                .bg(theme.color(ColorToken::Pine100))
+                .face(
+                    Face::new(theme.color(ColorToken::Pine100))
+                        .edge(theme.color(ColorToken::Pine500)),
+                )
                 .child(
                     mono(12.5, ColorToken::Pine700, theme)
                         .child(Text::new("address".into(), sent.address.clone().into())),

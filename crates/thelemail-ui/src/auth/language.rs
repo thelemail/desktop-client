@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -129,10 +130,7 @@ impl RenderOnce for LanguageTrigger {
             .gap(px(GAP))
             .h(px(HEIGHT))
             .px(px(PAD_X))
-            .rounded(px(RADIUS_CONTROL_COMPACT))
-            .border_1()
-            .border_color(border)
-            .bg(bg)
+            .face(Face::new(bg).edge(border))
             .text_color(ink)
             .font_family(FONT_SANS.name)
             .text_size(px(FONT * FONT_SANS.size_adjust))

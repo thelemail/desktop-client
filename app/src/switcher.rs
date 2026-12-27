@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::base::{Align, Placement};
@@ -18,7 +19,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{DropdownMenu, MenuEntry, MenuItem};
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::theme::{ActiveTokens, Theme, ThemeChoice};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL_COMPACT, RADIUS_PILL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL_COMPACT};
 
 use crate::bridge::{Hub, HubEvent};
 use crate::gate::gate;
@@ -440,8 +441,7 @@ fn account_body(
                 .flex_none()
                 .px(px(9.0))
                 .py(px(3.0))
-                .rounded(px(RADIUS_PILL))
-                .bg(theme.color(ColorToken::Pine100))
+                .face(Face::new(theme.color(ColorToken::Pine100)))
                 .text_color(theme.color(ColorToken::Pine700))
                 .text_size(px(11.0 * FONT_SANS.size_adjust))
                 .font_weight(FontWeight::SEMIBOLD)
@@ -459,14 +459,13 @@ fn account_body(
                 .flex_none()
                 .px(px(9.0))
                 .py(px(4.0))
-                .rounded(px(RADIUS_CONTROL_COMPACT))
-                .border_1()
-                .border_color(theme.color(if highlighted {
-                    ColorToken::Pine600
-                } else {
-                    ColorToken::BorderStrong
-                }))
-                .bg(theme.color(ColorToken::Surface))
+                .face(
+                    Face::new(theme.color(ColorToken::Surface)).edge(theme.color(if highlighted {
+                        ColorToken::Pine600
+                    } else {
+                        ColorToken::BorderStrong
+                    })),
+                )
                 .text_color(theme.color(if highlighted {
                     ColorToken::Pine700
                 } else {

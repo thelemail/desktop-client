@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -172,10 +173,7 @@ impl RenderOnce for AuthOption {
             .gap(px(GAP))
             .w_full()
             .p(px(PAD))
-            .rounded(px(RADIUS))
-            .border_1()
-            .border_color(border)
-            .bg(bg)
+            .face(Face::new(bg).edge(border))
             .when(interactive || self.disabled, |el| {
                 el.role(Role::Button).aria_label(self.label.clone())
             })

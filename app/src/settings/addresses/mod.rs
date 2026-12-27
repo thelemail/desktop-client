@@ -8,6 +8,7 @@ mod forwarding_ceremony;
 mod key_reveal;
 
 use std::rc::Rc;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::base::Link as LinkRoot;
@@ -33,7 +34,7 @@ use thelemail_ui::overlay::{ConfirmDialog, DropdownMenu, MenuEntry, MenuItem};
 use thelemail_ui::settings::{GROUP_GAP, SettingsCard, UpgradeNudge};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
 
 use self::alias::AliasCeremony;
 use self::catch_all::CatchAll;
@@ -174,8 +175,7 @@ pub(crate) fn chip(kind: AddressKind, size: f32, theme: Theme) -> gpui_kit::Div 
     div()
         .flex_none()
         .size(px(size))
-        .rounded(px(RADIUS_CONTROL))
-        .bg(theme.color(ColorToken::Pine100))
+        .face(Face::new(theme.color(ColorToken::Pine100)))
         .flex()
         .items_center()
         .justify_center()
@@ -478,9 +478,10 @@ impl Addresses {
                 let key = format!("address-used-{}", row.id);
                 div()
                     .when(i > 0, |el| el.ml(px(-6.0)))
-                    .rounded_full()
-                    .border_2()
-                    .border_color(theme.color(ColorToken::Surface))
+                    .face(
+                        Face::new(theme.color(ColorToken::Surface))
+                            .edge_width(theme.color(ColorToken::Surface), 2.0),
+                    )
                     .child(person_avatar(
                         cx,
                         &self.ctx.account_id,

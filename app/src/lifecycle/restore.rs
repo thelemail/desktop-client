@@ -11,11 +11,12 @@ use thelemail_i18n::m;
 use thelemail_ui::auth::{AuthCard, HandoffCard};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::{OptionTiles, SegmentOption, Segmented, Tile};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Link, Note};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO};
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body};
@@ -222,8 +223,7 @@ impl Restore {
                 .gap(px(12.0))
                 .px(px(15.0))
                 .py(px(12.0))
-                .rounded(px(RADIUS_CONTROL))
-                .bg(theme.color(ColorToken::Pine100))
+                .face(Face::new(theme.color(ColorToken::Pine100)))
                 .child(
                     div()
                         .flex()
@@ -231,8 +231,7 @@ impl Restore {
                         .justify_center()
                         .flex_none()
                         .size(px(36.0))
-                        .rounded(px(RADIUS_CONTROL))
-                        .bg(theme.color(ColorToken::Surface))
+                        .face(Face::new(theme.color(ColorToken::Surface)))
                         .child(
                             Icon::hidden(IconName::Database)
                                 .size(18.0)

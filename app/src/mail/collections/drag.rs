@@ -1,4 +1,5 @@
 use std::time::Duration;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::{
@@ -11,7 +12,7 @@ use thelemail_core::collections::tree::{Zone, resolve_drop};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::mail_chip::collection_color;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL, ShadowToken};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, ShadowToken};
 use thelemail_ui::tree_row::DropMark;
 
 use super::{CollectionsPane, Row, Sec};
@@ -93,10 +94,10 @@ impl Render for Ghost {
             .max_w(px(GHOST_MAX))
             .px(px(GHOST_PAD_X))
             .py(px(GHOST_PAD_Y))
-            .rounded(px(RADIUS_CONTROL))
-            .bg(theme.color(ColorToken::Surface))
-            .border_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
+            .face(
+                Face::new(theme.color(ColorToken::Surface))
+                    .edge(theme.color(ColorToken::BorderSoft)),
+            )
             .shadow(theme.shadow(ShadowToken::Md))
             .font_family(FONT_SANS.name)
             .text_size(px(13.0 * FONT_SANS.size_adjust))

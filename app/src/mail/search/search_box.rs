@@ -1,6 +1,7 @@
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{Enter, Escape, InputEvent, InputState, MoveDown, MoveUp};
@@ -25,8 +26,7 @@ use thelemail_ui::progress::ProgressBar;
 use thelemail_ui::state::Latest;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{
-    ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT, RADIUS_MENU,
-    ShadowToken,
+    ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT, ShadowToken,
 };
 
 use super::logic::{self, Choice, Pools};
@@ -466,15 +466,24 @@ impl SearchBox {
             .aria_label(self.label.clone())
             .w(field.size.width)
             .max_h(px(MENU_MAX_HEIGHT))
-            .overflow_y_scroll()
-            .p(px(5.0))
-            .rounded(px(RADIUS_MENU))
-            .border_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
-            .bg(theme.color(ColorToken::Surface))
+            .flex()
+            .flex_col()
+            .face(
+                Face::new(theme.color(ColorToken::Surface))
+                    .edge(theme.color(ColorToken::BorderSoft)),
+            )
             .shadow(theme.shadow(ShadowToken::Lg))
             .look(&look)
-            .children(rows);
+            .child(
+                div()
+                    .id("mail-search-suggest-rows")
+                    .flex()
+                    .flex_col()
+                    .min_h_0()
+                    .overflow_y_scroll()
+                    .p(px(5.0))
+                    .children(rows),
+            );
         anchored_passive(
             &id,
             Layer::Popover,

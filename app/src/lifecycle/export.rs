@@ -4,7 +4,7 @@ use thelemail_ui::auth::AuthCard;
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::theme::ActiveTokens;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_PILL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO};
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body, listing};
@@ -100,7 +100,7 @@ impl Render for Export {
             .items_center()
             .justify_center()
             .size(px(15.0))
-            .rounded(px(RADIUS_PILL))
+            .rounded_full()
             .bg(theme.color(ColorToken::Pine100))
             .font_family(FONT_MONO.name)
             .text_size(px(10.0 * FONT_MONO.size_adjust))

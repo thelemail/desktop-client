@@ -12,6 +12,7 @@ use thelemail_core::addresses::model::{
 use thelemail_i18n::m;
 use thelemail_ui::badge::Badge;
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::field::TextField;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
@@ -19,7 +20,7 @@ use thelemail_ui::overlay::ConfirmDialog;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::settings::{GROUP_GAP, SettingsCard, SettingsNote, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_SURFACE};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::delegations::{self, Delegations};
@@ -257,8 +258,7 @@ impl Detail {
             .gap(px(10.0))
             .px(px(16.0))
             .py(px(12.0))
-            .rounded(px(RADIUS_SURFACE))
-            .bg(theme.color(ColorToken::Warning100))
+            .face(Face::new(theme.color(ColorToken::Warning100)))
             .child(
                 div().pt(px(2.0)).child(
                     Icon::hidden(icon)

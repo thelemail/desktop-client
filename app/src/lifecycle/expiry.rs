@@ -9,10 +9,11 @@ use thelemail_core::lifecycle::{Context as Ladder, timeline_fill, timeline_here}
 use thelemail_i18n::{DateStyle, Rich, m};
 use thelemail_ui::auth::AuthCard;
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Status, Tone};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL, RADIUS_PILL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO};
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body, listing};
@@ -117,7 +118,7 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
     let track = div()
         .relative()
         .h(px(6.0))
-        .rounded(px(RADIUS_PILL))
+        .rounded_full()
         .bg(theme.color(ColorToken::Border))
         .child(
             div()
@@ -126,7 +127,7 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
                 .left_0()
                 .h_full()
                 .w(relative(fill / 100.0))
-                .rounded(px(RADIUS_PILL))
+                .rounded_full()
                 .bg(theme.color(ColorToken::Pine600)),
         );
     let row =
@@ -157,7 +158,7 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
                             .child(
                                 div()
                                     .size(px(10.0))
-                                    .rounded(px(RADIUS_PILL))
+                                    .rounded_full()
                                     .bg(theme.color(dot))
                                     .when(here == Some(i), |el| {
                                         el.border_2().border_color(theme.color(ColorToken::Pine100))
@@ -213,10 +214,7 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
             .gap(px(8.0))
             .px(px(12.0))
             .py(px(10.0))
-            .rounded(px(RADIUS_CONTROL))
-            .border_1()
-            .border_color(theme.color(ColorToken::Border))
-            .bg(theme.color(ColorToken::Surface))
+            .face(Face::new(theme.color(ColorToken::Surface)).edge(theme.color(ColorToken::Border)))
             .child(Icon::hidden(icon).size(15.0).color(theme.color(tint)))
             .child(
                 div()

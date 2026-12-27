@@ -11,6 +11,7 @@ use thelemail_i18n::m;
 use thelemail_ui::a11y::A11yStateExt as _;
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::{Checkbox, Chip, Mark, SegmentOption, Segmented, SegmentedSize};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Align, DropdownMenu, MenuEntry, MenuItem, Placement, Popover};
@@ -18,7 +19,7 @@ use thelemail_ui::skeleton::Skeleton;
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::text::tabular;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_PILL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 use thelemail_ui::zoom::px;
 
 use super::MessageList;
@@ -355,10 +356,10 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
                     .min_w(px(15.0))
                     .h(px(15.0))
                     .px(px(4.0))
-                    .rounded(px(RADIUS_PILL))
-                    .bg(theme.color(ColorToken::Brass600))
-                    .border_2()
-                    .border_color(theme.color(ColorToken::Bg))
+                    .face(
+                        Face::new(theme.color(ColorToken::Pine600))
+                            .edge_width(theme.color(ColorToken::Bg), 2.0),
+                    )
                     .flex()
                     .items_center()
                     .justify_center()

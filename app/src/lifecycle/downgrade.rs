@@ -18,7 +18,7 @@ use thelemail_ui::feedback::Note;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL, RADIUS_PILL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL};
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body};
@@ -173,13 +173,13 @@ fn finding_row(
             Some(
                 div()
                     .h(px(6.0))
-                    .rounded(px(RADIUS_PILL))
+                    .rounded_full()
                     .bg(theme.color(ColorToken::Border))
                     .child(
                         div()
                             .h_full()
                             .w(relative(used))
-                            .rounded(px(RADIUS_PILL))
+                            .rounded_full()
                             .bg(theme.color(ColorToken::Warning500)),
                     )
                     .into_any_element(),
@@ -273,7 +273,7 @@ fn impact(
                         .child(
                             div()
                                 .size(px(8.0))
-                                .rounded(px(RADIUS_PILL))
+                                .rounded_full()
                                 .bg(theme.color(severity_tint(group.severity))),
                         )
                         .child(

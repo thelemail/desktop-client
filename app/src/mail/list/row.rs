@@ -13,6 +13,7 @@ use thelemail_i18n::m;
 use thelemail_ui::avatar::{Avatar, Picture, Sender};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::Checkbox;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::icons::{Art, Icon, IconName, Morph, MorphIcon, Tint};
 use thelemail_ui::mail_chip::{CountPill, LabelChip, LocationChip, MoreChip, collection_color};
 use thelemail_ui::motion::{
@@ -20,7 +21,7 @@ use thelemail_ui::motion::{
 };
 use thelemail_ui::text::{marked, tabular};
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, ShadowToken};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, ShadowToken};
 use thelemail_ui::zoom::px;
 
 use super::MessageList;
@@ -796,10 +797,7 @@ fn quick_panel(
         .flex()
         .gap(px(2.0))
         .p(px(2.0))
-        .bg(theme.color(ColorToken::Surface))
-        .border_1()
-        .border_color(theme.color(ColorToken::BorderSoft))
-        .rounded(px(RADIUS_CONTROL))
+        .face(Face::new(theme.color(ColorToken::Surface)).edge(theme.color(ColorToken::BorderSoft)))
         .shadow(theme.shadow(ShadowToken::Md))
         .children(quick_actions(state.caps).map(|action| {
             let (label, art, active, danger): (_, Art, _, _) = match action {

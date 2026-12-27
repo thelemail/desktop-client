@@ -3,9 +3,10 @@ use gpui_kit::{
     WeakEntity, Window, div,
 };
 use thelemail_ui::button::{Button, Size, SplitButton, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::{ActiveTokens, Appearance, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, frame, section};
@@ -313,8 +314,7 @@ impl ButtonGallery {
     fn inverse(&self, theme: &Theme) -> AnyElement {
         row()
             .p(px(16.0))
-            .rounded(px(RADIUS_CONTROL))
-            .bg(theme.color(ColorToken::BgInverse))
+            .face(Face::new(theme.color(ColorToken::BgInverse)))
             .children(
                 [Variant::Primary, Variant::Neutral, Variant::Ghost]
                     .into_iter()

@@ -1,3 +1,4 @@
+use crate::icon_tile::IconTile;
 use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -15,7 +16,7 @@ use thelemail_i18n::m;
 use super::layer::{self, Layer};
 use super::{Dismiss, MODAL, focus};
 use crate::button::{Button, Size};
-use crate::icons::{IconName, glyph};
+use crate::icons::IconName;
 use crate::motion::{DIALOG, Look, Moving as _, OVERLAY, SHEET};
 use crate::scroll_area::ScrollArea;
 use crate::theme::{ActiveTokens, Appearance, Theme};
@@ -333,17 +334,7 @@ impl Dialog {
                 .gap(px(12.0))
                 .when(self.close_button, |el| el.pr(px(HEADER_CLEAR)))
                 .when_some(self.icon, |el, icon| {
-                    el.child(
-                        div()
-                            .flex_none()
-                            .size(px(ICON_BOX))
-                            .rounded_full()
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .bg(icon_bg)
-                            .child(glyph(icon, px(ICON_GLYPH), icon_fg)),
-                    )
+                    el.child(IconTile::new(icon, ICON_BOX, ICON_GLYPH, icon_bg, icon_fg))
                 })
                 .child(text)
                 .into_any_element(),

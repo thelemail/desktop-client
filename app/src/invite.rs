@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
@@ -23,7 +24,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::state::Latest;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use tokio::sync::watch;
 use zeroize::Zeroizing;
 
@@ -521,8 +522,7 @@ fn inviter_row(preview: &InvitePreview, theme: Theme) -> impl IntoElement {
         .items_center()
         .gap(px(12.0))
         .p(px(12.0))
-        .rounded(px(RADIUS_CONTROL))
-        .bg(theme.color(ColorToken::BgSunken))
+        .face(Face::new(theme.color(ColorToken::BgSunken)))
         .font_family(FONT_SANS.name)
         .child(
             Avatar::of("invite-inviter", &who)
@@ -846,10 +846,9 @@ impl InvitePage {
             .items_center()
             .h(px(48.0))
             .px(px(14.0))
-            .rounded(px(RADIUS_CONTROL))
-            .bg(theme.color(ColorToken::BgSunken))
-            .border_1()
-            .border_color(theme.color(ColorToken::Border))
+            .face(
+                Face::new(theme.color(ColorToken::BgSunken)).edge(theme.color(ColorToken::Border)),
+            )
             .font_family(thelemail_ui::tokens::FONT_MONO.name)
             .text_size(px(14.0))
             .text_color(theme.color(ColorToken::Fg))

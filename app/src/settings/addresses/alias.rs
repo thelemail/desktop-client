@@ -14,6 +14,7 @@ use thelemail_core::domains::inbound_live;
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Variant};
 use thelemail_ui::choice::{Checkbox, Mark, OptionTiles, Tile};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::field::{FieldLabel, Select, SelectChanged, SelectOption, TextField};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
@@ -438,8 +439,7 @@ impl AliasCeremony {
             .gap(px(8.0))
             .px(px(12.0))
             .py(px(10.0))
-            .rounded(px(RADIUS_CONTROL))
-            .bg(theme.color(ColorToken::Warning100))
+            .face(Face::new(theme.color(ColorToken::Warning100)))
             .text_color(theme.color(ColorToken::Warning700))
             .child(
                 div().pt(px(2.0)).child(
@@ -577,8 +577,7 @@ impl AliasCeremony {
                 .gap(px(10.0))
                 .px(px(12.0))
                 .py(px(10.0))
-                .rounded(px(RADIUS_CONTROL))
-                .bg(theme.color(ColorToken::BgSunken))
+                .face(Face::new(theme.color(ColorToken::BgSunken)))
                 .child(text(12.0, ColorToken::FgFaint, theme).child(Text::new(
                     "alias-preview-label".into(),
                     m::settings_ceremony_alias_preview().into(),
@@ -729,8 +728,7 @@ impl AliasCeremony {
                 div()
                     .px(px(12.0))
                     .py(px(6.0))
-                    .rounded_full()
-                    .bg(theme.color(ColorToken::BgSunken))
+                    .face(Face::new(theme.color(ColorToken::BgSunken)))
                     .child(mono(13.0, ColorToken::FgStrong, theme).child(Text::new(
                         "alias-done-address".into(),
                         plan.full.clone().into(),

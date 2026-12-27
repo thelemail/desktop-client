@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -16,7 +17,7 @@ use crate::icons::{IconName, glyph};
 use crate::motion::{BASE, EASE, Spec, ease_color};
 use crate::overlay::{Tip, tooltip_attach};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_PILL};
+use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 
 const COLOR: Spec = Spec::new(BASE, EASE);
 const GAP: f32 = 6.0;
@@ -217,8 +218,7 @@ impl RenderOnce for Chip {
                 .items_center()
                 .justify_center()
                 .size(px(REMOVE))
-                .rounded_full()
-                .when(lit, |el| el.bg(fg.opacity(REMOVE_HOVER)))
+                .when(lit, |el| el.face(Face::new(fg.opacity(REMOVE_HOVER))))
                 .when(!disabled, |el| el.cursor_pointer())
                 .role(Role::Button)
                 .aria_label(label)
@@ -241,7 +241,9 @@ impl RenderOnce for Chip {
                 px(REMOVE_ICON),
                 fg.opacity(if lit { 1.0 } else { REMOVE_REST }),
             ))
-            .when(keyboard, |el| el.child(ring(0.0, REMOVE / 2.0, ring_color)))
+            .when(keyboard, |el| {
+                el.child(ring(0.0, RADIUS_CONTROL, ring_color))
+            })
             .a11y_state(false, disabled)
         });
 
@@ -258,10 +260,7 @@ impl RenderOnce for Chip {
             .h(px(height))
             .pl(px(if has_leading { LEADING_PAD } else { pad }))
             .pr(px(if removable { REMOVABLE_PAD } else { pad }))
-            .rounded(px(RADIUS_PILL))
-            .border_1()
-            .border_color(border)
-            .bg(bg)
+            .face(Face::new(bg).edge(border))
             .text_color(fg)
             .font_family(FONT_SANS.name)
             .text_size(px(self.size.font() * FONT_SANS.size_adjust))
@@ -339,7 +338,9 @@ impl RenderOnce for Chip {
                     press((), window, cx);
                 }
             })
-            .when(keyboard, |el| el.child(ring(1.0, height / 2.0, ring_color)))
+            .when(keyboard, |el| {
+                el.child(ring(1.0, RADIUS_CONTROL, ring_color))
+            })
             .a11y_state(false, disabled)
             .into_any_element()
     }

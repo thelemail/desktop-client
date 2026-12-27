@@ -1,6 +1,7 @@
 mod look;
 mod split;
 
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -500,7 +501,6 @@ impl RenderOnce for Button {
                     .child(busy_row),
             );
 
-        let corners = shape::pick(radius, self.corners);
         let ring_corners = shape::pick(radius + px(RING_OFFSET + ring_width), self.corners);
         let ring_color = theme.color(ColorToken::FocusRing);
         let tooltip = self
@@ -542,10 +542,11 @@ impl RenderOnce for Button {
             .when(metrics.square, |el| el.w(height))
             .when(self.block, |el| el.w_full())
             .px(px(metrics.pad_x))
-            .corners(corners)
-            .border_1()
-            .border_color(gpui_kit::transparent_black())
-            .bg(bg)
+            .face(
+                Face::new(bg)
+                    .edge(gpui_kit::transparent_black())
+                    .corners(self.corners),
+            )
             .text_color(fg)
             .font_family(FONT_SANS.name)
             .text_size(px(metrics.font * FONT_SANS.size_adjust))

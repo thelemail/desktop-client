@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use gpui_kit::component::input::{Copy, Cut, InputContentType, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -161,8 +162,7 @@ impl Render for PasswordField {
             .items_center()
             .justify_center()
             .size(px(REVEAL))
-            .rounded(px(RADIUS_CONTROL_COMPACT))
-            .bg(bg)
+            .face(Face::new(bg))
             .when(disabled, |el| el.opacity(0.5))
             .when(!disabled, |el| el.cursor_pointer())
             .role(Role::Button)

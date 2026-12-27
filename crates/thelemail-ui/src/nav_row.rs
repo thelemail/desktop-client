@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -12,7 +13,7 @@ use gpui_kit::{
 use crate::icons::Art;
 use crate::motion::{EASE, FAST, Spec, ease_color};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS};
 
 pub const HEIGHT_TOUCH: f32 = 40.0;
 const PAD_X: f32 = 9.0;
@@ -214,15 +215,13 @@ impl RenderOnce for NavRow {
             .px(px(PAD_X))
             .py(px(PAD_Y))
             .when(self.touch, |el| el.min_h(px(HEIGHT_TOUCH)))
-            .rounded(px(RADIUS_CONTROL))
-            .bg(bg)
-            .cursor_pointer()
-            .when(keyboard, |el| {
-                el.border_2()
-                    .border_color(theme.color(ColorToken::Pine600))
-                    .px(px(PAD_X - 2.0))
-                    .py(px(PAD_Y - 2.0))
+            .face(if keyboard {
+                Face::new(bg).edge_width(theme.color(ColorToken::Pine600), 2.0)
+            } else {
+                Face::new(bg)
             })
+            .cursor_pointer()
+            .when(keyboard, |el| el.px(px(PAD_X - 2.0)).py(px(PAD_Y - 2.0)))
             .role(Role::Link)
             .aria_label(
                 self.accessibility_label

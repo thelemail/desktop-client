@@ -12,11 +12,12 @@ use thelemail_i18n::m;
 use thelemail_ui::auth::{AuthCard, StepPills};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::choice::{Checkbox, OptionTiles, SegmentOption, Segmented, Tile};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Fine, Link, Note, Status, Tone};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_PILL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
 use thelemail_ui::zoom::px;
 
 use super::Register;
@@ -149,8 +150,7 @@ fn tier_body(
                     .mt(px(7.0))
                     .px(px(8.0))
                     .py(px(3.0))
-                    .rounded(px(RADIUS_CONTROL))
-                    .bg(theme.color(bg))
+                    .face(Face::new(theme.color(bg)))
                     .text_color(theme.color(ink))
                     .when(selected, |el| el.font_weight(FontWeight::SEMIBOLD))
                     .whitespace_nowrap()
@@ -540,8 +540,7 @@ impl Register {
                     .items_center()
                     .justify_center()
                     .size(px(36.0))
-                    .rounded(px(RADIUS_CONTROL))
-                    .bg(theme.color(ColorToken::Pine100))
+                    .face(Face::new(theme.color(ColorToken::Pine100)))
                     .child(
                         Icon::hidden(product_icon(product))
                             .size(17.0)
@@ -605,10 +604,7 @@ impl Register {
                 .gap(px(6.0))
                 .py(px(4.0))
                 .px(px(10.0))
-                .rounded(px(RADIUS_PILL))
-                .border_1()
-                .border_color(theme.color(ColorToken::Border))
-                .bg(theme.color(ColorToken::Bg))
+                .face(Face::new(theme.color(ColorToken::Bg)).edge(theme.color(ColorToken::Border)))
                 .child(Icon::hidden(icon).size(15.0).color(ColorToken::FgMuted))
                 .child(Text::new(key.into(), label.into()))
         };
@@ -617,10 +613,10 @@ impl Register {
             .flex_col()
             .gap(px(12.0))
             .p(px(16.0))
-            .rounded(px(RADIUS_CONTROL))
-            .border_1()
-            .border_color(theme.color(ColorToken::BorderStrong))
-            .bg(theme.color(ColorToken::BgRaised))
+            .face(
+                Face::new(theme.color(ColorToken::BgRaised))
+                    .edge(theme.color(ColorToken::BorderStrong)),
+            )
             .font_family(FONT_SANS.name)
             .child(
                 div()

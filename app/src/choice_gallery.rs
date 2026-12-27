@@ -9,10 +9,11 @@ use thelemail_ui::choice::{
     Checkbox, Chip, ChipRow, ChipSize, Mark, OptionTiles, Radio, RadioGroup, RadioItem,
     SegmentOption, Segmented, SegmentedSize, Switch, SwitchSize, Tile,
 };
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::field::{FieldSize, SearchField};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::{ActiveTokens, Appearance, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, frame, section};
@@ -389,8 +390,7 @@ impl ChoiceGallery {
         div()
             .w(px(NARROW))
             .p(px(10.0))
-            .rounded(px(RADIUS_CONTROL))
-            .bg(theme.color(ColorToken::BgRaised))
+            .face(Face::new(theme.color(ColorToken::BgRaised)))
             .child(
                 ChipRow::new(id(theme, "filters-row"))
                     .fade(ColorToken::BgRaised)

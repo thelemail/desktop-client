@@ -1,5 +1,6 @@
 mod look;
 
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -178,8 +179,7 @@ impl RenderOnce for Badge {
             .min_h(px(m.height))
             .px(px(m.pad))
             .when(self.count, |el| el.min_w(px(m.height)))
-            .rounded(px(RADIUS_CONTROL))
-            .bg(bg.resolve(&theme))
+            .face(Face::new(bg.resolve(&theme)))
             .text_color(fg)
             .font_family(FONT_SANS.name)
             .font_weight(FontWeight(m.weight))

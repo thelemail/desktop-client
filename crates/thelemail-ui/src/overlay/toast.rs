@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -20,7 +21,7 @@ use super::layer::{self, Layer};
 use crate::icons::{IconName, glyph};
 use crate::motion::{Moving as _, SLOW, TOAST_IN};
 use crate::theme::ActiveTokens;
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL, RADIUS_MENU, ShadowToken};
+use crate::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL, ShadowToken};
 
 pub const TOAST_DEFAULT: Duration = Duration::from_millis(2600);
 pub const TOAST_WITH_ACTION: Duration = Duration::from_millis(7000);
@@ -374,8 +375,7 @@ impl Render for Toasts {
                     .pl(px(14.0))
                     .pr(px(if trailing { 6.0 } else { 14.0 }))
                     .py(px(6.0))
-                    .rounded(px(RADIUS_MENU))
-                    .bg(theme.color(ColorToken::BgInverse))
+                    .face(Face::new(theme.color(ColorToken::BgInverse)))
                     .shadow(theme.shadow(ShadowToken::Lg))
                     .text_color(fg)
                     .font_family(FONT_SANS.name)

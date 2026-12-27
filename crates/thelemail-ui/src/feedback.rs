@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -16,7 +17,7 @@ use crate::motion::{BASE, EASE_OUT, MotionHandle, Spec, ease_color};
 use crate::rich::Spans;
 use crate::spinner::Spinner;
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 const STATUS_FONT: f32 = 13.0;
 const STATUS_LINE: f32 = 1.45;
@@ -419,10 +420,7 @@ impl RenderOnce for Note {
             .gap(px(NOTE_GAP))
             .px(px(NOTE_PAD_X))
             .py(px(NOTE_PAD_Y))
-            .rounded(px(RADIUS_CONTROL))
-            .border_1()
-            .border_color(border)
-            .bg(bg)
+            .face(Face::new(bg).edge(border))
             .text_color(fg)
             .font_family(FONT_SANS.name)
             .text_size(px(NOTE_FONT * FONT_SANS.size_adjust))

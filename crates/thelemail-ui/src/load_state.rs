@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -15,7 +16,7 @@ use crate::icons::{IconName, glyph};
 use crate::skeleton::Skeleton;
 use crate::state::{Delayed, INDICATOR_DELAY};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 const ERROR_FILL: f32 = 0.45;
 const ERROR_GAP: f32 = 10.0;
@@ -194,8 +195,7 @@ impl RenderOnce for LoadState {
                     .gap(px(ERROR_GAP))
                     .py(px(ERROR_PAD_Y))
                     .px(px(ERROR_PAD_X))
-                    .rounded(px(RADIUS_CONTROL))
-                    .bg(fill.alpha(fill.a * ERROR_FILL))
+                    .face(Face::new(fill.alpha(fill.a * ERROR_FILL)))
                     .child(glyph(
                         IconName::Error,
                         px(ERROR_ICON),

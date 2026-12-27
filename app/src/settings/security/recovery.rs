@@ -14,6 +14,7 @@ use thelemail_ui::auth::{PhraseWord, phrase_grid};
 use thelemail_ui::badge::{Badge, BadgeTone};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::Checkbox;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Status as StatusLine, Tone};
 use thelemail_ui::field::TextField;
 use thelemail_ui::icons::{Icon, IconName};
@@ -22,7 +23,7 @@ use thelemail_ui::rich::Spans;
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO};
 use thelemail_ui::zoom::px;
 
 use super::codes::leave_confirm;
@@ -549,8 +550,7 @@ impl RecoveryCeremony {
                 .items_center()
                 .justify_center()
                 .gap(px(6.0))
-                .rounded(px(RADIUS_CONTROL))
-                .bg(veil.alpha(veil.a * 0.55))
+                .face(Face::new(veil.alpha(veil.a * 0.55)))
                 .child(
                     Button::new("rc-reveal")
                         .tonal()

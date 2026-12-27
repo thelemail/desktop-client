@@ -2,6 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -17,7 +18,7 @@ use thelemail_ui::a11y::keyed_focus;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL, RADIUS_PILL, ShadowToken};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL, ShadowToken};
 
 use super::Reader;
 
@@ -502,10 +503,7 @@ pub fn render(doc: &PdfDoc, key: &str, theme: Theme, this: WeakEntity<Reader>) -
                 .gap(px(4.0))
                 .px(px(6.0))
                 .py(px(4.0))
-                .rounded(px(RADIUS_PILL))
-                .bg(c(ColorToken::BgRaised))
-                .border_1()
-                .border_color(c(ColorToken::Border))
+                .face(Face::new(c(ColorToken::BgRaised)).edge(c(ColorToken::Border)))
                 .shadow(shadow)
                 .child(
                     button(

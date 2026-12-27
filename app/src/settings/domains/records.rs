@@ -1,4 +1,5 @@
 use std::rc::Rc;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -15,7 +16,7 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO};
 
 use super::{moment, text};
 use crate::settings::security::millis;
@@ -49,8 +50,7 @@ pub fn note(
         .gap(px(9.0))
         .px(px(12.0))
         .py(px(10.0))
-        .rounded(px(RADIUS_CONTROL))
-        .bg(theme.color(bg))
+        .face(Face::new(theme.color(bg)))
         .child(
             div()
                 .flex_none()
@@ -156,10 +156,7 @@ pub fn record_list(
             .gap(px(8.0))
             .px(px(14.0))
             .py(px(12.0))
-            .border_1()
-            .border_color(theme.color(ColorToken::Border))
-            .rounded(px(RADIUS_CONTROL))
-            .bg(theme.color(ColorToken::Surface))
+            .face(Face::new(theme.color(ColorToken::Surface)).edge(theme.color(ColorToken::Border)))
             .child(
                 div()
                     .flex()
@@ -225,8 +222,7 @@ pub fn record_list(
                     .gap(px(8.0))
                     .px(px(10.0))
                     .py(px(8.0))
-                    .rounded(px(RADIUS_CONTROL))
-                    .bg(theme.color(ColorToken::BgSunken))
+                    .face(Face::new(theme.color(ColorToken::BgSunken)))
                     .child(
                         div()
                             .flex_1()

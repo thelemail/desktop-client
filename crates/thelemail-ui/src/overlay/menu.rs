@@ -1,5 +1,6 @@
 mod nav;
 
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -26,7 +27,7 @@ use crate::choice::roving::{Nav, step};
 use crate::icons::{IconName, glyph};
 use crate::motion::{MENU, Moving as _};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MENU, ShadowToken};
+use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, ShadowToken};
 
 const MIN_WIDTH: f32 = 200.0;
 const PAD: f32 = 4.0;
@@ -781,12 +782,7 @@ fn level_panel(
         .when_some(ctx.width, |el, width| el.w(px(width)))
         .min_w(px(MIN_WIDTH))
         .max_h(viewport.height * MAX_HEIGHT)
-        .overflow_y_scroll()
-        .p(px(PAD))
-        .rounded(px(RADIUS_MENU))
-        .border_1()
-        .border_color(theme.color(border))
-        .bg(theme.color(bg))
+        .face(Face::new(theme.color(bg)).edge(theme.color(border)))
         .shadow(theme.shadow(ShadowToken::Md))
         .font_family(FONT_SANS.name)
         .text_size(px(14.0 * FONT_SANS.size_adjust))
@@ -794,7 +790,16 @@ fn level_panel(
         .text_color(theme.color(ColorToken::Fg))
         .flex()
         .flex_col()
-        .children(rows)
+        .child(
+            div()
+                .id("rows")
+                .flex()
+                .flex_col()
+                .min_h_0()
+                .overflow_y_scroll()
+                .p(px(PAD))
+                .children(rows),
+        )
         .children(child_panel);
 
     let hit = ctx.hits.get(level).cloned();

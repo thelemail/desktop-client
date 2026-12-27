@@ -1,4 +1,5 @@
 use std::time::Duration;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -25,7 +26,7 @@ use thelemail_ui::overlay::{
 };
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
 
 use super::Reader;
 use crate::mail::ComposeMailto;
@@ -598,8 +599,7 @@ fn headers_dialog(
         Loaded::Ready(text) => div()
             .px(px(14.0))
             .py(px(12.0))
-            .rounded(px(RADIUS_CONTROL))
-            .bg(theme.color(ColorToken::SurfaceMuted))
+            .face(Face::new(theme.color(ColorToken::SurfaceMuted)))
             .font_family(FONT_MONO.name)
             .text_size(px(12.0 * FONT_MONO.size_adjust))
             .line_height(relative(1.6))

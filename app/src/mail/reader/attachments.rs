@@ -1,5 +1,6 @@
 use std::path::PathBuf;
 use std::sync::Arc;
+use thelemail_ui::face::{Face, FaceHoverExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -722,14 +723,11 @@ fn card(
         .w(px(CARD_WIDTH))
         .px(px(10.0))
         .py(px(8.0))
-        .rounded(px(RADIUS_CONTROL))
-        .border_1()
-        .border_color(c(ColorToken::Border))
-        .bg(surface)
-        .hover(|s| {
-            s.bg(c(ColorToken::Surface))
-                .border_color(c(ColorToken::BorderStrong))
-        })
+        .face_hover(
+            Face::new(surface).edge(c(ColorToken::Border)),
+            c(ColorToken::Surface),
+            c(ColorToken::BorderStrong),
+        )
         .when(previewable, |el| {
             let (this, message, id) = (this.clone(), message_id.to_owned(), row.item.id.clone());
             el.cursor_pointer()

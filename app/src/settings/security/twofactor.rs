@@ -1,4 +1,6 @@
 use std::sync::Arc;
+use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::icon_tile::IconTile;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
@@ -18,10 +20,10 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::{OptionTiles, Tile};
 use thelemail_ui::feedback::{Status as StatusLine, Tone};
 use thelemail_ui::field::{FieldLabel, PasswordField, TextField};
-use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::icons::IconName;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO};
 use zeroize::Zeroizing;
 
 use super::Method;
@@ -638,24 +640,17 @@ impl TwoFactorCeremony {
         };
         pane()
             .items_center()
-            .child(
-                div()
-                    .size(px(72.0))
-                    .rounded_full()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .bg(theme.color(ColorToken::Pine100))
-                    .child(
-                        Icon::hidden(if is_key {
-                            IconName::Usb
-                        } else {
-                            IconName::Fingerprint
-                        })
-                        .size(40.0)
-                        .color(theme.color(ColorToken::Pine700)),
-                    ),
-            )
+            .child(IconTile::new(
+                if is_key {
+                    IconName::Usb
+                } else {
+                    IconName::Fingerprint
+                },
+                72.0,
+                40.0,
+                theme.color(ColorToken::Pine100),
+                theme.color(ColorToken::Pine700),
+            ))
             .child(center(
                 "tfc-key-instruct",
                 if is_key {
@@ -972,8 +967,7 @@ impl TwoFactorCeremony {
                             div()
                                 .flex_none()
                                 .p(px(8.0))
-                                .rounded(px(RADIUS_CONTROL))
-                                .bg(gpui_kit::white())
+                                .face(Face::new(gpui_kit::white()))
                                 .child(img(qr.image.clone()).size(px(160.0))),
                         )
                         .child(

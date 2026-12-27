@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -315,8 +316,7 @@ impl RenderOnce for Segmented {
             .when(!self.block, |el| el.flex_none())
             .h(px(height))
             .p(px(pad))
-            .rounded(px(radius))
-            .bg(theme.color(look::TRACK))
+            .face(Face::new(theme.color(look::TRACK)))
             .role(Role::RadioGroup)
             .aria_orientation(accesskit::Orientation::Horizontal)
             .when_some(self.label, |el, label| el.aria_label(label))

@@ -83,21 +83,14 @@ fn role_label(role: &MemberRole) -> &'static str {
     }
 }
 
-fn role_pill(role: &MemberRole, theme: Theme) -> AnyElement {
-    let (bg, fg) = match role {
-        MemberRole::Owner => (ColorToken::Pine100, ColorToken::Pine700),
-        MemberRole::Admin => (ColorToken::Brass100, ColorToken::Brass700),
-        _ => (ColorToken::BgSunken, ColorToken::FgMuted),
-    };
-    text(11.0, fg, theme)
-        .flex_none()
-        .px(px(10.0))
-        .py(px(3.0))
-        .rounded_full()
-        .bg(theme.color(bg))
-        .font_weight(FontWeight::SEMIBOLD)
-        .child(Text::new("role".into(), role_label(role).into()))
-        .into_any_element()
+fn role_badge(role: &MemberRole, id: impl Into<gpui_kit::ElementId>, theme: Theme) -> Badge {
+    Badge::new(id, role_label(role))
+        .tone(match role {
+            MemberRole::Owner => BadgeTone::Brand,
+            MemberRole::Admin => BadgeTone::Caution,
+            _ => BadgeTone::Neutral,
+        })
+        .theme(theme)
 }
 
 fn seat_meter(used: u32, total: u32, theme: Theme) -> AnyElement {
@@ -533,7 +526,11 @@ impl Account {
                                     .child(Text::new("email".into(), email.to_owned().into())),
                             ),
                     )
-                    .child(role_pill(role, theme))
+                    .child(role_badge(
+                        role,
+                        SharedString::from(format!("member-role-{key}")),
+                        theme,
+                    ))
                     .children(actions),
             )
             .children(feedback)

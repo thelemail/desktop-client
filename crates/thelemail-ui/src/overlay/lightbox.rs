@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -14,7 +15,7 @@ use super::layer::{self, Layer};
 use super::{Dismiss, MODAL, focus};
 use crate::motion::{DIALOG, Moving as _, OVERLAY};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_PANEL};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 const EDGE: f32 = 24.0;
 const HEIGHT: f32 = 0.9;
@@ -133,10 +134,7 @@ impl RenderOnce for Lightbox {
             .w(width)
             .h(height)
             .overflow_hidden()
-            .bg(theme.color(ColorToken::Surface))
-            .border_1()
-            .border_color(theme.color(ColorToken::Border))
-            .rounded(px(RADIUS_PANEL))
+            .face(Face::new(theme.color(ColorToken::Surface)).edge(theme.color(ColorToken::Border)))
             .look(&panel)
             .font_family(FONT_SANS.name)
             .text_color(theme.color(ColorToken::Fg))

@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::time::Duration;
 
@@ -10,7 +11,7 @@ use gpui_kit::{
 
 use crate::motion::{EASE_OUT, once};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, RADIUS_PILL};
+use crate::tokens::ColorToken;
 
 const DISC: f32 = 64.0;
 const CHECK: f32 = 30.0;
@@ -152,8 +153,7 @@ impl RenderOnce for DoneMark {
                 div()
                     .flex_none()
                     .size(px(disc))
-                    .rounded(px(RADIUS_PILL))
-                    .bg(theme.color(ColorToken::Pine100))
+                    .face(Face::new(theme.color(ColorToken::Pine100)))
                     .opacity(pop)
                     .flex()
                     .items_center()

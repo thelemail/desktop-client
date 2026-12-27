@@ -10,6 +10,7 @@ use thelemail_core::deletion::{self, DeletionError};
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::{Checkbox, Mark};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Status, Tone};
 use thelemail_ui::field::{FieldLabel, PasswordField, TextField};
 use thelemail_ui::icons::{Icon, IconName};
@@ -17,7 +18,7 @@ use thelemail_ui::overlay::Tone as DialogTone;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::settings::CeremonySteps;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 use zeroize::Zeroizing;
 
@@ -422,10 +423,10 @@ impl DeleteCeremony {
                     .gap(px(12.0))
                     .px(px(15.0))
                     .py(px(13.0))
-                    .rounded(px(RADIUS_CONTROL))
-                    .border_1()
-                    .border_color(theme.color(ColorToken::Pine500))
-                    .bg(theme.color(ColorToken::Pine100))
+                    .face(
+                        Face::new(theme.color(ColorToken::Pine100))
+                            .edge(theme.color(ColorToken::Pine500)),
+                    )
                     .child(
                         Icon::hidden(IconName::Download)
                             .size(17.0)

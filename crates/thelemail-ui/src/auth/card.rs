@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
@@ -11,7 +12,6 @@ use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, ShadowToken};
 
 pub const CARD_WIDTH: f32 = 480.0;
 pub const WIDE_CARD_WIDTH: f32 = 800.0;
-const RADIUS: f32 = 20.0;
 const PADDING: f32 = 40.0;
 const GAP: f32 = 20.0;
 const TITLE: f32 = 28.0;
@@ -137,10 +137,10 @@ impl RenderOnce for AuthCard {
                     .flex_col()
                     .gap(px(GAP))
                     .p(px(PADDING))
-                    .bg(theme.color(ColorToken::Surface))
-                    .border_1()
-                    .border_color(theme.color(ColorToken::Border))
-                    .rounded(px(RADIUS))
+                    .face(
+                        Face::new(theme.color(ColorToken::Surface))
+                            .edge(theme.color(ColorToken::Border)),
+                    )
                     .shadow(theme.shadow(ShadowToken::Lg))
                     .child(head)
                     .children(self.children),

@@ -1,5 +1,6 @@
 mod identity;
 
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::sync::Arc;
 
@@ -147,9 +148,8 @@ impl RenderOnce for Avatar {
             .flex_none()
             .relative()
             .size(px(self.size))
-            .rounded(radius)
             .overflow_hidden()
-            .bg(theme.color(bg))
+            .face(Face::new(theme.color(bg)))
             .flex()
             .items_center()
             .justify_center()

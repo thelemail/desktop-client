@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, TextareaState};
@@ -27,7 +28,7 @@ use thelemail_ui::field::TextArea;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{LinkDialog, LinkDialogEvent};
 use thelemail_ui::theme::ActiveTokens;
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use crate::services::Services;
 use crate::settings::task;
@@ -717,10 +718,10 @@ impl Render for SignatureEditor {
                 .w_full()
                 .h(px(height))
                 .overflow_hidden()
-                .rounded(px(RADIUS_CONTROL))
-                .border_1()
-                .border_color(theme.color(ColorToken::BorderStrong))
-                .bg(theme.color(ColorToken::BgRaised))
+                .face(
+                    Face::new(theme.color(ColorToken::BgRaised))
+                        .edge(theme.color(ColorToken::BorderStrong)),
+                )
                 .child(child)
         };
         let body: AnyElement = if mode == SignatureMode::Rich {

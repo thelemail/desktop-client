@@ -6,9 +6,10 @@ use gpui_kit::{
     relative,
 };
 
-use crate::icons::{IconName, glyph};
+use crate::icon_tile::IconTile;
+use crate::icons::IconName;
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_PILL};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 const GAP: f32 = 8.0;
 const ICON_FILL: f32 = 0.06;
@@ -142,15 +143,8 @@ impl RenderOnce for EmptyState {
             .when_some(self.icon, |el, icon| {
                 el.child(
                     div()
-                        .flex_none()
-                        .size(px(m.disc))
                         .mb(px(ICON_BELOW))
-                        .rounded(px(RADIUS_PILL))
-                        .bg(disc)
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .child(glyph(icon, px(m.glyph), ink)),
+                        .child(IconTile::new(icon, m.disc, m.glyph, disc, ink)),
                 )
             })
             .child(

@@ -1,4 +1,5 @@
 use std::time::Duration;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::base::{ReduceMotionPreference, set_reduce_motion_preference};
@@ -561,14 +562,13 @@ impl OverlayGallery {
             .gap(px(10.0))
             .h(px(40.0))
             .px(px(12.0))
-            .rounded(px(RADIUS_CONTROL))
-            .bg(theme.color(ColorToken::BgRaised))
-            .border_1()
-            .border_color(theme.color(if focused {
-                ColorToken::FocusRing
-            } else {
-                ColorToken::BorderSoft
-            }))
+            .face(
+                Face::new(theme.color(ColorToken::BgRaised)).edge(theme.color(if focused {
+                    ColorToken::FocusRing
+                } else {
+                    ColorToken::BorderSoft
+                })),
+            )
             .text_token(&T_SMALL, theme)
             .child(thelemail_ui::icons::Icon::hidden(IconName::Folder).size(16.0))
             .child("Receipts")
@@ -836,14 +836,11 @@ impl OverlayGallery {
                     .relative()
                     .flex_1()
                     .h(px(220.0))
-                    .rounded(px(RADIUS_CONTROL))
-                    .border_1()
-                    .border_color(theme.color(ColorToken::BorderStrong))
-                    .bg(theme.color(if covered {
+                    .face(Face::new(theme.color(if covered {
                         ColorToken::Warning100
                     } else {
                         ColorToken::SurfaceMuted
-                    }))
+                    })).edge(theme.color(ColorToken::BorderStrong)))
                     .flex()
                     .items_center()
                     .justify_center()

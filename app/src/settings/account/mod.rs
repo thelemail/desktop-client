@@ -23,6 +23,7 @@ use thelemail_core::{CoreEvent, lifecycle, shell};
 use thelemail_i18n::m;
 use thelemail_ui::badge::{Badge, BadgeTone};
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
@@ -30,7 +31,7 @@ use thelemail_ui::settings::{GROUP_GAP, SettingsCard, SettingsRow, UpgradeNudge}
 use thelemail_ui::state::Resource;
 use thelemail_ui::storage_meter::StorageMeter;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
 use thelemail_ui::zoom::px;
 
 use self::delete::DeleteCeremony;
@@ -191,10 +192,7 @@ pub(crate) fn callout(
         .gap(px(11.0))
         .px(px(15.0))
         .py(px(13.0))
-        .rounded(px(RADIUS_CONTROL))
-        .border_1()
-        .border_color(theme.color(edge))
-        .bg(theme.color(bg))
+        .face(Face::new(theme.color(bg)).edge(theme.color(edge)))
         .child(
             div()
                 .flex_none()
@@ -222,8 +220,7 @@ pub(crate) fn reminder(icon: Option<IconName>, line: AnyElement, theme: Theme) -
         .gap(px(7.0))
         .px(px(14.0))
         .py(px(8.0))
-        .rounded_full()
-        .bg(theme.color(ColorToken::Pine100))
+        .face(Face::new(theme.color(ColorToken::Pine100)))
         .font_family(FONT_SANS.name)
         .text_size(px(12.0 * FONT_SANS.size_adjust))
         .font_weight(FontWeight::MEDIUM)
@@ -259,10 +256,10 @@ pub(crate) fn invite_link_box(
         .gap(px(9.0))
         .px(px(14.0))
         .py(px(12.0))
-        .rounded(px(RADIUS_CONTROL))
-        .border_1()
-        .border_color(theme.color(ColorToken::BorderStrong))
-        .bg(theme.color(ColorToken::BgRaised))
+        .face(
+            Face::new(theme.color(ColorToken::BgRaised))
+                .edge(theme.color(ColorToken::BorderStrong)),
+        )
         .text_left()
         .child(
             div()
