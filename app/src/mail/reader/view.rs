@@ -58,6 +58,7 @@ const MEASURE: f32 = 760.0;
 const PAD_X: f32 = 28.0;
 const PAD_TOP: f32 = 26.0;
 const SUBJECT: f32 = 23.0;
+const SUBJECT_LINE: f32 = 1.2;
 const EXPAND_ROOM: f32 = 120.0;
 const LETTER_AVATAR: f32 = 34.0;
 const OPEN_AVATAR: f32 = 42.0;
@@ -557,6 +558,14 @@ fn content(
     column.into_any_element()
 }
 
+fn beside_subject() -> Div {
+    div()
+        .flex_none()
+        .flex()
+        .items_center()
+        .h(px(SUBJECT * SUBJECT_LINE))
+}
+
 fn header(
     reader: &mut Reader,
     row: &MailRow,
@@ -622,16 +631,16 @@ fn header(
                     .track_focus(&reader.heading)
                     .min_w_0()
                     .font_weight(FontWeight::BOLD)
-                    .line_height(relative(1.2))
+                    .line_height(relative(SUBJECT_LINE))
                     .text_color(c(ColorToken::FgStrong))
                     .child(subject),
             )
             .when(count > 1, |el| {
-                el.child(div().flex_none().ml(px(12.0)).mt(px(6.0)).child(
+                el.child(beside_subject().ml(px(12.0)).child(
                     Badge::new("reader-thread-pill", m::mail_thread_pill(count)).theme(theme),
                 ))
             })
-            .children(star)
+            .children(star.map(|star| beside_subject().child(star)))
             .when(conversation, |el| {
                 let expanded_all =
                     reader.open.as_ref().zip(thread).is_some_and(|(o, t)| {
@@ -639,21 +648,25 @@ fn header(
                     });
                 let this = this.clone();
                 el.child(
-                    div().absolute().top(px(4.0)).right(px(0.0)).child(
-                        Button::new("reader-expand-all")
-                            .ghost()
-                            .size(Size::Sm)
-                            .label(if expanded_all {
-                                m::mail_thread_collapse_all()
-                            } else {
-                                m::mail_thread_expand_all()
-                            })
-                            .theme(theme)
-                            .on_click(move |_, _, cx| {
-                                this.update(cx, |r, cx| r.expand_all(!expanded_all, cx))
-                                    .ok();
-                            }),
-                    ),
+                    beside_subject()
+                        .absolute()
+                        .top(px(0.0))
+                        .right(px(0.0))
+                        .child(
+                            Button::new("reader-expand-all")
+                                .ghost()
+                                .size(Size::Sm)
+                                .label(if expanded_all {
+                                    m::mail_thread_collapse_all()
+                                } else {
+                                    m::mail_thread_expand_all()
+                                })
+                                .theme(theme)
+                                .on_click(move |_, _, cx| {
+                                    this.update(cx, |r, cx| r.expand_all(!expanded_all, cx))
+                                        .ok();
+                                }),
+                        ),
                 )
             });
 
