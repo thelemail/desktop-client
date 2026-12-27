@@ -1,6 +1,7 @@
 #[cfg(feature = "editor-bench")]
 use std::time::{Duration, Instant};
 use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::zoom::px;
 
 use std::rc::Rc;
@@ -314,7 +315,14 @@ impl EditorGallery {
                             .edge(theme.color(ColorToken::BorderSoft)),
                     )
                     .overflow_hidden()
-                    .child(div().flex_1().min_h_0().child(self.editor.clone()))
+                    .child(
+                        ScrollArea::vertical("editor-gallery-scroll")
+                            .flex_1()
+                            .min_h_0()
+                            .theme(*theme)
+                            .content(|d| d.flex().flex_col().flex_grow(1.0))
+                            .child(self.editor.clone()),
+                    )
                     .child(toolbar),
             )
             .child(caption(stats, theme))

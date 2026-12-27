@@ -1103,7 +1103,9 @@ impl RenderOnce for ContextMenu {
                 "target".into(),
             ))
             .relative()
-            .when(self.fill, |el| el.size_full())
+            .when(self.fill, |el| {
+                el.w_full().flex().flex_col().flex_grow(1.0).flex_shrink_0()
+            })
             .key_context(CONTEXT_TARGET)
             .on_mouse_down(MouseButton::Right, move |event, window, cx| {
                 by_mouse.update(cx, |state, _| state.show(Some(event.position)));

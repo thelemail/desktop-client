@@ -1,6 +1,7 @@
 mod a11y;
 mod blocks;
 mod element;
+mod flow;
 mod input;
 mod paste;
 mod spell;

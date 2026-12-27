@@ -42,7 +42,6 @@ const LABEL_W: f32 = 50.0;
 const ROW_PAD: f32 = 16.0;
 const ROW_MIN: f32 = 42.0;
 const INLINE_BODY_MIN: f32 = 170.0;
-const INLINE_BODY_MAX: f32 = 420.0;
 const FROM_FILTER_AT: usize = 7;
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -1074,7 +1073,7 @@ impl Compose {
             .flex_1()
             .min_h_0()
             .theme(theme)
-            .content(|d| d.flex().flex_col())
+            .content(|d| d.flex().flex_col().flex_grow(1.0))
             .child(from)
             .child(to)
             .children(cc)
@@ -1085,6 +1084,10 @@ impl Compose {
                 div()
                     .px(px(ROW_PAD))
                     .py(px(12.0))
+                    .flex()
+                    .flex_col()
+                    .flex_grow(1.0)
+                    .flex_shrink_0()
                     .min_h(px(if view == View::Expanded { 320.0 } else { 160.0 }))
                     .child(self.editor.clone()),
             )
@@ -1592,23 +1595,19 @@ impl Compose {
                     .text_color(c(ColorToken::Fg))
                     .child(subject_text),
             );
-        let grow = (!expanded).then_some((px(INLINE_BODY_MIN), px(INLINE_BODY_MAX)));
-        self.editor.update(cx, |editor, cx| {
-            if editor.set_auto_height(grow) {
-                cx.notify();
-            }
-        });
         let editor = div()
             .px(px(ROW_PAD))
             .py(px(12.0))
-            .when(expanded, |el| {
-                el.flex()
-                    .flex_col()
-                    .min_h(px(320.0))
-                    .flex_grow(1.0)
-                    .child(div().flex_1().min_h_0().child(self.editor.clone()))
-            })
-            .when(!expanded, |el| el.child(self.editor.clone()));
+            .flex()
+            .flex_col()
+            .flex_grow(1.0)
+            .flex_shrink_0()
+            .min_h(px(if expanded {
+                320.0
+            } else {
+                INLINE_BODY_MIN + 24.0
+            }))
+            .child(self.editor.clone());
         let quote = self.reply_quote(theme, cx);
         let attachments = self.attachments_row(cx);
         let signature_body = self.signature_body(cx);

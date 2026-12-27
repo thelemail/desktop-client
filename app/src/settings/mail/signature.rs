@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, TextareaState};
@@ -730,7 +731,14 @@ impl Render for SignatureEditor {
                     .flex()
                     .flex_col()
                     .size_full()
-                    .child(div().flex_1().min_h_0().child(self.editor.clone()))
+                    .child(
+                        ScrollArea::vertical("signature-scroll")
+                            .flex_1()
+                            .min_h_0()
+                            .theme(theme)
+                            .content(|d| d.flex().flex_col().flex_grow(1.0))
+                            .child(self.editor.clone()),
+                    )
                     .when(!locked, |el| {
                         el.child(
                             div().flex_none().px(px(12.0)).child(
@@ -765,7 +773,13 @@ impl Render for SignatureEditor {
                         .child(m::settings_signature_preview().to_uppercase()),
                 )
                 .child(frame(
-                    self.preview.clone().into_any_element(),
+                    ScrollArea::vertical("signature-preview-scroll")
+                        .flex_1()
+                        .min_h_0()
+                        .theme(theme)
+                        .content(|d| d.flex().flex_col().flex_grow(1.0))
+                        .child(self.preview.clone())
+                        .into_any_element(),
                     PREVIEW_HEIGHT,
                 ))
                 .into_any_element()
