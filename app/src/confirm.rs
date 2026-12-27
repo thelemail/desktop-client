@@ -4,7 +4,7 @@ use gpui_kit::{
 };
 use thelemail_core::confirmations::{self, Kind, Outcome};
 use thelemail_i18n::m;
-use thelemail_ui::auth::AuthCard;
+use thelemail_ui::auth::{AuthStep, Gate};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::state::Latest;
 use thelemail_ui::theme::{ActiveTokens, Theme};
@@ -14,7 +14,6 @@ use crate::router::Route;
 use crate::services::Services;
 
 struct Texts {
-    eyebrow: &'static str,
     title: &'static str,
     body: &'static str,
     button: &'static str,
@@ -31,7 +30,6 @@ struct Texts {
 fn texts(kind: Kind) -> Texts {
     match kind {
         Kind::Forwarding => Texts {
-            eyebrow: m::auth_forwarding_confirm_eyebrow(),
             title: m::auth_forwarding_confirm_title(),
             body: m::auth_forwarding_confirm_body(),
             button: m::auth_forwarding_confirm_button(),
@@ -66,7 +64,6 @@ fn texts(kind: Kind) -> Texts {
             ),
         },
         Kind::NotificationEmail => Texts {
-            eyebrow: m::auth_notification_confirm_eyebrow(),
             title: m::auth_notification_confirm_title(),
             body: m::auth_notification_confirm_body(),
             button: m::auth_notification_confirm_button(),
@@ -167,8 +164,8 @@ impl Confirm {
         };
         if self.token.is_none() {
             let (title, body) = copy.missing;
-            return AuthCard::new((id, 0usize), title)
-                .eyebrow(copy.eyebrow)
+            return AuthStep::new((id, 0usize), title)
+                .gate(Gate::Closed)
                 .lede(body)
                 .theme(theme)
                 .into_any_element();
@@ -183,8 +180,11 @@ impl Confirm {
         };
         if let Some((title, body)) = terminal {
             let open = self.kind == Kind::NotificationEmail;
-            return AuthCard::new((id, 1usize), title)
-                .eyebrow(copy.eyebrow)
+            return AuthStep::new((id, 1usize), title)
+                .gate(match self.outcome {
+                    Some(Outcome::Done | Outcome::Already) => Gate::Open,
+                    _ => Gate::Closed,
+                })
                 .lede(body)
                 .theme(theme)
                 .when(open, |card| {
@@ -209,8 +209,8 @@ impl Confirm {
             (copy.title, copy.body)
         };
         let this = cx.entity().downgrade();
-        AuthCard::new((id, 2usize), title)
-            .eyebrow(copy.eyebrow)
+        AuthStep::new((id, 2usize), title)
+            .gate(Gate::Ajar)
             .lede(body)
             .theme(theme)
             .child(

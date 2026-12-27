@@ -42,6 +42,7 @@ pub enum Variant {
     Tonal,
     #[default]
     Neutral,
+    Outline,
     Ghost,
     GhostDanger,
     Danger,
@@ -50,10 +51,11 @@ pub enum Variant {
 }
 
 impl Variant {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 9] = [
         Self::Primary,
         Self::Tonal,
         Self::Neutral,
+        Self::Outline,
         Self::Ghost,
         Self::GhostDanger,
         Self::Danger,
@@ -204,6 +206,10 @@ impl Button {
 
     pub fn tonal(self) -> Self {
         self.variant(Variant::Tonal)
+    }
+
+    pub fn outline(self) -> Self {
+        self.variant(Variant::Outline)
     }
 
     pub fn ghost(self) -> Self {
@@ -501,6 +507,15 @@ impl RenderOnce for Button {
                     .child(busy_row),
             );
 
+        let edge = if self.variant == Variant::Outline {
+            theme.color(if phase == Phase::Rest {
+                ColorToken::BorderStrong
+            } else {
+                ColorToken::BorderControl
+            })
+        } else {
+            gpui_kit::transparent_black()
+        };
         let ring_corners = shape::pick(radius + px(RING_OFFSET + ring_width), self.corners);
         let ring_color = theme.color(ColorToken::FocusRing);
         let tooltip = self
@@ -542,11 +557,7 @@ impl RenderOnce for Button {
             .when(metrics.square, |el| el.w(height))
             .when(self.block, |el| el.w_full())
             .px(px(metrics.pad_x))
-            .face(
-                Face::new(bg)
-                    .edge(gpui_kit::transparent_black())
-                    .corners(self.corners),
-            )
+            .face(Face::new(bg).edge(edge).corners(self.corners))
             .text_color(fg)
             .font_family(FONT_SANS.name)
             .text_size(px(metrics.font * FONT_SANS.size_adjust))

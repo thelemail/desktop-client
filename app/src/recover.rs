@@ -12,8 +12,8 @@ use thelemail_core::password::{self, Confirmation, Requirements, Strength};
 use thelemail_core::recovery::{self, Outcome, Pending, Ready, RecoveryError, phrase};
 use thelemail_i18n::m;
 use thelemail_ui::auth::{
-    AuthCard, AuthOption, CODE_LENGTH, CodeCells, CodeEvent, CodeState, DoneMark, PasswordChecks,
-    StepPills, WordCell, WorkSteps, phrase_grid,
+    AuthOption, AuthStep, CODE_LENGTH, CodeCells, CodeEvent, CodeState, Gate, PasswordChecks,
+    StepPills, WordCell, WorkSteps, link_row, phrase_grid,
 };
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::feedback::{Link, Note, Status, Tone};
@@ -22,7 +22,6 @@ use thelemail_ui::icons::IconName;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::state::Latest;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use tokio::sync::watch;
 use zeroize::Zeroizing;
 
@@ -36,7 +35,6 @@ use crate::webauthn;
 const BACKUP_MIN: usize = 8;
 const BACKUP_MAX: usize = 48;
 const BACKUP_PLACEHOLDER: &str = "XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX";
-const ROW_FONT: f32 = 14.0;
 const DONE_PAUSE: Duration = Duration::from_millis(500);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -940,10 +938,11 @@ impl Recover {
         let submit = this.clone();
         let none = this.clone();
         let login = this.clone();
-        AuthCard::new("recover-phrase-card", m::auth_recover_title())
+        AuthStep::new("recover-phrase-card", m::auth_recover_title())
+            .gate(Gate::Closed)
             .lede(m::auth_recover_sub())
             .theme(theme)
-            .child(StepPills::new("recover-pills", self.pill_total(), 0).theme(theme))
+            .pills(StepPills::new("recover-pills", self.pill_total(), 0).theme(theme))
             .child(
                 FieldLabel::new(m::common_email_address())
                     .theme(theme)
@@ -968,6 +967,7 @@ impl Recover {
                     )
                     .child(
                         Status::new("recover-phrase-status")
+                            .slot()
                             .tone(tone)
                             .text(text)
                             .theme(theme),
@@ -990,7 +990,7 @@ impl Recover {
                     }),
             )
             .child(
-                row(&theme)
+                link_row(&theme)
                     .justify_between()
                     .child(
                         Link::new("recover-no-phrase", m::auth_recover_no_phrase())
@@ -1016,7 +1016,8 @@ impl Recover {
         let theme = *theme;
         let this = cx.entity().downgrade();
         let look = this.clone();
-        AuthCard::new("recover-nophrase-card", m::auth_recover_nophrase_title())
+        AuthStep::new("recover-nophrase-card", m::auth_recover_nophrase_title())
+            .gate(Gate::Closed)
             .lede(m::auth_s_recover_nophrase())
             .theme(theme)
             .child(
@@ -1062,7 +1063,7 @@ impl Recover {
                     }),
             )
             .child(
-                row(&theme).child(
+                link_row(&theme).child(
                     Link::new("recover-nophrase-back", m::auth_2fa_back_to_sign_in())
                         .muted()
                         .theme(theme)
@@ -1142,23 +1143,17 @@ impl Recover {
             ),
         };
         let verify = this.clone();
-        let mut links = row(&theme);
+        let mut links = link_row(&theme);
         if challenge.methods.len() > 1 {
             let other = this.clone();
-            links = links
-                .child(
-                    Link::new("recover-2fa-other", m::auth_2fa_try_another())
-                        .disabled(challenge.busy)
-                        .theme(theme)
-                        .on_click(move |_, _, cx| {
-                            other.update(cx, |this, cx| this.choosing(true, cx)).ok();
-                        }),
-                )
-                .child(
-                    div()
-                        .text_color(theme.color(ColorToken::FgMuted))
-                        .child("·"),
-                );
+            links = links.child(
+                Link::new("recover-2fa-other", m::auth_2fa_try_another())
+                    .disabled(challenge.busy)
+                    .theme(theme)
+                    .on_click(move |_, _, cx| {
+                        other.update(cx, |this, cx| this.choosing(true, cx)).ok();
+                    }),
+            );
         }
         let back = this.clone();
         links = links.child(
@@ -1171,13 +1166,15 @@ impl Recover {
                         .ok();
                 }),
         );
-        AuthCard::new("recover-2fa-card", m::auth_2fa_title())
+        AuthStep::new("recover-2fa-card", m::auth_2fa_title())
+            .gate(Gate::Half)
             .lede(m::auth_recover_2fa_lede())
             .theme(theme)
-            .child(StepPills::new("recover-pills", self.pill_total(), 1).theme(theme))
+            .pills(StepPills::new("recover-pills", self.pill_total(), 1).theme(theme))
             .child(field)
             .child(
                 Status::new("recover-2fa-status")
+                    .slot()
                     .tone(tone)
                     .text(text)
                     .theme(theme),
@@ -1243,12 +1240,13 @@ impl Recover {
                     })
             });
         let back = this.clone();
-        AuthCard::new("recover-2fa-switch", m::auth_2fa_switch_title())
+        AuthStep::new("recover-2fa-switch", m::auth_2fa_switch_title())
+            .gate(Gate::Half)
             .lede(m::auth_2fa_switch_lede())
             .theme(theme)
             .child(div().flex().flex_col().gap(px(10.0)).children(options))
             .child(
-                row(&theme).child(
+                link_row(&theme).child(
                     Link::new("recover-2fa-switch-back", m::common_back())
                         .muted()
                         .theme(theme)
@@ -1279,13 +1277,14 @@ impl Recover {
         let submit = this.clone();
         let back = this.clone();
         let total = self.pill_total();
-        AuthCard::new("recover-password-card", m::auth_recover_password_title())
+        AuthStep::new("recover-password-card", m::auth_recover_password_title())
+            .gate(Gate::Half)
             .lede_content(
                 Spans::new(&m::auth_recover_password_sub(&self.recovered_email))
                     .text("lede", &theme),
             )
             .theme(theme)
-            .child(StepPills::new("recover-pills", total, total - 2).theme(theme))
+            .pills(StepPills::new("recover-pills", total, total - 2).theme(theme))
             .child(
                 div()
                     .flex()
@@ -1348,7 +1347,7 @@ impl Recover {
                     }),
             )
             .child(
-                row(&theme).child(
+                link_row(&theme).child(
                     Link::new("recover-password-back", m::common_back())
                         .muted()
                         .theme(theme)
@@ -1370,17 +1369,13 @@ impl Recover {
             m::auth_recover_work_rewrap().into(),
             m::auth_recover_work_retire().into(),
         ];
-        let len = lines.len();
         let total = self.pill_total();
         let failed = self.work_error.is_some();
-        let mut card = AuthCard::new("recover-working-card", m::auth_recover_working_title())
+        let mut card = AuthStep::new("recover-working-card", m::auth_recover_working_title())
+            .gate(Gate::Half)
             .lede(m::auth_s_recover_working_note())
             .theme(theme)
-            .child(
-                StepPills::new("recover-pills", total, total - 1)
-                    .fraction(self.work_at.min(len) as f32 / len as f32)
-                    .theme(theme),
-            )
+            .pills(StepPills::new("recover-pills", total, total - 1).theme(theme))
             .child(
                 WorkSteps::new("recover-work", lines, self.work_at)
                     .failed(failed)
@@ -1408,7 +1403,7 @@ impl Recover {
                         }),
                 )
                 .child(
-                    row(&theme).child(
+                    link_row(&theme).child(
                         Link::new("recover-work-back", m::auth_2fa_back_to_sign_in())
                             .muted()
                             .theme(theme)
@@ -1424,15 +1419,10 @@ impl Recover {
     fn done_card(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
         let theme = *theme;
         let this = cx.entity().downgrade();
-        AuthCard::new("recover-done-card", m::auth_recover_done_title())
+        AuthStep::new("recover-done-card", m::auth_recover_done_title())
+            .gate(Gate::Ajar)
             .lede(m::auth_s_recover_done())
             .theme(theme)
-            .child(
-                div()
-                    .flex()
-                    .justify_center()
-                    .child(DoneMark::new("recover-done-mark").theme(theme)),
-            )
             .child(
                 Note::new("recover-done-signed-out")
                     .ok()
@@ -1464,18 +1454,6 @@ impl Recover {
             )
             .into_any_element()
     }
-}
-
-fn row(theme: &Theme) -> gpui_kit::Div {
-    div()
-        .flex()
-        .flex_wrap()
-        .items_center()
-        .justify_center()
-        .gap(px(8.0))
-        .font_family(FONT_SANS.name)
-        .text_size(px(ROW_FONT * FONT_SANS.size_adjust))
-        .text_color(theme.color(ColorToken::FgMuted))
 }
 
 pub fn new(email: Option<String>, window: &mut Window, cx: &mut App) -> Entity<Recover> {

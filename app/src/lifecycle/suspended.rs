@@ -7,7 +7,7 @@ use gpui_kit::{
 use thelemail_core::api::lifecycle as api;
 use thelemail_core::guard::Stage;
 use thelemail_i18n::m;
-use thelemail_ui::auth::AuthCard;
+use thelemail_ui::auth::{AuthStep, Gate};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::field::TextField;
@@ -266,7 +266,8 @@ impl Render for Suspended {
             })
             .into_any_element(),
         ]);
-        let card = AuthCard::new("lc-suspended", m::lc_suspended_title())
+        let card = AuthStep::new("lc-suspended", m::lc_suspended_title())
+            .gate(Gate::Closed)
             .lede_content(parts::rich(
                 "lede",
                 &m::lc_suspended_lede(super::full(ctx.dates.remove, &style)),

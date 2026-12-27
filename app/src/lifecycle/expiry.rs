@@ -7,7 +7,7 @@ use thelemail_core::api::lifecycle as api;
 use thelemail_core::guard::Stage;
 use thelemail_core::lifecycle::{Context as Ladder, timeline_fill, timeline_here};
 use thelemail_i18n::{DateStyle, Rich, m};
-use thelemail_ui::auth::AuthCard;
+use thelemail_ui::auth::{AuthStep, Gate, StepWidth};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Status, Tone};
@@ -364,9 +364,9 @@ impl Render for Expiry {
                 .on_click(exit(Exit::Inbox))
                 .into_any_element(),
         );
-        let card = AuthCard::new("lc-expiry", m::lc_expiry_title())
-            .eyebrow(m::lc_expiry_eyebrow())
-            .wide()
+        let card = AuthStep::new("lc-expiry", m::lc_expiry_title())
+            .width(StepWidth::Plan)
+            .gate(Gate::Ajar)
             .theme(theme)
             .child(parts::reassure(
                 IconName::Privacy,

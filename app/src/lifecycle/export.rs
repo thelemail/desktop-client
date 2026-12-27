@@ -1,6 +1,6 @@
 use gpui_kit::{Context, IntoElement, ParentElement, Render, Styled, Text, Window, div};
 use thelemail_i18n::m;
-use thelemail_ui::auth::AuthCard;
+use thelemail_ui::auth::{AuthStep, StepWidth};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::theme::ActiveTokens;
@@ -118,8 +118,8 @@ impl Render for Export {
             ))
             .child(step(2, number, m::lc_export_step_sign_in()))
             .child(step(3, icon(IconName::Drive), m::lc_export_step_folder()));
-        let card = AuthCard::new("lc-export", m::lc_export_title())
-            .eyebrow(m::lc_export_eyebrow())
+        let card = AuthStep::new("lc-export", m::lc_export_title())
+            .width(StepWidth::Plan)
             .lede(m::lc_export_intro())
             .theme(theme)
             .child(gets)

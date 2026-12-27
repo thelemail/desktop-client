@@ -8,7 +8,7 @@ use thelemail_core::api::billing::{BillingInterval, PlanCode};
 use thelemail_core::lifecycle::{self, Mailboxes, Offer, Payment};
 use thelemail_core::register::plans::{eur, tier_name};
 use thelemail_i18n::m;
-use thelemail_ui::auth::{AuthCard, HandoffCard};
+use thelemail_ui::auth::{AuthStep, Gate, HandoffCard, StepWidth};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::{OptionTiles, SegmentOption, Segmented, Tile};
 use thelemail_ui::face::{Face, FaceExt as _};
@@ -346,10 +346,10 @@ impl Restore {
                 )
                 .into_any_element(),
         ]);
-        AuthCard::new("lc-restore-choose", m::lc_restore_choose_title())
-            .eyebrow(m::lc_restore_eyebrow())
+        AuthStep::new("lc-restore-choose", m::lc_restore_choose_title())
+            .width(StepWidth::Plan)
+            .gate(Gate::Half)
             .lede(m::lc_restore_choose_intro())
-            .wide()
             .theme(theme)
             .children(stored_note)
             .child(div().flex().justify_center().child(switch))
@@ -437,8 +437,8 @@ impl Restore {
                 )
                 .into_any_element(),
         ]);
-        AuthCard::new("lc-restore-confirm", m::lc_restore_confirm_title())
-            .eyebrow(m::lc_restore_eyebrow())
+        AuthStep::new("lc-restore-confirm", m::lc_restore_confirm_title())
+            .gate(Gate::Half)
             .theme(theme)
             .child(parts::summary(
                 "plan",
@@ -591,8 +591,9 @@ impl Render for Restore {
                 } else {
                     LoadState::loading("lc-restore-loading", m::common_loading())
                 };
-                AuthCard::new("lc-restore-wait", m::lc_restore_choose_title())
-                    .eyebrow(m::lc_restore_eyebrow())
+                AuthStep::new("lc-restore-wait", m::lc_restore_choose_title())
+                    .width(StepWidth::Plan)
+                    .gate(Gate::Half)
                     .theme(theme)
                     .child(state.theme(theme))
                     .into_any_element()

@@ -4,7 +4,7 @@ use gpui_kit::{
     SharedString, StatefulInteractiveElement, Styled, Window, div, svg,
 };
 
-use crate::theme::{ActiveTokens, Appearance, Theme};
+use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_SANS};
 
 const LOGO_MARK: &str = "brand/logo-mark.svg";
@@ -94,13 +94,7 @@ impl RenderOnce for Logo {
             .relative()
             .w(w)
             .h(h)
-            .child(layer(
-                LOGO_MARK,
-                match theme.appearance {
-                    Appearance::Dark => ColorToken::Primary,
-                    Appearance::Light => ColorToken::LogoMark,
-                },
-            ))
+            .child(layer(LOGO_MARK, ColorToken::LogoMark))
             .child(layer(LOGO_TYPE, ColorToken::LogoType))
     }
 }

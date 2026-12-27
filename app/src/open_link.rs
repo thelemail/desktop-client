@@ -4,7 +4,7 @@ use gpui_kit::{
     Styled, Subscription, Window, div,
 };
 use thelemail_i18n::m;
-use thelemail_ui::auth::AuthCard;
+use thelemail_ui::auth::{AuthStep, Gate, link_row};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::feedback::{Link, Status, Tone};
 use thelemail_ui::field::{FieldLabel, FieldSize, TextField};
@@ -85,7 +85,8 @@ impl Render for OpenLink {
         } else {
             (Tone::Hint, m::desktop_open_link_hint(&origin).into())
         };
-        let card = AuthCard::new("open-link-card", m::desktop_open_link_title())
+        let card = AuthStep::new("open-link-card", m::desktop_open_link_title())
+            .gate(Gate::Closed)
             .lede(m::desktop_open_link_lede())
             .theme(theme)
             .child(
@@ -107,6 +108,7 @@ impl Render for OpenLink {
                     )
                     .child(
                         Status::new("open-link-status")
+                            .slot()
                             .tone(tone)
                             .text(text)
                             .theme(theme),
@@ -125,7 +127,7 @@ impl Render for OpenLink {
                     }),
             )
             .child(
-                crate::register::row(&theme).child(
+                link_row(&theme).child(
                     Link::new("open-link-back", m::common_back())
                         .theme(theme)
                         .on_click(|_, _, cx| {

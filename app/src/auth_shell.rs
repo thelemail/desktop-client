@@ -1,11 +1,13 @@
 use gpui_kit::{App, IntoElement, SharedString, Text};
 use thelemail_i18n::{Locale, m};
-use thelemail_ui::auth::{AuthShell, LanguageTrigger, SignedInStrip};
+use thelemail_ui::auth::{AuthShell, LanguageTrigger, SignedInStrip, switch_row};
 use thelemail_ui::avatar::sender;
-use thelemail_ui::button::Button;
+use thelemail_ui::button::{Button, Size};
+use thelemail_ui::feedback::Link;
+use thelemail_ui::icons::IconName;
 use thelemail_ui::overlay::{Align, DropdownMenu, MenuItem, Placement};
 use thelemail_ui::rich::Spans;
-use thelemail_ui::theme::Theme;
+use thelemail_ui::theme::{Appearance, Theme, ThemeChoice};
 use thelemail_ui::tokens::ColorToken;
 
 use crate::language::{self, Language};
@@ -77,20 +79,60 @@ fn language_picker(theme: Theme, cx: &App) -> impl IntoElement {
         })
 }
 
+fn theme_toggle(theme: Theme) -> Button {
+    let (label, icon, next) = match theme.appearance {
+        Appearance::Dark => (m::auth_theme_light(), IconName::Light, ThemeChoice::Light),
+        Appearance::Light => (m::auth_theme_dark(), IconName::Dark, ThemeChoice::Dark),
+    };
+    Button::new("auth-theme")
+        .ghost()
+        .size(Size::IconSm)
+        .icon(icon)
+        .tooltip(label)
+        .accessibility_label(label)
+        .theme(theme)
+        .on_click(move |_, _, cx| crate::appearance::set(next, cx))
+}
+
+pub fn account_switch(page: &AuthPage, theme: Theme) -> Option<impl IntoElement + use<>> {
+    let found = switch(page)?;
+    let route = found.route;
+    Some(switch_row(
+        found.lead,
+        Link::new("account-switch", found.label)
+            .theme(theme)
+            .on_click(move |_, _, cx| {
+                let route = route.clone();
+                navigator(cx).update(cx, |nav, cx| nav.replace(route, cx));
+            }),
+        &theme,
+    ))
+}
+
+fn switches_above(page: &AuthPage) -> bool {
+    match page {
+        AuthPage::Login(entry) => entry.add_account,
+        AuthPage::Recover { .. } => true,
+        _ => false,
+    }
+}
+
 pub fn bare(theme: Theme, cx: &mut App) -> AuthShell {
     AuthShell::new("auth-shell")
         .theme(theme)
-        .language(language_picker(theme, cx))
+        .tool(theme_toggle(theme))
+        .tool(language_picker(theme, cx))
 }
 
 pub fn shell(page: &AuthPage, theme: Theme, cx: &mut App) -> AuthShell {
     let mut shell = bare(theme, cx);
-    if let Some(found) = switch(page) {
+    if let Some(found) = switch(page).filter(|_| switches_above(page)) {
         let route = found.route.clone();
         shell = shell.switch(
             found.lead,
             Button::new("auth-switch")
-                .tonal()
+                .outline()
+                .size(Size::Sm)
                 .label(found.label)
                 .theme(theme)
                 .on_click(move |_, _, cx| {

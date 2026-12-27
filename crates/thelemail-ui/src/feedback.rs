@@ -19,11 +19,13 @@ use crate::spinner::Spinner;
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_SANS};
 
-const STATUS_FONT: f32 = 13.0;
+const STATUS_FONT: f32 = 12.5;
 const STATUS_LINE: f32 = 1.45;
 const STATUS_LINES: f32 = 2.0;
-const STATUS_GAP: f32 = 7.0;
+const STATUS_GAP: f32 = 5.0;
 const STATUS_ICON: f32 = 14.0;
+const SLOT_ABOVE: f32 = -11.0;
+const SLOT_BELOW: f32 = -8.0;
 const RISE: f32 = 3.0;
 const NOTE_FONT: f32 = 13.5;
 const NOTE_GAP: f32 = 9.0;
@@ -94,6 +96,7 @@ pub struct Status {
     tone: Tone,
     text: SharedString,
     spans: Option<Spans>,
+    slot: bool,
     theme: Option<Theme>,
 }
 
@@ -104,8 +107,14 @@ impl Status {
             tone: Tone::default(),
             text: SharedString::default(),
             spans: None,
+            slot: false,
             theme: None,
         }
+    }
+
+    pub fn slot(mut self) -> Self {
+        self.slot = true;
+        self
     }
 
     pub fn rich(mut self, rich: &thelemail_i18n::Rich) -> Self {
@@ -188,6 +197,7 @@ impl RenderOnce for Status {
             .items_start()
             .gap(px(STATUS_GAP))
             .min_h(px(status_height()))
+            .when(self.slot, |el| el.mt(px(SLOT_ABOVE)).mb(px(SLOT_BELOW)))
             .font_family(FONT_SANS.name)
             .text_size(px(STATUS_FONT * FONT_SANS.size_adjust))
             .line_height(relative(STATUS_LINE))
@@ -502,7 +512,7 @@ mod tests {
 
     #[test]
     fn the_slot_reserves_two_lines() {
-        assert!((status_height() - 37.7).abs() < 0.01);
+        assert!((status_height() - 36.25).abs() < 0.01);
     }
 
     #[test]

@@ -10,7 +10,7 @@ use gpui_kit::{
 };
 use thelemail_i18n::messages as m;
 
-use super::card::AuthCard;
+use super::step::AuthStep;
 use crate::feedback::{Link, Status, Tone};
 use crate::icons::{IconName, glyph};
 use crate::motion::travel;
@@ -166,7 +166,6 @@ impl RenderOnce for HandoffCard {
         let route = div()
             .flex()
             .items_center()
-            .justify_center()
             .gap(px(ROUTE_GAP))
             .min_w_0()
             .child(host(self.from.clone(), self.secure == Secure::From, theme))
@@ -176,7 +175,6 @@ impl RenderOnce for HandoffCard {
             div()
                 .flex()
                 .flex_wrap()
-                .justify_center()
                 .gap(px(6.0))
                 .text_size(px(13.5))
                 .text_color(theme.color(ColorToken::FgMuted))
@@ -191,7 +189,7 @@ impl RenderOnce for HandoffCard {
             .tone(Tone::Busy)
             .text(m::handoff_redirecting())
             .theme(theme);
-        AuthCard::new(self.id.clone(), self.title)
+        AuthStep::new(self.id.clone(), self.title)
             .lede_content(self.lede)
             .theme(theme)
             .child(route)

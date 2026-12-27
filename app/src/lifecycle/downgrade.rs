@@ -12,7 +12,7 @@ use thelemail_core::lifecycle::{
 };
 use thelemail_core::register::plans::tier_name;
 use thelemail_i18n::{DateStyle, m};
-use thelemail_ui::auth::{AuthCard, DoneMark};
+use thelemail_ui::auth::{AuthStep, Gate, StepWidth};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::feedback::Note;
 use thelemail_ui::icons::{Icon, IconName};
@@ -377,11 +377,12 @@ impl Downgrade {
     ) -> AnyElement {
         let slot = self.slot;
         if let Some(reason) = ineligible_message(Some(preview), workspace) {
-            return AuthCard::new(
+            return AuthStep::new(
                 "lc-downgrade-ineligible",
                 m::lc_downgrade_plan_for(workspace),
             )
-            .eyebrow(m::lc_downgrade_plan_eyebrow())
+            .width(StepWidth::Plan)
+            .gate(Gate::Half)
             .lede(reason)
             .theme(theme)
             .when(!preview.findings.is_empty(), |card| {
@@ -470,8 +471,9 @@ impl Downgrade {
                 )
                 .into_any_element(),
         ]);
-        AuthCard::new("lc-downgrade", m::lc_downgrade_title())
-            .eyebrow(m::lc_downgrade_eyebrow())
+        AuthStep::new("lc-downgrade", m::lc_downgrade_title())
+            .width(StepWidth::Plan)
+            .gate(Gate::Half)
             .lede(intro)
             .theme(theme)
             .child(parts::summary(
@@ -523,16 +525,10 @@ impl Downgrade {
             None => m::lc_downgrade_done_period_end(target),
         };
         let this = cx.weak_entity();
-        AuthCard::new("lc-downgrade-done", m::lc_downgrade_done_title())
-            .eyebrow(m::lc_downgrade_eyebrow())
+        AuthStep::new("lc-downgrade-done", m::lc_downgrade_done_title())
+            .width(StepWidth::Plan)
             .lede(lede)
             .theme(theme)
-            .child(
-                div()
-                    .flex()
-                    .justify_center()
-                    .child(DoneMark::new("lc-downgrade-mark").theme(theme)),
-            )
             .child(parts::confirmed(
                 IconName::MailCheck,
                 Text::new("email".into(), m::lc_downgrade_done_email(&email).into())
@@ -596,8 +592,9 @@ impl Render for Downgrade {
         let period_end = sub.as_ref().and_then(|s| s.current_period_end.clone());
         let card = match &self.state {
             State::Loading => {
-                AuthCard::new("lc-downgrade-loading", m::lc_downgrade_loading_title())
-                    .eyebrow(m::lc_downgrade_eyebrow())
+                AuthStep::new("lc-downgrade-loading", m::lc_downgrade_loading_title())
+                    .width(StepWidth::Plan)
+                    .gate(Gate::Half)
                     .theme(theme)
                     .child(
                         LoadState::loading("lc-downgrade-wait", m::common_loading()).theme(theme),
@@ -606,8 +603,9 @@ impl Render for Downgrade {
             }
             State::Failed => {
                 let this = cx.weak_entity();
-                AuthCard::new("lc-downgrade-error", m::lc_downgrade_load_error_title())
-                    .eyebrow(m::lc_downgrade_eyebrow())
+                AuthStep::new("lc-downgrade-error", m::lc_downgrade_load_error_title())
+                    .width(StepWidth::Plan)
+                    .gate(Gate::Closed)
                     .theme(theme)
                     .child(
                         LoadState::error("lc-downgrade-failed", m::lc_downgrade_load_failed())

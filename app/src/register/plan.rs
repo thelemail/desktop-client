@@ -9,7 +9,7 @@ use thelemail_core::register::plans::{
     price_cents, saving_percent, tier_badge, tier_framing, tier_name, tier_rows, total_cents,
 };
 use thelemail_i18n::m;
-use thelemail_ui::auth::{AuthCard, StepPills};
+use thelemail_ui::auth::{AuthStep, Gate, StepPills, StepWidth, link_row};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::choice::{Checkbox, OptionTiles, SegmentOption, Segmented, Tile};
 use thelemail_ui::face::{Face, FaceExt as _};
@@ -21,7 +21,7 @@ use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
 use thelemail_ui::zoom::px;
 
 use super::Register;
-use super::cards::{open_legal, row};
+use super::cards::open_legal;
 
 const PILL_COUNT: usize = 4;
 const PLAN_STEP: usize = 2;
@@ -218,11 +218,12 @@ impl Register {
         let this = cx.entity().downgrade();
         let selection = self.selection.clone();
         let product = selection.product;
-        let card = AuthCard::new("register-plan-card", m::auth_plan_heading())
-            .wide()
+        let card = AuthStep::new("register-plan-card", m::auth_plan_heading())
+            .width(StepWidth::Plan)
+            .gate(Gate::Half)
             .lede(product.tagline())
             .theme(theme)
-            .child(StepPills::new("register-pills", PILL_COUNT, PLAN_STEP).theme(theme));
+            .pills(StepPills::new("register-pills", PILL_COUNT, PLAN_STEP).theme(theme));
         let Some(catalog) = self.catalog.clone() else {
             return card
                 .child(
@@ -490,7 +491,7 @@ impl Register {
                     .child(Text::new("legal".into(), legal.into())),
             )
             .child(
-                row(&theme).child(Spans::new(&m::auth_register_free_foot()).interactive(
+                link_row(&theme).child(Spans::new(&m::auth_register_free_foot()).interactive(
                     "register-free-foot",
                     &theme,
                     move |_, window, cx| {
@@ -732,10 +733,11 @@ impl Register {
             Period::Month => m::auth_payment_renews_monthly(),
             Period::Year => m::auth_payment_renews_yearly(),
         };
-        AuthCard::new("register-payment-card", m::auth_payment_heading())
+        AuthStep::new("register-payment-card", m::auth_payment_heading())
+            .gate(Gate::Half)
             .lede_content(Spans::new(&m::auth_payment_for(&address)).text("lede", &theme))
             .theme(theme)
-            .child(StepPills::new("register-pills", PILL_COUNT, PAYMENT_STEP).theme(theme))
+            .pills(StepPills::new("register-pills", PILL_COUNT, PAYMENT_STEP).theme(theme))
             .child(summary)
             .child(handoff)
             .when_some(self.error.clone(), |card, error| {

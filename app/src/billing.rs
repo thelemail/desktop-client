@@ -7,7 +7,7 @@ use thelemail_core::api::billing::{self, PlanCode, Subscription as Plan};
 use thelemail_core::register::checkout;
 use thelemail_core::register::plans::{Order, tier_name};
 use thelemail_i18n::m;
-use thelemail_ui::auth::{AuthCard, DoneMark, HandoffCard};
+use thelemail_ui::auth::{AuthStep, Gate, HandoffCard};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::feedback::{Note, Status, Tone};
 use thelemail_ui::icons::IconName;
@@ -128,7 +128,8 @@ impl Render for Checkout {
         let theme = *cx.tokens();
         let this = cx.entity().downgrade();
         let card: AnyElement = if self.failed {
-            AuthCard::new("checkout-failed-card", m::handoff_checkout_title())
+            AuthStep::new("checkout-failed-card", m::handoff_checkout_title())
+                .gate(Gate::Closed)
                 .lede(m::desktop_checkout_lede())
                 .theme(theme)
                 .child(Note::error("checkout-failed").theme(theme).child(Text::new(
@@ -325,15 +326,9 @@ impl Render for BillingReturn {
                     None => Text::new("lede".into(), m::billing_return_active().into())
                         .into_any_element(),
                 };
-                AuthCard::new("billing-return-active", m::billing_return_active_title())
+                AuthStep::new("billing-return-active", m::billing_return_active_title())
                     .lede_content(lede)
                     .theme(theme)
-                    .child(
-                        div()
-                            .flex()
-                            .justify_center()
-                            .child(DoneMark::new("billing-return-mark").theme(theme)),
-                    )
                     .child(
                         Button::new("billing-open-mailbox")
                             .primary()
@@ -347,7 +342,8 @@ impl Render for BillingReturn {
                             }),
                     )
             }
-            Phase::Slow => AuthCard::new("billing-return-slow", m::billing_return_slow_title())
+            Phase::Slow => AuthStep::new("billing-return-slow", m::billing_return_slow_title())
+                .gate(Gate::Half)
                 .lede(m::billing_return_slow_body())
                 .theme(theme)
                 .child(
@@ -364,6 +360,7 @@ impl Render for BillingReturn {
                 )
                 .child(
                     Status::new("billing-return-status")
+                        .slot()
                         .tone(if self.failed && !self.checking {
                             Tone::Bad
                         } else {
@@ -376,7 +373,7 @@ impl Render for BillingReturn {
                         })
                         .theme(theme),
                 ),
-            Phase::Confirming => AuthCard::new(
+            Phase::Confirming => AuthStep::new(
                 "billing-return-confirming",
                 m::billing_return_confirming_title(),
             )

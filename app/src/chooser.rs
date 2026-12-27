@@ -11,7 +11,7 @@ use gpui_kit::{
 use thelemail_core::accounts::AccountRecord;
 use thelemail_core::{CoreEvent, account, session};
 use thelemail_i18n::m;
-use thelemail_ui::auth::AuthCard;
+use thelemail_ui::auth::{AuthStep, Gate, StepWidth};
 use thelemail_ui::avatar::sender;
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
@@ -293,8 +293,9 @@ impl Render for Chooser {
                 cx,
                 click(&this, |this, cx| this.add(true, cx)),
             ));
-        let card = AuthCard::new("chooser-card", m::auth_picker_title())
-            .eyebrow(m::auth_picker_eyebrow())
+        let card = AuthStep::new("chooser-card", m::auth_picker_title())
+            .width(StepWidth::Narrow)
+            .gate(Gate::Closed)
             .theme(theme)
             .children(manage)
             .child(list)

@@ -14,7 +14,9 @@ use thelemail_core::members::{self, rules};
 use thelemail_core::password::{self, Confirmation, Requirements};
 use thelemail_core::register::{self, Created, NewAccount, Proofs, RegisterError, Stage, Via};
 use thelemail_i18n::m;
-use thelemail_ui::auth::{AuthCard, DoneMark, PasswordChecks, StepPills, WorkSteps};
+use thelemail_ui::auth::{
+    AuthStep, Gate, PasswordChecks, StepPills, StepWidth, WorkSteps, link_row,
+};
 use thelemail_ui::avatar::{Avatar, sender};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::Checkbox;
@@ -604,15 +606,15 @@ fn term(
 
 impl InvitePage {
     fn loading_card(&self, theme: Theme) -> AnyElement {
-        AuthCard::new("invite-verifying", m::auth_invite_verifying_title())
-            .eyebrow(m::auth_invite_verifying_eyebrow())
+        AuthStep::new("invite-verifying", m::auth_invite_verifying_title())
+            .gate(Gate::Closed)
             .theme(theme)
             .into_any_element()
     }
 
     fn unavailable_card(&self, reason: &SharedString, theme: Theme) -> AnyElement {
-        AuthCard::new("invite-unavailable", m::auth_invite_unavailable_title())
-            .eyebrow(m::auth_invite_unavailable_eyebrow())
+        AuthStep::new("invite-unavailable", m::auth_invite_unavailable_title())
+            .gate(Gate::Closed)
             .lede(reason.clone())
             .theme(theme)
             .child(
@@ -638,18 +640,12 @@ impl InvitePage {
     ) -> AnyElement {
         let workspace = preview.workspace_name.clone();
         if let Some(slot) = self.joined {
-            return AuthCard::new(
+            return AuthStep::new(
                 "invite-joined",
                 m::auth_family_invite_joined_title(&workspace),
             )
             .lede(m::auth_family_invite_joined_body())
             .theme(theme)
-            .child(
-                div()
-                    .flex()
-                    .justify_center()
-                    .child(DoneMark::new("invite-joined-mark").theme(theme)),
-            )
             .child(
                 Button::new("invite-open")
                     .primary()
@@ -671,7 +667,8 @@ impl InvitePage {
                 let this = cx.entity().downgrade();
                 let join_inviter = inviter.clone();
                 let error = self.join_error.clone();
-                AuthCard::new("invite-join", m::auth_family_invite_join_title(&workspace))
+                AuthStep::new("invite-join", m::auth_family_invite_join_title(&workspace))
+                    .gate(Gate::Half)
                     .lede(m::auth_family_invite_join_lede(&workspace))
                     .theme(theme)
                     .child(inviter_row(preview, theme))
@@ -747,7 +744,7 @@ impl InvitePage {
                             }),
                     )
                     .child(
-                        crate::register::row(&theme).child(
+                        link_row(&theme).child(
                             Link::new("invite-not-now", m::auth_family_invite_not_now())
                                 .disabled(self.joining)
                                 .theme(theme)
@@ -793,7 +790,7 @@ impl InvitePage {
                     ),
                 };
                 let this = cx.entity().downgrade();
-                AuthCard::new(
+                AuthStep::new(
                     "invite-wrong-account",
                     m::auth_family_invite_wrong_account_title(&email),
                 )
@@ -856,11 +853,11 @@ impl InvitePage {
         let next = this.clone();
         let sign_in = this.clone();
         let ready = self.name_ready(cx);
-        AuthCard::new("invite-account", m::auth_invite_setup_title())
-            .eyebrow(m::auth_step_of(1, 2))
+        AuthStep::new("invite-account", m::auth_invite_setup_title())
+            .gate(Gate::Closed)
             .lede(m::auth_invite_setup_lede())
             .theme(theme)
-            .child(StepPills::new("invite-pills", 3, 0).theme(theme))
+            .pills(StepPills::new("invite-pills", 3, 0).theme(theme))
             .when_some(signed_in, |card, email| {
                 card.child(
                     Note::new("invite-alongside").theme(theme).child(
@@ -930,7 +927,7 @@ impl InvitePage {
                             .ok();
                     }),
             )
-            .child(crate::register::row(&theme).child(
+            .child(link_row(&theme).child(
                 Spans::new(&m::auth_register_have_account()).interactive(
                     "invite-have-account",
                     &theme,
@@ -994,14 +991,14 @@ impl InvitePage {
         let ready = self.terms && self.password_ready(cx);
         let back = this.clone();
         let submit = this.clone();
-        AuthCard::new("invite-password", m::auth_register_password_title())
-            .eyebrow(m::auth_step_of(2, 2))
+        AuthStep::new("invite-password", m::auth_register_password_title())
+            .gate(Gate::Ajar)
             .lede_content(
                 Spans::new(&m::auth_register_password_securing(&preview.invitee_email))
                     .text("lede", &theme),
             )
             .theme(theme)
-            .child(StepPills::new("invite-pills", 3, 1).theme(theme))
+            .pills(StepPills::new("invite-pills", 3, 1).theme(theme))
             .child(
                 div()
                     .flex()
@@ -1086,18 +1083,15 @@ impl InvitePage {
             m::auth_s_work_account().into(),
             m::auth_s_work_open().into(),
         ];
-        let fraction = (self.stage + 1) as f32 / (lines.len() + 1) as f32;
-        AuthCard::new("invite-working", m::auth_invite_setting_up())
+        AuthStep::new("invite-working", m::auth_invite_setting_up())
+            .width(StepWidth::Narrow)
+            .gate(Gate::Half)
             .lede_content(
                 Spans::new(&m::auth_register_password_securing(&preview.invitee_email))
                     .text("lede", &theme),
             )
             .theme(theme)
-            .child(
-                StepPills::new("invite-pills", 3, 2)
-                    .fraction(fraction)
-                    .theme(theme),
-            )
+            .pills(StepPills::new("invite-pills", 3, 2).theme(theme))
             .child(WorkSteps::new("invite-work", lines, self.stage).theme(theme))
             .child(
                 Fine::new()
@@ -1110,16 +1104,10 @@ impl InvitePage {
     fn done_card(&self, preview: &InvitePreview, theme: Theme) -> AnyElement {
         let landing = self.landing;
         let email = preview.invitee_email.clone();
-        AuthCard::new("invite-done", m::auth_invite_done_title())
+        AuthStep::new("invite-done", m::auth_invite_done_title())
             .lede(m::auth_invite_done_body(&preview.workspace_name))
             .theme(theme)
-            .child(StepPills::new("invite-pills", 3, 3).theme(theme))
-            .child(
-                div()
-                    .flex()
-                    .justify_center()
-                    .child(DoneMark::new("invite-done-mark").theme(theme)),
-            )
+            .pills(StepPills::new("invite-pills", 3, 3).theme(theme))
             .child(
                 div()
                     .flex()

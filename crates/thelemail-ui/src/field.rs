@@ -10,12 +10,11 @@ use gpui_kit::component::input::{Input, InputContentType, InputState, Textarea, 
 use gpui_kit::component::{Sizable as _, Size as KitSize};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, Corners, Div, ElementId, Entity, Focusable as _, Hsla, InteractiveElement,
-    IntoElement, ParentElement, RenderOnce, Role, SharedString, Styled, Window, div, relative,
+    AnyElement, App, Div, ElementId, Entity, Focusable as _, Hsla, InteractiveElement, IntoElement,
+    ParentElement, RenderOnce, Role, SharedString, Styled, Window, div, relative,
 };
 
 use crate::motion::{BASE, EASE, Spec, ease_color};
-use crate::shape::CornerRadii as _;
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{
     CONTROL_LG, CONTROL_MD, CONTROL_SM, ColorToken, ControlHeight, FONT_MONO, FONT_SANS,
@@ -306,7 +305,7 @@ impl RenderOnce for TextField {
         });
         let family = if self.mono { &FONT_MONO } else { &FONT_SANS };
         let radius = RADIUS_CONTROL;
-        let inner_radius = (radius - BORDER).max(0.0);
+        let _inner_radius = (radius - BORDER).max(0.0);
         let input = Input::new(&self.state)
             .id(ElementId::NamedChild(
                 self.id.clone().into(),
@@ -380,15 +379,6 @@ impl RenderOnce for TextField {
                     .items_center()
                     .h_full()
                     .px(px(SUFFIX_PAD))
-                    .border_l_1()
-                    .border_color(theme.color(ColorToken::BorderSoft))
-                    .bg(theme.color(ColorToken::BgSunken))
-                    .corners(Corners {
-                        top_left: px(0.0),
-                        bottom_left: px(0.0),
-                        top_right: px(inner_radius),
-                        bottom_right: px(inner_radius),
-                    })
                     .font_family(FONT_MONO.name)
                     .text_size(px(SUFFIX_FONT * FONT_MONO.size_adjust))
                     .text_color(theme.color(ColorToken::FgMuted))

@@ -36,6 +36,7 @@ fn variant_name(variant: Variant) -> &'static str {
         Variant::Primary => "primary",
         Variant::Tonal => "tonal",
         Variant::Neutral => "neutral",
+        Variant::Outline => "outline",
         Variant::Ghost => "ghost",
         Variant::GhostDanger => "ghostDanger",
         Variant::Danger => "danger",

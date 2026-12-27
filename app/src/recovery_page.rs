@@ -11,7 +11,7 @@ use thelemail_core::recovery::kit::{self, KitInput, KitText};
 use thelemail_core::recovery::{self, Setup, SetupError};
 use thelemail_i18n::dates::format_date_spelled;
 use thelemail_i18n::{DateFormat, DateStyle, TimeFormat, m};
-use thelemail_ui::auth::{AuthCard, AuthOption, PhraseWord, phrase_grid};
+use thelemail_ui::auth::{AuthOption, AuthStep, PhraseWord, phrase_grid};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::choice::Checkbox;
 use thelemail_ui::feedback::{Fine, Status, Tone};
@@ -445,7 +445,7 @@ impl RecoveryPage {
         let (tone, text) = self.hint();
         let ack = this.clone();
         let finish = this.clone();
-        AuthCard::new("recovery-card", m::recovery_start_title())
+        AuthStep::new("recovery-card", m::recovery_start_title())
             .lede(m::auth_s_recovery_sentence())
             .theme(theme)
             .child(panel)
@@ -485,6 +485,7 @@ impl RecoveryPage {
             )
             .child(
                 Status::new("recovery-status")
+                    .slot()
                     .tone(tone)
                     .text(text)
                     .theme(theme),
@@ -503,7 +504,7 @@ impl RecoveryPage {
                         finish.update(cx, |this, cx| this.finish(window, cx)).ok();
                     }),
             )
-            .child(Fine::new().center().theme(theme).child(Text::new(
+            .child(Fine::new().theme(theme).child(Text::new(
                 "footer".into(),
                 m::recovery_start_footer().into(),
             )))

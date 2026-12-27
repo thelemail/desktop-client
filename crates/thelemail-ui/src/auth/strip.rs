@@ -8,12 +8,12 @@ use gpui_kit::{
     SharedString, Styled, Window, div, relative,
 };
 
-use super::card::CARD_WIDTH;
 use crate::feedback::Link;
 use crate::icons::{Icon, IconName};
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_SANS};
 
+const WIDTH: f32 = 420.0;
 const GAP: f32 = 10.0;
 const PAD_Y: f32 = 9.0;
 const PAD_LEFT: f32 = 10.0;
@@ -74,7 +74,7 @@ impl RenderOnce for SignedInStrip {
         let on_click = self.on_click;
         let link_id = ElementId::NamedChild(self.id.clone().into(), "go".into());
         div()
-            .w(px(CARD_WIDTH))
+            .w(px(WIDTH))
             .max_w_full()
             .flex()
             .items_center()

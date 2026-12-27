@@ -6,7 +6,7 @@ use thelemail_core::api::deletion;
 use thelemail_core::lifecycle::{days_left, parse_ms};
 use thelemail_i18n::dates::format_date_spelled;
 use thelemail_i18n::m;
-use thelemail_ui::auth::AuthCard;
+use thelemail_ui::auth::{AuthStep, Gate};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::feedback::Note;
 use thelemail_ui::icons::{Icon, IconName};
@@ -111,7 +111,8 @@ impl Render for DeletionPending {
         let busy = self.busy || self.signing_out;
         let keep = cx.weak_entity();
         let out = cx.weak_entity();
-        let card = AuthCard::new("lc-deletion", m::lc_deletion_title())
+        let card = AuthStep::new("lc-deletion", m::lc_deletion_title())
+            .gate(Gate::Ajar)
             .lede_content(parts::rich("lede", &lede, theme))
             .theme(theme)
             .child(
