@@ -48,6 +48,7 @@ use thelemail_ui::tokens::ColorToken;
 use super::list::MessageList;
 use super::names::Names;
 use crate::bridge::{self, Hub, HubEvent, Scope, Ticket};
+use crate::language::Language;
 use crate::nav::navigator;
 use crate::router::{AccountPage, MailQuery, Route};
 use crate::services::Services;
@@ -218,6 +219,7 @@ pub struct Reader {
     _events: Subscription,
     _route: Subscription,
     _theme: Subscription,
+    _language: Subscription,
     _list: Subscription,
     _tick: Task<()>,
 }
@@ -306,6 +308,7 @@ impl Reader {
         });
         let route = cx.observe(&navigator(cx), |_, _, cx| cx.notify());
         let theme = cx.observe_global::<thelemail_ui::theme::Theme>(|_, cx| cx.notify());
+        let language = cx.observe_global::<Language>(|this: &mut Self, cx| this.retell_trust(cx));
         let watch = cx.observe(&list, |this: &mut Self, list, cx| {
             let Some(id) = this.open.as_ref().map(|o| o.id.clone()) else {
                 return;
@@ -372,6 +375,7 @@ impl Reader {
             _events: events,
             _route: route,
             _theme: theme,
+            _language: language,
             _list: watch,
             _tick: tick,
         }
@@ -939,6 +943,15 @@ impl Reader {
                 },
             );
         }
+    }
+
+    fn retell_trust(&mut self, cx: &mut Context<Self>) {
+        let ids: Vec<String> = self
+            .open
+            .iter()
+            .flat_map(|open| open.trust.keys().cloned())
+            .collect();
+        self.trust_changed(&ids, cx);
     }
 
     fn trust_changed(&mut self, ids: &[String], cx: &mut Context<Self>) {
