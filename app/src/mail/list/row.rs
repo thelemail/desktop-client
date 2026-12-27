@@ -764,28 +764,6 @@ pub fn render(
                 .child(r1)
                 .child(r2),
         )
-        .when(view.unread, |el| {
-            el.child(
-                div()
-                    .absolute()
-                    .left_0()
-                    .top_0()
-                    .bottom_0()
-                    .w(px(2.0))
-                    .bg(c(ColorToken::Primary)),
-            )
-        })
-        .when(state.active, |el| {
-            el.child(
-                div()
-                    .absolute()
-                    .left_0()
-                    .top_0()
-                    .bottom_0()
-                    .w(px(2.0))
-                    .bg(c(ColorToken::Brass500)),
-            )
-        })
         .children(qa);
     if let Some(look) = state.arrive {
         let mut flash = c(ColorToken::Pine100);
