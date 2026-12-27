@@ -1,3 +1,4 @@
+mod change;
 mod look;
 
 use crate::face::{Face, FaceExt as _};
@@ -9,12 +10,13 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ClickEvent, CursorStyle, ElementId, InteractiveElement, IntoElement, ParentElement,
     RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
+    transparent_black,
 };
 
+pub use change::{Content, Mark, Shown, change};
 pub use look::{BadgeStatus, BadgeTone, look, mark};
 
-use crate::icons::{IconName, glyph};
-use crate::spinner::Spinner;
+use crate::icons::IconName;
 use crate::text::{bundled_weight, tabular};
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{FONT_SANS, LABEL_H, RADIUS_CONTROL, STATUS_H};
@@ -144,6 +146,38 @@ impl Badge {
     }
 }
 
+impl Content {
+    fn toned(tone: BadgeTone, theme: &Theme) -> Self {
+        let (bg, fg) = look(tone);
+        Self {
+            label: SharedString::default(),
+            mark: None,
+            state: tone as usize,
+            words: true,
+            bg: bg.resolve(theme),
+            edge: transparent_black(),
+            fg: fg.resolve(theme),
+            icon: mark(tone).resolve(theme),
+        }
+    }
+
+    pub fn pending(label: impl Into<SharedString>, theme: &Theme) -> Self {
+        Self {
+            label: label.into(),
+            mark: Some(Mark::Spinner),
+            ..Self::toned(BadgeTone::Info, theme)
+        }
+    }
+
+    pub fn status(status: BadgeStatus, label: impl Into<SharedString>, theme: &Theme) -> Self {
+        Self {
+            label: label.into(),
+            mark: Some(Mark::Icon(status.icon())),
+            ..Self::toned(status.tone(), theme)
+        }
+    }
+}
+
 impl RenderOnce for Badge {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
@@ -152,17 +186,22 @@ impl RenderOnce for Badge {
             window,
             cx,
         );
-        let (bg, fg) = look(self.tone);
-        let fg = fg.resolve(&theme);
         let m = metrics(self.size, self.count);
-        let mark = mark(self.tone).resolve(&theme);
-        let spinner = self.pending.then(|| {
-            Spinner::new(
-                ElementId::NamedChild(self.id.clone().into(), "spinner".into()),
-                m.icon,
-                mark,
-            )
-        });
+        let shown = change(
+            &self.id,
+            Content {
+                label: self.label.clone(),
+                mark: if self.pending {
+                    Some(Mark::Spinner)
+                } else {
+                    self.icon.map(Mark::Icon)
+                },
+                words: self.size == BadgeSize::Status,
+                ..Content::toned(self.tone, &theme)
+            },
+            window,
+            cx,
+        );
         let clickable = self.on_click.clone();
         div()
             .id(self.id)
@@ -170,21 +209,20 @@ impl RenderOnce for Badge {
             .flex()
             .items_center()
             .justify_center()
+            .opacity(shown.opacity())
             .gap(px(GAP))
             .min_h(px(m.height))
             .px(px(m.pad))
+            .face(Face::new(shown.bg()))
             .when(self.count, |el| el.min_w(px(m.height)))
-            .face(Face::new(bg.resolve(&theme)))
-            .text_color(fg)
             .font_family(FONT_SANS.name)
             .font_weight(bundled_weight(m.weight))
             .text_size(px(m.font * FONT_SANS.size_adjust))
             .line_height(px(m.line))
             .whitespace_nowrap()
             .when(self.count, |el| el.font_features(tabular()))
-            .children(spinner)
-            .children(self.icon.map(|icon| glyph(icon, px(m.icon), mark)))
-            .child(self.label.clone())
+            .children(shown.mark(m.icon))
+            .child(shown.words())
             .when(clickable.is_none(), |el| {
                 el.role(Role::Label).aria_value(self.label.clone())
             })
