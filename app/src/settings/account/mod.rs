@@ -11,7 +11,7 @@ use gpui_kit::{
     Subscription, Text, Window, div, relative,
 };
 use thelemail_core::account::plans::{self, StoreStep};
-use thelemail_core::account::{self, Billing, EXPORT_TOOL_URL};
+use thelemail_core::account::{self, Billing};
 use thelemail_core::api::ApiError;
 use thelemail_core::api::billing::{
     self as billing_api, PlanCode, SubscriptionStatus, WorkspaceType,
@@ -856,28 +856,6 @@ impl Account {
             .into_any_element()
     }
 
-    fn export_card(&self, theme: Theme) -> AnyElement {
-        SettingsCard::new("account-export")
-            .title(m::settings_account_export_title())
-            .theme(theme)
-            .child(
-                SettingsRow::new("account-export-row")
-                    .title(m::settings_account_export_row())
-                    .description(m::settings_account_export_desc())
-                    .control(
-                        Button::new("account-export-button")
-                            .variant(Variant::Neutral)
-                            .size(Size::Sm)
-                            .label(m::settings_account_export_button())
-                            .trailing(IconName::External)
-                            .theme(theme)
-                            .on_click(|_, _, _| open_url(EXPORT_TOOL_URL)),
-                    )
-                    .theme(theme),
-            )
-            .into_any_element()
-    }
-
     fn delete_card(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let this = cx.weak_entity();
         SettingsCard::new("account-delete")
@@ -981,7 +959,6 @@ impl Render for Account {
                     .child(Text::new("desc".into(), m::settings_account_desc().into())),
             )
             .child(head)
-            .child(self.export_card(theme))
             .child(self.delete_card(theme, cx))
             .children(self.leaving.clone())
             .children(self.removing.clone())

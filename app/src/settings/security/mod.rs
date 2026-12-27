@@ -11,11 +11,9 @@ pub mod signin;
 pub mod twofactor;
 
 use std::sync::Arc;
-use thelemail_ui::zoom::px;
 
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement,
-    Render, Styled, Subscription, Text, Window, div,
+    App, AppContext as _, Context, Entity, EventEmitter, IntoElement, Render, Subscription, Window,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::account;
@@ -23,12 +21,9 @@ use thelemail_core::account::draft::Draft;
 use thelemail_core::api::{ApiError, ErrorCode};
 use thelemail_i18n::dates::{DateStyle, format_date_long};
 use thelemail_i18n::m;
-use thelemail_ui::settings::{GROUP_GAP, SettingsGroup};
 use thelemail_ui::theme::ActiveTokens;
-use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use self::contact::ImportKey;
-use self::keys::Keys;
 use self::log::Log;
 use self::password::PasswordCeremony;
 use self::recovery::RecoveryCeremony;
@@ -37,6 +32,7 @@ use self::sessions::Sessions;
 use self::signin::SignIn;
 use self::twofactor::TwoFactorCeremony;
 use super::ceremony::{CeremonyHost, HostEvent, Kind};
+use super::page::page;
 use crate::bridge::{Hub, HubEvent};
 use crate::services::Services;
 
@@ -150,7 +146,6 @@ pub struct Security {
     signin: Entity<SignIn>,
     sessions: Entity<Sessions>,
     log: Entity<Log>,
-    keys: Entity<Keys>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -163,14 +158,12 @@ impl Security {
         let signin = cx.new(|cx| SignIn::new(ctx.clone(), window, cx));
         let sessions = cx.new(|cx| Sessions::new(ctx.account_id.clone(), cx));
         let log = cx.new(|cx| Log::new(ctx.account_id.clone(), cx));
-        let keys = cx.new(|cx| Keys::new(ctx.clone(), cx));
         let touched = cx.subscribe(&signin, |this: &mut Self, _, _: &SecurityEvent, cx| {
             this.touched(cx);
         });
         let done = cx.subscribe(&ctx.host, |this: &mut Self, _, event: &HostEvent, cx| {
             let HostEvent::Completed(_) = event;
             this.signin.update(cx, |signin, cx| signin.load(cx));
-            this.keys.update(cx, |keys, cx| keys.load(cx));
             this.touched(cx);
         });
         let hub = cx.global::<Hub>().0.clone();
@@ -178,7 +171,6 @@ impl Security {
             if let HubEvent::Core(CoreEvent::ProfileChanged { account_id }) = event
                 && *account_id == this.ctx.account_id
             {
-                this.keys.update(cx, |_, cx| cx.notify());
                 cx.notify();
             }
         });
@@ -192,7 +184,6 @@ impl Security {
             signin,
             sessions,
             log,
-            keys,
             _subscriptions: vec![touched, done, profile],
         }
     }
@@ -204,10 +195,6 @@ impl Security {
 }
 
 impl EventEmitter<SecurityEvent> for Security {}
-
-fn group(id: &'static str, heading: &'static str, cards: Vec<AnyElement>) -> SettingsGroup {
-    SettingsGroup::new(id).heading(heading).children(cards)
-}
 
 impl Render for Security {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -232,44 +219,15 @@ impl Render for Security {
                     .spawn(async move { account::load_profile(&core, &account_id).await });
             },
         );
-        div()
-            .flex()
-            .flex_col()
-            .gap(px(GROUP_GAP))
-            .child(
-                div()
-                    .font_family(FONT_SANS.name)
-                    .text_size(px(13.5 * FONT_SANS.size_adjust))
-                    .text_color(theme.color(ColorToken::FgMuted))
-                    .child(Text::new("desc".into(), m::settings_security_desc().into())),
-            )
-            .child(group(
-                "sec-access",
-                m::settings_security_group_access(),
-                vec![
-                    recovery,
-                    self.signin.clone().into_any_element(),
-                    self.sessions.clone().into_any_element(),
-                ],
-            ))
-            .child(group(
-                "sec-encryption",
-                m::settings_security_group_encryption(),
-                vec![self.keys.clone().into_any_element(), {
-                    let ctx = self.ctx.clone();
-                    contact::card(theme, move |window, cx| {
-                        ctx.launch(Launch::ImportKey, window, cx)
-                    })
-                    .into_any_element()
-                }],
-            ))
-            .child(group(
-                "sec-privacy",
-                m::settings_nav_privacy(),
-                vec![
-                    privacy::card(&self.ctx.draft, theme).into_any_element(),
-                    self.log.clone().into_any_element(),
-                ],
-            ))
+        page(
+            m::settings_signin_desc(),
+            vec![
+                recovery,
+                self.signin.clone().into_any_element(),
+                self.sessions.clone().into_any_element(),
+                self.log.clone().into_any_element(),
+            ],
+            theme,
+        )
     }
 }

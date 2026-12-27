@@ -20,8 +20,6 @@ pub const CONTENT_PAD_X: f32 = 38.0;
 pub const CONTENT_PAD_TOP: f32 = 28.0;
 pub const CONTENT_PAD_BOTTOM: f32 = 120.0;
 pub const GROUP_GAP: f32 = 36.0;
-const CARD_GAP: f32 = 16.0;
-const GROUP_FONT: f32 = 15.0;
 const CARD_HEAD_FONT: f32 = 16.0;
 const CARD_HEAD_WEIGHT: f32 = 660.0;
 const CARD_HEAD_H: f32 = 32.0;
@@ -38,67 +36,6 @@ const TILE_ICON: f32 = 18.0;
 
 fn sized(size: f32) -> gpui_kit::Pixels {
     px(size * FONT_SANS.size_adjust)
-}
-
-#[derive(IntoElement)]
-pub struct SettingsGroup {
-    id: ElementId,
-    heading: Option<SharedString>,
-    children: Vec<AnyElement>,
-    theme: Option<Theme>,
-}
-
-impl SettingsGroup {
-    pub fn new(id: impl Into<ElementId>) -> Self {
-        Self {
-            id: id.into(),
-            heading: None,
-            children: Vec::new(),
-            theme: None,
-        }
-    }
-
-    pub fn heading(mut self, heading: impl Into<SharedString>) -> Self {
-        self.heading = Some(heading.into());
-        self
-    }
-
-    pub fn theme(mut self, theme: Theme) -> Self {
-        self.theme = Some(theme);
-        self
-    }
-}
-
-impl ParentElement for SettingsGroup {
-    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
-        self.children.extend(elements);
-    }
-}
-
-impl RenderOnce for SettingsGroup {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        let theme = self.theme.unwrap_or(*cx.tokens());
-        div()
-            .id(self.id)
-            .flex()
-            .flex_col()
-            .gap(px(CARD_GAP))
-            .when_some(self.heading, |el, heading| {
-                el.child(
-                    div()
-                        .font_family(FONT_SANS.name)
-                        .text_size(sized(GROUP_FONT))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(theme.color(ColorToken::FgStrong))
-                        .id("heading")
-                        .role(Role::Heading)
-                        .aria_level(2)
-                        .aria_label(heading.clone())
-                        .child(heading),
-                )
-            })
-            .children(self.children)
-    }
 }
 
 #[derive(IntoElement)]

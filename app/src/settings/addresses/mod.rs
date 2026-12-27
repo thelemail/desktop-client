@@ -1,5 +1,4 @@
 mod alias;
-mod catch_all;
 mod delegation_ceremony;
 mod delegations;
 mod detail;
@@ -38,7 +37,6 @@ use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use self::alias::AliasCeremony;
-use self::catch_all::CatchAll;
 pub use self::detail::{Detail, new as detail};
 use super::ceremony::{CeremonyHost, Kind};
 use super::task;
@@ -301,7 +299,6 @@ pub(crate) fn person_avatar(
 
 pub struct Addresses {
     ctx: Ctx,
-    catch_all: Entity<CatchAll>,
     removing: Option<AddressRow>,
     removal_busy: bool,
     removal_error: Option<SharedString>,
@@ -315,12 +312,10 @@ pub fn new(ctx: Ctx, window: &mut Window, cx: &mut App) -> Entity<Addresses> {
 
 impl Addresses {
     fn new(ctx: Ctx, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let catch_all = cx.new(|cx| CatchAll::new(ctx.account_id.clone(), window, cx));
         let subscriptions = vec![watch(ctx.account_id.clone(), window, cx)];
         load(cx, &ctx.account_id);
         Self {
             ctx,
-            catch_all,
             removing: None,
             removal_busy: false,
             removal_error: None,
@@ -771,7 +766,6 @@ impl Render for Addresses {
                     m::settings_load_failed().into(),
                 )))
             })
-            .when(view.owner, |el| el.child(self.catch_all.clone()))
             .children(removal)
             .into_any_element()
     }

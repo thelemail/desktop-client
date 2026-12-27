@@ -16,9 +16,9 @@ use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
-use super::{current, text};
 use crate::bridge::{Hub, HubEvent};
 use crate::services::Services;
+use crate::settings::addresses::{current, text};
 use crate::settings::task;
 
 const FIELD_WIDTH: f32 = 280.0;

@@ -1,3 +1,4 @@
+mod catch_all;
 mod new;
 mod polling;
 mod records;
@@ -37,11 +38,12 @@ use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
 
+use self::catch_all::CatchAll;
 pub use self::new::{NewDomain, new as new_domain};
 use self::polling::{Polling, Run, clock};
 use self::remove::{RemoveDomain, RemoveEvent};
 pub use self::wizard::{Wizard, new as wizard};
-use super::addresses::{Ctx, mono, text};
+use super::addresses::{Ctx, current, mono, text};
 use super::security::{date_style, millis};
 use crate::bridge::{Hub, HubEvent};
 use crate::router::SettingsSection;
@@ -168,6 +170,7 @@ fn spawn_load(cx: &App, account_id: &str) -> Run {
 
 pub struct Domains {
     ctx: Ctx,
+    catch_all: Entity<CatchAll>,
     removing: Option<Entity<RemoveDomain>>,
     polling: Option<Polling>,
     _clock: Task<()>,
@@ -182,8 +185,10 @@ impl Domains {
     fn new(ctx: Ctx, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let subscriptions = vec![watch(ctx.account_id.clone(), window, cx)];
         load(cx, &ctx.account_id);
+        let catch_all = cx.new(|cx| CatchAll::new(ctx.account_id.clone(), window, cx));
         Self {
             ctx,
+            catch_all,
             removing: None,
             polling: None,
             _clock: clock(cx),
@@ -505,6 +510,7 @@ impl Render for Domains {
         };
         let stale = list.data().is_some() && list.error().is_some();
         let footer = self.footer(theme, cx);
+        let owner = current(cx, &self.ctx.account_id).is_some_and(|view| view.owner);
         div()
             .flex()
             .flex_col()
@@ -527,6 +533,7 @@ impl Render for Domains {
                         )))
                     }),
             )
+            .when(owner, |el| el.child(self.catch_all.clone()))
             .children(self.removing.clone())
             .into_any_element()
     }

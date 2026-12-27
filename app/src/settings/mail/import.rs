@@ -7,6 +7,7 @@ use gpui_kit::{
     InteractiveElement as _, IntoElement, ParentElement, PathPromptOptions, Render, Role,
     SharedString, StatefulInteractiveElement as _, Styled, Task, Text, Window, div,
 };
+use thelemail_core::account::EXPORT_TOOL_URL;
 use thelemail_core::import::{
     self, Failure, FileStatus, ImportItem, ImportSnapshot, MAX_ATTACHMENTS, MAX_EML_BYTES,
 };
@@ -17,12 +18,13 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::progress::ProgressBar;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::scroll_area::ScrollArea;
-use thelemail_ui::settings::{SettingsCard, SettingsNote};
+use thelemail_ui::settings::{SettingsCard, SettingsNote, SettingsRow};
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_MENU};
 
 use crate::services::Services;
+use crate::settings::account::open_url;
 use crate::settings::page::page;
 
 const DROP_GROUP: &str = "settings-import-drop";
@@ -344,6 +346,28 @@ impl Import {
     }
 }
 
+fn export_card(theme: Theme) -> AnyElement {
+    SettingsCard::new("import-export")
+        .title(m::settings_account_export_title())
+        .theme(theme)
+        .child(
+            SettingsRow::new("import-export-row")
+                .title(m::settings_account_export_row())
+                .description(m::settings_account_export_desc())
+                .control(
+                    Button::new("import-export-button")
+                        .variant(Variant::Neutral)
+                        .size(Size::Sm)
+                        .label(m::settings_account_export_button())
+                        .trailing(IconName::External)
+                        .theme(theme)
+                        .on_click(|_, _, _| open_url(EXPORT_TOOL_URL)),
+                )
+                .theme(theme),
+        )
+        .into_any_element()
+}
+
 impl Render for Import {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.tokens();
@@ -397,7 +421,7 @@ impl Render for Import {
         card = card.child(body);
         page(
             m::settings_import_desc(),
-            vec![card.into_any_element()],
+            vec![card.into_any_element(), export_card(theme)],
             theme,
         )
     }

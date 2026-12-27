@@ -11,6 +11,7 @@ pub mod security;
 pub mod task;
 
 use std::collections::HashMap;
+use std::rc::Rc;
 use std::sync::Arc;
 use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
@@ -60,6 +61,8 @@ pub struct Settings {
     scrolls: HashMap<SettingsSection, ScrollHandle>,
     offline: Option<Entity<OfflineSection>>,
     security: Option<Entity<security::Security>>,
+    privacy: Option<Entity<security::privacy::Privacy>>,
+    sending: Option<Entity<mail::sending::Sending>>,
     profile: Option<Entity<profile::Profile>>,
     addresses: Option<Entity<addresses::Addresses>>,
     address: Option<Entity<addresses::Detail>>,
@@ -145,6 +148,8 @@ impl Settings {
             scrolls: HashMap::new(),
             offline: None,
             security: None,
+            privacy: None,
+            sending: None,
             profile: None,
             addresses: None,
             address: None,
@@ -191,6 +196,12 @@ impl Settings {
         }
         if !keep(SettingsSection::Security) {
             self.security = None;
+        }
+        if !keep(SettingsSection::Privacy) {
+            self.privacy = None;
+        }
+        if !keep(SettingsSection::Sending) {
+            self.sending = None;
         }
         if !keep(SettingsSection::Profile) {
             self.profile = None;
@@ -277,6 +288,23 @@ impl Settings {
         });
     }
 
+    fn opener(&self, section: SettingsSection, cx: &mut Context<Self>) -> Rc<dyn Fn(&mut App)> {
+        let this = cx.weak_entity();
+        Rc::new(move |cx| {
+            let section = section.clone();
+            let _ = this.update(cx, |this, cx| this.open(section, cx));
+        })
+    }
+
+    fn security_ctx(&self, cx: &App) -> security::Ctx {
+        security::Ctx {
+            account_id: self.account_id.clone(),
+            email: self.email(cx),
+            host: self.ceremonies.clone(),
+            draft: self.draft.clone(),
+        }
+    }
+
     fn address_ctx(&self, cx: &mut Context<Self>) -> addresses::Ctx {
         let open = cx.weak_entity();
         let replace = cx.weak_entity();
@@ -284,13 +312,13 @@ impl Settings {
         addresses::Ctx {
             account_id: self.account_id.clone(),
             host: self.ceremonies.clone(),
-            open: std::rc::Rc::new(move |section, cx| {
+            open: Rc::new(move |section, cx| {
                 let _ = open.update(cx, |this, cx| this.open(section, cx));
             }),
-            replace: std::rc::Rc::new(move |section, cx| {
+            replace: Rc::new(move |section, cx| {
                 let _ = replace.update(cx, |this, cx| this.replace(section, cx));
             }),
-            upgrade: std::rc::Rc::new(move |cx| {
+            upgrade: Rc::new(move |cx| {
                 navigator(cx).update(cx, |nav, cx| {
                     nav.push(
                         Route::Account {
@@ -393,12 +421,7 @@ impl Settings {
                 let section = match &self.security {
                     Some(section) => section.clone(),
                     None => {
-                        let ctx = security::Ctx {
-                            account_id: self.account_id.clone(),
-                            email: self.email(cx),
-                            host: self.ceremonies.clone(),
-                            draft: self.draft.clone(),
-                        };
+                        let ctx = self.security_ctx(cx);
                         let section = security::new(ctx, window, cx);
                         self.security = Some(section.clone());
                         section
@@ -410,16 +433,11 @@ impl Settings {
                 let section = match &self.profile {
                     Some(section) => section.clone(),
                     None => {
-                        let this = cx.weak_entity();
                         let ctx = profile::Ctx {
                             account_id: self.account_id.clone(),
                             email: self.email(cx),
                             draft: self.draft.clone(),
-                            open_addresses: std::rc::Rc::new(move |cx| {
-                                let _ = this.update(cx, |this, cx| {
-                                    this.open(SettingsSection::Addresses, cx)
-                                });
-                            }),
+                            open_addresses: self.opener(SettingsSection::Addresses, cx),
                         };
                         let section = profile::new(ctx, window, cx);
                         self.profile = Some(section.clone());
@@ -508,8 +526,34 @@ impl Settings {
                 };
                 section.into_any_element()
             }
+            SettingsSection::Privacy => {
+                let section = match &self.privacy {
+                    Some(section) => section.clone(),
+                    None => {
+                        let ctx = self.security_ctx(cx);
+                        let open = self.opener(SettingsSection::Blocked, cx);
+                        let section = security::privacy::new(ctx, open, cx);
+                        self.privacy = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
             SettingsSection::Sending => {
-                mail::sending::view(&self.draft, *cx.tokens()).into_any_element()
+                let section = match &self.sending {
+                    Some(section) => section.clone(),
+                    None => {
+                        let ctx = mail::sending::Ctx {
+                            account_id: self.account_id.clone(),
+                            draft: self.draft.clone(),
+                            open_addresses: self.opener(SettingsSection::Addresses, cx),
+                        };
+                        let section = mail::sending::new(ctx, window, cx);
+                        self.sending = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
             }
             SettingsSection::Reading => {
                 let section = match &self.reading {
