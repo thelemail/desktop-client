@@ -363,6 +363,8 @@ impl Keys {
                 )
                 .child(
                     div()
+                        .flex_1()
+                        .min_w_0()
                         .flex()
                         .flex_col()
                         .items_start()
@@ -379,7 +381,7 @@ impl Keys {
                             )),
                         )
                         .child(
-                            div().child(Text::new(
+                            div().w_full().child(Text::new(
                                 "keys-verify-desc".into(),
                                 if mismatch {
                                     m::settings_security_key_unverified()

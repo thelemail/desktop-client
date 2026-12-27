@@ -108,7 +108,7 @@ pub struct SignatureEditor {
     preview: Entity<RichEditor>,
     source: Entity<TextareaState>,
     link: Entity<LinkDialog>,
-    suppress: bool,
+    shown: String,
     image_busy: bool,
     notice: Option<SharedString>,
     paste_undo: Option<String>,
@@ -196,7 +196,7 @@ impl SignatureEditor {
             preview,
             source,
             link,
-            suppress: false,
+            shown: String::new(),
             image_busy: false,
             notice: None,
             paste_undo: None,
@@ -258,7 +258,6 @@ impl SignatureEditor {
     }
 
     fn load_content(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.suppress = true;
         let locked = self.locked;
         let html = self.draft.body_html.clone();
         let source = self.draft.source.clone();
@@ -266,6 +265,7 @@ impl SignatureEditor {
             editor.set_read_only(locked);
             editor.set_html(&html, cx);
         });
+        self.shown = self.editor.read(cx).editor().html();
         self.preview
             .update(cx, |preview, cx| preview.set_html(&html, cx));
         self.source.update(cx, |state, cx| {
@@ -277,7 +277,6 @@ impl SignatureEditor {
         self.source.update(cx, |state, cx| {
             state.set_placeholder(placeholder, window, cx)
         });
-        self.suppress = false;
         cx.notify();
     }
 
@@ -352,13 +351,14 @@ impl SignatureEditor {
         }
         match event {
             EditorEvent::Changed => {
-                if self.suppress || self.draft.mode != SignatureMode::Rich {
+                if self.draft.mode != SignatureMode::Rich {
                     return;
                 }
                 let html = self.editor.read(cx).editor().html();
-                if html == self.draft.body_html {
+                if html == self.shown {
                     return;
                 }
+                self.shown.clone_from(&html);
                 self.emit(SignatureMode::Rich, html.clone(), html, cx);
             }
             EditorEvent::LinkRequested(current) => {
@@ -477,7 +477,7 @@ impl SignatureEditor {
     }
 
     fn on_source(&mut self, cx: &mut Context<Self>) {
-        if self.suppress || self.locked || self.draft.mode == SignatureMode::Rich {
+        if self.locked || self.draft.mode == SignatureMode::Rich {
             return;
         }
         let source = self.source.read(cx).value().to_string();
