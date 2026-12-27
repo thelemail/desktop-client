@@ -237,7 +237,7 @@ impl RenderOnce for Chip {
                 cx,
             )
             .child(glyph(
-                IconName::Xmark,
+                IconName::Close,
                 px(REMOVE_ICON),
                 fg.opacity(if lit { 1.0 } else { REMOVE_REST }),
             ))

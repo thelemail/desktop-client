@@ -538,7 +538,7 @@ impl SearchBox {
                     .items_center()
                     .gap(px(10.0))
                     .w_full()
-                    .child(icon(IconName::ClockRotateLeft))
+                    .child(icon(IconName::History))
                     .child(text(h, false))
                     .child(side(m::mail_search_group_history().into()))
                     .into_any_element()
@@ -550,7 +550,11 @@ impl SearchBox {
                     .items_center()
                     .gap(px(10.0))
                     .w_full()
-                    .child(icon(if tag { IconName::Tag } else { IconName::Folder }))
+                    .child(icon(if tag {
+                        IconName::Label
+                    } else {
+                        IconName::Folder
+                    }))
                     .child(text(path, false))
                     .child(side(
                         if tag {
@@ -573,7 +577,7 @@ impl SearchBox {
                     .items_center()
                     .gap(px(10.0))
                     .w_full()
-                    .child(icon(IconName::User))
+                    .child(icon(IconName::Profile))
                     .child(text(
                         if name.is_empty() {
                             address.clone()
@@ -604,7 +608,7 @@ impl SearchBox {
                     .items_center()
                     .gap(px(10.0))
                     .w_full()
-                    .child(icon(IconName::MagnifyingGlass))
+                    .child(icon(IconName::Search))
                     .child(text(w, false))
                     .into_any_element()
             }
@@ -652,9 +656,9 @@ impl SearchBox {
                     .items_center()
                     .gap(px(10.0))
                     .w_full()
-                    .child(icon(IconName::MagnifyingGlass))
+                    .child(icon(IconName::Search))
                     .child(text(m::mail_search_show_all(typed), false))
-                    .child(div().ml_auto().child(icon(IconName::ArrowTurnDownLeft)))
+                    .child(div().ml_auto().child(icon(IconName::Enter)))
                     .into_any_element()
             }
         };

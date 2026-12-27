@@ -9,7 +9,7 @@ use gpui_kit::{
     StatefulInteractiveElement, Styled, Transformation, Window, div, radians, relative,
 };
 
-use crate::icons::{Gesture, Icon, IconName, StateIcon, Tint};
+use crate::icons::{Icon, IconName, Morph, MorphIcon, Tint};
 use crate::motion::{BASE, EASE, EASE_OUT, FAST, Spec, animate, ease_color, mix, once};
 use crate::nav_row::{HEIGHT_TOUCH, row_look};
 use crate::theme::{ActiveTokens, Theme};
@@ -262,20 +262,11 @@ impl RenderOnce for TreeRow {
         let leading = match self.leading {
             Leading::Folder { open, tint } => {
                 let tint = tint.unwrap_or(look.label);
-                StateIcon::new(
-                    self.child_id("icon"),
-                    if open {
-                        IconName::FolderOpen
-                    } else {
-                        IconName::Folder
-                    },
-                )
-                .active_icon(IconName::FolderOpenSolid)
-                .active(self.active)
-                .gesture(Gesture::Drop)
-                .size(ICON)
-                .color(Tint::Token(tint))
-                .into_any_element()
+                MorphIcon::new(self.child_id("icon"), Morph::Folder)
+                    .active(self.active || open)
+                    .size(ICON)
+                    .color(Tint::Token(tint))
+                    .into_any_element()
             }
             Leading::Dot(color) => div()
                 .size(px(DOT))
@@ -338,7 +329,7 @@ impl RenderOnce for TreeRow {
                             }
                         })
                         .child(
-                            Icon::hidden(IconName::ChevronRight)
+                            Icon::hidden(IconName::Next)
                                 .size(CHEVRON_ICON)
                                 .color(ColorToken::FgFaint)
                                 .pose(Transformation::rotate(radians(

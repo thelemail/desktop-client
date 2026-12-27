@@ -243,17 +243,17 @@ impl KeysCeremony {
                     ))
                     .child(point(
                         "point-fingerprint",
-                        IconName::CircleInfo,
+                        IconName::Info,
                         m::settings_ceremony_keys_point_fingerprint(),
                     ))
                     .child(point(
                         "point-devices",
-                        IconName::LaptopMobile,
+                        IconName::Devices,
                         m::settings_ceremony_keys_point_devices(),
                     ))
                     .child(point(
                         "point-old-apps",
-                        IconName::TriangleExclamation,
+                        IconName::Warning,
                         m::settings_ceremony_keys_point_old_apps(),
                     )),
             )
@@ -279,7 +279,7 @@ impl KeysCeremony {
             let this = this.clone();
             Button::new(id)
                 .primary()
-                .icon(IconName::ArrowsRotate)
+                .icon(IconName::Sync)
                 .label(label)
                 .disabled(!enabled)
                 .theme(theme)
@@ -352,7 +352,7 @@ impl Render for KeysCeremony {
             Step::Done => {
                 let result = self.result.clone();
                 done_screen(
-                    IconName::KeySkeleton,
+                    IconName::SkeletonKey,
                     m::settings_ceremony_keys_done_title(),
                     m::settings_ceremony_keys_done_desc(),
                     theme,
@@ -392,7 +392,7 @@ impl Render for KeysCeremony {
         let close = cx.weak_entity();
         let mut dialog = shell(
             "keys-ceremony",
-            IconName::KeySkeleton,
+            IconName::SkeletonKey,
             m::settings_ceremony_keys_eyebrow(),
             m::settings_ceremony_keys_title(),
             Some((

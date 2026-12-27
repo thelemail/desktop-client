@@ -546,7 +546,7 @@ impl RecoveryPage {
                     .child(
                         Button::new("recovery-retry")
                             .size(Size::Lg)
-                            .icon(IconName::RotateRight)
+                            .icon(IconName::Redo)
                             .label(m::recovery_start_retry())
                             .disabled(self.generating)
                             .theme(theme)

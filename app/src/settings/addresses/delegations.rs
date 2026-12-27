@@ -302,7 +302,7 @@ impl Delegations {
             .open(true)
             .danger()
             .wide()
-            .icon(IconName::TrashCan)
+            .icon(IconName::Trash)
             .cancel_label(m::settings_delegation_revoke_keep())
             .busy(self.busy)
             .disabled(!ready)
@@ -316,15 +316,15 @@ impl Delegations {
             .child(points(
                 vec![
                     (
-                        IconName::ShieldSlash,
+                        IconName::ShieldOff,
                         m::settings_delegation_revoke_point_stop().to_owned(),
                     ),
                     (
-                        IconName::Clock,
+                        IconName::Snoozed,
                         m::settings_delegation_revoke_point_outside().to_owned(),
                     ),
                     (
-                        IconName::Ban,
+                        IconName::Block,
                         m::settings_delegation_revoke_point_untouched().to_owned(),
                     ),
                 ],
@@ -429,7 +429,7 @@ impl Render for Delegations {
                     Button::new("delegation-authorize")
                         .tonal()
                         .size(Size::Sm)
-                        .icon(IconName::Plus)
+                        .icon(IconName::Add)
                         .label(m::settings_delegation_authorize())
                         .disabled(blocked.is_some())
                         .theme(theme)
@@ -455,7 +455,7 @@ impl Render for Delegations {
         if let Some(note) = blocked.clone() {
             card = card.child(
                 div().px(px(12.0)).py(px(8.0)).child(
-                    SettingsNote::new("delegation-blocked", IconName::CircleInfo)
+                    SettingsNote::new("delegation-blocked", IconName::Info)
                         .theme(theme)
                         .child(Text::new("note".into(), note.into())),
                 ),
@@ -471,7 +471,7 @@ impl Render for Delegations {
             card = card.child(
                 div().p(px(12.0)).child(
                     EmptyState::new("delegation-empty", m::settings_delegation_empty())
-                        .icon(IconName::UserPen)
+                        .icon(IconName::EditPerson)
                         .compact()
                         .theme(theme),
                 ),

@@ -179,8 +179,7 @@ impl Render for PasswordField {
                 window.prevent_default()
             })
             .child(
-                StateIcon::new(self.child_id("eye"), IconName::Eye)
-                    .active_icon(IconName::EyeSlash)
+                StateIcon::new(self.child_id("eye"), IconName::Eye, IconName::EyeOff)
                     .active(self.revealed)
                     .size(REVEAL_ICON)
                     .color(fg),

@@ -1216,13 +1216,13 @@ impl Recover {
             .map(|method| {
                 let (icon, label, pick, id) = match method {
                     Method::App => (
-                        IconName::Mobile,
+                        IconName::Phone,
                         m::auth_2fa_method_app(),
                         m::auth_2fa_method_app_pick(),
                         "recover-2fa-pick-app",
                     ),
                     Method::Backup => (
-                        IconName::LifeRing,
+                        IconName::Support,
                         m::auth_2fa_method_backup(),
                         m::auth_2fa_method_backup_pick(),
                         "recover-2fa-pick-backup",

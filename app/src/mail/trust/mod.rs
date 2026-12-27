@@ -16,13 +16,13 @@ pub use tofu::TofuDialog;
 
 pub fn tier_icon(tier: TrustTier) -> IconName {
     match tier {
-        TrustTier::Official | TrustTier::Delegated => IconName::BadgeCheck,
-        TrustTier::Verified => IconName::ShieldCheck,
-        TrustTier::Encrypted => IconName::Lock,
-        TrustTier::Authenticated => IconName::CircleCheck,
-        TrustTier::None => IconName::CircleDashed,
-        TrustTier::Attention => IconName::Key,
-        TrustTier::Failed => IconName::ShieldExclamation,
+        TrustTier::Official | TrustTier::Delegated => IconName::Verified,
+        TrustTier::Verified => IconName::Privacy,
+        TrustTier::Encrypted => IconName::Secure,
+        TrustTier::Authenticated => IconName::Selected,
+        TrustTier::None => IconName::Pending,
+        TrustTier::Attention => IconName::Passkey,
+        TrustTier::Failed => IconName::Spam,
     }
 }
 
@@ -59,8 +59,8 @@ pub fn mark_look(tier: TrustTier, theme: &Theme) -> Look {
 pub fn check_glyph(state: CheckState) -> IconName {
     match state {
         CheckState::Pass => IconName::Check,
-        CheckState::Fail => IconName::Xmark,
-        CheckState::Absent => IconName::Minus,
+        CheckState::Fail => IconName::Close,
+        CheckState::Absent => IconName::Remove,
     }
 }
 

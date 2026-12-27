@@ -276,7 +276,7 @@ impl Render for Chooser {
             .border_color(theme.color(ColorToken::Border))
             .child(link(
                 "chooser-sign-in",
-                IconName::ArrowRightToBracket,
+                IconName::SignIn,
                 m::auth_picker_sign_in_another(),
                 &theme,
                 window,
@@ -285,7 +285,7 @@ impl Render for Chooser {
             ))
             .child(link(
                 "chooser-create",
-                IconName::UserPlus,
+                IconName::AddPerson,
                 m::auth_picker_create_new(),
                 &theme,
                 window,
@@ -318,7 +318,7 @@ impl Render for Chooser {
             )
             .open(true)
             .danger()
-            .icon(IconName::UserXmark)
+            .icon(IconName::BlockPerson)
             .subtitle(subtitle)
             .busy(self.busy)
             .error(self.error.clone())
@@ -409,7 +409,7 @@ impl Chooser {
         let remove = Button::new(("chooser-remove", index))
             .variant(Variant::GhostDanger)
             .size(Size::IconSm)
-            .icon(IconName::Xmark)
+            .icon(IconName::Close)
             .tooltip(m::auth_picker_remove_title())
             .accessibility_label(m::auth_picker_remove_label(&row.record.email))
             .theme(*theme)
@@ -418,7 +418,7 @@ impl Chooser {
                 this.error = None;
                 cx.notify();
             }));
-        let chevron = Icon::hidden(IconName::ChevronRight)
+        let chevron = Icon::hidden(IconName::Next)
             .size(16.0)
             .color(ColorToken::FgFaint);
         let el = div().id(("chooser-row", index));

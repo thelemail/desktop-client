@@ -39,9 +39,4 @@ pub mod text;
 pub mod theme;
 pub mod tokens;
 pub mod tree_row;
-
-#[cfg(test)]
-#[allow(dead_code)]
-#[path = "../build/fa.rs"]
-mod build_fa;
 pub mod zoom;

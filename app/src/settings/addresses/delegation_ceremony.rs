@@ -237,7 +237,7 @@ impl Render for DelegationCeremony {
         let close = cx.weak_entity();
         let dialog = shell(
             "delegation-ceremony",
-            IconName::Key,
+            IconName::Passkey,
             m::settings_delegation_title(),
             title,
             Some((

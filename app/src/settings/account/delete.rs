@@ -380,7 +380,7 @@ impl DeleteCeremony {
             .child(points(
                 "points",
                 vec![(
-                    IconName::Users,
+                    IconName::Team,
                     m::settings_ceremony_delete_workspace_point().to_owned(),
                 )],
                 true,
@@ -399,11 +399,11 @@ impl DeleteCeremony {
                 "points",
                 vec![
                     (
-                        IconName::TrashCan,
+                        IconName::Trash,
                         m::settings_ceremony_delete_point_erased().to_owned(),
                     ),
                     (
-                        IconName::Globe,
+                        IconName::Domain,
                         m::settings_ceremony_delete_point_domains().to_owned(),
                     ),
                     (
@@ -445,7 +445,7 @@ impl DeleteCeremony {
                             .variant(Variant::Neutral)
                             .size(Size::Sm)
                             .label(m::settings_ceremony_delete_export_archive())
-                            .trailing(IconName::ArrowUpRightFromSquare)
+                            .trailing(IconName::External)
                             .theme(theme)
                             .on_click(|_, _, _| open_url(EXPORT_TOOL_URL)),
                     ),
@@ -607,7 +607,7 @@ impl Render for DeleteCeremony {
         let close = cx.weak_entity();
         let dialog = shell(
             "delete-ceremony",
-            IconName::CircleExclamation,
+            IconName::Error,
             m::settings_ceremony_delete_eyebrow(),
             m::settings_ceremony_delete_title(),
             None,
@@ -676,7 +676,7 @@ impl Render for DeleteCeremony {
                         Button::new("delete-next-0")
                             .variant(Variant::Danger)
                             .label(m::common_continue())
-                            .trailing(IconName::ArrowRight)
+                            .trailing(IconName::Right)
                             .theme(theme)
                             .on_click(move |_, window, cx| {
                                 let _ = this.update(cx, |this, cx| this.go(1, window, cx));
@@ -690,7 +690,7 @@ impl Render for DeleteCeremony {
                     .footer(
                         Button::new("delete-back-1")
                             .variant(Variant::Neutral)
-                            .icon(IconName::ArrowLeft)
+                            .icon(IconName::Back)
                             .label(m::common_back())
                             .theme(theme)
                             .on_click(move |_, window, cx| {
@@ -701,7 +701,7 @@ impl Render for DeleteCeremony {
                         Button::new("delete-next-1")
                             .variant(Variant::Danger)
                             .label(m::common_continue())
-                            .trailing(IconName::ArrowRight)
+                            .trailing(IconName::Right)
                             .disabled(!ready)
                             .theme(theme)
                             .on_click(move |_, window, cx| {
@@ -716,7 +716,7 @@ impl Render for DeleteCeremony {
                     .footer(
                         Button::new("delete-back-2")
                             .variant(Variant::Neutral)
-                            .icon(IconName::ArrowLeft)
+                            .icon(IconName::Back)
                             .label(m::common_back())
                             .disabled(self.busy)
                             .theme(theme)
@@ -727,7 +727,7 @@ impl Render for DeleteCeremony {
                     .footer(
                         Button::new("delete-submit")
                             .variant(Variant::Danger)
-                            .icon(IconName::TrashCan)
+                            .icon(IconName::Trash)
                             .label(m::settings_ceremony_delete_submit())
                             .busy(self.busy)
                             .busy_label(m::settings_ceremony_delete_verifying())
@@ -742,7 +742,7 @@ impl Render for DeleteCeremony {
                 let date = fmt_date(Some(&self.purge_at), &date_style(&self.account_id, cx));
                 dialog
                     .child(done_screen(
-                        IconName::CircleCheck,
+                        IconName::Selected,
                         m::settings_ceremony_delete_done_title(),
                         m::settings_ceremony_delete_done_desc(date),
                         theme,
@@ -750,7 +750,7 @@ impl Render for DeleteCeremony {
                     .footer(
                         Button::new("delete-sign-out")
                             .primary()
-                            .icon(IconName::ArrowRightFromBracket)
+                            .icon(IconName::SignOut)
                             .label(m::settings_ceremony_delete_sign_out())
                             .busy(self.signing_out)
                             .busy_label(m::settings_ceremony_delete_signing_out())

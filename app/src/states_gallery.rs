@@ -220,7 +220,7 @@ impl StatesGallery {
             .child(
                 panel(theme).child(
                     EmptyState::new(id(theme, "empty"), "No messages here")
-                        .icon(IconName::Inbox)
+                        .icon(IconName::Tray)
                         .description("Mail you archive or move here will show up in this folder.")
                         .theme(*theme),
                 ),
@@ -228,7 +228,7 @@ impl StatesGallery {
             .child(
                 panel(theme).child(
                     EmptyState::new(id(theme, "empty-compact"), "No drafts")
-                        .icon(IconName::FileLines)
+                        .icon(IconName::Drafts)
                         .compact()
                         .theme(*theme),
                 ),
@@ -236,7 +236,7 @@ impl StatesGallery {
             .child(
                 panel(theme).child(
                     EmptyState::new(id(theme, "empty-error"), "Search is unavailable")
-                        .icon(IconName::CircleExclamation)
+                        .icon(IconName::Error)
                         .description("The search index could not be opened.")
                         .tone(EmptyTone::Error)
                         .action(

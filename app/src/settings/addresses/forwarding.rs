@@ -317,7 +317,7 @@ impl Forwarding {
                     .items_center()
                     .gap(px(6.0))
                     .child(
-                        Icon::hidden(IconName::ArrowRight)
+                        Icon::hidden(IconName::Right)
                             .size(12.0)
                             .color(theme.color(ColorToken::FgMuted)),
                     )
@@ -354,7 +354,7 @@ impl Forwarding {
                         Button::new(id("resend"))
                             .variant(Variant::Ghost)
                             .size(Size::Sm)
-                            .icon(IconName::Envelope)
+                            .icon(IconName::Inbox)
                             .label(m::settings_forwarding_resend())
                             .disabled(busy || blocked)
                             .theme(theme)
@@ -403,7 +403,7 @@ impl Forwarding {
                 let email = email.to_owned();
                 entries.push(MenuEntry::from(
                     MenuItem::new(m::settings_forwarding_replace_key())
-                        .icon(IconName::RotateRight)
+                        .icon(IconName::Redo)
                         .on_select(move |window, cx| {
                             let (email, target) = (email.clone(), target.clone());
                             let _ = this.update(cx, |this, cx| {
@@ -416,7 +416,7 @@ impl Forwarding {
             let target = d.clone();
             entries.push(MenuEntry::from(
                 MenuItem::new(m::settings_forwarding_turn_off())
-                    .icon(IconName::TrashCan)
+                    .icon(IconName::Trash)
                     .danger()
                     .on_select(move |_, cx| {
                         let target = target.clone();
@@ -434,7 +434,7 @@ impl Forwarding {
                             .track_focus(&focus)
                             .variant(Variant::Ghost)
                             .size(Size::Sm)
-                            .icon(IconName::Ellipsis)
+                            .icon(IconName::More)
                             .expanded(open)
                             .tooltip(m::settings_forwarding_actions())
                             .theme(theme)
@@ -472,7 +472,7 @@ impl Forwarding {
             .open(true)
             .danger()
             .wide()
-            .icon(IconName::TrashCan)
+            .icon(IconName::Trash)
             .cancel_label(m::settings_forwarding_revoke_keep())
             .busy(self.revoke_busy)
             .disabled(!self.ack || self.revoke_busy)
@@ -486,15 +486,15 @@ impl Forwarding {
             .child(points(
                 vec![
                     (
-                        IconName::Ban,
+                        IconName::Block,
                         m::settings_forwarding_revoke_point_new().to_owned(),
                     ),
                     (
-                        IconName::Inbox,
+                        IconName::Tray,
                         m::settings_forwarding_revoke_point_kept(&target.label),
                     ),
                     (
-                        IconName::LockKeyhole,
+                        IconName::Secure,
                         m::settings_forwarding_revoke_point_mailbox().to_owned(),
                     ),
                 ],
@@ -574,7 +574,7 @@ impl Render for Forwarding {
                     Button::new("forwarding-add")
                         .tonal()
                         .size(Size::Sm)
-                        .icon(IconName::Plus)
+                        .icon(IconName::Add)
                         .label(m::settings_forwarding_add())
                         .disabled(blocked.is_some())
                         .theme(theme)
@@ -601,7 +601,7 @@ impl Render for Forwarding {
         if let Some(note) = blocked.clone() {
             card = card.child(
                 div().px(px(12.0)).py(px(8.0)).child(
-                    SettingsNote::new("forwarding-blocked", IconName::CircleInfo)
+                    SettingsNote::new("forwarding-blocked", IconName::Info)
                         .theme(theme)
                         .child(Text::new("note".into(), note.into())),
                 ),
@@ -617,7 +617,7 @@ impl Render for Forwarding {
             card = card.child(
                 div().p(px(12.0)).child(
                     EmptyState::new("forwarding-empty", m::settings_forwarding_empty())
-                        .icon(IconName::ShareFromSquare)
+                        .icon(IconName::Share)
                         .compact()
                         .theme(theme),
                 ),

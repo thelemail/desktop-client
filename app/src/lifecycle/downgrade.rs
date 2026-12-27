@@ -330,9 +330,9 @@ fn impact(
                         })
                         .child(
                             Icon::hidden(if open {
-                                IconName::ChevronDown
+                                IconName::Expand
                             } else {
-                                IconName::ChevronRight
+                                IconName::Next
                             })
                             .size(12.0)
                             .color(theme.color(ColorToken::FgMuted)),
@@ -434,7 +434,7 @@ impl Downgrade {
                         .variant(Variant::Neutral)
                         .size(Size::Lg)
                         .block()
-                        .icon(IconName::ArrowUpRightFromSquare)
+                        .icon(IconName::External)
                         .label(m::lc_downgrade_store_open(store.label))
                         .theme(theme)
                         .on_click(move |_, _, _| {
@@ -448,7 +448,7 @@ impl Downgrade {
             Button::new("lc-downgrade-back")
                 .variant(Variant::Neutral)
                 .size(Size::Lg)
-                .icon(IconName::ArrowLeft)
+                .icon(IconName::Back)
                 .accessibility_label(m::common_back())
                 .theme(theme)
                 .on_click(move |_, _, cx| super::inbox(slot, cx))
@@ -476,7 +476,7 @@ impl Downgrade {
             .theme(theme)
             .child(parts::summary(
                 "summary",
-                IconName::CircleArrowDown,
+                IconName::GoDown,
                 m::lc_downgrade_from_to(plan, target),
                 sub,
                 Some(parts::price("€0", theme)),
@@ -485,7 +485,7 @@ impl Downgrade {
             .child(impact(preview, self.rest_open, theme, window, cx))
             .children(store_block)
             .child(parts::offer(
-                IconName::CircleArrowDown,
+                IconName::GoDown,
                 m::lc_downgrade_staying_title(plan),
                 m::lc_downgrade_staying_body(),
                 theme,
@@ -534,7 +534,7 @@ impl Downgrade {
                     .child(DoneMark::new("lc-downgrade-mark").theme(theme)),
             )
             .child(parts::confirmed(
-                IconName::EnvelopeCircleCheck,
+                IconName::MailCheck,
                 Text::new("email".into(), m::lc_downgrade_done_email(&email).into())
                     .into_any_element(),
                 theme,

@@ -128,7 +128,7 @@ fn seat_note(line: impl Into<SharedString>, theme: Theme) -> AnyElement {
         .gap(px(9.0))
         .child(
             div().flex_none().pt(px(2.0)).child(
-                Icon::hidden(IconName::CircleInfo)
+                Icon::hidden(IconName::Info)
                     .size(15.0)
                     .color(theme.color(ColorToken::Brass600)),
             ),
@@ -277,28 +277,28 @@ impl Account {
         entry(
             rights.promote,
             m::settings_member_make_admin(),
-            IconName::ShieldCheck,
+            IconName::Privacy,
             Action::Promote,
             false,
         );
         entry(
             rights.demote,
             m::settings_member_make_member(),
-            IconName::User,
+            IconName::Profile,
             Action::Demote,
             false,
         );
         entry(
             rights.revoke,
             m::settings_member_revoke_invite(),
-            IconName::TrashCan,
+            IconName::Trash,
             Action::Revoke,
             true,
         );
         entry(
             rights.remove,
             m::settings_member_remove_from_workspace(),
-            IconName::TrashCan,
+            IconName::Trash,
             Action::Remove,
             true,
         );
@@ -313,7 +313,7 @@ impl Account {
                     .track_focus(&focus)
                     .variant(Variant::Ghost)
                     .size(Size::IconSm)
-                    .icon(IconName::EllipsisVertical)
+                    .icon(IconName::MoreVertical)
                     .accessibility_label(m::settings_member_actions())
                     .expanded(open)
                     .disabled(busy)
@@ -383,9 +383,9 @@ impl Account {
 
     fn feedback(&self, feedback: &Feedback, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let (icon, tint) = if feedback.error {
-            (IconName::CircleExclamation, ColorToken::Danger700)
+            (IconName::Error, ColorToken::Danger700)
         } else if feedback.link.is_some() {
-            (IconName::CircleInfo, ColorToken::FgMuted)
+            (IconName::Info, ColorToken::FgMuted)
         } else {
             (IconName::Check, ColorToken::Success700)
         };
@@ -423,7 +423,7 @@ impl Account {
                 Button::new("member-feedback-dismiss")
                     .ghost()
                     .size(Size::IconXs)
-                    .icon(IconName::Xmark)
+                    .icon(IconName::Close)
                     .accessibility_label(m::settings_member_dismiss())
                     .theme(theme)
                     .on_click(move |_, _, cx| {
@@ -652,7 +652,7 @@ impl Account {
             Button::new("members-add")
                 .tonal()
                 .size(Size::Sm)
-                .icon(IconName::UserPlus)
+                .icon(IconName::AddPerson)
                 .label(add_label)
                 .disabled(disabled)
                 .theme(theme)
@@ -699,7 +699,7 @@ impl Account {
                 Button::new("members-domains")
                     .tonal()
                     .size(Size::Sm)
-                    .icon(IconName::Globe)
+                    .icon(IconName::Domain)
                     .label(if has_domains {
                         m::settings_member_finish_domain()
                     } else {

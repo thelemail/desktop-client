@@ -240,14 +240,14 @@ impl CollectionPicker {
                     system.push((
                         MoveTarget::Inbox,
                         folders::name(SystemFolder::Inbox),
-                        IconName::Inbox,
+                        IconName::Tray,
                     ));
                 }
                 if !self.setup.hide_archive {
                     system.push((
                         MoveTarget::Archive,
                         folders::name(SystemFolder::Archive),
-                        IconName::BoxArchive,
+                        IconName::Archive,
                     ));
                 }
                 let system_row =
@@ -530,9 +530,9 @@ impl Render for CollectionPicker {
                 let at = index;
                 let lead: AnyElement = match (row.check, row.icon) {
                     (Some(state), _) => Icon::hidden(match state {
-                        CheckState::On => IconName::SquareCheck,
-                        CheckState::Mixed => IconName::Minus,
-                        CheckState::Off => IconName::Tag,
+                        CheckState::On => IconName::Task,
+                        CheckState::Mixed => IconName::Remove,
+                        CheckState::Off => IconName::Label,
                     })
                     .size(13.0)
                     .color(c(row.color.unwrap_or(ColorToken::FgMuted)))

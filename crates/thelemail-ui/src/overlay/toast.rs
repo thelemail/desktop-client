@@ -49,7 +49,7 @@ impl ToastTone {
 
     pub fn icon(self) -> Option<IconName> {
         match self {
-            Self::Error => Some(IconName::CircleExclamation),
+            Self::Error => Some(IconName::Error),
             Self::Success | Self::Info => None,
         }
     }
@@ -357,7 +357,7 @@ impl Render for Toasts {
                         });
                     })
                     .child(glyph(
-                        IconName::Xmark,
+                        IconName::Close,
                         px(14.0),
                         fg.alpha(DISMISS_FG),
                     ))
@@ -453,9 +453,9 @@ mod tests {
     fn no_tone_ever_shows_a_check() {
         for tone in ToastTone::ALL {
             assert_ne!(tone.icon(), Some(IconName::Check));
-            assert_ne!(tone.icon(), Some(IconName::CircleCheck));
+            assert_ne!(tone.icon(), Some(IconName::Selected));
         }
-        assert_eq!(ToastTone::Error.icon(), Some(IconName::CircleExclamation));
+        assert_eq!(ToastTone::Error.icon(), Some(IconName::Error));
     }
 
     #[test]

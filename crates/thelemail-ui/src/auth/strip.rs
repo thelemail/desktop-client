@@ -114,7 +114,7 @@ impl RenderOnce for SignedInStrip {
                         },
                     ))
                     .child(
-                        Icon::hidden(IconName::ArrowRight)
+                        Icon::hidden(IconName::Right)
                             .size(ARROW)
                             .color(theme.color(ColorToken::Link)),
                     ),

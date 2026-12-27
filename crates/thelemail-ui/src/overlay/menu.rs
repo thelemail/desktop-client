@@ -505,7 +505,7 @@ fn item_row(
     });
     let checked = match item.kind {
         Kind::Checkbox(Check::On) | Kind::Radio(true) => Some(IconName::Check),
-        Kind::Checkbox(Check::Mixed) => Some(IconName::Minus),
+        Kind::Checkbox(Check::Mixed) => Some(IconName::Remove),
         _ => None,
     };
     let check_kind = matches!(item.kind, Kind::Checkbox(_) | Kind::Radio(_));
@@ -609,7 +609,7 @@ fn item_row(
             el.child(
                 div()
                     .ml_auto()
-                    .child(glyph(IconName::ChevronRight, px(ICON), icon_fg)),
+                    .child(glyph(IconName::Next, px(ICON), icon_fg)),
             )
         })
         .when_some(checked, |el, icon| {

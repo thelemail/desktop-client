@@ -1127,10 +1127,7 @@ impl MessageList {
         }
         if snap.loading_more {
             return base
-                .child(
-                    Spinner::new("mail-list-more", 13.0, c(ColorToken::Primary))
-                        .ring(c(ColorToken::Pine100)),
-                )
+                .child(Spinner::new("mail-list-more", 13.0, c(ColorToken::Primary)))
                 .child(text(m::mail_list_loading_more()))
                 .into_any_element();
         }
@@ -1309,7 +1306,7 @@ impl MessageList {
                     Strip::new(
                         "mail-list-new",
                         StripTone::Primary,
-                        IconName::ArrowUp,
+                        IconName::Up,
                         m::mail_list_new_messages(pending as u64),
                     )
                     .theme(theme)
@@ -1331,7 +1328,7 @@ impl MessageList {
                     Strip::new(
                         "mail-list-snoozed",
                         StripTone::Pine,
-                        IconName::AlarmClock,
+                        IconName::Alarm,
                         m::mail_list_snooze_returned(back as u64),
                     )
                     .theme(theme)
@@ -1351,7 +1348,7 @@ impl MessageList {
                 Strip::new(
                     "mail-list-offline",
                     StripTone::Muted,
-                    IconName::WifiSlash,
+                    IconName::WifiOff,
                     m::mail_list_offline(),
                 )
                 .theme(theme)
@@ -1363,7 +1360,7 @@ impl MessageList {
                 Strip::new(
                     "mail-list-refresh-failed",
                     StripTone::Warn,
-                    IconName::TriangleExclamation,
+                    IconName::Warning,
                     m::mail_list_refresh_failed(),
                 )
                 .theme(theme)

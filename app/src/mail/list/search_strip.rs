@@ -109,7 +109,7 @@ fn coverage_rows(
     let head = row(theme)
         .pb(px(8.0))
         .child(
-            Icon::hidden(IconName::ShieldCheck)
+            Icon::hidden(IconName::Privacy)
                 .size(13.0)
                 .color(theme.color(ColorToken::FgMuted)),
         )
@@ -136,9 +136,9 @@ fn coverage_rows(
             )
             .child(
                 Icon::hidden(if open {
-                    IconName::ChevronUp
+                    IconName::Collapse
                 } else {
-                    IconName::ChevronDown
+                    IconName::Expand
                 })
                 .size(12.0)
                 .color(theme.color(ColorToken::Link)),
@@ -263,7 +263,7 @@ fn similar_row(
             .pb(px(8.0))
             .flex_wrap()
             .child(
-                Icon::hidden(IconName::CircleInfo)
+                Icon::hidden(IconName::Info)
                     .size(13.0)
                     .color(theme.color(ColorToken::FgMuted)),
             )
@@ -341,7 +341,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
         .pl(px(12.0))
         .pr(px(9.0))
         .child(
-            Icon::hidden(IconName::MagnifyingGlass)
+            Icon::hidden(IconName::Search)
                 .size(14.0)
                 .color(theme.color(ColorToken::FgMuted)),
         )
@@ -522,7 +522,7 @@ pub fn empty(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) ->
     };
     div()
         .flex_1()
-        .child(empty.icon(IconName::MagnifyingGlass).theme(theme))
+        .child(empty.icon(IconName::Search).theme(theme))
         .into_any_element()
 }
 

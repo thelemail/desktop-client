@@ -98,7 +98,7 @@ pub fn render(
                 Button::new("mail-compose")
                     .primary()
                     .block()
-                    .icon(IconName::PenLine)
+                    .icon(IconName::Compose)
                     .label(m::mail_compose())
                     .theme(theme)
                     .locked(data.lock.clone())
@@ -145,7 +145,6 @@ pub fn brand(id: &'static str, window: &mut Window, cx: &mut App) -> Stateful<Di
 }
 
 fn row(folder: SystemFolder, data: &Data, theme: Theme, cx: &mut Context<MailShell>) -> AnyElement {
-    let look = folders::look(folder);
     let name = folders::name(folder);
     let count = folders::count(folder, data.counts.as_ref(), data.scheduled);
     let active = data.folder.as_ref() == Some(&MailFolder::System(folder));
@@ -157,11 +156,9 @@ fn row(folder: SystemFolder, data: &Data, theme: Theme, cx: &mut Context<MailShe
     let this = cx.entity().downgrade();
     NavRow::new(
         SharedString::from(format!("mail-folder-{}", folder.slug())),
-        look.icon,
+        folders::morph(folder),
         name,
     )
-    .active_icon(look.active)
-    .gesture(look.gesture)
     .count(count.map(|(n, _)| n))
     .unread(folders::brass(folder))
     .active(active)
@@ -220,7 +217,7 @@ fn more_toggle(
             this.update(cx, |this, cx| this.toggle_more(cx)).ok();
         })
         .child(
-            Icon::hidden(IconName::ChevronDown)
+            Icon::hidden(IconName::Expand)
                 .size(MORE_ICON)
                 .color(ColorToken::FgFaint)
                 .pose(Transformation::rotate(radians(

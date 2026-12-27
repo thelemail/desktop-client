@@ -157,7 +157,7 @@ impl Cancellation {
         Button::new("lc-cancel-back")
             .variant(Variant::Neutral)
             .size(Size::Lg)
-            .icon(IconName::ArrowLeft)
+            .icon(IconName::Back)
             .accessibility_label(m::common_back())
             .theme(theme)
             .on_click(move |_, _, cx| match to {
@@ -202,7 +202,7 @@ impl Cancellation {
                             .size(Size::Lg)
                             .block()
                             .label(m::common_continue())
-                            .trailing(IconName::ArrowRight)
+                            .trailing(IconName::Right)
                             .theme(theme)
                             .on_click(move |_, _, cx| {
                                 this.update(cx, |this, cx| {
@@ -257,7 +257,7 @@ impl Cancellation {
                     .primary()
                     .size(Size::Lg)
                     .block()
-                    .icon(IconName::CircleArrowDown)
+                    .icon(IconName::GoDown)
                     .label(m::lc_cancel_offer_accept())
                     .busy(self.busy)
                     .theme(theme)
@@ -304,7 +304,7 @@ impl Cancellation {
             .theme(theme)
             .when(cheaper, |card| {
                 card.child(parts::offer(
-                    IconName::CircleArrowDown,
+                    IconName::GoDown,
                     m::lc_cancel_offer_heading(),
                     m::lc_cancel_offer_body(),
                     theme,
@@ -393,7 +393,7 @@ impl Cancellation {
                             .variant(Variant::DangerSolid)
                             .size(Size::Lg)
                             .block()
-                            .icon(IconName::CircleXmark)
+                            .icon(IconName::Cancel)
                             .label(m::lc_cancel_confirm_submit())
                             .busy(self.busy)
                             .theme(theme)
@@ -426,7 +426,7 @@ impl Cancellation {
                     .child(DoneMark::new("lc-cancel-mark").theme(theme)),
             )
             .child(parts::confirmed(
-                IconName::EnvelopeCircleCheck,
+                IconName::MailCheck,
                 parts::rich("email", &m::lc_cancel_done_email(&email), theme),
                 theme,
             ))
@@ -435,7 +435,7 @@ impl Cancellation {
                     .primary()
                     .size(Size::Lg)
                     .block()
-                    .icon(IconName::ArrowLeft)
+                    .icon(IconName::Back)
                     .label(m::lc_back_to_your_mailbox())
                     .theme(theme)
                     .on_click(move |_, _, cx| super::inbox(slot, cx))

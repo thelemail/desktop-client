@@ -3,7 +3,7 @@ use gpui_kit::{
     AnyElement, App, Context, ElementId, InteractiveElement, IntoElement, ParentElement, Render,
     SharedString, StatefulInteractiveElement, Styled, WeakEntity, Window, div,
 };
-use thelemail_ui::icons::{Gesture, Icon, IconName, IconStyle, StateIcon};
+use thelemail_ui::icons::{Icon, IconName, Morph, MorphIcon};
 use thelemail_ui::text::TextTokens;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, RADIUS_SM, T_SMALL};
@@ -14,76 +14,13 @@ use crate::language::Language;
 use crate::motion_gallery::FrameMeter;
 use crate::router::GalleryTab;
 
-const FOLDERS: [(&str, IconName, IconName, Gesture); 10] = [
-    (
-        "Inbox",
-        IconName::Envelope,
-        IconName::EnvelopeSolid,
-        Gesture::Drop,
-    ),
-    (
-        "Starred",
-        IconName::Star,
-        IconName::StarSolid,
-        Gesture::Spin,
-    ),
-    (
-        "Sent",
-        IconName::PaperPlane,
-        IconName::PaperPlaneSolid,
-        Gesture::Fly,
-    ),
-    (
-        "Drafts",
-        IconName::FileLines,
-        IconName::FileLinesSolid,
-        Gesture::Tilt,
-    ),
-    (
-        "Archive",
-        IconName::BoxArchive,
-        IconName::BoxArchiveSolid,
-        Gesture::Drop,
-    ),
-    (
-        "Snoozed",
-        IconName::Clock,
-        IconName::ClockSolid,
-        Gesture::Ring,
-    ),
-    (
-        "Scheduled",
-        IconName::PaperPlaneTop,
-        IconName::PaperPlaneTopSolid,
-        Gesture::FlyLevel,
-    ),
-    (
-        "Spam",
-        IconName::ShieldExclamation,
-        IconName::ShieldExclamationSolid,
-        Gesture::Pulse,
-    ),
-    (
-        "Trash",
-        IconName::TrashCan,
-        IconName::TrashCanSolid,
-        Gesture::Shake,
-    ),
-    (
-        "Folder",
-        IconName::Folder,
-        IconName::FolderOpenSolid,
-        Gesture::Drop,
-    ),
-];
-
 const STAR_SIZES: [f32; 3] = [13.0, 15.0, 20.0];
 const SIZES: [f32; 6] = [12.0, 13.0, 15.0, 16.0, 20.0, 24.0];
 const SIZE_SAMPLES: [IconName; 4] = [
-    IconName::Envelope,
-    IconName::MagnifyingGlass,
-    IconName::PaperPlaneTop,
-    IconName::Apple,
+    IconName::Inbox,
+    IconName::Search,
+    IconName::ScheduledSend,
+    IconName::Laptop,
 ];
 const TINTS: [ColorToken; 8] = [
     ColorToken::FgStrong,
@@ -153,7 +90,7 @@ impl IconGallery {
                     .child(caption(self.meter.summary(), theme))
                     .child(caption(
                         if cx.reduce_motion() {
-                            "reduced motion: gestures skipped, crossfade instant".to_string()
+                            "reduced motion: icons go straight to their pose".to_string()
                         } else {
                             "motion allowed".to_string()
                         },
@@ -161,7 +98,7 @@ impl IconGallery {
                     )),
             )
             .child(section(
-                "State icons",
+                "Morphing icons",
                 self.folders(theme, &side, this),
                 theme,
             ))
@@ -182,50 +119,46 @@ impl IconGallery {
             .flex_col()
             .w(px(220.0))
             .gap(px(2.0))
-            .children(
-                FOLDERS
-                    .iter()
-                    .enumerate()
-                    .map(|(index, &(label, icon, lit, gesture))| {
-                        let on = self.folder == index;
-                        let pick = update(this, move |g| g.folder = index);
-                        let fg = if on {
-                            ColorToken::FgStrong
-                        } else {
-                            ColorToken::FgMuted
-                        };
+            .children(Morph::ALL.iter().enumerate().map(|(index, &morph)| {
+                let on = self.folder == index;
+                let pick = update(this, move |g| g.folder = index);
+                let fg = if on {
+                    ColorToken::FgStrong
+                } else {
+                    ColorToken::FgMuted
+                };
+                div()
+                    .id(ElementId::Name(format!("{side}-folder-{index}").into()))
+                    .flex()
+                    .items_center()
+                    .gap(px(10.0))
+                    .px(px(10.0))
+                    .py(px(6.0))
+                    .rounded(px(RADIUS_SM))
+                    .when(on, |row| row.bg(theme.color(ColorToken::NeutralFill)))
+                    .cursor_pointer()
+                    .on_click(move |_, _, cx| pick(cx))
+                    .child(
+                        MorphIcon::new(
+                            ElementId::Name(format!("{side}-folder-icon-{index}").into()),
+                            morph,
+                        )
+                        .active(on)
+                        .size(16.0)
+                        .color(theme.color(fg)),
+                    )
+                    .child(
                         div()
-                            .id(ElementId::Name(format!("{side}-folder-{index}").into()))
-                            .flex()
-                            .items_center()
-                            .gap(px(10.0))
-                            .px(px(10.0))
-                            .py(px(6.0))
-                            .rounded(px(RADIUS_SM))
-                            .when(on, |row| row.bg(theme.color(ColorToken::NeutralFill)))
-                            .cursor_pointer()
-                            .on_click(move |_, _, cx| pick(cx))
-                            .child(
-                                StateIcon::new(
-                                    ElementId::Name(format!("{side}-folder-icon-{index}").into()),
-                                    icon,
-                                )
-                                .active_icon(lit)
-                                .active(on)
-                                .gesture(gesture)
-                                .size(16.0)
-                                .color(theme.color(fg)),
-                            )
-                            .child(
-                                div()
-                                    .text_token(&T_SMALL, theme)
-                                    .text_color(theme.color(fg))
-                                    .child(label),
-                            )
-                            .child(div().flex_1())
-                            .child(caption(gesture.name().to_string(), theme))
-                    }),
-            )
+                            .text_token(&T_SMALL, theme)
+                            .text_color(theme.color(fg))
+                            .child(morph.name()),
+                    )
+                    .child(div().flex_1())
+                    .child(caption(
+                        format!("{} ms", morph.duration().as_millis()),
+                        theme,
+                    ))
+            }))
             .into_any_element()
     }
 
@@ -250,13 +183,11 @@ impl IconGallery {
                     .cursor_pointer()
                     .on_click(move |_, _, cx| flip(cx))
                     .child(
-                        StateIcon::new(
+                        MorphIcon::new(
                             ElementId::Name(format!("{side}-star-icon-{index}").into()),
-                            IconName::Star,
+                            Morph::Starred,
                         )
-                        .active_icon(IconName::StarSolid)
                         .active(on)
-                        .gesture(Gesture::Spin)
                         .size(size)
                         .color(theme.color(tint)),
                     )
@@ -297,7 +228,7 @@ fn tints(theme: &Theme) -> AnyElement {
                 .items_center()
                 .gap(px(6.0))
                 .child(
-                    Icon::hidden(IconName::Envelope)
+                    Icon::hidden(IconName::Inbox)
                         .size(16.0)
                         .color(theme.color(token)),
                 )
@@ -312,11 +243,6 @@ fn every(theme: &Theme) -> AnyElement {
         .flex_wrap()
         .gap_y(px(10.0))
         .children(IconName::ALL.iter().map(|&icon| {
-            let style = match icon.style() {
-                IconStyle::Regular => "",
-                IconStyle::Solid => " (solid)",
-                IconStyle::Brands => " (brands)",
-            };
             div()
                 .w(px(200.0))
                 .flex()
@@ -327,7 +253,7 @@ fn every(theme: &Theme) -> AnyElement {
                         .size(16.0)
                         .color(theme.color(ColorToken::Fg)),
                 )
-                .child(caption(format!("{}{style}", icon.name()), theme))
+                .child(caption(icon.name().to_string(), theme))
         }))
         .into_any_element()
 }

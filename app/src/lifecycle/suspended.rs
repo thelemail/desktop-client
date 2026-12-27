@@ -116,7 +116,7 @@ impl Suspended {
                 .items_start()
                 .gap(px(8.0))
                 .child(
-                    Icon::hidden(IconName::CircleCheck)
+                    Icon::hidden(IconName::Selected)
                         .size(15.0)
                         .color(theme.color(ColorToken::Success700)),
                 )
@@ -188,7 +188,7 @@ impl Render for Suspended {
                 .rounded(px(RADIUS_PILL))
                 .bg(theme.color(ColorToken::Danger100))
                 .child(
-                    Icon::hidden(IconName::Lock)
+                    Icon::hidden(IconName::Secure)
                         .size(24.0)
                         .color(theme.color(ColorToken::Danger700)),
                 ),
@@ -198,7 +198,7 @@ impl Render for Suspended {
             None,
             vec![
                 (
-                    IconName::ArrowTurnLeftUp,
+                    IconName::TurnUp,
                     parts::rich(
                         "returning",
                         &m::lc_suspended_returning(super::medium(ctx.dates.suspend, &style)),
@@ -206,7 +206,7 @@ impl Render for Suspended {
                     ),
                 ),
                 (
-                    IconName::TriangleExclamation,
+                    IconName::Warning,
                     Text::new(
                         "sign-in-errors".into(),
                         m::lc_suspended_sign_in_errors().into(),
@@ -230,7 +230,7 @@ impl Render for Suspended {
                 .primary()
                 .size(Size::Lg)
                 .block()
-                .icon(IconName::RotateLeft)
+                .icon(IconName::Undo)
                 .label(m::lc_suspended_restore())
                 .theme(theme)
                 .on_click(move |_, _, cx| super::go(slot, LifecyclePage::Restore, cx))
@@ -244,7 +244,7 @@ impl Render for Suspended {
             .into_any_element(),
             button(
                 "lc-suspended-email",
-                IconName::Key,
+                IconName::Passkey,
                 m::lc_suspended_add_email(),
             )
             .expanded(self.open)
@@ -258,7 +258,7 @@ impl Render for Suspended {
             .into_any_element(),
             button(
                 "lc-suspended-support",
-                IconName::LifeRing,
+                IconName::Support,
                 m::lc_suspended_contact_support(),
             )
             .on_click(|_, window, cx| {

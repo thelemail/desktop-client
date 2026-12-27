@@ -339,7 +339,7 @@ impl Render for BillingReturn {
                             .primary()
                             .size(Size::Lg)
                             .block()
-                            .icon(IconName::Envelope)
+                            .icon(IconName::Inbox)
                             .label(m::billing_open_mailbox())
                             .theme(theme)
                             .on_click(move |_, _, cx| {

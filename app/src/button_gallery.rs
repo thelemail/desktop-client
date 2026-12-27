@@ -130,7 +130,7 @@ impl ButtonGallery {
                     .child(
                         Button::new(id(theme, format!("{name}-icon-label")))
                             .variant(variant)
-                            .icon(IconName::PaperPlaneTop)
+                            .icon(IconName::ScheduledSend)
                             .label("Send")
                             .theme(*theme),
                     )
@@ -155,7 +155,7 @@ impl ButtonGallery {
                         ))
                         .variant(variant)
                         .size(size)
-                        .icon(IconName::BoxArchive)
+                        .icon(IconName::Archive)
                         .tooltip("Archive")
                         .shortcut("E")
                         .theme(*theme)
@@ -229,7 +229,7 @@ impl ButtonGallery {
                 Button::new(id(theme, "pressed-danger"))
                     .variant(Variant::GhostDanger)
                     .size(Size::Icon)
-                    .icon(IconName::TrashCan)
+                    .icon(IconName::Trash)
                     .pressed(self.pressed)
                     .tooltip("Delete")
                     .theme(*theme)
@@ -240,9 +240,9 @@ impl ButtonGallery {
                     .ghost()
                     .size(Size::Icon)
                     .icon(if self.starred {
-                        IconName::StarSolid
+                        IconName::StarredOn
                     } else {
-                        IconName::Star
+                        IconName::Starred
                     })
                     .star()
                     .pressed(self.starred)
@@ -255,7 +255,7 @@ impl ButtonGallery {
                 Button::new(id(theme, "expanded"))
                     .ghost()
                     .label("Move to")
-                    .trailing(IconName::ChevronDown)
+                    .trailing(IconName::Expand)
                     .expanded(self.expanded)
                     .tooltip("Tooltips hide while open")
                     .theme(*theme)
@@ -288,7 +288,7 @@ impl ButtonGallery {
                             Button::new(id(theme, "split-menu"))
                                 .primary()
                                 .size(Size::Icon)
-                                .icon(IconName::ChevronDown)
+                                .icon(IconName::Expand)
                                 .tooltip("Send later"),
                         )
                         .theme(*theme),
@@ -301,7 +301,7 @@ impl ButtonGallery {
                                 .size(Size::Sm),
                             Button::new(id(theme, "split-neutral-menu"))
                                 .size(Size::IconSm)
-                                .icon(IconName::ChevronDown)
+                                .icon(IconName::Expand)
                                 .tooltip("Reply all"),
                         )
                         .theme(*theme),

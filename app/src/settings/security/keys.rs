@@ -359,7 +359,7 @@ impl Keys {
                 .text_size(px(13.0))
                 .child(
                     div().pt(px(2.0)).child(
-                        Icon::hidden(IconName::TriangleExclamation)
+                        Icon::hidden(IconName::Warning)
                             .size(16.0)
                             .color(theme.color(ColorToken::Danger700)),
                     ),
@@ -697,7 +697,7 @@ impl Render for Keys {
             );
         }
         let rotate = SettingsRow::new("keys-rotate")
-            .icon(IconName::ArrowsRotate)
+            .icon(IconName::Sync)
             .title(m::settings_security_rotate_title())
             .theme(theme);
         card = card.child(
@@ -712,7 +712,7 @@ impl Render for Keys {
                                 .variant(Variant::Neutral)
                                 .size(Size::Sm)
                                 .label(m::settings_security_rotate_cta())
-                                .trailing(IconName::ArrowRight)
+                                .trailing(IconName::Right)
                                 .theme(theme)
                                 .on_click(move |_, window, cx| {
                                     ctx.launch(Launch::Keys, window, cx);
@@ -764,7 +764,7 @@ impl Render for Keys {
                     )
                     .open(true)
                     .danger()
-                    .icon(IconName::ArrowRightFromBracket)
+                    .icon(IconName::SignOut)
                     .busy(self.sign_out_busy)
                     .error(self.sign_out_error)
                     .theme(theme)

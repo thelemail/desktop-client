@@ -179,7 +179,7 @@ impl RenderOnce for LoadState {
                     Button::new(part(&id, "retry"))
                         .variant(Variant::Neutral)
                         .size(Size::Sm)
-                        .icon(IconName::ArrowsRotate)
+                        .icon(IconName::Sync)
                         .label(m::common_retry())
                         .busy(retrying)
                         .theme(theme)
@@ -197,7 +197,7 @@ impl RenderOnce for LoadState {
                     .rounded(px(RADIUS_MD))
                     .bg(fill.alpha(fill.a * ERROR_FILL))
                     .child(glyph(
-                        IconName::CircleExclamation,
+                        IconName::Error,
                         px(ERROR_ICON),
                         theme.color(ColorToken::Danger500),
                     ))

@@ -316,7 +316,7 @@ impl ImportKey {
                             .text_color(theme.color(ColorToken::Warning700))
                             .child(
                                 div().pt(px(2.0)).child(
-                                    Icon::hidden(IconName::TriangleExclamation)
+                                    Icon::hidden(IconName::Warning)
                                         .size(15.0)
                                         .color(theme.color(ColorToken::Warning700)),
                                 ),
@@ -354,7 +354,7 @@ impl ImportKey {
                 div().child(
                     Button::new("ik-file")
                         .ghost()
-                        .icon(IconName::FileArrowUp)
+                        .icon(IconName::FileUpload)
                         .label(m::settings_import_key_choose_file())
                         .disabled(self.busy)
                         .theme(theme)

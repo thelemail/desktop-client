@@ -15,7 +15,7 @@ use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Align, DropdownMenu, MenuEntry, MenuItem, Placement, Popover};
 use thelemail_ui::skeleton::Skeleton;
-use thelemail_ui::spinner::{BUTTON_PERIOD, Spinner};
+use thelemail_ui::spinner::Spinner;
 use thelemail_ui::text::tabular;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_PILL, RADIUS_XS};
@@ -31,14 +31,14 @@ const FILTER_WIDTH: f32 = 256.0;
 
 fn bulk_icon(action: BulkAction) -> (IconName, &'static str) {
     match action {
-        BulkAction::Read => (IconName::EnvelopeOpen, m::mail_list_mark_read()),
-        BulkAction::Restore => (IconName::ArrowRotateLeft, m::mail_action_restore()),
-        BulkAction::Archive => (IconName::BoxArchive, m::mail_action_archive()),
-        BulkAction::Move => (IconName::FolderArrowDown, m::mail_reader_move_to()),
-        BulkAction::Labels => (IconName::Tag, m::mail_list_labels()),
-        BulkAction::Spam => (IconName::ShieldExclamation, m::mail_action_report_spam()),
-        BulkAction::Trash => (IconName::TrashCan, m::mail_action_trash()),
-        BulkAction::Delete => (IconName::TrashCan, m::mail_action_delete_forever()),
+        BulkAction::Read => (IconName::Read, m::mail_list_mark_read()),
+        BulkAction::Restore => (IconName::Undo, m::mail_action_restore()),
+        BulkAction::Archive => (IconName::Archive, m::mail_action_archive()),
+        BulkAction::Move => (IconName::FolderMove, m::mail_reader_move_to()),
+        BulkAction::Labels => (IconName::Label, m::mail_list_labels()),
+        BulkAction::Spam => (IconName::Spam, m::mail_action_report_spam()),
+        BulkAction::Trash => (IconName::Trash, m::mail_action_trash()),
+        BulkAction::Delete => (IconName::Trash, m::mail_action_delete_forever()),
     }
 }
 
@@ -265,11 +265,9 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
         .busy(refreshing)
         .theme(theme)
         .content(if refreshing {
-            Spinner::new("mail-list-refresh-spin", 16.0, c(ColorToken::FgMuted))
-                .period(BUTTON_PERIOD)
-                .into_any_element()
+            Spinner::new("mail-list-refresh-spin", 16.0, c(ColorToken::FgMuted)).into_any_element()
         } else {
-            Icon::hidden(IconName::ArrowsRotate)
+            Icon::hidden(IconName::Sync)
                 .size(16.0)
                 .color(c(ColorToken::FgMuted))
                 .into_any_element()
@@ -288,7 +286,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
         .accessibility_label(m::mail_list_select_all())
         .theme(theme)
         .content(
-            Icon::hidden(IconName::SquareCheck)
+            Icon::hidden(IconName::Task)
                 .size(16.0)
                 .color(c(ColorToken::FgMuted)),
         )
@@ -320,14 +318,14 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
         .theme(theme)
         .entries([
             MenuEntry::Label(m::mail_list_sort_by().into()),
-            sort_item(Sort::Newest, m::mailbox_sort_newest(), IconName::ArrowDown).into(),
-            sort_item(Sort::Oldest, m::mailbox_sort_oldest(), IconName::ArrowUp).into(),
+            sort_item(Sort::Newest, m::mailbox_sort_newest(), IconName::Down).into(),
+            sort_item(Sort::Oldest, m::mailbox_sort_oldest(), IconName::Up).into(),
         ])
         .trigger(move |open, toggle, focus| {
             Button::new("mail-list-sort-trigger")
                 .ghost()
                 .size(icon_size)
-                .icon(IconName::ArrowDownArrowUp)
+                .icon(IconName::Sort)
                 .tooltip(m::mail_list_sort())
                 .accessibility_label(m::mail_list_sort())
                 .expanded(open)
@@ -340,7 +338,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
     let query = list.query.clone();
     let collection = match &list.folder {
         MailFolder::Folder(_) => Some((IconName::Folder, m::mail_view_only_folder())),
-        MailFolder::Label(_) => Some((IconName::Tag, m::mail_view_only_label())),
+        MailFolder::Label(_) => Some((IconName::Label, m::mail_view_only_label())),
         MailFolder::System(_) => None,
     };
     let filter = Popover::new("mail-list-filter")
@@ -381,7 +379,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
                     Button::new("mail-list-filter-trigger")
                         .ghost()
                         .size(icon_size)
-                        .icon(IconName::Sliders)
+                        .icon(IconName::Settings)
                         .tooltip(m::mail_list_filter())
                         .accessibility_label(label)
                         .expanded(open)
@@ -506,19 +504,19 @@ fn filter_panel(
         .child(toggle(
             "mail-filter-unread",
             m::mail_list_filter_unread(),
-            IconName::Envelope,
+            IconName::Inbox,
             query.unread,
         ))
         .child(toggle(
             "mail-filter-starred",
             m::mail_list_filter_starred(),
-            IconName::Star,
+            IconName::Starred,
             query.starred,
         ))
         .child(toggle(
             "mail-filter-attach",
             m::mail_list_filter_attach(),
-            IconName::Paperclip,
+            IconName::Attach,
             query.attach,
         ))
         .when_some(collection, |el, (icon, label)| {

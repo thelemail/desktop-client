@@ -13,7 +13,7 @@ use thelemail_i18n::m;
 use thelemail_ui::avatar::{Avatar, Picture, Sender};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::Checkbox;
-use thelemail_ui::icons::{Gesture, Icon, IconName, StateIcon, Tint};
+use thelemail_ui::icons::{Art, Icon, IconName, Morph, MorphIcon, Tint};
 use thelemail_ui::mail_chip::{CountPill, LabelChip, LocationChip, MoreChip, collection_color};
 use thelemail_ui::motion::{
     BASE, EASE, EASE_OUT, FAST, Look, Moving as _, Spec, animate, ease_color,
@@ -93,12 +93,12 @@ pub fn key_of(id: &str) -> u64 {
 
 fn location_icon(folder: &MailFolder) -> IconName {
     match folder {
-        MailFolder::System(SystemFolder::Inbox) => IconName::Inbox,
-        MailFolder::System(SystemFolder::Archive) => IconName::BoxArchive,
-        MailFolder::System(SystemFolder::Sent) => IconName::PaperPlane,
-        MailFolder::System(SystemFolder::Snoozed) => IconName::AlarmClock,
-        MailFolder::System(SystemFolder::Spam) => IconName::ShieldExclamation,
-        MailFolder::System(SystemFolder::Trash) => IconName::TrashCan,
+        MailFolder::System(SystemFolder::Inbox) => IconName::Tray,
+        MailFolder::System(SystemFolder::Archive) => IconName::Archive,
+        MailFolder::System(SystemFolder::Sent) => IconName::Sent,
+        MailFolder::System(SystemFolder::Snoozed) => IconName::Alarm,
+        MailFolder::System(SystemFolder::Spam) => IconName::Spam,
+        MailFolder::System(SystemFolder::Trash) => IconName::Trash,
         _ => IconName::Folder,
     }
 }
@@ -505,10 +505,8 @@ pub fn render(
                     .ok();
             })
             .child(
-                StateIcon::new(id("row-star-icon", key), IconName::Star)
-                    .active_icon(IconName::StarSolid)
+                MorphIcon::new(id("row-star-icon", key), Morph::Starred)
                     .active(view.starred)
-                    .gesture(Gesture::Spin)
                     .size(13.0)
                     .color(Tint::Token(tone)),
             )
@@ -520,7 +518,7 @@ pub fn render(
         .min_w_0()
         .child(from)
         .when(view.forged, |el| {
-            el.child(tick(IconName::ShieldExclamation, ColorToken::Danger700))
+            el.child(tick(IconName::Spam, ColorToken::Danger700))
         })
         .when_some(view.by.clone(), |el, by| {
             el.child(
@@ -538,7 +536,7 @@ pub fn render(
             )
         })
         .when(view.invitation, |el| {
-            el.child(tick(IconName::Calendar, ColorToken::FgFaint))
+            el.child(tick(IconName::Scheduled, ColorToken::FgFaint))
         })
         .when_some(view.attached.clone(), |el, (n, _)| {
             el.child(
@@ -548,7 +546,7 @@ pub fn render(
                     .items_center()
                     .gap(px(3.0))
                     .text_color(c(ColorToken::FgMuted))
-                    .child(tick(IconName::Paperclip, ColorToken::FgFaint))
+                    .child(tick(IconName::Attach, ColorToken::FgFaint))
                     .child(n),
             )
         })
@@ -804,16 +802,14 @@ fn quick_panel(
         .rounded(px(RADIUS_CONTROL))
         .shadow(theme.shadow(ShadowToken::Md))
         .children(quick_actions(state.caps).map(|action| {
-            let (label, icon, solid, gesture, active, danger) = match action {
+            let (label, art, active, danger): (_, Art, _, _) = match action {
                 QuickAction::Star => (
                     if view.starred {
                         m::mail_action_unstar()
                     } else {
                         m::mail_action_star()
                     },
-                    IconName::Star,
-                    IconName::StarSolid,
-                    Gesture::Spin,
+                    Morph::Starred.into(),
                     view.starred,
                     false,
                 ),
@@ -823,49 +819,41 @@ fn quick_panel(
                     } else {
                         m::mail_action_mark_unread()
                     },
-                    IconName::Envelope,
-                    IconName::EnvelopeOpen,
-                    Gesture::Pulse,
+                    if view.unread {
+                        IconName::Read.into()
+                    } else {
+                        IconName::Inbox.into()
+                    },
                     view.unread,
                     false,
                 ),
                 QuickAction::Restore => (
                     m::mail_action_restore(),
-                    IconName::ArrowRotateLeft,
-                    IconName::ArrowRotateLeft,
-                    Gesture::Tilt,
+                    IconName::Undo.into(),
                     state.acting == Some(action),
                     false,
                 ),
                 QuickAction::Archive => (
                     m::mail_action_archive(),
-                    IconName::BoxArchive,
-                    IconName::BoxArchiveSolid,
-                    Gesture::Drop,
+                    Morph::Archive.into(),
                     state.acting == Some(action),
                     false,
                 ),
                 QuickAction::Spam => (
                     m::mail_action_report_spam(),
-                    IconName::ShieldExclamation,
-                    IconName::ShieldExclamationSolid,
-                    Gesture::Pulse,
+                    Morph::Spam.into(),
                     state.acting == Some(action),
                     false,
                 ),
                 QuickAction::Trash => (
                     m::mail_action_trash(),
-                    IconName::TrashCan,
-                    IconName::TrashCanSolid,
-                    Gesture::Shake,
+                    Morph::Trash.into(),
                     state.acting == Some(action),
                     true,
                 ),
                 QuickAction::Delete => (
                     m::mail_action_delete_forever(),
-                    IconName::TrashCan,
-                    IconName::TrashCanSolid,
-                    Gesture::Shake,
+                    Morph::Trash.into(),
                     state.acting == Some(action),
                     true,
                 ),
@@ -890,14 +878,12 @@ fn quick_panel(
                 .accessibility_label(label)
                 .theme(theme)
                 .locked(state.lock.clone().filter(|_| action != QuickAction::Read))
-                .content(
-                    StateIcon::new(ElementId::NamedInteger(qa_icon(action).into(), key), icon)
-                        .active_icon(solid)
-                        .active(active)
-                        .gesture(gesture)
-                        .size(15.0)
-                        .color(Tint::Token(tone)),
-                )
+                .content(art.show(
+                    ElementId::NamedInteger(qa_icon(action).into(), key),
+                    active,
+                    15.0,
+                    tone,
+                ))
                 .on_click(move |_, window, cx| {
                     cx.stop_propagation();
                     list.update(cx, |l, cx| l.quick(&row, action, window, cx))

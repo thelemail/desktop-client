@@ -200,7 +200,7 @@ impl Render for SchedulePicker {
                     this.update(cx, |p, cx| p.pick(choice, window, cx)).ok();
                 })
                 .child(
-                    Icon::hidden(IconName::Clock)
+                    Icon::hidden(IconName::Snoozed)
                         .size(16.0)
                         .color(c(ColorToken::FgMuted)),
                 )
@@ -298,7 +298,7 @@ impl Render for SchedulePicker {
             m::mail_schedule_confirm(),
         )
         .open(true)
-        .icon(IconName::Clock)
+        .icon(IconName::Snoozed)
         .disabled(!ok)
         .theme(theme)
         .child(

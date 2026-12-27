@@ -754,10 +754,7 @@ fn sel_strip(theme: Theme, busy: bool, text: String, action: Option<Link>) -> An
         .text_color(c(ColorToken::FgMuted))
         .role(Role::Status)
         .when(busy, |el| {
-            el.child(
-                Spinner::new("mail-job-spin", 12.0, c(ColorToken::Primary))
-                    .ring(c(ColorToken::Pine100)),
-            )
+            el.child(Spinner::new("mail-job-spin", 12.0, c(ColorToken::Primary)))
         })
         .child(
             div()

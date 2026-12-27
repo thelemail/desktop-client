@@ -168,7 +168,7 @@ impl DraftsView {
                 .theme(theme)
                 .locked(crate::lifecycle::grace::readonly_tip(&self.account_id, cx))
                 .content(
-                    Icon::hidden(IconName::TrashCan)
+                    Icon::hidden(IconName::Trash)
                         .size(16.0)
                         .color(theme.color(ColorToken::Danger700)),
                 )
@@ -260,7 +260,7 @@ impl Render for DraftsView {
                     queue::empty(
                         "drafts-empty",
                         searching,
-                        IconName::FileLines,
+                        IconName::Drafts,
                         m::mail_drafts_empty(),
                         m::mail_drafts_empty_detail(),
                         m::mail_drafts_no_matches(),

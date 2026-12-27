@@ -670,7 +670,7 @@ fn block_dialog(
         m::mail_block_confirm(),
     )
     .open(true)
-    .icon(IconName::UserXmark)
+    .icon(IconName::BlockPerson)
     .subtitle(sub_line(&b.name, &b.address))
     .busy(b.busy)
     .error(b.error.clone())
@@ -764,7 +764,7 @@ fn report_dialog(
     )
     .open(true)
     .danger()
-    .icon(IconName::ShieldExclamation)
+    .icon(IconName::Spam)
     .when(!r.subject.is_empty(), |d| d.subtitle(r.subject.clone()))
     .busy(r.busy)
     .error(r.error.clone())
@@ -836,7 +836,7 @@ fn unsub_dialog(
     let no_identity = matches!(u.method, UnsubscribeMethod::Mailto(_)) && u.from.is_none();
     ConfirmDialog::new("reader-unsubscribe", m::mail_unsub_title(&u.name), confirm)
         .open(true)
-        .icon(IconName::InboxOut)
+        .icon(IconName::Unsubscribe)
         .subtitle(sub_line(&u.name, &u.address))
         .busy(u.busy)
         .disabled(no_identity)

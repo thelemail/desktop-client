@@ -683,7 +683,7 @@ pub fn render(
             el.child(
                 button(
                     "att-viewer-zoom-out",
-                    IconName::MagnifyingGlassMinus,
+                    IconName::ZoomOut,
                     m::mail_preview_zoom_out(),
                 )
                 .disabled(scale <= STEPS[0] + 0.001)
@@ -692,7 +692,7 @@ pub fn render(
             .child(
                 button(
                     "att-viewer-zoom-in",
-                    IconName::MagnifyingGlassPlus,
+                    IconName::ZoomIn,
                     m::mail_preview_zoom_in(),
                 )
                 .disabled(scale >= STEPS[STEPS.len() - 1] - 0.001)
@@ -702,9 +702,9 @@ pub fn render(
                 button(
                     "att-viewer-fit",
                     if viewer.zoom == Zoom::Fit {
-                        IconName::Expand
+                        IconName::Fullscreen
                     } else {
-                        IconName::Compress
+                        IconName::ExitFullscreen
                     },
                     toggle_label,
                 )
@@ -715,31 +715,23 @@ pub fn render(
             el.child(
                 button(
                     "att-viewer-prev",
-                    IconName::ChevronLeft,
+                    IconName::Previous,
                     m::mail_preview_prev(),
                 )
                 .on_click(listen(|r, w, cx| r.step_viewer(-1, w, cx))),
             )
             .child(
-                button(
-                    "att-viewer-next",
-                    IconName::ChevronRight,
-                    m::mail_preview_next(),
-                )
-                .on_click(listen(|r, w, cx| r.step_viewer(1, w, cx))),
+                button("att-viewer-next", IconName::Next, m::mail_preview_next())
+                    .on_click(listen(|r, w, cx| r.step_viewer(1, w, cx))),
             )
         })
         .when_some(viewer.scan.as_ref(), |el, panel| {
             el.child(scan_langs::control(panel, &key, theme, this.clone()))
         })
         .child(
-            button(
-                "att-viewer-open",
-                IconName::ArrowUpRightFromSquare,
-                m::common_open(),
-            )
-            .disabled(saving)
-            .on_click(listen(|r, w, cx| r.save_from_viewer(true, w, cx))),
+            button("att-viewer-open", IconName::External, m::common_open())
+                .disabled(saving)
+                .on_click(listen(|r, w, cx| r.save_from_viewer(true, w, cx))),
         )
         .child(
             button(
@@ -755,7 +747,7 @@ pub fn render(
             .on_click(listen(|r, w, cx| r.save_from_viewer(false, w, cx))),
         )
         .child(
-            button("att-viewer-close", IconName::Xmark, m::common_close())
+            button("att-viewer-close", IconName::Close, m::common_close())
                 .on_click(listen(|r, _, cx| r.close_viewer(cx))),
         );
 

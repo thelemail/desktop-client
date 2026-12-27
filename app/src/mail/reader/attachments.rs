@@ -90,10 +90,10 @@ pub fn size_text(n: u64) -> String {
 pub fn kind_icon(kind: FileKind) -> IconName {
     match kind {
         FileKind::Image => IconName::Image,
-        FileKind::Pdf | FileKind::Doc => IconName::FileLines,
-        FileKind::Sheet => IconName::FileSpreadsheet,
-        FileKind::Slides => IconName::PresentationScreen,
-        FileKind::Zip => IconName::FileZipper,
+        FileKind::Pdf | FileKind::Doc => IconName::Drafts,
+        FileKind::Sheet => IconName::Spreadsheet,
+        FileKind::Slides => IconName::Presentation,
+        FileKind::Zip => IconName::Zip,
         FileKind::Video => IconName::FileVideo,
         FileKind::Audio => IconName::FileAudio,
         FileKind::File => IconName::File,
@@ -473,7 +473,7 @@ pub fn list(
                         Button::new(eid("reader-att-list-retry", message_id))
                             .ghost()
                             .size(Size::Sm)
-                            .icon(IconName::RotateRight)
+                            .icon(IconName::Redo)
                             .label(m::common_retry())
                             .theme(theme)
                             .on_click(move |_, window, cx| {
@@ -493,7 +493,7 @@ pub fn list(
         .gap(px(6.0))
         .text_color(c(ColorToken::FgMuted))
         .child(
-            Icon::hidden(IconName::Paperclip)
+            Icon::hidden(IconName::Attach)
                 .size(14.0)
                 .color(c(ColorToken::FgMuted)),
         )
@@ -571,7 +571,7 @@ fn card(
     let icon = if ready {
         kind_icon(file_kind)
     } else {
-        IconName::Paperclip
+        IconName::Attach
     };
     let text = match row.state {
         RowState::Loading => div()
@@ -652,7 +652,7 @@ fn card(
             Button::new(eid("reader-att-retry", &key))
                 .ghost()
                 .size(Size::IconSm)
-                .icon(IconName::RotateRight)
+                .icon(IconName::Redo)
                 .tooltip(m::common_retry())
                 .accessibility_label(m::common_retry())
                 .theme(theme)
@@ -673,7 +673,7 @@ fn card(
                     .group_hover(group.clone(), |s| s.opacity(1.0))
                     .child(action_button(
                         eid("reader-att-open", &key),
-                        IconName::ArrowUpRightFromSquare,
+                        IconName::External,
                         m::common_open(),
                         ready && !row.saving,
                         (

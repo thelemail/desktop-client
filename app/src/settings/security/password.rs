@@ -626,7 +626,7 @@ impl PasswordCeremony {
                 .children(error)
                 .into_any_element(),
             Phase::Done => done_screen(
-                IconName::Lock,
+                IconName::Secure,
                 m::settings_ceremony_password_done_title(),
                 m::settings_ceremony_password_done_desc(),
                 theme,
@@ -664,7 +664,7 @@ impl PasswordCeremony {
         let primary = |id: &'static str, label: &'static str, enabled: bool| {
             let this = this.clone();
             button(id, label, Variant::Primary)
-                .trailing(IconName::ArrowRight)
+                .trailing(IconName::Right)
                 .disabled(!enabled)
                 .on_click(move |_, window, cx| {
                     let _ = this.update(cx, |this, cx| this.primary(window, cx));
@@ -756,7 +756,7 @@ impl Render for PasswordCeremony {
         let close = cx.weak_entity();
         let mut dialog = shell(
             "password-ceremony",
-            IconName::Lock,
+            IconName::Secure,
             m::settings_ceremony_password_eyebrow(),
             m::settings_ceremony_password_title(),
             Some(self.steps()),

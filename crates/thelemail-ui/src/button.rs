@@ -12,7 +12,7 @@ use gpui_kit::{
 };
 
 use crate::a11y::A11yStateExt as _;
-use crate::icons::{IconName, StateIcon, Tint, glyph};
+use crate::icons::{IconName, Morph, MorphIcon, StateIcon, Tint, glyph};
 use crate::motion::{BASE, EASE, FAST, Spec, animate, ease_color};
 use crate::overlay::Tip;
 use crate::overlay::tooltip_attach;
@@ -135,6 +135,7 @@ pub struct Button {
     label: Option<SharedString>,
     icon: Option<IconName>,
     active_icon: Option<IconName>,
+    morph: Option<(Morph, usize)>,
     trailing: Option<IconName>,
     content: Option<AnyElement>,
     block: bool,
@@ -166,6 +167,7 @@ impl Button {
             label: None,
             icon: None,
             active_icon: None,
+            morph: None,
             trailing: None,
             content: None,
             block: false,
@@ -223,6 +225,11 @@ impl Button {
 
     pub fn active_icon(mut self, icon: IconName) -> Self {
         self.active_icon = Some(icon);
+        self
+    }
+
+    pub fn morph(mut self, morph: Morph, replay: usize) -> Self {
+        self.morph = Some((morph, replay));
         self
     }
 
@@ -343,10 +350,18 @@ impl Button {
             .items_center()
             .justify_center()
             .gap(px(metrics.gap))
+            .when_some(self.morph, |row, (morph, replay)| {
+                row.child(
+                    MorphIcon::new(self.child_id("morph"), morph)
+                        .active(self.pressed == Some(true) || self.expanded == Some(true))
+                        .replay(replay)
+                        .size(metrics.icon)
+                        .color(Tint::Exact(color)),
+                )
+            })
             .when_some(self.icon, |row, icon_name| match self.active_icon {
                 Some(active) => row.child(
-                    StateIcon::new(self.child_id("icon"), icon_name)
-                        .active_icon(active)
+                    StateIcon::new(self.child_id("icon"), icon_name, active)
                         .active(self.pressed == Some(true))
                         .size(metrics.icon)
                         .color(Tint::Exact(color)),

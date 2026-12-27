@@ -231,7 +231,7 @@ impl RenderOnce for TrustMark {
                                 )
                                 .child(
                                     div().ml(px(-3.0)).child(
-                                        Icon::hidden(IconName::ChevronRight)
+                                        Icon::hidden(IconName::Next)
                                             .size(12.0)
                                             .color(fg.opacity(0.55)),
                                     ),
@@ -337,7 +337,7 @@ fn panel(
                     .invisible()
                     .group_hover(group, |s| s.visible())
                     .child(
-                        Icon::hidden(IconName::ChevronRight)
+                        Icon::hidden(IconName::Next)
                             .size(13.0)
                             .color(c(ColorToken::FgFaint)),
                     ),

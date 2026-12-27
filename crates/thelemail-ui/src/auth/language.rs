@@ -149,7 +149,7 @@ impl RenderOnce for LanguageTrigger {
             })
             .child(Icon::hidden(IconName::Language).size(ICON).color(ink))
             .child(div().whitespace_nowrap().child(self.label))
-            .child(Icon::hidden(IconName::ChevronDown).size(CHEVRON).color(ink))
+            .child(Icon::hidden(IconName::Expand).size(CHEVRON).color(ink))
             .when(ring, |el| {
                 let reach = 1.0 + RING_OFFSET + RING;
                 el.child(

@@ -270,7 +270,7 @@ impl SignIn {
         for credential in &status.webauthn_credentials {
             let icon = match credential.kind {
                 CredentialKind::Platform => IconName::Fingerprint,
-                _ => IconName::UsbDrive,
+                _ => IconName::Usb,
             };
             let rename = this.clone();
             let remove = this.clone();
@@ -330,7 +330,7 @@ impl SignIn {
                 ),
                 (
                     Method::Key,
-                    IconName::UsbDrive,
+                    IconName::Usb,
                     m::settings_security_key(),
                     m::settings_security_key_desc(),
                 ),
@@ -343,7 +343,7 @@ impl SignIn {
             let style = date_style(&self.ctx.account_id, cx);
             rows.push(
                 SettingsRow::new("signin-totp")
-                    .icon(IconName::Mobile)
+                    .icon(IconName::Phone)
                     .title_content(title_with_badge(m::settings_security_totp(), theme))
                     .description(m::settings_security_totp_meta(fmt_date(
                         status.totp.as_ref().and_then(|t| t.created_at.as_deref()),
@@ -364,7 +364,7 @@ impl SignIn {
         } else {
             rows.push(self.setup_row(
                 Method::Totp,
-                IconName::Mobile,
+                IconName::Phone,
                 m::settings_security_totp(),
                 m::settings_security_totp_desc(),
                 theme,
@@ -376,7 +376,7 @@ impl SignIn {
             let remaining = status.backup_codes.as_ref().map_or(0, |b| b.remaining);
             rows.push(
                 SettingsRow::new("signin-backup")
-                    .icon(IconName::LifeRing)
+                    .icon(IconName::Support)
                     .title(m::settings_security_backup_codes())
                     .description(m::settings_security_backup_codes_meta(remaining))
                     .control(
@@ -385,7 +385,7 @@ impl SignIn {
                             m::settings_security_backup_regen(),
                             theme,
                         )
-                        .icon(IconName::ArrowsRotate)
+                        .icon(IconName::Sync)
                         .on_click(move |_, window, cx| {
                             let _ = regen
                                 .update(cx, |this, cx| this.open(Action::RegenCodes, window, cx));
@@ -396,7 +396,7 @@ impl SignIn {
             );
             if status.backup_codes.as_ref().is_some_and(|b| b.outdated) {
                 rows.push(
-                    SettingsNote::new("signin-backup-outdated", IconName::TriangleExclamation)
+                    SettingsNote::new("signin-backup-outdated", IconName::Warning)
                         .warn()
                         .theme(theme)
                         .child(Text::new(
@@ -409,7 +409,7 @@ impl SignIn {
         } else {
             let turn_on = this.clone();
             rows.push(
-                SettingsNote::new("signin-off", IconName::TriangleExclamation)
+                SettingsNote::new("signin-off", IconName::Warning)
                     .warn()
                     .theme(theme)
                     .child(
@@ -447,7 +447,7 @@ impl SignIn {
                 Button::new(SharedString::from(format!("signin-setup-{method:?}-go")))
                     .tonal()
                     .size(Size::Sm)
-                    .icon(IconName::Plus)
+                    .icon(IconName::Add)
                     .label(m::settings_security_setup())
                     .theme(theme)
                     .on_click(move |_, window, cx| {
@@ -475,7 +475,7 @@ impl SignIn {
                 },
                 m::settings_security_totp_remove_confirm(),
                 true,
-                IconName::ShieldSlash,
+                IconName::ShieldOff,
             ),
             Action::DeleteKey { name, .. } => (
                 m::settings_security_key_remove_title(name),
@@ -486,21 +486,21 @@ impl SignIn {
                 },
                 m::settings_security_key_remove_confirm(),
                 true,
-                IconName::ShieldSlash,
+                IconName::ShieldOff,
             ),
             Action::RenameKey { name, .. } => (
                 m::settings_security_key_rename_title(name),
                 m::settings_security_key_rename_desc(),
                 m::common_save(),
                 false,
-                IconName::Pencil,
+                IconName::Edit,
             ),
             Action::RegenCodes => (
                 m::settings_security_backup_regen_title().to_owned(),
                 m::settings_security_backup_regen_desc(),
                 m::settings_security_backup_regen(),
                 false,
-                IconName::ArrowsRotate,
+                IconName::Sync,
             ),
         };
         let mut body = div()
@@ -581,7 +581,7 @@ fn warn_line(text: &'static str, theme: Theme) -> impl IntoElement {
         .text_size(px(12.0 * FONT_SANS.size_adjust))
         .text_color(theme.color(ColorToken::Warning700))
         .child(
-            Icon::hidden(IconName::TriangleExclamation)
+            Icon::hidden(IconName::Warning)
                 .size(12.0)
                 .color(theme.color(ColorToken::Warning700)),
         )
@@ -599,7 +599,7 @@ impl Render for SignIn {
             .theme(theme)
             .child(
                 SettingsRow::new("signin-password")
-                    .icon(IconName::Lock)
+                    .icon(IconName::Secure)
                     .title(m::settings_security_password_title())
                     .description(m::settings_security_password_desc())
                     .control(
@@ -607,7 +607,7 @@ impl Render for SignIn {
                             .variant(Variant::Neutral)
                             .size(Size::Sm)
                             .label(m::settings_security_password_cta())
-                            .trailing(IconName::ArrowRight)
+                            .trailing(IconName::Right)
                             .theme(theme)
                             .on_click(move |_, window, cx| {
                                 let _ = password.update(cx, |this, cx| {
@@ -630,7 +630,7 @@ impl Render for SignIn {
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(theme.color(ColorToken::FgMuted))
                     .child(
-                        Icon::hidden(IconName::ShieldCheck)
+                        Icon::hidden(IconName::Privacy)
                             .size(13.0)
                             .color(theme.color(ColorToken::FgMuted)),
                     )

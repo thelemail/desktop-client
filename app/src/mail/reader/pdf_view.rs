@@ -510,7 +510,7 @@ pub fn render(doc: &PdfDoc, key: &str, theme: Theme, this: WeakEntity<Reader>) -
                 .child(
                     button(
                         "pdf-zoom-out",
-                        IconName::MagnifyingGlassMinus,
+                        IconName::ZoomOut,
                         m::mail_preview_zoom_out().into(),
                     )
                     .disabled(zoom == 0)
@@ -528,7 +528,7 @@ pub fn render(doc: &PdfDoc, key: &str, theme: Theme, this: WeakEntity<Reader>) -
                 .child(
                     button(
                         "pdf-zoom-in",
-                        IconName::MagnifyingGlassPlus,
+                        IconName::ZoomIn,
                         m::mail_preview_zoom_in().into(),
                     )
                     .disabled(zoom + 1 >= ZOOM.len())

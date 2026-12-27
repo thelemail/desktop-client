@@ -8,6 +8,7 @@ publish = false
 
 [dependencies]
 gpui-kit.workspace = true
+kurbo = "0.13.1"
 thelemail-editor = { path = "../thelemail-editor" }
 thelemail-i18n = { path = "../thelemail-i18n" }
 thelemail-state = { path = "../thelemail-state" }

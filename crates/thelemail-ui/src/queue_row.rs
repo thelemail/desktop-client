@@ -223,7 +223,7 @@ impl RenderOnce for QueueRow {
                 .gap(px(3.0))
                 .text_color(c(ColorToken::FgMuted))
                 .child(
-                    Icon::hidden(IconName::Paperclip)
+                    Icon::hidden(IconName::Attach)
                         .size(14.0)
                         .color(c(ColorToken::FgFaint)),
                 )

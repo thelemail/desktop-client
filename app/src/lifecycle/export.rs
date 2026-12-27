@@ -12,8 +12,8 @@ use super::parts::{self, Badge, Sev, body, listing};
 const RELEASES: &str = "https://thelemail.com/export-tool";
 
 const DOWNLOADS: [(&str, IconName, &str); 3] = [
-    ("macOS", IconName::Apple, "macos"),
-    ("Windows", IconName::Display, "windows"),
+    ("macOS", IconName::Laptop, "macos"),
+    ("Windows", IconName::System, "windows"),
     ("Linux", IconName::Terminal, "linux"),
 ];
 
@@ -48,11 +48,11 @@ impl Render for Export {
             Some(m::lc_export_get_heading().into()),
             vec![
                 (
-                    IconName::Envelope,
+                    IconName::Inbox,
                     parts::rich("mbox", &m::lc_export_get_mbox(), theme),
                 ),
                 (
-                    IconName::Key,
+                    IconName::Passkey,
                     parts::rich("keys", &m::lc_export_get_keys(), theme),
                 ),
                 (
@@ -117,18 +117,14 @@ impl Render for Export {
                 m::lc_export_step_download(),
             ))
             .child(step(2, number, m::lc_export_step_sign_in()))
-            .child(step(
-                3,
-                icon(IconName::HardDrive),
-                m::lc_export_step_folder(),
-            ));
+            .child(step(3, icon(IconName::Drive), m::lc_export_step_folder()));
         let card = AuthCard::new("lc-export", m::lc_export_title())
             .eyebrow(m::lc_export_eyebrow())
             .lede(m::lc_export_intro())
             .theme(theme)
             .child(gets)
             .child(parts::reassure(
-                IconName::ShieldCheck,
+                IconName::Privacy,
                 m::lc_export_reassure(),
                 theme,
             ))

@@ -244,7 +244,7 @@ impl Blocked {
                 )),
         };
         SettingsRow::new(SharedString::from(format!("blocked-{}", entry.id)))
-            .icon(IconName::UserXmark)
+            .icon(IconName::BlockPerson)
             .title_content(title)
             .description(m::settings_blocked_on(fmt_date(
                 Some(&entry.created_at),
@@ -254,7 +254,7 @@ impl Blocked {
                 Button::new(SharedString::from(format!("blocked-unblock-{}", entry.id)))
                     .variant(Variant::Ghost)
                     .size(Size::Sm)
-                    .icon(IconName::TrashCan)
+                    .icon(IconName::Trash)
                     .accessibility_label(m::settings_blocked_unblock())
                     .tooltip(m::settings_blocked_unblock())
                     .theme(theme)
@@ -279,7 +279,7 @@ impl Blocked {
                     Button::new("blocked-add-open")
                         .tonal()
                         .size(Size::Sm)
-                        .icon(IconName::Plus)
+                        .icon(IconName::Add)
                         .label(m::settings_blocked_add())
                         .theme(theme)
                         .on_click(move |_, window, cx| {
@@ -364,7 +364,7 @@ impl Blocked {
                 m::settings_blocked_unblock(),
             )
             .open(true)
-            .icon(IconName::UserXmark)
+            .icon(IconName::BlockPerson)
             .subtitle(
                 entry
                     .address
@@ -433,7 +433,7 @@ impl Render for Blocked {
                 if entries.iter().any(|e| e.address.is_none()) {
                     card = card.child(
                         div().px(px(12.0)).py(px(8.0)).child(
-                            SettingsNote::new("blocked-sealed", IconName::Lock)
+                            SettingsNote::new("blocked-sealed", IconName::Secure)
                                 .theme(theme)
                                 .child(Text::new(
                                     "blocked-sealed-text".into(),
@@ -459,7 +459,7 @@ impl Render for Blocked {
                 if entries.is_empty() {
                     card = card.child(
                         EmptyState::new("blocked-empty", m::settings_blocked_empty())
-                            .icon(IconName::UserXmark)
+                            .icon(IconName::BlockPerson)
                             .description(m::settings_blocked_empty_desc())
                             .compact()
                             .theme(theme),

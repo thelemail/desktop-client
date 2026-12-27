@@ -200,7 +200,7 @@ fn go(id: &'static str, label: &'static str, open: impl Fn(&mut App) + 'static) 
         .variant(Variant::Neutral)
         .size(Size::Sm)
         .label(label)
-        .trailing(IconName::ArrowRight)
+        .trailing(IconName::Right)
         .on_click(move |_, _, cx| open(cx))
 }
 
@@ -221,7 +221,7 @@ fn render(alert: &SystemAlert, slot: u8, manage: bool, deadline: &str) -> Alert 
         SystemAlert::UpdateRequired => Alert::new(
             "mail-alert-update",
             AlertTone::Warning,
-            IconName::ArrowsRotate,
+            IconName::Sync,
             m::mail_alerts_update_title(),
         )
         .detail(m::mail_alerts_update_detail_desktop())
@@ -230,13 +230,13 @@ fn render(alert: &SystemAlert, slot: u8, manage: bool, deadline: &str) -> Alert 
                 .variant(Variant::Neutral)
                 .size(Size::Sm)
                 .label(m::mail_update_check())
-                .trailing(IconName::ArrowsRotate)
+                .trailing(IconName::Sync)
                 .on_click(|_, _, cx| crate::updater::check_now(cx)),
         ),
         SystemAlert::PaymentOverdue => Alert::new(
             "mail-alert-payment",
             AlertTone::Danger,
-            IconName::CreditCard,
+            IconName::Billing,
             m::mail_alerts_payment_title(),
         )
         .detail(m::mail_alerts_payment_detail())
@@ -249,7 +249,7 @@ fn render(alert: &SystemAlert, slot: u8, manage: bool, deadline: &str) -> Alert 
             let alert = Alert::new(
                 SharedString::from(format!("mail-alert-lapse-{id}")),
                 AlertTone::Danger,
-                IconName::Globe,
+                IconName::Domain,
                 m::mail_alerts_domain_lapse_title(),
             )
             .rich(if manage {
@@ -266,7 +266,7 @@ fn render(alert: &SystemAlert, slot: u8, manage: bool, deadline: &str) -> Alert 
                     .variant(Variant::Neutral)
                     .size(Size::Sm)
                     .label(m::mail_alerts_domain_lapse_action())
-                    .trailing(IconName::ArrowRight)
+                    .trailing(IconName::Right)
                     .on_click(move |_, _, cx| {
                         settings(slot, SettingsSection::Domain(id.clone()), cx)
                     }),
@@ -279,7 +279,7 @@ fn render(alert: &SystemAlert, slot: u8, manage: bool, deadline: &str) -> Alert 
             Alert::new(
                 "mail-alert-dns",
                 AlertTone::Warning,
-                IconName::Globe,
+                IconName::Domain,
                 m::mail_alerts_dns_title(),
             )
             .rich(match more {
@@ -296,7 +296,7 @@ fn render(alert: &SystemAlert, slot: u8, manage: bool, deadline: &str) -> Alert 
             let alert = Alert::new(
                 "mail-alert-storage",
                 AlertTone::Warning,
-                IconName::HardDrive,
+                IconName::Drive,
                 m::mail_alerts_storage_title(),
             )
             .rich(m::mail_alerts_storage_detail(gb(*used, 1), gb(*limit, 0)));
@@ -306,7 +306,7 @@ fn render(alert: &SystemAlert, slot: u8, manage: bool, deadline: &str) -> Alert 
                         .primary()
                         .size(Size::Sm)
                         .label(m::mail_alerts_storage_upgrade())
-                        .trailing(IconName::ArrowRight)
+                        .trailing(IconName::Right)
                         .on_click(move |_, _, cx| {
                             lifecycle::go(slot, LifecyclePage::BillingChoose, cx)
                         }),

@@ -648,7 +648,7 @@ impl TwoFactorCeremony {
                     .bg(theme.color(ColorToken::Pine100))
                     .child(
                         Icon::hidden(if is_key {
-                            IconName::UsbDrive
+                            IconName::Usb
                         } else {
                             IconName::Fingerprint
                         })
@@ -697,9 +697,9 @@ impl TwoFactorCeremony {
                 Button::new("tfc-key-go")
                     .tonal()
                     .icon(if is_key {
-                        IconName::ArrowPointer
+                        IconName::Pointer
                     } else {
-                        IconName::FaceViewfinder
+                        IconName::Face
                     })
                     .label(if self.busy {
                         m::settings_ceremony_twofa_waiting()
@@ -812,7 +812,7 @@ impl TwoFactorCeremony {
                 ),
                 tile(
                     "key",
-                    IconName::UsbDrive,
+                    IconName::Usb,
                     m::settings_ceremony_twofa_key_title(),
                     m::settings_ceremony_twofa_key_desc(),
                     true,
@@ -820,7 +820,7 @@ impl TwoFactorCeremony {
                 ),
                 tile(
                     "totp",
-                    IconName::Mobile,
+                    IconName::Phone,
                     m::settings_ceremony_twofa_totp_title(),
                     m::settings_ceremony_twofa_totp_desc(),
                     false,
@@ -1101,7 +1101,7 @@ impl TwoFactorCeremony {
                         m::settings_ceremony_twofa_done_desc_device(),
                     ),
                 };
-                done_screen(IconName::ShieldCheck, title, desc, theme).into_any_element()
+                done_screen(IconName::Privacy, title, desc, theme).into_any_element()
             }
         }
     }
@@ -1113,7 +1113,7 @@ impl TwoFactorCeremony {
             let (label, icon) = if self.initial.is_some() {
                 (m::common_cancel(), None)
             } else {
-                (m::common_back(), Some(IconName::ArrowLeft))
+                (m::common_back(), Some(IconName::Back))
             };
             let mut button = Button::new("tfc-back")
                 .variant(Variant::Neutral)
@@ -1148,7 +1148,7 @@ impl TwoFactorCeremony {
                         })
                         .into_any_element(),
                     primary("tfc-continue", m::common_continue(), !self.busy)
-                        .trailing(IconName::ArrowRight)
+                        .trailing(IconName::Right)
                         .on_click(move |_, window, cx| {
                             let _ = go.update(cx, |this, cx| this.begin(window, cx));
                         })
@@ -1168,7 +1168,7 @@ impl TwoFactorCeremony {
                         },
                         self.can_confirm(cx),
                     )
-                    .trailing(IconName::ArrowRight)
+                    .trailing(IconName::Right)
                     .on_click(move |_, window, cx| {
                         let _ = go.update(cx, |this, cx| this.confirm_identity(window, cx));
                     })
@@ -1192,7 +1192,7 @@ impl TwoFactorCeremony {
                             },
                             ready,
                         )
-                        .trailing(IconName::ArrowRight)
+                        .trailing(IconName::Right)
                         .on_click(move |_, window, cx| {
                             let _ = go.update(cx, |this, cx| this.activate_totp(window, cx));
                         })
@@ -1242,7 +1242,7 @@ impl Render for TwoFactorCeremony {
         let close = this.clone();
         let mut dialog = shell(
             "twofa-ceremony",
-            IconName::ShieldCheck,
+            IconName::Privacy,
             m::settings_ceremony_twofa_eyebrow(),
             m::settings_ceremony_twofa_title(),
             Some((

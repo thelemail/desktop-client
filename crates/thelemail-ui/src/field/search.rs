@@ -93,18 +93,14 @@ impl RenderOnce for SearchField {
         self.state
             .update(cx, |state, _| state.set_clean_on_escape(true));
         let pad_x = self.size.metrics().pad_x;
-        let icon = glyph(
-            IconName::MagnifyingGlass,
-            px(ICON),
-            theme.color(ColorToken::FgMuted),
-        );
+        let icon = glyph(IconName::Search, px(ICON), theme.color(ColorToken::FgMuted));
         let id = self.id.clone();
         let clear = self.clear.map(|(label, on_clear)| {
             div().mr(px(HINT_INSET - 8.0)).child(
                 Button::new(ElementId::NamedChild(id.into(), "clear".into()))
                     .ghost()
                     .size(Size::IconXs)
-                    .icon(IconName::Xmark)
+                    .icon(IconName::Close)
                     .tooltip(label.clone())
                     .accessibility_label(label)
                     .theme(theme)

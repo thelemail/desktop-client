@@ -685,7 +685,7 @@ impl InvitePage {
                             .border_color(theme.color(ColorToken::Border))
                             .child(term(
                                 0,
-                                IconName::Inbox,
+                                IconName::Tray,
                                 m::auth_family_invite_term_keep(&email),
                                 false,
                                 theme,
@@ -706,14 +706,14 @@ impl InvitePage {
                             ))
                             .child(term(
                                 3,
-                                IconName::User,
+                                IconName::Profile,
                                 m::auth_family_invite_term_privacy(&inviter),
                                 true,
                                 theme,
                             ))
                             .child(term(
                                 4,
-                                IconName::ArrowRightFromBracket,
+                                IconName::SignOut,
                                 m::auth_family_invite_term_dissolve().to_owned(),
                                 true,
                                 theme,
@@ -833,7 +833,7 @@ impl InvitePage {
             .text_size(px(12.5 * FONT_SANS.size_adjust))
             .text_color(theme.color(ColorToken::FgMuted))
             .child(
-                Icon::hidden(IconName::Lock)
+                Icon::hidden(IconName::Secure)
                     .size(13.0)
                     .color(ColorToken::FgMuted),
             )
@@ -923,7 +923,7 @@ impl InvitePage {
                     .size(Size::Lg)
                     .block()
                     .label(m::common_continue())
-                    .trailing(IconName::ArrowRight)
+                    .trailing(IconName::Right)
                     .disabled(!ready)
                     .theme(theme)
                     .on_click(move |_, window, cx| {
@@ -1053,7 +1053,7 @@ impl InvitePage {
                         Button::new("invite-back")
                             .variant(Variant::Neutral)
                             .size(Size::Lg)
-                            .icon(IconName::ArrowLeft)
+                            .icon(IconName::Back)
                             .accessibility_label(m::common_back())
                             .disabled(self.submitting)
                             .theme(theme)
@@ -1135,7 +1135,7 @@ impl InvitePage {
                     .primary()
                     .size(Size::Lg)
                     .block()
-                    .icon(IconName::Envelope)
+                    .icon(IconName::Inbox)
                     .label(m::auth_invite_enter())
                     .theme(theme)
                     .on_click(move |_, _, cx| {

@@ -34,8 +34,8 @@ const PANEL_RADIUS: f32 = 10.0;
 
 fn product_icon(product: Product) -> IconName {
     match product {
-        Product::Personal => IconName::User,
-        Product::Family => IconName::UserGroup,
+        Product::Personal => IconName::Profile,
+        Product::Family => IconName::People,
         Product::Business => IconName::Briefcase,
     }
 }
@@ -329,7 +329,7 @@ impl Register {
                         .child(
                             Button::new("register-seats-fewer")
                                 .size(Size::IconSm)
-                                .icon(IconName::Minus)
+                                .icon(IconName::Remove)
                                 .accessibility_label(m::auth_plan_seats_fewer())
                                 .disabled(count <= MIN_SEATS)
                                 .theme(theme)
@@ -354,7 +354,7 @@ impl Register {
                         .child(
                             Button::new("register-seats-more")
                                 .size(Size::IconSm)
-                                .icon(IconName::Plus)
+                                .icon(IconName::Add)
                                 .accessibility_label(m::auth_plan_seats_more())
                                 .disabled(count >= MAX_SEATS)
                                 .theme(theme)
@@ -422,7 +422,7 @@ impl Register {
             .text_color(theme.color(ColorToken::FgMuted))
             .child(
                 div().flex_none().mt(px(2.0)).child(
-                    Icon::hidden(IconName::ShieldCheck)
+                    Icon::hidden(IconName::Privacy)
                         .size(15.0)
                         .color(ColorToken::Pine600),
                 ),
@@ -452,7 +452,7 @@ impl Register {
             .child(
                 Button::new("register-plan-back")
                     .size(Size::IconLg)
-                    .icon(IconName::ArrowLeft)
+                    .icon(IconName::Back)
                     .accessibility_label(m::common_back())
                     .theme(theme)
                     .on_click(move |_, _, cx| {
@@ -466,7 +466,7 @@ impl Register {
                         .size(Size::Lg)
                         .block()
                         .label(cta)
-                        .when(tier.is_some(), |b| b.trailing(IconName::ArrowRight))
+                        .when(tier.is_some(), |b| b.trailing(IconName::Right))
                         .disabled(tier.is_none())
                         .theme(theme)
                         .on_click(move |_, _, cx| {
@@ -632,7 +632,7 @@ impl Register {
                     .text_color(theme.color(ColorToken::Fg))
                     .child(
                         div().flex_none().mt(px(2.0)).child(
-                            Icon::hidden(IconName::ShieldCheck)
+                            Icon::hidden(IconName::Privacy)
                                 .size(15.0)
                                 .color(ColorToken::Pine700),
                         ),
@@ -650,12 +650,12 @@ impl Register {
                     .text_color(theme.color(ColorToken::FgMuted))
                     .child(method(
                         "card",
-                        IconName::CreditCard,
+                        IconName::Billing,
                         m::auth_payment_method_card(),
                     ))
                     .child(method(
                         "sepa",
-                        IconName::Landmark,
+                        IconName::Bank,
                         m::auth_payment_method_sepa(),
                     )),
             );
@@ -689,7 +689,7 @@ impl Register {
             .child(
                 Button::new("register-payment-back")
                     .size(Size::IconLg)
-                    .icon(IconName::ArrowLeft)
+                    .icon(IconName::Back)
                     .accessibility_label(m::common_back())
                     .disabled(self.submitting)
                     .theme(theme)
@@ -703,7 +703,7 @@ impl Register {
                         .primary()
                         .size(Size::Lg)
                         .block()
-                        .icon(IconName::Lock)
+                        .icon(IconName::Secure)
                         .label(m::auth_payment_pay(eur(total)))
                         .busy(self.submitting)
                         .busy_label(m::auth_preparing_checkout())
@@ -724,7 +724,7 @@ impl Register {
             .text_color(theme.color(ColorToken::FgMuted))
             .child(
                 div().flex_none().child(
-                    Icon::hidden(IconName::Lock)
+                    Icon::hidden(IconName::Secure)
                         .size(14.0)
                         .color(ColorToken::FgFaint),
                 ),

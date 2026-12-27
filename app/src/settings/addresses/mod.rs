@@ -181,7 +181,7 @@ pub(crate) fn chip(kind: AddressKind, size: f32, theme: Theme) -> gpui_kit::Div 
         .justify_center()
         .child(
             Icon::hidden(if kind == AddressKind::Shared {
-                IconName::Users
+                IconName::Team
             } else {
                 IconName::At
             })
@@ -204,16 +204,16 @@ fn summary_line(row: &AddressRow, theme: Theme) -> Option<AnyElement> {
     let mut parts = Vec::new();
     if row.health == AddressHealth::Suspended {
         parts.push(summary_part(
-            IconName::CircleExclamation,
+            IconName::Error,
             m::settings_address_suspended_line(&row.domain),
             ColorToken::Warning700,
             theme,
         ));
     }
     for (icon, line, color) in [
-        (IconName::Key, &row.signer_summary, ColorToken::FgMuted),
-        (IconName::Share, &row.forward_summary, ColorToken::FgMuted),
-        (IconName::Clock, &row.pending_summary, ColorToken::Info700),
+        (IconName::Passkey, &row.signer_summary, ColorToken::FgMuted),
+        (IconName::Forward, &row.forward_summary, ColorToken::FgMuted),
+        (IconName::Snoozed, &row.pending_summary, ColorToken::Info700),
     ] {
         if !line.is_empty() {
             parts.push(summary_part(icon, line.clone(), color, theme));
@@ -424,7 +424,7 @@ impl Addresses {
                 el.child(
                     Button::new("addresses-add")
                         .primary()
-                        .icon(IconName::Plus)
+                        .icon(IconName::Add)
                         .label(m::settings_address_add_alias())
                         .theme(theme)
                         .on_click(move |_, window, cx| launch_alias(&ctx, None, window, cx)),
@@ -554,13 +554,13 @@ impl Addresses {
                 .icon(icon)
                 .on_select(move |_, cx| open(SettingsSection::Address(id.clone()), cx))
         };
-        entries.push(open_item(m::common_open(), IconName::ArrowRight).into());
+        entries.push(open_item(m::common_open(), IconName::Right).into());
         if row.can_promote {
             let this = this.clone();
             let target = row.clone();
             entries.push(
                 MenuItem::new(m::settings_address_make_primary())
-                    .icon(IconName::Star)
+                    .icon(IconName::Starred)
                     .on_select(move |_, cx| {
                         let _ = this.update(cx, |this, cx| this.promote(&target, cx));
                     })
@@ -568,7 +568,7 @@ impl Addresses {
             );
         }
         if row.can_rename {
-            entries.push(open_item(m::settings_address_rename(), IconName::PenLine).into());
+            entries.push(open_item(m::settings_address_rename(), IconName::Compose).into());
         }
         if row.can_manage_people
             && let Some(alias) = row.shared_alias_id.clone()
@@ -576,7 +576,7 @@ impl Addresses {
             let ctx = self.ctx.clone();
             entries.push(
                 MenuItem::new(m::settings_address_manage_people())
-                    .icon(IconName::Users)
+                    .icon(IconName::Team)
                     .on_select(move |window, cx| {
                         launch_alias(&ctx, Some(alias.clone()), window, cx)
                     })
@@ -589,7 +589,7 @@ impl Addresses {
             entries.push(MenuEntry::Separator);
             entries.push(
                 MenuItem::new(m::settings_address_remove())
-                    .icon(IconName::TrashCan)
+                    .icon(IconName::Trash)
                     .danger()
                     .on_select(move |_, cx| {
                         let target = target.clone();
@@ -609,7 +609,7 @@ impl Addresses {
                     .track_focus(&focus)
                     .variant(Variant::Ghost)
                     .size(Size::IconSm)
-                    .icon(IconName::Ellipsis)
+                    .icon(IconName::More)
                     .accessibility_label(m::settings_address_actions())
                     .expanded(open)
                     .theme(theme)
@@ -688,7 +688,7 @@ impl Addresses {
             )
             .open(true)
             .danger()
-            .icon(IconName::TrashCan)
+            .icon(IconName::Trash)
             .subtitle(row.email.clone())
             .busy(self.removal_busy)
             .error(self.removal_error.clone())

@@ -452,7 +452,7 @@ impl RenderOnce for Dialog {
                     Button::new(self.child_id("close"))
                         .ghost()
                         .size(Size::IconSm)
-                        .icon(IconName::Xmark)
+                        .icon(IconName::Close)
                         .accessibility_label(m::common_close())
                         .theme(theme)
                         .on_click(move |_, window, cx| {

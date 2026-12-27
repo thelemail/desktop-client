@@ -9,7 +9,7 @@ use thelemail_ui::empty_state::{EmptyState, EmptyTone};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::indicator;
 use thelemail_ui::skeleton::ListSkeleton;
-use thelemail_ui::spinner::{BUTTON_PERIOD, Spinner};
+use thelemail_ui::spinner::Spinner;
 use thelemail_ui::state::INDICATOR_MIN;
 use thelemail_ui::text::tabular;
 use thelemail_ui::theme::Theme;
@@ -50,10 +50,9 @@ pub(super) fn header(
                 16.0,
                 c(ColorToken::FgMuted),
             )
-            .period(BUTTON_PERIOD)
             .into_any_element()
         } else {
-            Icon::hidden(IconName::ArrowsRotate)
+            Icon::hidden(IconName::Sync)
                 .size(16.0)
                 .color(c(ColorToken::FgMuted))
                 .into_any_element()
@@ -110,7 +109,7 @@ pub(super) fn failed(
     theme: Theme,
 ) -> AnyElement {
     let mut state = EmptyState::new(id, title)
-        .icon(IconName::CircleExclamation)
+        .icon(IconName::Error)
         .tone(EmptyTone::Error)
         .action(
             Button::new(SharedString::from(format!("{id}-retry")))
@@ -165,7 +164,7 @@ pub(super) fn empty(
 ) -> AnyElement {
     let state = if searching {
         EmptyState::new(id, m::mail_no_matches())
-            .icon(IconName::MagnifyingGlass)
+            .icon(IconName::Search)
             .description(no_matches)
     } else {
         EmptyState::new(id, title).icon(icon).description(detail)

@@ -26,9 +26,9 @@ pub const CHOICES: [ThemeChoice; 3] = [ThemeChoice::Light, ThemeChoice::Dark, Th
 
 pub fn icon(choice: ThemeChoice) -> IconName {
     match choice {
-        ThemeChoice::Light => IconName::Sun,
-        ThemeChoice::Dark => IconName::Moon,
-        ThemeChoice::System => IconName::Display,
+        ThemeChoice::Light => IconName::Light,
+        ThemeChoice::Dark => IconName::Dark,
+        ThemeChoice::System => IconName::System,
     }
 }
 

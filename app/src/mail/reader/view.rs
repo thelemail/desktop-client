@@ -22,7 +22,7 @@ use thelemail_ui::badge::Badge;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::empty_state::EmptyState;
 use thelemail_ui::feedback::Link;
-use thelemail_ui::icons::{Gesture, Icon, IconName, StateIcon, Tint};
+use thelemail_ui::icons::{Icon, IconName, Morph, MorphIcon, Tint};
 use thelemail_ui::load_state::{LoadState, indicator};
 use thelemail_ui::mail_chip::{LabelChip, LocationChip, collection_color};
 use thelemail_ui::motion::{Moving as _, READER_CONTENT_IN};
@@ -125,12 +125,12 @@ fn folder_label(folder: &MailFolder, reader: &mut Reader, cx: &App) -> Option<St
 
 fn location_icon(folder: &MailFolder) -> IconName {
     match folder {
-        MailFolder::System(SystemFolder::Inbox) => IconName::Inbox,
-        MailFolder::System(SystemFolder::Archive) => IconName::BoxArchive,
-        MailFolder::System(SystemFolder::Sent) => IconName::PaperPlane,
-        MailFolder::System(SystemFolder::Snoozed) => IconName::AlarmClock,
-        MailFolder::System(SystemFolder::Spam) => IconName::ShieldExclamation,
-        MailFolder::System(SystemFolder::Trash) => IconName::TrashCan,
+        MailFolder::System(SystemFolder::Inbox) => IconName::Tray,
+        MailFolder::System(SystemFolder::Archive) => IconName::Archive,
+        MailFolder::System(SystemFolder::Sent) => IconName::Sent,
+        MailFolder::System(SystemFolder::Snoozed) => IconName::Alarm,
+        MailFolder::System(SystemFolder::Spam) => IconName::Spam,
+        MailFolder::System(SystemFolder::Trash) => IconName::Trash,
         _ => IconName::Folder,
     }
 }
@@ -283,7 +283,7 @@ fn empty(theme: Theme) -> AnyElement {
             .gap(px(18.0))
             .child(
                 EmptyState::new("reader-empty", m::mail_reader_empty_title())
-                    .icon(IconName::EnvelopeOpen)
+                    .icon(IconName::Read)
                     .description(m::mail_reader_empty_detail())
                     .theme(theme),
             )
@@ -309,12 +309,12 @@ fn missing(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> AnyEl
     let this = cx.entity().downgrade();
     centered(
         EmptyState::new("reader-missing", m::mail_not_found())
-            .icon(IconName::EnvelopeOpen)
+            .icon(IconName::Read)
             .description(m::mail_not_found_detail())
             .action(
                 Button::new("reader-missing-back")
                     .tonal()
-                    .icon(IconName::ArrowLeft)
+                    .icon(IconName::Back)
                     .label(m::mail_back_to_folder(name))
                     .theme(theme)
                     .on_click(move |_, _, cx| {
@@ -429,7 +429,7 @@ fn content(
                 Strip::new(
                     "reader-offline",
                     StripTone::Muted,
-                    IconName::WifiSlash,
+                    IconName::WifiOff,
                     m::mail_list_offline(),
                 )
                 .theme(theme),
@@ -443,7 +443,7 @@ fn content(
                 Strip::new(
                     "reader-thread-failed",
                     StripTone::Warn,
-                    IconName::TriangleExclamation,
+                    IconName::Warning,
                     m::mail_reader_thread_failed(),
                 )
                 .action(m::common_retry(), move |_, window, cx| {
@@ -527,10 +527,8 @@ fn header(
                     .ok();
             })
             .child(
-                StateIcon::new("reader-star-icon", IconName::Star)
-                    .active_icon(IconName::StarSolid)
+                MorphIcon::new("reader-star-icon", Morph::Starred)
                     .active(row.starred)
-                    .gesture(Gesture::Spin)
                     .size(20.0)
                     .color(Tint::Token(if row.starred {
                         ColorToken::Brass500
@@ -637,7 +635,7 @@ fn header(
     let note = snooze_note(reader, row, theme, cx);
     let replying = reader.presence_line().map(|line| {
         div().mt(px(12.0)).child(
-            Strip::new("reader-presence", StripTone::Muted, IconName::Users, line).theme(theme),
+            Strip::new("reader-presence", StripTone::Muted, IconName::Team, line).theme(theme),
         )
     });
     div()
@@ -680,7 +678,7 @@ fn snooze_note(
             .items_center()
             .gap(px(8.0))
             .child(
-                Icon::hidden(IconName::AlarmClock)
+                Icon::hidden(IconName::Alarm)
                     .size(13.0)
                     .color(c(ColorToken::Brass600)),
             )
@@ -1216,7 +1214,7 @@ fn collapsed(
                                 .gap(px(8.0))
                                 .when(row.attachment_count > 0, |el| {
                                     el.child(
-                                        Icon::hidden(IconName::Paperclip)
+                                        Icon::hidden(IconName::Attach)
                                             .size(13.0)
                                             .color(c(ColorToken::FgFaint)),
                                     )
@@ -1328,7 +1326,7 @@ fn open_message(
                                     let trigger = Button::new(eid("reader-entry-move", &row.id))
                                         .ghost()
                                         .size(Size::IconXs)
-                                        .icon(IconName::FolderArrowDown)
+                                        .icon(IconName::FolderMove)
                                         .tooltip(m::mail_reader_move_to())
                                         .accessibility_label(m::mail_reader_move_to())
                                         .theme(theme);
@@ -1347,7 +1345,7 @@ fn open_message(
                                         Button::new(eid("reader-entry-label-btn", &row.id))
                                             .ghost()
                                             .size(Size::IconXs)
-                                            .icon(IconName::Tag)
+                                            .icon(IconName::Label)
                                             .tooltip(m::mail_list_labels())
                                             .accessibility_label(m::mail_list_labels())
                                             .theme(theme);
@@ -1544,7 +1542,7 @@ fn body_slot(
                             .font_weight(FontWeight::MEDIUM)
                             .text_color(c(ColorToken::FgMuted))
                             .child(
-                                Icon::hidden(IconName::ArrowTurnDownLeft)
+                                Icon::hidden(IconName::Enter)
                                     .size(12.0)
                                     .color(c(ColorToken::FgFaint)),
                             )
@@ -1580,7 +1578,7 @@ fn body_slot(
                                         .border_color(c(ColorToken::BorderStrong))
                                         .hover(|s| s.bg(c(ColorToken::BorderStrong)))
                                 })
-                                .child(Icon::hidden(IconName::Ellipsis).size(16.0).color(c(
+                                .child(Icon::hidden(IconName::More).size(16.0).color(c(
                                     if quoted_open {
                                         ColorToken::Pine700
                                     } else {

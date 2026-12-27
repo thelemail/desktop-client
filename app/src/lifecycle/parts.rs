@@ -288,7 +288,7 @@ pub fn lock_note(text: impl Into<SharedString>, theme: Theme) -> AnyElement {
         .bg(theme.color(ColorToken::Danger100))
         .child(
             div().flex_none().pt(px(1.0)).child(
-                Icon::hidden(IconName::Lock)
+                Icon::hidden(IconName::Secure)
                     .size(14.0)
                     .color(theme.color(ColorToken::Danger700)),
             ),

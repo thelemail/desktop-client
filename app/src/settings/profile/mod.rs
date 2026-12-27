@@ -436,7 +436,7 @@ impl Profile {
             Button::new("profile-avatar-remove")
                 .ghost()
                 .size(Size::IconXs)
-                .icon(IconName::TrashCan)
+                .icon(IconName::Trash)
                 .tooltip(m::settings_profile_remove_avatar())
                 .disabled(self.avatar_busy)
                 .theme(theme)
@@ -674,7 +674,7 @@ impl Profile {
                         .gap(px(8.0))
                         .child(note(
                             "profile-signature-editing",
-                            IconName::User,
+                            IconName::Profile,
                             &m::settings_profile_signature_editing(&shown),
                         ))
                         .when(target.shared, |el| {
@@ -689,7 +689,7 @@ impl Profile {
                         }),
                 )
                 .child(self.signature.clone())
-                .child(note("profile-signature-hint", IconName::CircleInfo, &hint)),
+                .child(note("profile-signature-hint", IconName::Info, &hint)),
         )
         .child(
             SettingsRow::new("profile-signature-default")

@@ -124,7 +124,7 @@ fn host(label: SharedString, secure: bool, theme: Theme) -> impl IntoElement {
         .whitespace_nowrap()
         .overflow_hidden()
         .when(secure, |el| {
-            el.child(glyph(IconName::Lock, px(LOCK), ink).flex_none())
+            el.child(glyph(IconName::Secure, px(LOCK), ink).flex_none())
         })
         .child(
             div()

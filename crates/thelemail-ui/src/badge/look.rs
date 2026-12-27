@@ -51,11 +51,11 @@ impl BadgeStatus {
 
     pub fn icon(self) -> IconName {
         match self {
-            Self::Success => IconName::CircleCheck,
-            Self::Warning => IconName::TriangleExclamation,
-            Self::Danger => IconName::CircleExclamation,
-            Self::Info => IconName::Clock,
-            Self::Neutral => IconName::CircleMinus,
+            Self::Success => IconName::Selected,
+            Self::Warning => IconName::Warning,
+            Self::Danger => IconName::Error,
+            Self::Info => IconName::Snoozed,
+            Self::Neutral => IconName::RemoveCircle,
         }
     }
 
@@ -106,7 +106,7 @@ mod tests {
         for (i, icon) in icons.iter().enumerate() {
             assert!(!icons[i + 1..].contains(icon));
         }
-        assert_eq!(BadgeStatus::Danger.icon(), IconName::CircleExclamation);
-        assert_ne!(BadgeStatus::Danger.icon(), IconName::CircleCheck);
+        assert_eq!(BadgeStatus::Danger.icon(), IconName::Error);
+        assert_ne!(BadgeStatus::Danger.icon(), IconName::Selected);
     }
 }

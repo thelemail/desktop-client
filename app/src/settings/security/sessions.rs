@@ -23,10 +23,10 @@ use crate::settings::task;
 
 pub fn client_icon(client: &Client) -> IconName {
     match client {
-        Client::Mobile => IconName::Mobile,
-        Client::Desktop => IconName::Display,
-        Client::Migrator => IconName::ArrowRightArrowLeft,
-        _ => IconName::Globe,
+        Client::Mobile => IconName::Phone,
+        Client::Desktop => IconName::System,
+        Client::Migrator => IconName::Swap,
+        _ => IconName::Domain,
     }
 }
 
@@ -271,7 +271,7 @@ impl Render for Sessions {
                         Button::new("sessions-others-go")
                             .variant(Variant::Danger)
                             .size(Size::Sm)
-                            .icon(IconName::ArrowRightFromBracket)
+                            .icon(IconName::SignOut)
                             .label(m::settings_security_revoke_all())
                             .disabled(self.busy)
                             .theme(theme)
@@ -296,7 +296,7 @@ impl Render for Sessions {
                 )
                 .open(true)
                 .danger()
-                .icon(IconName::ArrowRightFromBracket)
+                .icon(IconName::SignOut)
                 .busy(self.busy)
                 .theme(theme)
                 .child(div().child(Text::new(

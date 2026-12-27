@@ -238,8 +238,8 @@ impl Collections {
             (_, None) => ColorToken::FgMuted,
         };
         let icon = match (&node.kind, node.sealed) {
-            (_, true) => IconName::Lock,
-            (CollectionKind::Label, _) => IconName::Tag,
+            (_, true) => IconName::Secure,
+            (CollectionKind::Label, _) => IconName::Label,
             _ => IconName::Folder,
         };
         let name = if node.sealed {
@@ -257,7 +257,7 @@ impl Collections {
                 .child(
                     Icon::labelled(
                         SharedString::from(format!("{key}-locked")),
-                        IconName::Lock,
+                        IconName::Secure,
                         m::settings_collections_locked_row(),
                     )
                     .size(ICON)
@@ -277,7 +277,7 @@ impl Collections {
                     Button::new(SharedString::from(format!("{trigger_key}-more-btn")))
                         .ghost()
                         .size(Size::IconXs)
-                        .icon(IconName::Ellipsis)
+                        .icon(IconName::More)
                         .expanded(open)
                         .accessibility_label(m::mail_sidebar_actions(&path))
                         .theme(theme)
@@ -339,7 +339,7 @@ impl Collections {
                                 el.child(
                                     Icon::labelled(
                                         SharedString::from(format!("{key}-favorite")),
-                                        IconName::StarSolid,
+                                        IconName::StarredOn,
                                         m::mail_sidebar_favorites(),
                                     )
                                     .size(11.0)
@@ -448,7 +448,7 @@ impl Collections {
                     },
                 )
                 .icon(if label {
-                    IconName::Tag
+                    IconName::Label
                 } else {
                     IconName::Folder
                 })
@@ -505,9 +505,9 @@ impl Collections {
                         .tonal()
                         .size(Size::Sm)
                         .icon(if label {
-                            IconName::Plus
+                            IconName::Add
                         } else {
-                            IconName::FolderPlus
+                            IconName::FolderAdd
                         })
                         .label(if label {
                             m::mail_collection_new_label()
@@ -647,7 +647,7 @@ impl Render for Collections {
         let mut cards = Vec::new();
         if sealed {
             cards.push(
-                SettingsNote::new("settings-collections-locked", IconName::Lock)
+                SettingsNote::new("settings-collections-locked", IconName::Secure)
                     .theme(theme)
                     .child(Text::new(
                         "settings-collections-locked-text".into(),

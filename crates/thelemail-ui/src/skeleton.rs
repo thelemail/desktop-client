@@ -354,16 +354,13 @@ impl RenderOnce for BodyPending {
             .text_color(theme.color(ColorToken::FgMuted))
             .role(Role::Status)
             .aria_label(text.clone())
-            .child(
-                Spinner::new(
-                    self.child_id("spinner"),
-                    BODY_SPINNER,
-                    theme.color(ColorToken::Pine600),
-                )
-                .ring(theme.color(ColorToken::Pine100)),
-            )
+            .child(Spinner::new(
+                self.child_id("spinner"),
+                BODY_SPINNER,
+                theme.color(ColorToken::Pine600),
+            ))
             .child(glyph(
-                IconName::Lock,
+                IconName::Secure,
                 px(BODY_LOCK),
                 theme.color(ColorToken::Brass600),
             ))

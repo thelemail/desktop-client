@@ -302,11 +302,11 @@ impl Import {
             meta.push(error);
         }
         let (icon, color) = match item.status {
-            FileStatus::Imported => (IconName::CircleCheck, ColorToken::Success700),
+            FileStatus::Imported => (IconName::Selected, ColorToken::Success700),
             FileStatus::Duplicate => (IconName::Copy, ColorToken::FgMuted),
-            FileStatus::Failed => (IconName::CircleExclamation, ColorToken::Danger700),
-            FileStatus::Importing => (IconName::ArrowsRotate, ColorToken::Primary),
-            FileStatus::Queued => (IconName::Clock, ColorToken::FgFaint),
+            FileStatus::Failed => (IconName::Error, ColorToken::Danger700),
+            FileStatus::Importing => (IconName::Sync, ColorToken::Primary),
+            FileStatus::Queued => (IconName::Snoozed, ColorToken::FgFaint),
         };
         div()
             .id(SharedString::from(format!("settings-import-item-{index}")))
@@ -359,7 +359,7 @@ impl Render for Import {
             .py(px(14.0));
         if s.locked || self.unavailable {
             body = body.child(
-                SettingsNote::new("settings-import-locked", IconName::Lock)
+                SettingsNote::new("settings-import-locked", IconName::Secure)
                     .warn()
                     .theme(theme)
                     .child(Text::new(
@@ -372,7 +372,7 @@ impl Render for Import {
             let this = cx.weak_entity();
             body =
                 body.child(
-                    SettingsNote::new("settings-import-resumable", IconName::CircleInfo)
+                    SettingsNote::new("settings-import-resumable", IconName::Info)
                         .theme(theme)
                         .child(
                             Spans::new(&m::settings_import_resumable(s.pending() as u64))

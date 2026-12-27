@@ -10149,6 +10149,7 @@ name = "thelemail-ui"
 version = "0.26.0"
 dependencies = [
  "gpui-kit",
+ "kurbo 0.13.1",
  "serde_json",
  "thelemail-editor",
  "thelemail-i18n",

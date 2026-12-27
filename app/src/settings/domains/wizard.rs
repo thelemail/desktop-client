@@ -222,7 +222,7 @@ impl Wizard {
                         .color(theme.color(dot_fg))
                         .into_any_element()
                 } else if running {
-                    Icon::hidden(IconName::Clock)
+                    Icon::hidden(IconName::Snoozed)
                         .size(13.0)
                         .color(theme.color(dot_fg))
                         .into_any_element()
@@ -320,7 +320,7 @@ impl Wizard {
             };
             return Some(note(
                 "domain-lapse",
-                IconName::TriangleExclamation,
+                IconName::Warning,
                 NoteTone::Bad,
                 bold("text", &rich, ColorToken::Danger700, theme),
                 theme,
@@ -329,7 +329,7 @@ impl Wizard {
         is_dormant(d).then(|| {
             note(
                 "domain-paused",
-                IconName::CircleInfo,
+                IconName::Info,
                 NoteTone::Warn,
                 Text::new(
                     "text".into(),
@@ -465,7 +465,7 @@ impl Wizard {
         if count == 0 {
             out.push(note(
                 "domain-no-addresses",
-                IconName::TriangleExclamation,
+                IconName::Warning,
                 NoteTone::Warn,
                 Text::new(
                     "text".into(),
@@ -482,7 +482,7 @@ impl Wizard {
                 .child(
                     Button::new("domain-add-address")
                         .tonal()
-                        .icon(IconName::Plus)
+                        .icon(IconName::Add)
                         .label(m::settings_domains_wizard_add_address())
                         .disabled(!manage || !usable(d))
                         .theme(theme)
@@ -494,7 +494,7 @@ impl Wizard {
         );
         out.push(note(
             "domain-invite-note",
-            IconName::CircleInfo,
+            IconName::Info,
             NoteTone::Plain,
             Text::new(
                 "text".into(),
@@ -605,7 +605,7 @@ impl Wizard {
         {
             return Some(note(
                 "domain-start-error",
-                IconName::CircleExclamation,
+                IconName::Error,
                 NoteTone::Bad,
                 Text::new("text".into(), text.clone().into()),
                 theme,
@@ -621,7 +621,7 @@ impl Wizard {
             .map(|reason| {
                 note(
                     "domain-stored-error",
-                    IconName::CircleExclamation,
+                    IconName::Error,
                     NoteTone::Warn,
                     Text::new("text".into(), reason.into()),
                     theme,
@@ -654,7 +654,7 @@ impl Wizard {
             .when(step != DomainStep::Ownership, |el| {
                 el.child(
                     Button::new("domain-back")
-                        .icon(IconName::ArrowLeft)
+                        .icon(IconName::Back)
                         .label(m::common_back())
                         .theme(theme)
                         .on_click(move |_, _, cx| {
@@ -666,7 +666,7 @@ impl Wizard {
             .when_some(may_check, |el, stage| {
                 el.child(
                     Button::new("domain-check-dns")
-                        .icon(IconName::ArrowsRotate)
+                        .icon(IconName::Sync)
                         .label(m::settings_domains_wizard_check_dns())
                         .busy(self.starting)
                         .busy_label(m::settings_domains_wizard_checking())
@@ -684,7 +684,7 @@ impl Wizard {
                         Button::new("domain-all")
                             .primary()
                             .label(m::settings_domains_wizard_all_domains())
-                            .trailing(IconName::ArrowRight)
+                            .trailing(IconName::Right)
                             .theme(theme)
                             .on_click(move |_, _, cx| open(SettingsSection::Domains, cx)),
                     )
@@ -693,7 +693,7 @@ impl Wizard {
                         Button::new("domain-continue")
                             .primary()
                             .label(m::common_continue())
-                            .trailing(IconName::ArrowRight)
+                            .trailing(IconName::Right)
                             .disabled(!can_continue)
                             .theme(theme)
                             .on_click(move |_, _, cx| {
@@ -711,11 +711,11 @@ impl Wizard {
         let open = self.ctx.open.clone();
         if is_gone(cx, &account_id, &domain_id) {
             return EmptyState::new("domain-gone", m::settings_domains_not_found())
-                .icon(IconName::Globe)
+                .icon(IconName::Domain)
                 .action(
                     Button::new("domain-gone-back")
                         .label(m::settings_domains_wizard_all_domains())
-                        .icon(IconName::ArrowLeft)
+                        .icon(IconName::Back)
                         .theme(theme)
                         .on_click(move |_, _, cx| open(SettingsSection::Domains, cx)),
                 )

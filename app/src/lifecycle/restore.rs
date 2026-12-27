@@ -65,9 +65,9 @@ fn framing(code: &PlanCode) -> Option<&'static str> {
 
 fn icon(code: &PlanCode) -> IconName {
     match code {
-        PlanCode::Family | PlanCode::FamilyPlus => IconName::UserGroup,
+        PlanCode::Family | PlanCode::FamilyPlus => IconName::People,
         PlanCode::Team | PlanCode::Business => IconName::Briefcase,
-        _ => IconName::User,
+        _ => IconName::Profile,
     }
 }
 
@@ -321,7 +321,7 @@ impl Restore {
             Button::new("lc-restore-back")
                 .variant(Variant::Neutral)
                 .size(Size::Lg)
-                .icon(IconName::ArrowLeft)
+                .icon(IconName::Back)
                 .accessibility_label(m::common_back())
                 .theme(theme)
                 .on_click(move |_, _, cx| super::inbox(slot, cx))
@@ -334,7 +334,7 @@ impl Restore {
                         .size(Size::Lg)
                         .block()
                         .label(SharedString::from(next.unwrap_or_default()))
-                        .trailing(IconName::ArrowRight)
+                        .trailing(IconName::Right)
                         .disabled(picked.is_none())
                         .theme(theme)
                         .on_click(move |_, _, cx| {
@@ -407,7 +407,7 @@ impl Restore {
             Button::new("lc-restore-confirm-back")
                 .variant(Variant::Neutral)
                 .size(Size::Lg)
-                .icon(IconName::ArrowLeft)
+                .icon(IconName::Back)
                 .accessibility_label(m::common_back())
                 .disabled(self.busy)
                 .theme(theme)
@@ -426,7 +426,7 @@ impl Restore {
                         .primary()
                         .size(Size::Lg)
                         .block()
-                        .icon(IconName::RotateLeft)
+                        .icon(IconName::Undo)
                         .label(m::lc_restore_pay(&price))
                         .busy(self.busy)
                         .busy_label(m::lc_restore_busy())
@@ -451,7 +451,7 @@ impl Restore {
             ))
             .child(parts::summary(
                 "checkout",
-                IconName::CreditCard,
+                IconName::Billing,
                 m::lc_restore_checkout_title(),
                 m::lc_restore_checkout_detail(),
                 None,

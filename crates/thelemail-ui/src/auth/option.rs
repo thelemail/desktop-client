@@ -67,7 +67,7 @@ impl AuthOption {
         Self {
             icon: None,
             chevron: false,
-            ..Self::new(id, IconName::ChevronRight, label, body)
+            ..Self::new(id, IconName::Next, label, body)
         }
     }
 
@@ -219,7 +219,7 @@ impl RenderOnce for AuthOption {
             )
             .when(self.chevron, |el| {
                 el.child(
-                    Icon::hidden(IconName::ChevronRight)
+                    Icon::hidden(IconName::Next)
                         .size(CHEVRON)
                         .color(theme.color(ColorToken::FgFaint)),
                 )

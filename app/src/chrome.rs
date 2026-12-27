@@ -141,7 +141,7 @@ pub fn controls(window: &Window, theme: Theme) -> Option<AnyElement> {
                     .window_control_area(WindowControlArea::Close)
                     .hover(|s| s.bg(gpui_kit::rgb(CLOSE_HOVER)))
                     .child(
-                        Icon::hidden(IconName::Xmark)
+                        Icon::hidden(IconName::Close)
                             .size(GLYPH + 2.0)
                             .color(theme.color(ColorToken::FgMuted)),
                     ),

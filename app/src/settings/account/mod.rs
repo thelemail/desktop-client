@@ -504,9 +504,9 @@ impl Account {
         let free = billing.is_some_and(Billing::is_free);
         let past_due = sub.is_some_and(|s| s.status == SubscriptionStatus::PastDue);
         let icon = match ws.workspace.kind {
-            WorkspaceType::Business => IconName::Building,
-            WorkspaceType::Family => IconName::Users,
-            _ => IconName::User,
+            WorkspaceType::Business => IconName::Company,
+            WorkspaceType::Family => IconName::Team,
+            _ => IconName::Profile,
         };
         let name = match sub {
             Some(sub) => plans::plan_name(kind, sub, plan),
@@ -740,7 +740,7 @@ impl Account {
                     Button::new("account-portal")
                         .ghost()
                         .size(Size::Sm)
-                        .icon(IconName::ArrowUpRightFromSquare)
+                        .icon(IconName::External)
                         .label(portal_label)
                         .busy(self.portal_busy)
                         .busy_label(m::settings_account_opening())
@@ -839,7 +839,7 @@ impl Account {
                                     Button::new("account-start-family-button")
                                         .tonal()
                                         .size(Size::Sm)
-                                        .icon(IconName::Users)
+                                        .icon(IconName::Team)
                                         .label(m::settings_account_start_family())
                                         .theme(theme)
                                         .on_click(move |_, window, cx| {
@@ -877,7 +877,7 @@ impl Account {
                             .variant(Variant::Neutral)
                             .size(Size::Sm)
                             .label(m::settings_account_export_button())
-                            .trailing(IconName::ArrowUpRightFromSquare)
+                            .trailing(IconName::External)
                             .theme(theme)
                             .on_click(|_, _, _| open_url(EXPORT_TOOL_URL)),
                     )
@@ -900,7 +900,7 @@ impl Account {
                         Button::new("account-delete-button")
                             .variant(Variant::Danger)
                             .size(Size::Sm)
-                            .icon(IconName::TrashCan)
+                            .icon(IconName::Trash)
                             .label(m::settings_account_delete_button())
                             .theme(theme)
                             .on_click(move |_, window, cx| {

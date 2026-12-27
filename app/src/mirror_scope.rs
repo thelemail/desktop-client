@@ -97,7 +97,7 @@ impl ScopePrompt {
         Dialog::new("mirror-scope")
             .open(true)
             .dismissible(false)
-            .icon(IconName::HardDrive)
+            .icon(IconName::Drive)
             .title(m::mail_mirror_scope_title())
             .description(m::mail_mirror_scope_body())
             .theme(theme)

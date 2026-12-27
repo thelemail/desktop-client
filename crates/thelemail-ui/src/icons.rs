@@ -1,28 +1,22 @@
-mod gesture;
+mod morph;
 mod state;
 
 use crate::zoom::px;
 use std::borrow::Cow;
 
 use gpui_kit::{
-    App, AssetSource, ElementId, Hsla, InteractiveElement, IntoElement, Pixels, RenderOnce, Result,
-    Role, SharedString, StatefulInteractiveElement, Styled, Svg, Transformation, Window, svg,
+    AnyElement, App, AssetSource, ElementId, Hsla, InteractiveElement, IntoElement, Pixels,
+    RenderOnce, Result, Role, SharedString, StatefulInteractiveElement, Styled, Svg,
+    Transformation, Window, svg,
 };
 
 use crate::theme::ActiveTokens;
 use crate::tokens::ColorToken;
 
-pub use gesture::{GESTURE_DURATION, Gesture, Pose};
+pub use morph::{Morph, MorphIcon};
 pub use state::StateIcon;
 
 include!(concat!(env!("OUT_DIR"), "/icons.rs"));
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IconStyle {
-    Regular,
-    Solid,
-    Brands,
-}
 
 pub const SIZE_MIN: f32 = 12.0;
 pub const SIZE_MAX: f32 = 24.0;
@@ -36,7 +30,12 @@ impl AssetSource for Assets {
         Ok(IconName::from_path(path)
             .map(|icon| icon.svg())
             .or_else(|| crate::brand::asset(path))
-            .map(Cow::Borrowed))
+            .map(Cow::Borrowed)
+            .or_else(|| {
+                morph::asset(path)
+                    .or_else(|| crate::spinner::asset(path))
+                    .map(Cow::Owned)
+            }))
     }
 
     fn list(&self, path: &str) -> Result<Vec<SharedString>> {
@@ -74,6 +73,43 @@ impl From<ColorToken> for Tint {
 impl From<Hsla> for Tint {
     fn from(color: Hsla) -> Self {
         Self::Exact(color)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Art {
+    Still(IconName),
+    Morph(Morph),
+}
+
+impl From<IconName> for Art {
+    fn from(icon: IconName) -> Self {
+        Self::Still(icon)
+    }
+}
+
+impl From<Morph> for Art {
+    fn from(morph: Morph) -> Self {
+        Self::Morph(morph)
+    }
+}
+
+impl Art {
+    pub fn show(
+        self,
+        id: impl Into<ElementId>,
+        active: bool,
+        size: f32,
+        tint: impl Into<Tint>,
+    ) -> AnyElement {
+        match self {
+            Self::Still(icon) => Icon::hidden(icon).size(size).color(tint).into_any_element(),
+            Self::Morph(morph) => MorphIcon::new(id, morph)
+                .active(active)
+                .size(size)
+                .color(tint)
+                .into_any_element(),
+        }
     }
 }
 

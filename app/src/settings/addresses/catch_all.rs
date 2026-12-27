@@ -183,7 +183,7 @@ impl CatchAll {
                 .border_t_1()
                 .border_color(theme.color(ColorToken::BorderSoft))
                 .child(
-                    Icon::hidden(IconName::CircleExclamation)
+                    Icon::hidden(IconName::Error)
                         .size(14.0)
                         .color(theme.color(ColorToken::Warning700)),
                 )

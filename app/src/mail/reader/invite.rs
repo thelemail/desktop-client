@@ -342,7 +342,7 @@ fn card(
         );
     if let Some(when) = when_text(invite.start.as_ref(), invite.end.as_ref(), style) {
         info = info.child(detail(
-            IconName::Clock,
+            IconName::Snoozed,
             Text::new("when".into(), when.into()),
             theme,
         ));
@@ -370,7 +370,7 @@ fn card(
                 )
             }
             None => detail(
-                IconName::LocationDot,
+                IconName::Location,
                 Text::new("location".into(), location.into()),
                 theme,
             ),
@@ -387,7 +387,7 @@ fn card(
             None => m::cal_card_guests(count),
         };
         info = info.child(detail(
-            IconName::Users,
+            IconName::Team,
             Text::new("guests".into(), guests.into()),
             theme,
         ));

@@ -443,7 +443,7 @@ impl AliasCeremony {
             .text_color(theme.color(ColorToken::Warning700))
             .child(
                 div().pt(px(2.0)).child(
-                    Icon::hidden(IconName::CircleExclamation)
+                    Icon::hidden(IconName::Error)
                         .size(15.0)
                         .color(theme.color(ColorToken::Warning700)),
                 ),
@@ -549,10 +549,10 @@ impl AliasCeremony {
                             vec![
                                 Tile::new(SINGLE, m::settings_ceremony_alias_kind_single())
                                     .description(m::settings_ceremony_alias_kind_single_desc())
-                                    .icon(IconName::User),
+                                    .icon(IconName::Profile),
                                 Tile::new(SHARED, m::settings_ceremony_alias_kind_shared())
                                     .description(m::settings_ceremony_alias_kind_shared_desc())
-                                    .icon(IconName::Users),
+                                    .icon(IconName::Team),
                             ],
                         )
                         .columns(2)
@@ -652,7 +652,7 @@ impl AliasCeremony {
                 .map(|member| {
                     Tile::new(member.account_id.clone(), member_name(member))
                         .description(member.email.clone())
-                        .icon(IconName::User)
+                        .icon(IconName::Profile)
                 })
                 .collect();
             let picked = plan.picked.clone();
@@ -724,7 +724,7 @@ impl AliasCeremony {
             .created
             .as_ref()
             .is_some_and(|c| c.classic_until_all_post_quantum);
-        done_screen(IconName::Users, title, desc, theme)
+        done_screen(IconName::Team, title, desc, theme)
             .child(
                 div()
                     .px(px(12.0))
@@ -796,7 +796,7 @@ impl AliasCeremony {
                     .icon(if self.members_mode() {
                         IconName::Check
                     } else {
-                        IconName::Plus
+                        IconName::Add
                     })
                     .label(if self.submitting {
                         m::settings_ceremony_alias_saving()
@@ -837,7 +837,7 @@ impl Render for AliasCeremony {
         let close = cx.weak_entity();
         let mut dialog = shell(
             "alias-ceremony",
-            IconName::Users,
+            IconName::Team,
             m::settings_ceremony_alias_eyebrow(),
             title,
             Some((self.steps(), self.step)),

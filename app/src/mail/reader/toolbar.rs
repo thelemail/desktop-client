@@ -90,7 +90,7 @@ fn forward_button(
 ) -> AnyElement {
     let button = Button::new(id)
         .variant(Variant::Neutral)
-        .icon(IconName::Share)
+        .icon(IconName::Forward)
         .theme(theme)
         .locked(lock)
         .on_click(|_, window, cx| window.dispatch_action(Box::new(Forward), cx));
@@ -257,14 +257,14 @@ pub fn render(
         bar = bar.child(
             text_button(
                 "reader-archive",
-                IconName::BoxArchive,
+                IconName::Archive,
                 m::mail_action_archive(),
             )
             .on_click(quick(QuickAction::Archive)),
         );
     }
     if caps.snooze {
-        let trigger = text_button("reader-snooze", IconName::Clock, m::mail_reader_snooze());
+        let trigger = text_button("reader-snooze", IconName::Snoozed, m::mail_reader_snooze());
         bar = bar.child(picker_popover(
             reader,
             PickerKind::Snooze,
@@ -281,7 +281,7 @@ pub fn render(
         bar = bar.child(
             text_button(
                 "reader-unsnooze",
-                IconName::AlarmClock,
+                IconName::Alarm,
                 m::mail_reader_unsnooze(),
             )
             .on_click(move |_, window, cx| {
@@ -291,12 +291,8 @@ pub fn render(
         );
     }
     if caps.moves {
-        let trigger = text_button(
-            "reader-move",
-            IconName::FolderArrowDown,
-            m::mail_reader_move(),
-        )
-        .accessibility_label(m::mail_reader_move_to());
+        let trigger = text_button("reader-move", IconName::FolderMove, m::mail_reader_move())
+            .accessibility_label(m::mail_reader_move_to());
         bar = bar.child(picker_popover(
             reader,
             PickerKind::Move,
@@ -308,7 +304,7 @@ pub fn render(
         ));
     }
     if caps.labels {
-        let trigger = text_button("reader-labels", IconName::Tag, m::mail_list_labels());
+        let trigger = text_button("reader-labels", IconName::Label, m::mail_list_labels());
         bar = bar.child(picker_popover(
             reader,
             PickerKind::Label,
@@ -321,18 +317,14 @@ pub fn render(
     }
     if caps.restore {
         bar = bar.child(
-            icon_button(
-                "reader-restore",
-                IconName::ArrowRotateLeft,
-                m::mail_action_restore(),
-            )
-            .locked(lock.clone())
-            .on_click(quick(QuickAction::Restore)),
+            icon_button("reader-restore", IconName::Undo, m::mail_action_restore())
+                .locked(lock.clone())
+                .on_click(quick(QuickAction::Restore)),
         );
     }
     if caps.trash {
         bar = bar.child(
-            icon_button("reader-trash", IconName::TrashCan, m::common_delete())
+            icon_button("reader-trash", IconName::Trash, m::common_delete())
                 .variant(Variant::GhostDanger)
                 .locked(lock.clone())
                 .on_click(quick(QuickAction::Trash)),
@@ -342,7 +334,7 @@ pub fn render(
         bar = bar.child(
             icon_button(
                 "reader-delete",
-                IconName::TrashCan,
+                IconName::Trash,
                 m::mail_action_delete_forever(),
             )
             .variant(Variant::GhostDanger)
@@ -356,9 +348,9 @@ pub fn render(
     {
         let this = this.clone();
         let (label, icon) = if row.unread {
-            (m::mail_action_mark_read(), IconName::EnvelopeOpen)
+            (m::mail_action_mark_read(), IconName::Read)
         } else {
-            (m::mail_action_mark_unread(), IconName::Envelope)
+            (m::mail_action_mark_unread(), IconName::Inbox)
         };
         more.push(MenuEntry::Item(MenuItem::new(label).icon(icon).on_select(
             move |window, cx| {
@@ -372,7 +364,7 @@ pub fn render(
         let target = id.clone();
         more.push(MenuEntry::Item(
             MenuItem::new(m::mail_reader_unsnooze())
-                .icon(IconName::AlarmClock)
+                .icon(IconName::Alarm)
                 .on_select(move |window, cx| {
                     this.update(cx, |r, cx| actions::unsnooze(r, &target, window, cx))
                         .ok();
@@ -413,7 +405,7 @@ pub fn render(
         let this = this.clone();
         more.push(MenuEntry::Item(
             MenuItem::new(m::mail_reader_block_sender())
-                .icon(IconName::UserXmark)
+                .icon(IconName::BlockPerson)
                 .on_select(move |_, cx| {
                     this.update(cx, |r, cx| r.open_block(cx)).ok();
                 }),
@@ -423,7 +415,7 @@ pub fn render(
         let this = this.clone();
         more.push(MenuEntry::Item(
             MenuItem::new(m::mail_reader_report())
-                .icon(IconName::ShieldExclamation)
+                .icon(IconName::Spam)
                 .danger()
                 .on_select(move |_, cx| {
                     this.update(cx, |r, cx| r.open_report(cx)).ok();
@@ -437,7 +429,7 @@ pub fn render(
                     Button::new("reader-more-trigger")
                         .ghost()
                         .size(Size::Icon)
-                        .icon(IconName::Ellipsis)
+                        .icon(IconName::More)
                         .tooltip(m::mail_reader_more())
                         .accessibility_label(m::mail_reader_more())
                         .expanded(open)
@@ -461,16 +453,12 @@ pub fn render(
     }
     bar.child(div().flex_1())
         .child(
-            icon_button(
-                "reader-prev",
-                IconName::ChevronLeft,
-                m::mail_reader_previous(),
-            )
-            .disabled(prev.is_none())
-            .on_click(step(false)),
+            icon_button("reader-prev", IconName::Previous, m::mail_reader_previous())
+                .disabled(prev.is_none())
+                .on_click(step(false)),
         )
         .child(
-            icon_button("reader-next", IconName::ChevronRight, m::mail_reader_next())
+            icon_button("reader-next", IconName::Next, m::mail_reader_next())
                 .disabled(next.is_none())
                 .on_click(step(true)),
         )

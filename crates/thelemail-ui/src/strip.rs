@@ -224,7 +224,7 @@ impl RenderOnce for Strip {
                 Button::new(self.child_id("dismiss"))
                     .ghost()
                     .size(Size::IconXs)
-                    .icon(IconName::Xmark)
+                    .icon(IconName::Close)
                     .tooltip(label.clone())
                     .accessibility_label(label)
                     .theme(theme)

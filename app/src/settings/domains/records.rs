@@ -99,27 +99,27 @@ fn chip(record: &DnsRecord, missing_fail: bool) -> (BadgeStatus, IconName, &'sta
         ),
         RecordStatus::Mismatch if !record.required => (
             BadgeStatus::Warning,
-            IconName::TriangleExclamation,
+            IconName::Warning,
             m::settings_dns_wrong_value(),
         ),
         _ if !record.required => (
             BadgeStatus::Warning,
-            IconName::TriangleExclamation,
+            IconName::Warning,
             m::settings_dns_not_found(),
         ),
         RecordStatus::Mismatch => (
             BadgeStatus::Danger,
-            IconName::Xmark,
+            IconName::Close,
             m::settings_dns_wrong_value(),
         ),
         _ if missing_fail => (
             BadgeStatus::Danger,
-            IconName::Xmark,
+            IconName::Close,
             m::settings_dns_not_found(),
         ),
         _ => (
             BadgeStatus::Neutral,
-            IconName::Clock,
+            IconName::Snoozed,
             m::settings_dns_waiting(),
         ),
     }
@@ -307,7 +307,7 @@ pub fn check_status(view: CheckView<'_>, theme: Theme, cx: &App) -> Vec<AnyEleme
         if let Some(reason) = reason {
             out.push(note(
                 "domain-check-reason",
-                IconName::CircleExclamation,
+                IconName::Error,
                 NoteTone::Warn,
                 Text::new("text".into(), reason.into()),
                 theme,
@@ -318,7 +318,7 @@ pub fn check_status(view: CheckView<'_>, theme: Theme, cx: &App) -> Vec<AnyEleme
     match (state, check) {
         (StageCheckState::Verified, _) => out.push(note(
             "domain-check",
-            IconName::CircleCheck,
+            IconName::Selected,
             NoteTone::Ok,
             Text::new("text".into(), ok_text(stage).into()),
             theme,
@@ -345,7 +345,7 @@ pub fn check_status(view: CheckView<'_>, theme: Theme, cx: &App) -> Vec<AnyEleme
                 .join(" ");
             out.push(note(
                 "domain-check",
-                IconName::Clock,
+                IconName::Snoozed,
                 NoteTone::Plain,
                 div()
                     .child(
@@ -378,7 +378,7 @@ pub fn check_status(view: CheckView<'_>, theme: Theme, cx: &App) -> Vec<AnyEleme
             };
             out.push(note(
                 "domain-check",
-                IconName::CircleExclamation,
+                IconName::Error,
                 NoteTone::Warn,
                 Text::new("text".into(), line.into()),
                 theme,
@@ -387,14 +387,14 @@ pub fn check_status(view: CheckView<'_>, theme: Theme, cx: &App) -> Vec<AnyEleme
         }
         _ if can_start => out.push(note(
             "domain-check",
-            IconName::CircleInfo,
+            IconName::Info,
             NoteTone::Plain,
             Text::new("text".into(), m::settings_domains_check_idle().into()),
             theme,
         )),
         _ if !manage && actionable => out.push(note(
             "domain-check",
-            IconName::CircleInfo,
+            IconName::Info,
             NoteTone::Plain,
             Text::new(
                 "text".into(),

@@ -263,13 +263,13 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
                 .gap(px(8.0))
                 .child(phase(
                     "read-only",
-                    IconName::Inbox,
+                    IconName::Tray,
                     m::lc_timeline_phase_read_only(),
                     ColorToken::Success700,
                 ))
                 .child(phase(
                     "inactive",
-                    IconName::Ban,
+                    IconName::Block,
                     m::lc_timeline_phase_inactive(),
                     ColorToken::Warning700,
                 )),
@@ -297,11 +297,11 @@ impl Render for Expiry {
             Some(m::lc_expiry_changed_heading().into()),
             vec![
                 (
-                    IconName::PaperPlane,
+                    IconName::Sent,
                     parts::rich("sending", &m::lc_expiry_changed_sending(), theme),
                 ),
                 (
-                    IconName::Share,
+                    IconName::Forward,
                     body(13.5, ColorToken::FgStrong, theme)
                         .font_weight(FontWeight::SEMIBOLD)
                         .child(Text::new(
@@ -311,7 +311,7 @@ impl Render for Expiry {
                         .into_any_element(),
                 ),
                 (
-                    IconName::Clock,
+                    IconName::Snoozed,
                     parts::rich("scheduled", &m::lc_expiry_changed_scheduled(), theme),
                 ),
             ],
@@ -335,7 +335,7 @@ impl Render for Expiry {
                     .tonal()
                     .size(Size::Lg)
                     .block()
-                    .icon(IconName::CircleArrowDown)
+                    .icon(IconName::GoDown)
                     .label(m::lc_expiry_move_to_free())
                     .disabled(busy)
                     .theme(theme)
@@ -371,7 +371,7 @@ impl Render for Expiry {
             .wide()
             .theme(theme)
             .child(parts::reassure(
-                IconName::ShieldCheck,
+                IconName::Privacy,
                 m::lc_expiry_reassure(ctx.retention_days.max(0) as u64),
                 theme,
             ))

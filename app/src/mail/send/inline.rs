@@ -29,27 +29,25 @@ pub struct InlineSendError {
 fn glyph(kind: InlineKind) -> IconName {
     match kind {
         InlineKind::RecipientUnknown => IconName::At,
-        InlineKind::Locked => IconName::Lock,
-        InlineKind::SignedOut => IconName::ArrowRightToBracket,
-        InlineKind::Encrypt | InlineKind::EncryptAgain => IconName::CircleExclamation,
-        InlineKind::Downgrade | InlineKind::Unsupported | InlineKind::Malware => {
-            IconName::ShieldExclamation
-        }
-        InlineKind::KeyInvalid | InlineKind::Rejected => IconName::CircleExclamation,
+        InlineKind::Locked => IconName::Secure,
+        InlineKind::SignedOut => IconName::SignIn,
+        InlineKind::Encrypt | InlineKind::EncryptAgain => IconName::Error,
+        InlineKind::Downgrade | InlineKind::Unsupported | InlineKind::Malware => IconName::Spam,
+        InlineKind::KeyInvalid | InlineKind::Rejected => IconName::Error,
         InlineKind::RateLimited | InlineKind::ScheduleUnsupported => IconName::Timer,
         InlineKind::Server => IconName::Server,
-        InlineKind::Network => IconName::WifiSlash,
-        InlineKind::UpdateRequired => IconName::ArrowsRotate,
+        InlineKind::Network => IconName::WifiOff,
+        InlineKind::UpdateRequired => IconName::Sync,
     }
 }
 
 fn action_glyph(action: InlineAction) -> IconName {
     match action {
-        InlineAction::EditRecipient | InlineAction::BackToDraft => IconName::Pencil,
-        InlineAction::Unlock => IconName::Key,
-        InlineAction::SignIn => IconName::ArrowRightToBracket,
-        InlineAction::Retry => IconName::ArrowsRotate,
-        InlineAction::Reload => IconName::RotateRight,
+        InlineAction::EditRecipient | InlineAction::BackToDraft => IconName::Edit,
+        InlineAction::Unlock => IconName::Passkey,
+        InlineAction::SignIn => IconName::SignIn,
+        InlineAction::Retry => IconName::Sync,
+        InlineAction::Reload => IconName::Redo,
         InlineAction::GotIt => IconName::Timer,
         InlineAction::Update => IconName::Download,
     }
@@ -170,7 +168,7 @@ impl RenderOnce for InlineSendError {
                         Button::new(format!("{}-dismiss", self.id))
                             .ghost()
                             .size(Size::IconXs)
-                            .icon(IconName::Xmark)
+                            .icon(IconName::Close)
                             .tooltip(m::mail_send_err_dismiss())
                             .accessibility_label(m::mail_send_err_dismiss())
                             .theme(theme)

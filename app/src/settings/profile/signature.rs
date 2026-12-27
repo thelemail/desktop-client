@@ -806,7 +806,7 @@ impl Render for SignatureEditor {
                         .font_family(FONT_SANS.name)
                         .text_size(px(12.5 * FONT_SANS.size_adjust))
                         .text_color(theme.color(ColorToken::FgMuted))
-                        .child(Icon::hidden(IconName::LockKeyhole).size(14.0))
+                        .child(Icon::hidden(IconName::Secure).size(14.0))
                         .child(Text::new(
                             "signature-locked".into(),
                             m::settings_signature_locked().into(),

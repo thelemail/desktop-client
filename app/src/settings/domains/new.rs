@@ -132,7 +132,7 @@ impl NewDomain {
                     .child(status.theme(theme)),
             )
             .child(
-                SettingsNote::new("domain-new-note", IconName::CircleInfo)
+                SettingsNote::new("domain-new-note", IconName::Info)
                     .theme(theme)
                     .child(Text::new(
                         "dns-note".into(),
@@ -147,7 +147,7 @@ impl NewDomain {
             .child(
                 Button::new("domain-new-cancel")
                     .variant(Variant::Ghost)
-                    .icon(IconName::ArrowLeft)
+                    .icon(IconName::Back)
                     .label(m::common_cancel())
                     .theme(theme)
                     .on_click(move |_, _, cx| open(SettingsSection::Domains, cx)),
@@ -159,7 +159,7 @@ impl NewDomain {
                     .label(m::common_continue())
                     .busy(self.submitting)
                     .busy_label(m::settings_domains_new_adding())
-                    .trailing(IconName::ArrowRight)
+                    .trailing(IconName::Right)
                     .disabled(!valid || self.submitting)
                     .theme(theme)
                     .on_click(move |_, _, cx| {

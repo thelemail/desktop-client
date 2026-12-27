@@ -714,7 +714,7 @@ fn card(item: &Item, this: &WeakEntity<Attachments>, theme: Theme) -> AnyElement
             Button::new(eid("compose-att-x", &key))
                 .ghost()
                 .size(Size::IconSm)
-                .icon(IconName::Xmark)
+                .icon(IconName::Close)
                 .tooltip(m::common_remove())
                 .accessibility_label(m::common_remove())
                 .theme(theme)

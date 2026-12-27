@@ -794,7 +794,7 @@ fn body(
             shell.drafts.clone().into_any_element(),
             queue::side(
                 "drafts-side",
-                IconName::FileLines,
+                IconName::Drafts,
                 m::mail_drafts_side(),
                 theme,
             ),
@@ -803,7 +803,7 @@ fn body(
             shell.scheduled.clone().into_any_element(),
             queue::side(
                 "scheduled-side",
-                IconName::PaperPlaneTop,
+                IconName::ScheduledSend,
                 m::mail_scheduled_side(),
                 theme,
             ),

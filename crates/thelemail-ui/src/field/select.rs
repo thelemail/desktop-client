@@ -258,7 +258,7 @@ impl Render for Select {
                 .flex()
                 .items_center()
                 .child(glyph(
-                    IconName::ChevronDown,
+                    IconName::Expand,
                     px(CHEVRON),
                     theme.color(ColorToken::FgFaint),
                 )),

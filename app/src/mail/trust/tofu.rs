@@ -209,9 +209,9 @@ impl RenderOnce for TofuDialog {
                             id: self.key("what-toggle"),
                             label: m::mail_tofu_what_changed(),
                             icon: if shown {
-                                IconName::ChevronUp
+                                IconName::Collapse
                             } else {
-                                IconName::ChevronDown
+                                IconName::Expand
                             },
                             trailing: true,
                             open: shown,
@@ -247,7 +247,7 @@ impl RenderOnce for TofuDialog {
             .alert(true)
             .close_button(false)
             .tone(Tone::Warning)
-            .icon(IconName::Key)
+            .icon(IconName::Passkey)
             .eyebrow(m::mail_tofu_eyebrow())
             .title(m::mail_tofu_title(&self.name))
             .description(if self.shared {
@@ -266,7 +266,7 @@ impl RenderOnce for TofuDialog {
             .footer(
                 Button::new(self.key("send"))
                     .variant(Variant::Caution)
-                    .icon(IconName::PaperPlane)
+                    .icon(IconName::Sent)
                     .label(m::mail_tofu_send_anyway())
                     .theme(theme)
                     .on_click(move |_, window, cx| fire(&send, window, cx)),

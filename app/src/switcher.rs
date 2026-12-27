@@ -346,14 +346,14 @@ impl AccountSwitcher {
         }
         entries.push(
             MenuItem::new(m::mail_acct_add())
-                .icon(IconName::Plus)
+                .icon(IconName::Add)
                 .on_select(|_, cx| push(Route::login(Entry::add_account(None)), cx))
                 .into(),
         );
         if several {
             entries.push(
                 MenuItem::new(m::mail_acct_manage())
-                    .icon(IconName::UserGroup)
+                    .icon(IconName::People)
                     .on_select(|_, cx| push(Route::chooser(), cx))
                     .into(),
             );
@@ -361,12 +361,12 @@ impl AccountSwitcher {
         entries.push(MenuEntry::Separator);
         entries.push(
             MenuItem::new(m::mail_acct_profile())
-                .icon(IconName::User)
+                .icon(IconName::Profile)
                 .on_select(|_, cx| open_settings(SettingsSection::Profile, cx))
                 .into(),
         );
         let security = MenuItem::new(m::mail_acct_security())
-            .icon(IconName::ShieldCheck)
+            .icon(IconName::Privacy)
             .on_select(|_, cx| open_settings(SettingsSection::Security, cx));
         entries.push(
             match self.two_factor {
@@ -403,7 +403,7 @@ impl AccountSwitcher {
         entries.push(MenuEntry::Separator);
         entries.push(
             MenuItem::new(m::mail_acct_sign_out())
-                .icon(IconName::ArrowRightFromBracket)
+                .icon(IconName::SignOut)
                 .danger()
                 .on_select(|_, cx| gate(cx).update(cx, |gate, cx| gate.sign_out(cx)))
                 .into(),
@@ -411,7 +411,7 @@ impl AccountSwitcher {
         if several {
             entries.push(
                 MenuItem::new(m::mail_acct_sign_out_all())
-                    .icon(IconName::ArrowRightFromBracket)
+                    .icon(IconName::SignOut)
                     .danger()
                     .on_select(|_, cx| gate(cx).update(cx, |gate, cx| gate.sign_out_all(cx)))
                     .into(),
@@ -495,7 +495,7 @@ fn account_body(
                     )
                 })
                 .child(
-                    Icon::hidden(IconName::ChevronRight)
+                    Icon::hidden(IconName::Next)
                         .size(15.0)
                         .color(if highlighted {
                             ColorToken::Pine600
@@ -546,14 +546,11 @@ fn account_body(
                         .flex()
                         .items_center()
                         .justify_center()
-                        .child(
-                            Spinner::new(
-                                SharedString::from(format!("switcher-sync-{}", row.account_id)),
-                                SYNC_SPINNER,
-                                theme.color(ColorToken::FgMuted),
-                            )
-                            .ring(theme.color(ColorToken::BorderSoft)),
-                        ),
+                        .child(Spinner::new(
+                            SharedString::from(format!("switcher-sync-{}", row.account_id)),
+                            SYNC_SPINNER,
+                            theme.color(ColorToken::FgMuted),
+                        )),
                 )
             } else {
                 el.child(avatar)
@@ -700,9 +697,9 @@ impl Render for AccountSwitcher {
                     .child(
                         div().flex_none().child(
                             Icon::hidden(if open {
-                                IconName::ChevronUp
+                                IconName::Collapse
                             } else {
-                                IconName::ChevronDown
+                                IconName::Expand
                             })
                             .size(15.0)
                             .color(ColorToken::FgFaint),

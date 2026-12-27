@@ -96,15 +96,15 @@ impl Render for LeaveFamily {
                 "points",
                 vec![
                     (
-                        IconName::Inbox,
+                        IconName::Tray,
                         m::settings_family_leave_point_keep().to_owned(),
                     ),
                     (
-                        IconName::CalendarXmark,
+                        IconName::CalendarCancel,
                         m::settings_family_leave_point_calendar().to_owned(),
                     ),
                     (
-                        IconName::User,
+                        IconName::Profile,
                         m::settings_family_leave_point_unseen(&self.family),
                     ),
                 ],
@@ -123,7 +123,7 @@ impl Render for LeaveFamily {
         .open(true)
         .danger()
         .wide()
-        .icon(IconName::ArrowRightFromBracket)
+        .icon(IconName::SignOut)
         .subtitle(m::settings_member_title_family())
         .cancel_label(m::settings_family_leave_stay())
         .busy(self.busy)
@@ -225,15 +225,15 @@ impl Render for RemoveMember {
                 "points",
                 vec![
                     (
-                        IconName::Inbox,
+                        IconName::Tray,
                         m::settings_family_remove_point_free(&self.email),
                     ),
                     (
-                        IconName::CalendarXmark,
+                        IconName::CalendarCancel,
                         m::settings_family_remove_point_calendar().to_owned(),
                     ),
                     (
-                        IconName::UserPlus,
+                        IconName::AddPerson,
                         m::settings_family_remove_point_reinvite().to_owned(),
                     ),
                 ],
@@ -253,7 +253,7 @@ impl Render for RemoveMember {
         .open(true)
         .danger()
         .wide()
-        .icon(IconName::UserMinus)
+        .icon(IconName::RemovePerson)
         .subtitle(m::settings_member_title_family())
         .cancel_label(m::settings_family_remove_keep())
         .busy(self.busy)

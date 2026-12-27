@@ -199,7 +199,7 @@ impl ScheduledView {
             )
             .open(true)
             .danger()
-            .icon(IconName::Clock)
+            .icon(IconName::Snoozed)
             .subtitle(subject)
             .cancel_label(m::mail_scheduled_cancel_keep())
             .busy(self.cancelling)
@@ -275,7 +275,7 @@ impl Render for ScheduledView {
                     queue::empty(
                         "scheduled-empty",
                         searching,
-                        IconName::Clock,
+                        IconName::Snoozed,
                         m::mail_scheduled_empty(),
                         m::mail_scheduled_empty_detail(),
                         m::mail_scheduled_no_matches(),

@@ -101,11 +101,7 @@ fn banner(theme: Theme, tone: ColorToken, text: impl Into<SharedString>) -> gpui
         .text_color(theme.color(tone))
         .font_family(FONT_SANS.name)
         .text_size(px(13.0))
-        .child(glyph(
-            IconName::CircleExclamation,
-            px(14.0),
-            theme.color(tone),
-        ))
+        .child(glyph(IconName::Error, px(14.0), theme.color(tone)))
         .child(div().flex_1().min_w_0().child(text.into()))
 }
 
@@ -130,10 +126,7 @@ impl Compose {
             DraftSaveStatus::Loading => (None, m::mail_compose_opening()),
             DraftSaveStatus::Saving => (None, m::mail_compose_saving()),
             DraftSaveStatus::Saved => (Some(IconName::Check), m::mail_compose_draft_saved()),
-            DraftSaveStatus::Failed => (
-                Some(IconName::CircleExclamation),
-                m::mail_compose_not_saved(),
-            ),
+            DraftSaveStatus::Failed => (Some(IconName::Error), m::mail_compose_not_saved()),
             DraftSaveStatus::Unsaved => (None, m::mail_compose_unsaved()),
             DraftSaveStatus::Idle | DraftSaveStatus::LoadFailed => (None, m::mail_compose_draft()),
         };
@@ -144,7 +137,7 @@ impl Compose {
             _ => text.to_owned(),
         };
         let icon = if att_failed {
-            Some(IconName::CircleExclamation)
+            Some(IconName::Error)
         } else {
             icon
         };
@@ -201,7 +194,7 @@ impl Compose {
                     Button::new("compose-return")
                         .ghost()
                         .size(Size::Sm)
-                        .icon(IconName::ArrowLeft)
+                        .icon(IconName::Back)
                         .label(m::mail_compose_collapse())
                         .theme(theme)
                         .on_click(move |_, window, cx| collapse(window, cx)),
@@ -239,7 +232,7 @@ impl Compose {
                 Button::new("compose-minimize")
                     .ghost()
                     .size(Size::IconSm)
-                    .icon(IconName::Minus)
+                    .icon(IconName::Remove)
                     .tooltip(m::mail_compose_minimize())
                     .theme(theme)
                     .on_click(move |_, window, cx| minimize(window, cx)),
@@ -249,9 +242,9 @@ impl Compose {
                     .ghost()
                     .size(Size::IconSm)
                     .icon(if expanded {
-                        IconName::DownLeftAndUpRightToCenter
+                        IconName::Shrink
                     } else {
-                        IconName::UpRightAndDownLeftFromCenter
+                        IconName::Enlarge
                     })
                     .pressed(expanded)
                     .tooltip(if expanded {
@@ -266,7 +259,7 @@ impl Compose {
                 Button::new("compose-close")
                     .ghost()
                     .size(Size::IconSm)
-                    .icon(IconName::Xmark)
+                    .icon(IconName::Close)
                     .busy(self.closing)
                     .tooltip(m::common_close())
                     .theme(theme)
@@ -375,11 +368,7 @@ impl Compose {
                             .when(gone, |el| el.line_through())
                             .child(format!("<{email}>")),
                     )
-                    .child(glyph(
-                        IconName::ChevronDown,
-                        px(14.0),
-                        c(ColorToken::FgMuted),
-                    ))
+                    .child(glyph(IconName::Expand, px(14.0), c(ColorToken::FgMuted)))
             })
             .content(move |_| menu);
         let choose = self.listen(cx, |c, _, cx| {
@@ -677,7 +666,7 @@ impl Compose {
                     })
                     .ghost()
                     .size(Size::IconSm)
-                    .icon(IconName::Xmark)
+                    .icon(IconName::Close)
                     .tooltip(m::mail_recip_remove_field(text))
                     .theme(theme)
                     .on_click(move |_, window, cx| hide(window, cx))
@@ -701,11 +690,11 @@ impl Compose {
         let c = |t| theme.color(t);
         let summary = self.summary();
         let (icon, tone) = match summary.tone {
-            EncTone::None => (IconName::Envelope, ColorToken::FgMuted),
-            EncTone::Partial => (IconName::Envelope, ColorToken::Warning700),
-            EncTone::Unknown => (IconName::CircleExclamation, ColorToken::Warning700),
-            EncTone::Pending => (IconName::Lock, ColorToken::FgMuted),
-            EncTone::Ok => (IconName::Lock, ColorToken::Success700),
+            EncTone::None => (IconName::Inbox, ColorToken::FgMuted),
+            EncTone::Partial => (IconName::Inbox, ColorToken::Warning700),
+            EncTone::Unknown => (IconName::Error, ColorToken::Warning700),
+            EncTone::Pending => (IconName::Secure, ColorToken::FgMuted),
+            EncTone::Ok => (IconName::Secure, ColorToken::Success700),
         };
         let toggle = self.listen(cx, |c, _, cx| {
             c.enc_open = !c.enc_open;
@@ -925,25 +914,25 @@ impl Compose {
             })
             .entry(
                 MenuItem::new(m::mail_compose_send_now())
-                    .icon(IconName::PaperPlane)
+                    .icon(IconName::Sent)
                     .on_select(move |window, cx| send_now(window, cx)),
             )
             .entry(
                 MenuItem::new(m::mail_compose_schedule())
-                    .icon(IconName::Clock)
+                    .icon(IconName::Snoozed)
                     .on_select(move |window, cx| schedule_menu(window, cx)),
             );
         let menu_button = Button::new("compose-send-options")
             .primary()
             .size(Size::Icon)
-            .icon(IconName::ChevronDown)
+            .icon(IconName::Expand)
             .tooltip(m::mail_compose_send_options())
             .locked(crate::lifecycle::grace::readonly_tip(&self.account_id, cx))
             .disabled(sending);
         let lock = crate::lifecycle::grace::readonly_tip(&self.account_id, cx);
         let main = Button::new("compose-send")
             .primary()
-            .icon(IconName::PaperPlane)
+            .icon(IconName::Sent)
             .label(m::mail_compose_send())
             .shortcut("⌘↵")
             .locked(lock.clone())
@@ -973,7 +962,7 @@ impl Compose {
             .child(
                 Button::new("compose-schedule")
                     .variant(Variant::Neutral)
-                    .icon(IconName::Clock)
+                    .icon(IconName::Snoozed)
                     .label(m::mail_compose_schedule())
                     .locked(lock)
                     .disabled(sending)
@@ -984,7 +973,7 @@ impl Compose {
             .child(
                 Button::new("compose-discard")
                     .variant(Variant::GhostDanger)
-                    .icon(IconName::TrashCan)
+                    .icon(IconName::Trash)
                     .label(m::mail_compose_discard_draft())
                     .theme(theme)
                     .on_click(move |_, window, cx| discard(window, cx)),
@@ -1064,7 +1053,7 @@ impl Compose {
                 Button::new("compose-attach")
                     .ghost()
                     .size(Size::IconSm)
-                    .icon(IconName::Paperclip)
+                    .icon(IconName::Attach)
                     .tooltip(m::mail_compose_attach_files())
                     .accessibility_label(m::mail_compose_attach_files())
                     .theme(theme)
@@ -1124,7 +1113,7 @@ impl Compose {
             )
             .open(true)
             .danger()
-            .icon(IconName::TrashCan)
+            .icon(IconName::Trash)
             .subtitle(self.title_line(cx))
             .child(
                 div()
@@ -1272,7 +1261,7 @@ impl Compose {
                             Button::new("reply-pane")
                                 .ghost()
                                 .size(Size::IconSm)
-                                .icon(IconName::Sidebar)
+                                .icon(IconName::Panel)
                                 .pressed(pane)
                                 .tooltip(if pane {
                                     m::mail_compose_hide_conversation()
@@ -1288,9 +1277,9 @@ impl Compose {
                             .ghost()
                             .size(Size::IconSm)
                             .icon(if expanded {
-                                IconName::DownLeftAndUpRightToCenter
+                                IconName::Shrink
                             } else {
-                                IconName::UpRightAndDownLeftFromCenter
+                                IconName::Enlarge
                             })
                             .pressed(expanded)
                             .tooltip(if expanded {
@@ -1313,7 +1302,7 @@ impl Compose {
                 Button::new("reply-close")
                     .ghost()
                     .size(Size::IconSm)
-                    .icon(IconName::Xmark)
+                    .icon(IconName::Close)
                     .busy(self.closing)
                     .disabled(self.sending)
                     .tooltip(m::common_close())
@@ -1357,7 +1346,7 @@ impl Compose {
                 .child(div().flex_1().min_w_0().child(text))
         };
         if let Some(line) = presence {
-            notes.push(note(IconName::Users, line, false).into_any_element());
+            notes.push(note(IconName::Team, line, false).into_any_element());
         }
         if let Some(reply) = self.reply.as_ref().filter(|r| !r.notice.is_empty()) {
             let list = reply
@@ -1383,7 +1372,7 @@ impl Compose {
             };
             let instead = self.listen(cx, |c, _, cx| c.reply_to_sender(cx));
             notes.push(
-                note(IconName::CircleExclamation, text, offsite)
+                note(IconName::Error, text, offsite)
                     .child(
                         Button::new("reply-to-sender")
                             .variant(Variant::Neutral)
@@ -1420,7 +1409,7 @@ impl Compose {
                             Button::new("reply-quote-toggle")
                                 .variant(Variant::Neutral)
                                 .size(Size::IconSm)
-                                .icon(IconName::Ellipsis)
+                                .icon(IconName::More)
                                 .pressed(shown)
                                 .expanded(shown)
                                 .tooltip(match (forward, shown) {
@@ -1447,7 +1436,7 @@ impl Compose {
                             Button::new("reply-quote-remove")
                                 .ghost()
                                 .size(Size::IconSm)
-                                .icon(IconName::Xmark)
+                                .icon(IconName::Close)
                                 .tooltip(m::mail_compose_remove_quoted())
                                 .theme(theme)
                                 .on_click(move |_, window, cx| remove(window, cx)),
@@ -1484,7 +1473,7 @@ impl Compose {
         let main = Button::new("reply-send")
             .primary()
             .size(Size::Sm)
-            .icon(IconName::PaperPlane)
+            .icon(IconName::Sent)
             .label(m::mail_compose_send())
             .shortcut("⌘↵")
             .locked(lock.clone())
@@ -1515,18 +1504,18 @@ impl Compose {
                 })
                 .entry(
                     MenuItem::new(m::mail_compose_send())
-                        .icon(IconName::PaperPlane)
+                        .icon(IconName::Sent)
                         .on_select(move |window, cx| send_menu(window, cx)),
                 )
                 .entry(
                     MenuItem::new(m::mail_compose_send_archive())
-                        .icon(IconName::BoxArchive)
+                        .icon(IconName::Archive)
                         .on_select(move |window, cx| archive(window, cx)),
                 );
             let chevron = Button::new("reply-send-options")
                 .primary()
                 .size(Size::IconSm)
-                .icon(IconName::ChevronDown)
+                .icon(IconName::Expand)
                 .tooltip(m::mail_compose_send_options())
                 .locked(lock)
                 .disabled(sending);
@@ -1551,7 +1540,7 @@ impl Compose {
                 Button::new("reply-discard")
                     .variant(Variant::GhostDanger)
                     .size(Size::Sm)
-                    .icon(IconName::TrashCan)
+                    .icon(IconName::Trash)
                     .label(m::mail_compose_discard_draft())
                     .theme(theme)
                     .on_click(move |_, window, cx| discard(window, cx)),
@@ -1653,7 +1642,7 @@ impl Compose {
                 Button::new("reply-attach")
                     .ghost()
                     .size(Size::IconSm)
-                    .icon(IconName::Paperclip)
+                    .icon(IconName::Attach)
                     .tooltip(m::mail_compose_attach_files())
                     .accessibility_label(m::mail_compose_attach_files())
                     .theme(theme)
@@ -1792,7 +1781,7 @@ impl Compose {
             .px(px(12.0))
             .cursor_pointer()
             .on_click(move |_, window, cx| open(window, cx))
-            .child(glyph(IconName::PenLine, px(15.0), c(ColorToken::FgMuted)))
+            .child(glyph(IconName::Compose, px(15.0), c(ColorToken::FgMuted)))
             .child(
                 div()
                     .flex_1()
@@ -1816,11 +1805,7 @@ impl Compose {
                         .font_family(FONT_SANS.name)
                         .text_size(px(12.0))
                         .text_color(c(ColorToken::Danger700))
-                        .child(glyph(
-                            IconName::CircleExclamation,
-                            px(13.0),
-                            c(ColorToken::Danger700),
-                        ))
+                        .child(glyph(IconName::Error, px(13.0), c(ColorToken::Danger700)))
                         .child(flag),
                 )
             })
@@ -1828,7 +1813,7 @@ impl Compose {
                 Button::new("compose-dock-open")
                     .ghost()
                     .size(Size::IconXs)
-                    .icon(IconName::ChevronUp)
+                    .icon(IconName::Collapse)
                     .tooltip(m::mail_compose_open())
                     .theme(theme)
                     .on_click(move |_, window, cx| {
@@ -1840,7 +1825,7 @@ impl Compose {
                 Button::new("compose-dock-close")
                     .ghost()
                     .size(Size::IconXs)
-                    .icon(IconName::Xmark)
+                    .icon(IconName::Close)
                     .busy(self.closing)
                     .tooltip(m::common_close())
                     .theme(theme)

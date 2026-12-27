@@ -170,13 +170,13 @@ impl ChoiceGallery {
         ];
         let layouts = vec![
             SegmentOption::new("list", "List")
-                .icon(IconName::ListUl)
+                .icon(IconName::List)
                 .hide_label(),
             SegmentOption::new("calendar", "Calendar")
                 .icon(IconName::CalendarDays)
                 .hide_label(),
             SegmentOption::new("inbox", "Inbox")
-                .icon(IconName::Inbox)
+                .icon(IconName::Tray)
                 .hide_label(),
         ];
         let rsvp = |value: &'static str, label: &'static str| {
@@ -585,17 +585,17 @@ impl ChoiceGallery {
     fn tiles(&self, theme: &Theme, this: &WeakEntity<Self>) -> AnyElement {
         let plans = vec![
             Tile::new("personal", "Personal")
-                .icon(IconName::User)
+                .icon(IconName::Profile)
                 .description("One person, every address on your own domain."),
             Tile::new("household", "Household")
-                .icon(IconName::UserGroup)
+                .icon(IconName::People)
                 .badge("Popular")
                 .description("Up to six people sharing a domain."),
             Tile::new("team", "Team")
-                .icon(IconName::Users)
+                .icon(IconName::Team)
                 .description("Seats, shared addresses and admin controls."),
             Tile::new("archive", "Archive only")
-                .icon(IconName::Lock)
+                .icon(IconName::Secure)
                 .description("Keep old mail readable without receiving new mail.")
                 .disabled(true),
         ];

@@ -299,7 +299,7 @@ impl Detail {
                 });
             out.push(Self::alert(
                 "address-suspended",
-                IconName::CircleExclamation,
+                IconName::Error,
                 m::settings_address_suspended_title(),
                 m::settings_address_suspended_body(&row.domain),
                 action,
@@ -325,7 +325,7 @@ impl Detail {
                 });
             out.push(Self::alert(
                 "address-rotate",
-                IconName::Key,
+                IconName::Passkey,
                 m::settings_address_rotate_title(),
                 m::settings_address_rotate_body().to_owned(),
                 action,
@@ -353,7 +353,7 @@ impl Detail {
                     .unwrap_or_else(|| m::settings_address_another_member_lower().to_owned());
                 m::settings_address_belongs_to(name)
             };
-            return SettingsNote::new("address-not-mine", IconName::CircleInfo)
+            return SettingsNote::new("address-not-mine", IconName::Info)
                 .theme(theme)
                 .child(Text::new("note".into(), note.into()))
                 .into_any_element();
@@ -434,7 +434,7 @@ impl Detail {
                 Button::new("address-make-primary")
                     .tonal()
                     .size(Size::Sm)
-                    .icon(IconName::Star)
+                    .icon(IconName::Starred)
                     .label(m::settings_address_make_primary())
                     .disabled(!row.can_promote || self.promoting)
                     .theme(theme)
@@ -475,7 +475,7 @@ impl Detail {
                 Button::new("address-change-people")
                     .tonal()
                     .size(Size::Sm)
-                    .icon(IconName::Users)
+                    .icon(IconName::Team)
                     .label(m::settings_address_change_people())
                     .theme(theme)
                     .on_click(move |_, window, cx| {
@@ -575,7 +575,7 @@ impl Detail {
                 .theme(theme)
                 .children(people)
                 .child(
-                    SettingsNote::new("address-people-note", IconName::CircleInfo)
+                    SettingsNote::new("address-people-note", IconName::Info)
                         .theme(theme)
                         .child(Text::new(
                             "note".into(),
@@ -615,7 +615,7 @@ impl Detail {
                             Button::new("address-remove-button")
                                 .variant(Variant::Danger)
                                 .size(Size::Sm)
-                                .icon(IconName::TrashCan)
+                                .icon(IconName::Trash)
                                 .label(m::settings_address_remove())
                                 .theme(theme)
                                 .on_click(move |_, _, cx| {
@@ -653,7 +653,7 @@ impl Detail {
             )
             .open(true)
             .danger()
-            .icon(IconName::TrashCan)
+            .icon(IconName::Trash)
             .subtitle(row.email.clone())
             .busy(self.removal_busy)
             .error(self.removal_error.clone())
@@ -744,7 +744,7 @@ impl Render for Detail {
             .children(people)
             .when(!own_domain, |el| {
                 el.child(
-                    SettingsNote::new("address-own-domain-only", IconName::CircleInfo)
+                    SettingsNote::new("address-own-domain-only", IconName::Info)
                         .theme(theme)
                         .child(Text::new(
                             "note".into(),

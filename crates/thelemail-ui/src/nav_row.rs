@@ -9,7 +9,7 @@ use gpui_kit::{
     Window, div, relative,
 };
 
-use crate::icons::{Gesture, IconName, StateIcon, Tint};
+use crate::icons::Art;
 use crate::motion::{EASE, FAST, Spec, ease_color};
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_XS};
@@ -76,9 +76,7 @@ pub fn row_look(active: bool, hovered: bool, unread: bool) -> RowLook {
 #[derive(IntoElement)]
 pub struct NavRow {
     id: ElementId,
-    icon: IconName,
-    active_icon: Option<IconName>,
-    gesture: Option<Gesture>,
+    icon: Art,
     label: SharedString,
     count: Option<u64>,
     accessibility_label: Option<SharedString>,
@@ -91,12 +89,14 @@ pub struct NavRow {
 }
 
 impl NavRow {
-    pub fn new(id: impl Into<ElementId>, icon: IconName, label: impl Into<SharedString>) -> Self {
+    pub fn new(
+        id: impl Into<ElementId>,
+        icon: impl Into<Art>,
+        label: impl Into<SharedString>,
+    ) -> Self {
         Self {
             id: id.into(),
-            icon,
-            active_icon: None,
-            gesture: None,
+            icon: icon.into(),
             label: label.into(),
             count: None,
             accessibility_label: None,
@@ -107,16 +107,6 @@ impl NavRow {
             on_click: None,
             theme: None,
         }
-    }
-
-    pub fn active_icon(mut self, icon: IconName) -> Self {
-        self.active_icon = Some(icon);
-        self
-    }
-
-    pub fn gesture(mut self, gesture: Gesture) -> Self {
-        self.gesture = Some(gesture);
-        self
     }
 
     pub fn count(mut self, count: Option<u64>) -> Self {
@@ -197,16 +187,12 @@ impl RenderOnce for NavRow {
             cx,
         );
         let keyboard = focus.is_focused(window) && window.last_input_was_keyboard();
-        let mut icon = StateIcon::new(self.child_id("icon"), self.icon)
-            .active(self.active)
-            .size(ICON)
-            .color(Tint::Token(look.icon));
-        if let Some(active_icon) = self.active_icon {
-            icon = icon.active_icon(active_icon);
-        }
-        if let Some(gesture) = self.gesture {
-            icon = icon.gesture(gesture);
-        }
+        let icon = self.icon.show(
+            self.child_id("icon"),
+            self.active,
+            ICON,
+            theme.color(look.icon),
+        );
         let count = self.count.map(|count| {
             div()
                 .flex_none()

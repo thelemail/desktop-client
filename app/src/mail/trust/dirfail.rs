@@ -135,7 +135,7 @@ impl RenderOnce for DirectoryFailDialog {
             .line_height(relative(1.5))
             .child(
                 div().flex_none().mt(px(2.0)).child(
-                    Icon::hidden(IconName::Lock)
+                    Icon::hidden(IconName::Secure)
                         .size(14.0)
                         .color(c(ColorToken::Pine700)),
                 ),
@@ -182,9 +182,9 @@ impl RenderOnce for DirectoryFailDialog {
                 id: self.key("tech-toggle"),
                 label: m::mail_dirfail_show_details(),
                 icon: if tech_open {
-                    IconName::ChevronDown
+                    IconName::Expand
                 } else {
-                    IconName::ChevronRight
+                    IconName::Next
                 },
                 trailing: false,
                 open: tech_open,
@@ -200,9 +200,9 @@ impl RenderOnce for DirectoryFailDialog {
                 id: self.key("what-toggle"),
                 label: m::mail_dirfail_what_is_this(),
                 icon: if what_open {
-                    IconName::ChevronUp
+                    IconName::Collapse
                 } else {
-                    IconName::ChevronDown
+                    IconName::Expand
                 },
                 trailing: false,
                 open: what_open,
@@ -262,7 +262,7 @@ impl RenderOnce for DirectoryFailDialog {
             .close_button(false)
             .size(DialogSize::Wide)
             .tone(Tone::Danger)
-            .icon(IconName::ShieldExclamation)
+            .icon(IconName::Spam)
             .eyebrow(m::mail_dirfail_eyebrow())
             .title(m::mail_dirfail_title())
             .theme(theme)
@@ -276,7 +276,7 @@ impl RenderOnce for DirectoryFailDialog {
             .footer(
                 Button::new(self.key("retry"))
                     .tonal()
-                    .icon(IconName::ArrowsRotate)
+                    .icon(IconName::Sync)
                     .label(m::common_retry())
                     .tooltip(m::mail_dirfail_retry_title())
                     .theme(theme)
@@ -285,7 +285,7 @@ impl RenderOnce for DirectoryFailDialog {
             .footer(
                 Button::new(self.key("edit"))
                     .primary()
-                    .icon(IconName::Pencil)
+                    .icon(IconName::Edit)
                     .label(m::mail_dirfail_edit_recipient())
                     .theme(theme)
                     .on_click(move |_, window, cx| fire(&edit, window, cx)),

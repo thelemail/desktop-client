@@ -657,12 +657,8 @@ impl RenderOnce for UpgradeNudge {
                     ),
             )
             .child(
-                glyph(
-                    IconName::ArrowRight,
-                    px(16.0),
-                    theme.color(ColorToken::FgFaint),
-                )
-                .group_hover(group, move |style| style.text_color(arrow)),
+                glyph(IconName::Right, px(16.0), theme.color(ColorToken::FgFaint))
+                    .group_hover(group, move |style| style.text_color(arrow)),
             )
     }
 }

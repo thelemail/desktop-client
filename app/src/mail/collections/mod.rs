@@ -752,7 +752,7 @@ impl CollectionsPane {
                     Button::new(SharedString::from(format!("{key}-more-btn")))
                         .ghost()
                         .size(Size::IconXs)
-                        .icon(IconName::Ellipsis)
+                        .icon(IconName::More)
                         .tab_index(-1)
                         .expanded(open)
                         .accessibility_label(m::mail_sidebar_actions(&path))
@@ -954,7 +954,7 @@ impl CollectionsPane {
                     .aria_expanded(open)
                     .on_click(cx.listener(move |this, _, _, cx| this.toggle_section(sec, cx)))
                     .child(
-                        Icon::hidden(IconName::ChevronRight)
+                        Icon::hidden(IconName::Next)
                             .size(12.0)
                             .color(ColorToken::FgFaint)
                             .pose(Transformation::rotate(radians(

@@ -345,15 +345,15 @@ impl ForwardingCeremony {
                     m::settings_forwarding_point_plain_readable().to_owned(),
                 ),
                 (
-                    IconName::Inbox,
+                    IconName::Tray,
                     m::settings_forwarding_point_after_confirm().to_owned(),
                 ),
                 (
-                    IconName::LockKeyhole,
+                    IconName::Secure,
                     m::settings_forwarding_point_plain_no_send(email),
                 ),
                 (
-                    IconName::PaperPlane,
+                    IconName::Sent,
                     m::settings_forwarding_point_plain_limits().to_owned(),
                 ),
             ]
@@ -364,15 +364,15 @@ impl ForwardingCeremony {
                     m::settings_forwarding_point_key_readable().to_owned(),
                 ),
                 (
-                    IconName::Inbox,
+                    IconName::Tray,
                     m::settings_forwarding_point_after_confirm().to_owned(),
                 ),
                 (
-                    IconName::LockKeyhole,
+                    IconName::Secure,
                     m::settings_forwarding_point_key_no_send(email),
                 ),
                 (
-                    IconName::PaperPlane,
+                    IconName::Sent,
                     m::settings_forwarding_point_key_limits(email),
                 ),
             ]
@@ -439,7 +439,7 @@ impl Render for ForwardingCeremony {
         let close = cx.weak_entity();
         let dialog = shell(
             "forwarding-ceremony",
-            IconName::Share,
+            IconName::Forward,
             m::settings_forwarding_title(),
             title,
             steps,

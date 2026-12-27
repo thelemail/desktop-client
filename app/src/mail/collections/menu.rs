@@ -88,7 +88,7 @@ impl CollectionsPane {
                 } else {
                     m::mail_view_only_label()
                 })
-                .icon(IconName::FolderArrowDown)
+                .icon(IconName::FolderMove)
                 .on_select(move |_, cx| {
                     weak.update(cx, |this, cx| this.open(&open, true, cx)).ok();
                 })
@@ -102,11 +102,11 @@ impl CollectionsPane {
         if has_kids {
             let ids = self.subtree_parents(&entry.node.id, model, cx);
             for (open, label, icon) in [
-                (true, m::mail_sidebar_expand_all(), IconName::ListTree),
+                (true, m::mail_sidebar_expand_all(), IconName::Tree),
                 (
                     false,
                     m::mail_sidebar_collapse_all(),
-                    IconName::ListDropdown,
+                    IconName::ListCollapse,
                 ),
             ] {
                 let ids = ids.clone();
@@ -132,7 +132,7 @@ impl CollectionsPane {
         let shell = self.shell.clone();
         out.push(
             MenuItem::new(m::mail_collection_manage())
-                .icon(IconName::Sliders)
+                .icon(IconName::Settings)
                 .on_select(move |_, cx| {
                     shell
                         .update(cx, |shell, cx| {

@@ -381,7 +381,7 @@ impl RecipientInput {
             div()
                 .pl(px(3.0))
                 .child(glyph(
-                    IconName::CircleExclamation,
+                    IconName::Error,
                     px(BAD),
                     theme.color(ColorToken::Danger700),
                 ))
@@ -390,12 +390,12 @@ impl RecipientInput {
         let lock = token.valid.then_some(token.lock).flatten().map(|lock| {
             let (icon, tone, label) = match lock {
                 RecipientLock::Encrypted => (
-                    IconName::Lock,
+                    IconName::Secure,
                     ColorToken::Success700,
                     m::mail_recip_encrypted(),
                 ),
                 RecipientLock::Cleartext => (
-                    IconName::LockOpen,
+                    IconName::Unlock,
                     ColorToken::Warning700,
                     m::mail_recip_cleartext(),
                 ),

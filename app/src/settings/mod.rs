@@ -622,7 +622,7 @@ impl Settings {
             Button::new("settings-back")
                 .variant(Variant::Ghost)
                 .size(Size::Sm)
-                .icon(IconName::ArrowLeft)
+                .icon(IconName::Back)
                 .accessibility_label(m::settings_nav_back_to_inbox())
                 .when(!narrow, |b| {
                     b.label(m::settings_nav_back_to_inbox()).block()
@@ -783,7 +783,7 @@ impl Settings {
                 let this = cx.weak_entity();
                 row.text_color(theme.color(ColorToken::Danger700))
                     .child(
-                        Icon::hidden(IconName::CircleExclamation)
+                        Icon::hidden(IconName::Error)
                             .size(STATUS_ICON)
                             .color(theme.color(ColorToken::Danger700)),
                     )

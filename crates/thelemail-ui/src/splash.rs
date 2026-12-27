@@ -6,7 +6,7 @@ use gpui_kit::{
 
 use crate::brand::Mark;
 use crate::load_state::indicator;
-use crate::spinner::{STATUS_PERIOD, Spinner};
+use crate::spinner::Spinner;
 use crate::state::INDICATOR_MIN;
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_SANS};
@@ -70,8 +70,6 @@ impl RenderOnce for Splash {
                 SPINNER,
                 theme.color(ColorToken::Pine600),
             )
-            .ring(theme.color(ColorToken::Pine100))
-            .period(STATUS_PERIOD)
             .into_any_element()
         } else {
             div().flex_none().size(px(SPINNER)).into_any_element()

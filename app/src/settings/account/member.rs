@@ -320,7 +320,7 @@ impl AddMember {
             let remain = left.unwrap_or(0) - 1;
             callout(
                 "seats",
-                IconName::Users,
+                IconName::Team,
                 true,
                 m::settings_ceremony_member_seat_uses_family(
                     total.map(|t| t.to_string()).unwrap_or_default(),
@@ -469,7 +469,7 @@ impl AddMember {
                 .into_any_element(),
         };
         done_screen(
-            IconName::UserCheck,
+            IconName::ConfirmPerson,
             m::settings_ceremony_member_done_title(),
             m::settings_ceremony_member_done_desc(&sent.address),
             theme,
@@ -516,9 +516,9 @@ impl AddMember {
         ))
         .child(reminder(
             Some(if sent.delivered_to.is_some() {
-                IconName::EnvelopeCircleCheck
+                IconName::MailCheck
             } else {
-                IconName::PaperPlane
+                IconName::Sent
             }),
             delivered,
             theme,
@@ -556,9 +556,9 @@ impl Render for AddMember {
         let dialog = shell(
             "member-ceremony",
             if self.business {
-                IconName::Building
+                IconName::Company
             } else {
-                IconName::UserPlus
+                IconName::AddPerson
             },
             if self.business {
                 m::settings_ceremony_member_eyebrow_org()
@@ -608,7 +608,7 @@ impl Render for AddMember {
                 Button::new("member-submit")
                     .primary()
                     .label(m::settings_ceremony_member_submit())
-                    .trailing(IconName::ArrowRight)
+                    .trailing(IconName::Right)
                     .busy(self.submitting)
                     .busy_label(m::settings_ceremony_member_creating())
                     .disabled(!ready && !self.submitting)

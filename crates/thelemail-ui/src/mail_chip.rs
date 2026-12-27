@@ -297,7 +297,7 @@ impl RenderOnce for CountPill {
             .role(Role::Group)
             .aria_label(self.described)
             .child(
-                Icon::hidden(IconName::Messages)
+                Icon::hidden(IconName::Thread)
                     .size(GLYPH)
                     .color(theme.color(glyph)),
             )

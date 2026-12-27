@@ -185,7 +185,7 @@ pub(super) fn consent_dialog(
             m::mail_spam_consent_confirm(),
         )
         .open(true)
-        .icon(IconName::ShieldCheck)
+        .icon(IconName::Privacy)
         .cancel_label(m::mail_spam_consent_decline())
         .busy(consent.busy)
         .error(consent.error.clone())

@@ -87,7 +87,7 @@ fn render(title: String, detail: String, free: bool, slot: u8, theme: Theme) -> 
             Button::new("lc-grace-restore")
                 .primary()
                 .size(Size::Sm)
-                .icon(IconName::RotateLeft)
+                .icon(IconName::Undo)
                 .label(m::lc_grace_restore())
                 .theme(theme)
                 .on_click(move |_, _, cx| super::go(slot, LifecyclePage::Restore, cx)),
@@ -96,7 +96,7 @@ fn render(title: String, detail: String, free: bool, slot: u8, theme: Theme) -> 
             alert.action(
                 small(
                     "lc-grace-free",
-                    IconName::CircleArrowDown,
+                    IconName::GoDown,
                     m::lc_grace_move_to_free(),
                 )
                 .on_click(move |_, _, cx| super::go(slot, LifecyclePage::Downgrade, cx)),

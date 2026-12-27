@@ -85,7 +85,7 @@ pub fn card(
         State::Set => card
             .child(
                 SettingsRow::new("recovery-set")
-                    .icon(IconName::ShieldCheck)
+                    .icon(IconName::Privacy)
                     .title_content(
                         div()
                             .flex()
@@ -103,7 +103,7 @@ pub fn card(
                             .variant(Variant::Neutral)
                             .size(Size::Sm)
                             .label(m::settings_security_recovery_regenerate())
-                            .trailing(IconName::ArrowRight)
+                            .trailing(IconName::Right)
                             .theme(theme)
                             .on_click(move |_, window, cx| launch(window, cx)),
                     )
@@ -113,7 +113,7 @@ pub fn card(
         State::Unset => card
             .child(
                 SettingsRow::new("recovery-unset")
-                    .icon(IconName::LifeRing)
+                    .icon(IconName::Support)
                     .title_content(
                         div()
                             .flex()
@@ -150,7 +150,7 @@ pub fn card(
                         Button::new("recovery-setup")
                             .primary()
                             .size(Size::Sm)
-                            .icon(IconName::Key)
+                            .icon(IconName::Passkey)
                             .label(m::settings_security_recovery_setup())
                             .theme(theme)
                             .on_click(move |_, window, cx| launch(window, cx)),
@@ -488,17 +488,17 @@ impl RecoveryCeremony {
                     .gap(px(8.0))
                     .child(point(
                         "rc-point-offline",
-                        IconName::ShieldCheck,
+                        IconName::Privacy,
                         m::settings_ceremony_recovery_point_offline(),
                     ))
                     .child(point(
                         "rc-point-gone",
-                        IconName::TriangleExclamation,
+                        IconName::Warning,
                         m::settings_ceremony_recovery_point_gone(),
                     ))
                     .child(point(
                         "rc-point-deed",
-                        IconName::Lock,
+                        IconName::Secure,
                         m::settings_ceremony_recovery_point_deed(),
                     )),
             )
@@ -663,7 +663,7 @@ impl RecoveryCeremony {
                     )
                     .child(div().w(px(16.0)).flex_none().when(ok || bad, |el| {
                         el.child(
-                            Icon::hidden(if ok { IconName::Check } else { IconName::Xmark })
+                            Icon::hidden(if ok { IconName::Check } else { IconName::Close })
                                 .size(16.0)
                                 .color(theme.color(if ok {
                                     ColorToken::Success700
@@ -720,7 +720,7 @@ impl RecoveryCeremony {
         let back = |to: Step| {
             let this = this.clone();
             neutral("rc-back", m::common_back())
-                .icon(IconName::ArrowLeft)
+                .icon(IconName::Back)
                 .on_click(move |_, window, cx| {
                     let _ = this.update(cx, |this, cx| this.go(to, window, cx));
                 })
@@ -745,7 +745,7 @@ impl RecoveryCeremony {
                         },
                         self.ack && !self.generating,
                     )
-                    .trailing(IconName::ArrowRight)
+                    .trailing(IconName::Right)
                     .on_click(move |_, window, cx| {
                         let _ = go.update(cx, |this, cx| this.generate(window, cx));
                     })
@@ -761,7 +761,7 @@ impl RecoveryCeremony {
                         m::settings_ceremony_recovery_written_down(),
                         self.revealed,
                     )
-                    .trailing(IconName::ArrowRight)
+                    .trailing(IconName::Right)
                     .on_click(move |_, window, cx| {
                         let _ = go.update(cx, |this, cx| this.go(Step::Confirm, window, cx));
                     })
@@ -810,7 +810,7 @@ impl Render for RecoveryCeremony {
             Step::Phrase => self.phrase(theme, cx),
             Step::Confirm => self.confirm(theme, cx),
             Step::Done => done_screen(
-                IconName::ShieldCheck,
+                IconName::Privacy,
                 m::settings_ceremony_recovery_done_title(),
                 m::settings_ceremony_recovery_done_desc(),
                 theme,
@@ -822,7 +822,7 @@ impl Render for RecoveryCeremony {
                     .gap(px(8.0))
                     .text_color(theme.color(ColorToken::FgMuted))
                     .child(
-                        Icon::hidden(IconName::Lock)
+                        Icon::hidden(IconName::Secure)
                             .size(15.0)
                             .color(theme.color(ColorToken::FgMuted)),
                     )
@@ -838,7 +838,7 @@ impl Render for RecoveryCeremony {
         let close = this.clone();
         let mut dialog = shell(
             "recovery-ceremony",
-            IconName::LifeRing,
+            IconName::Support,
             m::settings_ceremony_recovery_eyebrow(),
             m::settings_ceremony_recovery_title(),
             Some((

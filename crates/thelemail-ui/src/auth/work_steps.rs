@@ -10,7 +10,7 @@ use gpui_kit::{
 use crate::a11y::A11yStateExt as _;
 use crate::icons::{IconName, glyph};
 use crate::motion::{BASE, EASE_OUT, Spec, animate, ease_color, once};
-use crate::spinner::{STATUS_PERIOD, Spinner};
+use crate::spinner::Spinner;
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_SANS, RADIUS_PILL};
 
@@ -132,14 +132,11 @@ impl RenderOnce for WorkSteps {
                     Row::Failed => slot
                         .border(px(SLOT_BORDER))
                         .border_color(theme.color(ColorToken::Danger500)),
-                    Row::Current => slot.child(
-                        Spinner::new(
-                            self.child_id(format!("spin-{i}")),
-                            SPINNER,
-                            theme.color(ColorToken::Primary).opacity(0.85),
-                        )
-                        .period(STATUS_PERIOD),
-                    ),
+                    Row::Current => slot.child(Spinner::new(
+                        self.child_id(format!("spin-{i}")),
+                        SPINNER,
+                        theme.color(ColorToken::Primary).opacity(0.85),
+                    )),
                     Row::Done => {
                         let shown = once(
                             self.child_id(format!("tick-{i}")),

@@ -143,7 +143,7 @@ pub(crate) fn warn_line(id: impl Into<SharedString>, line: String, theme: Theme)
         .bg(theme.color(ColorToken::Warning100))
         .child(
             div().flex_none().pt(px(2.0)).child(
-                Icon::hidden(IconName::CircleExclamation)
+                Icon::hidden(IconName::Error)
                     .size(13.0)
                     .color(theme.color(ColorToken::Warning700)),
             ),
@@ -338,7 +338,7 @@ impl Domains {
             } else {
                 m::settings_domains_continue_setup()
             })
-            .when(!live, |b| b.trailing(IconName::ArrowRight))
+            .when(!live, |b| b.trailing(IconName::Right))
             .theme(theme)
             .on_click(move |_, _, cx| open(SettingsSection::Domain(id.clone()), cx));
         let menu = manage.then(|| {
@@ -351,7 +351,7 @@ impl Domains {
                 .theme(theme)
                 .entries(vec![
                     MenuItem::new(m::settings_domains_remove())
-                        .icon(IconName::TrashCan)
+                        .icon(IconName::Trash)
                         .danger()
                         .on_select(move |window, cx| {
                             let target = target.clone();
@@ -365,7 +365,7 @@ impl Domains {
                         .track_focus(&focus)
                         .variant(Variant::Ghost)
                         .size(Size::IconSm)
-                        .icon(IconName::EllipsisVertical)
+                        .icon(IconName::MoreVertical)
                         .accessibility_label(m::settings_domains_actions_aria())
                         .expanded(open)
                         .theme(theme)
@@ -459,7 +459,7 @@ impl Domains {
             .into_any_element(),
             true => Button::new("domains-add")
                 .primary()
-                .icon(IconName::Plus)
+                .icon(IconName::Add)
                 .label(m::settings_domains_add())
                 .theme(theme)
                 .on_click(move |_, _, cx| open(SettingsSection::NewDomain, cx))
@@ -490,7 +490,7 @@ impl Render for Domains {
         let body = match (&list, list.data()) {
             (_, Some(data)) if data.domains.is_empty() => {
                 EmptyState::new("domains-empty", m::settings_domains_empty())
-                    .icon(IconName::Globe)
+                    .icon(IconName::Domain)
                     .compact()
                     .theme(theme)
                     .into_any_element()

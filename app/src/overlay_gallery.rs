@@ -320,7 +320,7 @@ impl OverlayGallery {
             .child(
                 Button::new("open-confirm-delete")
                     .variant(Variant::GhostDanger)
-                    .icon(IconName::TrashCan)
+                    .icon(IconName::Trash)
                     .label("Delete folder")
                     .theme(*theme)
                     .on_click(click(this, |this, _, cx| {
@@ -350,7 +350,7 @@ impl OverlayGallery {
             )
             .child(
                 Button::new("open-link-edit")
-                    .icon(IconName::Pencil)
+                    .icon(IconName::Edit)
                     .label("Edit link")
                     .theme(*theme)
                     .on_click(move |_, window, cx| {
@@ -420,17 +420,17 @@ impl OverlayGallery {
         };
         let mut entries: Vec<MenuEntry> = vec![
             MenuItem::new("Mark unread")
-                .icon(IconName::EnvelopeOpen)
+                .icon(IconName::Read)
                 .shortcut("⇧U")
                 .on_select(pick("Mark unread"))
                 .into(),
             MenuItem::new("Snooze")
-                .icon(IconName::Clock)
+                .icon(IconName::Snoozed)
                 .meta("Tomorrow")
                 .on_select(pick("Snooze"))
                 .into(),
             MenuItem::new("Move to")
-                .icon(IconName::FolderArrowDown)
+                .icon(IconName::FolderMove)
                 .submenu(folders)
                 .into(),
             MenuEntry::Separator,
@@ -444,7 +444,7 @@ impl OverlayGallery {
                 .on_select(pick("Print"))
                 .into(),
             MenuItem::new("Create event")
-                .icon(IconName::CalendarPlus)
+                .icon(IconName::CalendarAdd)
                 .disabled(true)
                 .into(),
             MenuEntry::Separator,
@@ -468,13 +468,13 @@ impl OverlayGallery {
         entries.push(MenuEntry::Separator);
         entries.push(
             MenuItem::new("Block sender")
-                .icon(IconName::Ban)
+                .icon(IconName::Block)
                 .on_select(pick("Block sender"))
                 .into(),
         );
         entries.push(
             MenuItem::new("Report")
-                .icon(IconName::ShieldExclamation)
+                .icon(IconName::Spam)
                 .danger()
                 .on_select(pick("Report"))
                 .into(),
@@ -494,7 +494,7 @@ impl OverlayGallery {
                     .trigger(move |open, toggle, focus| {
                         Button::new("gallery-more-trigger")
                             .track_focus(&focus)
-                            .icon(IconName::EllipsisVertical)
+                            .icon(IconName::MoreVertical)
                             .label("More")
                             .expanded(open)
                             .tooltip("More actions")
@@ -509,7 +509,7 @@ impl OverlayGallery {
                     .trigger(move |open, toggle, focus| {
                         Button::new("gallery-snooze-trigger")
                             .track_focus(&focus)
-                            .icon(IconName::Clock)
+                            .icon(IconName::Snoozed)
                             .label("Snooze")
                             .expanded(open)
                             .theme(theme)
@@ -584,20 +584,20 @@ impl OverlayGallery {
             .entries([
                 MenuEntry::label("Folders / Receipts"),
                 MenuItem::new("Add to favourites")
-                    .icon(IconName::Star)
+                    .icon(IconName::Starred)
                     .on_select(pick("Favourite"))
                     .into(),
                 MenuItem::new("New subfolder")
-                    .icon(IconName::FolderPlus)
+                    .icon(IconName::FolderAdd)
                     .on_select(pick("New subfolder"))
                     .into(),
                 MenuItem::new("Expand all")
-                    .icon(IconName::ListTree)
+                    .icon(IconName::Tree)
                     .on_select(pick("Expand all"))
                     .into(),
                 MenuEntry::Separator,
                 MenuItem::new("Rename")
-                    .icon(IconName::Pencil)
+                    .icon(IconName::Edit)
                     .on_select(pick("Rename"))
                     .into(),
                 MenuItem::new("Move up").inset().disabled(true).into(),
@@ -607,13 +607,13 @@ impl OverlayGallery {
                     .into(),
                 MenuEntry::Separator,
                 MenuItem::new("Delete folder")
-                    .icon(IconName::TrashCan)
+                    .icon(IconName::Trash)
                     .danger()
                     .on_select(pick("Delete folder"))
                     .into(),
                 MenuEntry::Separator,
                 MenuItem::new("Manage")
-                    .icon(IconName::Sliders)
+                    .icon(IconName::Settings)
                     .on_select(pick("Manage"))
                     .into(),
             ])
@@ -646,7 +646,7 @@ impl OverlayGallery {
                 Button::new("tip-archive")
                     .ghost()
                     .size(Size::Icon)
-                    .icon(IconName::BoxArchive)
+                    .icon(IconName::Archive)
                     .tooltip("Archive")
                     .shortcut("E")
                     .theme(*theme),
@@ -664,7 +664,7 @@ impl OverlayGallery {
                 Button::new("tip-delete")
                     .ghost()
                     .size(Size::Icon)
-                    .icon(IconName::TrashCan)
+                    .icon(IconName::Trash)
                     .tooltip("Delete")
                     .shortcut("#")
                     .theme(*theme),
@@ -864,11 +864,11 @@ impl OverlayGallery {
             .size(size)
             .tone(tone)
             .icon(match tone {
-                Tone::Danger => IconName::TriangleExclamation,
-                Tone::Warning => IconName::CircleExclamation,
-                Tone::Success => IconName::CircleCheck,
-                Tone::Neutral => IconName::CircleInfo,
-                Tone::Brand => IconName::ShieldCheck,
+                Tone::Danger => IconName::Warning,
+                Tone::Warning => IconName::Error,
+                Tone::Success => IconName::Selected,
+                Tone::Neutral => IconName::Info,
+                Tone::Brand => IconName::Privacy,
             })
             .eyebrow("Security")
             .title("Turn on two-step sign-in")
@@ -942,7 +942,7 @@ impl OverlayGallery {
         )
         .open(self.confirm == Some(Confirm::Delete))
         .danger()
-        .icon(IconName::TrashCan)
+        .icon(IconName::Trash)
         .subtitle("12 conversations move to Trash")
         .busy(self.busy)
         .error(self.error.clone())
@@ -959,7 +959,7 @@ impl OverlayGallery {
         }));
         let send = ConfirmDialog::new("gallery-confirm-send", "Send without a subject?", "Send")
             .open(self.confirm == Some(Confirm::Send))
-            .icon(IconName::PaperPlane)
+            .icon(IconName::Sent)
             .cancel_label("Add subject")
             .theme(theme)
             .on_confirm(act(this, |this, _, cx| {

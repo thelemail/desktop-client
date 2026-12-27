@@ -14,7 +14,7 @@ use crate::a11y::A11yStateExt as _;
 use crate::icons::{IconName, glyph};
 use crate::motion::{BASE, EASE_OUT, MotionHandle, Spec, ease_color};
 use crate::rich::Spans;
-use crate::spinner::{STATUS_PERIOD, Spinner};
+use crate::spinner::Spinner;
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_SANS, RADIUS_LG};
 
@@ -167,15 +167,10 @@ impl RenderOnce for Status {
         };
         let lifted = if cx.reduce_motion() { 0.0 } else { RISE };
         let mark = match self.tone {
-            Tone::Bad => {
-                Some(glyph(IconName::CircleExclamation, px(STATUS_ICON), color).into_any_element())
-            }
-            Tone::Ok => {
-                Some(glyph(IconName::CircleCheck, px(STATUS_ICON), color).into_any_element())
-            }
+            Tone::Bad => Some(glyph(IconName::Error, px(STATUS_ICON), color).into_any_element()),
+            Tone::Ok => Some(glyph(IconName::Selected, px(STATUS_ICON), color).into_any_element()),
             Tone::Busy => Some(
                 Spinner::new(self.child_id("spin"), STATUS_ICON, color.opacity(0.85))
-                    .period(STATUS_PERIOD)
                     .into_any_element(),
             ),
             Tone::Hint => None,
@@ -434,9 +429,9 @@ impl RenderOnce for Note {
             .line_height(relative(line))
             .when(self.kind != NoteKind::Plain, |el| {
                 let icon = if self.kind == NoteKind::Error {
-                    IconName::CircleExclamation
+                    IconName::Error
                 } else {
-                    IconName::CircleCheck
+                    IconName::Selected
                 };
                 el.child(
                     div()
