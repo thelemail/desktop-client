@@ -46,6 +46,7 @@ const ROW_FONT: f32 = 14.0;
 enum Preview {
     Loading,
     Unavailable(SharedString),
+    Unreachable,
     Ready(InvitePreview),
 }
 
@@ -101,17 +102,20 @@ pub fn new(token: String, window: &mut Window, cx: &mut App) -> Entity<InvitePag
     cx.new(|cx| InvitePage::new(token, window, cx))
 }
 
-fn preview_error(err: &ApiError) -> SharedString {
+fn preview_error(err: &ApiError) -> Preview {
     if err.code() == Some(&ErrorCode::InviteNotAcceptable) {
-        return m::auth_invite_no_longer_valid().into();
+        return Preview::Unavailable(m::auth_invite_no_longer_valid().into());
     }
-    err.body()
-        .map(|b| b.message.trim())
-        .filter(|m| !m.is_empty())
-        .map_or_else(
-            || m::auth_invite_no_longer_valid().into(),
-            |m| m.to_owned().into(),
-        )
+    match err {
+        ApiError::Request => Preview::Unavailable(m::auth_invite_no_longer_valid().into()),
+        _ if err
+            .status()
+            .is_some_and(|s| (400..500).contains(&s) && s != 429) =>
+        {
+            Preview::Unavailable(m::auth_invite_unavailable_body().into())
+        }
+        _ => Preview::Unreachable,
+    }
 }
 
 impl InvitePage {
@@ -216,7 +220,7 @@ impl InvitePage {
                         Preview::Ready(preview)
                     }
                     Ok(_) => Preview::Unavailable(m::auth_invite_no_longer_valid().into()),
-                    Err(err) => Preview::Unavailable(preview_error(&err)),
+                    Err(err) => preview_error(&err),
                 };
                 if matches!(&this.preview, Preview::Ready(p) if p.kind == InviteKind::Provision) {
                     this.name.update(cx, |s, cx| s.focus(window, cx));
@@ -627,6 +631,27 @@ impl InvitePage {
                     .on_click(|_, _, cx| {
                         navigator(cx).update(cx, |nav, cx| nav.reset(Route::chooser(), cx));
                     }),
+            )
+            .into_any_element()
+    }
+
+    fn unreachable_card(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
+        AuthStep::new("invite-unreachable", m::mail_send_err_network_title())
+            .gate(Gate::Closed)
+            .lede(m::settings_ceremony_delete_err_network())
+            .theme(theme)
+            .child(
+                Button::new("invite-retry")
+                    .primary()
+                    .size(Size::Lg)
+                    .block()
+                    .label(m::common_retry())
+                    .theme(theme)
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.preview = Preview::Loading;
+                        this._load = Some(this.load(window, cx));
+                        cx.notify();
+                    })),
             )
             .into_any_element()
     }
@@ -1148,6 +1173,7 @@ impl Render for InvitePage {
         let (view, card) = match &self.preview {
             Preview::Loading => ("verifying", self.loading_card(theme)),
             Preview::Unavailable(reason) => ("unavailable", self.unavailable_card(reason, theme)),
+            Preview::Unreachable => ("unreachable", self.unreachable_card(theme, cx)),
             Preview::Ready(preview) => {
                 let preview = preview.clone();
                 match preview.kind {
