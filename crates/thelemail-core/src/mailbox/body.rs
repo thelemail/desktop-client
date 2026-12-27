@@ -69,12 +69,30 @@ async fn render(
     .map_err(|e| BodyError::Failed(e.to_string()))
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Step {
+    Fetching,
+    Retrying,
+    Decrypting,
+}
+
 pub async fn load(
     core: &Arc<Core>,
     account_id: &str,
     message_id: &str,
     options: RenderOptions,
     extra: Arc<InlineParts>,
+) -> Result<Body, BodyError> {
+    load_watched(core, account_id, message_id, options, extra, |_| {}).await
+}
+
+pub async fn load_watched(
+    core: &Arc<Core>,
+    account_id: &str,
+    message_id: &str,
+    options: RenderOptions,
+    extra: Arc<InlineParts>,
+    watch: impl Fn(Step) + Send + Sync,
 ) -> Result<Body, BodyError> {
     let mirrored = {
         let core = core.clone();
@@ -91,12 +109,19 @@ pub async fn load(
     }
     let mut delays = RETRY_DELAYS.iter();
     loop {
-        match reader_body(core, account_id, message_id, in_mirror).await {
+        match reader_body(core, account_id, message_id, in_mirror, || {
+            watch(Step::Decrypting)
+        })
+        .await
+        {
             Ok(mime) => return render(mime, options, extra, false).await,
             Err(fault) => {
                 let err = BodyError::from_fault(fault);
                 match delays.next() {
-                    Some(delay) if err.retryable() => tokio::time::sleep(*delay).await,
+                    Some(delay) if err.retryable() => {
+                        watch(Step::Retrying);
+                        tokio::time::sleep(*delay).await;
+                    }
                     _ => return Err(err),
                 }
             }

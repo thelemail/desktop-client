@@ -14,6 +14,7 @@ use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
+use super::phase::Phase;
 use super::picker::{self, PickerKind};
 use super::{PrintMessage, Reader, actions, snooze, tools};
 use crate::mail::{Forward, Reply, ReplyAll};
@@ -44,6 +45,7 @@ fn reply_buttons(
     cx: &Context<Reader>,
 ) -> Vec<AnyElement> {
     let lock = crate::lifecycle::grace::readonly_tip(&reader.account_id, cx);
+    let ready = reader.phase == Phase::Ready;
     reply_order(reader.reply_default(cx))
         .into_iter()
         .enumerate()
@@ -64,6 +66,7 @@ fn reply_buttons(
                 })
                 .icon(icon)
                 .theme(theme)
+                .disabled(!ready)
                 .locked(lock.clone())
                 .on_click(move |_, window, cx| match kind {
                     ReplyKind::One => window.dispatch_action(Box::new(Reply), cx),
@@ -85,6 +88,7 @@ fn reply_buttons(
 fn forward_button(
     id: &'static str,
     compact: bool,
+    ready: bool,
     lock: Option<String>,
     theme: Theme,
 ) -> AnyElement {
@@ -92,6 +96,7 @@ fn forward_button(
         .variant(Variant::Neutral)
         .icon(IconName::Forward)
         .theme(theme)
+        .disabled(!ready)
         .locked(lock)
         .on_click(|_, window, cx| window.dispatch_action(Box::new(Forward), cx));
     if compact {
@@ -243,6 +248,7 @@ pub fn render(
             .child(forward_button(
                 "reader-bar-forward",
                 compact_replies,
+                reader.phase == Phase::Ready,
                 lock.clone(),
                 theme,
             ))
@@ -481,6 +487,7 @@ pub fn reply_row(reader: &Reader, theme: Theme, cx: &Context<Reader>) -> AnyElem
         .child(forward_button(
             "reader-foot-forward",
             false,
+            reader.phase == Phase::Ready,
             crate::lifecycle::grace::readonly_tip(&reader.account_id, cx),
             theme,
         ))

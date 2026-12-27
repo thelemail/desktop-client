@@ -1,17 +1,19 @@
+use std::cell::Cell;
 use std::rc::Rc;
+use std::time::Duration;
 use thelemail_ui::face::{Face, FaceExt as _, FaceHoverExt as _};
-use thelemail_ui::zoom::px;
+use thelemail_ui::zoom::{px, unzoom};
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Context, Div, ElementId, FontWeight, InteractiveElement, IntoElement,
     ParentElement, Role, SharedString, StatefulInteractiveElement, Styled, Text, Toggled, Window,
-    div, relative,
+    canvas, div, relative,
 };
-use thelemail_core::mailbox::body::BodyError;
+use thelemail_core::mailbox::body::{BodyError, Step};
 use thelemail_core::mailbox::present::{self, LabelEntry};
 use thelemail_core::mailbox::reader::conversation_labels;
-use thelemail_core::mailbox::row::{Party, Recipient, RecipientKind};
+use thelemail_core::mailbox::row::{Direction, Party, Recipient, RecipientKind};
 use thelemail_core::mailbox::thread::{ThreadEntry, ThreadView};
 use thelemail_core::mailbox::{MailFolder, MailRow, SystemFolder};
 use thelemail_core::trust::MessageTrust;
@@ -20,14 +22,14 @@ use thelemail_i18n::m;
 use thelemail_render::{FoldEntry, FoldRow, fold_rows};
 use thelemail_ui::a11y::{KeyRingExt as _, keyed_focus};
 use thelemail_ui::artwork::Artwork;
-use thelemail_ui::badge::Badge;
+use thelemail_ui::badge::{Badge, BadgeStatus};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::empty_state::EmptyState;
 use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName, Morph, MorphIcon, Tint};
 use thelemail_ui::load_state::{LoadState, indicator};
 use thelemail_ui::mail_chip::{LabelChip, LocationChip, collection_color};
-use thelemail_ui::motion::{Moving as _, READER_CONTENT_IN};
+use thelemail_ui::motion::{EASE_OUT, MotionHandle, Moving as _, READER_CONTENT_IN, Spec};
 use thelemail_ui::overlay::{Tip, Tooltipped as _};
 use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::skeleton::{BodyPending, Skeleton};
@@ -39,11 +41,12 @@ use thelemail_ui::tokens::{
     ColorToken, FONT_MONO, FONT_SANS, RADIUS_AVATAR, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT,
 };
 
+use super::phase::{self, Check, Conversation, Letter, Phase, Sender};
 use super::surface::SurfaceKey;
 use super::web_body::PILL_BAND;
 use super::{
-    BodyState, Found, Reader, ThreadState, actions, attachments, blitz_body, find, invite, toolbar,
-    web_body,
+    BodyState, Found, Reader, ThreadState, TrustState, actions, attachments, blitz_body, find,
+    invite, toolbar, web_body,
 };
 use crate::avatars;
 use crate::mail::folders;
@@ -58,12 +61,64 @@ const EXPAND_ROOM: f32 = 120.0;
 const LETTER_AVATAR: f32 = 34.0;
 const OPEN_AVATAR: f32 = 42.0;
 const ROW_AVATAR: f32 = 26.0;
-const TRUST_SLOT: (f32, f32) = (1.0, MARK_HEIGHT);
+const TRUST_SLOT: f32 = 182.0;
 const COMPACT_HEADER: f32 = 470.0;
-const BODY_MIN: f32 = 220.0;
+const STAGE_MIN: f32 = 270.0;
+const STAGE: Spec = Spec::new(Duration::from_millis(200), EASE_OUT);
 const SKELETON_LINES: usize = 12;
 const QUOTE_INSET: f32 = 14.0;
 const ROW_PAD: f32 = 4.0;
+
+pub struct Stage {
+    natural: Rc<Cell<f32>>,
+    height: MotionHandle,
+}
+
+impl Default for Stage {
+    fn default() -> Self {
+        Self {
+            natural: Rc::new(Cell::new(0.0)),
+            height: MotionHandle::at(STAGE_MIN),
+        }
+    }
+}
+
+impl Stage {
+    fn held(&self) -> bool {
+        self.natural.get() > 0.0
+    }
+
+    fn hold(
+        &self,
+        settled: bool,
+        content: AnyElement,
+        window: &mut Window,
+        cx: &App,
+    ) -> impl IntoElement + use<> {
+        let floor = if settled {
+            STAGE_MIN
+        } else {
+            self.natural.get().max(STAGE_MIN)
+        };
+        if !settled || cx.reduce_motion() {
+            self.height.jump(floor);
+        }
+        let height = self.height.sample(floor, STAGE, window, cx).value;
+        let natural = self.natural.clone();
+        div()
+            .min_h(px(height))
+            .child(div().relative().child(content).when(settled, |el| {
+                el.child(
+                    canvas(
+                        move |area, _, _| natural.set(unzoom(area.size.height)),
+                        |_, _, _, _| {},
+                    )
+                    .absolute()
+                    .size_full(),
+                )
+            }))
+    }
+}
 
 fn letter_width(reader: &Reader) -> f32 {
     reader.column_width().min(MEASURE + PAD_X * 2.0) - PAD_X * 2.0
@@ -176,7 +231,6 @@ pub fn render(
         }
         _ => {}
     }
-    let look = READER_CONTENT_IN.sample(eid("reader-in", &key), true, window, cx);
     let bar = toolbar::render(reader, theme, window, cx);
     let finder = find::bar(reader, theme, cx);
     let content = content(reader, theme, window, cx);
@@ -208,7 +262,6 @@ pub fn render(
                                 .px(px(PAD_X))
                                 .pt(px(PAD_TOP))
                                 .pb(px(48.0))
-                                .look(&look)
                                 .child(content),
                         ),
                 )
@@ -402,7 +455,6 @@ fn content(
     };
     let conversation = thread.as_ref().filter(|t| t.entries.len() > 1).cloned();
     let failed = matches!(open.thread, ThreadState::Failed);
-    let pending = matches!(open.thread, ThreadState::Pending);
     let offline = open.offline;
     let mut column = div().flex().flex_col().w_full();
     column = column.child(header(
@@ -444,37 +496,70 @@ fn content(
             ),
         );
     }
-    column = match conversation {
-        Some(view) => column.child(conversation_view(reader, &view, theme, window, cx)),
+    let phase = reader.phase;
+    let stage = match conversation {
+        Some(view) => conversation_view(reader, &view, theme, window, cx),
         None => {
             let entry = thread
                 .as_ref()
                 .and_then(|t| t.entries.iter().find(|e| e.row.id == row.id))
                 .cloned();
-            column
-                .child(letterhead(reader, &row, entry.as_ref(), theme, window, cx))
-                .child(div().mt(px(22.0)).min_h(px(BODY_MIN)).child(body_slot(
-                    reader,
-                    &row.id,
-                    letter_width(reader),
-                    theme,
-                    window,
-                    cx,
-                )))
-                .children(
-                    invite::cards(reader, &row.id, theme, cx)
-                        .map(|cards| div().mt(px(18.0)).child(cards)),
-                )
-                .children(
-                    attachments::list(reader, &row.id, theme, window, cx)
-                        .map(|list| div().mt(px(18.0)).child(list)),
-                )
+            let width = letter_width(reader);
+            let mut letter = div().flex().flex_col().child(letterhead(
+                reader,
+                &row,
+                entry.as_ref(),
+                theme,
+                window,
+                cx,
+            ));
+            if reader.conversation() == Conversation::Pending {
+                letter = letter.when(phase == Phase::Waiting, |el| {
+                    el.child(
+                        div()
+                            .mt(px(22.0))
+                            .child(letter_pending(&row.id, width, theme)),
+                    )
+                });
+            } else {
+                let settled = matches!(phase, Phase::Ready | Phase::Failed);
+                let look =
+                    READER_CONTENT_IN.sample(eid("reader-letter-in", &row.id), settled, window, cx);
+                let body = body_slot(reader, &row.id, width, theme, window, cx);
+                let mut below = div()
+                    .mt(px(22.0))
+                    .when(settled, |el| el.look(&look))
+                    .child(body);
+                if settled {
+                    below = below
+                        .children(
+                            invite::cards(reader, &row.id, theme, cx)
+                                .map(|cards| div().mt(px(18.0)).child(cards)),
+                        )
+                        .children(
+                            attachments::list(reader, &row.id, theme, window, cx)
+                                .map(|list| div().mt(px(18.0)).child(list)),
+                        );
+                }
+                letter = letter.child(below);
+            }
+            letter.into_any_element()
         }
     };
+    let settled = matches!(phase, Phase::Ready | Phase::Failed);
+    let held = reader.stage.held();
+    column = column.child(reader.stage.hold(settled, stage, window, cx));
     if let Some(inline) = reader.inline_reply() {
         column = column.child(inline);
-    } else if present::caps_for(&reader.folder).reply && !pending && !reader.reply_workspace() {
-        column = column.child(toolbar::reply_row(reader, theme, cx));
+    } else if present::caps_for(&reader.folder).reply
+        && phase != Phase::Failed
+        && !reader.reply_workspace()
+    {
+        column = column.child(
+            div()
+                .when(phase == Phase::Opening && !held, |el| el.invisible())
+                .child(toolbar::reply_row(reader, theme, cx)),
+        );
     }
     column.into_any_element()
 }
@@ -903,10 +988,6 @@ fn avatar(
         .into_any_element()
 }
 
-fn trust_slot() -> Div {
-    div().w(px(TRUST_SLOT.0)).h(px(TRUST_SLOT.1)).flex_none()
-}
-
 fn trust_of(reader: &Reader, id: &str) -> Option<Rc<MessageTrust>> {
     reader.open.as_ref()?.trust.get(id)?.shown()
 }
@@ -918,21 +999,85 @@ fn trust_chip(
     theme: Theme,
     cx: &mut Context<Reader>,
 ) -> AnyElement {
+    let compact = header_width < COMPACT_HEADER;
+    let slot = || {
+        div()
+            .flex_none()
+            .flex()
+            .justify_end()
+            .h(px(MARK_HEIGHT))
+            .when(!compact, |el| el.min_w(px(TRUST_SLOT)))
+    };
     let Some(trust) = trust_of(reader, id) else {
-        return trust_slot().into_any_element();
+        let label = match sender_check(reader, id) {
+            Sender::Checking(step) if reader.phase != Phase::Opening => Some((
+                true,
+                match step {
+                    Some(Step::Fetching) => m::mail_reader_fetching(),
+                    Some(Step::Retrying) => m::mail_reader_retrying(),
+                    Some(Step::Decrypting) => m::mail_reader_decrypting(),
+                    None => m::mail_reader_checking_sender(),
+                },
+            )),
+            Sender::Unchecked => Some((false, m::mail_reader_sender_unverified())),
+            _ => None,
+        };
+        return slot()
+            .when_some(label.filter(|_| !compact), |el, (pending, label)| {
+                let key = eid("reader-sender", id);
+                el.child(if pending {
+                    Badge::pending(key, label).theme(theme)
+                } else {
+                    Badge::new(key, label)
+                        .status(BadgeStatus::Warning)
+                        .theme(theme)
+                })
+            })
+            .into_any_element();
     };
     let address = trust.address.clone();
     let this = cx.entity().downgrade();
-    TrustMark::chip(format!("reader-trust-{id}"), trust)
-        .compact(header_width < COMPACT_HEADER)
-        .theme(theme)
-        .on_confirm(move |pending, _, cx| {
-            let address = address.clone();
-            if let Some(reader) = this.upgrade() {
-                reader.update(cx, |r, cx| r.accept_key(address, pending, cx));
-            }
-        })
+    slot()
+        .child(
+            TrustMark::chip(format!("reader-trust-{id}"), trust)
+                .compact(compact)
+                .theme(theme)
+                .on_confirm(move |pending, _, cx| {
+                    let address = address.clone();
+                    if let Some(reader) = this.upgrade() {
+                        reader.update(cx, |r, cx| r.accept_key(address, pending, cx));
+                    }
+                }),
+        )
         .into_any_element()
+}
+
+fn sender_check(reader: &Reader, id: &str) -> Sender {
+    let Some(open) = &reader.open else {
+        return Sender::Silent;
+    };
+    let received = match open.thread() {
+        Some(view) if view.entries.len() > 1 => {
+            view.entries.iter().any(|e| e.row.id == id && !e.me)
+        }
+        _ => open
+            .row
+            .as_ref()
+            .is_some_and(|row| row.direction == Direction::Received),
+    };
+    let letter = match open.bodies.get(id) {
+        None => Letter::Shown,
+        Some(BodyState::Loading(step)) => Letter::Loading(*step),
+        Some(BodyState::Failed(_)) => Letter::Failed,
+        Some(BodyState::Ready(_)) => Letter::Shown,
+    };
+    let check = match open.trust.get(id) {
+        None | Some(TrustState::Wanted(None) | TrustState::Loading(None)) => Check::Pending,
+        Some(TrustState::Absent) => Check::Absent,
+        Some(TrustState::Failed) => Check::Failed,
+        Some(_) => Check::Known,
+    };
+    phase::sender(received, letter, check)
 }
 
 fn letterhead(
@@ -1455,6 +1600,12 @@ fn body_error_text(err: &BodyError) -> SharedString {
     .into()
 }
 
+fn letter_pending(id: &str, width: f32, theme: Theme) -> AnyElement {
+    BodyPending::new(eid("reader-body-skeleton", id), width)
+        .theme(theme)
+        .into_any_element()
+}
+
 fn body_slot(
     reader: &mut Reader,
     id: &str,
@@ -1469,21 +1620,22 @@ fn body_slot(
         .as_ref()
         .and_then(|o| o.bodies.get(id))
         .cloned()
-        .unwrap_or(BodyState::Loading);
-    let pending = matches!(state, BodyState::Loading);
-    let shown = indicator(
+        .unwrap_or(BodyState::Loading(Step::Fetching));
+    let focused = reader.open.as_ref().is_some_and(|o| o.id == id)
+        && reader.conversation() == Conversation::Single;
+    let pending = matches!(state, BodyState::Loading(_));
+    let slow = indicator(
         eid("reader-body-pending", id),
-        pending,
+        pending && !focused,
         id.to_owned(),
         INDICATOR_MIN,
         window,
         cx,
     );
+    let shown = slow || (focused && reader.phase == Phase::Waiting);
     match state {
-        BodyState::Loading if shown => BodyPending::new(eid("reader-body-skeleton", id), width)
-            .theme(theme)
-            .into_any_element(),
-        BodyState::Loading => div().into_any_element(),
+        BodyState::Loading(_) if shown => letter_pending(id, width, theme),
+        BodyState::Loading(_) => div().into_any_element(),
         BodyState::Failed(err) => {
             let retry = (!matches!(err, BodyError::Missing)).then(|| id.to_owned());
             failed_block(
@@ -1624,9 +1776,14 @@ fn surface(
     }
     reader.surface_sync(key, width, theme, window, cx);
     let ready = reader.surface_ready(key).unwrap_or(false);
+    let lead = reader.conversation() == Conversation::Single
+        && reader
+            .open
+            .as_ref()
+            .is_some_and(|open| *key == SurfaceKey::main(&open.id));
     let shown = indicator(
         eid("reader-surface-pending", &key.element_name()),
-        !ready,
+        !ready && !lead,
         key.element_name().to_string(),
         INDICATOR_MIN,
         window,
@@ -1640,11 +1797,14 @@ fn surface(
     div()
         .w_full()
         .child(body)
-        .when(!ready && shown, |el| {
-            el.child(
-                BodyPending::new(eid("reader-surface-skeleton", &key.element_name()), width)
-                    .theme(theme),
-            )
-        })
+        .when(
+            !ready && (shown || (lead && reader.phase == Phase::Waiting)),
+            |el| {
+                el.child(
+                    BodyPending::new(eid("reader-surface-skeleton", &key.element_name()), width)
+                        .theme(theme),
+                )
+            },
+        )
         .into_any_element()
 }

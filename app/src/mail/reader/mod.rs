@@ -5,6 +5,7 @@ mod bodies;
 mod find;
 mod invite;
 mod pdf_view;
+mod phase;
 mod picker;
 mod print;
 mod reply;
@@ -32,7 +33,7 @@ use gpui_kit::{
 use thelemail_core::account::AccountSettings;
 use thelemail_core::account::settings::{Localization, ReplyDefault};
 use thelemail_core::api::ApiError;
-use thelemail_core::mailbox::body::{self, BodyError};
+use thelemail_core::mailbox::body::{self, BodyError, Step};
 use thelemail_core::mailbox::thread::{self, ThreadView};
 use thelemail_core::mailbox::{self, Lookup, MailFolder, MailRow, Verb};
 use thelemail_core::trust::MessageTrust;
@@ -65,6 +66,9 @@ actions!(
     ]
 );
 
+use phase::{Conversation, Letter, Phase};
+use thelemail_ui::load_state::indicator;
+
 const THREAD_SETTLE: Duration = Duration::from_millis(250);
 const TICK: Duration = Duration::from_secs(30);
 
@@ -89,6 +93,7 @@ enum TrustState {
     Loading(Option<Rc<MessageTrust>>),
     Ready(Rc<MessageTrust>),
     Absent,
+    Failed,
 }
 
 impl TrustState {
@@ -96,14 +101,14 @@ impl TrustState {
         match self {
             Self::Wanted(prev) | Self::Loading(prev) => prev.clone(),
             Self::Ready(trust) => Some(trust.clone()),
-            Self::Absent => None,
+            Self::Absent | Self::Failed => None,
         }
     }
 }
 
 #[derive(Debug, Clone)]
 pub enum BodyState {
-    Loading,
+    Loading(Step),
     Ready(body::Body),
     Failed(BodyError),
 }
@@ -209,6 +214,8 @@ pub struct Reader {
     presence: reply::Presence,
     column: Option<f32>,
     neighbours: (Option<String>, Option<String>),
+    phase: Phase,
+    stage: view::Stage,
     _events: Subscription,
     _route: Subscription,
     _theme: Subscription,
@@ -362,6 +369,8 @@ impl Reader {
             presence: reply::Presence::default(),
             column: None,
             neighbours: (None, None),
+            phase: Phase::Opening,
+            stage: view::Stage::default(),
             _events: events,
             _route: route,
             _theme: theme,
@@ -625,7 +634,7 @@ impl Reader {
             open.row = Some(row);
         }
         for state in open.trust.values_mut() {
-            if matches!(state, TrustState::Absent) {
+            if matches!(state, TrustState::Absent | TrustState::Failed) {
                 *state = TrustState::Wanted(None);
             }
         }
@@ -744,6 +753,85 @@ impl Reader {
         );
     }
 
+    fn watch_steps(&self, id: String, cx: &mut Context<Self>) -> async_channel::Sender<Step> {
+        let (tx, rx) = async_channel::unbounded();
+        let opened = self.open.as_ref().map(|open| open.started);
+        cx.spawn(async move |this, cx| {
+            while let Ok(step) = rx.recv().await {
+                let kept = this.update(cx, |this, cx| {
+                    let Some(open) = this
+                        .open
+                        .as_mut()
+                        .filter(|open| Some(open.started) == opened)
+                    else {
+                        return false;
+                    };
+                    if let Some(BodyState::Loading(now)) = open.bodies.get_mut(&id) {
+                        *now = step;
+                        cx.notify();
+                    }
+                    true
+                });
+                if !matches!(kept, Ok(true)) {
+                    break;
+                }
+            }
+        })
+        .detach();
+        tx
+    }
+
+    fn letter(&mut self) -> Letter {
+        let Some(open) = &self.open else {
+            return Letter::Loading(Step::Fetching);
+        };
+        match open.bodies.get(&open.id) {
+            None => Letter::Loading(Step::Fetching),
+            Some(BodyState::Loading(step)) => Letter::Loading(*step),
+            Some(BodyState::Failed(_)) => Letter::Failed,
+            Some(BodyState::Ready(_)) => {
+                if self
+                    .surface_ready(&surface::SurfaceKey::main(&open.id))
+                    .unwrap_or(false)
+                {
+                    Letter::Shown
+                } else {
+                    Letter::Drawing
+                }
+            }
+        }
+    }
+
+    fn conversation(&self) -> Conversation {
+        let Some(open) = &self.open else {
+            return Conversation::Single;
+        };
+        let known = open
+            .row
+            .as_ref()
+            .and_then(|row| row.thread_count)
+            .is_some_and(|count| count > 1);
+        match &open.thread {
+            ThreadState::Ready(view) if view.entries.len() > 1 => Conversation::Ready,
+            ThreadState::Pending if known => Conversation::Pending,
+            _ => Conversation::Single,
+        }
+    }
+
+    fn sync_phase(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let key = self.open.as_ref().map(|o| o.id.clone()).unwrap_or_default();
+        let (letter, conversation) = (self.letter(), self.conversation());
+        let slow = indicator(
+            "reader-phase".into(),
+            !phase::settled(letter, conversation),
+            key,
+            Duration::ZERO,
+            window,
+            cx,
+        );
+        self.phase = phase::phase(letter, conversation, slow);
+    }
+
     fn ensure_bodies(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let wanted = self.visible_bodies();
         let options = self.render_options(cx);
@@ -754,7 +842,12 @@ impl Reader {
             if open.bodies.contains_key(&id) {
                 continue;
             }
-            open.bodies.insert(id.clone(), BodyState::Loading);
+            open.bodies
+                .insert(id.clone(), BodyState::Loading(Step::Fetching));
+            let steps = self.watch_steps(id.clone(), cx);
+            let Some(open) = self.open.as_mut() else {
+                return;
+            };
             let extra = open.inline.get(&id).cloned().unwrap_or_default();
             let used = extra.clone();
             let core = Self::core(cx);
@@ -763,7 +856,12 @@ impl Reader {
             self.request(
                 window,
                 cx,
-                async move { body::load(&core, &account, &target, options, extra).await },
+                async move {
+                    body::load_watched(&core, &account, &target, options, extra, |step| {
+                        let _ = steps.try_send(step);
+                    })
+                    .await
+                },
                 move |this, loaded, window, cx| {
                     let Some(open) = this.open.as_mut() else {
                         return;
@@ -833,7 +931,7 @@ impl Reader {
                         Ok(None) => TrustState::Absent,
                         Err(err) => {
                             tracing::warn!("reader: trust for a message failed: {err}");
-                            TrustState::Absent
+                            TrustState::Failed
                         }
                     };
                     if !matches!(open.trust.get(&id), Some(TrustState::Wanted(_))) {
@@ -1026,6 +1124,7 @@ impl Render for Reader {
         self.ensure_bodies(window, cx);
         self.ensure_attachments(window, cx);
         self.ensure_trust(window, cx);
+        self.sync_phase(window, cx);
         if self.open.as_ref().is_some_and(|o| !o.marked) {
             self.schedule_mark(window, cx);
         }

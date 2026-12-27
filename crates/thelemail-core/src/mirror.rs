@@ -2914,6 +2914,7 @@ pub(crate) async fn reader_body(
     account_id: &str,
     message_id: &str,
     store: bool,
+    fetched: impl FnOnce(),
 ) -> Result<Vec<u8>, ReaderFault> {
     let api = core.api();
     let detail: MessageDetailResponse = api
@@ -2933,6 +2934,7 @@ pub(crate) async fn reader_body(
         .send(account_id, Call::blob(url.to_string()))
         .await
         .map_err(ReaderFault::Api)?;
+    fetched();
     let ks = core.keystore();
     let plain = ks
         .decrypt_bytes(account_id, &resp.body, None)
