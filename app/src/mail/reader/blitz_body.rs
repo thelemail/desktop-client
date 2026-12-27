@@ -490,6 +490,7 @@ pub fn element(
     let Some(view) = reader.blitz(key) else {
         return div().into_any_element();
     };
+    let painted = view.content_height().unwrap_or_default();
     let Some(height) = view.height() else {
         let geometry = view.geometry.clone();
         return div()
@@ -614,7 +615,7 @@ pub fn element(
                 .left_0()
                 .top(px(top))
                 .w(px(width))
-                .h(px(TILE.min(height - top)))
+                .h(px(TILE.min(painted - top)))
                 .child(img(ImageSource::Render(image)).size_full())
         }))
         .children(highlights)
