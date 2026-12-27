@@ -135,7 +135,18 @@ impl RichClipboard for Native {
     }
 }
 
+#[cfg(target_os = "macos")]
+fn discard_marked_text() {
+    if let Some(mtm) = objc2::MainThreadMarker::new()
+        && let Some(context) = objc2_app_kit::NSTextInputContext::currentInputContext(mtm)
+    {
+        context.discardMarkedText();
+    }
+}
+
 pub fn init(cx: &mut App) {
+    #[cfg(target_os = "macos")]
+    thelemail_ui::editor::set_text_input_reset(cx, discard_marked_text);
     #[cfg(any(target_os = "macos", windows))]
     set_rich_clipboard(cx, Native);
     #[cfg(not(any(target_os = "macos", windows)))]

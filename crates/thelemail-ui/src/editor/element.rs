@@ -56,7 +56,7 @@ fn place_caret(
     window: &mut Window,
     cx: &mut App,
 ) {
-    let Some(item) = view.read(cx).item(ix) else {
+    let Some(item) = view.update(cx, |view, cx| view.item(ix, window, cx)) else {
         return;
     };
     let bounds = window.layout_bounds(row);
@@ -120,7 +120,8 @@ impl Element for EditorElement {
         for slot in slots {
             match slot {
                 Slot::Row(ix) => {
-                    let Some(item) = self.view.read(cx).item(ix) else {
+                    let item = self.view.update(cx, |view, cx| view.item(ix, window, cx));
+                    let Some(item) = item else {
                         continue;
                     };
                     let mut element = item.render(window, cx);

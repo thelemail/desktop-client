@@ -1,18 +1,24 @@
 use std::ops::Range;
 
-use gpui_kit::SharedUri;
 use gpui_kit::base::text::editor_host::{
     BlockNode, ImageNode, InlineNode, LinkMark, Paragraph, TextMark,
 };
+use gpui_kit::{Pixels, SharedUri, Size};
 use thelemail_editor::{Inline, Kind, Marks, Node, OBJECT, Para};
+
+pub type Sizer<'a> = dyn FnMut(&str) -> Option<Size<Pixels>> + 'a;
 
 pub const IMAGE_SCHEME: &str = "thelemail-sig:";
 
-pub fn block(node: &Node) -> BlockNode {
+pub fn block(node: &Node, size: &mut Sizer) -> BlockNode {
     match node {
-        Node::Para(para) => BlockNode::Paragraph(paragraph(para)),
+        Node::Para(para) => BlockNode::Paragraph(paragraph(para, size)),
         Node::Container(container) => {
-            let children = container.children.iter().map(block).collect();
+            let children = container
+                .children
+                .iter()
+                .map(|child| block(child, size))
+                .collect();
             match container.kind {
                 Kind::BulletList => BlockNode::List {
                     children,
@@ -46,7 +52,7 @@ pub fn block(node: &Node) -> BlockNode {
     }
 }
 
-fn paragraph(para: &Para) -> Paragraph {
+fn paragraph(para: &Para, size: &mut Sizer) -> Paragraph {
     let content = &para.content;
     let mut out = Paragraph::default();
     let mut images = content.images().iter();
@@ -58,7 +64,12 @@ fn paragraph(para: &Para) -> Paragraph {
         }
         if let Some(image) = images.next() {
             let mut node = ImageNode::default();
-            node.url = SharedUri::from(format!("{IMAGE_SCHEME}{}", image.resource_key()));
+            let key = image.resource_key();
+            if let Some(size) = size(&key) {
+                node.width = Some(size.width.into());
+                node.height = Some(size.height.into());
+            }
+            node.url = SharedUri::from(format!("{IMAGE_SCHEME}{key}"));
             node.alt = Some(image.alt.clone().into());
             out.push(InlineNode::image(node));
         }

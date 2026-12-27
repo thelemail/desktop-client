@@ -26,6 +26,7 @@ use super::a11y::TextRuns;
 use super::blocks::{IMAGE_SCHEME, block};
 use super::element::EditorElement;
 use super::flow::{self, Extent, Slot};
+use super::picture;
 use super::spell::{Spell, segments};
 use super::*;
 use crate::overlay::{ContextMenu, MenuEntry, MenuItem};
@@ -40,6 +41,15 @@ const PARAGRAPH_GAP: f32 = 12.0;
 const PAD: f32 = 16.0;
 
 pub type ImageResolver = Arc<dyn Fn(&str) -> Option<ImageSource> + Send + Sync>;
+
+#[derive(Clone, Copy)]
+struct TextInputReset(fn());
+
+impl Global for TextInputReset {}
+
+pub fn set_text_input_reset(cx: &mut App, reset: fn()) {
+    cx.set_global(TextInputReset(reset));
+}
 
 pub trait RichClipboard: 'static {
     fn write(&self, html: &str, text: &str) -> bool;
@@ -90,7 +100,7 @@ impl Row {
     fn new(node: &Node) -> Self {
         Self {
             node: node.clone(),
-            block: block(node),
+            block: block(node, &mut |_| None),
             height: px(LINE_HEIGHT),
             known: false,
             steady: !has_images(node),
@@ -154,6 +164,7 @@ pub struct RichEditor {
     drag: Option<Drag>,
     blink: Option<Task<()>>,
     image_source: Option<ImageResolver>,
+    pub(super) system_composing: bool,
     label: SharedString,
     placeholder: SharedString,
     context: Option<RenderContext>,
@@ -203,6 +214,7 @@ impl RichEditor {
             drag: None,
             blink: None,
             image_source: None,
+            system_composing: false,
             label: SharedString::default(),
             placeholder: SharedString::default(),
             context: None,
@@ -319,7 +331,30 @@ impl RichEditor {
         }
     }
 
-    pub(super) fn item(&self, ix: usize) -> Option<Item> {
+    fn end_stray_composition(&mut self, window: &Window, cx: &mut App) {
+        if self.editor.is_composing() && !self.focus.is_focused(window) {
+            self.editor.unmark();
+        }
+        if self.system_composing && !self.editor.is_composing() {
+            self.system_composing = false;
+            if let Some(reset) = cx.try_global::<TextInputReset>().copied() {
+                cx.defer(move |_| (reset.0)());
+            }
+        }
+    }
+
+    fn loading_size(&self, key: &str, window: &mut Window, cx: &mut App) -> Option<Size<Pixels>> {
+        let ImageSource::Image(image) = self.image_source.as_ref()?(key)? else {
+            return None;
+        };
+        let room = self.measured_at.0 - px(PAD) * 2.;
+        if room <= Pixels::ZERO || image.clone().get_render_image(window, cx).is_some() {
+            return None;
+        }
+        Some(picture::fitted(picture::natural(&image.bytes)?, room))
+    }
+
+    pub(super) fn item(&self, ix: usize, window: &mut Window, cx: &mut App) -> Option<Item> {
         let row = self.rows.get(ix)?;
         let is_last = ix + 1 == self.rows.len();
         let flow = match ix.checked_sub(1).and_then(|prev| self.rows.get(prev)) {
@@ -328,7 +363,11 @@ impl RichEditor {
         };
         Some(Item {
             key: row.node.key(),
-            block: row.block.clone(),
+            block: if row.steady {
+                row.block.clone()
+            } else {
+                block(&row.node, &mut |key| self.loading_size(key, window, cx))
+            },
             flow,
             context: self.context.clone()?,
         })
@@ -1178,6 +1217,7 @@ fn blank_image() -> ImageSource {
 impl Render for RichEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.sync();
+        self.end_stray_composition(window, cx);
         let theme = *cx.tokens();
         self.context = Some(self.context(&theme));
         let runs = window
