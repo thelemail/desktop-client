@@ -21,7 +21,7 @@ use thelemail_ui::motion::{
     BASE, EASE, EASE_OUT, FAST, Look, Moving as _, Spec, animate, ease_color,
 };
 use thelemail_ui::text::TextTokens as _;
-use thelemail_ui::text::marked;
+use thelemail_ui::text::{bundled_weight, marked};
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{ColorToken, FONT_SANS, ShadowToken};
 use thelemail_ui::unread_dot::UnreadDot;
@@ -484,7 +484,7 @@ pub fn render(
         cx,
     )
     .value;
-    let heavy = |read: f32, unread: f32| FontWeight(read + (unread - read) * weight);
+    let heavy = |read: f32, unread: f32| bundled_weight(read + (unread - read) * weight);
     let from = ellipsis(sans(13.0))
         .flex_shrink(1.0)
         .line_height(relative(1.35))

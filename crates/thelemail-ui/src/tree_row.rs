@@ -4,14 +4,15 @@ use std::rc::Rc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement,
-    IntoElement, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
+    AnyElement, App, ClickEvent, ElementId, FocusHandle, Hsla, InteractiveElement, IntoElement,
+    ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
     Transformation, Window, div, radians, relative,
 };
 
 use crate::icons::{Icon, IconName, Morph, MorphIcon, Tint};
 use crate::motion::{BASE, EASE, EASE_OUT, FAST, Spec, animate, ease_color, mix, once};
 use crate::nav_row::{HEIGHT_TOUCH, row_count, row_look};
+use crate::text::bundled_weight;
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_SANS, NAV_ROW_H, RADIUS_CONTROL};
 
@@ -458,7 +459,7 @@ impl RenderOnce for TreeRow {
                             .font_family(FONT_SANS.name)
                             .text_size(px(FONT * FONT_SANS.size_adjust))
                             .line_height(relative(1.5))
-                            .font_weight(FontWeight(look.weight))
+                            .font_weight(bundled_weight(look.weight))
                             .text_color(label_color)
                             .child(self.label),
                     )

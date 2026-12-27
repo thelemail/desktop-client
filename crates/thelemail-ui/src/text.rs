@@ -27,12 +27,16 @@ pub trait TextTokens: Styled + Sized {
         self.family(&style.family)
             .text_size(px(style.size * style.family.size_adjust))
             .line_height(px(style.line_height))
-            .font_weight(FontWeight(style.weight))
+            .font_weight(bundled_weight(style.weight))
             .text_color(theme.color(style.color))
     }
 }
 
 impl<E: Styled> TextTokens for E {}
+
+pub fn bundled_weight(weight: f32) -> FontWeight {
+    FontWeight((weight / 100.0).round() * 100.0)
+}
 
 pub fn cased(style: &TextStyleToken, text: &str) -> SharedString {
     if style.uppercase {

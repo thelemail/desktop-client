@@ -7,15 +7,15 @@ use std::rc::Rc;
 use crate::a11y::{KeyRingExt as _, keyed_focus};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, ClickEvent, CursorStyle, ElementId, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
+    App, ClickEvent, CursorStyle, ElementId, InteractiveElement, IntoElement, ParentElement,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
 };
 
 pub use look::{BadgeStatus, BadgeTone, look, mark};
 
 use crate::icons::{IconName, glyph};
 use crate::spinner::Spinner;
-use crate::text::tabular;
+use crate::text::{bundled_weight, tabular};
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{FONT_SANS, LABEL_H, RADIUS_CONTROL, STATUS_H};
 
@@ -177,7 +177,7 @@ impl RenderOnce for Badge {
             .face(Face::new(bg.resolve(&theme)))
             .text_color(fg)
             .font_family(FONT_SANS.name)
-            .font_weight(FontWeight(m.weight))
+            .font_weight(bundled_weight(m.weight))
             .text_size(px(m.font * FONT_SANS.size_adjust))
             .line_height(px(m.line))
             .whitespace_nowrap()

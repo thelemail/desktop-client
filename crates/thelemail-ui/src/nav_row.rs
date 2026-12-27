@@ -4,14 +4,14 @@ use std::rc::Rc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, ClickEvent, ElementId, FontWeight, Hsla, InteractiveElement, IntoElement,
-    ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
-    relative,
+    AnyElement, App, ClickEvent, ElementId, Hsla, InteractiveElement, IntoElement, ParentElement,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, relative,
 };
 
 use crate::badge::{Badge, BadgeTone};
 use crate::icons::Art;
 use crate::motion::{EASE, FAST, Spec, ease_color};
+use crate::text::bundled_weight;
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_SANS, NAV_ROW_H};
 
@@ -242,7 +242,7 @@ impl RenderOnce for NavRow {
                     .font_family(FONT_SANS.name)
                     .text_size(px(FONT * FONT_SANS.size_adjust))
                     .line_height(relative(1.5))
-                    .font_weight(FontWeight(look.weight))
+                    .font_weight(bundled_weight(look.weight))
                     .text_color(label)
                     .child(self.label),
             )
