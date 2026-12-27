@@ -23,9 +23,9 @@ use thelemail_core::compose::signatures::{self, ComposeSignatures};
 use thelemail_core::compose::threading::{ReplyThreadIds, reply_thread_headers, saved_thread_ids};
 use thelemail_core::compose::upload;
 use thelemail_core::drafts::doc::{
-    self as draft, Bundle, DRAFT_DOC_VERSION, DraftAttachmentMeta, DraftDoc, DraftFrom, DraftLoad,
-    DraftReply, DraftSaveFacts, DraftSaveStatus, draft_save_status, is_worth_saving, may_close,
-    new_draft_id, recipients,
+    self as draft, Bundle, Closing, DRAFT_DOC_VERSION, DraftAttachmentMeta, DraftDoc, DraftFrom,
+    DraftLoad, DraftReply, DraftSaveFacts, DraftSaveStatus, closing, draft_save_status,
+    is_worth_saving, may_close, new_draft_id, recipients,
 };
 use thelemail_core::drafts::pending::{self, Files, Local, Reopened};
 use thelemail_core::drafts::{self as drafts_core};
@@ -72,7 +72,6 @@ pub enum ComposeEvent {
     Expand(bool),
     Close,
     Pane(bool),
-    Typed,
     Sent {
         scheduled_at: Option<String>,
         archive: bool,
@@ -89,6 +88,7 @@ pub struct Compose {
     failed: bool,
     again: bool,
     last_key: String,
+    kept_key: Option<String>,
     bundle_sig: String,
     bundle_metas: Vec<DraftAttachmentMeta>,
     bundle_locked: bool,
@@ -340,7 +340,6 @@ impl Compose {
                         this.attachments
                             .update(cx, |a, cx| a.keep_inline(&cids, cx));
                         this.touched(cx);
-                        cx.emit(ComposeEvent::Typed);
                     }
                     EditorEvent::Pasted(Pasted::Files(paths)) => {
                         let paths = paths.clone();
@@ -448,6 +447,7 @@ impl Compose {
             failed: false,
             again: false,
             last_key: String::new(),
+            kept_key: None,
             bundle_sig: String::new(),
             bundle_metas: Vec::new(),
             bundle_locked: false,
@@ -1797,6 +1797,11 @@ impl Compose {
         may_close(self.facts(cx))
     }
 
+    fn closing(&self, cx: &App) -> Closing {
+        let kept = self.kept_key.as_ref() == Some(&self.key(cx));
+        closing(self.facts(cx), kept)
+    }
+
     fn holds(&self, cx: &App) -> bool {
         self.sending
             || self.uploading(cx)
@@ -1857,8 +1862,11 @@ impl Compose {
             let keeping = local.clone();
             let worker = core.clone();
             let owner = account.clone();
-            let _ =
-                tokio::task::spawn_blocking(move || pending::keep(&worker, &owner, &keeping)).await;
+            let whole = !local.changed || local.files.is_some();
+            let kept = matches!(
+                tokio::task::spawn_blocking(move || pending::keep(&worker, &owner, &keeping)).await,
+                Ok(Ok(true))
+            );
             let result = pending::persist(&core, &account, &local, &bundle).await;
             let mut doc = local.doc.clone();
             if let Ok(saved) = &result {
@@ -1869,13 +1877,16 @@ impl Compose {
                 &account,
                 drafts_core::row_from_doc(&local.draft_id, &doc, result.is_err()),
             );
-            result
+            (result, whole && kept)
         });
         let task = cx.spawn(async move |this, cx| {
             let result = work.await;
             this.update(cx, |this, cx| {
                 this.saving = false;
-                match result {
+                if matches!(result, Ok((_, true))) {
+                    this.kept_key = Some(key.clone());
+                }
+                match result.map(|(saved, _)| saved) {
                     Ok(Ok(saved)) => {
                         this.failed = false;
                         this.last_key = key;
@@ -1927,8 +1938,13 @@ impl Compose {
             let _ = rx.await;
             this.update(cx, |this, cx| {
                 this.closing = false;
-                if this.may_close(cx) {
-                    cx.emit(ComposeEvent::Close);
+                match this.closing(cx) {
+                    Closing::Close => cx.emit(ComposeEvent::Close),
+                    Closing::Ask => {
+                        this.confirm_discard = true;
+                        cx.emit(ComposeEvent::Focus);
+                    }
+                    Closing::Stay => {}
                 }
                 cx.notify();
             })

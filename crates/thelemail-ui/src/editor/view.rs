@@ -283,10 +283,6 @@ impl RichEditor {
         window.focus(&self.focus, cx);
     }
 
-    pub fn caret_bounds(&self) -> Option<Bounds<Pixels>> {
-        self.caret_rect()
-    }
-
     fn sync(&mut self) {
         let next = self.editor.doc().children();
         let kept = |(a, b): (&Node, &Row)| same(a, &b.node);

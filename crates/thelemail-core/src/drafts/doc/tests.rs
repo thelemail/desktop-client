@@ -70,6 +70,34 @@ fn save_states_and_closing_match_the_web() {
     }
 }
 
+#[test]
+fn a_draft_that_failed_to_upload_closes_only_when_kept_on_the_device() {
+    let failed = DraftSaveFacts {
+        load: DraftLoad::Ready,
+        saving: false,
+        failed: true,
+        dirty: true,
+        persisted: false,
+    };
+    assert_eq!(closing(failed, true), Closing::Close);
+    assert_eq!(closing(failed, false), Closing::Ask);
+    let undone = DraftSaveFacts {
+        dirty: false,
+        ..failed
+    };
+    assert_eq!(closing(undone, false), Closing::Close);
+    let retrying = DraftSaveFacts {
+        saving: true,
+        ..failed
+    };
+    assert_eq!(closing(retrying, true), Closing::Stay);
+    let typing = DraftSaveFacts {
+        failed: false,
+        ..failed
+    };
+    assert_eq!(closing(typing, true), Closing::Stay);
+}
+
 fn doc() -> DraftDoc {
     DraftDoc {
         v: DRAFT_DOC_VERSION,

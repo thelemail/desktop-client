@@ -986,7 +986,6 @@ impl Compose {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let c = |t| theme.color(t);
         let header = self.header(view, theme, cx);
         let failed_load = (self.load == DraftLoad::Failed).then(|| {
             let retry = self.listen(cx, |c, window, cx| c.retry_load(window, cx));
@@ -1104,33 +1103,7 @@ impl Compose {
                 .on_cancel(move |window, cx| cancel(window, cx))
                 .into_any_element()
         });
-        let discard = self.confirm_discard.then(|| {
-            let confirm = self.listen(cx, |c, _, cx| c.discard(cx));
-            let close = self.listen(cx, |c, _, cx| {
-                c.confirm_discard = false;
-                cx.notify();
-            });
-            ConfirmDialog::new(
-                "compose-discard-confirm",
-                m::mail_compose_discard_title(),
-                m::mail_compose_discard_draft(),
-            )
-            .open(true)
-            .danger()
-            .icon(IconName::Trash)
-            .subtitle(self.title_line(cx))
-            .child(
-                div()
-                    .font_family(FONT_SANS.name)
-                    .text_size(px(14.0))
-                    .text_color(c(ColorToken::FgMuted))
-                    .child(m::mail_compose_discard_body()),
-            )
-            .theme(theme)
-            .on_confirm(move |window, cx| confirm(window, cx))
-            .on_close(move |window, cx| close(window, cx))
-            .into_any_element()
-        });
+        let discard = self.discard_dialog(theme, cx);
         let _ = window;
         div()
             .id("compose-window")
@@ -1169,6 +1142,36 @@ impl Compose {
             .child(self.link.clone())
             .child(overlay_cover("compose-cover", window, cx))
             .into_any_element()
+    }
+
+    fn discard_dialog(&self, theme: Theme, cx: &mut Context<Self>) -> Option<AnyElement> {
+        self.confirm_discard.then(|| {
+            let confirm = self.listen(cx, |c, _, cx| c.discard(cx));
+            let close = self.listen(cx, |c, _, cx| {
+                c.confirm_discard = false;
+                cx.notify();
+            });
+            ConfirmDialog::new(
+                "compose-discard-confirm",
+                m::mail_compose_discard_title(),
+                m::mail_compose_discard_draft(),
+            )
+            .open(true)
+            .danger()
+            .icon(IconName::Trash)
+            .subtitle(self.title_line(cx))
+            .child(
+                div()
+                    .font_family(FONT_SANS.name)
+                    .text_size(px(14.0))
+                    .text_color(theme.color(ColorToken::FgMuted))
+                    .child(m::mail_compose_discard_body()),
+            )
+            .theme(theme)
+            .on_confirm(move |window, cx| confirm(window, cx))
+            .on_close(move |window, cx| close(window, cx))
+            .into_any_element()
+        })
     }
 
     fn reply_header(
@@ -1654,6 +1657,7 @@ impl Compose {
                 .on_cancel(move |window, cx| cancel(window, cx))
                 .into_any_element()
         });
+        let discard = self.discard_dialog(theme, cx);
         let footer = self.reply_footer(theme, cx);
         let middle = div()
             .flex()
@@ -1735,6 +1739,7 @@ impl Compose {
             .when(self.sending, |el| el.child(SendingVeil::new().theme(theme)))
             .child(drop_overlay(DROP_GROUP, m::mail_compose_drop(), theme))
             .children(guards)
+            .children(discard)
             .children(modal)
             .child(self.link.clone())
             .into_any_element()
