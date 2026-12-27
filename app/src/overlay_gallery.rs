@@ -12,8 +12,9 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::overlay::{
     AccountTransition, Check, ConfirmDialog, ContextMenu, Dialog, DialogSize, DropdownMenu,
-    LinkDialog, LinkDialogEvent, MenuEntry, MenuItem, Popover, Sheet, Tip, Toast, ToastTone,
-    Toasts, Tone, Tooltipped as _, Transition, announce_arrival, covered, native_surface,
+    LinkDialog, LinkDialogEvent, MenuEntry, MenuItem, Popover, PopoverItem, Sheet, Tip, Toast,
+    ToastTone, Toasts, Tone, Tooltipped as _, Transition, announce_arrival, covered,
+    native_surface,
 };
 use thelemail_ui::text::TextTokens;
 use thelemail_ui::theme::{ActiveTokens, Theme};
@@ -526,18 +527,20 @@ impl OverlayGallery {
                             .children(options.into_iter().map(|label| {
                                 let close = close.clone();
                                 let snooze = snooze.clone();
-                                Button::new(SharedString::from(format!("snooze-{label}")))
-                                    .label(label)
-                                    .block()
-                                    .theme(theme)
-                                    .on_click(move |_, window, cx| {
-                                        snooze
-                                            .update(cx, |this, cx| {
-                                                this.picked(format!("Snoozed: {label}"), cx)
-                                            })
-                                            .ok();
-                                        close(window, cx);
-                                    })
+                                PopoverItem::new(
+                                    SharedString::from(format!("snooze-{label}")),
+                                    label,
+                                )
+                                .icon(IconName::Snoozed)
+                                .theme(theme)
+                                .on_click(move |window, cx| {
+                                    snooze
+                                        .update(cx, |this, cx| {
+                                            this.picked(format!("Snoozed: {label}"), cx)
+                                        })
+                                        .ok();
+                                    close(window, cx);
+                                })
                             }))
                     }),
             )

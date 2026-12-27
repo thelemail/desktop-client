@@ -23,6 +23,7 @@ pub struct Picker {
     pub target: String,
     pub collection: Option<Entity<CollectionPicker>>,
     pub snooze: Draft,
+    closed: bool,
     _events: Option<Subscription>,
 }
 
@@ -42,11 +43,7 @@ impl Reader {
         };
         let entry = target.as_ref().is_some_and(|t| *t != open.id);
         let target = target.unwrap_or_else(|| open.id.clone());
-        if self
-            .picker
-            .as_ref()
-            .is_some_and(|p| p.kind == kind && p.target == target)
-        {
+        if self.picker_open(kind, &target) {
             self.close_picker(window, cx);
             return;
         }
@@ -84,10 +81,10 @@ impl Reader {
         };
         let events = collection.as_ref().map(|entity| {
             cx.subscribe_in(entity, window, |this, _, picked: &Picked, window, cx| {
-                let Some(picker) = this.picker.take() else {
+                let Some((target, _)) = this.finish_picker() else {
                     return;
                 };
-                this.picked(picker.target, picked.clone(), window, cx);
+                this.picked(target, picked.clone(), window, cx);
             })
         });
         self.picker = Some(Picker {
@@ -95,24 +92,35 @@ impl Reader {
             target,
             collection,
             snooze: Draft::default(),
+            closed: false,
             _events: events,
         });
         cx.notify();
     }
 
     pub fn close_picker(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(picker) = self.picker.take() else {
+        let Some((target, collection)) = self.finish_picker() else {
             return;
         };
-        if let Some(entity) = &picker.collection
+        if let Some(entity) = &collection
             && let Some(picked) = entity.update(cx, |p, cx| p.dismissed(cx))
         {
-            self.picked(picker.target, picked, window, cx);
+            self.picked(target, picked, window, cx);
         }
         cx.notify();
     }
 
+    pub fn finish_picker(&mut self) -> Option<(String, Option<Entity<CollectionPicker>>)> {
+        let picker = self.picker.as_mut().filter(|p| !p.closed)?;
+        picker.closed = true;
+        Some((picker.target.clone(), picker.collection.clone()))
+    }
+
     pub fn picker_open(&self, kind: PickerKind, target: &str) -> bool {
+        self.picker_shown(kind, target) && self.picker.as_ref().is_some_and(|p| !p.closed)
+    }
+
+    pub fn picker_shown(&self, kind: PickerKind, target: &str) -> bool {
         self.picker
             .as_ref()
             .is_some_and(|p| p.kind == kind && p.target == target)

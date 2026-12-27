@@ -202,29 +202,22 @@ impl RenderOnce for TofuDialog {
                         )),
                 )
             })
-            .child(
-                div().flex().child(
-                    disclose(
-                        super::Disclose {
-                            id: self.key("what-toggle"),
-                            label: m::mail_tofu_what_changed(),
-                            icon: if shown {
-                                IconName::Collapse
-                            } else {
-                                IconName::Expand
-                            },
-                            trailing: true,
-                            open: shown,
-                            size: 12.5,
-                        },
-                        &theme,
-                        window,
-                        cx,
-                        toggle,
-                    )
-                    .underline(),
-                ),
-            )
+            .child(div().flex().child(disclose(
+                super::Disclose {
+                    id: self.key("what-toggle"),
+                    label: m::mail_tofu_what_changed(),
+                    icon: if shown {
+                        IconName::Collapse
+                    } else {
+                        IconName::Expand
+                    },
+                    trailing: true,
+                    open: shown,
+                    size: 12.5,
+                },
+                theme,
+                toggle,
+            )))
             .when(shown, |el| {
                 el.child(
                     sans(13.0)

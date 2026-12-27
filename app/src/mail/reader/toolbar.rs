@@ -127,7 +127,7 @@ pub fn picker_popover(
         .or_else(|| reader.open.as_ref().map(|o| o.id.clone()))
         .unwrap_or_default();
     let open = reader.picker_open(kind, &key);
-    let body = open.then(|| match kind {
+    let body = reader.picker_shown(kind, &key).then(|| match kind {
         PickerKind::Snooze => snooze::content(reader, theme, cx),
         _ => reader
             .picker

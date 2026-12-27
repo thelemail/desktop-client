@@ -36,6 +36,8 @@ const NOTE_BORDER_ERROR: f32 = 0.3;
 const NOTE_BORDER_OK: f32 = 0.35;
 const FINE_FONT: f32 = 13.0;
 const LINK_RADIUS: f32 = 3.0;
+const LINK_GAP: f32 = 6.0;
+const LINK_ICON: f32 = 14.0;
 const DISABLED_OPACITY: f32 = 0.5;
 const COLOR: Spec = Spec::new(BASE, EASE_OUT);
 const ARRIVE: Spec = Spec::new(BASE, EASE_OUT);
@@ -234,6 +236,9 @@ pub struct Link {
     muted: bool,
     quiet: bool,
     disabled: bool,
+    expanded: Option<bool>,
+    icon: Option<IconName>,
+    trailing: Option<IconName>,
     theme: Option<Theme>,
     on_click: Option<Activate>,
 }
@@ -246,6 +251,9 @@ impl Link {
             muted: false,
             quiet: false,
             disabled: false,
+            expanded: None,
+            icon: None,
+            trailing: None,
             theme: None,
             on_click: None,
         }
@@ -253,6 +261,21 @@ impl Link {
 
     pub fn muted(mut self) -> Self {
         self.muted = true;
+        self
+    }
+
+    pub fn expanded(mut self, expanded: bool) -> Self {
+        self.expanded = Some(expanded);
+        self
+    }
+
+    pub fn icon(mut self, icon: IconName) -> Self {
+        self.icon = Some(icon);
+        self
+    }
+
+    pub fn trailing_icon(mut self, icon: IconName) -> Self {
+        self.trailing = Some(icon);
         self
     }
 
@@ -301,7 +324,13 @@ impl RenderOnce for Link {
             .when_some(on_click, |link, on_click| {
                 link.on_activate(move |event, window, cx| on_click(event, window, cx))
             })
+            .when_some(self.expanded, |link, open| {
+                link.role(Role::Button).aria_expanded(open)
+            })
             .relative()
+            .when(self.icon.is_some() || self.trailing.is_some(), |link| {
+                link.flex().items_center().gap(px(LINK_GAP))
+            })
             .font_weight(if self.quiet {
                 FontWeight::NORMAL
             } else {
@@ -317,7 +346,13 @@ impl RenderOnce for Link {
                 link.cursor_pointer()
                     .hover(move |style| style.text_color(strong))
             })
+            .when_some(self.icon, |link, icon| {
+                link.child(glyph(icon, px(LINK_ICON), ink))
+            })
             .child(self.label)
+            .when_some(self.trailing, |link, icon| {
+                link.child(glyph(icon, px(LINK_ICON), ink))
+            })
             .when(ring, |link| {
                 link.child(
                     div()

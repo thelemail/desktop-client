@@ -187,9 +187,7 @@ impl RenderOnce for DirectoryFailDialog {
                 open: tech_open,
                 size: 13.0,
             },
-            &theme,
-            window,
-            cx,
+            theme,
             flip(tech.clone()),
         );
         let what_toggle = disclose(
@@ -205,9 +203,7 @@ impl RenderOnce for DirectoryFailDialog {
                 open: what_open,
                 size: 13.0,
             },
-            &theme,
-            window,
-            cx,
+            theme,
             flip(what.clone()),
         );
         let explainer = Spans::new(&m::mail_dirfail_explainer()).text("explainer", &theme);

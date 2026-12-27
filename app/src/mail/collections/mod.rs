@@ -1,5 +1,6 @@
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
+use thelemail_ui::feedback::Link;
 use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
@@ -971,11 +972,9 @@ impl CollectionsPane {
         model: &Model,
         wait: bool,
         theme: Theme,
-        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         if model.load == Load::Failed {
-            let focus = keyed_focus("ctree-retry-focus", window, cx);
             let core = cx.global::<Services>().core().clone();
             let runtime = cx.global::<Services>().runtime().clone();
             let id = self.account_id.clone();
@@ -999,20 +998,13 @@ impl CollectionsPane {
                         m::mail_sidebar_collections_failed().into(),
                     ))
                     .child(
-                        div()
-                            .id("ctree-retry")
-                            .key_ring(&focus.clone().tab_index(0), RADIUS_CONTROL, &theme)
-                            .cursor_pointer()
-                            .font_weight(FontWeight(600.0))
-                            .text_color(theme.color(ColorToken::Pine700))
-                            .role(Role::Button)
-                            .aria_label(m::common_retry())
+                        Link::new("ctree-retry", m::common_retry())
+                            .theme(theme)
                             .on_click(move |_, _, _| {
                                 let core = core.clone();
                                 let id = id.clone();
                                 runtime.spawn(async move { collections::load(&core, &id).await });
-                            })
-                            .child(m::common_retry()),
+                            }),
                     )
                     .a11y_state(false, false)
                     .live(accesskit::Live::Assertive)
@@ -1080,7 +1072,7 @@ impl Render for CollectionsPane {
             }
             if model.load == Load::Ready {
                 body.push(self.render_tree(sec, &model, touch, window, theme, cx));
-            } else if let Some(pending) = self.render_pending(&model, wait, theme, window, cx) {
+            } else if let Some(pending) = self.render_pending(&model, wait, theme, cx) {
                 body.push(pending);
             }
         }

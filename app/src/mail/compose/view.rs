@@ -1,5 +1,6 @@
 use std::rc::Rc;
 use thelemail_ui::face::{Face, FaceExt as _, FaceHoverExt as _};
+use thelemail_ui::feedback::Link;
 use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
@@ -727,18 +728,12 @@ impl Compose {
                             .child(summary.label.clone()),
                     )
                     .child(
-                        div()
-                            .id("compose-enc-details")
-                            .role(Role::Button)
-                            .aria_label(m::mail_compose_enc_details())
-                            .aria_expanded(self.enc_open)
-                            .key_ring(&self.enc_focus.clone().tab_index(0), RADIUS_CONTROL, &theme)
-                            .font_family(FONT_SANS.name)
-                            .text_size(px(12.5))
-                            .text_color(c(ColorToken::Link))
-                            .cursor_pointer()
-                            .on_click(move |_, window, cx| toggle(window, cx))
-                            .child(m::mail_compose_enc_details()),
+                        div().font_family(FONT_SANS.name).text_size(px(12.5)).child(
+                            Link::new("compose-enc-details", m::mail_compose_enc_details())
+                                .expanded(self.enc_open)
+                                .theme(theme)
+                                .on_click(move |_, window, cx| toggle(window, cx)),
+                        ),
                     ),
             )
             .when(self.enc_open, |el| {

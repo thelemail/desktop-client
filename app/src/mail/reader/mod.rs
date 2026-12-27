@@ -198,7 +198,6 @@ pub struct Reader {
     glide: Option<reply::Glide>,
     reveal_reply: bool,
     heading: FocusHandle,
-    pub(super) pick_focus: Vec<FocusHandle>,
     web: Option<web_body::WebHost>,
     #[cfg(target_os = "macos")]
     web_waiting: bool,
@@ -353,7 +352,6 @@ impl Reader {
             glide: None,
             reveal_reply: false,
             heading: cx.focus_handle(),
-            pick_focus: Vec::new(),
             web: None,
             #[cfg(target_os = "macos")]
             web_waiting: false,

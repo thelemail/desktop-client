@@ -3,8 +3,9 @@ mod dirfail;
 mod mark;
 mod tofu;
 
-use gpui_kit::{Div, Hsla, Styled, div, transparent_black};
+use gpui_kit::{Div, Hsla, ParentElement as _, Styled, div, transparent_black};
 use thelemail_core::trust::{CheckState, TrustTier};
+use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::IconName;
 use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::Theme;
@@ -104,45 +105,17 @@ pub(super) struct Disclose {
 
 fn disclose(
     d: Disclose,
-    theme: &Theme,
-    window: &mut gpui_kit::Window,
-    cx: &mut gpui_kit::App,
+    theme: Theme,
     toggle: impl Fn(&mut gpui_kit::Window, &mut gpui_kit::App) + 'static,
-) -> gpui_kit::Stateful<Div> {
-    use gpui_kit::prelude::FluentBuilder as _;
-    use gpui_kit::{InteractiveElement, ParentElement, Role, StatefulInteractiveElement};
-    use thelemail_ui::icons::Icon;
-    let link = theme.color(ColorToken::Link);
-    let ring = theme.color(ColorToken::FocusRing);
-    let focus = window
-        .use_keyed_state(
-            gpui_kit::SharedString::from(format!("{}-focus", d.id)),
-            cx,
-            |_, cx| cx.focus_handle(),
-        )
-        .read(cx)
-        .clone();
-    let glyph = d.icon;
-    let icon = move || Icon::hidden(glyph).size(14.0).color(link);
+) -> Div {
+    let link = Link::new(d.id, d.label).expanded(d.open).theme(theme);
+    let link = if d.trailing {
+        link.trailing_icon(d.icon)
+    } else {
+        link.icon(d.icon)
+    };
     sans(d.size)
-        .id(d.id)
-        .track_focus(&focus.tab_index(0))
         .flex()
-        .items_center()
-        .gap(px(if d.trailing { 5.0 } else { 6.0 }))
         .py(px(4.0))
-        .border_1()
-        .border_color(gpui_kit::transparent_black())
-        .rounded(px(thelemail_ui::tokens::RADIUS_CONTROL_COMPACT))
-        .font_weight(gpui_kit::FontWeight::MEDIUM)
-        .text_color(link)
-        .cursor_pointer()
-        .role(Role::Button)
-        .aria_label(d.label)
-        .aria_expanded(d.open)
-        .focus_visible(move |s| s.border_color(ring))
-        .on_click(move |_, window, cx| toggle(window, cx))
-        .when(!d.trailing, |el| el.child(icon()))
-        .child(d.label)
-        .when(d.trailing, |el| el.child(icon()))
+        .child(link.on_click(move |_, window, cx| toggle(window, cx)))
 }

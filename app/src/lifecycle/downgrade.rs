@@ -1,8 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Render, Role,
-    SharedString, StatefulInteractiveElement, Styled, Subscription, Task, Text, Window, div,
-    relative,
+    AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Render,
+    Styled, Subscription, Task, Text, Window, div, relative,
 };
 use thelemail_core::account::plans::{format_bytes, store_step};
 use thelemail_core::api::billing;
@@ -14,12 +13,12 @@ use thelemail_core::register::plans::tier_name;
 use thelemail_i18n::{DateStyle, m};
 use thelemail_ui::auth::{AuthStep, Gate, StepWidth};
 use thelemail_ui::button::{Button, Size, Variant};
-use thelemail_ui::feedback::Note;
-use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::feedback::{Link, Note};
+use thelemail_ui::icons::IconName;
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body};
@@ -237,23 +236,11 @@ fn finding_row(
         .into_any_element()
 }
 
-fn impact(
-    preview: &Preview,
-    open: bool,
-    theme: Theme,
-    window: &mut Window,
-    cx: &mut Context<Downgrade>,
-) -> AnyElement {
+fn impact(preview: &Preview, open: bool, theme: Theme, cx: &mut Context<Downgrade>) -> AnyElement {
     let all = groups(preview);
     let changed = all.iter().filter(|g| g.severity != Severity::Unaffected);
     let rest = all.iter().find(|g| g.severity == Severity::Unaffected);
     let this = cx.weak_entity();
-    let focus = window
-        .use_keyed_state("lc-impact-rest-focus", cx, |_, cx| cx.focus_handle())
-        .read(cx)
-        .clone();
-    let keyboard = focus.is_focused(window) && window.last_input_was_keyboard();
-    let ring = theme.color(ColorToken::FocusRing);
     div()
         .id("lc-impact")
         .flex()
@@ -296,48 +283,24 @@ fn impact(
                 .flex()
                 .flex_col()
                 .child(
-                    div()
-                        .id("lc-impact-rest")
-                        .role(Role::Button)
-                        .aria_expanded(open)
-                        .aria_label(SharedString::from(group.heading.clone()))
-                        .track_focus(&focus.tab_index(0))
-                        .relative()
-                        .flex()
-                        .items_center()
-                        .gap(px(6.0))
-                        .rounded(px(RADIUS_CONTROL))
-                        .cursor_pointer()
-                        .when(keyboard, |el| {
-                            el.child(
-                                div()
-                                    .absolute()
-                                    .top(px(-3.0))
-                                    .left(px(-3.0))
-                                    .right(px(-3.0))
-                                    .bottom(px(-3.0))
-                                    .rounded(px(RADIUS_CONTROL + 3.0))
-                                    .border(px(2.0))
-                                    .border_color(ring),
-                            )
-                        })
-                        .on_click(move |_, _, cx| {
-                            this.update(cx, |this, cx| {
-                                this.rest_open = !this.rest_open;
-                                cx.notify();
-                            })
-                            .ok();
-                        })
-                        .child(
-                            Icon::hidden(if open {
+                    div().flex().child(
+                        Link::new("lc-impact-rest", group.heading.clone())
+                            .quiet()
+                            .icon(if open {
                                 IconName::Expand
                             } else {
                                 IconName::Next
                             })
-                            .size(12.0)
-                            .color(theme.color(ColorToken::FgMuted)),
-                        )
-                        .child(body(13.0, ColorToken::FgMuted, theme).child(group.heading.clone())),
+                            .expanded(open)
+                            .theme(theme)
+                            .on_click(move |_, _, cx| {
+                                this.update(cx, |this, cx| {
+                                    this.rest_open = !this.rest_open;
+                                    cx.notify();
+                                })
+                                .ok();
+                            }),
+                    ),
                 )
                 .when(open, |el| {
                     el.children(
@@ -372,7 +335,6 @@ impl Downgrade {
         effective: Option<String>,
         workspace: &str,
         theme: Theme,
-        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let slot = self.slot;
@@ -386,7 +348,7 @@ impl Downgrade {
             .lede(reason)
             .theme(theme)
             .when(!preview.findings.is_empty(), |card| {
-                card.child(impact(preview, self.rest_open, theme, window, cx))
+                card.child(impact(preview, self.rest_open, theme, cx))
             })
             .child(back(slot, theme))
             .into_any_element();
@@ -484,7 +446,7 @@ impl Downgrade {
                 Some(parts::price("€0", theme)),
                 theme,
             ))
-            .child(impact(preview, self.rest_open, theme, window, cx))
+            .child(impact(preview, self.rest_open, theme, cx))
             .children(store_block)
             .child(parts::offer(
                 IconName::GoDown,
@@ -574,7 +536,7 @@ fn effective(
 }
 
 impl Render for Downgrade {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.tokens();
         let slot = self.slot;
         let id = super::account_id(slot, cx).unwrap_or_default();
@@ -620,7 +582,7 @@ impl Render for Downgrade {
             State::Ready(preview) => {
                 let preview = preview.clone();
                 let when = effective(Some(&preview), period_end.as_deref(), &style);
-                self.ready(&preview, plan, when, &workspace, theme, window, cx)
+                self.ready(&preview, plan, when, &workspace, theme, cx)
             }
             State::Done(preview) => {
                 let preview = preview.clone();
