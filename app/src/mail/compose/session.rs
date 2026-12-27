@@ -1789,6 +1789,10 @@ impl Compose {
         draft_save_status(self.facts(cx))
     }
 
+    pub(super) fn save_failed(&self) -> bool {
+        self.load == DraftLoad::Ready && self.failed
+    }
+
     pub(super) fn may_close(&self, cx: &App) -> bool {
         may_close(self.facts(cx))
     }

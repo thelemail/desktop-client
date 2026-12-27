@@ -1020,7 +1020,7 @@ impl Compose {
         let attachments = self.attachments_row(cx);
         let (inline_err, modal) = self.error_parts(theme, cx);
         let warning = self.warning(cx);
-        let save_failed = (self.save_status(cx) == DraftSaveStatus::Failed).then(|| {
+        let save_failed = self.save_failed().then(|| {
             let retry = self.listen(cx, |c, _, cx| c.retry_save(cx));
             banner(theme, ColorToken::Danger700, m::mail_compose_save_failed()).child(
                 Button::new("compose-retry-save")
@@ -1639,7 +1639,7 @@ impl Compose {
             );
         let (inline_err, modal) = self.error_parts(theme, cx);
         let warning = self.warning(cx);
-        let save_failed = (self.save_status(cx) == DraftSaveStatus::Failed).then(|| {
+        let save_failed = self.save_failed().then(|| {
             let retry = self.listen(cx, |c, _, cx| c.retry_save(cx));
             banner(theme, ColorToken::Danger700, m::mail_compose_save_failed()).child(
                 Button::new("reply-retry-save")
