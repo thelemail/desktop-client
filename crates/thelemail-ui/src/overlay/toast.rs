@@ -1,3 +1,4 @@
+use crate::face;
 use crate::face::{Face, FaceExt as _, FaceHoverExt as _};
 use crate::zoom::px;
 use std::collections::HashSet;
@@ -21,7 +22,7 @@ use super::layer::{self, Layer};
 use crate::icons::{IconName, glyph};
 use crate::motion::{Moving as _, SLOW, TOAST_IN};
 use crate::theme::ActiveTokens;
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL, ShadowToken};
+use crate::tokens::{ColorToken, FONT_SANS, ShadowToken};
 
 pub const TOAST_DEFAULT: Duration = Duration::from_millis(2600);
 pub const TOAST_WITH_ACTION: Duration = Duration::from_millis(7000);
@@ -269,19 +270,7 @@ fn button_look(
         .quiet(fg.alpha(HOVER_FILL))
         .cursor_pointer()
         .role(Role::Button)
-        .when(keyboard, |el| {
-            el.child(
-                div()
-                    .absolute()
-                    .top(px(-1.0 - RING))
-                    .left(px(-1.0 - RING))
-                    .right(px(-1.0 - RING))
-                    .bottom(px(-1.0 - RING))
-                    .rounded(px(RADIUS_CONTROL + 1.0 + RING))
-                    .border(px(RING))
-                    .border_color(ring),
-            )
-        })
+        .when(keyboard, |el| el.child(face::ring(1.0, RING, ring)))
 }
 
 impl Render for Toasts {

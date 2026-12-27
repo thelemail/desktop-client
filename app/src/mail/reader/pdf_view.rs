@@ -33,6 +33,7 @@ const TOP: f32 = 20.0;
 const BOTTOM: f32 = 72.0;
 const MARGIN: f32 = 800.0;
 const THUMB: f32 = 88.0;
+const THUMB_EDGE: f32 = 2.0;
 const THUMB_TOP: f32 = 12.0;
 const THUMB_LABEL: f32 = 16.0;
 const THUMB_SPACE: f32 = 4.0;
@@ -582,17 +583,20 @@ pub fn render(doc: &PdfDoc, key: &str, theme: Theme, this: WeakEntity<Reader>) -
                         .flex_none()
                         .w(px(THUMB))
                         .h(px(thumb_height(w, h)))
-                        .rounded(px(RADIUS_CONTROL))
-                        .overflow_hidden()
-                        .bg(if failed.contains(&thumb_key) {
-                            raised
-                        } else {
-                            page_bg
-                        })
-                        .border_2()
-                        .border_color(if on { selected } else { border })
+                        .face(
+                            Face::new(if failed.contains(&thumb_key) {
+                                raised
+                            } else {
+                                page_bg
+                            })
+                            .edge_width(if on { selected } else { border }, THUMB_EDGE),
+                        )
                         .when_some(images.get(&thumb_key).cloned(), |el, image| {
-                            el.child(img(ImageSource::Render(image)).size_full())
+                            el.child(
+                                img(ImageSource::Render(image))
+                                    .size_full()
+                                    .rounded(px(RADIUS_CONTROL - THUMB_EDGE)),
+                            )
                         }),
                 )
                 .child(

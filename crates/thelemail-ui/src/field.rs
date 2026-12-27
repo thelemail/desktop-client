@@ -4,6 +4,7 @@ mod recipients;
 mod search;
 mod select;
 
+use crate::face;
 use crate::face::{Face, FaceExt as _};
 use crate::text::TextTokens as _;
 use crate::zoom::px;
@@ -19,7 +20,6 @@ use crate::motion::{BASE, EASE, Spec, ease_color};
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{
     CONTROL_LG, CONTROL_MD, CONTROL_SM, ColorToken, ControlHeight, FONT_MONO, FONT_SANS,
-    RADIUS_CONTROL,
 };
 
 pub use label::FieldLabel;
@@ -127,7 +127,6 @@ pub fn frame_look(flags: FieldFlags) -> FrameLook {
 
 pub(crate) struct Frame {
     pub id: ElementId,
-    pub radius: f32,
     pub height: Option<f32>,
     pub look: FrameLook,
     pub theme: Theme,
@@ -152,9 +151,7 @@ impl Frame {
             None => self.theme.color(self.look.border).alpha(0.0),
         };
         let ring = self.ink("ring", ring_target, window, cx);
-        let radius = px(self.radius);
         let ring_width = self.theme.ring();
-        let reach = BORDER + RING_OFFSET + ring_width;
         div()
             .relative()
             .flex()
@@ -163,17 +160,7 @@ impl Frame {
             .when_some(self.height, |el, height| el.h(px(height)))
             .face(Face::new(bg).edge(border))
             .text_color(self.theme.color(self.look.fg))
-            .child(
-                div()
-                    .absolute()
-                    .top(px(-reach))
-                    .left(px(-reach))
-                    .right(px(-reach))
-                    .bottom(px(-reach))
-                    .rounded(radius + px(RING_OFFSET + ring_width))
-                    .border(px(ring_width))
-                    .border_color(ring),
-            )
+            .child(face::ring_at(BORDER, RING_OFFSET, ring_width, ring))
     }
 }
 
@@ -305,8 +292,6 @@ impl RenderOnce for TextField {
             search: self.search,
         });
         let family = if self.mono { &FONT_MONO } else { &FONT_SANS };
-        let radius = RADIUS_CONTROL;
-        let _inner_radius = (radius - BORDER).max(0.0);
         let input = Input::new(&self.state)
             .id(ElementId::NamedChild(
                 self.id.clone().into(),
@@ -340,7 +325,6 @@ impl RenderOnce for TextField {
         }
         Frame {
             id: self.id.clone(),
-            radius,
             height: Some(metrics.control.height),
             look,
             theme,
@@ -483,7 +467,6 @@ impl RenderOnce for TextArea {
             .line_height(relative(TEXTAREA_LINE_HEIGHT));
         Frame {
             id: self.id.clone(),
-            radius: RADIUS_CONTROL,
             height: None,
             look,
             theme,

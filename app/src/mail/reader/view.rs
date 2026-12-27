@@ -39,9 +39,7 @@ use thelemail_ui::skeleton::{BodyPending, Skeleton};
 use thelemail_ui::state::INDICATOR_MIN;
 use thelemail_ui::strip::{Strip, StripTone};
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{
-    ColorToken, FONT_SANS, RADIUS_AVATAR, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT,
-};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT};
 
 use super::phase::{self, Check, Conversation, Letter, Phase, Sender};
 use super::surface::SurfaceKey;
@@ -1222,10 +1220,11 @@ fn fold_row(
             div().flex_none().w(px(40.0)).child(
                 figures(11.5)
                     .size(px(ROW_AVATAR))
-                    .rounded(px(RADIUS_AVATAR))
-                    .border_1()
-                    .border_dashed()
-                    .border_color(c(ColorToken::BorderStrong))
+                    .face(
+                        Face::new(gpui_kit::transparent_black())
+                            .edge(c(ColorToken::BorderStrong))
+                            .dashed(),
+                    )
                     .flex()
                     .items_center()
                     .justify_center()

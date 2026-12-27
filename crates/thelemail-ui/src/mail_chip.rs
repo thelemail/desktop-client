@@ -9,7 +9,7 @@ use gpui_kit::{
 use crate::icons::{Icon, IconName};
 use crate::text::tabular;
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, LABEL_H, RADIUS_CONTROL};
+use crate::tokens::{ColorToken, FONT_SANS, LABEL_H};
 
 const HEIGHT: f32 = LABEL_H;
 const PAD_X: f32 = 7.0;
@@ -110,10 +110,11 @@ impl RenderOnce for LabelChip {
             .text_color(theme.color(ColorToken::Fg))
             .map(|el| {
                 if self.partial {
-                    el.rounded(px(RADIUS_CONTROL))
-                        .border_1()
-                        .border_dashed()
-                        .border_color(theme.color(ColorToken::BorderStrong))
+                    el.face(
+                        Face::new(transparent_black())
+                            .edge(theme.color(ColorToken::BorderStrong))
+                            .dashed(),
+                    )
                 } else {
                     el.face(Face::new(theme.color(ColorToken::BgSunken)))
                 }

@@ -1,4 +1,6 @@
+use crate::face::{Face, FaceExt as _};
 use crate::icon_tile::IconTile;
+use crate::shape;
 use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::cell::Cell;
@@ -21,7 +23,7 @@ use crate::icons::IconName;
 use crate::motion::{DIALOG, Look, Moving as _, OVERLAY, SHEET};
 use crate::scroll_area::ScrollArea;
 use crate::theme::{ActiveTokens, Appearance, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_PANEL};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 pub const NARROW: f32 = 560.0;
 const SIDE_GAP: f32 = 16.0;
@@ -490,25 +492,18 @@ impl RenderOnce for Dialog {
             .px(px(PAD_X))
             .pt(px(PAD_TOP))
             .pb(px(PAD_BOTTOM))
-            .bg(theme.color(if dark {
-                ColorToken::BgRaised
-            } else {
-                ColorToken::Surface
-            }))
-            .border_color(theme.color(if dark {
-                ColorToken::BorderStrong
-            } else {
-                ColorToken::BorderSoft
-            }))
             .map(|el| {
+                let (fill, edge) = if dark {
+                    (ColorToken::BgRaised, ColorToken::BorderStrong)
+                } else {
+                    (ColorToken::Surface, ColorToken::BorderSoft)
+                };
+                let face = Face::new(theme.color(fill)).edge(theme.color(edge));
                 if sheet {
-                    el.border_t_1()
-                        .border_l_1()
-                        .border_r_1()
-                        .rounded_t(px(RADIUS_PANEL))
+                    el.face(face.corners(shape::TOP))
                         .look_within(&panel, height.get())
                 } else {
-                    el.border_1().rounded(px(RADIUS_PANEL)).look(&panel)
+                    el.face(face).look(&panel)
                 }
             })
             .font_family(FONT_SANS.name)

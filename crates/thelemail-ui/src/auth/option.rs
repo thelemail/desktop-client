@@ -1,3 +1,5 @@
+use crate::choice::RING_WIDTH;
+use crate::face;
 use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
@@ -8,13 +10,12 @@ use gpui_kit::{
     RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, relative,
 };
 
-use crate::choice::{child, focus, hovered, ring, set_hover};
+use crate::choice::{child, focus, hovered, set_hover};
 use crate::icons::{Icon, IconName};
 use crate::motion::{EASE_OUT, FAST, Spec, ease_color, mix};
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_SANS};
 
-const RADIUS: f32 = 12.0;
 const PAD: f32 = 14.0;
 const GAP: f32 = 12.0;
 const TILE: f32 = 36.0;
@@ -221,7 +222,11 @@ impl RenderOnce for AuthOption {
                 )
             })
             .when(keyboard && interactive, |el| {
-                el.child(ring(1.0, RADIUS, theme.color(ColorToken::FocusRing)))
+                el.child(face::ring(
+                    1.0,
+                    RING_WIDTH,
+                    theme.color(ColorToken::FocusRing),
+                ))
             })
     }
 }

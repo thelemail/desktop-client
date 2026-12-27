@@ -9,12 +9,13 @@ use gpui_kit::{
     Transformation, Window, div, radians, relative,
 };
 
+use crate::face::FaceHoverExt as _;
 use crate::icons::{Icon, IconName, Morph, MorphIcon, Tint};
 use crate::motion::{BASE, EASE, EASE_OUT, FAST, Spec, animate, ease_color, mix, once};
 use crate::nav_row::{HEIGHT_TOUCH, row_count, row_look};
 use crate::text::bundled_weight;
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, NAV_ROW_H, RADIUS_CONTROL};
+use crate::tokens::{ColorToken, FONT_SANS, NAV_ROW_H};
 
 const INDENT: f32 = 14.0;
 const PAD_LEFT: f32 = 3.0;
@@ -298,9 +299,8 @@ impl RenderOnce for TreeRow {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(px(RADIUS_CONTROL))
+                        .quiet(theme.color(ColorToken::BorderStrong))
                         .cursor_pointer()
-                        .hover(|s| s.bg(theme.color(ColorToken::BorderStrong)))
                         .role(Role::Button)
                         .when_some(self.toggle_label.clone(), |el, label| el.aria_label(label))
                         .on_click(move |event, window, cx| {

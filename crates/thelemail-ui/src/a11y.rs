@@ -6,8 +6,10 @@ use gpui_kit::{
     transparent_black,
 };
 
+use crate::face::paint_ring;
 use crate::theme::Theme;
 use crate::tokens::ColorToken;
+use crate::tokens::RADIUS_CONTROL;
 
 pub struct A11yState<E> {
     inner: E,
@@ -160,6 +162,10 @@ fn ring(focus: FocusHandle, radius: f32, theme: &Theme) -> impl IntoElement {
                 |_, _, _| {},
                 move |bounds, _, window, _| {
                     if focus.is_focused(window) && window.last_input_was_keyboard() {
+                        if radius == RADIUS_CONTROL {
+                            paint_ring(bounds, reach, width, color, window);
+                            return;
+                        }
                         window.paint_quad(quad(
                             bounds,
                             px(if radius > 0.0 { radius + reach } else { 0.0 }),

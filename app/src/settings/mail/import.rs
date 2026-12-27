@@ -3,7 +3,7 @@ use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Entity, ExternalPaths, FontWeight,
+    AnyElement, App, AppContext as _, Context, Entity, ExternalPaths, FocusHandle, FontWeight,
     InteractiveElement as _, IntoElement, ParentElement, PathPromptOptions, Render, Role,
     SharedString, StatefulInteractiveElement as _, Styled, Task, Text, Window, div,
 };
@@ -12,8 +12,10 @@ use thelemail_core::import::{
     self, Failure, FileStatus, ImportItem, ImportSnapshot, MAX_ATTACHMENTS, MAX_EML_BYTES,
 };
 use thelemail_i18n::m;
+use thelemail_ui::a11y::KeyRingExt as _;
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::drop::drop_overlay;
+use thelemail_ui::face::{Face, FaceHoverExt as _};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::progress::ProgressBar;
 use thelemail_ui::rich::Spans;
@@ -21,7 +23,7 @@ use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::settings::{SettingsCard, SettingsNote, SettingsRow};
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_MENU};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
 
 use crate::services::Services;
 use crate::settings::account::open_url;
@@ -35,6 +37,7 @@ pub struct Import {
     account_id: String,
     snapshot: ImportSnapshot,
     unavailable: bool,
+    drop_focus: FocusHandle,
     _watch: Task<()>,
 }
 
@@ -117,6 +120,7 @@ impl Import {
             unavailable: !snapshot.loaded,
             account_id,
             snapshot,
+            drop_focus: cx.focus_handle(),
             _watch: watch,
         }
     }
@@ -196,8 +200,6 @@ impl Import {
         div()
             .id("settings-import-zone")
             .group(DROP_GROUP)
-            .relative()
-            .tab_index(0)
             .role(Role::Button)
             .aria_label(m::settings_import_drop())
             .aria_description(m::settings_import_drop_desc())
@@ -207,17 +209,19 @@ impl Import {
             .gap(px(6.0))
             .px(px(20.0))
             .py(px(26.0))
-            .rounded(px(RADIUS_MENU))
-            .border_1()
-            .border_dashed()
-            .border_color(theme.color(ColorToken::BorderStrong))
-            .bg(theme.color(ColorToken::BgSunken))
+            .face_hover(
+                Face::new(theme.color(ColorToken::BgSunken))
+                    .edge(theme.color(ColorToken::BorderStrong))
+                    .dashed(),
+                theme.color(ColorToken::BgSunken),
+                theme.color(ColorToken::Primary),
+            )
+            .key_ring(
+                &self.drop_focus.clone().tab_index(0),
+                RADIUS_CONTROL,
+                &theme,
+            )
             .cursor_pointer()
-            .hover(|s| s.border_color(theme.color(ColorToken::Primary)))
-            .focus_visible(|s| {
-                s.border_2()
-                    .border_color(theme.color(ColorToken::FocusRing))
-            })
             .on_click(move |_, window, cx| {
                 let _ = click.update(cx, |this, cx| this.pick(window, cx));
             })

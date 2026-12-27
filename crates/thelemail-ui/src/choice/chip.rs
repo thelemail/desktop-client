@@ -1,3 +1,5 @@
+use crate::choice::RING_WIDTH;
+use crate::face;
 use crate::face::{Face, FaceExt as _};
 use crate::text::TextTokens as _;
 use crate::zoom::px;
@@ -11,14 +13,14 @@ use gpui_kit::{
 };
 
 use super::look::{self, DISABLED_OPACITY};
-use super::{Handler, child, focus, hovered, ring, set_hover};
+use super::{Handler, child, focus, hovered, set_hover};
 use crate::a11y::A11yStateExt as _;
 use crate::button::Phase;
 use crate::icons::{IconName, glyph};
 use crate::motion::{BASE, EASE, Spec, ease_color};
 use crate::overlay::{Tip, tooltip_attach};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 const COLOR: Spec = Spec::new(BASE, EASE);
 const GAP: f32 = 6.0;
@@ -243,7 +245,7 @@ impl RenderOnce for Chip {
                 fg.opacity(if lit { 1.0 } else { REMOVE_REST }),
             ))
             .when(keyboard, |el| {
-                el.child(ring(0.0, RADIUS_CONTROL, ring_color))
+                el.child(face::ring(0.0, RING_WIDTH, ring_color))
             })
             .a11y_state(false, disabled)
         });
@@ -337,7 +339,7 @@ impl RenderOnce for Chip {
                 }
             })
             .when(keyboard, |el| {
-                el.child(ring(1.0, RADIUS_CONTROL, ring_color))
+                el.child(face::ring(1.0, RING_WIDTH, ring_color))
             })
             .a11y_state(false, disabled)
             .into_any_element()

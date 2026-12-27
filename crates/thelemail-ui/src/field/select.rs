@@ -13,7 +13,7 @@ use super::{FieldFlags, FieldSize, Frame, frame_look, select_padding_end};
 use crate::icons::{IconName, glyph};
 use crate::motion::{MENU, Moving as _, ToggleHandle};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL, ShadowToken};
+use crate::tokens::{ColorToken, FONT_SANS, ShadowToken};
 
 const CHEVRON: f32 = 12.0;
 const CHEVRON_INSET: f32 = 11.0;
@@ -213,7 +213,6 @@ impl Render for Select {
 
         let trigger = Frame {
             id: self.child_id("frame"),
-            radius: RADIUS_CONTROL,
             height: Some(metrics.control.height),
             look,
             theme,

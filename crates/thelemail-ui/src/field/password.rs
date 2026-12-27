@@ -1,3 +1,4 @@
+use crate::face::inner_ring;
 use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use gpui_kit::component::input::{Copy, Cut, InputContentType, InputState};
@@ -12,7 +13,7 @@ use super::{FieldSize, TextField};
 use crate::icons::{IconName, StateIcon};
 use crate::motion::{BASE, EASE, Spec, ease_color};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, RADIUS_CONTROL_COMPACT};
+use crate::tokens::ColorToken;
 
 const REVEAL: f32 = 40.0;
 const REVEAL_ICON: f32 = 17.0;
@@ -185,14 +186,7 @@ impl Render for PasswordField {
                     .color(fg),
             )
             .when(ring, |el| {
-                el.child(
-                    div()
-                        .absolute()
-                        .inset_0()
-                        .rounded(px(RADIUS_CONTROL_COMPACT))
-                        .border(px(RING_WIDTH))
-                        .border_color(theme.color(ColorToken::FocusRing)),
-                )
+                el.child(inner_ring(RING_WIDTH, theme.color(ColorToken::FocusRing)))
             });
         div()
             .id(self.id.clone())

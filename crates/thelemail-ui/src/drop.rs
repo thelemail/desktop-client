@@ -4,8 +4,9 @@ use gpui_kit::{
     Styled as _, div,
 };
 
+use crate::face::{Face, FaceExt as _};
 use crate::theme::Theme;
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_MENU};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 const TINT: f32 = 0.12;
 const DASH: f32 = 2.0;
@@ -27,11 +28,11 @@ pub fn drop_overlay(
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(RADIUS_MENU))
-        .border(px(DASH))
-        .border_dashed()
-        .border_color(theme.color(ColorToken::Primary))
-        .bg(theme.color(ColorToken::Primary).opacity(TINT))
+        .face(
+            Face::new(theme.color(ColorToken::Primary).opacity(TINT))
+                .edge_width(theme.color(ColorToken::Primary), DASH)
+                .dashed(),
+        )
         .text_color(theme.color(ColorToken::Primary))
         .font_family(FONT_SANS.name)
         .text_size(px(FONT * FONT_SANS.size_adjust))

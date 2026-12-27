@@ -429,7 +429,6 @@ impl Chooser {
                 el,
                 ("chooser-row-focus", index).into(),
                 name.into(),
-                12.0,
                 theme,
                 window,
                 cx,
@@ -530,7 +529,6 @@ fn link(
         div().id(id),
         ElementId::Name(format!("{id}-focus").into()),
         label.into(),
-        10.0,
         theme,
         window,
         cx,
@@ -554,7 +552,6 @@ fn pressable(
     el: Stateful<Div>,
     key: ElementId,
     label: SharedString,
-    radius: f32,
     theme: &Theme,
     window: &mut Window,
     cx: &mut App,
@@ -570,17 +567,7 @@ fn pressable(
         .track_focus(&focus.tab_index(0))
         .relative()
         .when(keyboard, |el| {
-            el.child(
-                div()
-                    .absolute()
-                    .top(px(-3.0))
-                    .left(px(-3.0))
-                    .right(px(-3.0))
-                    .bottom(px(-3.0))
-                    .rounded(px(radius + 3.0))
-                    .border(px(2.0))
-                    .border_color(ring),
-            )
+            el.child(thelemail_ui::face::ring(0.0, 2.0, ring))
         })
 }
 

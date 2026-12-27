@@ -1,3 +1,5 @@
+use crate::choice::RING_WIDTH;
+use crate::face;
 use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
@@ -10,14 +12,14 @@ use gpui_kit::{
 
 use super::look::{self, DISABLED_OPACITY};
 use super::roving::{self, Pick};
-use super::{Handler, child, hovered, is_enter, ring, set_hover};
+use super::{Handler, child, hovered, is_enter, set_hover};
 use crate::a11y::A11yStateExt as _;
 use crate::button::Phase;
 use crate::icons::{IconName, glyph};
 use crate::motion::{BASE, EASE, EASE_OUT, SLOW, Spec, ease_color};
 use crate::overlay::{Tip, tooltip_attach};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{CONTROL_MD, CONTROL_SM, ColorToken, FONT_SANS, RADIUS_CONTROL};
+use crate::tokens::{CONTROL_MD, CONTROL_SM, ColorToken, FONT_SANS};
 
 const SLIDE: Spec = Spec::new(SLOW, EASE_OUT);
 const COLOR: Spec = Spec::new(BASE, EASE);
@@ -288,7 +290,7 @@ impl RenderOnce for Segmented {
                         )
                     })
                     .when(keyboard, |el| {
-                        el.child(ring(0.0, RADIUS_CONTROL, ring_color))
+                        el.child(face::ring(0.0, RING_WIDTH, ring_color))
                     })
                     .a11y_state(false, !interactive),
             );

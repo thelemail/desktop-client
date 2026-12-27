@@ -1,4 +1,7 @@
+use gpui_kit::transparent_black;
 use std::rc::Rc;
+use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::shape;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -12,7 +15,7 @@ use thelemail_ui::button::{Button, Variant};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::overlay::{Dialog, Tone};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
+use thelemail_ui::tokens::ColorToken;
 
 use super::{disclose, mono, sans};
 
@@ -127,7 +130,9 @@ impl RenderOnce for TofuDialog {
                 .when(!now, |el| {
                     el.border_b_1().border_color(c(ColorToken::Border))
                 })
-                .when(now, |el| el.bg(c(ColorToken::Brass100)))
+                .when(now, |el| {
+                    el.face(Face::new(c(ColorToken::Brass100)).corners(shape::BOTTOM))
+                })
                 .child(
                     sans(12.0)
                         .flex_none()
@@ -147,10 +152,7 @@ impl RenderOnce for TofuDialog {
             .flex()
             .flex_col()
             .mb(px(12.0))
-            .rounded(px(RADIUS_CONTROL))
-            .border_1()
-            .border_color(c(ColorToken::Border))
-            .overflow_hidden();
+            .face(Face::new(transparent_black()).edge(c(ColorToken::Border)));
         if let Some(v) = self.previous_last_seen.clone() {
             rows = rows.child(row("last-seen", m::mail_tofu_last_seen(), v, false, false));
         }

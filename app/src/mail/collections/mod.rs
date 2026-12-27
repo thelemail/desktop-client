@@ -944,7 +944,6 @@ impl CollectionsPane {
                     .px(px(5.0))
                     .py(px(3.0))
                     .my(px(-3.0))
-                    .rounded(px(RADIUS_CONTROL))
                     .cursor_pointer()
                     .figures(10.0)
                     .font_weight(FontWeight(500.0))

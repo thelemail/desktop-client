@@ -1,4 +1,6 @@
 use crate::badge::{Badge, BadgeSize, BadgeTone};
+use crate::choice::RING_WIDTH;
+use crate::face;
 use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::cell::Cell;
@@ -13,13 +15,13 @@ use gpui_kit::{
 
 use super::look::{self, TILE_DISABLED_OPACITY};
 use super::roving::{self, Pick};
-use super::{Handler, child, hovered, is_enter, ring, set_hover};
+use super::{Handler, child, hovered, is_enter, set_hover};
 use crate::a11y::A11yStateExt as _;
 use crate::button::Phase;
 use crate::icons::{IconName, glyph};
 use crate::motion::{BASE, EASE, EASE_OUT, FAST, Spec, animate, ease_color};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_SURFACE};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 const GAP: f32 = 10.0;
 const MIN_WIDTH: f32 = 170.0;
@@ -35,7 +37,6 @@ const DESCRIPTION: f32 = 12.5;
 const MARK: f32 = 18.0;
 const MARK_BORDER: f32 = 1.5;
 const DOT: f32 = 8.0;
-const SQUARE_MARK_RADIUS: f32 = 5.0;
 const SQUARE_DOT: f32 = 10.0;
 const SQUARE_DOT_RADIUS: f32 = 2.0;
 const COLOR: Spec = Spec::new(BASE, EASE);
@@ -259,10 +260,10 @@ impl RenderOnce for OptionTiles {
             let keyboard = focused && window.last_input_was_keyboard();
             let focus_on_click = handle.clone();
             let pick = pick.clone();
-            let (mark_radius, dot_size, dot_radius) = if square {
-                (SQUARE_MARK_RADIUS, SQUARE_DOT, SQUARE_DOT_RADIUS)
+            let (dot_size, dot_radius) = if square {
+                (SQUARE_DOT, SQUARE_DOT_RADIUS)
             } else {
-                (MARK / 2.0, DOT, DOT / 2.0)
+                (DOT, DOT / 2.0)
             };
 
             let mark = div()
@@ -272,10 +273,17 @@ impl RenderOnce for OptionTiles {
                 .justify_center()
                 .mt(px(NUDGE))
                 .size(px(MARK))
-                .rounded(px(mark_radius))
-                .border(px(MARK_BORDER))
-                .border_color(mark_color)
-                .bg(theme.color(ColorToken::Surface))
+                .map(|el| {
+                    let fill = theme.color(ColorToken::Surface);
+                    if square {
+                        el.face(Face::new(fill).edge_width(mark_color, MARK_BORDER))
+                    } else {
+                        el.rounded_full()
+                            .border(px(MARK_BORDER))
+                            .border_color(mark_color)
+                            .bg(fill)
+                    }
+                })
                 .child(
                     div()
                         .flex_none()
@@ -376,7 +384,7 @@ impl RenderOnce for OptionTiles {
                     .child(head)
                     .children(extra)
                     .when(keyboard, |el| {
-                        el.child(ring(1.0, RADIUS_SURFACE, ring_color))
+                        el.child(face::ring(1.0, RING_WIDTH, ring_color))
                     })
                     .a11y_state(false, !interactive),
             );
