@@ -30,6 +30,7 @@ impl AssetSource for Assets {
         Ok(IconName::from_path(path)
             .map(|icon| icon.svg())
             .or_else(|| crate::brand::asset(path))
+            .or_else(|| crate::artwork::asset(path))
             .map(Cow::Borrowed)
             .or_else(|| {
                 morph::asset(path)
@@ -43,6 +44,7 @@ impl AssetSource for Assets {
             .iter()
             .map(|icon| icon.path())
             .chain(crate::brand::paths())
+            .chain(crate::artwork::paths())
             .filter(|p| p.starts_with(path))
             .map(SharedString::from)
             .collect())
