@@ -22,7 +22,7 @@ use thelemail_ui::rich::Spans;
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL};
 use thelemail_ui::zoom::px;
 
 use super::codes::leave_confirm;
@@ -549,7 +549,7 @@ impl RecoveryCeremony {
                 .items_center()
                 .justify_center()
                 .gap(px(6.0))
-                .rounded(px(RADIUS_MD))
+                .rounded(px(RADIUS_CONTROL))
                 .bg(veil.alpha(veil.a * 0.55))
                 .child(
                     Button::new("rc-reveal")

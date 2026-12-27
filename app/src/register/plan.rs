@@ -16,7 +16,7 @@ use thelemail_ui::feedback::{Fine, Link, Note, Status, Tone};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_PILL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_PILL};
 use thelemail_ui::zoom::px;
 
 use super::Register;
@@ -149,7 +149,7 @@ fn tier_body(
                     .mt(px(7.0))
                     .px(px(8.0))
                     .py(px(3.0))
-                    .rounded(px(6.0))
+                    .rounded(px(RADIUS_CONTROL))
                     .bg(theme.color(bg))
                     .text_color(theme.color(ink))
                     .when(selected, |el| el.font_weight(FontWeight::SEMIBOLD))
@@ -540,7 +540,7 @@ impl Register {
                     .items_center()
                     .justify_center()
                     .size(px(36.0))
-                    .rounded(px(8.0))
+                    .rounded(px(RADIUS_CONTROL))
                     .bg(theme.color(ColorToken::Pine100))
                     .child(
                         Icon::hidden(product_icon(product))
@@ -617,7 +617,7 @@ impl Register {
             .flex_col()
             .gap(px(12.0))
             .p(px(16.0))
-            .rounded(px(8.0))
+            .rounded(px(RADIUS_CONTROL))
             .border_1()
             .border_color(theme.color(ColorToken::BorderStrong))
             .bg(theme.color(ColorToken::BgRaised))

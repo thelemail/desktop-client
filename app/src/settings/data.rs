@@ -116,10 +116,6 @@ pub fn label(section: &SettingsSection) -> &'static str {
     }
 }
 
-pub fn domain_of(email: &str) -> &str {
-    email.split_once('@').map_or("", |(_, domain)| domain)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -171,11 +167,5 @@ mod tests {
             nav_section(&SettingsSection::NewDomain),
             SettingsSection::Domains
         );
-    }
-
-    #[test]
-    fn the_footer_domain_comes_from_the_address() {
-        assert_eq!(domain_of("orla@temail.org"), "temail.org");
-        assert_eq!(domain_of("broken"), "");
     }
 }

@@ -16,7 +16,7 @@ use crate::icons::{IconName, glyph};
 use crate::motion::{BASE, EASE, EASE_OUT, SLOW, Spec, ease_color};
 use crate::overlay::{Tip, tooltip_attach};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{CONTROL_MD, CONTROL_SM, ColorToken, FONT_SANS, ShadowToken};
+use crate::tokens::{CONTROL_MD, CONTROL_SM, ColorToken, FONT_SANS, RADIUS_CONTROL, ShadowToken};
 
 const SLIDE: Spec = Spec::new(SLOW, EASE_OUT);
 const COLOR: Spec = Spec::new(BASE, EASE);
@@ -163,7 +163,7 @@ impl RenderOnce for Segmented {
         let count = self.options.len();
         let height = self.size.height();
         let pad = self.size.pad();
-        let radius = CONTROL_SM.radius;
+        let radius = RADIUS_CONTROL;
         let item_radius = radius - pad;
         let selected = self
             .options

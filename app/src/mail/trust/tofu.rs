@@ -12,7 +12,7 @@ use thelemail_ui::button::{Button, Variant};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::overlay::{Dialog, Tone};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
 
 use super::{disclose, mono, sans};
 
@@ -147,7 +147,7 @@ impl RenderOnce for TofuDialog {
             .flex()
             .flex_col()
             .mb(px(12.0))
-            .rounded(px(RADIUS_MD))
+            .rounded(px(RADIUS_CONTROL))
             .border_1()
             .border_color(c(ColorToken::Border))
             .overflow_hidden();

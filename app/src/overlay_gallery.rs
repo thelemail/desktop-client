@@ -16,7 +16,7 @@ use thelemail_ui::overlay::{
 };
 use thelemail_ui::text::TextTokens;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_MD, T_SMALL};
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL, T_SMALL};
 
 use crate::gallery::{caption, frame_in, section, segmented};
 use crate::language::Language;
@@ -561,7 +561,7 @@ impl OverlayGallery {
             .gap(px(10.0))
             .h(px(40.0))
             .px(px(12.0))
-            .rounded(px(RADIUS_MD))
+            .rounded(px(RADIUS_CONTROL))
             .bg(theme.color(ColorToken::BgRaised))
             .border_1()
             .border_color(theme.color(if focused {
@@ -630,7 +630,7 @@ impl OverlayGallery {
             .track_focus(&plain_focus.clone().tab_index(0))
             .px(px(10.0))
             .py(px(6.0))
-            .rounded(px(RADIUS_MD))
+            .rounded(px(RADIUS_CONTROL))
             .border_1()
             .border_color(theme.color(ColorToken::BorderSoft))
             .text_token(&T_SMALL, theme)
@@ -836,7 +836,7 @@ impl OverlayGallery {
                     .relative()
                     .flex_1()
                     .h(px(220.0))
-                    .rounded(px(RADIUS_MD))
+                    .rounded(px(RADIUS_CONTROL))
                     .border_1()
                     .border_color(theme.color(ColorToken::BorderStrong))
                     .bg(theme.color(if covered {

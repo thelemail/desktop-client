@@ -27,7 +27,7 @@ use thelemail_ui::field::TextArea;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{LinkDialog, LinkDialogEvent};
 use thelemail_ui::theme::ActiveTokens;
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
 
 use crate::services::Services;
 use crate::settings::task;
@@ -717,7 +717,7 @@ impl Render for SignatureEditor {
                 .w_full()
                 .h(px(height))
                 .overflow_hidden()
-                .rounded(px(RADIUS_MD))
+                .rounded(px(RADIUS_CONTROL))
                 .border_1()
                 .border_color(theme.color(ColorToken::BorderStrong))
                 .bg(theme.color(ColorToken::BgRaised))

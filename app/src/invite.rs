@@ -23,7 +23,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::state::Latest;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_SANS};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
 use tokio::sync::watch;
 use zeroize::Zeroizing;
 
@@ -521,7 +521,7 @@ fn inviter_row(preview: &InvitePreview, theme: Theme) -> impl IntoElement {
         .items_center()
         .gap(px(12.0))
         .p(px(12.0))
-        .rounded(px(12.0))
+        .rounded(px(RADIUS_CONTROL))
         .bg(theme.color(ColorToken::BgSunken))
         .font_family(FONT_SANS.name)
         .child(
@@ -846,7 +846,7 @@ impl InvitePage {
             .items_center()
             .h(px(48.0))
             .px(px(14.0))
-            .rounded(px(10.5))
+            .rounded(px(RADIUS_CONTROL))
             .bg(theme.color(ColorToken::BgSunken))
             .border_1()
             .border_color(theme.color(ColorToken::Border))

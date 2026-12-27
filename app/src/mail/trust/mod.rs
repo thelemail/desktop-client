@@ -20,7 +20,7 @@ pub fn tier_icon(tier: TrustTier) -> IconName {
         TrustTier::Verified => IconName::Privacy,
         TrustTier::Encrypted => IconName::Secure,
         TrustTier::Authenticated => IconName::Selected,
-        TrustTier::None => IconName::Pending,
+        TrustTier::None => IconName::Warning,
         TrustTier::Attention => IconName::Passkey,
         TrustTier::Failed => IconName::Spam,
     }
@@ -47,11 +47,9 @@ pub fn mark_look(tier: TrustTier, theme: &Theme) -> Look {
             bg: None,
             fg: c(ColorToken::Success700),
         },
-        TrustTier::None => Look {
-            bg: None,
-            fg: c(ColorToken::FgMuted),
-        },
-        TrustTier::Attention => soft(ColorToken::Warning100, ColorToken::Warning700),
+        TrustTier::None | TrustTier::Attention => {
+            soft(ColorToken::Warning100, ColorToken::Warning700)
+        }
         TrustTier::Failed => soft(ColorToken::Danger100, ColorToken::Danger700),
     }
 }

@@ -12,7 +12,7 @@ use thelemail_ui::choice::{
 use thelemail_ui::field::{FieldSize, SearchField};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::{ActiveTokens, Appearance, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_LG};
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
 use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, frame, section};
@@ -389,7 +389,7 @@ impl ChoiceGallery {
         div()
             .w(px(NARROW))
             .p(px(10.0))
-            .rounded(px(RADIUS_LG))
+            .rounded(px(RADIUS_CONTROL))
             .bg(theme.color(ColorToken::BgRaised))
             .child(
                 ChipRow::new(id(theme, "filters-row"))

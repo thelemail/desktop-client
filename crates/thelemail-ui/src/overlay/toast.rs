@@ -20,7 +20,7 @@ use super::layer::{self, Layer};
 use crate::icons::{IconName, glyph};
 use crate::motion::{Moving as _, SLOW, TOAST_IN};
 use crate::theme::ActiveTokens;
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_MENU, RADIUS_SM, ShadowToken};
+use crate::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL, RADIUS_MENU, ShadowToken};
 
 pub const TOAST_DEFAULT: Duration = Duration::from_millis(2600);
 pub const TOAST_WITH_ACTION: Duration = Duration::from_millis(7000);
@@ -265,7 +265,7 @@ fn button_look(
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(RADIUS_SM))
+        .rounded(px(RADIUS_CONTROL))
         .cursor_pointer()
         .hover(move |style| style.bg(fg.alpha(HOVER_FILL)))
         .role(Role::Button)
@@ -277,7 +277,7 @@ fn button_look(
                     .left(px(-1.0 - RING))
                     .right(px(-1.0 - RING))
                     .bottom(px(-1.0 - RING))
-                    .rounded(px(RADIUS_SM + 1.0 + RING))
+                    .rounded(px(RADIUS_CONTROL + 1.0 + RING))
                     .border(px(RING))
                     .border_color(ring),
             )

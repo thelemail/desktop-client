@@ -15,7 +15,7 @@ use thelemail_ui::nav_row::{HEIGHT_TOUCH, NavRow};
 use thelemail_ui::squircle;
 use thelemail_ui::storage_meter::StorageMeter;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_XS};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
 use thelemail_ui::zoom::px;
 
 use super::collections::CollectionsPane;
@@ -197,7 +197,7 @@ fn more_toggle(
         .px(px(9.0))
         .py(px(7.0))
         .when(touch, |el| el.min_h(px(HEIGHT_TOUCH)))
-        .rounded(px(RADIUS_XS))
+        .rounded(px(RADIUS_CONTROL))
         .cursor_pointer()
         .text_color(theme.color(ColorToken::FgMuted))
         .hover(|s| {
@@ -212,7 +212,7 @@ fn more_toggle(
         })
         .aria_expanded(open)
         .track_focus(&keyed_focus("mail-more-focus", window, cx).tab_index(0))
-        .key_ring(RADIUS_XS, &theme)
+        .key_ring(RADIUS_CONTROL, &theme)
         .on_click(move |_, _, cx| {
             this.update(cx, |this, cx| this.toggle_more(cx)).ok();
         })

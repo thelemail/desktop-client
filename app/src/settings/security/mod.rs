@@ -265,7 +265,7 @@ impl Render for Security {
             ))
             .child(group(
                 "sec-privacy",
-                m::settings_security_group_privacy(),
+                m::settings_nav_privacy(),
                 vec![
                     privacy::card(&self.ctx.draft, theme).into_any_element(),
                     self.log.clone().into_any_element(),

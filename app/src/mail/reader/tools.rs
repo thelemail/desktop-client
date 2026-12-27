@@ -25,7 +25,7 @@ use thelemail_ui::overlay::{
 };
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 
 use super::Reader;
 use crate::mail::ComposeMailto;
@@ -598,7 +598,7 @@ fn headers_dialog(
         Loaded::Ready(text) => div()
             .px(px(14.0))
             .py(px(12.0))
-            .rounded(px(RADIUS_MD))
+            .rounded(px(RADIUS_CONTROL))
             .bg(theme.color(ColorToken::SurfaceMuted))
             .font_family(FONT_MONO.name)
             .text_size(px(12.0 * FONT_MONO.size_adjust))

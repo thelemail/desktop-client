@@ -12,7 +12,7 @@ use super::{FieldFlags, FieldSize, Frame, frame_look, select_padding_end};
 use crate::icons::{IconName, glyph};
 use crate::motion::{MENU, Moving as _, ToggleHandle};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_MENU, RADIUS_SM, ShadowToken};
+use crate::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL, RADIUS_MENU, ShadowToken};
 
 const CHEVRON: f32 = 12.0;
 const CHEVRON_INSET: f32 = 11.0;
@@ -212,7 +212,7 @@ impl Render for Select {
 
         let trigger = Frame {
             id: self.child_id("frame"),
-            radius: metrics.control.radius,
+            radius: RADIUS_CONTROL,
             height: Some(metrics.control.height),
             look,
             theme,
@@ -275,7 +275,7 @@ impl Render for Select {
                 .items_center()
                 .h(px(OPTION_HEIGHT))
                 .px(px(OPTION_PAD_X))
-                .rounded(px(RADIUS_SM))
+                .rounded(px(RADIUS_CONTROL))
                 .cursor_pointer()
                 .role(Role::ListBoxOption)
                 .aria_label(option.label.clone())

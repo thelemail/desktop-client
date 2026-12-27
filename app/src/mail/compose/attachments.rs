@@ -26,7 +26,9 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::progress::ProgressBar;
 use thelemail_ui::theme::{ActiveTokens as _, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL_COMPACT, RADIUS_MD};
+use thelemail_ui::tokens::{
+    ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT,
+};
 use tokio_util::sync::CancellationToken;
 
 use crate::mail::reader::attachments::{kind_icon, size_text};
@@ -738,7 +740,7 @@ fn card(item: &Item, this: &WeakEntity<Attachments>, theme: Theme) -> AnyElement
         .max_w_full()
         .px(px(12.0))
         .py(px(9.0))
-        .rounded(px(RADIUS_MD))
+        .rounded(px(RADIUS_CONTROL))
         .border_1()
         .border_color(border)
         .hover(|s| s.border_color(c(ColorToken::BorderStrong)))

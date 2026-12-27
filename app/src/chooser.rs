@@ -18,7 +18,7 @@ use thelemail_ui::overlay::ConfirmDialog;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::state::INDICATOR_MIN;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 
 use crate::bridge::{Hub, HubEvent};
 use crate::nav::navigator;
@@ -445,7 +445,7 @@ impl Chooser {
             .pr(px(if editing { 8.0 } else { 14.0 }))
             .border_1()
             .border_color(theme.color(ColorToken::Border))
-            .rounded(px(12.0))
+            .rounded(px(RADIUS_CONTROL))
             .when(disabled, |el| el.opacity(0.6))
             .when(actionable, |el| {
                 el.cursor_pointer()
@@ -532,7 +532,7 @@ fn link(
     .gap(px(10.0))
     .py(px(10.0))
     .px(px(8.0))
-    .rounded(px(10.0))
+    .rounded(px(RADIUS_CONTROL))
     .cursor_pointer()
     .text_size(px(14.0 * FONT_SANS.size_adjust))
     .font_weight(FontWeight::SEMIBOLD)

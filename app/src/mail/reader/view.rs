@@ -34,7 +34,7 @@ use thelemail_ui::strip::{Strip, StripTone};
 use thelemail_ui::text::tabular;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{
-    ColorToken, FONT_MONO, FONT_SANS, RADIUS_AVATAR_FRACTION, RADIUS_CONTROL_COMPACT, RADIUS_SM,
+    ColorToken, FONT_MONO, FONT_SANS, RADIUS_AVATAR, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT,
 };
 
 use super::surface::SurfaceKey;
@@ -226,7 +226,7 @@ fn link_pill(url: String, theme: Theme) -> AnyElement {
         .flex()
         .items_center()
         .px(px(8.0))
-        .rounded(px(6.0))
+        .rounded(px(RADIUS_CONTROL))
         .border_1()
         .border_color(c(ColorToken::BorderSoft))
         .bg(c(ColorToken::BgRaised))
@@ -350,7 +350,7 @@ fn skeleton(theme: Theme) -> AnyElement {
                     Skeleton::new(ElementId::NamedInteger("reader-sk-pill".into(), i))
                         .w(px(if i == 0 { 84.0 } else { 32.0 }))
                         .h(30.0)
-                        .radius(15.0)
+                        .radius(RADIUS_CONTROL)
                         .theme(theme)
                 })),
         )
@@ -364,14 +364,6 @@ fn skeleton(theme: Theme) -> AnyElement {
                 .flex()
                 .flex_col()
                 .gap(px(13.0))
-                .child(
-                    mono(11.5)
-                        .text_color(theme.color(ColorToken::FgMuted))
-                        .child(Text::new(
-                            "reader-sk-decrypting".into(),
-                            m::mail_skeleton_decrypting().into(),
-                        )),
-                )
                 .child(
                     Skeleton::new("reader-sk-title")
                         .w(relative(0.62))
@@ -518,7 +510,7 @@ fn header(
             } else {
                 Toggled::False
             })
-            .focus_ring(&focus, RADIUS_SM, window, cx)
+            .focus_ring(&focus, RADIUS_CONTROL, window, cx)
             .flex_none()
             .ml(px(10.0))
             .cursor_pointer()
@@ -1086,7 +1078,7 @@ fn fold_row(
             div().flex_none().w(px(40.0)).child(
                 mono(11.5)
                     .size(px(ROW_AVATAR))
-                    .rounded(px(ROW_AVATAR * RADIUS_AVATAR_FRACTION))
+                    .rounded(px(RADIUS_AVATAR))
                     .border_1()
                     .border_dashed()
                     .border_color(c(ColorToken::BorderStrong))
@@ -1454,14 +1446,14 @@ fn failed_block(
 }
 
 fn body_error_text(err: &BodyError) -> SharedString {
-    let detail = match err {
-        BodyError::NotSavedOffline => m::mailbox_offline_not_saved().to_owned(),
-        BodyError::Missing => m::mail_not_found().to_owned(),
-        BodyError::SessionLost => m::mail_send_err_signed_out_title().to_owned(),
-        BodyError::Decrypt(code) => code.clone(),
-        BodyError::Failed(message) => message.clone(),
-    };
-    m::mail_reader_decrypt_failed(detail).into()
+    match err {
+        BodyError::NotSavedOffline => m::mailbox_offline_not_saved(),
+        BodyError::Missing => m::mail_not_found(),
+        BodyError::SessionLost => m::mail_send_err_signed_out_title(),
+        BodyError::Decrypt(_) => m::mail_reader_unreadable(),
+        BodyError::Failed(_) => m::mail_reader_load_failed(),
+    }
+    .into()
 }
 
 fn body_slot(
@@ -1489,7 +1481,7 @@ fn body_slot(
         cx,
     );
     match state {
-        BodyState::Loading if shown => BodyPending::new(eid("reader-body-skeleton", id))
+        BodyState::Loading if shown => BodyPending::new(eid("reader-body-skeleton", id), width)
             .theme(theme)
             .into_any_element(),
         BodyState::Loading => div().into_any_element(),
@@ -1643,7 +1635,8 @@ fn surface(
         .child(body)
         .when(!ready && shown, |el| {
             el.child(
-                BodyPending::new(eid("reader-surface-skeleton", &key.element_name())).theme(theme),
+                BodyPending::new(eid("reader-surface-skeleton", &key.element_name()), width)
+                    .theme(theme),
             )
         })
         .into_any_element()

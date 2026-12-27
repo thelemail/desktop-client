@@ -31,7 +31,7 @@ use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::skeleton::Skeleton;
 use thelemail_ui::state::{INDICATOR_MIN, Resource};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_XS};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 use thelemail_ui::tree_row::{Leading, TreeRow};
 
 mod actions;
@@ -933,7 +933,7 @@ impl CollectionsPane {
             .child(
                 div()
                     .id(head)
-                    .focus_ring(&focus, RADIUS_XS, window, cx)
+                    .focus_ring(&focus, RADIUS_CONTROL, window, cx)
                     .flex_1()
                     .min_w_0()
                     .flex()
@@ -942,7 +942,7 @@ impl CollectionsPane {
                     .px(px(5.0))
                     .py(px(3.0))
                     .my(px(-3.0))
-                    .rounded(px(RADIUS_XS))
+                    .rounded(px(RADIUS_CONTROL))
                     .cursor_pointer()
                     .font_family(FONT_MONO.name)
                     .text_size(px(10.0 * FONT_MONO.size_adjust))
@@ -1001,7 +1001,7 @@ impl CollectionsPane {
                     .child(
                         div()
                             .id("ctree-retry")
-                            .focus_ring(&focus, RADIUS_XS, window, cx)
+                            .focus_ring(&focus, RADIUS_CONTROL, window, cx)
                             .cursor_pointer()
                             .font_weight(FontWeight(600.0))
                             .text_color(theme.color(ColorToken::Pine700))

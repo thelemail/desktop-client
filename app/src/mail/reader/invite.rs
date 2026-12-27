@@ -20,7 +20,7 @@ use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Toast, Toasts};
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_MD, RADIUS_SM};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
 
 use super::{BodyState, Reader};
 
@@ -280,7 +280,7 @@ fn card(
         .flex_col()
         .items_center()
         .justify_center()
-        .rounded(px(RADIUS_SM))
+        .rounded(px(RADIUS_CONTROL))
         .bg(c(if cancelled {
             ColorToken::SurfaceMuted
         } else {
@@ -428,7 +428,7 @@ fn card(
         .flex_col()
         .gap(px(12.0))
         .p(px(14.0))
-        .rounded(px(RADIUS_MD))
+        .rounded(px(RADIUS_CONTROL))
         .border_1()
         .border_color(c(ColorToken::BorderSoft))
         .bg(c(ColorToken::Bg))

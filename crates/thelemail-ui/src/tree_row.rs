@@ -13,7 +13,7 @@ use crate::icons::{Icon, IconName, Morph, MorphIcon, Tint};
 use crate::motion::{BASE, EASE, EASE_OUT, FAST, Spec, animate, ease_color, mix, once};
 use crate::nav_row::{HEIGHT_TOUCH, row_look};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_XS};
+use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 
 const INDENT: f32 = 14.0;
 const PAD_LEFT: f32 = 3.0;
@@ -317,7 +317,7 @@ impl RenderOnce for TreeRow {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(px(RADIUS_XS))
+                        .rounded(px(RADIUS_CONTROL))
                         .cursor_pointer()
                         .hover(|s| s.bg(theme.color(ColorToken::BorderStrong)))
                         .role(Role::Button)
@@ -426,7 +426,7 @@ impl RenderOnce for TreeRow {
             .pl(px(PAD_LEFT + indent))
             .pr(px(PAD_RIGHT))
             .when(touch, |el| el.min_h(px(HEIGHT_TOUCH)))
-            .rounded(px(RADIUS_XS))
+            .rounded(px(RADIUS_CONTROL))
             .bg(bg)
             .opacity(opacity)
             .when(settled < 1.0, |el| {

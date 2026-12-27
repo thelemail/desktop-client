@@ -12,7 +12,7 @@ use gpui_kit::{
 use crate::icons::Art;
 use crate::motion::{EASE, FAST, Spec, ease_color};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_XS};
+use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 
 pub const HEIGHT_TOUCH: f32 = 40.0;
 const PAD_X: f32 = 9.0;
@@ -214,7 +214,7 @@ impl RenderOnce for NavRow {
             .px(px(PAD_X))
             .py(px(PAD_Y))
             .when(self.touch, |el| el.min_h(px(HEIGHT_TOUCH)))
-            .rounded(px(RADIUS_XS))
+            .rounded(px(RADIUS_CONTROL))
             .bg(bg)
             .cursor_pointer()
             .when(keyboard, |el| {

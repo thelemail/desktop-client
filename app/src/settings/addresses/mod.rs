@@ -33,7 +33,7 @@ use thelemail_ui::overlay::{ConfirmDialog, DropdownMenu, MenuEntry, MenuItem};
 use thelemail_ui::settings::{GROUP_GAP, SettingsCard, UpgradeNudge};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 
 use self::alias::AliasCeremony;
 use self::catch_all::CatchAll;
@@ -174,7 +174,7 @@ pub(crate) fn chip(kind: AddressKind, size: f32, theme: Theme) -> gpui_kit::Div 
     div()
         .flex_none()
         .size(px(size))
-        .rounded(px(RADIUS_MD))
+        .rounded(px(RADIUS_CONTROL))
         .bg(theme.color(ColorToken::Pine100))
         .flex()
         .items_center()

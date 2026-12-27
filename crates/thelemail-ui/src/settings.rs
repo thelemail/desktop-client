@@ -12,7 +12,7 @@ use thelemail_i18n::m;
 
 use crate::icons::{IconName, glyph};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_MD, RADIUS_SURFACE};
+use crate::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL, RADIUS_SURFACE};
 
 pub const CONTENT_MAX: f32 = 768.0;
 pub const CONTENT_PAD_X: f32 = 40.0;
@@ -276,7 +276,7 @@ impl RenderOnce for SettingsRow {
             div()
                 .flex_none()
                 .size(px(TILE))
-                .rounded(px(RADIUS_MD))
+                .rounded(px(RADIUS_CONTROL))
                 .bg(theme.color(ColorToken::BgSunken))
                 .flex()
                 .items_center()
@@ -622,7 +622,7 @@ impl RenderOnce for UpgradeNudge {
                 div()
                     .flex_none()
                     .size(px(TILE))
-                    .rounded(px(RADIUS_MD))
+                    .rounded(px(RADIUS_CONTROL))
                     .bg(theme.color(ColorToken::Pine100))
                     .flex()
                     .items_center()

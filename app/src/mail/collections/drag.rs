@@ -11,7 +11,7 @@ use thelemail_core::collections::tree::{Zone, resolve_drop};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::mail_chip::collection_color;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_XS, ShadowToken};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL, ShadowToken};
 use thelemail_ui::tree_row::DropMark;
 
 use super::{CollectionsPane, Row, Sec};
@@ -93,7 +93,7 @@ impl Render for Ghost {
             .max_w(px(GHOST_MAX))
             .px(px(GHOST_PAD_X))
             .py(px(GHOST_PAD_Y))
-            .rounded(px(RADIUS_XS))
+            .rounded(px(RADIUS_CONTROL))
             .bg(theme.color(ColorToken::Surface))
             .border_1()
             .border_color(theme.color(ColorToken::BorderSoft))

@@ -3,9 +3,7 @@ use thelemail_i18n::{Locale, Rich, m};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::text::TextTokens;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{
-    CONTROL_MD, ColorToken, RADIUS_CONTROL, RADIUS_MD, T_BODY, T_LABEL, T_SMALL,
-};
+use thelemail_ui::tokens::{CONTROL_MD, ColorToken, RADIUS_CONTROL, T_BODY, T_LABEL, T_SMALL};
 use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, section};
@@ -176,7 +174,7 @@ fn row(label: impl Into<SharedString>, width: f32, theme: &Theme) -> Div {
         .flex()
         .items_center()
         .px(px(10.0))
-        .rounded(px(RADIUS_MD))
+        .rounded(px(RADIUS_CONTROL))
         .overflow_hidden()
         .text_token(&T_SMALL, theme)
         .whitespace_nowrap()
@@ -199,7 +197,7 @@ fn sidebar(theme: &Theme) -> AnyElement {
         .flex_col()
         .p(px(6.0))
         .w(px(SIDEBAR + 12.0))
-        .rounded(px(RADIUS_MD))
+        .rounded(px(RADIUS_CONTROL))
         .bg(theme.color(ColorToken::BgSunken))
         .children(labels.into_iter().map(|label| row(label, SIDEBAR, theme)))
         .into_any_element()
@@ -231,7 +229,7 @@ fn chrome(theme: &Theme) -> AnyElement {
                 .flex()
                 .flex_col()
                 .p(px(6.0))
-                .rounded(px(RADIUS_MD))
+                .rounded(px(RADIUS_CONTROL))
                 .bg(theme.color(ColorToken::Surface))
                 .children(menu.into_iter().map(|label| row(label, MENU, theme))),
         )
@@ -245,7 +243,7 @@ fn chrome(theme: &Theme) -> AnyElement {
                         .flex()
                         .flex_col()
                         .p(px(6.0))
-                        .rounded(px(RADIUS_MD))
+                        .rounded(px(RADIUS_CONTROL))
                         .bg(theme.color(ColorToken::Surface))
                         .children(tray.into_iter().map(|label| row(label, 180.0, theme))),
                 )
@@ -255,7 +253,7 @@ fn chrome(theme: &Theme) -> AnyElement {
                         .flex_col()
                         .w(px(300.0))
                         .p(px(12.0))
-                        .rounded(px(RADIUS_MD))
+                        .rounded(px(RADIUS_CONTROL))
                         .bg(theme.color(ColorToken::Surface))
                         .child(
                             div()

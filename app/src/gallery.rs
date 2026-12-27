@@ -6,8 +6,8 @@ use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::text::{TextTokens, cased};
 use thelemail_ui::theme::{ActiveTokens, Appearance, Theme, ThemeChoice};
 use thelemail_ui::tokens::{
-    CONTROL_HEIGHTS, ColorToken, FONT_MONO, FONT_SANS, Family, RADII, RADIUS_AVATAR_FRACTION,
-    RADIUS_MD, RADIUS_SM, SOURCE_TAG, SPACING, ShadowToken, T_H2, T_LABEL, T_MONO_XS, T_SMALL,
+    CONTROL_HEIGHTS, ColorToken, FONT_MONO, FONT_SANS, Family, RADII, RADIUS_AVATAR,
+    RADIUS_CONTROL, SOURCE_TAG, SPACING, ShadowToken, T_H2, T_LABEL, T_MONO_XS, T_SMALL,
     TEXT_STYLES, TRACKING, TYPE_SCALE, Z_LAYERS,
 };
 use thelemail_ui::zoom::px;
@@ -259,7 +259,7 @@ fn colours(theme: &Theme) -> AnyElement {
                     div()
                         .flex_none()
                         .size(px(28.0))
-                        .rounded(px(RADIUS_SM))
+                        .rounded(px(RADIUS_CONTROL))
                         .border_1()
                         .border_color(theme.color(ColorToken::BorderSoft))
                         .bg(theme.color(token)),
@@ -286,13 +286,13 @@ fn shadows(theme: &Theme) -> AnyElement {
             .flex_wrap()
             .gap(px(24.0))
             .p(px(24.0))
-            .rounded(px(RADIUS_MD))
+            .rounded(px(RADIUS_CONTROL))
             .bg(theme.color(ground))
             .children(ShadowToken::ALL.into_iter().map(|token| {
                 div()
                     .w(px(112.0))
                     .h(px(72.0))
-                    .rounded(px(RADIUS_MD))
+                    .rounded(px(RADIUS_CONTROL))
                     .bg(theme.color(ColorToken::Surface))
                     .shadow(theme.shadow(token))
                     .flex()
@@ -336,8 +336,8 @@ fn radii(theme: &Theme) -> AnyElement {
                 .map(|(name, radius)| boxed(format!("{name} {radius}"), radius)),
         )
         .child(boxed(
-            format!("avatar {}%", RADIUS_AVATAR_FRACTION * 100.0),
-            64.0 * RADIUS_AVATAR_FRACTION,
+            format!("avatar {}%", RADIUS_AVATAR * 100.0),
+            64.0 * RADIUS_AVATAR,
         ))
         .into_any_element()
 }
@@ -357,13 +357,13 @@ fn controls(theme: &Theme) -> AnyElement {
                     div()
                         .w(px(120.0))
                         .h(px(control.height))
-                        .rounded(px(control.radius))
+                        .rounded(px(RADIUS_CONTROL))
                         .border_1()
                         .border_color(theme.color(ColorToken::BorderControl))
                         .bg(theme.color(ColorToken::Surface)),
                 )
                 .child(caption(
-                    format!("{} {}/{}", control.name, control.height, control.radius),
+                    format!("{} {}/{}", control.name, control.height, RADIUS_CONTROL),
                     theme,
                 ))
         }))

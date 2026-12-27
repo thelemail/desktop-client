@@ -21,6 +21,7 @@ use crate::spinner::Spinner;
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{
     CONTROL_LG, CONTROL_MD, CONTROL_SM, CONTROL_XS, ColorToken, ControlHeight, FONT_SANS,
+    RADIUS_CONTROL,
 };
 
 pub use look::{Fill, Flags, Look, Phase, look};
@@ -383,7 +384,7 @@ impl RenderOnce for Button {
         let ring_width = theme.ring();
         let metrics = self.size.metrics();
         let height = px(metrics.control.height);
-        let radius = px(metrics.control.radius);
+        let radius = px(RADIUS_CONTROL);
         let interactive = !self.disabled && !self.busy;
 
         let pointer =

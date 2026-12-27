@@ -12,7 +12,7 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::feedback::{Status, Tone};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD, RADIUS_PILL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL, RADIUS_PILL};
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body, listing};
@@ -213,7 +213,7 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
             .gap(px(8.0))
             .px(px(12.0))
             .py(px(10.0))
-            .rounded(px(RADIUS_MD))
+            .rounded(px(RADIUS_CONTROL))
             .border_1()
             .border_color(theme.color(ColorToken::Border))
             .bg(theme.color(ColorToken::Surface))

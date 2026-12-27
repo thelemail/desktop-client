@@ -14,7 +14,7 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::editor::{EditorEvent, EditorToolbar, RichEditor, SignatureToggle};
 use thelemail_ui::overlay::{LinkDialog, LinkDialogEvent};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
 
 use crate::gallery::{caption, frame_in, section};
 use crate::language::Language;
@@ -308,7 +308,7 @@ impl EditorGallery {
                     .h(px(560.))
                     .flex()
                     .flex_col()
-                    .rounded(px(RADIUS_MD))
+                    .rounded(px(RADIUS_CONTROL))
                     .border_1()
                     .border_color(theme.color(ColorToken::BorderSoft))
                     .bg(theme.color(ColorToken::BgRaised))

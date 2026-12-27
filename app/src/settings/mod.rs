@@ -28,7 +28,6 @@ use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::nav_row::NavRow;
 use thelemail_ui::overlay::{Toast, Toasts};
-use thelemail_ui::rich::Spans;
 use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::settings::{CONTENT_MAX, CONTENT_PAD_BOTTOM, CONTENT_PAD_TOP, CONTENT_PAD_X};
 use thelemail_ui::spinner::Spinner;
@@ -36,7 +35,7 @@ use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
 
 use self::ceremony::{CeremonyHost, HostEvent};
-use self::data::{Group, domain_of, groups, label, nav_section};
+use self::data::{Group, groups, label, nav_section};
 use crate::bridge::{Hub, HubEvent};
 use crate::language::Language;
 use crate::nav::navigator;
@@ -681,14 +680,7 @@ impl Settings {
             .text_size(px(11.5 * FONT_SANS.size_adjust))
             .line_height(relative(1.5))
             .text_color(theme.color(ColorToken::FgMuted))
-            .child(
-                Spans::new(&m::settings_nav_signed_in_as(&email))
-                    .text("settings-nav-signed-in", &theme),
-            )
-            .child(Text::new(
-                "settings-nav-domain".into(),
-                domain_of(&email).to_string().into(),
-            ));
+            .child(Text::new("settings-nav-email".into(), email.into()));
         let group_view = |group: Group| {
             div()
                 .id(SharedString::from(group.id.element_id()))

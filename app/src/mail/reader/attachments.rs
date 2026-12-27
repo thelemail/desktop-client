@@ -18,7 +18,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Tip, Toast, Toasts, Tooltipped as _};
 use thelemail_ui::skeleton::Skeleton;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD, RADIUS_XS};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 
 use super::{BodyState, Reader};
 use crate::secure;
@@ -521,14 +521,14 @@ fn skeleton_card(message_id: &str, theme: Theme) -> impl IntoElement {
         .w(px(CARD_WIDTH))
         .px(px(10.0))
         .py(px(8.0))
-        .rounded(px(RADIUS_MD))
+        .rounded(px(RADIUS_CONTROL))
         .border_1()
         .border_color(theme.color(ColorToken::Border))
         .child(
             Skeleton::new(eid("reader-att-skel-icon", message_id))
                 .w(px(32.0))
                 .h(32.0)
-                .radius(RADIUS_MD)
+                .radius(RADIUS_CONTROL)
                 .theme(theme),
         )
         .child(
@@ -625,7 +625,7 @@ fn card(
                             .aria_label(name.clone())
                             .aria_description(m::mail_preview_open())
                             .track_focus(&preview_focus.clone().tab_index(0))
-                            .key_ring(RADIUS_XS, &theme)
+                            .key_ring(RADIUS_CONTROL, &theme)
                             .group_hover(group.clone(), |s| {
                                 s.text_color(c(ColorToken::Pine700)).underline()
                             })
@@ -722,7 +722,7 @@ fn card(
         .w(px(CARD_WIDTH))
         .px(px(10.0))
         .py(px(8.0))
-        .rounded(px(RADIUS_MD))
+        .rounded(px(RADIUS_CONTROL))
         .border_1()
         .border_color(c(ColorToken::Border))
         .bg(surface)
@@ -748,7 +748,7 @@ fn card(
             div()
                 .flex_none()
                 .size(px(32.0))
-                .rounded(px(RADIUS_MD))
+                .rounded(px(RADIUS_CONTROL))
                 .flex()
                 .items_center()
                 .justify_center()

@@ -6,7 +6,7 @@ use gpui_kit::{
 use thelemail_ui::icons::{Icon, IconName, Morph, MorphIcon};
 use thelemail_ui::text::TextTokens;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_SM, T_SMALL};
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL, T_SMALL};
 use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, frame, section};
@@ -134,7 +134,7 @@ impl IconGallery {
                     .gap(px(10.0))
                     .px(px(10.0))
                     .py(px(6.0))
-                    .rounded(px(RADIUS_SM))
+                    .rounded(px(RADIUS_CONTROL))
                     .when(on, |row| row.bg(theme.color(ColorToken::NeutralFill)))
                     .cursor_pointer()
                     .on_click(move |_, _, cx| pick(cx))

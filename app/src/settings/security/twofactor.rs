@@ -21,7 +21,7 @@ use thelemail_ui::field::{FieldLabel, PasswordField, TextField};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL};
 use zeroize::Zeroizing;
 
 use super::Method;
@@ -972,7 +972,7 @@ impl TwoFactorCeremony {
                             div()
                                 .flex_none()
                                 .p(px(8.0))
-                                .rounded(px(RADIUS_MD))
+                                .rounded(px(RADIUS_CONTROL))
                                 .bg(gpui_kit::white())
                                 .child(img(qr.image.clone()).size(px(160.0))),
                         )

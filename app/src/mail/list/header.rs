@@ -18,7 +18,7 @@ use thelemail_ui::skeleton::Skeleton;
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::text::tabular;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_PILL, RADIUS_XS};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_PILL};
 use thelemail_ui::zoom::px;
 
 use super::MessageList;
@@ -199,7 +199,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
         None => Skeleton::new("mail-list-title-wait")
             .w(px(96.0))
             .h(14.0)
-            .radius(RADIUS_XS)
+            .radius(RADIUS_CONTROL)
             .theme(theme)
             .into_any_element(),
     };

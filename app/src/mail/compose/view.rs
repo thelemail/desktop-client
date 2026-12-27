@@ -29,7 +29,7 @@ use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{
     ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT, RADIUS_PILL,
-    RADIUS_SURFACE, RADIUS_XS,
+    RADIUS_SURFACE,
 };
 
 use super::session::{Compose, ComposeEvent, Field};
@@ -728,7 +728,7 @@ impl Compose {
                             .aria_label(m::mail_compose_enc_details())
                             .aria_expanded(self.enc_open)
                             .track_focus(&self.enc_focus.clone().tab_index(0))
-                            .key_ring(RADIUS_XS, &theme)
+                            .key_ring(RADIUS_CONTROL, &theme)
                             .font_family(FONT_SANS.name)
                             .text_size(px(12.5))
                             .text_color(c(ColorToken::Link))

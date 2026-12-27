@@ -9,7 +9,7 @@ use thelemail_ui::feedback::{Status, Tone};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{ConfirmDialog, Dialog, DialogSize};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 use thelemail_ui::zoom::px;
 use zeroize::Zeroizing;
 
@@ -128,7 +128,7 @@ fn cell(index: usize, code: &str, theme: Theme) -> AnyElement {
         .gap(px(10.0))
         .px(px(12.0))
         .py(px(8.0))
-        .rounded(px(RADIUS_MD))
+        .rounded(px(RADIUS_CONTROL))
         .bg(theme.color(ColorToken::BgSunken))
         .child(
             div()

@@ -17,7 +17,7 @@ use thelemail_ui::a11y::keyed_focus;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_PILL, RADIUS_XS, ShadowToken};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL, RADIUS_PILL, ShadowToken};
 
 use super::Reader;
 
@@ -584,7 +584,7 @@ pub fn render(doc: &PdfDoc, key: &str, theme: Theme, this: WeakEntity<Reader>) -
                         .flex_none()
                         .w(px(THUMB))
                         .h(px(thumb_height(w, h)))
-                        .rounded(px(RADIUS_XS))
+                        .rounded(px(RADIUS_CONTROL))
                         .overflow_hidden()
                         .bg(if failed.contains(&thumb_key) {
                             raised

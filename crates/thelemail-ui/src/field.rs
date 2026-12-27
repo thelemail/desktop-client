@@ -18,6 +18,7 @@ use crate::shape::CornerRadii as _;
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{
     CONTROL_LG, CONTROL_MD, CONTROL_SM, ColorToken, ControlHeight, FONT_MONO, FONT_SANS,
+    RADIUS_CONTROL,
 };
 
 pub use label::FieldLabel;
@@ -306,7 +307,7 @@ impl RenderOnce for TextField {
             search: self.search,
         });
         let family = if self.mono { &FONT_MONO } else { &FONT_SANS };
-        let radius = metrics.control.radius;
+        let radius = RADIUS_CONTROL;
         let inner_radius = (radius - BORDER).max(0.0);
         let input = Input::new(&self.state)
             .id(ElementId::NamedChild(
@@ -494,7 +495,7 @@ impl RenderOnce for TextArea {
             .line_height(relative(TEXTAREA_LINE_HEIGHT));
         Frame {
             id: self.id.clone(),
-            radius: metrics.control.radius,
+            radius: RADIUS_CONTROL,
             height: None,
             look,
             theme,
@@ -580,16 +581,5 @@ mod tests {
         });
         assert_eq!(focused.bg, ColorToken::Surface);
         assert_eq!(focused.border, ColorToken::Primary);
-    }
-
-    #[test]
-    fn radius_follows_height() {
-        for size in FieldSize::ALL {
-            let control = size.metrics().control;
-            assert!(
-                (control.radius - control.height * 0.22).abs() < 0.25,
-                "{size:?}"
-            );
-        }
     }
 }

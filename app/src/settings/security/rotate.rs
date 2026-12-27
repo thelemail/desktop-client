@@ -11,7 +11,7 @@ use thelemail_ui::button::{Button, Variant};
 use thelemail_ui::field::FieldLabel;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL};
 use thelemail_ui::zoom::px;
 
 use super::keys::rotation_blocker;
@@ -164,7 +164,7 @@ fn fingerprint_field(label: &'static str, hex: &str, theme: Theme) -> impl IntoE
             div()
                 .px(px(12.0))
                 .py(px(8.0))
-                .rounded(px(RADIUS_MD))
+                .rounded(px(RADIUS_CONTROL))
                 .bg(theme.color(ColorToken::BgSunken))
                 .border_1()
                 .border_color(theme.color(ColorToken::Border))

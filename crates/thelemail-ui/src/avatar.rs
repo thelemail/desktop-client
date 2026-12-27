@@ -14,7 +14,7 @@ pub use identity::{Choice, PALETTE, Sender, choice, initials, palette_slot, send
 
 use crate::motion::{EASE_OUT, FAST, Spec, animate_from};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_AVATAR_FRACTION};
+use crate::tokens::{ColorToken, FONT_SANS, RADIUS_AVATAR};
 
 pub const SIZE: f32 = 30.0;
 const FONT_SHARE: f32 = 0.4;
@@ -106,7 +106,7 @@ impl RenderOnce for Avatar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
         let (bg, fg) = self.tones.unwrap_or(PALETTE[self.slot]);
-        let radius = px(self.size * RADIUS_AVATAR_FRACTION);
+        let radius = px(RADIUS_AVATAR);
         let font = self.font.unwrap_or((self.size * FONT_SHARE).round());
         let layer = self.picture.clone().map(|picture| {
             let shown = animate_from(

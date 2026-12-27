@@ -14,7 +14,7 @@ use thelemail_ui::motion::{Look, Moving, NAMED, ROW_ARRIVE, SHIMMER_PERIOD, heig
 use thelemail_ui::skeleton::Skeleton;
 use thelemail_ui::text::TextTokens;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_MD, RADIUS_SM, ShadowToken, T_LABEL, T_SMALL};
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL, ShadowToken, T_LABEL, T_SMALL};
 
 use crate::gallery::{caption, frame, section, segmented};
 use crate::language::Language;
@@ -135,7 +135,7 @@ fn chip(
         .id(id)
         .px(px(10.0))
         .py(px(3.0))
-        .rounded(px(RADIUS_SM))
+        .rounded(px(RADIUS_CONTROL))
         .border_1()
         .border_color(theme.color(ColorToken::BorderControl))
         .bg(theme.color(ColorToken::Surface))
@@ -151,7 +151,7 @@ fn stage(theme: &Theme) -> Div {
         .w(px(STAGE_W))
         .h(px(STAGE_H))
         .overflow_hidden()
-        .rounded(px(RADIUS_MD))
+        .rounded(px(RADIUS_CONTROL))
         .border_1()
         .border_color(theme.color(ColorToken::BorderSoft))
         .bg(theme.color(ColorToken::BgSunken))
@@ -164,7 +164,7 @@ fn card(theme: &Theme) -> Div {
     div()
         .w(px(132.0))
         .h(px(64.0))
-        .rounded(px(RADIUS_MD))
+        .rounded(px(RADIUS_CONTROL))
         .bg(theme.color(ColorToken::Surface))
         .shadow(theme.shadow(ShadowToken::Md))
 }
@@ -343,7 +343,7 @@ impl MotionGallery {
                 div()
                     .flex()
                     .flex_col()
-                    .rounded(px(RADIUS_MD))
+                    .rounded(px(RADIUS_CONTROL))
                     .border_1()
                     .border_color(theme.color(ColorToken::Border))
                     .overflow_hidden()
@@ -384,7 +384,7 @@ impl MotionGallery {
         let note = |text: &'static str| {
             div()
                 .p(px(12.0))
-                .rounded(px(RADIUS_SM))
+                .rounded(px(RADIUS_CONTROL))
                 .bg(theme.color(ColorToken::Pine100))
                 .text_token(&T_SMALL, theme)
                 .child(text)
@@ -392,7 +392,7 @@ impl MotionGallery {
         let below = || {
             div()
                 .h(px(28.0))
-                .rounded(px(RADIUS_SM))
+                .rounded(px(RADIUS_CONTROL))
                 .bg(theme.color(ColorToken::NeutralFill))
         };
         let folded = unfold(
@@ -493,7 +493,7 @@ impl MotionGallery {
             .child(
                 div()
                     .h(px(28.0))
-                    .rounded(px(RADIUS_SM))
+                    .rounded(px(RADIUS_CONTROL))
                     .bg(theme.color(ColorToken::NeutralFill)),
             )
             .into_any_element()
@@ -521,7 +521,7 @@ fn sample(name: &str, look: &Look, theme: &Theme) -> AnyElement {
                 div()
                     .w_full()
                     .h(px(72.0))
-                    .rounded_t(px(RADIUS_MD))
+                    .rounded_t(px(RADIUS_CONTROL))
                     .bg(theme.color(ColorToken::Surface))
                     .shadow(theme.shadow(ShadowToken::Lg))
                     .look_within(look, px(72.0)),
@@ -530,7 +530,7 @@ fn sample(name: &str, look: &Look, theme: &Theme) -> AnyElement {
         "tooltip" => div()
             .px(px(10.0))
             .py(px(7.0))
-            .rounded(px(RADIUS_MD))
+            .rounded(px(RADIUS_CONTROL))
             .bg(theme.color(ColorToken::BgInverse))
             .text_color(theme.color(ColorToken::FgOnPine))
             .text_size(px(12.5))
@@ -543,12 +543,12 @@ fn sample(name: &str, look: &Look, theme: &Theme) -> AnyElement {
             div()
                 .w(px(200.0))
                 .h(px(40.0))
-                .rounded(px(RADIUS_SM))
+                .rounded(px(RADIUS_CONTROL))
                 .bg(theme.color(ColorToken::Surface))
                 .child(
                     div()
                         .size_full()
-                        .rounded(px(RADIUS_SM))
+                        .rounded(px(RADIUS_CONTROL))
                         .bg(flash)
                         .look(look),
                 )

@@ -3,9 +3,7 @@ use crate::icons::IconName;
 use crate::tokens::ColorToken;
 
 use ColorToken as T;
-use Fill::{Alpha, Token};
-
-const NEUTRAL_FILL: f32 = 0.07;
+use Fill::Token;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum BadgeTone {
@@ -51,11 +49,11 @@ impl BadgeStatus {
 
     pub fn icon(self) -> IconName {
         match self {
-            Self::Success => IconName::Selected,
+            Self::Success => IconName::Check,
             Self::Warning => IconName::Warning,
             Self::Danger => IconName::Error,
-            Self::Info => IconName::Snoozed,
-            Self::Neutral => IconName::RemoveCircle,
+            Self::Info => IconName::Info,
+            Self::Neutral => IconName::Remove,
         }
     }
 
@@ -72,13 +70,23 @@ impl BadgeStatus {
 
 pub fn look(tone: BadgeTone) -> (Fill, Fill) {
     match tone {
-        BadgeTone::Neutral => (Alpha(T::Fg, NEUTRAL_FILL), Token(T::FgMuted)),
+        BadgeTone::Neutral => (Token(T::BgSunken), Token(T::FgMuted)),
         BadgeTone::Success => (Token(T::Success100), Token(T::Success700)),
         BadgeTone::Warning => (Token(T::Warning100), Token(T::Warning700)),
         BadgeTone::Danger => (Token(T::Danger100), Token(T::Danger700)),
         BadgeTone::Info => (Token(T::Info100), Token(T::Info700)),
         BadgeTone::Brand => (Token(T::Pine100), Token(T::Pine700)),
         BadgeTone::Caution => (Token(T::Brass100), Token(T::Brass700)),
+    }
+}
+
+pub fn mark(tone: BadgeTone) -> Fill {
+    match tone {
+        BadgeTone::Success => Token(T::Success500),
+        BadgeTone::Warning => Token(T::Warning500),
+        BadgeTone::Danger => Token(T::Danger500),
+        BadgeTone::Info => Token(T::Info500),
+        BadgeTone::Neutral | BadgeTone::Brand | BadgeTone::Caution => look(tone).1,
     }
 }
 
@@ -96,8 +104,8 @@ mod tests {
     }
 
     #[test]
-    fn neutral_is_a_translucent_foreground() {
-        assert_eq!(look(BadgeTone::Neutral).0, Alpha(T::Fg, 0.07));
+    fn neutral_sinks_into_the_page() {
+        assert_eq!(look(BadgeTone::Neutral).0, Token(T::BgSunken));
     }
 
     #[test]
@@ -107,6 +115,6 @@ mod tests {
             assert!(!icons[i + 1..].contains(icon));
         }
         assert_eq!(BadgeStatus::Danger.icon(), IconName::Error);
-        assert_ne!(BadgeStatus::Danger.icon(), IconName::Selected);
+        assert_ne!(BadgeStatus::Danger.icon(), IconName::Check);
     }
 }

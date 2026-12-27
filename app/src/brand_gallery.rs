@@ -10,7 +10,7 @@ use thelemail_ui::brand::{Logo, Mark, Wordmark};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::splash::Splash;
 use thelemail_ui::theme::{ActiveTokens, Appearance, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_LG};
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
 use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, frame, section};
@@ -101,7 +101,7 @@ fn card(theme: &Theme) -> gpui_kit::Div {
         .flex()
         .flex_col()
         .gap(px(20.0))
-        .rounded(px(RADIUS_LG))
+        .rounded(px(RADIUS_CONTROL))
         .border_1()
         .border_color(theme.color(ColorToken::BorderSoft))
         .bg(theme.color(ColorToken::Surface))
@@ -199,7 +199,7 @@ impl BrandGallery {
             let frame = div()
                 .w(px(CARD))
                 .h(px(SPLASH))
-                .rounded(px(RADIUS_LG))
+                .rounded(px(RADIUS_CONTROL))
                 .border_1()
                 .border_color(theme.color(ColorToken::BorderSoft))
                 .bg(theme.color(ColorToken::Bg))

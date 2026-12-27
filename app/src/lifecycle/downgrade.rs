@@ -18,7 +18,7 @@ use thelemail_ui::feedback::Note;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_PILL, RADIUS_SM};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL, RADIUS_PILL};
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body};
@@ -306,7 +306,7 @@ fn impact(
                         .flex()
                         .items_center()
                         .gap(px(6.0))
-                        .rounded(px(RADIUS_SM))
+                        .rounded(px(RADIUS_CONTROL))
                         .cursor_pointer()
                         .when(keyboard, |el| {
                             el.child(
@@ -316,7 +316,7 @@ fn impact(
                                     .left(px(-3.0))
                                     .right(px(-3.0))
                                     .bottom(px(-3.0))
-                                    .rounded(px(RADIUS_SM + 3.0))
+                                    .rounded(px(RADIUS_CONTROL + 3.0))
                                     .border(px(2.0))
                                     .border_color(ring),
                             )

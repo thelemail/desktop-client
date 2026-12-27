@@ -18,7 +18,7 @@ use thelemail_ui::field::{FieldLabel, Select, SelectChanged, SelectOption, TextF
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
 use thelemail_ui::zoom::px;
 
 use super::{current, mono, text};
@@ -438,7 +438,7 @@ impl AliasCeremony {
             .gap(px(8.0))
             .px(px(12.0))
             .py(px(10.0))
-            .rounded(px(RADIUS_MD))
+            .rounded(px(RADIUS_CONTROL))
             .bg(theme.color(ColorToken::Warning100))
             .text_color(theme.color(ColorToken::Warning700))
             .child(
@@ -577,7 +577,7 @@ impl AliasCeremony {
                 .gap(px(10.0))
                 .px(px(12.0))
                 .py(px(10.0))
-                .rounded(px(RADIUS_MD))
+                .rounded(px(RADIUS_CONTROL))
                 .bg(theme.color(ColorToken::BgSunken))
                 .child(text(12.0, ColorToken::FgFaint, theme).child(Text::new(
                     "alias-preview-label".into(),
@@ -619,7 +619,7 @@ impl AliasCeremony {
                     div()
                         .px(px(12.0))
                         .py(px(10.0))
-                        .rounded(px(RADIUS_MD))
+                        .rounded(px(RADIUS_CONTROL))
                         .border_1()
                         .border_color(theme.color(if on {
                             ColorToken::Pine500

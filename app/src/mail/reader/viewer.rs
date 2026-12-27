@@ -21,7 +21,7 @@ use thelemail_ui::overlay::Lightbox;
 use thelemail_ui::scroll_area::{Axis, ScrollArea};
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 
 use super::Reader;
 use super::attachments::{self, Listing, RowState, kind_colors, kind_icon, size_text};
@@ -645,7 +645,7 @@ pub fn render(
                 .flex_none()
                 .size(px(34.0))
                 .mr(px(4.0))
-                .rounded(px(RADIUS_MD))
+                .rounded(px(RADIUS_CONTROL))
                 .flex()
                 .items_center()
                 .justify_center()

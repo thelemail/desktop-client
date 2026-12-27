@@ -28,7 +28,7 @@ use thelemail_ui::rich::Spans;
 use thelemail_ui::settings::{GROUP_GAP, SettingsCard};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_PILL};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL, RADIUS_PILL};
 
 use super::polling::{Polling, Run, clock};
 use super::records::{CheckView, NoteTone, OnCopy, check_status, note, record_list};
@@ -423,7 +423,7 @@ impl Wizard {
                     .py(px(9.0))
                     .border_1()
                     .border_color(theme.color(ColorToken::Border))
-                    .rounded(px(8.0))
+                    .rounded(px(RADIUS_CONTROL))
                     .child(
                         Icon::hidden(IconName::At)
                             .size(14.0)

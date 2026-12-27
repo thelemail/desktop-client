@@ -16,7 +16,7 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::feedback::{Status, Tone};
 use thelemail_ui::field::{PasswordField, TextField};
 use thelemail_ui::theme::{ActiveTokens, Appearance, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_LG};
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
 
 use crate::avatars::{Message, identity, lookups, own_avatar, sender_avatar};
 use crate::bridge::{Hub, HubEvent};
@@ -222,7 +222,7 @@ fn id(theme: &Theme, name: impl Into<SharedString>) -> ElementId {
 fn strip(theme: &Theme, body: impl IntoElement) -> gpui_kit::Div {
     div()
         .p(px(16.0))
-        .rounded(px(RADIUS_LG))
+        .rounded(px(RADIUS_CONTROL))
         .bg(theme.color(ColorToken::Surface))
         .border_1()
         .border_color(theme.color(ColorToken::BorderSoft))

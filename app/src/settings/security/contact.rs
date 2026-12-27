@@ -14,7 +14,7 @@ use thelemail_ui::field::{FieldLabel, TextArea, TextField};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL};
 use thelemail_ui::zoom::px;
 
 use crate::services::Services;
@@ -226,7 +226,7 @@ fn mono_block(text: String, theme: Theme) -> impl IntoElement {
     div()
         .px(px(12.0))
         .py(px(8.0))
-        .rounded(px(RADIUS_MD))
+        .rounded(px(RADIUS_CONTROL))
         .bg(theme.color(ColorToken::BgSunken))
         .border_1()
         .border_color(theme.color(ColorToken::Border))
@@ -311,7 +311,7 @@ impl ImportKey {
                             .gap(px(8.0))
                             .px(px(12.0))
                             .py(px(10.0))
-                            .rounded(px(RADIUS_MD))
+                            .rounded(px(RADIUS_CONTROL))
                             .bg(theme.color(ColorToken::Warning100))
                             .text_color(theme.color(ColorToken::Warning700))
                             .child(

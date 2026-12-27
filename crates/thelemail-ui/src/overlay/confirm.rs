@@ -13,7 +13,7 @@ use super::focus;
 use crate::button::{Button, Variant};
 use crate::icons::IconName;
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_SM};
+use crate::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ConfirmTone {
@@ -192,7 +192,7 @@ impl RenderOnce for ConfirmDialog {
                 .mt(px(4.0))
                 .px(px(12.0))
                 .py(px(9.0))
-                .rounded(px(RADIUS_SM))
+                .rounded(px(RADIUS_CONTROL))
                 .bg(theme.color(ColorToken::Danger100))
                 .text_color(theme.color(ColorToken::Danger700))
                 .font_family(FONT_SANS.name)

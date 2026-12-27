@@ -15,7 +15,7 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL};
 
 use super::{moment, text};
 use crate::settings::security::millis;
@@ -158,7 +158,7 @@ pub fn record_list(
             .py(px(12.0))
             .border_1()
             .border_color(theme.color(ColorToken::Border))
-            .rounded(px(RADIUS_MD))
+            .rounded(px(RADIUS_CONTROL))
             .bg(theme.color(ColorToken::Surface))
             .child(
                 div()
