@@ -158,6 +158,7 @@ impl Content {
             edge: transparent_black(),
             fg: fg.resolve(theme),
             icon: mark(tone).resolve(theme),
+            width: 0.0,
         }
     }
 

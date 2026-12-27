@@ -1040,7 +1040,6 @@ fn trust_chip(
         .child(
             TrustMark::chip(format!("reader-trust-{id}"), sender)
                 .compact(compact)
-                .widest(m::trust_sender_domain_authenticated())
                 .theme(theme)
                 .on_confirm(move |pending, _, cx| {
                     let address = address.clone();

@@ -89,6 +89,7 @@ impl Sender {
             edge: look.edge,
             fg: look.fg,
             icon: look.icon,
+            width: 0.0,
         }
     }
 }
@@ -99,7 +100,6 @@ pub struct TrustMark {
     sender: Sender,
     variant: Kind,
     compact: bool,
-    widest: SharedString,
     on_confirm: Option<Confirm>,
     theme: Option<Theme>,
 }
@@ -111,7 +111,6 @@ impl TrustMark {
             sender,
             variant: Kind::Chip,
             compact: false,
-            widest: SharedString::default(),
             on_confirm: None,
             theme: None,
         }
@@ -126,11 +125,6 @@ impl TrustMark {
 
     pub fn compact(mut self, compact: bool) -> Self {
         self.compact = compact;
-        self
-    }
-
-    pub fn widest(mut self, widest: impl Into<SharedString>) -> Self {
-        self.widest = widest.into();
         self
     }
 
@@ -174,7 +168,17 @@ impl RenderOnce for TrustMark {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
         let compact = self.compact;
-        let content = self.sender.content(&theme);
+        let steps = [
+            m::mail_reader_fetching(),
+            m::mail_reader_retrying(),
+            m::mail_reader_decrypting(),
+            m::mail_reader_checking_sender(),
+        ];
+        let siblings = match self.sender {
+            Sender::Checking(_) => &steps[..],
+            _ => &[],
+        };
+        let content = self.sender.content(&theme).fitted(siblings, window);
         let label = content.label.clone();
         let over = content.fg.opacity(HOVER_EDGE);
         let shown = (self.variant == Kind::Chip)
@@ -193,7 +197,7 @@ impl RenderOnce for TrustMark {
                         div()
                             .h(px(MARK_HEIGHT))
                             .face(Face::new(shown.bg()).edge(shown.edge()))
-                            .child(shown.field(self.widest.clone()))
+                            .child(shown.field())
                             .into_any_element()
                     }
                 }))
@@ -224,7 +228,6 @@ impl RenderOnce for TrustMark {
         let s = state.read(cx);
         let (open, busy, failed, detail, detail_open) =
             (s.open, s.busy, s.failed, s.detail, s.detail_open);
-        let widest = self.widest.clone();
         let trigger_label = label.clone();
         let trigger_id = self.key("chip");
         let focus: Vec<FocusHandle> = (0..trust.checks.len())
@@ -281,7 +284,7 @@ impl RenderOnce for TrustMark {
                                             shown.bg(),
                                             over,
                                         )
-                                        .child(shown.field(widest))
+                                        .child(shown.field())
                                 }
                             }),
                     )

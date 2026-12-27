@@ -1,7 +1,8 @@
 use std::time::{Duration, Instant};
 
 use gpui_kit::{
-    AnyElement, App, ElementId, Hsla, IntoElement, ParentElement, SharedString, Styled, Window, div,
+    AnyElement, App, ElementId, Hsla, IntoElement, ParentElement, SharedString, Styled, TextRun,
+    Window, div, font,
 };
 
 use crate::icons::{IconName, glyph};
@@ -9,14 +10,15 @@ use crate::motion::{LINEAR, mix, progress};
 use crate::spinner::Spinner;
 use crate::text::bundled_weight;
 use crate::tokens::FONT_SANS;
-use crate::zoom::px;
+use crate::zoom::{px, unzoom};
 
 const LEAVE: Duration = Duration::from_millis(100);
 const ENTER: Duration = Duration::from_millis(160);
-const FIELD_W: f32 = 180.0;
-const FIELD_PAD: f32 = 15.0;
-const FIELD_GAP: f32 = 6.0;
+const FIELD_PAD: f32 = 7.0;
+const FIELD_GAP: f32 = 5.0;
 const FIELD_ICON: f32 = 15.0;
+const FIELD_FONT: f32 = 12.5;
+const FIELD_WEIGHT: f32 = 560.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mark {
@@ -34,9 +36,21 @@ pub struct Content {
     pub edge: Hsla,
     pub fg: Hsla,
     pub icon: Hsla,
+    pub width: f32,
 }
 
 impl Content {
+    pub fn fitted(mut self, siblings: &[&str], window: &Window) -> Self {
+        let words = siblings
+            .iter()
+            .copied()
+            .chain([self.label.as_ref()])
+            .map(|label| breadth(label, window))
+            .fold(0.0, f32::max);
+        self.width = words + FIELD_ICON + FIELD_GAP + FIELD_PAD * 2.0;
+        self
+    }
+
     fn turns_into(&self, next: &Self) -> bool {
         self.state != next.state
             || self.mark != next.mark
@@ -44,11 +58,30 @@ impl Content {
     }
 }
 
+fn breadth(label: &str, window: &Window) -> f32 {
+    let mut font = font(FONT_SANS.name);
+    font.weight = bundled_weight(FIELD_WEIGHT);
+    let run = TextRun {
+        len: label.len(),
+        font,
+        color: Hsla::default(),
+        background_color: None,
+        underline: None,
+        strikethrough: None,
+    };
+    let size = px(FIELD_FONT * FONT_SANS.size_adjust);
+    let line = window
+        .text_system()
+        .shape_line(label.to_owned().into(), size, &[run], None);
+    unzoom(line.width).ceil()
+}
+
 #[derive(Debug, Clone)]
 struct Leaving {
     content: Content,
     words: f32,
     mark: f32,
+    width: f32,
 }
 
 #[derive(Debug, Clone)]
@@ -64,6 +97,7 @@ struct Frame {
     content: Content,
     words: f32,
     mark: f32,
+    width: f32,
     field: f32,
     moving: bool,
 }
@@ -92,6 +126,7 @@ impl Change {
             if self.leaving.is_none() || gone {
                 let frame = self.frame(now);
                 self.leaving = Some(Leaving {
+                    width: frame.width,
                     content: frame.content,
                     words: frame.words,
                     mark: frame.mark,
@@ -112,6 +147,7 @@ impl Change {
             )
         });
         let still = |content: Content| Frame {
+            width: content.width,
             content,
             words: 1.0,
             mark: 1.0,
@@ -134,6 +170,7 @@ impl Change {
                 content: old.content.clone(),
                 words: old.words * left,
                 mark: if stays { kept } else { old.mark * left },
+                width: old.width,
                 field,
                 moving: true,
             };
@@ -147,6 +184,7 @@ impl Change {
             },
             words: come,
             mark: if stays { kept } else { come },
+            width: old.width + (self.shown.width - old.width) * come,
             field,
             moving: true,
         }
@@ -215,33 +253,28 @@ impl Shown {
             .into_any_element()
     }
 
-    pub fn field(&self, widest: SharedString) -> AnyElement {
+    pub fn field(&self) -> AnyElement {
         div()
             .flex()
-            .flex_col()
-            .justify_center()
+            .justify_end()
             .h_full()
-            .min_w(px(FIELD_W))
-            .px(px(FIELD_PAD))
+            .w(px(self.frame.width))
+            .overflow_hidden()
             .font_family(FONT_SANS.name)
-            .font_weight(bundled_weight(560.0))
-            .text_size(px(12.5 * FONT_SANS.size_adjust))
+            .font_weight(bundled_weight(FIELD_WEIGHT))
+            .text_size(px(FIELD_FONT * FONT_SANS.size_adjust))
             .line_height(px(18.0))
             .whitespace_nowrap()
             .child(
                 div()
                     .flex()
+                    .flex_none()
                     .items_center()
+                    .w(px(self.frame.content.width))
+                    .px(px(FIELD_PAD))
                     .gap(px(FIELD_GAP))
                     .children(self.mark(FIELD_ICON))
                     .child(self.words()),
-            )
-            .child(
-                div()
-                    .h_0()
-                    .overflow_hidden()
-                    .pl(px(FIELD_ICON + FIELD_GAP))
-                    .child(widest),
             )
             .into_any_element()
     }
@@ -264,6 +297,7 @@ mod tests {
             edge: tint,
             fg: tint,
             icon: tint,
+            width: label.len() as f32,
         }
     }
 
@@ -324,6 +358,19 @@ mod tests {
         assert_eq!(back.content.mark, Some(Mark::Icon(IconName::Secure)));
         assert_eq!(back.mark, 0.0);
         assert_eq!(change.frame(now + ms(260)).content, verified());
+    }
+
+    #[test]
+    fn the_width_follows_the_content_once_the_old_words_are_gone() {
+        let (mut change, now) = settled(fetching());
+        let long = Content {
+            width: 28.0,
+            ..verified()
+        };
+        change.turn(long, false, now);
+        assert_eq!(change.frame(now + ms(90)).width, 8.0);
+        assert!((change.frame(now + ms(180)).width - 18.0).abs() < 0.1);
+        assert_eq!(change.frame(now + ms(260)).width, 28.0);
     }
 
     #[test]
