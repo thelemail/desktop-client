@@ -1,6 +1,6 @@
 use gpui_kit::{
     Bounds, Corners, HitboxBehavior, Hsla, InteractiveElement, IntoElement, ParentElement,
-    PathBuilder, Pixels, Point, Styled, canvas, div, point, transparent_black,
+    PathBuilder, Pixels, Point, Styled, Window, canvas, div, point, transparent_black,
 };
 
 use crate::shape::{self, CornerRadii as _};
@@ -10,6 +10,8 @@ use crate::zoom::px;
 const EXTENT: f32 = 10.251_26;
 const EXPONENT: f32 = 3.105_87;
 const STEPS: usize = 14;
+const DASH: f32 = 3.0;
+const RING_OFFSET: f32 = 2.0;
 
 #[derive(Debug, Clone, Copy)]
 pub struct Face {
@@ -17,6 +19,7 @@ pub struct Face {
     edge: Option<Hsla>,
     width: f32,
     corners: Corners<bool>,
+    dashed: bool,
     over: Option<(Hsla, Hsla)>,
 }
 
@@ -27,6 +30,7 @@ impl Face {
             edge: None,
             width: 0.0,
             corners: shape::ALL,
+            dashed: false,
             over: None,
         }
     }
@@ -48,6 +52,11 @@ impl Face {
 
     pub fn corners(mut self, corners: Corners<bool>) -> Self {
         self.corners = corners;
+        self
+    }
+
+    pub fn dashed(mut self) -> Self {
+        self.dashed = true;
         self
     }
 }
@@ -88,6 +97,23 @@ fn outline(bounds: Bounds<Pixels>, extent: f32, corners: Corners<bool>) -> Vec<P
     turn(corners.bottom_right, true, right, bottom, -1.0, -1.0);
     turn(corners.bottom_left, false, left, bottom, 1.0, -1.0);
     points
+}
+
+pub fn paint_ring(bounds: Bounds<Pixels>, grow: f32, width: f32, color: Hsla, window: &mut Window) {
+    let zoom = crate::zoom::factor();
+    let bounds = snap(bounds, window.scale_factor());
+    let extent = (EXTENT + grow) * zoom;
+    let width = gpui_kit::px(width * zoom);
+    let inner = Bounds::from_corners(
+        point(bounds.left() + width, bounds.top() + width),
+        point(bounds.right() - width, bounds.bottom() - width),
+    );
+    let mut path = PathBuilder::fill();
+    path.add_polygon(&outline(bounds, extent, shape::ALL), true);
+    path.add_polygon(&outline(inner, extent - f32::from(width), shape::ALL), true);
+    if let Ok(path) = path.build() {
+        window.paint_path(path, color);
+    }
 }
 
 fn snap(bounds: Bounds<Pixels>, scale: f32) -> Bounds<Pixels> {
@@ -144,6 +170,24 @@ fn paint(face: Face) -> impl IntoElement {
                         }
                     }
                     if let Some(edge) = edge {
+                        if face.dashed {
+                            let half = gpui_kit::px(width / 2.0);
+                            let middle = Bounds::from_corners(
+                                point(bounds.left() + half, bounds.top() + half),
+                                point(bounds.right() - half, bounds.bottom() - half),
+                            );
+                            let dash = gpui_kit::px(DASH * width.max(zoom));
+                            let mut path =
+                                PathBuilder::stroke(gpui_kit::px(width)).dash_array(&[dash, dash]);
+                            path.add_polygon(
+                                &outline(middle, extent - width / 2.0, face.corners),
+                                true,
+                            );
+                            if let Ok(path) = path.build() {
+                                window.paint_path(path, edge);
+                            }
+                            return;
+                        }
                         let mut path = PathBuilder::fill();
                         path.add_polygon(&whole, true);
                         path.add_polygon(&hole, true);
@@ -152,6 +196,36 @@ fn paint(face: Face) -> impl IntoElement {
                         }
                     }
                 },
+            )
+            .size_full(),
+        )
+}
+
+pub fn ring(border: f32, width: f32, color: Hsla) -> impl IntoElement {
+    ring_at(border, RING_OFFSET, width, color)
+}
+
+pub fn ring_at(border: f32, offset: f32, width: f32, color: Hsla) -> impl IntoElement {
+    let grow = offset + width;
+    outlined(border + grow, grow, width, color)
+}
+
+pub fn inner_ring(width: f32, color: Hsla) -> impl IntoElement {
+    outlined(0.0, 0.0, width, color)
+}
+
+fn outlined(reach: f32, grow: f32, width: f32, color: Hsla) -> impl IntoElement {
+    let reach = px(-reach);
+    div()
+        .absolute()
+        .top(reach)
+        .left(reach)
+        .right(reach)
+        .bottom(reach)
+        .child(
+            canvas(
+                |_, _, _| {},
+                move |bounds, _, window, _| paint_ring(bounds, grow, width, color, window),
             )
             .size_full(),
         )

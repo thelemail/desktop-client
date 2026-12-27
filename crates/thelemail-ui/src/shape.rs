@@ -20,6 +20,20 @@ pub const ALL: Corners<bool> = Corners {
     bottom_left: true,
 };
 
+pub const TOP: Corners<bool> = Corners {
+    top_left: true,
+    top_right: true,
+    bottom_right: false,
+    bottom_left: false,
+};
+
+pub const BOTTOM: Corners<bool> = Corners {
+    top_left: false,
+    top_right: false,
+    bottom_right: true,
+    bottom_left: true,
+};
+
 pub fn pick(radius: Pixels, corners: Corners<bool>) -> Corners<Pixels> {
     let on = |set: bool| if set { radius } else { Pixels::ZERO };
     Corners {

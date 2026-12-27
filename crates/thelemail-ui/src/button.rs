@@ -1,15 +1,17 @@
 mod look;
 mod split;
 
+use crate::face;
 use crate::face::{Face, FaceExt as _};
+use crate::icons::Icon;
 use crate::zoom::px;
 use std::rc::Rc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, ClickEvent, Corners, ElementId, FocusHandle, FontWeight, Hsla,
-    InteractiveElement, IntoElement, MouseButton, ParentElement, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement, Styled, Toggled, Window, div, relative,
+    AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement,
+    IntoElement, MouseButton, ParentElement, RenderOnce, Role, SharedString,
+    StatefulInteractiveElement, Styled, Toggled, Transformation, Window, div, radians, relative,
 };
 
 use crate::a11y::A11yStateExt as _;
@@ -17,12 +19,10 @@ use crate::icons::{IconName, Morph, MorphIcon, StateIcon, Tint, glyph};
 use crate::motion::{BASE, EASE, FAST, Spec, animate, ease_color};
 use crate::overlay::Tip;
 use crate::overlay::tooltip_attach;
-use crate::shape::{self, CornerRadii as _};
 use crate::spinner::Spinner;
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{
     CONTROL_LG, CONTROL_MD, CONTROL_SM, CONTROL_XS, ColorToken, ControlHeight, FONT_SANS,
-    RADIUS_CONTROL,
 };
 
 pub use look::{Fill, Flags, Look, Phase, look};
@@ -30,7 +30,8 @@ pub use split::SplitButton;
 
 const NUDGE: f32 = 1.0;
 const BUSY_RISE: f32 = 4.0;
-const RING_OFFSET: f32 = 2.0;
+const CARET_WIDTH: f32 = 36.0;
+const CARET_ICON: f32 = 15.0;
 const LOCKED_OPACITY: f32 = 0.42;
 const COLOR: Spec = Spec::new(BASE, EASE);
 const PRESS: Spec = Spec::new(FAST, EASE);
@@ -154,7 +155,7 @@ pub struct Button {
     inverse: bool,
     disabled: bool,
     locked: Option<SharedString>,
-    corners: Corners<bool>,
+    caret: bool,
     focus: Option<FocusHandle>,
     tab_index: isize,
     tab_stop: bool,
@@ -186,7 +187,7 @@ impl Button {
             inverse: false,
             disabled: false,
             locked: None,
-            corners: shape::ALL,
+            caret: false,
             focus: None,
             tab_index: 0,
             tab_stop: true,
@@ -311,11 +312,6 @@ impl Button {
         self
     }
 
-    pub fn corners(mut self, corners: Corners<bool>) -> Self {
-        self.corners = corners;
-        self
-    }
-
     pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
         self.focus = Some(focus.clone());
         self
@@ -344,13 +340,18 @@ impl Button {
         self
     }
 
+    fn caret(mut self) -> Self {
+        self.caret = true;
+        self
+    }
+
     fn child_id(&self, name: &'static str) -> ElementId {
         ElementId::NamedChild(self.id.clone().into(), name.into())
     }
 }
 
 impl Button {
-    fn row(&self, color: Hsla, metrics: Metrics) -> gpui_kit::Div {
+    fn row(&self, color: Hsla, metrics: Metrics, turn: f32) -> gpui_kit::Div {
         let icon = px(metrics.icon);
         div()
             .flex()
@@ -374,6 +375,12 @@ impl Button {
                         .size(metrics.icon)
                         .color(Tint::Exact(color)),
                 ),
+                None if self.caret => row.child(
+                    Icon::hidden(icon_name)
+                        .size(CARET_ICON)
+                        .color(Tint::Exact(color))
+                        .pose(Transformation::rotate(radians(turn * std::f32::consts::PI))),
+                ),
                 None => row.child(glyph(icon_name, icon, color)),
             })
             .when_some(self.label.clone(), |row, label| {
@@ -391,7 +398,6 @@ impl RenderOnce for Button {
         let ring_width = theme.ring();
         let metrics = self.size.metrics();
         let height = px(metrics.control.height);
-        let radius = px(RADIUS_CONTROL);
         let interactive = !self.disabled && !self.busy;
 
         let pointer =
@@ -461,10 +467,16 @@ impl RenderOnce for Button {
             .or_else(|| self.label.clone())
             .or_else(|| self.tooltip.clone());
 
+        let turn_to = if self.expanded == Some(true) {
+            1.0
+        } else {
+            0.0
+        };
+        let turn = animate(self.child_id("turn"), turn_to, COLOR, window, cx).value;
         let idle = self
             .content
             .take()
-            .unwrap_or_else(|| self.row(fg, metrics).into_any_element());
+            .unwrap_or_else(|| self.row(fg, metrics, turn).into_any_element());
         let busy_row = div()
             .flex()
             .items_center()
@@ -516,7 +528,6 @@ impl RenderOnce for Button {
         } else {
             gpui_kit::transparent_black()
         };
-        let ring_corners = shape::pick(radius + px(RING_OFFSET + ring_width), self.corners);
         let ring_color = theme.color(ColorToken::FocusRing);
         let tooltip = self
             .locked
@@ -554,10 +565,16 @@ impl RenderOnce for Button {
             .justify_center()
             .h(height)
             .min_w(height)
-            .when(metrics.square, |el| el.w(height))
+            .when(metrics.square, |el| {
+                el.w(if self.caret {
+                    px((metrics.control.height - 4.0).max(CARET_WIDTH))
+                } else {
+                    height
+                })
+            })
             .when(self.block, |el| el.w_full())
             .px(px(metrics.pad_x))
-            .face(Face::new(bg).edge(edge).corners(self.corners))
+            .face(Face::new(bg).edge(edge))
             .text_color(fg)
             .font_family(FONT_SANS.name)
             .text_size(px(metrics.font * FONT_SANS.size_adjust))
@@ -608,19 +625,7 @@ impl RenderOnce for Button {
                 el.on_click(move |event, window, cx| on_click(event, window, cx))
             })
             .child(cell)
-            .when(ring, |el| {
-                el.child(
-                    div()
-                        .absolute()
-                        .top(px(-(RING_OFFSET + ring_width + 1.0)))
-                        .left(px(-(RING_OFFSET + ring_width + 1.0)))
-                        .right(px(-(RING_OFFSET + ring_width + 1.0)))
-                        .bottom(px(-(RING_OFFSET + ring_width + 1.0)))
-                        .corners(ring_corners)
-                        .border(px(ring_width))
-                        .border_color(ring_color),
-                )
-            });
+            .when(ring, |el| el.child(face::ring(1.0, ring_width, ring_color)));
         tooltip_attach(root, tip, Some(&tip_focus), hover, window, cx)
             .a11y_state(self.busy, self.disabled || locked)
     }
