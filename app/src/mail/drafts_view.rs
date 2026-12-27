@@ -144,6 +144,8 @@ impl DraftsView {
         let to_empty = row.to.is_empty();
         let initials = if row.unreadable {
             "!".to_owned()
+        } else if row.subject.trim().is_empty() {
+            "D".to_owned()
         } else {
             initials(Some(&row.subject), None)
         };

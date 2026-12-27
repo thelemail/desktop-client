@@ -357,6 +357,7 @@ impl Sending {
                             "profile-sending-change",
                             m::settings_profile_sending_identity_change(),
                         )
+                        .size(13.0)
                         .theme(theme)
                         .on_click(move |_, _, cx| open(cx)),
                     )
