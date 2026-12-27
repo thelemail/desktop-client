@@ -419,6 +419,49 @@ fn composition_replaces_the_selection_and_can_be_cancelled() {
 }
 
 #[test]
+fn an_abandoned_composition_leaves_nothing_behind() {
+    let mut e = editor(vec![p("ab")]);
+    Clock::install(&mut e);
+    caret(&mut e, 0, 2);
+    e.insert_text("c");
+    e.replace_and_mark16(None, "zh", Some(2..2));
+    e.replace_and_mark16(None, "", Some(0..0));
+    assert!(!e.is_composing());
+    assert_eq!(e.marked_range16(), None);
+    assert_eq!(shape(&e), "p(abc)");
+    e.undo();
+    assert_eq!(shape(&e), "p(ab)");
+}
+
+#[test]
+fn moving_the_caret_keeps_what_was_composed() {
+    let mut e = editor(vec![p("ab")]);
+    caret(&mut e, 0, 2);
+    e.replace_and_mark16(None, "に", Some(1..1));
+    caret(&mut e, 0, 1);
+    assert!(!e.is_composing());
+    e.insert_text("Z");
+    assert_eq!(shape(&e), "p(aZbに)");
+}
+
+#[test]
+fn a_pasted_tab_keeps_the_words_apart() {
+    let mut e = editor(vec![p("")]);
+    e.paste_text("Name\tAmount");
+    assert_eq!(shape(&e), "p(Name Amount)");
+}
+
+#[test]
+fn a_pasted_link_of_several_words_stays_one_link() {
+    let html = |raw: &str| to_html(&nodes_from_html(raw));
+    let one = html("<p>See <a href=\"https://a.test\">this long link</a> now</p>");
+    assert_eq!(one.matches("<a ").count(), 1, "{one}");
+    assert!(one.contains(">this long link</a> now"), "{one}");
+    let two = html("<p><a href=\"https://a.test\">a</a> <a href=\"https://b.test\">b</a></p>");
+    assert!(two.contains(">a</a> <a "), "{two}");
+}
+
+#[test]
 fn dead_key_composition_commits_composed_character() {
     let mut e = editor(vec![p("caf")]);
     caret(&mut e, 0, 3);

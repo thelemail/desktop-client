@@ -294,7 +294,16 @@ impl Mapper {
     fn emit_space(&mut self) {
         if self.space && !self.inline.is_empty() && !self.inline.text().ends_with(BREAK) {
             let marks = match self.mode {
-                Mode::Paste => self.inline.marks_at(self.inline.len()).without_link(),
+                Mode::Paste => {
+                    let before = self.inline.marks_at(self.inline.len());
+                    let within =
+                        self.space_marks.link == before.link && self.marks.link == before.link;
+                    if within {
+                        before
+                    } else {
+                        before.without_link()
+                    }
+                }
                 Mode::Document => self.space_marks.clone(),
             };
             self.inline.push_text(" ", &marks);

@@ -57,6 +57,7 @@ struct Composition {
     marks: Marks,
     forward: Vec<Step>,
     inverse: Vec<Step>,
+    replaced: bool,
 }
 
 pub type Clock = Arc<dyn Fn() -> Instant + Send + Sync>;
@@ -580,6 +581,7 @@ impl Editor {
         };
         let next = Selection::new(anchor, head);
         if next != self.selection {
+            self.finish_composition();
             self.stored_marks = None;
             self.selection = next;
             self.revision += 1;
@@ -977,6 +979,13 @@ impl Editor {
     ) {
         let (a, b) = self.target16(range);
         self.compose(a, b, text, selected);
+        if self
+            .composition
+            .as_ref()
+            .is_some_and(|c| c.range.is_empty())
+        {
+            self.finish_composition();
+        }
     }
 
     pub fn unmark(&mut self) {
@@ -994,6 +1003,7 @@ impl Editor {
                     range: a.offset..a.offset,
                     before: self.selection,
                     marks,
+                    replaced: a != b,
                     forward: Vec::new(),
                     inverse: Vec::new(),
                 }
@@ -1024,6 +1034,7 @@ impl Editor {
             range: at.offset..end.offset,
             before: composition.before,
             marks: composition.marks,
+            replaced: composition.replaced,
             forward,
             inverse,
         });
@@ -1033,7 +1044,8 @@ impl Editor {
         let Some(composition) = self.composition.take() else {
             return;
         };
-        if composition.forward.is_empty() {
+        let untouched = composition.range.is_empty() && !composition.replaced;
+        if composition.forward.is_empty() || untouched {
             return;
         }
         self.history.record(Entry {

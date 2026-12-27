@@ -113,6 +113,7 @@ impl Inline {
     pub fn push_text(&mut self, text: &str, marks: &Marks) {
         let clean: String = text
             .chars()
+            .map(|c| if c == '\t' { ' ' } else { c })
             .filter(|&c| c != OBJECT && c != '\r' && (c == BREAK || !c.is_control()))
             .collect();
         if clean.is_empty() {
