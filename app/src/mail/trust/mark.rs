@@ -12,19 +12,20 @@ use thelemail_core::trust::{CheckState, MessageTrust, TrustAction};
 use thelemail_i18n::m;
 use thelemail_ui::a11y::{A11yStateExt as _, KeyRingExt as _, keyed_focus};
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Popover, Tip, Tooltipped as _};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL_COMPACT};
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT, STATUS_H};
 
 use super::check::CheckDialog;
 use super::{check_glyph, mark_look, mono, sans, tier_icon};
 
-pub const MARK_HEIGHT: f32 = 24.0;
-const DOT: f32 = 20.0;
-const CHIP_ICON: f32 = 13.0;
-const DOT_ICON: f32 = 12.0;
-const CORNER: f32 = 0.22;
+pub const MARK_HEIGHT: f32 = STATUS_H;
+const DOT: f32 = 18.0;
+const CHIP_ICON: f32 = 15.0;
+const DOT_ICON: f32 = 13.0;
+const HOVER_EDGE: f32 = 0.45;
 const PANEL: f32 = 320.0;
 const HEAD: f32 = 24.0;
 
@@ -110,16 +111,18 @@ impl TrustMark {
     }
 }
 
-fn dot(icon: IconName, look: &super::Look) -> gpui_kit::Div {
+fn dot(icon: IconName, look: &super::Look, size: f32, glyph: f32) -> gpui_kit::Div {
     div()
         .flex_none()
-        .size(px(DOT))
-        .rounded(px(DOT * CORNER))
-        .when_some(look.bg, |el, bg| el.bg(bg))
+        .size(px(size))
+        .rounded_full()
+        .border_1()
+        .border_color(look.edge)
+        .bg(look.bg)
         .flex()
         .items_center()
         .justify_center()
-        .child(Icon::hidden(icon).size(DOT_ICON).color(look.fg))
+        .child(Icon::hidden(icon).size(glyph).color(look.icon))
 }
 
 impl RenderOnce for TrustMark {
@@ -144,7 +147,7 @@ impl RenderOnce for TrustMark {
                     window,
                     cx,
                 )
-                .child(dot(icon, &look))
+                .child(dot(icon, &look, DOT, DOT_ICON))
                 .into_any_element();
         }
 
@@ -153,8 +156,6 @@ impl RenderOnce for TrustMark {
         let (open, busy, failed, detail, detail_open) =
             (s.open, s.busy, s.failed, s.detail, s.detail_open);
         let compact = self.compact;
-        let ring = theme.color(ColorToken::FocusRing);
-        let trigger_look = (look.bg, look.fg);
         let trigger_label = label.clone();
         let trigger_id = self.key("chip");
         let focus: Vec<FocusHandle> = (0..trust.checks.len())
@@ -179,7 +180,7 @@ impl RenderOnce for TrustMark {
                 }
             })
             .trigger(move |open, toggle, focus| {
-                let (bg, fg) = trigger_look;
+                let over = look.fg.opacity(HOVER_EDGE);
                 div()
                     .flex_none()
                     .h(px(MARK_HEIGHT))
@@ -197,45 +198,32 @@ impl RenderOnce for TrustMark {
                                 cx.stop_propagation();
                                 toggle(window, cx);
                             })
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .gap(px(5.0))
-                            .border_1()
-                            .border_color(gpui_kit::transparent_black())
-                            .hover(move |s| s.opacity(0.88))
-                            .focus_visible(move |s| s.border_color(ring))
-                            .when_some(bg, |el, bg| el.bg(bg))
-                            .text_color(fg)
                             .map(|el| {
                                 if compact {
-                                    el.size(px(DOT)).rounded(px(DOT * CORNER))
+                                    el.rounded_full()
+                                        .key_ring(DOT / 2.0, &theme)
+                                        .hover(|s| s.opacity(0.88))
+                                        .child(dot(icon, &look, DOT, DOT_ICON))
                                 } else {
                                     el.h(px(MARK_HEIGHT))
-                                        .pl(px(7.0))
-                                        .pr(px(6.0))
-                                        .rounded(px(MARK_HEIGHT * CORNER))
+                                        .flex()
+                                        .items_center()
+                                        .gap(px(5.0))
+                                        .px(px(7.0))
+                                        .key_ring(RADIUS_CONTROL, &theme)
+                                        .face(
+                                            Face::new(look.bg).edge(look.edge).hover(look.bg, over),
+                                        )
+                                        .child(Icon::hidden(icon).size(CHIP_ICON).color(look.icon))
+                                        .child(
+                                            sans(12.5)
+                                                .line_height(px(18.0))
+                                                .font_weight(FontWeight(560.0))
+                                                .text_color(look.fg)
+                                                .whitespace_nowrap()
+                                                .child(trigger_label.clone()),
+                                        )
                                 }
-                            })
-                            .child(
-                                Icon::hidden(icon)
-                                    .size(if compact { DOT_ICON } else { CHIP_ICON })
-                                    .color(fg),
-                            )
-                            .when(!compact, |el| {
-                                el.child(
-                                    sans(12.0)
-                                        .font_weight(FontWeight::SEMIBOLD)
-                                        .whitespace_nowrap()
-                                        .child(trigger_label.clone()),
-                                )
-                                .child(
-                                    div().ml(px(-3.0)).child(
-                                        Icon::hidden(IconName::Next)
-                                            .size(12.0)
-                                            .color(fg.opacity(0.55)),
-                                    ),
-                                )
                             }),
                     )
             })
@@ -402,21 +390,7 @@ fn panel(
                 .items_center()
                 .gap(px(8.0))
                 .mb(px(11.0))
-                .child(
-                    div()
-                        .flex_none()
-                        .size(px(HEAD))
-                        .rounded(px(HEAD * CORNER))
-                        .when_some(head.bg, |el, bg| el.bg(bg))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .child(
-                            Icon::hidden(tier_icon(trust.tier))
-                                .size(15.0)
-                                .color(head.fg),
-                        ),
-                )
+                .child(dot(tier_icon(trust.tier), &head, HEAD, 15.0))
                 .child(
                     sans(14.0)
                         .flex_1()

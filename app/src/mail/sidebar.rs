@@ -1,21 +1,18 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, Context, Div, Entity, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, Role, SharedString, Stateful, StatefulInteractiveElement, Styled,
-    Transformation, Window, div, radians, relative,
+    AnyElement, App, Context, Div, Entity, InteractiveElement, IntoElement, ParentElement, Role,
+    SharedString, Stateful, StatefulInteractiveElement, Styled, Window, div,
 };
 use thelemail_core::api::messages::MailboxCounts;
 use thelemail_i18n::m;
-use thelemail_ui::a11y::{KeyRingExt as _, keyed_focus};
 use thelemail_ui::brand::Logo;
 use thelemail_ui::button::Button;
-use thelemail_ui::icons::{Icon, IconName};
-use thelemail_ui::motion::{BASE, EASE, Spec, animate};
-use thelemail_ui::nav_row::{HEIGHT_TOUCH, NavRow};
+use thelemail_ui::icons::Morph;
+use thelemail_ui::nav_row::NavRow;
 use thelemail_ui::squircle;
 use thelemail_ui::storage_meter::StorageMeter;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::collections::CollectionsPane;
@@ -38,9 +35,6 @@ const PAD_BOTTOM: f32 = 12.0;
 const COMPOSE_GAP: f32 = 16.0;
 const ROW_GAP: f32 = 1.0;
 const SWITCHER_GAP: f32 = 12.0;
-const MORE_FONT: f32 = 13.0;
-const MORE_ICON: f32 = 16.0;
-const FLIP: Spec = Spec::new(BASE, EASE);
 
 pub struct Data {
     pub folder: Option<MailFolder>,
@@ -48,6 +42,7 @@ pub struct Data {
     pub scheduled: Option<u64>,
     pub storage: Option<(u64, u64)>,
     pub show_more: bool,
+    pub composed: usize,
     pub touch: bool,
     pub lock: Option<String>,
 }
@@ -98,7 +93,7 @@ pub fn render(
                 Button::new("mail-compose")
                     .primary()
                     .block()
-                    .icon(IconName::Compose)
+                    .morph(Morph::Compose, data.composed)
                     .label(m::mail_compose())
                     .theme(theme)
                     .locked(data.lock.clone())
@@ -118,7 +113,7 @@ pub fn render(
                         .flex_col()
                         .gap(px(ROW_GAP))
                         .children(rows)
-                        .child(more_toggle(data.show_more, data.touch, theme, window, cx)),
+                        .child(more_toggle(data.show_more, data.touch, theme, cx)),
                 )
                 .child(collections),
         )
@@ -160,7 +155,7 @@ fn row(folder: SystemFolder, data: &Data, theme: Theme, cx: &mut Context<MailShe
         name,
     )
     .count(count.map(|(n, _)| n))
-    .unread(folders::brass(folder))
+    .inbox(folder == SystemFolder::Inbox)
     .active(active)
     .touch(data.touch)
     .accessibility_label(label)
@@ -178,62 +173,22 @@ fn more_toggle(
     open: bool,
     touch: bool,
     theme: Theme,
-    window: &mut Window,
     cx: &mut Context<MailShell>,
-) -> impl IntoElement {
-    let turn = animate(
-        "mail-more-turn",
-        if open { 1.0 } else { 0.0 },
-        FLIP,
-        window,
-        cx,
-    );
+) -> impl IntoElement + use<> {
     let this = cx.entity().downgrade();
-    div()
-        .id("mail-more")
-        .flex()
-        .items_center()
-        .gap(px(11.0))
-        .px(px(9.0))
-        .py(px(7.0))
-        .when(touch, |el| el.min_h(px(HEIGHT_TOUCH)))
-        .rounded(px(RADIUS_CONTROL))
-        .cursor_pointer()
-        .text_color(theme.color(ColorToken::FgMuted))
-        .hover(|s| {
-            s.bg(theme.color(ColorToken::BgSunken))
-                .text_color(theme.color(ColorToken::FgStrong))
-        })
-        .role(Role::Button)
-        .aria_label(if open {
+    NavRow::new(
+        "mail-more",
+        Morph::More,
+        if open {
             m::mail_sidebar_less()
         } else {
             m::mail_sidebar_more()
-        })
-        .aria_expanded(open)
-        .track_focus(&keyed_focus("mail-more-focus", window, cx).tab_index(0))
-        .key_ring(RADIUS_CONTROL, &theme)
-        .on_click(move |_, _, cx| {
-            this.update(cx, |this, cx| this.toggle_more(cx)).ok();
-        })
-        .child(
-            Icon::hidden(IconName::Expand)
-                .size(MORE_ICON)
-                .color(ColorToken::FgFaint)
-                .pose(Transformation::rotate(radians(
-                    turn.value * std::f32::consts::PI,
-                ))),
-        )
-        .child(
-            div()
-                .font_family(FONT_SANS.name)
-                .text_size(px(MORE_FONT * FONT_SANS.size_adjust))
-                .line_height(relative(1.4))
-                .font_weight(FontWeight(450.0))
-                .child(if open {
-                    m::mail_sidebar_less()
-                } else {
-                    m::mail_sidebar_more()
-                }),
-        )
+        },
+    )
+    .expanded(open)
+    .touch(touch)
+    .theme(theme)
+    .on_click(move |_, _, cx| {
+        this.update(cx, |this, cx| this.toggle_more(cx)).ok();
+    })
 }

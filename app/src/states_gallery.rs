@@ -265,6 +265,7 @@ impl StatesGallery {
             BadgeTone::Danger => "Failed",
             BadgeTone::Info => "Scheduled",
             BadgeTone::Brand => "Business",
+            BadgeTone::Raised => "Selected",
             BadgeTone::Caution => "Trial",
         };
         let status = |s: BadgeStatus| match s {

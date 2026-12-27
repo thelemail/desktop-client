@@ -1,77 +1,70 @@
 use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
-use std::sync::Arc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, ClickEvent, ElementId, FontFeatures, FontWeight, Hsla, InteractiveElement,
-    IntoElement, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
-    Window, div, relative,
+    AnyElement, App, ClickEvent, ElementId, FontWeight, Hsla, InteractiveElement, IntoElement,
+    ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
+    relative,
 };
 
+use crate::badge::{Badge, BadgeTone};
 use crate::icons::Art;
 use crate::motion::{EASE, FAST, Spec, ease_color};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use crate::tokens::{ColorToken, FONT_SANS, NAV_ROW_H};
 
 pub const HEIGHT_TOUCH: f32 = 40.0;
 const PAD_X: f32 = 9.0;
-const PAD_Y: f32 = 7.0;
 const GAP: f32 = 11.0;
 const ICON: f32 = 16.0;
 const FONT: f32 = 13.5;
-const COUNT_FONT: f32 = 11.0;
 const WEIGHT: f32 = 450.0;
-const WEIGHT_ACTIVE: f32 = 560.0;
-const WEIGHT_UNREAD: f32 = 600.0;
+const WEIGHT_ACTIVE: f32 = 620.0;
 const FADE: Spec = Spec::new(FAST, EASE);
 
 type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RowLook {
     pub bg: Option<ColorToken>,
-    pub label: ColorToken,
-    pub icon: ColorToken,
-    pub count: ColorToken,
-    pub label_weight_active: bool,
-    pub count_strong: bool,
+    pub ink: ColorToken,
+    pub count: BadgeTone,
+    pub weight: f32,
 }
 
-pub fn row_look(active: bool, hovered: bool, unread: bool) -> RowLook {
-    let bg = if active {
-        Some(ColorToken::Pine100)
-    } else if hovered {
-        Some(ColorToken::BgSunken)
-    } else {
-        None
-    };
-    let count = if unread {
-        ColorToken::Brass600
-    } else if active {
-        ColorToken::Pine600
-    } else {
-        ColorToken::FgMuted
-    };
+pub fn row_look(active: bool, hovered: bool, inbox: bool) -> RowLook {
     RowLook {
-        bg,
-        label: if active || hovered {
+        bg: if active {
+            Some(ColorToken::Pine100)
+        } else if hovered {
+            Some(ColorToken::BgSunken)
+        } else {
+            None
+        },
+        ink: if active {
+            ColorToken::Pine700
+        } else if hovered {
             ColorToken::FgStrong
         } else {
             ColorToken::FgMuted
         },
-        icon: if active {
-            ColorToken::Pine600
-        } else if hovered {
-            ColorToken::FgMuted
+        count: if active {
+            BadgeTone::Raised
+        } else if inbox {
+            BadgeTone::Brand
         } else {
-            ColorToken::FgFaint
+            BadgeTone::Neutral
         },
-        count,
-        label_weight_active: active,
-        count_strong: unread,
+        weight: if active { WEIGHT_ACTIVE } else { WEIGHT },
     }
+}
+
+pub(crate) fn row_count(id: ElementId, count: u64, tone: BadgeTone, theme: Theme) -> Badge {
+    Badge::count(id, usize::try_from(count).unwrap_or(usize::MAX))
+        .tone(tone)
+        .theme(theme)
 }
 
 #[derive(IntoElement)]
@@ -82,7 +75,8 @@ pub struct NavRow {
     count: Option<u64>,
     accessibility_label: Option<SharedString>,
     active: bool,
-    unread: bool,
+    expanded: Option<bool>,
+    inbox: bool,
     touch: bool,
     trailing: Option<AnyElement>,
     on_click: Option<Click>,
@@ -102,7 +96,8 @@ impl NavRow {
             count: None,
             accessibility_label: None,
             active: false,
-            unread: false,
+            expanded: None,
+            inbox: false,
             touch: false,
             trailing: None,
             on_click: None,
@@ -125,8 +120,13 @@ impl NavRow {
         self
     }
 
-    pub fn unread(mut self, unread: bool) -> Self {
-        self.unread = unread;
+    pub fn expanded(mut self, expanded: bool) -> Self {
+        self.expanded = Some(expanded);
+        self
+    }
+
+    pub fn inbox(mut self, inbox: bool) -> Self {
+        self.inbox = inbox;
         self
     }
 
@@ -155,10 +155,6 @@ impl NavRow {
     }
 }
 
-fn tabular() -> FontFeatures {
-    FontFeatures(Arc::new(vec![("tnum".into(), 1)]))
-}
-
 impl RenderOnce for NavRow {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
@@ -170,8 +166,7 @@ impl RenderOnce for NavRow {
             .read(cx)
             .clone();
         let hovered = *hover.read(cx);
-        let unread = self.unread && self.count.is_some();
-        let look = row_look(self.active, hovered, unread);
+        let look = row_look(self.active, hovered, self.inbox);
         let bg = ease_color(
             self.child_id("bg"),
             look.bg
@@ -182,7 +177,7 @@ impl RenderOnce for NavRow {
         );
         let label = ease_color(
             self.child_id("label"),
-            theme.color(look.label),
+            theme.color(look.ink),
             FADE,
             window,
             cx,
@@ -190,22 +185,13 @@ impl RenderOnce for NavRow {
         let keyboard = focus.is_focused(window) && window.last_input_was_keyboard();
         let icon = self.icon.show(
             self.child_id("icon"),
-            self.active,
+            self.active || self.expanded == Some(true),
             ICON,
-            theme.color(look.icon),
+            label,
         );
-        let count = self.count.map(|count| {
-            div()
-                .flex_none()
-                .font_family(FONT_MONO.name)
-                .font_features(tabular())
-                .text_size(px(COUNT_FONT * FONT_MONO.size_adjust))
-                .when(look.count_strong, |el| {
-                    el.font_weight(FontWeight(WEIGHT_UNREAD))
-                })
-                .text_color(theme.color(look.count))
-                .child(count.to_string())
-        });
+        let count = self
+            .count
+            .map(|count| row_count(self.child_id("count"), count, look.count, theme));
         let on_click = self.on_click.clone();
         div()
             .id(self.id.clone())
@@ -213,16 +199,20 @@ impl RenderOnce for NavRow {
             .items_center()
             .gap(px(GAP))
             .px(px(PAD_X))
-            .py(px(PAD_Y))
-            .when(self.touch, |el| el.min_h(px(HEIGHT_TOUCH)))
+            .h(px(if self.touch { HEIGHT_TOUCH } else { NAV_ROW_H }))
             .face(if keyboard {
                 Face::new(bg).edge_width(theme.color(ColorToken::Pine600), 2.0)
             } else {
                 Face::new(bg)
             })
             .cursor_pointer()
-            .when(keyboard, |el| el.px(px(PAD_X - 2.0)).py(px(PAD_Y - 2.0)))
-            .role(Role::Link)
+            .when(keyboard, |el| el.px(px(PAD_X - 2.0)))
+            .role(if self.expanded.is_some() {
+                Role::Button
+            } else {
+                Role::Link
+            })
+            .when_some(self.expanded, |el, open| el.aria_expanded(open))
             .aria_label(
                 self.accessibility_label
                     .clone()
@@ -251,12 +241,8 @@ impl RenderOnce for NavRow {
                     .whitespace_nowrap()
                     .font_family(FONT_SANS.name)
                     .text_size(px(FONT * FONT_SANS.size_adjust))
-                    .line_height(relative(1.4))
-                    .font_weight(FontWeight(if look.label_weight_active {
-                        WEIGHT_ACTIVE
-                    } else {
-                        WEIGHT
-                    }))
+                    .line_height(relative(1.5))
+                    .font_weight(FontWeight(look.weight))
                     .text_color(label)
                     .child(self.label),
             )
@@ -270,32 +256,29 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_active_row_is_pine_and_its_count_follows() {
-        let look = row_look(true, false, false);
-        assert_eq!(look.bg, Some(ColorToken::Pine100));
-        assert_eq!(look.icon, ColorToken::Pine600);
-        assert_eq!(look.count, ColorToken::Pine600);
-        assert_eq!(look.label, ColorToken::FgStrong);
-        assert!(look.label_weight_active);
+    fn an_active_row_is_pine_and_lifts_its_count() {
+        for inbox in [false, true] {
+            let look = row_look(true, false, inbox);
+            assert_eq!(look.bg, Some(ColorToken::Pine100));
+            assert_eq!(look.ink, ColorToken::Pine700);
+            assert_eq!(look.count, BadgeTone::Raised);
+            assert_eq!(look.weight, WEIGHT_ACTIVE);
+        }
     }
 
     #[test]
-    fn unread_counts_stay_brass_even_when_active() {
-        let look = row_look(true, false, true);
-        assert_eq!(look.count, ColorToken::Brass600);
-        assert!(look.count_strong);
+    fn only_the_inbox_count_is_green_at_rest() {
+        assert_eq!(row_look(false, false, true).count, BadgeTone::Brand);
+        assert_eq!(row_look(false, false, false).count, BadgeTone::Neutral);
     }
 
     #[test]
     fn hover_sinks_the_row_and_strengthens_the_text() {
         let look = row_look(false, true, false);
         assert_eq!(look.bg, Some(ColorToken::BgSunken));
-        assert_eq!(look.label, ColorToken::FgStrong);
-        assert_eq!(look.icon, ColorToken::FgMuted);
+        assert_eq!(look.ink, ColorToken::FgStrong);
         let rest = row_look(false, false, false);
         assert_eq!(rest.bg, None);
-        assert_eq!(rest.label, ColorToken::FgMuted);
-        assert_eq!(rest.icon, ColorToken::FgFaint);
-        assert_eq!(rest.count, ColorToken::FgMuted);
+        assert_eq!(rest.ink, ColorToken::FgMuted);
     }
 }

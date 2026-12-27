@@ -70,10 +70,6 @@ pub fn count(
     (value > 0).then_some((value, tally))
 }
 
-pub fn brass(folder: SystemFolder) -> bool {
-    folder == SystemFolder::Inbox
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

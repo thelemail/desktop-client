@@ -15,10 +15,11 @@ pub enum BadgeTone {
     Info,
     Brand,
     Caution,
+    Raised,
 }
 
 impl BadgeTone {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::Neutral,
         Self::Success,
         Self::Warning,
@@ -26,6 +27,7 @@ impl BadgeTone {
         Self::Info,
         Self::Brand,
         Self::Caution,
+        Self::Raised,
     ];
 }
 
@@ -77,6 +79,7 @@ pub fn look(tone: BadgeTone) -> (Fill, Fill) {
         BadgeTone::Info => (Token(T::Info100), Token(T::Info700)),
         BadgeTone::Brand => (Token(T::Pine100), Token(T::Pine700)),
         BadgeTone::Caution => (Token(T::Brass100), Token(T::Brass700)),
+        BadgeTone::Raised => (Token(T::Surface), Token(T::Pine700)),
     }
 }
 
@@ -86,7 +89,9 @@ pub fn mark(tone: BadgeTone) -> Fill {
         BadgeTone::Warning => Token(T::Warning500),
         BadgeTone::Danger => Token(T::Danger500),
         BadgeTone::Info => Token(T::Info500),
-        BadgeTone::Neutral | BadgeTone::Brand | BadgeTone::Caution => look(tone).1,
+        BadgeTone::Neutral | BadgeTone::Brand | BadgeTone::Caution | BadgeTone::Raised => {
+            look(tone).1
+        }
     }
 }
 

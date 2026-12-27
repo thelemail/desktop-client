@@ -3,7 +3,7 @@ mod dirfail;
 mod mark;
 mod tofu;
 
-use gpui_kit::{Div, Hsla, Styled, div};
+use gpui_kit::{Div, Hsla, Styled, div, transparent_black};
 use thelemail_core::trust::{CheckState, TrustTier};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::Theme;
@@ -27,30 +27,50 @@ pub fn tier_icon(tier: TrustTier) -> IconName {
 }
 
 pub struct Look {
-    pub bg: Option<Hsla>,
+    pub bg: Hsla,
     pub fg: Hsla,
+    pub icon: Hsla,
+    pub edge: Hsla,
 }
 
 pub fn mark_look(tier: TrustTier, theme: &Theme) -> Look {
     let c = |t| theme.color(t);
-    let soft = |bg, fg| Look {
-        bg: Some(c(bg)),
+    let soft = |bg, fg, icon| Look {
+        bg: c(bg),
         fg: c(fg),
+        icon: c(icon),
+        edge: transparent_black(),
     };
     match tier {
-        TrustTier::Official => soft(ColorToken::Brass100, ColorToken::Brass700),
-        TrustTier::Verified | TrustTier::Delegated => {
-            soft(ColorToken::Success100, ColorToken::Success700)
-        }
-        TrustTier::Encrypted => soft(ColorToken::Success100, ColorToken::Success700),
-        TrustTier::Authenticated => Look {
-            bg: None,
-            fg: c(ColorToken::Success700),
+        TrustTier::Official => Look {
+            edge: c(ColorToken::Brass600).opacity(0.42),
+            ..soft(
+                ColorToken::Brass100,
+                ColorToken::Brass700,
+                ColorToken::Brass700,
+            )
         },
-        TrustTier::None | TrustTier::Attention => {
-            soft(ColorToken::Warning100, ColorToken::Warning700)
-        }
-        TrustTier::Failed => soft(ColorToken::Danger100, ColorToken::Danger700),
+        TrustTier::Verified | TrustTier::Delegated | TrustTier::Encrypted => soft(
+            ColorToken::Success100,
+            ColorToken::Success700,
+            ColorToken::Success500,
+        ),
+        TrustTier::Authenticated => Look {
+            bg: transparent_black(),
+            fg: c(ColorToken::Success700),
+            icon: c(ColorToken::Success700),
+            edge: c(ColorToken::Success500).opacity(0.38),
+        },
+        TrustTier::None | TrustTier::Attention => soft(
+            ColorToken::Warning100,
+            ColorToken::Warning700,
+            ColorToken::Warning500,
+        ),
+        TrustTier::Failed => soft(
+            ColorToken::Danger100,
+            ColorToken::Danger700,
+            ColorToken::Danger500,
+        ),
     }
 }
 

@@ -90,6 +90,7 @@ pub struct MailShell {
     drawer: bool,
     sidebar: bool,
     show_more: Option<bool>,
+    composed: usize,
     list_width: Option<f32>,
     dragging: Option<f32>,
     cold: Option<Instant>,
@@ -179,6 +180,7 @@ impl MailShell {
             drawer: false,
             sidebar: stored.sidebar,
             show_more: None,
+            composed: 0,
             list_width,
             dragging: None,
             cold,
@@ -552,6 +554,7 @@ impl Render for MailShell {
                 .and_then(|s| Some((s.storage_bytes_used.unwrap_or(0), s.storage_bytes_limit?)))
                 .filter(|(_, limit)| *limit > 0),
             show_more: self.show_more(cx),
+            composed: self.composed,
             touch: narrow,
             lock: crate::lifecycle::grace::readonly_tip(&self.account_id, cx),
         };
@@ -642,6 +645,8 @@ impl Render for MailShell {
                 ))
             })
             .on_action(cx.listener(|this, _: &NewMessage, window, cx| {
+                this.composed += 1;
+                cx.notify();
                 this.compose
                     .update(cx, |host, cx| host.open_new(None, None, window, cx));
             }))
