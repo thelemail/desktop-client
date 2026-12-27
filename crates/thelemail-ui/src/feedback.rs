@@ -239,6 +239,7 @@ pub struct Link {
     expanded: Option<bool>,
     icon: Option<IconName>,
     trailing: Option<IconName>,
+    size: Option<f32>,
     theme: Option<Theme>,
     on_click: Option<Activate>,
 }
@@ -254,6 +255,7 @@ impl Link {
             expanded: None,
             icon: None,
             trailing: None,
+            size: None,
             theme: None,
             on_click: None,
         }
@@ -271,6 +273,11 @@ impl Link {
 
     pub fn icon(mut self, icon: IconName) -> Self {
         self.icon = Some(icon);
+        self
+    }
+
+    pub fn size(mut self, size: f32) -> Self {
+        self.size = Some(size);
         self
     }
 
@@ -326,6 +333,10 @@ impl RenderOnce for Link {
             })
             .when_some(self.expanded, |link, open| {
                 link.role(Role::Button).aria_expanded(open)
+            })
+            .when_some(self.size, |link, size| {
+                link.font_family(FONT_SANS.name)
+                    .text_size(px(size * FONT_SANS.size_adjust))
             })
             .relative()
             .when(self.icon.is_some() || self.trailing.is_some(), |link| {

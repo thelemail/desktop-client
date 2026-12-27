@@ -285,6 +285,7 @@ fn impact(preview: &Preview, open: bool, theme: Theme, cx: &mut Context<Downgrad
                 .child(
                     div().flex().child(
                         Link::new("lc-impact-rest", group.heading.clone())
+                            .size(13.0)
                             .quiet()
                             .icon(if open {
                                 IconName::Expand

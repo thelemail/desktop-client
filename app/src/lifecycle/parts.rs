@@ -37,6 +37,7 @@ pub fn frame(
         .child(card)
         .children(back.map(|slot| {
             Link::new("lc-back", m::lc_shell_back_to_mailbox())
+                .size(14.0)
                 .muted()
                 .theme(theme)
                 .on_click(move |_, _, cx| super::inbox(slot, cx))

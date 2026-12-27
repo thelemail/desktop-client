@@ -382,6 +382,7 @@ impl Restore {
         let change = {
             let this = this.clone();
             Link::new("lc-restore-change", m::lc_restore_change())
+                .size(13.0)
                 .theme(theme)
                 .on_click(move |_, _, cx| {
                     this.update(cx, |this, cx| {

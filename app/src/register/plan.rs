@@ -586,6 +586,7 @@ impl Register {
                     )
                     .child(
                         Link::new("register-payment-change", m::auth_payment_change())
+                            .size(13.0)
                             .disabled(self.submitting)
                             .theme(theme)
                             .on_click(move |_, _, cx| {

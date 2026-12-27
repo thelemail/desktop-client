@@ -802,6 +802,7 @@ impl Account {
                 .child(
                     div().pl(px(12.0)).child(
                         Link::new("account-see-changes", m::settings_account_see_changes())
+                            .size(13.0)
                             .theme(theme)
                             .on_click(move |_, _, cx| {
                                 crate::lifecycle::go(slot, LifecyclePage::Downgrade, cx)

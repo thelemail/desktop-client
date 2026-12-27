@@ -131,6 +131,7 @@ impl Choose {
             .gap(px(6.0))
             .child(
                 Link::new("billing-choose-done", m::billing_choose_handoff_done())
+                    .size(14.0)
                     .disabled(self.checking)
                     .theme(theme)
                     .on_click(move |_, _, cx| {
