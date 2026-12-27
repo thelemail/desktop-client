@@ -36,6 +36,7 @@ use thelemail_core::mailbox::{self, MailFolder, MailRow, SearchSpec, StreamSnaps
 use thelemail_core::{Core, CoreEvent};
 use thelemail_i18n::dates::DateStyle;
 use thelemail_i18n::m;
+use thelemail_ui::artwork::Artwork;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::empty_state::EmptyState;
 use thelemail_ui::icons::IconName;
@@ -1220,6 +1221,7 @@ impl MessageList {
             let empty = if filtered {
                 let this = cx.entity().downgrade();
                 EmptyState::new("mail-list-empty", m::mail_list_nothing_matches())
+                    .artwork(Artwork::Search)
                     .description(m::mail_list_filters_none())
                     .action(
                         Button::new("mail-list-clear-filters")
@@ -1237,9 +1239,22 @@ impl MessageList {
                             }),
                     )
             } else {
-                let name = self.title(cx).map(|t| t.to_string()).unwrap_or_default();
-                EmptyState::new("mail-list-empty", m::mail_list_folder_empty(name))
-                    .description(m::mail_list_empty_detail())
+                let (artwork, starred) = match &self.folder {
+                    MailFolder::System(folder) => {
+                        (folders::artwork(*folder), *folder == SystemFolder::Starred)
+                    }
+                    MailFolder::Folder(_) => (Artwork::Folder, false),
+                    MailFolder::Label(_) => (Artwork::Label, false),
+                };
+                if starred {
+                    EmptyState::new("mail-list-empty", m::mail_starred_empty())
+                        .description(m::mail_starred_empty_detail())
+                } else {
+                    let name = self.title(cx).map(|t| t.to_string()).unwrap_or_default();
+                    EmptyState::new("mail-list-empty", m::mail_list_folder_empty(name))
+                        .description(m::mail_list_empty_detail())
+                }
+                .artwork(artwork)
             };
             return div().flex_1().child(empty.theme(theme)).into_any_element();
         }

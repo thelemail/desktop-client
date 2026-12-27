@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use thelemail_ui::artwork::Artwork;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::InputState;
@@ -275,7 +276,7 @@ impl Render for ScheduledView {
                     queue::empty(
                         "scheduled-empty",
                         searching,
-                        IconName::Snoozed,
+                        Artwork::Scheduled,
                         m::mail_scheduled_empty(),
                         m::mail_scheduled_empty_detail(),
                         m::mail_scheduled_no_matches(),

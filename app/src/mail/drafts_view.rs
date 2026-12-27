@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use thelemail_ui::artwork::Artwork;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::InputState;
@@ -260,7 +261,7 @@ impl Render for DraftsView {
                     queue::empty(
                         "drafts-empty",
                         searching,
-                        IconName::Drafts,
+                        Artwork::Drafts,
                         m::mail_drafts_empty(),
                         m::mail_drafts_empty_detail(),
                         m::mail_drafts_no_matches(),

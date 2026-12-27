@@ -5,6 +5,7 @@ use gpui_kit::{
 };
 use thelemail_i18n::m;
 use thelemail_ui::a11y::A11yStateExt as _;
+use thelemail_ui::artwork::Artwork;
 use thelemail_ui::choice::{Chip, ChipSize, SegmentOption, Segmented};
 use thelemail_ui::empty_state::EmptyState;
 use thelemail_ui::feedback::Link;
@@ -522,7 +523,7 @@ pub fn empty(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) ->
     };
     div()
         .flex_1()
-        .child(empty.icon(IconName::Search).theme(theme))
+        .child(empty.artwork(Artwork::Search).theme(theme))
         .into_any_element()
 }
 

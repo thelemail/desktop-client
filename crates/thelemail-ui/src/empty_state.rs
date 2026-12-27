@@ -6,6 +6,7 @@ use gpui_kit::{
     relative,
 };
 
+use crate::artwork::Artwork;
 use crate::icon_tile::IconTile;
 use crate::icons::IconName;
 use crate::theme::{ActiveTokens, Theme};
@@ -14,6 +15,7 @@ use crate::tokens::{ColorToken, FONT_SANS};
 const GAP: f32 = 8.0;
 const ICON_FILL: f32 = 0.06;
 const ICON_BELOW: f32 = 4.0;
+const ARTWORK_WIDTH: f32 = 148.0;
 const TITLE_FONT: f32 = 16.0;
 const TITLE_LINE: f32 = 1.3;
 const TEXT_FONT: f32 = 13.5;
@@ -62,6 +64,7 @@ impl EmptyTone {
 pub struct EmptyState {
     id: ElementId,
     icon: Option<IconName>,
+    artwork: Option<Artwork>,
     title: SharedString,
     description: Option<SharedString>,
     tone: EmptyTone,
@@ -75,6 +78,7 @@ impl EmptyState {
         Self {
             id: id.into(),
             icon: None,
+            artwork: None,
             title: title.into(),
             description: None,
             tone: EmptyTone::default(),
@@ -86,6 +90,11 @@ impl EmptyState {
 
     pub fn icon(mut self, icon: IconName) -> Self {
         self.icon = Some(icon);
+        self
+    }
+
+    pub fn artwork(mut self, artwork: Artwork) -> Self {
+        self.artwork = Some(artwork);
         self
     }
 
@@ -140,6 +149,13 @@ impl RenderOnce for EmptyState {
             .px(px(m.pad_x))
             .font_family(FONT_SANS.name)
             .text_center()
+            .when_some(self.artwork, |el, artwork| {
+                el.child(
+                    artwork
+                        .draw(ARTWORK_WIDTH, theme.color(ColorToken::Primary))
+                        .mb(px(ICON_BELOW)),
+                )
+            })
             .when_some(self.icon, |el, icon| {
                 el.child(
                     div()

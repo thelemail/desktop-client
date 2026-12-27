@@ -5,8 +5,8 @@ use gpui_kit::{
     div,
 };
 use thelemail_core::api::messages::Sort;
-use thelemail_core::mailbox::MailFolder;
 use thelemail_core::mailbox::present::{BulkAction, bulk_actions, caps_for};
+use thelemail_core::mailbox::{MailFolder, SystemFolder};
 use thelemail_i18n::m;
 use thelemail_ui::a11y::A11yStateExt as _;
 use thelemail_ui::button::{Button, Size, Variant};
@@ -337,6 +337,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
 
     let active = list.view.active_filters();
     let query = list.query.clone();
+    let starred_folder = list.folder == MailFolder::System(SystemFolder::Starred);
     let collection = match &list.folder {
         MailFolder::Folder(_) => Some((IconName::Folder, m::mail_view_only_folder())),
         MailFolder::Label(_) => Some((IconName::Label, m::mail_view_only_label())),
@@ -392,7 +393,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
         })
         .content({
             let this = this.clone();
-            move |_| filter_panel(query, collection, active, theme, this)
+            move |_| filter_panel(query, collection, starred_folder, active, theme, this)
         });
 
     div()
@@ -428,6 +429,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
 fn filter_panel(
     query: crate::router::MailQuery,
     collection: Option<(IconName, &'static str)>,
+    starred_folder: bool,
     active: usize,
     theme: Theme,
     this: gpui_kit::WeakEntity<MessageList>,
@@ -508,12 +510,14 @@ fn filter_panel(
             IconName::Inbox,
             query.unread,
         ))
-        .child(toggle(
-            "mail-filter-starred",
-            m::mail_list_filter_starred(),
-            IconName::Starred,
-            query.starred,
-        ))
+        .when(!starred_folder, |el| {
+            el.child(toggle(
+                "mail-filter-starred",
+                m::mail_list_filter_starred(),
+                IconName::Starred,
+                query.starred,
+            ))
+        })
         .child(toggle(
             "mail-filter-attach",
             m::mail_list_filter_attach(),

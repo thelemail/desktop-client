@@ -4,6 +4,7 @@ use gpui_kit::{
     SharedString, StatefulInteractiveElement as _, Styled, Text, Window, div,
 };
 use thelemail_i18n::m;
+use thelemail_ui::artwork::Artwork;
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::empty_state::{EmptyState, EmptyTone};
 use thelemail_ui::icons::{Icon, IconName};
@@ -156,7 +157,7 @@ pub(super) fn loading(
 pub(super) fn empty(
     id: &'static str,
     searching: bool,
-    icon: IconName,
+    artwork: Artwork,
     title: &'static str,
     detail: &'static str,
     no_matches: &'static str,
@@ -164,10 +165,12 @@ pub(super) fn empty(
 ) -> AnyElement {
     let state = if searching {
         EmptyState::new(id, m::mail_no_matches())
-            .icon(IconName::Search)
+            .artwork(Artwork::Search)
             .description(no_matches)
     } else {
-        EmptyState::new(id, title).icon(icon).description(detail)
+        EmptyState::new(id, title)
+            .artwork(artwork)
+            .description(detail)
     };
     div().flex_1().child(state.theme(theme)).into_any_element()
 }

@@ -1,5 +1,6 @@
 use thelemail_core::api::messages::MailboxCounts;
 use thelemail_i18n::m;
+use thelemail_ui::artwork::Artwork;
 use thelemail_ui::icons::Morph;
 
 use crate::router::SystemFolder;
@@ -36,6 +37,20 @@ pub fn morph(folder: SystemFolder) -> Morph {
         SystemFolder::Scheduled => Morph::Scheduled,
         SystemFolder::Spam => Morph::Spam,
         SystemFolder::Trash => Morph::Trash,
+    }
+}
+
+pub fn artwork(folder: SystemFolder) -> Artwork {
+    match folder {
+        SystemFolder::Inbox => Artwork::Inbox,
+        SystemFolder::Starred => Artwork::Starred,
+        SystemFolder::Sent => Artwork::Sent,
+        SystemFolder::Drafts => Artwork::Drafts,
+        SystemFolder::Archive => Artwork::Archive,
+        SystemFolder::Snoozed => Artwork::Snoozed,
+        SystemFolder::Scheduled => Artwork::Scheduled,
+        SystemFolder::Spam => Artwork::Spam,
+        SystemFolder::Trash => Artwork::Trash,
     }
 }
 

@@ -19,6 +19,7 @@ use thelemail_i18n::dates::format_clock;
 use thelemail_i18n::m;
 use thelemail_render::{FoldEntry, FoldRow, fold_rows};
 use thelemail_ui::a11y::{KeyRingExt as _, keyed_focus};
+use thelemail_ui::artwork::Artwork;
 use thelemail_ui::badge::Badge;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::empty_state::EmptyState;
@@ -281,7 +282,7 @@ fn empty(theme: Theme) -> AnyElement {
             .gap(px(18.0))
             .child(
                 EmptyState::new("reader-empty", m::mail_reader_empty_title())
-                    .icon(IconName::Read)
+                    .artwork(Artwork::Reader)
                     .description(m::mail_reader_empty_detail())
                     .theme(theme),
             )
