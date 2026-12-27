@@ -86,13 +86,29 @@ pub fn groups() -> Vec<Group> {
     ]
 }
 
-pub fn nav_section(section: &SettingsSection) -> SettingsSection {
+pub fn parent(section: &SettingsSection) -> Option<SettingsSection> {
     match section {
-        SettingsSection::Address(_) | SettingsSection::Addresses => SettingsSection::Profile,
-        SettingsSection::Blocked => SettingsSection::Privacy,
-        SettingsSection::Domain(_) | SettingsSection::NewDomain => SettingsSection::Domains,
-        other => other.clone(),
+        SettingsSection::Addresses => Some(SettingsSection::Profile),
+        SettingsSection::Address(_) => Some(SettingsSection::Addresses),
+        SettingsSection::Blocked => Some(SettingsSection::Privacy),
+        SettingsSection::Domain(_) | SettingsSection::NewDomain => Some(SettingsSection::Domains),
+        _ => None,
     }
+}
+
+pub fn nav_section(section: &SettingsSection) -> SettingsSection {
+    let mut shown = section.clone();
+    while let Some(up) = parent(&shown) {
+        shown = up;
+    }
+    shown
+}
+
+pub fn has_lede(section: &SettingsSection) -> bool {
+    !matches!(
+        section,
+        SettingsSection::Address(_) | SettingsSection::Domain(_) | SettingsSection::NewDomain
+    )
 }
 
 pub fn label(section: &SettingsSection) -> &'static str {
@@ -114,9 +130,8 @@ pub fn label(section: &SettingsSection) -> &'static str {
         SettingsSection::Search => m::settings_nav_search(),
         SettingsSection::Security => m::settings_nav_signin(),
         SettingsSection::Sending => m::settings_nav_sending(),
-        SettingsSection::Address(_) | SettingsSection::Domain(_) | SettingsSection::NewDomain => {
-            m::settings_nav_fallback()
-        }
+        SettingsSection::NewDomain => m::settings_domains_add(),
+        SettingsSection::Address(_) | SettingsSection::Domain(_) => m::settings_nav_fallback(),
     }
 }
 

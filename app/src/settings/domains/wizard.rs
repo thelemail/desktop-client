@@ -26,7 +26,7 @@ use thelemail_ui::empty_state::EmptyState;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::rich::Spans;
-use thelemail_ui::settings::{GROUP_GAP, SettingsCard};
+use thelemail_ui::settings::{CARD_GAP, SettingsCard};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
@@ -767,7 +767,7 @@ impl Render for Wizard {
             return div()
                 .flex()
                 .flex_col()
-                .gap(px(GROUP_GAP * 0.5))
+                .gap(px(CARD_GAP))
                 .child(lede)
                 .child(self.missing(theme, cx))
                 .into_any_element();
@@ -826,7 +826,7 @@ impl Render for Wizard {
         div()
             .flex()
             .flex_col()
-            .gap(px(GROUP_GAP * 0.5))
+            .gap(px(CARD_GAP))
             .child(lede)
             .child(rail)
             .child(

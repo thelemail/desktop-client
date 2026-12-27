@@ -33,7 +33,7 @@ use thelemail_ui::empty_state::EmptyState;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::overlay::{Align, DropdownMenu, MenuItem, Placement, Toast, Toasts};
-use thelemail_ui::settings::{GROUP_GAP, SettingsCard, UpgradeNudge};
+use thelemail_ui::settings::{CARD_GAP, SettingsCard, UpgradeNudge};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
@@ -48,6 +48,7 @@ use super::security::{date_style, millis};
 use crate::bridge::{Hub, HubEvent};
 use crate::router::SettingsSection;
 use crate::services::Services;
+use crate::settings::page::lede;
 
 pub(crate) fn load(cx: &App, account_id: &str) {
     let services = cx.global::<Services>();
@@ -514,11 +515,8 @@ impl Render for Domains {
         div()
             .flex()
             .flex_col()
-            .gap(px(GROUP_GAP * 0.5))
-            .child(text(13.5, ColorToken::FgMuted, theme).child(Text::new(
-                "domains-desc".into(),
-                m::settings_domains_desc().into(),
-            )))
+            .gap(px(CARD_GAP))
+            .child(lede(m::settings_domains_desc(), theme))
             .child(
                 SettingsCard::new("domains-card")
                     .title(m::settings_domains_title())

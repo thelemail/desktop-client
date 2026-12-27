@@ -5,6 +5,7 @@ pub mod ceremony;
 pub mod data;
 pub mod domains;
 pub mod mail;
+mod nav;
 pub mod page;
 pub mod profile;
 pub mod security;
@@ -13,31 +14,31 @@ pub mod task;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
-use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Entity, FontWeight, InteractiveElement as _,
-    IntoElement, ParentElement, Render, Role, ScrollHandle, SharedString,
-    StatefulInteractiveElement as _, Styled, Subscription, Task, Text, Window, div, relative,
+    AnyElement, App, AppContext as _, Context, Entity, InteractiveElement as _, IntoElement,
+    ParentElement, Render, ScrollHandle, SharedString, Styled, Subscription, Task, Text, Window,
+    div,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::account::draft::{Draft, SaveState};
 use thelemail_i18n::m;
-use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName};
-use thelemail_ui::nav_row::NavRow;
 use thelemail_ui::overlay::{Toast, Toasts};
 use thelemail_ui::scroll_area::ScrollArea;
-use thelemail_ui::settings::{CONTENT_MAX, CONTENT_PAD_BOTTOM, CONTENT_PAD_TOP, CONTENT_PAD_X};
+use thelemail_ui::settings::{
+    CONTENT_MAX, CONTENT_PAD_BOTTOM, CONTENT_PAD_TOP, CONTENT_PAD_X, LEDE_GAP, SettingsTitle,
+    TITLE_GAP,
+};
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use self::ceremony::{CeremonyHost, HostEvent};
-use self::data::{Group, groups, label, nav_section};
+use self::data::{has_lede, label, parent};
 use crate::bridge::{Hub, HubEvent};
 use crate::language::Language;
 use crate::nav::navigator;
@@ -45,12 +46,9 @@ use crate::offline_scope::{self, OfflineSection};
 use crate::router::{AccountPage, LifecyclePage, Route, SettingsSection};
 use crate::services::Services;
 
-const NAV_WIDTH: f32 = 250.0;
 const NARROW: f32 = 900.0;
 const COMPACT: f32 = 760.0;
 const HEADER_HEIGHT: f32 = 52.0;
-const NAV_TOP: f32 = 38.0;
-const HEADER_HEIGHT_COMPACT: f32 = 46.0;
 const STATUS_ICON: f32 = 14.0;
 
 pub struct Settings {
@@ -333,73 +331,26 @@ impl Settings {
     }
 
     fn title(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
-        let (crumb, parent, leaf) = match &self.section {
-            SettingsSection::Address(id) => (
-                m::settings_address_breadcrumb(),
-                SettingsSection::Addresses,
-                addresses::current(cx, &self.account_id)
-                    .and_then(|view| view.row(id))
-                    .map(|row| row.email),
-            ),
-            SettingsSection::Domain(id) => (
-                m::settings_domains_wizard_all_domains(),
-                SettingsSection::Domains,
-                cx.global::<Services>()
-                    .core()
-                    .domains()
-                    .domain(&self.account_id, id)
-                    .map(|d| d.domain),
-            ),
-            SettingsSection::NewDomain => (
-                m::settings_domains_wizard_all_domains(),
-                SettingsSection::Domains,
-                Some(m::settings_domains_add().to_owned()),
-            ),
-            _ => {
-                let title = SharedString::from(label(&self.section));
-                return div()
-                    .id("settings-title")
-                    .role(Role::Heading)
-                    .aria_level(1)
-                    .aria_label(title.clone())
-                    .child(title)
-                    .into_any_element();
-            }
+        let title = match &self.section {
+            SettingsSection::Address(id) => addresses::current(cx, &self.account_id)
+                .and_then(|view| view.row(id))
+                .map(|row| row.email),
+            SettingsSection::Domain(id) => cx
+                .global::<Services>()
+                .core()
+                .domains()
+                .domain(&self.account_id, id)
+                .map(|d| d.domain),
+            _ => None,
         };
-        let back = cx.weak_entity();
-        div()
-            .flex()
-            .items_center()
-            .gap(px(6.0))
-            .min_w_0()
-            .child(
-                Link::new("settings-crumb", crumb)
-                    .quiet()
-                    .theme(theme)
-                    .on_click(move |_, _, cx| {
-                        let parent = parent.clone();
-                        let _ = back.update(cx, |this, cx| this.open(parent, cx));
-                    }),
-            )
-            .when_some(leaf, |el, email| {
-                let email = SharedString::from(email);
-                el.child(
-                    div()
-                        .text_color(theme.color(ColorToken::FgMuted))
-                        .child("/"),
-                )
-                .child(
-                    div()
-                        .id("settings-title")
-                        .role(Role::Heading)
-                        .aria_level(1)
-                        .aria_label(email.clone())
-                        .min_w_0()
-                        .overflow_hidden()
-                        .text_ellipsis()
-                        .whitespace_nowrap()
-                        .child(email),
-                )
+        let code = title.is_some();
+        let shown = title.unwrap_or_else(|| label(&self.section).to_owned());
+        let up = parent(&self.section).map(|section| (label(&section), self.opener(section, cx)));
+        SettingsTitle::new(shown)
+            .code(code)
+            .theme(theme)
+            .when_some(up, |title, (label, open)| {
+                title.parent(label, move |_, _, cx| open(cx))
             })
             .into_any_element()
     }
@@ -637,150 +588,6 @@ impl Settings {
         }
     }
 
-    fn nav(
-        &self,
-        narrow: bool,
-        theme: Theme,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> AnyElement {
-        let current = nav_section(&self.section);
-        let this = cx.weak_entity();
-        let row = |item: data::Item| {
-            let this = this.clone();
-            let section = item.section.clone();
-            NavRow::new(
-                SharedString::from(format!("settings-nav-{}", label(&item.section))),
-                item.icon,
-                label(&item.section),
-            )
-            .active(item.section == current)
-            .theme(theme)
-            .on_click(move |_, _, cx| {
-                let section = section.clone();
-                let _ = this.update(cx, |this, cx| this.open(section, cx));
-            })
-        };
-        let back = {
-            let this = this.clone();
-            Button::new("settings-back")
-                .variant(Variant::Ghost)
-                .size(Size::Sm)
-                .icon(IconName::Back)
-                .accessibility_label(m::settings_nav_back_to_inbox())
-                .when(!narrow, |b| {
-                    b.label(m::settings_nav_back_to_inbox()).block()
-                })
-                .theme(theme)
-                .on_click(move |_, _, cx| {
-                    let _ = this.update(cx, |this, cx| this.back_to_mail(cx));
-                })
-        };
-        if narrow {
-            let items = groups().into_iter().enumerate().map(|(i, group)| {
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(px(2.0))
-                    .px(px(6.0))
-                    .when(i > 0, |el| {
-                        el.border_l_1()
-                            .border_color(theme.color(ColorToken::BorderSoft))
-                    })
-                    .children(group.items.into_iter().map(&row))
-            });
-            return crate::chrome::drag("settings-nav-strip-bar", window, cx)
-                .flex_none()
-                .w_full()
-                .flex()
-                .items_center()
-                .gap(px(6.0))
-                .px(px(10.0))
-                .pl(px(10.0 + crate::chrome::leading()))
-                .py(px(6.0))
-                .when(crate::chrome::WINDOWS, |el| el.pr(px(0.0)).py(px(0.0)))
-                .border_b_1()
-                .border_color(theme.color(ColorToken::BorderSoft))
-                .child(div().flex_none().occlude().child(back))
-                .child(
-                    div().flex_1().min_w_0().occlude().child(
-                        ScrollArea::horizontal("settings-nav-strip")
-                            .flex_1()
-                            .min_w_0()
-                            .content(|c| c.flex().items_center())
-                            .theme(theme)
-                            .children(items),
-                    ),
-                )
-                .children(crate::chrome::controls(window, theme))
-                .into_any_element();
-        }
-        let email = self.email(cx);
-        let footer = div()
-            .flex_none()
-            .pt(px(12.0))
-            .border_t_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
-            .font_family(FONT_SANS.name)
-            .text_size(px(11.5 * FONT_SANS.size_adjust))
-            .line_height(relative(1.5))
-            .text_color(theme.color(ColorToken::FgMuted))
-            .child(Text::new("settings-nav-email".into(), email.into()));
-        let group_view = |group: Group| {
-            div()
-                .id(SharedString::from(group.id.element_id()))
-                .flex()
-                .flex_col()
-                .gap(px(2.0))
-                .child(
-                    div()
-                        .px(px(9.0))
-                        .pb(px(6.0))
-                        .figures(10.0)
-                        .text_color(theme.color(ColorToken::FgMuted))
-                        .child(Text::new(
-                            "label".into(),
-                            group.id.label().to_uppercase().into(),
-                        )),
-                )
-                .children(group.items.into_iter().map(&row))
-        };
-        div()
-            .id("settings-nav")
-            .role(Role::Navigation)
-            .aria_label(m::settings_nav_aria())
-            .flex_none()
-            .w(px(NAV_WIDTH))
-            .h_full()
-            .flex()
-            .flex_col()
-            .gap(px(14.0))
-            .pt(px(if crate::chrome::MACOS { 0.0 } else { 20.0 }))
-            .px(px(14.0))
-            .pb(px(14.0))
-            .border_r_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
-            .when(crate::chrome::MACOS, |el| {
-                el.child(
-                    crate::chrome::drag("settings-nav-top", window, cx)
-                        .flex_none()
-                        .h(px(NAV_TOP))
-                        .mx(px(-14.0)),
-                )
-            })
-            .child(back)
-            .child(
-                ScrollArea::vertical("settings-nav-groups")
-                    .flex_1()
-                    .min_h_0()
-                    .content(|c| c.flex().flex_col().gap(px(18.0)))
-                    .theme(theme)
-                    .children(groups().into_iter().map(group_view)),
-            )
-            .child(footer)
-            .into_any_element()
-    }
-
     fn status(&self, compact: bool, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let state = self.draft.state();
         let text = |t: &'static str| {
@@ -867,31 +674,10 @@ impl Render for Settings {
             .clone();
         let header = crate::chrome::drag("settings-header", window, cx)
             .flex_none()
-            .min_h(px(if compact {
-                HEADER_HEIGHT_COMPACT
-            } else {
-                HEADER_HEIGHT
-            }))
-            .px(px(if compact { 18.0 } else { CONTENT_PAD_X }))
+            .h(px(HEADER_HEIGHT))
+            .px(px(CONTENT_PAD_X))
             .flex()
             .items_center()
-            .gap(px(12.0))
-            .border_b_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
-            .bg(theme.color(ColorToken::BgRaised))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .overflow_hidden()
-                    .text_ellipsis()
-                    .whitespace_nowrap()
-                    .font_family(FONT_SANS.name)
-                    .text_size(px(15.0 * FONT_SANS.size_adjust))
-                    .font_weight(FontWeight(550.0))
-                    .text_color(theme.color(ColorToken::FgStrong))
-                    .child(title),
-            )
             .child(div().flex_none().ml_auto().occlude().child(status))
             .when(crate::chrome::WINDOWS && !narrow, |el| {
                 el.pr(px(0.0))
@@ -907,6 +693,7 @@ impl Render for Settings {
             .min_h_0()
             .flex()
             .flex_col()
+            .bg(theme.color(ColorToken::Surface))
             .child(header)
             .child(
                 ScrollArea::vertical(scroll_id)
@@ -922,6 +709,14 @@ impl Render for Settings {
                             .pt(px(pad_top))
                             .px(px(pad_x))
                             .pb(px(pad_bottom))
+                            .flex()
+                            .flex_col()
+                            .gap(px(if has_lede(&self.section) {
+                                LEDE_GAP
+                            } else {
+                                TITLE_GAP
+                            }))
+                            .child(title)
                             .child(body),
                     ),
             );

@@ -27,7 +27,7 @@ use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
-use thelemail_ui::settings::{GROUP_GAP, SettingsCard, SettingsRow, UpgradeNudge};
+use thelemail_ui::settings::{CARD_GAP, SettingsCard, SettingsRow, UpgradeNudge};
 use thelemail_ui::state::Resource;
 use thelemail_ui::storage_meter::StorageMeter;
 use thelemail_ui::text::TextTokens as _;
@@ -48,6 +48,7 @@ use super::task;
 use crate::bridge::{Hub, HubEvent};
 use crate::router::LifecyclePage;
 use crate::services::Services;
+use crate::settings::page::lede;
 
 const PLAN_WAIT: f32 = 200.0;
 
@@ -817,7 +818,7 @@ impl Account {
         div()
             .flex()
             .flex_col()
-            .gap(px(GROUP_GAP * 0.5))
+            .gap(px(CARD_GAP))
             .when(owner, |el| {
                 el.child(
                     SettingsCard::new("account-start-family")
@@ -915,7 +916,7 @@ impl Render for Account {
                 div()
                     .flex()
                     .flex_col()
-                    .gap(px(GROUP_GAP * 0.5))
+                    .gap(px(CARD_GAP))
                     .children(blocks)
                     .into_any_element()
             }
@@ -953,11 +954,8 @@ impl Render for Account {
             .id("account")
             .flex()
             .flex_col()
-            .gap(px(GROUP_GAP * 0.5))
-            .child(
-                text(13.5, ColorToken::FgMuted, theme)
-                    .child(Text::new("desc".into(), m::settings_account_desc().into())),
-            )
+            .gap(px(CARD_GAP))
+            .child(lede(m::settings_account_desc(), theme))
             .child(head)
             .child(self.delete_card(theme, cx))
             .children(self.leaving.clone())

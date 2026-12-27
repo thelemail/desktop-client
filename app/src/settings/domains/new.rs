@@ -12,7 +12,7 @@ use thelemail_ui::feedback::{Status, Tone};
 use thelemail_ui::field::{FieldLabel, TextField};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::load_state::LoadState;
-use thelemail_ui::settings::{GROUP_GAP, SettingsCard, SettingsNote, UpgradeNudge};
+use thelemail_ui::settings::{CARD_GAP, SettingsCard, SettingsNote, UpgradeNudge};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
@@ -195,7 +195,7 @@ impl Render for NewDomain {
         div()
             .flex()
             .flex_col()
-            .gap(px(GROUP_GAP * 0.5))
+            .gap(px(CARD_GAP))
             .child(text(13.5, ColorToken::FgMuted, theme).child(Text::new(
                 "domain-new-desc".into(),
                 m::settings_domains_new_desc().into(),

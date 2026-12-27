@@ -18,7 +18,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::overlay::ConfirmDialog;
 use thelemail_ui::rich::Spans;
-use thelemail_ui::settings::{GROUP_GAP, SettingsCard, SettingsNote, SettingsRow};
+use thelemail_ui::settings::{CARD_GAP, SettingsCard, SettingsNote, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
@@ -734,7 +734,7 @@ impl Render for Detail {
         div()
             .flex()
             .flex_col()
-            .gap(px(GROUP_GAP * 0.5))
+            .gap(px(CARD_GAP))
             .child(hero)
             .children(alerts)
             .child(identity)

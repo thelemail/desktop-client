@@ -12,6 +12,7 @@ use gpui_kit::{
 use thelemail_i18n::m;
 
 use crate::icons::{IconName, glyph};
+use crate::text::TextTokens as _;
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_SANS};
 
@@ -19,7 +20,9 @@ pub const CONTENT_MAX: f32 = 800.0;
 pub const CONTENT_PAD_X: f32 = 38.0;
 pub const CONTENT_PAD_TOP: f32 = 28.0;
 pub const CONTENT_PAD_BOTTOM: f32 = 120.0;
-pub const GROUP_GAP: f32 = 36.0;
+pub const CARD_GAP: f32 = 31.0;
+pub const TITLE_GAP: f32 = 23.0;
+pub const LEDE_GAP: f32 = 7.0;
 const CARD_HEAD_FONT: f32 = 16.0;
 const CARD_HEAD_WEIGHT: f32 = 660.0;
 const CARD_HEAD_H: f32 = 32.0;
@@ -31,11 +34,105 @@ const ROW_TITLE: f32 = 14.75;
 const ROW_TITLE_WEIGHT: f32 = 555.0;
 const ROW_DESC: f32 = 13.5;
 const ROW_DESC_MAX: f32 = 400.0;
+const TITLE_FONT: f32 = 26.0;
+const TITLE_MONO_FONT: f32 = 20.0;
+const TITLE_WEIGHT: f32 = 665.0;
+const PARENT_FONT: f32 = 13.5;
 const TILE: f32 = 40.0;
 const TILE_ICON: f32 = 18.0;
 
 fn sized(size: f32) -> gpui_kit::Pixels {
     px(size * FONT_SANS.size_adjust)
+}
+
+#[derive(IntoElement)]
+pub struct SettingsTitle {
+    title: SharedString,
+    code: bool,
+    parent: Option<(SharedString, Activate)>,
+    theme: Option<Theme>,
+}
+
+impl SettingsTitle {
+    pub fn new(title: impl Into<SharedString>) -> Self {
+        Self {
+            title: title.into(),
+            code: false,
+            parent: None,
+            theme: None,
+        }
+    }
+
+    pub fn code(mut self, code: bool) -> Self {
+        self.code = code;
+        self
+    }
+
+    pub fn parent(
+        mut self,
+        label: impl Into<SharedString>,
+        on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.parent = Some((label.into(), Rc::new(on_click)));
+        self
+    }
+
+    pub fn theme(mut self, theme: Theme) -> Self {
+        self.theme = Some(theme);
+        self
+    }
+}
+
+impl RenderOnce for SettingsTitle {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = self.theme.unwrap_or(*cx.tokens());
+        let parent = self.parent.map(|(label, on_click)| {
+            LinkRoot::new("settings-parent")
+                .accessibility_label(label.clone())
+                .on_activate(move |event, window, cx| on_click(event, window, cx))
+                .cursor_pointer()
+                .flex()
+                .items_center()
+                .gap(px(5.0))
+                .mb(px(7.0))
+                .font_family(FONT_SANS.name)
+                .text_size(sized(PARENT_FONT))
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(theme.color(ColorToken::FgMuted))
+                .hover(|el| el.text_color(theme.color(ColorToken::FgStrong)))
+                .child(glyph(
+                    IconName::Back,
+                    px(14.0),
+                    theme.color(ColorToken::FgMuted),
+                ))
+                .child(label)
+        });
+        div()
+            .flex()
+            .flex_col()
+            .items_start()
+            .children(parent)
+            .child(
+                div()
+                    .id("settings-title")
+                    .role(Role::Heading)
+                    .aria_level(1)
+                    .aria_label(self.title.clone())
+                    .w_full()
+                    .line_height(relative(1.2))
+                    .text_color(theme.color(ColorToken::FgStrong))
+                    .map(|el| {
+                        if self.code {
+                            el.code(TITLE_MONO_FONT).font_weight(FontWeight::MEDIUM)
+                        } else {
+                            el.font_family(FONT_SANS.name)
+                                .text_size(sized(TITLE_FONT))
+                                .font_weight(FontWeight(TITLE_WEIGHT))
+                        }
+                    })
+                    .child(self.title),
+            )
+    }
 }
 
 #[derive(IntoElement)]

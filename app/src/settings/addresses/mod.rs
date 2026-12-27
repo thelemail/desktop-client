@@ -31,7 +31,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::overlay::{Align, Placement};
 use thelemail_ui::overlay::{ConfirmDialog, DropdownMenu, MenuEntry, MenuItem};
-use thelemail_ui::settings::{GROUP_GAP, SettingsCard, UpgradeNudge};
+use thelemail_ui::settings::{CARD_GAP, SettingsCard, UpgradeNudge};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
@@ -43,6 +43,7 @@ use super::task;
 use crate::bridge::{Hub, HubEvent};
 use crate::router::SettingsSection;
 use crate::services::Services;
+use crate::settings::page::lede;
 
 const USED_BY_WIDTH: f32 = 200.0;
 const CHIP: f32 = 32.0;
@@ -404,10 +405,7 @@ impl Addresses {
                     .flex()
                     .flex_col()
                     .gap(px(6.0))
-                    .child(text(13.5, ColorToken::FgMuted, theme).child(Text::new(
-                        "addresses-lede".into(),
-                        m::settings_address_list_lede().into(),
-                    )))
+                    .child(lede(m::settings_address_list_lede(), theme))
                     .when_some(view.note.clone(), |el, note| {
                         el.child(
                             text(12.5, ColorToken::FgMuted, theme)
@@ -744,7 +742,7 @@ impl Render for Addresses {
         div()
             .flex()
             .flex_col()
-            .gap(px(GROUP_GAP * 0.5))
+            .gap(px(CARD_GAP))
             .child(intro)
             .children(cards)
             .when(empty, |el| {
