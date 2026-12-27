@@ -507,8 +507,6 @@ impl Addresses {
         div()
             .flex()
             .flex_col()
-            .border_t_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
             .child(
                 div()
                     .flex()

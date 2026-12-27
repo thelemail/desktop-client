@@ -501,8 +501,6 @@ impl Detail {
                     .items_center()
                     .gap(px(12.0))
                     .py(px(10.0))
-                    .border_t_1()
-                    .border_color(theme.color(ColorToken::BorderSoft))
                     .child(person_avatar(
                         cx,
                         &self.ctx.account_id,

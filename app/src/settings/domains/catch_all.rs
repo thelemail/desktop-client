@@ -179,8 +179,6 @@ impl CatchAll {
                 .items_center()
                 .gap(px(6.0))
                 .py(px(12.0))
-                .border_t_1()
-                .border_color(theme.color(ColorToken::BorderSoft))
                 .child(
                     Icon::hidden(IconName::Error)
                         .size(14.0)

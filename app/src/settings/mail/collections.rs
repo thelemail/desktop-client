@@ -291,8 +291,6 @@ impl Collections {
             .gap(px(10.0))
             .min_h(px(44.0))
             .py(px(6.0))
-            .border_t_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
             .child(div().flex_none().w(px(indent)))
             .child(
                 Icon::hidden(icon)
@@ -471,10 +469,7 @@ impl Collections {
         let slug = kind_key(&kind);
         let label = is_label(&kind);
         let this = cx.weak_entity();
-        let row = div()
-            .py(px(12.0))
-            .border_t_1()
-            .border_color(theme.color(ColorToken::BorderSoft));
+        let row = div().py(px(12.0));
         match self.creating.as_ref().filter(|c| c.kind == kind) {
             Some(creating) => row
                 .flex()
@@ -498,6 +493,7 @@ impl Collections {
                 )
                 .into_any_element(),
             None => row
+                .flex()
                 .child(
                     Button::new(SharedString::from(format!("settings-{slug}-create")))
                         .tonal()

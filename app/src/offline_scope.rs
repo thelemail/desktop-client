@@ -14,12 +14,14 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::{RadioGroup, RadioItem};
 use thelemail_ui::feedback::{Status, Tone};
 use thelemail_ui::progress::ProgressBar;
+use thelemail_ui::settings::TITLE_GAP;
 use thelemail_ui::theme::ActiveTokens;
 use thelemail_ui::tokens::ColorToken;
 
 use crate::bridge::{Hub, HubEvent};
 use crate::mirror_scope::{RECENT_DAYS, date_millis, floor_for};
 use crate::services::Services;
+use crate::settings::page::lede;
 
 const ALL: &str = "all";
 const RECENT: &str = "recent";
@@ -310,13 +312,8 @@ impl Render for OfflineSection {
         div()
             .flex()
             .flex_col()
-            .gap(px(16.0))
-            .child(
-                div()
-                    .text_sm()
-                    .text_color(theme.color(ColorToken::FgMuted))
-                    .child(m::desktop_offline_body()),
-            )
+            .gap(px(TITLE_GAP))
+            .child(lede(m::desktop_offline_body(), theme))
             .when(ready, |el| {
                 let on_change = this.clone();
                 el.child(

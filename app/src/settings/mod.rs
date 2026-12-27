@@ -27,6 +27,7 @@ use gpui_kit::{
 use thelemail_core::CoreEvent;
 use thelemail_core::account::draft::{Draft, SaveState};
 use thelemail_i18n::m;
+use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Toast, Toasts};
@@ -53,7 +54,6 @@ use crate::services::Services;
 const NARROW: f32 = 900.0;
 const COMPACT: f32 = 760.0;
 const FIND_MAX: f32 = 724.0;
-const FIND_SIDE: f32 = 49.0;
 const STATUS_ROOM: f32 = 1040.0;
 const REVEAL_FALLBACK: Duration = Duration::from_millis(400);
 const REVEAL_LIMIT: Duration = Duration::from_secs(4);
@@ -725,6 +725,22 @@ impl Settings {
                 )
                 .children(text(m::settings_autosave_saved()))
                 .into_any_element(),
+            SaveState::Error if compact => {
+                let this = cx.weak_entity();
+                row.child(
+                    Button::new("settings-autosave-retry")
+                        .variant(Variant::GhostDanger)
+                        .size(Size::IconXs)
+                        .icon(IconName::Error)
+                        .tooltip(m::settings_autosave_failed())
+                        .accessibility_label(m::common_retry())
+                        .theme(theme)
+                        .on_click(move |_, _, cx| {
+                            let _ = this.update(cx, |this, _| this.retry());
+                        }),
+                )
+                .into_any_element()
+            }
             SaveState::Error => {
                 let this = cx.weak_entity();
                 row.text_color(theme.color(ColorToken::Danger700))
@@ -767,7 +783,8 @@ impl Render for Settings {
             });
         }
         let nav = self.nav(narrow, theme, window, cx);
-        let status = self.status(width < STATUS_ROOM + nav::WIDTH, theme, cx);
+        let roomy = width >= STATUS_ROOM + nav::WIDTH;
+        let status = self.status(!roomy, theme, cx);
         let body = self.body(window, cx);
         let title = self.title(theme, cx);
         let handle = self
@@ -775,13 +792,14 @@ impl Render for Settings {
             .entry(self.section.clone())
             .or_default()
             .clone();
+        let pad_x = if compact { 14.0 } else { CONTENT_PAD_X };
         let header = crate::chrome::drag("settings-header", window, cx)
             .relative()
             .flex_none()
             .w_full()
             .pt(px(26.0))
             .pb(px(18.0))
-            .px(px(FIND_SIDE))
+            .px(px(pad_x))
             .flex()
             .justify_center()
             .child(
@@ -796,7 +814,7 @@ impl Render for Settings {
                     .absolute()
                     .top(px(26.0))
                     .bottom(px(18.0))
-                    .right(px(16.0))
+                    .right(px(if roomy { 16.0 } else { 7.0 }))
                     .flex()
                     .items_center()
                     .child(div().occlude().child(status)),
@@ -810,7 +828,6 @@ impl Render for Settings {
                         .children(crate::chrome::controls(window, theme)),
                 )
             });
-        let pad_x = if compact { 14.0 } else { CONTENT_PAD_X };
         let pad_top = if compact { 22.0 } else { CONTENT_PAD_TOP };
         let pad_bottom = if compact { 110.0 } else { CONTENT_PAD_BOTTOM };
         let scroll_id = SharedString::from(format!("settings-scroll-{:?}", self.section));
