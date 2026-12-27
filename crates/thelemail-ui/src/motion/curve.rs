@@ -3,9 +3,11 @@ use std::time::Duration;
 
 use gpui_kit::base::Easing;
 
-pub const FAST: Duration = Duration::from_millis(120);
-pub const BASE: Duration = Duration::from_millis(200);
-pub const SLOW: Duration = Duration::from_millis(320);
+use crate::tokens;
+
+pub const FAST: Duration = tokens::DUR_FAST;
+pub const BASE: Duration = tokens::DUR;
+pub const SLOW: Duration = tokens::DUR_SLOW;
 
 const SOLVE_EPSILON: f64 = 1e-9;
 
@@ -110,8 +112,17 @@ pub enum Curve {
     Bezier(Bezier),
 }
 
-pub const EASE: Curve = Curve::Bezier(Bezier::new(0.2, 0.6, 0.2, 1.0));
-pub const EASE_OUT: Curve = Curve::Bezier(Bezier::new(0.16, 1.0, 0.3, 1.0));
+const fn token(points: [f32; 4]) -> Curve {
+    Curve::Bezier(Bezier::new(
+        points[0] as f64,
+        points[1] as f64,
+        points[2] as f64,
+        points[3] as f64,
+    ))
+}
+
+pub const EASE: Curve = token(tokens::EASE);
+pub const EASE_OUT: Curve = token(tokens::EASE_OUT);
 pub const CUBIC_OUT: Curve = Curve::CubicOut;
 pub const LINEAR: Curve = Curve::Linear;
 
@@ -173,11 +184,11 @@ mod tests {
         assert_points(
             EASE,
             [
-                0.3215519812,
-                0.6874624915,
-                0.9130781798,
-                0.9838278866,
-                0.9977429842,
+                0.0352028025,
+                0.279284323,
+                0.7683364591,
+                0.9559498521,
+                0.9937883987,
             ],
         );
     }
@@ -187,11 +198,11 @@ mod tests {
         assert_points(
             EASE_OUT,
             [
-                0.4943906171,
-                0.8256223012,
-                0.9717791053,
-                0.9976770671,
-                0.9998783478,
+                0.3540157798,
+                0.741729027,
+                0.9381474228,
+                0.9893973754,
+                0.9985735111,
             ],
         );
     }

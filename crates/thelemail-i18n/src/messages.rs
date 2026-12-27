@@ -1,8 +1,48 @@
 use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
-pub const SOURCE_TAG: &str = "v0.53.0";
-pub const KEY_COUNT: usize = 4093;
+pub const SOURCE_TAG: &str = "f56e4a896e92";
+pub const KEY_COUNT: usize = 4194;
+pub fn account_head_held() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "We couldn’t check this account’s keys, so nothing was changed. Check your connection and try again."
+        }
+        Locale::De => {
+            "Die Schlüssel dieses Kontos konnten nicht geprüft werden, daher wurde nichts geändert. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+        }
+        Locale::Fr => {
+            "Nous n’avons pas pu vérifier les clés de ce compte, rien n’a donc été modifié. Vérifiez votre connexion et réessayez."
+        }
+        Locale::Pt => {
+            "Não foi possível verificar as chaves desta conta, por isso nada foi alterado. Verifique a sua ligação e tente novamente."
+        }
+    }
+}
+pub fn account_head_refused_body() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "The key record our server sent is older than the one this browser last accepted, or doesn’t match it. Nothing was changed. Try again, and contact support if this keeps happening."
+        }
+        Locale::De => {
+            "Der Schlüsselnachweis von unserem Server ist älter als der zuletzt in diesem Browser akzeptierte oder stimmt nicht damit überein. Es wurde nichts geändert. Versuchen Sie es erneut und wenden Sie sich an den Support, falls das wieder passiert."
+        }
+        Locale::Fr => {
+            "L’état des clés envoyé par notre serveur est plus ancien que le dernier accepté par ce navigateur, ou ne lui correspond pas. Rien n’a été modifié. Réessayez, et contactez l’assistance si cela se reproduit."
+        }
+        Locale::Pt => {
+            "O registo de chaves enviado pelo nosso servidor é mais antigo do que o último aceite por este navegador, ou não corresponde a ele. Nada foi alterado. Tente novamente e contacte o suporte se isto continuar a acontecer."
+        }
+    }
+}
+pub fn account_head_refused_title() -> &'static str {
+    match locale() {
+        Locale::En => "We couldn’t confirm this account’s keys",
+        Locale::De => "Die Schlüssel dieses Kontos konnten nicht bestätigt werden",
+        Locale::Fr => "Impossible de confirmer les clés de ce compte",
+        Locale::Pt => "Não foi possível confirmar as chaves desta conta",
+    }
+}
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -1027,14 +1067,6 @@ pub fn auth_invite_signed_in_as(email: impl std::fmt::Display) -> Rich {
         Locale::Pt => Rich::template("Tem sessão iniciada como <b>{email}</b>", args),
     }
 }
-pub fn auth_invite_step_account() -> &'static str {
-    match locale() {
-        Locale::En => "Account",
-        Locale::De => "Konto",
-        Locale::Fr => "Compte",
-        Locale::Pt => "Conta",
-    }
-}
 pub fn auth_invite_to_join(workspace: impl std::fmt::Display) -> Rich {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("workspace", &workspace)];
     match locale() {
@@ -1473,14 +1505,6 @@ pub fn auth_migrator_passkey_done_title() -> &'static str {
         Locale::De => "Passkey bestätigt",
         Locale::Fr => "Clé d’accès confirmée",
         Locale::Pt => "Chave de acesso confirmada",
-    }
-}
-pub fn auth_migrator_passkey_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail Migrator",
-        Locale::De => "Thelemail Migrator",
-        Locale::Fr => "Thelemail Migrator",
-        Locale::Pt => "Thelemail Migrator",
     }
 }
 pub fn auth_migrator_passkey_failed_body() -> &'static str {
@@ -2958,17 +2982,13 @@ pub fn auth_recover_start_over() -> &'static str {
 }
 pub fn auth_recover_sub() -> &'static str {
     match locale() {
-        Locale::En => {
-            "Enter your address and the twelve words you saved. We won’t say whether an address exists; the phrase decides."
-        }
+        Locale::En => "Enter your email address and the twelve words you saved, in order.",
         Locale::De => {
-            "Geben Sie Ihre Adresse und die zwölf gespeicherten Wörter ein. Ob eine Adresse existiert, verraten wir nicht; die Phrase entscheidet."
+            "Geben Sie Ihre E-Mail-Adresse und die zwölf gespeicherten Wörter in der richtigen Reihenfolge ein."
         }
-        Locale::Fr => {
-            "Saisissez votre adresse et les douze mots que vous avez conservés. Nous ne disons pas si une adresse existe : c’est la phrase qui décide."
-        }
+        Locale::Fr => "Saisissez votre adresse e-mail et les douze mots enregistrés, dans l’ordre.",
         Locale::Pt => {
-            "Introduza o seu endereço e as doze palavras que guardou. Não dizemos se um endereço existe; é a frase que decide."
+            "Introduza o seu endereço de e-mail e as doze palavras que guardou, por ordem."
         }
     }
 }
@@ -3128,14 +3148,6 @@ pub fn auth_register_confirm_label() -> &'static str {
         Locale::Pt => "Confirmar palavra-passe",
     }
 }
-pub fn auth_register_confirm_placeholder() -> &'static str {
-    match locale() {
-        Locale::En => "Re-enter password",
-        Locale::De => "Passwort erneut eingeben",
-        Locale::Fr => "Saisissez à nouveau le mot de passe",
-        Locale::Pt => "Volte a introduzir a palavra-passe",
-    }
-}
 pub fn auth_register_details_for(address: impl std::fmt::Display) -> Rich {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("address", &address)];
     match locale() {
@@ -3157,6 +3169,14 @@ pub fn auth_register_details_for(address: impl std::fmt::Display) -> Rich {
         ),
     }
 }
+pub fn auth_register_details_sub() -> &'static str {
+    match locale() {
+        Locale::En => "Add your name and choose a password.",
+        Locale::De => "Geben Sie Ihren Namen an und wählen Sie ein Passwort.",
+        Locale::Fr => "Indiquez votre nom et choisissez un mot de passe.",
+        Locale::Pt => "Indique o seu nome e escolha uma palavra-passe.",
+    }
+}
 pub fn auth_register_details_title() -> &'static str {
     match locale() {
         Locale::En => "Set up your account",
@@ -3171,6 +3191,22 @@ pub fn auth_register_failed() -> &'static str {
         Locale::De => "Registrierung fehlgeschlagen",
         Locale::Fr => "Échec de l’inscription",
         Locale::Pt => "O registo falhou",
+    }
+}
+pub fn auth_register_free_facts() -> Rich {
+    match locale() {
+        Locale::En => {
+            Rich::parse("<b>Free</b> · 1 GB of mail storage. No card and no phone number.")
+        }
+        Locale::De => Rich::parse(
+            "<b>Free</b> · 1 GB Speicher für E-Mails. Keine Karte und keine Telefonnummer.",
+        ),
+        Locale::Fr => Rich::parse(
+            "<b>Free</b> · 1 Go de stockage pour vos e-mails. Ni carte bancaire, ni numéro de téléphone.",
+        ),
+        Locale::Pt => Rich::parse(
+            "<b>Free</b> · 1 GB de armazenamento de correio. Sem cartão e sem número de telefone.",
+        ),
     }
 }
 pub fn auth_register_free_foot() -> Rich {
@@ -3384,14 +3420,6 @@ pub fn auth_register_paid_instead() -> &'static str {
         Locale::Pt => "Escolher antes um plano pago",
     }
 }
-pub fn auth_register_password_placeholder() -> &'static str {
-    match locale() {
-        Locale::En => "Create a strong password",
-        Locale::De => "Starkes Passwort erstellen",
-        Locale::Fr => "Créez un mot de passe robuste",
-        Locale::Pt => "Crie uma palavra-passe forte",
-    }
-}
 pub fn auth_register_password_securing(address: impl std::fmt::Display) -> Rich {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("address", &address)];
     match locale() {
@@ -3472,30 +3500,6 @@ pub fn auth_register_side_address(domain: impl std::fmt::Display) -> Rich {
         Locale::De => Rich::template("Eine eigene <b>@{domain}</b>-Adresse", args),
         Locale::Fr => Rich::template("Votre propre adresse <b>@{domain}</b>", args),
         Locale::Pt => Rich::template("O seu próprio endereço <b>@{domain}</b>", args),
-    }
-}
-pub fn auth_register_side_keys() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Your encryption keys are made in this browser and sealed with your password. We never see either."
-        }
-        Locale::De => {
-            "Ihre Schlüssel werden in diesem Browser erzeugt und mit Ihrem Passwort versiegelt. Wir sehen weder das eine noch das andere."
-        }
-        Locale::Fr => {
-            "Vos clés de chiffrement sont créées dans ce navigateur et scellées avec votre mot de passe. Nous ne voyons ni l’un ni l’autre."
-        }
-        Locale::Pt => {
-            "As suas chaves de encriptação são criadas neste navegador e protegidas pela sua palavra-passe. Nunca vemos nenhuma delas."
-        }
-    }
-}
-pub fn auth_register_side_label() -> &'static str {
-    match locale() {
-        Locale::En => "What the free plan includes",
-        Locale::De => "Was der kostenlose Tarif enthält",
-        Locale::Fr => "Ce que comprend l’offre gratuite",
-        Locale::Pt => "O que inclui o plano gratuito",
     }
 }
 pub fn auth_register_side_no_card() -> &'static str {
@@ -3849,6 +3853,62 @@ pub fn auth_s_work_open() -> &'static str {
         Locale::Pt => "A abrir a sua caixa de correio",
     }
 }
+pub fn auth_scene_credit() -> Rich {
+    match locale() {
+        Locale::En => Rich::parse("After Rabelais, <i>Gargantua</i>, ch. 53"),
+        Locale::De => Rich::parse("Nach Rabelais, <i>Gargantua</i>, Kap. 53"),
+        Locale::Fr => Rich::parse("D’après Rabelais, <i>Gargantua</i>, ch. 53"),
+        Locale::Pt => Rich::parse("Segundo Rabelais, <i>Gargantua</i>, cap. 53"),
+    }
+}
+pub fn auth_scene_prints() -> Rich {
+    match locale() {
+        Locale::En => Rich::parse(
+            "Details adapted from early prints reproduced in Pierre-Paul Plan, <i>Bibliographie rabelaisienne</i> (Paris, 1904). Robarts Library, University of Toronto.",
+        ),
+        Locale::De => Rich::parse(
+            "Details nach frühen Drucken aus Pierre-Paul Plan, <i>Bibliographie rabelaisienne</i> (Paris, 1904). Robarts Library, University of Toronto.",
+        ),
+        Locale::Fr => Rich::parse(
+            "Détails adaptés de gravures reproduites dans la <i>Bibliographie rabelaisienne</i> de Pierre-Paul Plan (Paris, 1904). Bibliothèque Robarts, Université de Toronto.",
+        ),
+        Locale::Pt => Rich::parse(
+            "Pormenores adaptados de gravuras antigas reproduzidas em Pierre-Paul Plan, <i>Bibliographie rabelaisienne</i> (Paris, 1904). Biblioteca Robarts, Universidade de Toronto.",
+        ),
+    }
+}
+pub fn auth_scene_source() -> &'static str {
+    match locale() {
+        Locale::En => "Illustration source",
+        Locale::De => "Quelle der Illustration",
+        Locale::Fr => "Source de l’illustration",
+        Locale::Pt => "Fonte da ilustração",
+    }
+}
+pub fn auth_scene_story() -> Rich {
+    match locale() {
+        Locale::En => Rich::parse(
+            "Thelemail imagined this entrance to the abbey from chapters 53 and 54 of François Rabelais’s <i>Gargantua</i>.",
+        ),
+        Locale::De => Rich::parse(
+            "Thelemail hat diesen Eingang zur Abtei nach den Kapiteln 53 und 54 von François Rabelais’ <i>Gargantua</i> gestaltet.",
+        ),
+        Locale::Fr => Rich::parse(
+            "Thelemail a imaginé cette entrée de l’abbaye d’après les chapitres 53 et 54 du <i>Gargantua</i> de François Rabelais.",
+        ),
+        Locale::Pt => Rich::parse(
+            "A Thelemail imaginou esta entrada da abadia a partir dos capítulos 53 e 54 do <i>Gargantua</i> de François Rabelais.",
+        ),
+    }
+}
+pub fn auth_scene_title() -> &'static str {
+    match locale() {
+        Locale::En => "The gate of Thélème",
+        Locale::De => "Das Tor von Thélème",
+        Locale::Fr => "La porte de Thélème",
+        Locale::Pt => "A porta de Thélème",
+    }
+}
 pub fn auth_sign_in() -> &'static str {
     match locale() {
         Locale::En => "Sign in",
@@ -3903,22 +3963,6 @@ pub fn auth_signed_in_open_mailbox() -> &'static str {
         Locale::Pt => "Abrir caixa de correio",
     }
 }
-pub fn auth_step_address() -> &'static str {
-    match locale() {
-        Locale::En => "Address",
-        Locale::De => "Adresse",
-        Locale::Fr => "Adresse",
-        Locale::Pt => "Endereço",
-    }
-}
-pub fn auth_step_done() -> &'static str {
-    match locale() {
-        Locale::En => "Done",
-        Locale::De => "Fertig",
-        Locale::Fr => "Terminé",
-        Locale::Pt => "Concluído",
-    }
-}
 pub fn auth_step_of(step: impl std::fmt::Display, total: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("step", &step), ("total", &total)];
     match locale() {
@@ -3926,30 +3970,6 @@ pub fn auth_step_of(step: impl std::fmt::Display, total: impl std::fmt::Display)
         Locale::De => fill("Schritt {step} von {total}", args),
         Locale::Fr => fill("Étape {step} sur {total}", args),
         Locale::Pt => fill("Passo {step} de {total}", args),
-    }
-}
-pub fn auth_step_password() -> &'static str {
-    match locale() {
-        Locale::En => "Password",
-        Locale::De => "Passwort",
-        Locale::Fr => "Mot de passe",
-        Locale::Pt => "Palavra-passe",
-    }
-}
-pub fn auth_step_payment() -> &'static str {
-    match locale() {
-        Locale::En => "Payment",
-        Locale::De => "Zahlung",
-        Locale::Fr => "Paiement",
-        Locale::Pt => "Pagamento",
-    }
-}
-pub fn auth_step_plan() -> &'static str {
-    match locale() {
-        Locale::En => "Plan",
-        Locale::De => "Tarif",
-        Locale::Fr => "Offre",
-        Locale::Pt => "Plano",
     }
 }
 pub fn auth_storage_blocked() -> &'static str {
@@ -4006,6 +4026,22 @@ pub fn auth_switch_sign_in() -> &'static str {
         Locale::De => "Anmelden",
         Locale::Fr => "Se connecter",
         Locale::Pt => "Iniciar sessão",
+    }
+}
+pub fn auth_theme_dark() -> &'static str {
+    match locale() {
+        Locale::En => "Dark mode",
+        Locale::De => "Dunkler Modus",
+        Locale::Fr => "Mode sombre",
+        Locale::Pt => "Modo escuro",
+    }
+}
+pub fn auth_theme_light() -> &'static str {
+    match locale() {
+        Locale::En => "Light mode",
+        Locale::De => "Heller Modus",
+        Locale::Fr => "Mode clair",
+        Locale::Pt => "Modo claro",
     }
 }
 pub fn auth_webauthn_err_duplicate() -> &'static str {
@@ -4102,14 +4138,6 @@ pub fn billing_cancel_page_title() -> &'static str {
         Locale::Pt => "Thelemail · Cancelar plano",
     }
 }
-pub fn billing_choose_activate_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Activate your mailbox",
-        Locale::De => "Ihr Postfach aktivieren",
-        Locale::Fr => "Activer votre boîte mail",
-        Locale::Pt => "Ativar a caixa de correio",
-    }
-}
 pub fn billing_choose_activate_heading() -> &'static str {
     match locale() {
         Locale::En => "Choose your plan",
@@ -4154,14 +4182,6 @@ pub fn billing_choose_change_cta() -> &'static str {
         Locale::De => "Tarif wechseln",
         Locale::Fr => "Changer d’offre",
         Locale::Pt => "Mudar de plano",
-    }
-}
-pub fn billing_choose_change_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Billing",
-        Locale::De => "Abrechnung",
-        Locale::Fr => "Facturation",
-        Locale::Pt => "Faturação",
     }
 }
 pub fn billing_choose_change_heading() -> &'static str {
@@ -4400,14 +4420,6 @@ pub fn billing_choose_this_account() -> &'static str {
         Locale::De => "dieses Konto",
         Locale::Fr => "ce compte",
         Locale::Pt => "esta conta",
-    }
-}
-pub fn billing_choose_upgrade_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Upgrade",
-        Locale::De => "Tarif erweitern",
-        Locale::Fr => "Offre supérieure",
-        Locale::Pt => "Mudar para um plano superior",
     }
 }
 pub fn billing_choose_upgrade_heading() -> &'static str {
@@ -12401,6 +12413,22 @@ pub fn desktop_webauthn_unavailable() -> &'static str {
         }
     }
 }
+pub fn handoff_auth_expected_sentence() -> Rich {
+    match locale() {
+        Locale::En => Rich::parse(
+            "This page was opened for <account></account>. Sign in to that account, or use a different one.",
+        ),
+        Locale::De => Rich::parse(
+            "Diese Seite wurde für <account></account> geöffnet. Melden Sie sich bei diesem Konto an oder verwenden Sie ein anderes.",
+        ),
+        Locale::Fr => Rich::parse(
+            "Cette page a été ouverte pour <account></account>. Connectez-vous à ce compte ou utilisez-en un autre.",
+        ),
+        Locale::Pt => Rich::parse(
+            "Esta página foi aberta para <account></account>. Inicie sessão nessa conta ou use outra.",
+        ),
+    }
+}
 pub fn handoff_auth_invalid() -> &'static str {
     match locale() {
         Locale::En => {
@@ -12423,12 +12451,20 @@ pub fn handoff_auth_other_account() -> &'static str {
             "This request is for a different account. Sign in to that account to continue."
         }
         Locale::De => {
-            "Diese Anfrage gilt für ein anderes Konto. Melde dich bei diesem Konto an, um fortzufahren."
+            "Diese Anfrage gilt für ein anderes Konto. Melden Sie sich bei diesem Konto an, um fortzufahren."
         }
         Locale::Fr => {
             "Cette demande concerne un autre compte. Connectez-vous à ce compte pour continuer."
         }
         Locale::Pt => "Este pedido é para outra conta. Inicie sessão nessa conta para continuar.",
+    }
+}
+pub fn handoff_auth_sign_in_expected() -> &'static str {
+    match locale() {
+        Locale::En => "Sign in to this account",
+        Locale::De => "Bei diesem Konto anmelden",
+        Locale::Fr => "Se connecter à ce compte",
+        Locale::Pt => "Iniciar sessão nesta conta",
     }
 }
 pub fn handoff_auth_unavailable() -> &'static str {
@@ -12443,6 +12479,14 @@ pub fn handoff_auth_unavailable() -> &'static str {
         Locale::Pt => {
             "Esta conta ainda não pode ser aberta aí. Volte atrás e tente novamente mais tarde."
         }
+    }
+}
+pub fn handoff_auth_use_other() -> &'static str {
+    match locale() {
+        Locale::En => "Use a different account",
+        Locale::De => "Anderes Konto verwenden",
+        Locale::Fr => "Utiliser un autre compte",
+        Locale::Pt => "Usar outra conta",
     }
 }
 pub fn handoff_checkout_host() -> &'static str {
@@ -12953,6 +12997,66 @@ pub fn handoff_wrong_account() -> &'static str {
         }
         Locale::Fr => "Vous vous êtes connecté à un autre compte que celui demandé par cette page.",
         Locale::Pt => "Iniciou sessão numa conta diferente da que esta página pediu.",
+    }
+}
+pub fn head_publication_account_delayed() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Recording your account’s new keys is taking longer than usual. You don’t need to do anything."
+        }
+        Locale::De => {
+            "Das Eintragen der neuen Schlüssel Ihres Kontos dauert länger als sonst. Sie müssen nichts tun."
+        }
+        Locale::Fr => {
+            "L’inscription des nouvelles clés de votre compte prend plus de temps que d’habitude. Vous n’avez rien à faire."
+        }
+        Locale::Pt => {
+            "O registo das novas chaves da sua conta está a demorar mais do que o normal. Não precisa de fazer nada."
+        }
+    }
+}
+pub fn head_publication_account_waiting() -> &'static str {
+    match locale() {
+        Locale::En => "Recording your account’s new keys in the public log.",
+        Locale::De => {
+            "Die neuen Schlüssel Ihres Kontos werden im öffentlichen Protokoll eingetragen."
+        }
+        Locale::Fr => {
+            "Les nouvelles clés de votre compte sont en cours d’inscription dans le journal public."
+        }
+        Locale::Pt => "A registar as novas chaves da sua conta no registo público.",
+    }
+}
+pub fn head_publication_delayed() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Recording your keys is taking longer than usual. You can leave this page open or come back later."
+        }
+        Locale::De => {
+            "Das Eintragen Ihrer Schlüssel dauert länger als sonst. Lassen Sie diese Seite geöffnet oder kommen Sie später wieder."
+        }
+        Locale::Fr => {
+            "L’inscription de vos clés prend plus de temps que d’habitude. Laissez cette page ouverte ou revenez plus tard."
+        }
+        Locale::Pt => {
+            "O registo das suas chaves está a demorar mais do que o normal. Pode deixar esta página aberta ou voltar mais tarde."
+        }
+    }
+}
+pub fn head_publication_waiting() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Recording your new keys in the public log. This usually takes a few seconds."
+        }
+        Locale::De => {
+            "Ihre neuen Schlüssel werden im öffentlichen Protokoll eingetragen. Das dauert meist nur wenige Sekunden."
+        }
+        Locale::Fr => {
+            "Vos nouvelles clés sont en cours d’inscription dans le journal public. Cela prend en général quelques secondes."
+        }
+        Locale::Pt => {
+            "A registar as suas novas chaves no registo público. Normalmente demora alguns segundos."
+        }
     }
 }
 pub fn import_error_file_unavailable() -> &'static str {
@@ -20064,6 +20168,14 @@ pub fn mail_reader_came_back(when: impl std::fmt::Display) -> String {
         Locale::Pt => fill("Regressou do adiamento {when}", args),
     }
 }
+pub fn mail_reader_checking_sender() -> &'static str {
+    match locale() {
+        Locale::En => "Checking sender…",
+        Locale::De => "Absender wird geprüft…",
+        Locale::Fr => "Vérification…",
+        Locale::Pt => "A verificar remetente…",
+    }
+}
 pub fn mail_reader_create_event() -> &'static str {
     match locale() {
         Locale::En => "Create event from message",
@@ -20078,18 +20190,6 @@ pub fn mail_reader_create_task() -> &'static str {
         Locale::De => "Aufgabe aus Nachricht erstellen",
         Locale::Fr => "Créer une tâche à partir du message",
         Locale::Pt => "Criar tarefa a partir da mensagem",
-    }
-}
-pub fn mail_reader_decrypt_failed(error: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("error", &error)];
-    match locale() {
-        Locale::En => fill("Failed to decrypt body: {error}", args),
-        Locale::De => fill(
-            "Nachrichteninhalt konnte nicht entschlüsselt werden: {error}",
-            args,
-        ),
-        Locale::Fr => fill("Échec du déchiffrement du corps : {error}", args),
-        Locale::Pt => fill("Falha ao decifrar o corpo: {error}", args),
     }
 }
 pub fn mail_reader_decrypting() -> &'static str {
@@ -20122,6 +20222,14 @@ pub fn mail_reader_entry_failed() -> &'static str {
         Locale::De => "Diese Nachricht konnte nicht entschlüsselt werden.",
         Locale::Fr => "Impossible de déchiffrer ce message.",
         Locale::Pt => "Não foi possível desencriptar esta mensagem.",
+    }
+}
+pub fn mail_reader_fetching() -> &'static str {
+    match locale() {
+        Locale::En => "Fetching message…",
+        Locale::De => "Wird abgerufen…",
+        Locale::Fr => "Récupération…",
+        Locale::Pt => "A obter mensagem…",
     }
 }
 pub fn mail_reader_forward() -> &'static str {
@@ -20170,6 +20278,14 @@ pub fn mail_reader_labels_failed() -> &'static str {
         Locale::De => "Labels konnten nicht aktualisiert werden",
         Locale::Fr => "Impossible de mettre à jour les libellés",
         Locale::Pt => "Não foi possível atualizar as etiquetas",
+    }
+}
+pub fn mail_reader_load_failed() -> &'static str {
+    match locale() {
+        Locale::En => "Couldn’t load this message. Check your connection.",
+        Locale::De => "Diese Nachricht konnte nicht geladen werden. Prüfen Sie Ihre Verbindung.",
+        Locale::Fr => "Impossible de charger ce message. Vérifiez votre connexion.",
+        Locale::Pt => "Não foi possível carregar esta mensagem. Verifique a sua ligação.",
     }
 }
 pub fn mail_reader_loading_message() -> &'static str {
@@ -20268,6 +20384,22 @@ pub fn mail_reader_report() -> &'static str {
         Locale::Pt => "Denunciar phishing ou spam",
     }
 }
+pub fn mail_reader_retrying() -> &'static str {
+    match locale() {
+        Locale::En => "Trying again…",
+        Locale::De => "Neuer Versuch…",
+        Locale::Fr => "Nouvel essai…",
+        Locale::Pt => "Nova tentativa…",
+    }
+}
+pub fn mail_reader_sender_unverified() -> &'static str {
+    match locale() {
+        Locale::En => "Sender not verified",
+        Locale::De => "Absender nicht bestätigt",
+        Locale::Fr => "Expéditeur non vérifié",
+        Locale::Pt => "Remetente não verificado",
+    }
+}
 pub fn mail_reader_snooze() -> &'static str {
     match locale() {
         Locale::En => "Snooze",
@@ -20291,6 +20423,22 @@ pub fn mail_reader_thread_failed() -> &'static str {
         Locale::De => "Die anderen Nachrichten dieser Unterhaltung konnten nicht geladen werden.",
         Locale::Fr => "Impossible de charger les autres messages de cette conversation.",
         Locale::Pt => "Não foi possível carregar as outras mensagens desta conversa.",
+    }
+}
+pub fn mail_reader_unreadable() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Couldn’t decrypt this message. The message arrived. Its contents are still encrypted."
+        }
+        Locale::De => {
+            "Diese Nachricht konnte nicht entschlüsselt werden. Sie ist angekommen, ihr Inhalt ist noch verschlüsselt."
+        }
+        Locale::Fr => {
+            "Impossible de déchiffrer ce message. Il est bien arrivé, mais son contenu est encore chiffré."
+        }
+        Locale::Pt => {
+            "Não foi possível decifrar esta mensagem. A mensagem chegou, mas o conteúdo continua cifrado."
+        }
     }
 }
 pub fn mail_reader_unsnooze() -> &'static str {
@@ -20710,6 +20858,86 @@ pub fn mail_row_unread() -> &'static str {
         Locale::De => "Ungelesen",
         Locale::Fr => "Non lu",
         Locale::Pt => "Não lida",
+    }
+}
+pub fn mail_scan_languages() -> &'static str {
+    match locale() {
+        Locale::En => "Scan languages",
+        Locale::De => "Sprachen des Scans",
+        Locale::Fr => "Langues du scan",
+        Locale::Pt => "Idiomas da digitalização",
+    }
+}
+pub fn mail_scan_languages_action() -> &'static str {
+    match locale() {
+        Locale::En => "Read again",
+        Locale::De => "Erneut lesen",
+        Locale::Fr => "Relire",
+        Locale::Pt => "Ler novamente",
+    }
+}
+pub fn mail_scan_languages_busy() -> &'static str {
+    match locale() {
+        Locale::En => "Starting",
+        Locale::De => "Wird gestartet",
+        Locale::Fr => "Démarrage",
+        Locale::Pt => "A iniciar",
+    }
+}
+pub fn mail_scan_languages_desc() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Read the text again using only the languages you pick. This happens on this device."
+        }
+        Locale::De => {
+            "Liest den Text erneut, nur mit den gewählten Sprachen. Das geschieht auf diesem Gerät."
+        }
+        Locale::Fr => {
+            "Relire le texte avec seulement les langues choisies. Cela se fait sur cet appareil."
+        }
+        Locale::Pt => {
+            "Volte a ler o texto apenas com os idiomas escolhidos. Isto acontece neste dispositivo."
+        }
+    }
+}
+pub fn mail_scan_languages_failed() -> &'static str {
+    match locale() {
+        Locale::En => "Could not start. Try again.",
+        Locale::De => "Konnte nicht gestartet werden. Versuchen Sie es erneut.",
+        Locale::Fr => "Impossible de démarrer. Réessayez.",
+        Locale::Pt => "Não foi possível iniciar. Tente novamente.",
+    }
+}
+pub fn mail_scan_languages_gone() -> &'static str {
+    match locale() {
+        Locale::En => "This attachment is not in search on this device yet.",
+        Locale::De => "Dieser Anhang ist auf diesem Gerät noch nicht in der Suche.",
+        Locale::Fr => "Cette pièce jointe n'est pas encore dans la recherche sur cet appareil.",
+        Locale::Pt => "Este anexo ainda não está na pesquisa neste dispositivo.",
+    }
+}
+pub fn mail_scan_languages_pick() -> &'static str {
+    match locale() {
+        Locale::En => "Pick at least one language.",
+        Locale::De => "Wählen Sie mindestens eine Sprache.",
+        Locale::Fr => "Choisissez au moins une langue.",
+        Locale::Pt => "Escolha pelo menos um idioma.",
+    }
+}
+pub fn mail_scan_languages_started() -> &'static str {
+    match locale() {
+        Locale::En => "Reading again. Search updates when it finishes.",
+        Locale::De => "Wird erneut gelesen. Die Suche wird danach aktualisiert.",
+        Locale::Fr => "Relecture en cours. La recherche sera mise à jour ensuite.",
+        Locale::Pt => "A ler novamente. A pesquisa é atualizada quando terminar.",
+    }
+}
+pub fn mail_scan_languages_title() -> &'static str {
+    match locale() {
+        Locale::En => "Languages in this scan",
+        Locale::De => "Sprachen in diesem Scan",
+        Locale::Fr => "Langues de ce scan",
+        Locale::Pt => "Idiomas nesta digitalização",
     }
 }
 pub fn mail_schedule_body() -> &'static str {
@@ -21155,6 +21383,14 @@ pub fn mail_search_dim_metadata() -> &'static str {
         Locale::Pt => "Assuntos e remetentes",
     }
 }
+pub fn mail_search_dim_ocr() -> &'static str {
+    match locale() {
+        Locale::En => "Text in images and scans",
+        Locale::De => "Text in Bildern und Scans",
+        Locale::Fr => "Texte des images et des scans",
+        Locale::Pt => "Texto em imagens e digitalizações",
+    }
+}
 pub fn mail_search_drafts() -> &'static str {
     match locale() {
         Locale::En => "Search drafts",
@@ -21337,12 +21573,57 @@ pub fn mail_search_in_attachment_slide(
         Locale::Pt => fill("Em {name}, diapositivo {slide}", args),
     }
 }
+pub fn mail_search_in_image(name: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
+    match locale() {
+        Locale::En => fill("Read from {name}", args),
+        Locale::De => fill("Gelesen aus {name}", args),
+        Locale::Fr => fill("Lu dans {name}", args),
+        Locale::Pt => fill("Lido em {name}", args),
+    }
+}
+pub fn mail_search_in_image_unsure(name: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
+    match locale() {
+        Locale::En => fill("Read from {name}, may be inaccurate", args),
+        Locale::De => fill("Gelesen aus {name}, möglicherweise ungenau", args),
+        Locale::Fr => fill("Lu dans {name}, peut être inexact", args),
+        Locale::Pt => fill("Lido em {name}, pode ser impreciso", args),
+    }
+}
 pub fn mail_search_in_quoted() -> &'static str {
     match locale() {
         Locale::En => "In quoted text",
         Locale::De => "Im zitierten Text",
         Locale::Fr => "Dans le texte cité",
         Locale::Pt => "No texto citado",
+    }
+}
+pub fn mail_search_in_scan_page(
+    name: impl std::fmt::Display,
+    page: impl std::fmt::Display,
+) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name), ("page", &page)];
+    match locale() {
+        Locale::En => fill("Read from {name}, page {page}", args),
+        Locale::De => fill("Gelesen aus {name}, Seite {page}", args),
+        Locale::Fr => fill("Lu dans {name}, page {page}", args),
+        Locale::Pt => fill("Lido em {name}, página {page}", args),
+    }
+}
+pub fn mail_search_in_scan_page_unsure(
+    name: impl std::fmt::Display,
+    page: impl std::fmt::Display,
+) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name), ("page", &page)];
+    match locale() {
+        Locale::En => fill("Read from {name}, page {page}, may be inaccurate", args),
+        Locale::De => fill(
+            "Gelesen aus {name}, Seite {page}, möglicherweise ungenau",
+            args,
+        ),
+        Locale::Fr => fill("Lu dans {name}, page {page}, peut être inexact", args),
+        Locale::Pt => fill("Lido em {name}, página {page}, pode ser impreciso", args),
     }
 }
 pub fn mail_search_inventory() -> &'static str {
@@ -21456,6 +21737,46 @@ pub fn mail_search_none_indexed_detail() -> &'static str {
         Locale::Pt => {
             "A pesquisa ainda não leu todas as suas mensagens, por isso pode haver resultados que não vê. A linha acima indica o que falta."
         }
+    }
+}
+pub fn mail_search_offer_body() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Your mail is indexed on your devices and the index is kept encrypted. Each message is indexed once and shared, encrypted, with your other devices."
+        }
+        Locale::De => {
+            "Ihre E-Mails werden auf Ihren Geräten indexiert und der Index bleibt verschlüsselt. Jede Nachricht wird nur einmal indexiert und verschlüsselt mit Ihren anderen Geräten geteilt."
+        }
+        Locale::Fr => {
+            "Vos e-mails sont indexés sur vos appareils et l'index reste chiffré. Chaque message est indexé une seule fois et partagé, chiffré, avec vos autres appareils."
+        }
+        Locale::Pt => {
+            "O seu correio é indexado nos seus dispositivos e o índice fica cifrado. Cada mensagem é indexada uma única vez e partilhada, cifrada, com os seus outros dispositivos."
+        }
+    }
+}
+pub fn mail_search_offer_dismiss() -> &'static str {
+    match locale() {
+        Locale::En => "Not now",
+        Locale::De => "Nicht jetzt",
+        Locale::Fr => "Pas maintenant",
+        Locale::Pt => "Agora não",
+    }
+}
+pub fn mail_search_offer_enable() -> &'static str {
+    match locale() {
+        Locale::En => "Turn on",
+        Locale::De => "Einschalten",
+        Locale::Fr => "Activer",
+        Locale::Pt => "Ativar",
+    }
+}
+pub fn mail_search_offer_title() -> &'static str {
+    match locale() {
+        Locale::En => "Search the text of all your mail",
+        Locale::De => "Den Text aller E-Mails durchsuchen",
+        Locale::Fr => "Rechercher dans le texte de tous vos e-mails",
+        Locale::Pt => "Pesquisar o texto de todo o seu correio",
     }
 }
 pub fn mail_search_open_settings() -> &'static str {
@@ -21841,46 +22162,6 @@ pub fn mail_search_session() -> &'static str {
         Locale::Pt => {
             "Este navegador não consegue guardar um índice, por isso a pesquisa recomeça em cada visita."
         }
-    }
-}
-pub fn mail_search_setup_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Right now search only sees subjects, senders and previews. Full search downloads your mail to this device once and keeps an encrypted index here, which can take about as much space as your mail. Your searches never leave this device."
-        }
-        Locale::De => {
-            "Derzeit sieht die Suche nur Betreff, Absender und Vorschau. Die volle Suche lädt Ihre E-Mails einmal auf dieses Gerät und speichert hier einen verschlüsselten Index, der etwa so viel Platz wie Ihre E-Mails belegen kann. Ihre Suchanfragen verlassen dieses Gerät nie."
-        }
-        Locale::Fr => {
-            "Pour l’instant, la recherche ne voit que les objets, les expéditeurs et les aperçus. La recherche complète télécharge une fois vos e-mails sur cet appareil et y conserve un index chiffré, qui peut occuper à peu près autant de place que vos e-mails. Vos recherches ne quittent jamais cet appareil."
-        }
-        Locale::Pt => {
-            "Neste momento a pesquisa só vê assuntos, remetentes e pré-visualizações. A pesquisa completa transfere as suas mensagens para este dispositivo uma vez e guarda aqui um índice cifrado, que pode ocupar mais ou menos o mesmo espaço que as mensagens. As suas pesquisas nunca saem deste dispositivo."
-        }
-    }
-}
-pub fn mail_search_setup_enable() -> &'static str {
-    match locale() {
-        Locale::En => "Turn on full search",
-        Locale::De => "Volle Suche einschalten",
-        Locale::Fr => "Activer la recherche complète",
-        Locale::Pt => "Ativar pesquisa completa",
-    }
-}
-pub fn mail_search_setup_later() -> &'static str {
-    match locale() {
-        Locale::En => "Not now",
-        Locale::De => "Nicht jetzt",
-        Locale::Fr => "Pas maintenant",
-        Locale::Pt => "Agora não",
-    }
-}
-pub fn mail_search_setup_title() -> &'static str {
-    match locale() {
-        Locale::En => "Search all of your mail",
-        Locale::De => "Ihre gesamte Post durchsuchen",
-        Locale::Fr => "Rechercher dans tous vos e-mails",
-        Locale::Pt => "Pesquisar todas as suas mensagens",
     }
 }
 pub fn mail_search_show_all(query: impl std::fmt::Display) -> String {
@@ -23014,14 +23295,6 @@ pub fn mail_skeleton_back() -> &'static str {
         Locale::Pt => "Voltar à lista",
     }
 }
-pub fn mail_skeleton_decrypting() -> &'static str {
-    match locale() {
-        Locale::En => "Decrypting message…",
-        Locale::De => "Nachricht wird entschlüsselt…",
-        Locale::Fr => "Déchiffrement du message…",
-        Locale::Pt => "A decifrar mensagem…",
-    }
-}
 pub fn mail_snooze_comes_back(when: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("when", &when)];
     match locale() {
@@ -23135,6 +23408,22 @@ pub fn mail_spam_consent_title() -> &'static str {
         Locale::De => "Dem Spamfilter beim Lernen helfen?",
         Locale::Fr => "Aider le filtre antispam à apprendre ?",
         Locale::Pt => "Ajudar o filtro de spam a aprender?",
+    }
+}
+pub fn mail_starred_empty() -> &'static str {
+    match locale() {
+        Locale::En => "No starred messages",
+        Locale::De => "Keine Nachrichten mit Stern",
+        Locale::Fr => "Aucun message favori",
+        Locale::Pt => "Nenhuma mensagem com estrela",
+    }
+}
+pub fn mail_starred_empty_detail() -> &'static str {
+    match locale() {
+        Locale::En => "Star a message to find it here.",
+        Locale::De => "Markieren Sie eine Nachricht mit einem Stern, um sie hier wiederzufinden.",
+        Locale::Fr => "Ajoutez un message aux favoris pour le retrouver ici.",
+        Locale::Pt => "Marque uma mensagem com estrela para a encontrar aqui.",
     }
 }
 pub fn mail_thread_cc(list: impl std::fmt::Display) -> String {
@@ -26161,18 +26450,10 @@ pub fn settings_account_delete_title() -> &'static str {
 }
 pub fn settings_account_desc() -> &'static str {
     match locale() {
-        Locale::En => {
-            "Your subscription, the people on it, and your right to take everything and leave."
-        }
-        Locale::De => {
-            "Ihr Abonnement, die zugehörigen Personen und Ihr Recht, alles mitzunehmen und zu gehen."
-        }
-        Locale::Fr => {
-            "Votre abonnement, ses membres et votre droit d’emporter toutes vos données et de partir."
-        }
-        Locale::Pt => {
-            "A sua subscrição, as pessoas que a integram e o seu direito de levar tudo consigo e sair."
-        }
+        Locale::En => "Your subscription and the people on it.",
+        Locale::De => "Ihr Abonnement und die Personen, die dazugehören.",
+        Locale::Fr => "Votre abonnement et les personnes qui en font partie.",
+        Locale::Pt => "A sua subscrição e as pessoas que dela fazem parte.",
     }
 }
 pub fn settings_account_ends(date: impl std::fmt::Display) -> String {
@@ -34310,6 +34591,91 @@ pub fn settings_family_this_family() -> &'static str {
         Locale::Pt => "esta família",
     }
 }
+pub fn settings_find_delegation() -> &'static str {
+    match locale() {
+        Locale::En => "Delegated access",
+        Locale::De => "Delegierter Zugriff",
+        Locale::Fr => "Accès délégué",
+        Locale::Pt => "Acesso delegado",
+    }
+}
+pub fn settings_find_forwarding() -> &'static str {
+    match locale() {
+        Locale::En => "Forwarding",
+        Locale::De => "Weiterleitung",
+        Locale::Fr => "Transfert",
+        Locale::Pt => "Reencaminhamento",
+    }
+}
+pub fn settings_find_jump() -> &'static str {
+    match locale() {
+        Locale::En => "Jump to",
+        Locale::De => "Direkt zu",
+        Locale::Fr => "Aller à",
+        Locale::Pt => "Ir para",
+    }
+}
+pub fn settings_find_navigate() -> &'static str {
+    match locale() {
+        Locale::En => "Navigate",
+        Locale::De => "Navigieren",
+        Locale::Fr => "Naviguer",
+        Locale::Pt => "Navegar",
+    }
+}
+pub fn settings_find_none() -> &'static str {
+    match locale() {
+        Locale::En => "No settings found",
+        Locale::De => "Keine Einstellungen gefunden",
+        Locale::Fr => "Aucun paramètre trouvé",
+        Locale::Pt => "Nenhuma definição encontrada",
+    }
+}
+pub fn settings_find_none_hint() -> &'static str {
+    match locale() {
+        Locale::En => "Try “signature”, “2FA” or “theme”.",
+        Locale::De => "Versuchen Sie „Signatur“, „2FA“ oder „Design“.",
+        Locale::Fr => "Essayez « signature », « 2FA » ou « thème ».",
+        Locale::Pt => "Experimente “assinatura”, “2FA” ou “tema”.",
+    }
+}
+pub fn settings_find_passkeys() -> &'static str {
+    match locale() {
+        Locale::En => "Passkeys and two-step sign-in",
+        Locale::De => "Passkeys und zweistufige Anmeldung",
+        Locale::Fr => "Clés d’accès et connexion en deux étapes",
+        Locale::Pt => "Chaves de acesso e início de sessão em dois passos",
+    }
+}
+pub fn settings_find_placeholder() -> &'static str {
+    match locale() {
+        Locale::En => "Search all settings",
+        Locale::De => "Alle Einstellungen durchsuchen",
+        Locale::Fr => "Rechercher dans les paramètres",
+        Locale::Pt => "Pesquisar em todas as definições",
+    }
+}
+pub fn settings_find_results(count: u64) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
+    match locale() {
+        Locale::En => match cardinal(Locale::En, count) {
+            Category::One => fill("{count} result", args),
+            _ => fill("{count} results", args),
+        },
+        Locale::De => match cardinal(Locale::De, count) {
+            Category::One => fill("{count} Ergebnis", args),
+            _ => fill("{count} Ergebnisse", args),
+        },
+        Locale::Fr => match cardinal(Locale::Fr, count) {
+            Category::One => fill("{count} résultat", args),
+            _ => fill("{count} résultats", args),
+        },
+        Locale::Pt => match count {
+            1 => fill("{count} bloqueado", args),
+            _ => fill("{count} bloqueados", args),
+        },
+    }
+}
 pub fn settings_forwarding_ack_named(name: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
     match locale() {
@@ -35847,6 +36213,14 @@ pub fn settings_local_part_invalid() -> &'static str {
         }
     }
 }
+pub fn settings_manage() -> &'static str {
+    match locale() {
+        Locale::En => "Manage",
+        Locale::De => "Verwalten",
+        Locale::Fr => "Gérer",
+        Locale::Pt => "Gerir",
+    }
+}
 pub fn settings_member_actions() -> &'static str {
     match locale() {
         Locale::En => "Actions",
@@ -36562,6 +36936,14 @@ pub fn settings_member_title_personal() -> &'static str {
         Locale::Pt => "Esta conta",
     }
 }
+pub fn settings_menu_open() -> &'static str {
+    match locale() {
+        Locale::En => "Browse categories",
+        Locale::De => "Kategorien anzeigen",
+        Locale::Fr => "Parcourir les catégories",
+        Locale::Pt => "Ver categorias",
+    }
+}
 pub fn settings_nav_about() -> &'static str {
     match locale() {
         Locale::En => "About & updates",
@@ -36572,10 +36954,10 @@ pub fn settings_nav_about() -> &'static str {
 }
 pub fn settings_nav_account() -> &'static str {
     match locale() {
-        Locale::En => "Account & plan",
-        Locale::De => "Konto & Tarif",
-        Locale::Fr => "Compte et offre",
-        Locale::Pt => "Conta e plano",
+        Locale::En => "Plan & billing",
+        Locale::De => "Tarif & Abrechnung",
+        Locale::Fr => "Offre et facturation",
+        Locale::Pt => "Plano e faturação",
     }
 }
 pub fn settings_nav_addresses() -> &'static str {
@@ -36620,8 +37002,8 @@ pub fn settings_nav_blocked() -> &'static str {
 }
 pub fn settings_nav_collections() -> &'static str {
     match locale() {
-        Locale::En => "Folders and labels",
-        Locale::De => "Ordner und Labels",
+        Locale::En => "Folders & labels",
+        Locale::De => "Ordner & Labels",
         Locale::Fr => "Dossiers et étiquettes",
         Locale::Pt => "Pastas e etiquetas",
     }
@@ -36652,10 +37034,10 @@ pub fn settings_nav_group_account() -> &'static str {
 }
 pub fn settings_nav_group_app() -> &'static str {
     match locale() {
-        Locale::En => "App",
-        Locale::De => "App",
-        Locale::Fr => "Application",
-        Locale::Pt => "Aplicação",
+        Locale::En => "Preferences",
+        Locale::De => "Allgemein",
+        Locale::Fr => "Préférences",
+        Locale::Pt => "Preferências",
     }
 }
 pub fn settings_nav_group_mail() -> &'static str {
@@ -36668,10 +37050,10 @@ pub fn settings_nav_group_mail() -> &'static str {
 }
 pub fn settings_nav_import() -> &'static str {
     match locale() {
-        Locale::En => "Import",
-        Locale::De => "Import",
-        Locale::Fr => "Importation",
-        Locale::Pt => "Importar",
+        Locale::En => "Import & export",
+        Locale::De => "Import & Export",
+        Locale::Fr => "Import et export",
+        Locale::Pt => "Importar e exportar",
     }
 }
 pub fn settings_nav_notify() -> &'static str {
@@ -36682,20 +37064,28 @@ pub fn settings_nav_notify() -> &'static str {
         Locale::Pt => "Notificações",
     }
 }
+pub fn settings_nav_privacy() -> &'static str {
+    match locale() {
+        Locale::En => "Privacy & encryption",
+        Locale::De => "Datenschutz & Schlüssel",
+        Locale::Fr => "Confidentialité et clés",
+        Locale::Pt => "Privacidade e cifragem",
+    }
+}
 pub fn settings_nav_profile() -> &'static str {
     match locale() {
-        Locale::En => "Profile",
-        Locale::De => "Profil",
-        Locale::Fr => "Profil",
-        Locale::Pt => "Perfil",
+        Locale::En => "Profile & addresses",
+        Locale::De => "Profil & Adressen",
+        Locale::Fr => "Profil et adresses",
+        Locale::Pt => "Perfil e endereços",
     }
 }
 pub fn settings_nav_reading() -> &'static str {
     match locale() {
-        Locale::En => "Reading & behaviour",
-        Locale::De => "Lesen & Verhalten",
-        Locale::Fr => "Lecture et comportement",
-        Locale::Pt => "Leitura e comportamento",
+        Locale::En => "Reading & replies",
+        Locale::De => "Lesen & Antworten",
+        Locale::Fr => "Lecture et réponses",
+        Locale::Pt => "Leitura e respostas",
     }
 }
 pub fn settings_nav_region() -> &'static str {
@@ -36708,10 +37098,10 @@ pub fn settings_nav_region() -> &'static str {
 }
 pub fn settings_nav_search() -> &'static str {
     match locale() {
-        Locale::En => "Search",
-        Locale::De => "Suche",
-        Locale::Fr => "Recherche",
-        Locale::Pt => "Pesquisa",
+        Locale::En => "Mail search",
+        Locale::De => "E-Mail-Suche",
+        Locale::Fr => "Recherche d’e-mails",
+        Locale::Pt => "Pesquisa no correio",
     }
 }
 pub fn settings_nav_security() -> &'static str {
@@ -36724,19 +37114,18 @@ pub fn settings_nav_security() -> &'static str {
 }
 pub fn settings_nav_sending() -> &'static str {
     match locale() {
-        Locale::En => "Composing & sending",
+        Locale::En => "Writing & sending",
         Locale::De => "Verfassen & Senden",
         Locale::Fr => "Rédaction et envoi",
         Locale::Pt => "Composição e envio",
     }
 }
-pub fn settings_nav_signed_in_as(email: impl std::fmt::Display) -> Rich {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
+pub fn settings_nav_signin() -> &'static str {
     match locale() {
-        Locale::En => Rich::template("Signed in as <b>{email}</b>", args),
-        Locale::De => Rich::template("Angemeldet als <b>{email}</b>", args),
-        Locale::Fr => Rich::template("Connecté en tant que <b>{email}</b>", args),
-        Locale::Pt => Rich::template("Sessão iniciada como <b>{email}</b>", args),
+        Locale::En => "Sign-in & recovery",
+        Locale::De => "Anmeldung & Zugang",
+        Locale::Fr => "Connexion et récupération",
+        Locale::Pt => "Acesso e recuperação",
     }
 }
 pub fn settings_notify_authorized() -> &'static str {
@@ -37124,6 +37513,14 @@ pub fn settings_notify_windows() -> &'static str {
         Locale::Pt => "Notificações do Windows",
     }
 }
+pub fn settings_off() -> &'static str {
+    match locale() {
+        Locale::En => "Off",
+        Locale::De => "Aus",
+        Locale::Fr => "Désactivé",
+        Locale::Pt => "Desativado",
+    }
+}
 pub fn settings_page_address() -> &'static str {
     match locale() {
         Locale::En => "Address",
@@ -37234,6 +37631,54 @@ pub fn settings_plan_personal() -> &'static str {
         Locale::Pt => "Personal",
     }
 }
+pub fn settings_privacy_blocked_desc() -> &'static str {
+    match locale() {
+        Locale::En => "Mail from a blocked address lands in Spam without a notification.",
+        Locale::De => "E-Mails blockierter Adressen landen ohne Benachrichtigung im Spamordner.",
+        Locale::Fr => {
+            "Les e-mails d’une adresse bloquée arrivent dans les indésirables, sans notification."
+        }
+        Locale::Pt => "O correio de um endereço bloqueado vai para o Spam, sem notificação.",
+    }
+}
+pub fn settings_privacy_desc() -> &'static str {
+    match locale() {
+        Locale::En => "What your messages reveal, whose mail you block, and your encryption keys.",
+        Locale::De => "Was Ihre Nachrichten preisgeben, wen Sie blockieren und Ihre Schlüssel.",
+        Locale::Fr => {
+            "Ce que révèlent vos messages, les expéditeurs bloqués et vos clés de chiffrement."
+        }
+        Locale::Pt => {
+            "O que as suas mensagens revelam, quem bloqueia e as suas chaves de cifragem."
+        }
+    }
+}
+pub fn settings_privacy_unwanted() -> &'static str {
+    match locale() {
+        Locale::En => "Unwanted mail",
+        Locale::De => "Unerwünschte E-Mails",
+        Locale::Fr => "E-mails indésirables",
+        Locale::Pt => "Correio indesejado",
+    }
+}
+pub fn settings_profile_addresses() -> &'static str {
+    match locale() {
+        Locale::En => "Addresses and aliases",
+        Locale::De => "Adressen und Aliasse",
+        Locale::Fr => "Adresses et alias",
+        Locale::Pt => "Endereços e aliases",
+    }
+}
+pub fn settings_profile_addresses_desc() -> &'static str {
+    match locale() {
+        Locale::En => "Add an alias, change your primary address, or set up forwarding.",
+        Locale::De => "Alias hinzufügen, Hauptadresse ändern oder Weiterleitung einrichten.",
+        Locale::Fr => "Ajoutez un alias, changez d’adresse principale ou configurez un transfert.",
+        Locale::Pt => {
+            "Adicione um alias, altere o endereço principal ou configure o reencaminhamento."
+        }
+    }
+}
 pub fn settings_profile_avatar_remove_failed() -> &'static str {
     match locale() {
         Locale::En => "Could not remove avatar",
@@ -37268,10 +37713,10 @@ pub fn settings_profile_change_photo() -> &'static str {
 }
 pub fn settings_profile_desc() -> &'static str {
     match locale() {
-        Locale::En => "Your name, your signature and the address you send from by default.",
-        Locale::De => "Ihr Name, Ihre Signatur und die Adresse, von der Sie standardmäßig senden.",
-        Locale::Fr => "Votre nom, votre signature et l’adresse d’expédition utilisée par défaut.",
-        Locale::Pt => "O seu nome, a sua assinatura e o endereço de onde envia por predefinição.",
+        Locale::En => "Your name, your photo and the addresses that receive your mail.",
+        Locale::De => "Ihr Name, Ihr Foto und die Adressen, unter denen Sie E-Mails empfangen.",
+        Locale::Fr => "Votre nom, votre photo et les adresses qui reçoivent vos e-mails.",
+        Locale::Pt => "O seu nome, a sua fotografia e os endereços que recebem o seu correio.",
     }
 }
 pub fn settings_profile_display_name() -> &'static str {
@@ -37735,20 +38180,28 @@ pub fn settings_search_clear_desc() -> &'static str {
         }
     }
 }
-pub fn settings_search_cloud() -> &'static str {
-    match locale() {
-        Locale::En => "Share the index with your other browsers",
-        Locale::De => "Index mit Ihren anderen Browsern teilen",
-        Locale::Fr => "Partager l’index avec vos autres navigateurs",
-        Locale::Pt => "Partilhar o índice com os seus outros navegadores",
-    }
-}
 pub fn settings_search_cloud_checking() -> &'static str {
     match locale() {
         Locale::En => "Checking sync…",
         Locale::De => "Synchronisierung wird geprüft…",
         Locale::Fr => "Vérification de la synchronisation…",
         Locale::Pt => "A verificar a sincronização…",
+    }
+}
+pub fn settings_search_cloud_desc() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Each indexed message is encrypted on the device that indexed it and stored with your account, so your other browsers and apps download it instead of your mail. We can't read it."
+        }
+        Locale::De => {
+            "Jede indexierte Nachricht wird auf dem Gerät verschlüsselt, das sie indexiert hat, und mit Ihrem Konto gespeichert. Ihre anderen Browser und Apps laden dann diese statt Ihrer E-Mails. Wir können sie nicht lesen."
+        }
+        Locale::Fr => {
+            "Chaque message indexé est chiffré sur l'appareil qui l'a indexé et stocké avec votre compte. Vos autres navigateurs et applications le téléchargent au lieu de vos e-mails. Nous ne pouvons pas le lire."
+        }
+        Locale::Pt => {
+            "Cada mensagem indexada é cifrada no dispositivo que a indexou e guardada com a sua conta. Os seus outros navegadores e aplicações descarregam-na em vez do seu correio. Não a conseguimos ler."
+        }
     }
 }
 pub fn settings_search_cloud_due(count: impl std::fmt::Display) -> String {
@@ -37825,68 +38278,68 @@ pub fn settings_search_cloud_locked() -> &'static str {
         Locale::Pt => "Desbloqueie as suas mensagens para sincronizar o índice.",
     }
 }
-pub fn settings_search_cloud_off_action() -> &'static str {
-    match locale() {
-        Locale::En => "Turn off and delete",
-        Locale::De => "Ausschalten und löschen",
-        Locale::Fr => "Désactiver et supprimer",
-        Locale::Pt => "Desativar e apagar",
-    }
-}
-pub fn settings_search_cloud_off_confirm_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "The synced copy is deleted from your account. Each browser keeps the index it already has."
-        }
-        Locale::De => {
-            "Die synchronisierte Kopie wird aus Ihrem Konto gelöscht. Jeder Browser behält den Index, den er bereits hat."
-        }
-        Locale::Fr => {
-            "La copie synchronisée est supprimée de votre compte. Chaque navigateur garde l’index qu’il a déjà."
-        }
-        Locale::Pt => {
-            "A cópia sincronizada é apagada da sua conta. Cada navegador mantém o índice que já tem."
-        }
-    }
-}
-pub fn settings_search_cloud_off_confirm_title() -> &'static str {
-    match locale() {
-        Locale::En => "Turn off sync?",
-        Locale::De => "Synchronisierung ausschalten?",
-        Locale::Fr => "Désactiver la synchronisation ?",
-        Locale::Pt => "Desativar a sincronização?",
-    }
-}
-pub fn settings_search_cloud_off_desc() -> &'static str {
-    match locale() {
-        Locale::En => "Every browser builds its own index from your mail.",
-        Locale::De => "Jeder Browser baut seinen eigenen Index aus Ihren E-Mails auf.",
-        Locale::Fr => "Chaque navigateur construit son propre index à partir de vos e-mails.",
-        Locale::Pt => "Cada navegador cria o seu próprio índice a partir das suas mensagens.",
-    }
-}
-pub fn settings_search_cloud_on_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Each indexed message is encrypted in this browser and stored with your account. A new browser downloads it instead of your mail. We can't read it."
-        }
-        Locale::De => {
-            "Jede indexierte Nachricht wird in diesem Browser verschlüsselt und bei Ihrem Konto gespeichert. Ein neuer Browser lädt sie statt Ihrer E-Mails herunter. Wir können sie nicht lesen."
-        }
-        Locale::Fr => {
-            "Chaque message indexé est chiffré dans ce navigateur et stocké avec votre compte. Un nouveau navigateur le télécharge au lieu de vos e-mails. Nous ne pouvons pas le lire."
-        }
-        Locale::Pt => {
-            "Cada mensagem indexada é cifrada neste navegador e guardada com a sua conta. Um navegador novo descarrega-a em vez das suas mensagens. Não a conseguimos ler."
-        }
-    }
-}
 pub fn settings_search_cloud_ready() -> &'static str {
     match locale() {
         Locale::En => "Synced",
         Locale::De => "Synchronisiert",
         Locale::Fr => "Synchronisé",
         Locale::Pt => "Sincronizado",
+    }
+}
+pub fn settings_search_cloud_reset() -> &'static str {
+    match locale() {
+        Locale::En => "Delete synced data",
+        Locale::De => "Synchronisierte Daten löschen",
+        Locale::Fr => "Supprimer les données synchronisées",
+        Locale::Pt => "Apagar dados sincronizados",
+    }
+}
+pub fn settings_search_cloud_reset_action() -> &'static str {
+    match locale() {
+        Locale::En => "Delete synced data",
+        Locale::De => "Synchronisierte Daten löschen",
+        Locale::Fr => "Supprimer les données synchronisées",
+        Locale::Pt => "Apagar dados sincronizados",
+    }
+}
+pub fn settings_search_cloud_reset_confirm_body() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "The shared copy of your search index is deleted from your account and a new one is built from what your devices already have. Search keeps working on every device."
+        }
+        Locale::De => {
+            "Die geteilte Kopie Ihres Suchindex wird aus Ihrem Konto gelöscht und aus dem, was Ihre Geräte bereits haben, neu aufgebaut. Die Suche funktioniert auf allen Geräten weiter."
+        }
+        Locale::Fr => {
+            "La copie partagée de votre index de recherche est supprimée de votre compte, puis reconstruite à partir de ce que vos appareils ont déjà. La recherche continue de fonctionner sur chaque appareil."
+        }
+        Locale::Pt => {
+            "A cópia partilhada do seu índice de pesquisa é apagada da sua conta e reconstruída a partir do que os seus dispositivos já têm. A pesquisa continua a funcionar em todos os dispositivos."
+        }
+    }
+}
+pub fn settings_search_cloud_reset_confirm_title() -> &'static str {
+    match locale() {
+        Locale::En => "Delete synced data?",
+        Locale::De => "Synchronisierte Daten löschen?",
+        Locale::Fr => "Supprimer les données synchronisées ?",
+        Locale::Pt => "Apagar dados sincronizados?",
+    }
+}
+pub fn settings_search_cloud_reset_desc() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Removes the shared copy from your account. Your devices keep their own index and upload it again."
+        }
+        Locale::De => {
+            "Entfernt die geteilte Kopie aus Ihrem Konto. Ihre Geräte behalten ihren eigenen Index und laden ihn erneut hoch."
+        }
+        Locale::Fr => {
+            "Retire la copie partagée de votre compte. Vos appareils gardent leur propre index et l'envoient à nouveau."
+        }
+        Locale::Pt => {
+            "Remove a cópia partilhada da sua conta. Os seus dispositivos mantêm o próprio índice e voltam a enviá-lo."
+        }
     }
 }
 pub fn settings_search_cloud_stale() -> &'static str {
@@ -37899,10 +38352,10 @@ pub fn settings_search_cloud_stale() -> &'static str {
 }
 pub fn settings_search_cloud_title() -> &'static str {
     match locale() {
-        Locale::En => "Sync across browsers",
-        Locale::De => "Zwischen Browsern synchronisieren",
-        Locale::Fr => "Synchroniser entre navigateurs",
-        Locale::Pt => "Sincronizar entre navegadores",
+        Locale::En => "Shared with your devices",
+        Locale::De => "Mit Ihren Geräten geteilt",
+        Locale::Fr => "Partagé avec vos appareils",
+        Locale::Pt => "Partilhado com os seus dispositivos",
     }
 }
 pub fn settings_search_cloud_unavailable() -> &'static str {
@@ -38185,6 +38638,91 @@ pub fn settings_search_meaning_waiting() -> &'static str {
         }
         Locale::Pt => {
             "Outra conta neste navegador está a usar o modelo de pesquisa. Esta continua quando terminar."
+        }
+    }
+}
+pub fn settings_search_ocr() -> &'static str {
+    match locale() {
+        Locale::En => "Read text in images and scans",
+        Locale::De => "Text in Bildern und Scans lesen",
+        Locale::Fr => "Lire le texte des images et des scans",
+        Locale::Pt => "Ler texto em imagens e digitalizações",
+    }
+}
+pub fn settings_search_ocr_continue() -> &'static str {
+    match locale() {
+        Locale::En => "Continue indexing",
+        Locale::De => "Indexierung fortsetzen",
+        Locale::Fr => "Poursuivre l'indexation",
+        Locale::Pt => "Continuar a indexação",
+    }
+}
+pub fn settings_search_ocr_continue_action() -> &'static str {
+    match locale() {
+        Locale::En => "Continue",
+        Locale::De => "Fortsetzen",
+        Locale::Fr => "Poursuivre",
+        Locale::Pt => "Continuar",
+    }
+}
+pub fn settings_search_ocr_continue_desc(count: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
+    match locale() {
+        Locale::En => fill(
+            "{count} long scans stopped at the automatic limit of 50 pages or one minute.",
+            args,
+        ),
+        Locale::De => fill(
+            "{count} lange Scans wurden an der automatischen Grenze von 50 Seiten oder einer Minute angehalten.",
+            args,
+        ),
+        Locale::Fr => fill(
+            "{count} longs scans se sont arrêtés à la limite automatique de 50 pages ou d'une minute.",
+            args,
+        ),
+        Locale::Pt => fill(
+            "{count} digitalizações longas pararam no limite automático de 50 páginas ou um minuto.",
+            args,
+        ),
+    }
+}
+pub fn settings_search_ocr_continue_started() -> &'static str {
+    match locale() {
+        Locale::En => "Reading the remaining pages.",
+        Locale::De => "Die restlichen Seiten werden gelesen.",
+        Locale::Fr => "Lecture des pages restantes.",
+        Locale::Pt => "A ler as páginas restantes.",
+    }
+}
+pub fn settings_search_ocr_off_desc() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Also find words in scanned PDFs and photos of documents. Reading happens on this device, one scan at a time."
+        }
+        Locale::De => {
+            "Findet auch Wörter in gescannten PDFs und Fotos von Dokumenten. Gelesen wird auf diesem Gerät, ein Scan nach dem anderen."
+        }
+        Locale::Fr => {
+            "Retrouvez aussi les mots des PDF scannés et des photos de documents. La lecture se fait sur cet appareil, un scan à la fois."
+        }
+        Locale::Pt => {
+            "Encontre também palavras em PDF digitalizados e fotografias de documentos. A leitura é feita neste dispositivo, uma digitalização de cada vez."
+        }
+    }
+}
+pub fn settings_search_ocr_on_desc() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Scans and photos are read on this device. Your other devices get the text without reading them again."
+        }
+        Locale::De => {
+            "Scans und Fotos werden auf diesem Gerät gelesen. Ihre anderen Geräte erhalten den Text, ohne sie erneut zu lesen."
+        }
+        Locale::Fr => {
+            "Les scans et les photos sont lus sur cet appareil. Vos autres appareils reçoivent le texte sans les relire."
+        }
+        Locale::Pt => {
+            "As digitalizações e fotografias são lidas neste dispositivo. Os seus outros dispositivos recebem o texto sem as voltar a ler."
         }
     }
 }
@@ -38852,14 +39390,6 @@ pub fn settings_security_group_encryption() -> &'static str {
         Locale::De => "Verschlüsselung",
         Locale::Fr => "Chiffrement",
         Locale::Pt => "Cifragem",
-    }
-}
-pub fn settings_security_group_privacy() -> &'static str {
-    match locale() {
-        Locale::En => "Privacy & activity",
-        Locale::De => "Datenschutz & Aktivität",
-        Locale::Fr => "Confidentialité et activité",
-        Locale::Pt => "Privacidade e atividade",
     }
 }
 pub fn settings_security_key() -> &'static str {
@@ -40072,10 +40602,20 @@ pub fn settings_sending_confirm_external_desc() -> &'static str {
 }
 pub fn settings_sending_desc() -> &'static str {
     match locale() {
-        Locale::En => "Checks that run before a message is sent.",
-        Locale::De => "Prüfungen, die vor dem Senden einer Nachricht laufen.",
-        Locale::Fr => "Les vérifications effectuées avant l’envoi d’un message.",
-        Locale::Pt => "As verificações feitas antes de uma mensagem ser enviada.",
+        Locale::En => {
+            "The address you write from, your signature and the checks before a message is sent."
+        }
+        Locale::De => "Ihre Absenderadresse, Ihre Signatur und die Prüfungen vor dem Senden.",
+        Locale::Fr => "L’adresse d’envoi, votre signature et les vérifications avant l’envoi.",
+        Locale::Pt => "O endereço de envio, a sua assinatura e as verificações antes do envio.",
+    }
+}
+pub fn settings_sending_identity_title() -> &'static str {
+    match locale() {
+        Locale::En => "Sending identity",
+        Locale::De => "Absenderidentität",
+        Locale::Fr => "Identité d’envoi",
+        Locale::Pt => "Identidade de envio",
     }
 }
 pub fn settings_sending_reply() -> &'static str {
@@ -40373,6 +40913,18 @@ pub fn settings_signature_undo() -> &'static str {
         Locale::Pt => "Anular",
     }
 }
+pub fn settings_signin_desc() -> &'static str {
+    match locale() {
+        Locale::En => "How you sign in, how you get back in, and where you are signed in.",
+        Locale::De => {
+            "Wie Sie sich anmelden, wie Sie wieder Zugang erhalten und wo Sie angemeldet sind."
+        }
+        Locale::Fr => {
+            "Vos méthodes de connexion, la récupération de l’accès et vos sessions ouvertes."
+        }
+        Locale::Pt => "Como inicia sessão, como recupera o acesso e onde tem sessão iniciada.",
+    }
+}
 pub fn settings_step_completed() -> &'static str {
     match locale() {
         Locale::En => "Completed",
@@ -40411,6 +40963,416 @@ pub fn settings_theme_system() -> &'static str {
         Locale::De => "System",
         Locale::Fr => "Système",
         Locale::Pt => "Sistema",
+    }
+}
+pub fn settings_theme_to_dark() -> &'static str {
+    match locale() {
+        Locale::En => "Switch to dark mode",
+        Locale::De => "Zum dunklen Modus wechseln",
+        Locale::Fr => "Passer en mode sombre",
+        Locale::Pt => "Mudar para o modo escuro",
+    }
+}
+pub fn settings_theme_to_light() -> &'static str {
+    match locale() {
+        Locale::En => "Switch to light mode",
+        Locale::De => "Zum hellen Modus wechseln",
+        Locale::Fr => "Passer en mode clair",
+        Locale::Pt => "Mudar para o modo claro",
+    }
+}
+pub fn settings_words_addresses() -> &'static str {
+    match locale() {
+        Locale::En => "email alias primary mailbox",
+        Locale::De => "e-mail alias hauptadresse postfach",
+        Locale::Fr => "e-mail alias principale boîte",
+        Locale::Pt => "e-mail alias principal caixa",
+    }
+}
+pub fn settings_words_alerts() -> &'static str {
+    match locale() {
+        Locale::En => "push notification alert desktop",
+        Locale::De => "push benachrichtigung hinweis desktop",
+        Locale::Fr => "push notification alerte bureau",
+        Locale::Pt => "push notificação alerta computador",
+    }
+}
+pub fn settings_words_blocked() -> &'static str {
+    match locale() {
+        Locale::En => "block unblock blacklist spam junk",
+        Locale::De => "blockieren freigeben sperrliste spam",
+        Locale::Fr => "bloquer débloquer liste noire indésirable",
+        Locale::Pt => "bloquear desbloquear lista negra spam",
+    }
+}
+pub fn settings_words_catchall() -> &'static str {
+    match locale() {
+        Locale::En => "unmatched wildcard any address",
+        Locale::De => "platzhalter beliebige adresse auffangadresse",
+        Locale::Fr => "générique toute adresse fourre-tout",
+        Locale::Pt => "genérico qualquer endereço",
+    }
+}
+pub fn settings_words_clear() -> &'static str {
+    match locale() {
+        Locale::En => "delete remove erase",
+        Locale::De => "löschen entfernen",
+        Locale::Fr => "supprimer effacer",
+        Locale::Pt => "eliminar apagar",
+    }
+}
+pub fn settings_words_cloud() -> &'static str {
+    match locale() {
+        Locale::En => "sync devices cloud reset",
+        Locale::De => "synchronisieren geräte cloud zurücksetzen",
+        Locale::Fr => "synchroniser appareils cloud réinitialiser",
+        Locale::Pt => "sincronizar dispositivos nuvem repor",
+    }
+}
+pub fn settings_words_contact_keys() -> &'static str {
+    match locale() {
+        Locale::En => "import pgp trust contacts",
+        Locale::De => "importieren pgp vertrauen kontakte",
+        Locale::Fr => "importer pgp confiance contacts",
+        Locale::Pt => "importar pgp confiança contactos",
+    }
+}
+pub fn settings_words_date() -> &'static str {
+    match locale() {
+        Locale::En => "day month year calendar",
+        Locale::De => "tag monat jahr kalender",
+        Locale::Fr => "jour mois année calendrier",
+        Locale::Pt => "dia mês ano calendário",
+    }
+}
+pub fn settings_words_delegation() -> &'static str {
+    match locale() {
+        Locale::En => "share shared people members sign as",
+        Locale::De => "teilen geteilt personen mitglieder",
+        Locale::Fr => "partager partagé personnes membres",
+        Locale::Pt => "partilhar partilhado pessoas membros",
+    }
+}
+pub fn settings_words_delete() -> &'static str {
+    match locale() {
+        Locale::En => "close remove permanently erase",
+        Locale::De => "schließen entfernen dauerhaft löschen",
+        Locale::Fr => "fermer supprimer définitivement effacer",
+        Locale::Pt => "fechar remover permanentemente apagar",
+    }
+}
+pub fn settings_words_domains() -> &'static str {
+    match locale() {
+        Locale::En => "dns mx dkim spf dmarc verify own",
+        Locale::De => "dns mx dkim spf dmarc bestätigen eigene",
+        Locale::Fr => "dns mx dkim spf dmarc vérifier propre",
+        Locale::Pt => "dns mx dkim spf dmarc verificar próprio",
+    }
+}
+pub fn settings_words_export() -> &'static str {
+    match locale() {
+        Locale::En => "export backup copy takeout archive save",
+        Locale::De => "sicherung kopie archiv speichern exportieren",
+        Locale::Fr => "sauvegarde copie archive exporter",
+        Locale::Pt => "cópia de segurança arquivo guardar exportar",
+    }
+}
+pub fn settings_words_external() -> &'static str {
+    match locale() {
+        Locale::En => "warning recipient outside confirm before sending",
+        Locale::De => "warnung empfänger außerhalb bestätigen vor dem senden",
+        Locale::Fr => "avertissement destinataire extérieur confirmer avant envoi",
+        Locale::Pt => "aviso destinatário externo confirmar antes de enviar",
+    }
+}
+pub fn settings_words_folders() -> &'static str {
+    match locale() {
+        Locale::En => "organize move subfolder favorites sort",
+        Locale::De => "organisieren verschieben unterordner favoriten sortieren",
+        Locale::Fr => "organiser déplacer sous-dossier favoris trier",
+        Locale::Pt => "organizar mover subpasta favoritos ordenar",
+    }
+}
+pub fn settings_words_forwarding() -> &'static str {
+    match locale() {
+        Locale::En => "forward redirect route copy to auto",
+        Locale::De => "weiterleiten umleiten kopie automatisch",
+        Locale::Fr => "transférer rediriger copie automatique",
+        Locale::Pt => "encaminhar redirecionar cópia automático",
+    }
+}
+pub fn settings_words_history() -> &'static str {
+    match locale() {
+        Locale::En => "recent searches remember",
+        Locale::De => "letzte suchen merken verlauf",
+        Locale::Fr => "recherches récentes mémoriser",
+        Locale::Pt => "pesquisas recentes lembrar",
+    }
+}
+pub fn settings_words_identity() -> &'static str {
+    match locale() {
+        Locale::En => "from default sender send as email address",
+        Locale::De => "von absender standard absenderadresse",
+        Locale::Fr => "de expéditeur par défaut adresse d’envoi",
+        Locale::Pt => "de remetente predefinido endereço de envio",
+    }
+}
+pub fn settings_words_images() -> &'static str {
+    match locale() {
+        Locale::En => "external pictures pixel tracking proxy",
+        Locale::De => "externe bilder pixel tracking proxy",
+        Locale::Fr => "images externes pixel pistage proxy",
+        Locale::Pt => "imagens externas píxel rastreio proxy",
+    }
+}
+pub fn settings_words_import() -> &'static str {
+    match locale() {
+        Locale::En => "upload migrate move files gmail outlook",
+        Locale::De => "hochladen umziehen dateien gmail outlook",
+        Locale::Fr => "téléverser migrer fichiers gmail outlook",
+        Locale::Pt => "carregar migrar ficheiros gmail outlook",
+    }
+}
+pub fn settings_words_index() -> &'static str {
+    match locale() {
+        Locale::En => "full text offline local device encrypted",
+        Locale::De => "volltext offline lokal gerät verschlüsselt",
+        Locale::Fr => "texte intégral hors ligne local appareil chiffré",
+        Locale::Pt => "texto integral offline local dispositivo cifrado",
+    }
+}
+pub fn settings_words_keys() -> &'static str {
+    match locale() {
+        Locale::En => "public key fingerprint pgp openpgp post quantum rotate",
+        Locale::De => "öffentlicher schlüssel fingerabdruck pgp openpgp post-quanten erneuern",
+        Locale::Fr => "clé publique empreinte pgp openpgp post-quantique renouveler",
+        Locale::Pt => "chave pública impressão digital pgp openpgp pós-quântica renovar",
+    }
+}
+pub fn settings_words_labels() -> &'static str {
+    match locale() {
+        Locale::En => "tag tags category color organize",
+        Locale::De => "tag kategorie farbe markierung organisieren",
+        Locale::Fr => "tag catégorie couleur libellé organiser",
+        Locale::Pt => "tag categoria cor marcador organizar",
+    }
+}
+pub fn settings_words_language() -> &'static str {
+    match locale() {
+        Locale::En => "locale translate english deutsch français português",
+        Locale::De => "sprache übersetzen english deutsch français português",
+        Locale::Fr => "langue traduire english deutsch français português",
+        Locale::Pt => "idioma traduzir english deutsch français português",
+    }
+}
+pub fn settings_words_log() -> &'static str {
+    match locale() {
+        Locale::En => "activity history audit events sign-ins",
+        Locale::De => "aktivität verlauf ereignisse anmeldungen",
+        Locale::Fr => "activité historique événements connexions",
+        Locale::Pt => "atividade histórico eventos inícios de sessão",
+    }
+}
+pub fn settings_words_mark_read() -> &'static str {
+    match locale() {
+        Locale::En => "unread automatic delay seen opened",
+        Locale::De => "ungelesen automatisch verzögerung geöffnet",
+        Locale::Fr => "non lu automatique délai ouvert",
+        Locale::Pt => "não lida automático atraso aberta",
+    }
+}
+pub fn settings_words_meaning() -> &'static str {
+    match locale() {
+        Locale::En => "semantic similar related model",
+        Locale::De => "semantisch ähnlich verwandt modell",
+        Locale::Fr => "sémantique similaire proche modèle",
+        Locale::Pt => "semântica semelhante relacionado modelo",
+    }
+}
+pub fn settings_words_members() -> &'static str {
+    match locale() {
+        Locale::En => "family team people invite seats",
+        Locale::De => "familie team personen einladen plätze",
+        Locale::Fr => "famille équipe personnes inviter places",
+        Locale::Pt => "família equipa pessoas convidar lugares",
+    }
+}
+pub fn settings_words_name() -> &'static str {
+    match locale() {
+        Locale::En => "full name sender personal",
+        Locale::De => "vollständiger name absender persönlich",
+        Locale::Fr => "nom complet expéditeur personnel",
+        Locale::Pt => "nome completo remetente pessoal",
+    }
+}
+pub fn settings_words_ocr() -> &'static str {
+    match locale() {
+        Locale::En => "ocr scan picture pdf document attachment",
+        Locale::De => "ocr scan bild pdf dokument anhang",
+        Locale::Fr => "ocr numérisation photo pdf document pièce jointe",
+        Locale::Pt => "ocr digitalização fotografia pdf documento anexo",
+    }
+}
+pub fn settings_words_passkeys() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "2fa mfa two factor totp authenticator security key webauthn fingerprint face id yubikey backup codes"
+        }
+        Locale::De => {
+            "2fa mfa zwei faktor totp authenticator sicherheitsschlüssel fingerabdruck face id yubikey backup-codes"
+        }
+        Locale::Fr => {
+            "2fa mfa deux facteurs totp authentificateur clé de sécurité empreinte face id yubikey codes de secours"
+        }
+        Locale::Pt => {
+            "2fa mfa dois fatores totp autenticador chave de segurança impressão digital face id yubikey códigos de reserva"
+        }
+    }
+}
+pub fn settings_words_password() -> &'static str {
+    match locale() {
+        Locale::En => "change login credentials reset",
+        Locale::De => "ändern anmelden zugangsdaten zurücksetzen passwort",
+        Locale::Fr => "changer connexion identifiants réinitialiser",
+        Locale::Pt => "alterar início de sessão credenciais repor",
+    }
+}
+pub fn settings_words_photo() -> &'static str {
+    match locale() {
+        Locale::En => "avatar picture image profile",
+        Locale::De => "avatar bild profilbild",
+        Locale::Fr => "avatar image portrait profil",
+        Locale::Pt => "avatar imagem retrato perfil",
+    }
+}
+pub fn settings_words_plan() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "price upgrade downgrade cancel subscription invoice payment credit card billing"
+        }
+        Locale::De => "preis upgrade downgrade kündigen abo rechnung zahlung kreditkarte",
+        Locale::Fr => "prix passer à changer résilier abonnement facture paiement carte bancaire",
+        Locale::Pt => "preço atualizar cancelar subscrição fatura pagamento cartão de crédito",
+    }
+}
+pub fn settings_words_rebuild() -> &'static str {
+    match locale() {
+        Locale::En => "reindex repair refresh",
+        Locale::De => "neu indexieren reparieren aktualisieren",
+        Locale::Fr => "réindexer réparer actualiser",
+        Locale::Pt => "reindexar reparar atualizar",
+    }
+}
+pub fn settings_words_recovery() -> &'static str {
+    match locale() {
+        Locale::En => "forgot reset backup lost access words",
+        Locale::De => "vergessen zurücksetzen sicherung zugang verloren wörter",
+        Locale::Fr => "oublié réinitialiser sauvegarde accès perdu mots",
+        Locale::Pt => "esqueci repor cópia acesso perdido palavras",
+    }
+}
+pub fn settings_words_reminders() -> &'static str {
+    match locale() {
+        Locale::En => "calendar event alert browser",
+        Locale::De => "kalender termin hinweis browser",
+        Locale::Fr => "calendrier événement alerte navigateur",
+        Locale::Pt => "calendário evento alerta navegador",
+    }
+}
+pub fn settings_words_reply_button() -> &'static str {
+    match locale() {
+        Locale::En => "respond answer default reply all",
+        Locale::De => "antwort standard allen antworten",
+        Locale::Fr => "réponse par défaut répondre à tous",
+        Locale::Pt => "responder predefinição a todos",
+    }
+}
+pub fn settings_words_reply_to() -> &'static str {
+    match locale() {
+        Locale::En => "reply to return address answers",
+        Locale::De => "antwortadresse rückantwort",
+        Locale::Fr => "adresse de retour répondre à",
+        Locale::Pt => "endereço de resposta responder para",
+    }
+}
+pub fn settings_words_sessions() -> &'static str {
+    match locale() {
+        Locale::En => "devices sign out log out revoke logged in",
+        Locale::De => "geräte abmelden ausloggen widerrufen angemeldet",
+        Locale::Fr => "appareils déconnecter révoquer connecté",
+        Locale::Pt => "dispositivos terminar sessão revogar",
+    }
+}
+pub fn settings_words_signature() -> &'static str {
+    match locale() {
+        Locale::En => "footer sign off closing name html markdown",
+        Locale::De => "fußzeile grußformel abschluss html markdown",
+        Locale::Fr => "pied de page formule de politesse html markdown",
+        Locale::Pt => "rodapé despedida html markdown",
+    }
+}
+pub fn settings_words_spam() -> &'static str {
+    match locale() {
+        Locale::En => "junk report headers share",
+        Locale::De => "junk melden kopfzeilen teilen",
+        Locale::Fr => "indésirable signaler en-têtes partager",
+        Locale::Pt => "lixo denunciar cabeçalhos partilhar",
+    }
+}
+pub fn settings_words_subject() -> &'static str {
+    match locale() {
+        Locale::En => "blank missing confirm subject line",
+        Locale::De => "leer fehlend betreffzeile bestätigen",
+        Locale::Fr => "vide manquant objet confirmer",
+        Locale::Pt => "vazio em falta assunto confirmar",
+    }
+}
+pub fn settings_words_theme() -> &'static str {
+    match locale() {
+        Locale::En => "theme dark light system night color appearance",
+        Locale::De => "design dunkel hell system nacht farbe",
+        Locale::Fr => "thème sombre clair système nuit couleur",
+        Locale::Pt => "tema escuro claro sistema noite cor",
+    }
+}
+pub fn settings_words_time() -> &'static str {
+    match locale() {
+        Locale::En => "clock am pm hour",
+        Locale::De => "uhr am pm stunde",
+        Locale::Fr => "horloge am pm heure",
+        Locale::Pt => "relógio am pm hora",
+    }
+}
+pub fn settings_words_time_zone() -> &'static str {
+    match locale() {
+        Locale::En => "timezone clock",
+        Locale::De => "zeitzone uhr",
+        Locale::Fr => "fuseau heure",
+        Locale::Pt => "fuso relógio",
+    }
+}
+pub fn settings_words_tracking() -> &'static str {
+    match locale() {
+        Locale::En => "trackers utm links parameters",
+        Locale::De => "tracker utm links parameter",
+        Locale::Fr => "traceurs utm liens paramètres",
+        Locale::Pt => "rastreadores utm ligações parâmetros",
+    }
+}
+pub fn settings_words_unencrypted() -> &'static str {
+    match locale() {
+        Locale::En => "encryption clear text warning key",
+        Locale::De => "verschlüsselung klartext warnung schlüssel",
+        Locale::Fr => "chiffrement en clair avertissement clé",
+        Locale::Pt => "cifragem texto simples aviso chave",
+    }
+}
+pub fn settings_words_updates() -> &'static str {
+    match locale() {
+        Locale::En => "version release upgrade install",
+        Locale::De => "version neu aktualisieren installieren",
+        Locale::Fr => "version nouvelle mettre à jour installer",
+        Locale::Pt => "versão nova atualizar instalar",
     }
 }
 pub fn store_addresses_load_failed() -> &'static str {

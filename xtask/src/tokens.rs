@@ -6,7 +6,8 @@ use crate::css::{self, Rule, split_top};
 
 pub const TOKENS_CSS: &str = "packages/core/src/styles/tokens.css";
 pub const SHAPES_CSS: &str = "packages/core/src/styles/shapes.css";
-pub const LAYOUT_CSS: &str = "apps/mail/src/routes/layout.css";
+pub const TYPE_CSS: &str = "packages/core/src/styles/type.css";
+pub const FONTS_CSS: &str = "packages/core/src/styles/fonts.css";
 
 const ROOT: &str = ":root";
 const DARK: &str = "[data-theme='dark']";
@@ -15,7 +16,8 @@ pub struct Sources {
     pub tag: String,
     pub tokens: String,
     pub shapes: String,
-    pub layout: String,
+    pub type_scale: String,
+    pub fonts: String,
 }
 
 #[derive(Default, Clone)]
@@ -95,6 +97,25 @@ fn px(value: &str) -> Result<f64, String> {
     v.strip_suffix("px")
         .and_then(|n| n.parse().ok())
         .ok_or_else(|| format!("expected px, got {value}"))
+}
+
+fn length(value: &str) -> Result<f64, String> {
+    let Some(inner) = color::function(value.trim(), "calc") else {
+        return px(value);
+    };
+    let bad = || format!("unsupported calc: {value}");
+    let mut parts = split_top(inner, ' ').into_iter().filter(|p| !p.is_empty());
+    let first = parts.next().ok_or_else(bad)?;
+    let mut total = px(first)?;
+    while let Some(op) = parts.next() {
+        let factor = number(parts.next().ok_or_else(bad)?)?;
+        match op {
+            "*" => total *= factor,
+            "/" => total /= factor,
+            _ => return Err(bad()),
+        }
+    }
+    Ok(total)
 }
 
 fn em(value: &str) -> Result<f64, String> {
@@ -273,15 +294,16 @@ fn first_family(value: &str) -> String {
 pub fn generate(src: &Sources) -> Result<String, String> {
     let tokens = css::parse(&src.tokens);
     let shapes = css::parse(&src.shapes);
-    let layout = css::parse(&src.layout);
+    let type_scale = css::parse(&src.type_scale);
+    let fonts = css::parse(&src.fonts);
 
     let color_vars = root_vars(&tokens, ROOT);
     let dark_overrides = root_vars(&tokens, DARK);
     let shape_vars = root_vars(&shapes, ROOT);
-    let layout_vars = root_vars(&layout, ROOT);
+    let type_vars = root_vars(&type_scale, ROOT);
 
     let mut light = Vars::default();
-    for vars in [&color_vars, &shape_vars, &layout_vars] {
+    for vars in [&color_vars, &shape_vars, &type_vars] {
         for name in &vars.order {
             light.set(name, &vars.values[name]);
         }
@@ -301,8 +323,8 @@ pub fn generate(src: &Sources) -> Result<String, String> {
     emit_colors(&mut out, &color_vars, &light, &dark)?;
     emit_shadows(&mut out, &color_vars, &light, &dark)?;
     emit_shapes(&mut out, &shape_vars, &light)?;
-    let families = emit_type(&mut out, &layout_vars, &light, &font_faces(&layout)?)?;
-    emit_text_styles(&mut out, &layout, &light, &color_vars, &families)?;
+    let families = emit_type(&mut out, &type_vars, &light, &font_faces(&fonts)?)?;
+    emit_text_styles(&mut out, &type_scale, &light, &color_vars, &families)?;
     Ok(out)
 }
 
@@ -477,35 +499,24 @@ fn emit_shadows(
 
 fn emit_shapes(out: &mut String, shape_vars: &Vars, vars: &Vars) -> Result<(), String> {
     let mut radii = Vec::new();
-    let mut tied = BTreeMap::new();
     let mut controls = Vec::new();
     let mut layers = Vec::new();
+    let mut lengths = Vec::new();
     for name in &shape_vars.order {
         let value = vars.resolve(&shape_vars.values[name])?;
         let short = name.trim_start_matches("--");
-        if name == "--radius" {
+        if matches!(short, "radius" | "corner-control" | "focus-outline") {
             continue;
         }
-        if let Some(h) = short.strip_prefix("radius-h") {
-            tied.insert(h.to_string(), px(&value)?);
-        } else if let Some(r) = short.strip_prefix("radius-") {
-            if value.ends_with('%') {
-                writeln!(
-                    out,
-                    "pub const RADIUS_{}_FRACTION: f32 = {};",
-                    upper(r),
-                    float(percent(&value)?)
-                )
-                .unwrap();
-            } else {
-                radii.push((r.to_string(), px(&value)?));
-            }
+        if let Some(r) = short.strip_prefix("radius-") {
+            radii.push((r.to_string(), length(&value)?));
         } else if let Some(c) = short.strip_prefix("control-h-") {
             controls.push((c.to_string(), px(&value)?));
         } else if let Some(z) = short.strip_prefix("z-") {
             layers.push((z.to_string(), number(&value)?));
         } else {
-            return Err(format!("unknown shape token {name}"));
+            let v = length(&value).map_err(|_| format!("unknown shape token {name}"))?;
+            lengths.push((short.to_string(), v));
         }
     }
 
@@ -523,30 +534,25 @@ fn emit_shapes(out: &mut String, shape_vars: &Vars, vars: &Vars) -> Result<(), S
         writeln!(out, "({}, RADIUS_{}),", quote(name), upper(name)).unwrap();
     }
     writeln!(out, "];").unwrap();
+    for (name, v) in &lengths {
+        writeln!(out, "pub const {}: f32 = {};", upper(name), float(*v)).unwrap();
+    }
 
     writeln!(out, "#[derive(Clone, Copy, Debug, PartialEq)]").unwrap();
     writeln!(
         out,
-        "pub struct ControlHeight {{ pub name: &'static str, pub height: f32, pub radius: f32 }}"
+        "pub struct ControlHeight {{ pub name: &'static str, pub height: f32 }}"
     )
     .unwrap();
     for (name, h) in &controls {
-        let key = format!("{h}");
-        let radius = tied
-            .remove(&key)
-            .ok_or_else(|| format!("control height {h} has no tied radius"))?;
         writeln!(
             out,
-            "pub const CONTROL_{}: ControlHeight = ControlHeight {{ name: {}, height: {}, radius: {} }};",
+            "pub const CONTROL_{}: ControlHeight = ControlHeight {{ name: {}, height: {} }};",
             upper(name),
             quote(name),
-            float(*h),
-            float(radius)
+            float(*h)
         )
         .unwrap();
-    }
-    if let Some(h) = tied.keys().next() {
-        return Err(format!("radius-h{h} has no control height"));
     }
     writeln!(
         out,
@@ -577,7 +583,7 @@ fn emit_shapes(out: &mut String, shape_vars: &Vars, vars: &Vars) -> Result<(), S
 
 fn emit_type(
     out: &mut String,
-    layout_vars: &Vars,
+    type_vars: &Vars,
     vars: &Vars,
     faces: &[FontFace],
 ) -> Result<BTreeMap<String, String>, String> {
@@ -593,9 +599,9 @@ fn emit_type(
     writeln!(out, "#[derive(Clone, Copy, Debug, PartialEq)]").unwrap();
     writeln!(out, "pub struct Family {{ pub name: &'static str, pub size_adjust: f32, pub min_weight: f32, pub max_weight: f32 }}").unwrap();
 
-    for name in &layout_vars.order {
+    for name in &type_vars.order {
         let short = name.trim_start_matches("--");
-        let value = vars.resolve(&layout_vars.values[name])?;
+        let value = vars.resolve(&type_vars.values[name])?;
         if let Some(f) = short.strip_prefix("font-") {
             let family = first_family(&value);
             let face = faces
@@ -627,12 +633,12 @@ fn emit_type(
             spacing.push((s.to_string(), px(&value)?));
         } else if short.starts_with("ease") {
             curves.push((short.to_string(), bezier(&value)?));
-        } else if short.starts_with("dur") {
+        } else if short.starts_with("dur") || short == "wait" {
             durations.push((short.to_string(), ms(&value)?));
         } else if short == "hairline" || short == "rule" {
             continue;
         } else {
-            return Err(format!("unknown layout token {name}"));
+            return Err(format!("unknown type token {name}"));
         }
     }
 
@@ -728,20 +734,20 @@ fn emit_type(
 
 fn emit_text_styles(
     out: &mut String,
-    layout: &[Rule],
+    type_scale: &[Rule],
     vars: &Vars,
     color_vars: &Vars,
     families: &BTreeMap<String, String>,
 ) -> Result<(), String> {
     writeln!(out, "#[derive(Clone, Copy, Debug, PartialEq)]").unwrap();
-    writeln!(out, "pub struct TextStyleToken {{ pub name: &'static str, pub family: Family, pub weight: f32, pub size: f32, pub line_height: f32, pub tracking: f32, pub color: ColorToken, pub uppercase: bool }}").unwrap();
+    writeln!(out, "pub struct TextStyleToken {{ pub name: &'static str, pub family: Family, pub weight: f32, pub size: f32, pub line_height: f32, pub tracking: f32, pub color: ColorToken, pub uppercase: bool, pub italic: bool }}").unwrap();
 
     let var_name = |value: &str| -> Option<String> {
         color::function(value.trim(), "var").map(|n| n.trim().to_string())
     };
 
     let mut names = Vec::new();
-    for rule in layout.iter().filter(|r| r.selector.starts_with(".t-")) {
+    for rule in type_scale.iter().filter(|r| r.selector.starts_with(".t-")) {
         let name = rule.selector.trim_start_matches('.');
         if name.contains([' ', ':', ',']) {
             return Err(format!("unexpected text style selector {}", rule.selector));
@@ -753,6 +759,7 @@ fn emit_text_styles(
         let mut tracking = 0.0;
         let mut color = None;
         let mut uppercase = false;
+        let mut italic = false;
         for (prop, value) in &rule.decls {
             match prop.as_str() {
                 "font-family" => {
@@ -778,6 +785,7 @@ fn emit_text_styles(
                     color = Some(pascal(&var));
                 }
                 "text-transform" if value == "uppercase" => uppercase = true,
+                "font-style" if value == "italic" => italic = true,
                 "font-feature-settings" if value == "normal" => {}
                 _ => return Err(format!("{name}: unsupported {prop}: {value}")),
             }
@@ -786,7 +794,7 @@ fn emit_text_styles(
         let constant = format!("T_{}", upper(name.trim_start_matches("t-")));
         writeln!(
             out,
-            "pub const {constant}: TextStyleToken = TextStyleToken {{ name: {}, family: {}, weight: {}, size: {}, line_height: {}, tracking: {}, color: ColorToken::{}, uppercase: {} }};",
+            "pub const {constant}: TextStyleToken = TextStyleToken {{ name: {}, family: {}, weight: {}, size: {}, line_height: {}, tracking: {}, color: ColorToken::{}, uppercase: {}, italic: {} }};",
             quote(name),
             family.ok_or_else(|| missing("font-family"))?,
             float(weight.ok_or_else(|| missing("font-weight"))?),
@@ -794,7 +802,8 @@ fn emit_text_styles(
             float(line_height.ok_or_else(|| missing("line-height"))?),
             float(tracking),
             color.ok_or_else(|| missing("color"))?,
-            uppercase
+            uppercase,
+            italic
         )
         .unwrap();
         names.push(constant);
@@ -816,24 +825,27 @@ fn emit_text_styles(
 mod tests {
     use super::*;
 
-    fn sources(tokens: &str, shapes: &str, layout: &str) -> Sources {
+    fn sources(tokens: &str, shapes: &str, type_scale: &str) -> Sources {
         Sources {
             tag: "v0".into(),
             tokens: tokens.into(),
             shapes: shapes.into(),
-            layout: layout.into(),
+            type_scale: type_scale.into(),
+            fonts: FONTS.into(),
         }
     }
 
-    const LAYOUT: &str = "@font-face{font-family:\"Sans\";font-weight:100 900;size-adjust:106%;src:url(a)}\n:root { --font-sans: \"Sans\", system-ui; --w-regular: 400; --text-xs: 12px; --lh-xs: 16px; --track-caps: 0.1em; --space-1: 4px; --ease: cubic-bezier(0.2, 0.6, 0.2, 1); --dur: 200ms; }\n@layer components { .t-eyebrow { font-family: var(--font-sans); font-weight: var(--w-regular); font-size: var(--text-xs); line-height: var(--lh-xs); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--brass-600); } }";
-    const SHAPES: &str = ":root { --radius-xs: 4px; --radius-check: var(--radius-xs); --radius-avatar: 22%; --radius: var(--radius-xs); --control-h-xs: 24px; --radius-h24: 5px; --z-dialog: 1100; }";
+    const FONTS: &str =
+        "@font-face{font-family:\"Sans\";font-weight:100 900;size-adjust:106%;src:url(a)}";
+    const TYPE: &str = ":root { --font-sans: \"Sans\", system-ui; --w-regular: 400; --text-xs: 12px; --lh-xs: 16px; --track-caps: 0.1em; --space-1: 4px; --ease: cubic-bezier(0.2, 0.6, 0.2, 1); --dur: 200ms; }\n@layer components { .t-eyebrow { font-family: var(--font-sans); font-weight: var(--w-regular); font-size: var(--text-xs); line-height: var(--lh-xs); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--brass-600); } }";
+    const SHAPES: &str = ":root { --radius-xs: 4px; --radius-check: var(--radius-xs); --radius: var(--radius-xs); --radius-tray: calc(var(--radius-xs) * 13 / 4); --corner-control: round; --label-h: 22px; --control-h-xs: 24px; --z-dialog: 1100; }";
 
     #[test]
     fn dark_resolves_references_against_dark_values() {
         let out = generate(&sources(
             ":root { --brass-100: #F9E7CB; --brass-700: #5D4104; --brass-600: #765407; --on: var(--brass-100); }\n[data-theme='dark'] { --brass-100: #392B14; --on: var(--brass-700); }",
             SHAPES,
-            LAYOUT,
+            TYPE,
         ))
         .unwrap();
         assert!(out.contains("pub const LIGHT: Palette = Palette {\nbrass_100: 0xF9E7CBFF,\nbrass_700: 0x5D4104FF,\nbrass_600: 0x765407FF,\non: 0xF9E7CBFF,"));
@@ -845,18 +857,21 @@ mod tests {
         let out = generate(&sources(
             ":root { --brass-600: #765407; --shadow-xs: 0 1px 1px rgba(16, 18, 20, 0.04); }",
             SHAPES,
-            LAYOUT,
+            TYPE,
         ))
         .unwrap();
         assert!(out.contains("pub const RADIUS_CHECK: f32 = 4.0;"));
-        assert!(out.contains("pub const RADIUS_AVATAR_FRACTION: f32 = 0.22;"));
-        assert!(out.contains("pub const CONTROL_XS: ControlHeight = ControlHeight { name: \"xs\", height: 24.0, radius: 5.0 };"));
+        assert!(out.contains("pub const RADIUS_TRAY: f32 = 13.0;"));
+        assert!(out.contains(
+            "pub const CONTROL_XS: ControlHeight = ControlHeight { name: \"xs\", height: 24.0 };"
+        ));
+        assert!(out.contains("pub const LABEL_H: f32 = 22.0;"));
         assert!(out.contains("pub const Z_DIALOG: u32 = 1100;"));
         assert!(out.contains("pub const FONT_SANS: Family = Family { name: \"Sans\", size_adjust: 1.06, min_weight: 100.0, max_weight: 900.0 };"));
         assert!(out.contains("pub const TEXT_XS: TypeSize = TypeSize { name: \"text-xs\", size: 12.0, line_height: 16.0 };"));
         assert!(out.contains("pub const EASE: [f32; 4] = [0.2, 0.6, 0.2, 1.0];"));
         assert!(out.contains("pub const DUR: Duration = Duration::from_millis(200);"));
-        assert!(out.contains("pub const T_EYEBROW: TextStyleToken = TextStyleToken { name: \"t-eyebrow\", family: FONT_SANS, weight: 400.0, size: 12.0, line_height: 16.0, tracking: 0.1, color: ColorToken::Brass600, uppercase: true };"));
+        assert!(out.contains("pub const T_EYEBROW: TextStyleToken = TextStyleToken { name: \"t-eyebrow\", family: FONT_SANS, weight: 400.0, size: 12.0, line_height: 16.0, tracking: 0.1, color: ColorToken::Brass600, uppercase: true, italic: false };"));
         assert!(out.contains("xs: &[ShadowLayer { x: 0.0, y: 1.0, blur: 1.0, spread: 0.0, color: 0x1012140A, inset: false },],"));
     }
 
@@ -868,11 +883,11 @@ mod tests {
             ":root { --mystery: 3px; }",
         ))
         .unwrap_err();
-        assert_eq!(err, "unknown layout token --mystery");
+        assert_eq!(err, "unknown type token --mystery");
         let err = generate(&sources(
             ":root { --a: #fff; }\n[data-theme='dark'] { --b: #000; }",
             SHAPES,
-            LAYOUT,
+            TYPE,
         ))
         .unwrap_err();
         assert_eq!(err, "--b is set for dark only");
