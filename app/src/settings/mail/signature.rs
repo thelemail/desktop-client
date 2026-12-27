@@ -733,9 +733,11 @@ impl Render for SignatureEditor {
                     .child(div().flex_1().min_h_0().child(self.editor.clone()))
                     .when(!locked, |el| {
                         el.child(
-                            EditorToolbar::new("signature-toolbar", self.editor.clone())
-                                .inline_only()
-                                .extra(image_button),
+                            div().flex_none().px(px(12.0)).child(
+                                EditorToolbar::new("signature-toolbar", self.editor.clone())
+                                    .inline_only()
+                                    .extra(image_button),
+                            ),
                         )
                     })
                     .into_any_element(),

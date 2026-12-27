@@ -195,11 +195,9 @@ impl RenderOnce for EditorToolbar {
             .flex_none()
             .items_center()
             .gap(px(1.))
-            .px(px(13.))
             .py(px(6.))
             .border_t_1()
             .border_color(tokens.color(ColorToken::Border))
-            .bg(tokens.color(ColorToken::BgRaised))
             .child(self.button(
                 &roving,
                 "bold",

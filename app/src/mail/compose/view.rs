@@ -1150,15 +1150,7 @@ impl Compose {
                     .when(self.sending, |el| el.child(SendingVeil::new().theme(theme)))
                     .child(drop_overlay(DROP_GROUP, m::mail_compose_drop(), theme)),
             )
-            .child(
-                div()
-                    .flex_none()
-                    .px(px(8.0))
-                    .py(px(4.0))
-                    .border_t_1()
-                    .border_color(c(ColorToken::BorderSoft))
-                    .child(toolbar),
-            )
+            .child(div().flex_none().px(px(ROW_PAD)).py(px(4.0)).child(toolbar))
             .when_some(warning, |el, text| {
                 el.child(banner(theme, ColorToken::Warning700, text))
             })
@@ -1738,15 +1730,7 @@ impl Compose {
             .child(header)
             .children(failed_load)
             .child(middle)
-            .child(
-                div()
-                    .flex_none()
-                    .px(px(8.0))
-                    .py(px(4.0))
-                    .border_t_1()
-                    .border_color(c(ColorToken::BorderSoft))
-                    .child(toolbar),
-            )
+            .child(div().flex_none().px(px(ROW_PAD)).py(px(4.0)).child(toolbar))
             .when_some(warning, |el, text| {
                 el.child(banner(theme, ColorToken::Warning700, text))
             })

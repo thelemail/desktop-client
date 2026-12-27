@@ -26,7 +26,7 @@ use thelemail_ui::overlay::{Align, Layer, Place, Placement, anchored_passive, bo
 use thelemail_ui::progress::ProgressBar;
 use thelemail_ui::state::Latest;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL, ShadowToken};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, ShadowToken};
 
 use super::logic::{self, Choice, Pools};
 use crate::services::Services;
@@ -38,6 +38,7 @@ const ROW_ICON: f32 = 14.0;
 const PROGRESS_BUSY: Duration = Duration::from_secs(1);
 const PROGRESS_IDLE: Duration = Duration::from_secs(5);
 const PROGRESS_LINE: f32 = 2.0;
+const PROGRESS_INSET: f32 = 10.0;
 
 pub enum SearchEvent {
     Commit(String),
@@ -747,14 +748,12 @@ impl Render for SearchBox {
                 div()
                     .id("mail-search-progress-track")
                     .absolute()
-                    .inset_0()
-                    .rounded(px(RADIUS_CONTROL))
-                    .overflow_hidden()
+                    .bottom_0()
+                    .left(px(PROGRESS_INSET))
+                    .right(px(PROGRESS_INSET))
+                    .h(px(PROGRESS_LINE))
                     .child(
                         div()
-                            .absolute()
-                            .left_0()
-                            .bottom_0()
                             .h(px(PROGRESS_LINE))
                             .w(gpui_kit::relative(p.fraction))
                             .bg(theme.color(color)),
