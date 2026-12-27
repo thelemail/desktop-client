@@ -3,8 +3,9 @@ use thelemail_i18n::m;
 use thelemail_ui::auth::{AuthStep, StepWidth};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::ActiveTokens;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body, listing};
@@ -102,8 +103,7 @@ impl Render for Export {
             .size(px(15.0))
             .rounded_full()
             .bg(theme.color(ColorToken::Pine100))
-            .font_family(FONT_MONO.name)
-            .text_size(px(10.0 * FONT_MONO.size_adjust))
+            .figures(10.0)
             .text_color(theme.color(ColorToken::Pine700))
             .child("2")
             .into_any_element();

@@ -17,8 +17,9 @@ use thelemail_ui::button::{Button, Size};
 use thelemail_ui::face::FaceHoverExt as _;
 use thelemail_ui::field::{FieldSize, TextField};
 use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
 use thelemail_ui::zoom::px;
 
 use super::{Reader, actions};
@@ -191,8 +192,7 @@ pub fn content(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> A
             )
             .child(
                 div()
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(11.5 * FONT_MONO.size_adjust))
+                    .figures(11.5)
                     .text_color(c(ColorToken::FgMuted))
                     .child(hint),
             )

@@ -22,8 +22,9 @@ use thelemail_ui::load_state::LoadState;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::state::Resource;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::codes::leave_confirm;
@@ -122,8 +123,7 @@ pub fn card(
                             .gap(px(2.0))
                             .child(
                                 div()
-                                    .font_family(FONT_MONO.name)
-                                    .text_size(px(10.5 * FONT_MONO.size_adjust))
+                                    .figures(10.5)
                                     .text_color(theme.color(ColorToken::Warning700))
                                     .child(Text::new(
                                         "recommended".into(),
@@ -646,8 +646,7 @@ impl RecoveryCeremony {
                         div()
                             .w(px(84.0))
                             .flex_none()
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(12.0 * FONT_MONO.size_adjust))
+                            .figures(12.0)
                             .text_color(theme.color(ColorToken::FgMuted))
                             .child(label.clone()),
                     )

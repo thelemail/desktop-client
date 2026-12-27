@@ -12,9 +12,9 @@ use thelemail_ui::load_state::indicator;
 use thelemail_ui::skeleton::ListSkeleton;
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::state::INDICATOR_MIN;
-use thelemail_ui::text::tabular;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use thelemail_ui::zoom::px;
 
 const MIN_HEIGHT: f32 = 54.0;
@@ -31,9 +31,7 @@ pub(super) fn header(
     let count = count.filter(|n| *n > 0).map(|n| {
         div()
             .flex_none()
-            .font_family(FONT_MONO.name)
-            .font_features(tabular())
-            .text_size(px(12.0 * FONT_MONO.size_adjust))
+            .figures(12.0)
             .font_weight(FontWeight(500.0))
             .text_color(c(ColorToken::FgMuted))
             .child(Text::new("count".into(), n.to_string().into()))

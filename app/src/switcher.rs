@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use thelemail_ui::face::{Face, FaceExt as _, FaceHoverExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::base::{Align, Placement};
@@ -19,7 +20,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{DropdownMenu, MenuEntry, MenuItem};
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::theme::{ActiveTokens, Theme, ThemeChoice};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL_COMPACT};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL_COMPACT};
 
 use crate::bridge::{Hub, HubEvent};
 use crate::gate::gate;
@@ -227,7 +228,7 @@ fn state_color(readiness: Readiness) -> ColorToken {
     match readiness {
         Readiness::Locked | Readiness::Expired => ColorToken::Warning700,
         Readiness::Unavailable => ColorToken::Danger700,
-        Readiness::Syncing => ColorToken::FgFaint,
+        Readiness::Syncing => ColorToken::FgMuted,
         Readiness::Ready => ColorToken::FgMuted,
     }
 }
@@ -511,8 +512,7 @@ fn account_body(
         .flex()
         .flex_wrap()
         .when(named, |el| {
-            el.font_family(FONT_MONO.name)
-                .text_size(px(11.5 * FONT_MONO.size_adjust))
+            el.code(11.5)
                 .line_height(px(11.5 * 1.35))
                 .text_color(theme.color(ColorToken::FgMuted))
         })
@@ -685,8 +685,7 @@ impl Render for AccountSwitcher {
                             .child(
                                 div()
                                     .truncate()
-                                    .font_family(FONT_MONO.name)
-                                    .text_size(px(10.5 * FONT_MONO.size_adjust))
+                                    .code(10.5)
                                     .text_color(theme.color(ColorToken::FgMuted))
                                     .child(email),
                             ),

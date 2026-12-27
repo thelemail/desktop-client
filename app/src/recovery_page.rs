@@ -1,5 +1,6 @@
 use std::time::Instant;
 use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -18,7 +19,7 @@ use thelemail_ui::feedback::{Fine, Status, Tone};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::state::{Delayed, Latest};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use zeroize::Zeroizing;
 
 use crate::account_head::blocked_message;
@@ -388,8 +389,7 @@ impl RecoveryPage {
             .mx(px(2.0))
             .mt(px(2.0))
             .mb(px(10.0))
-            .font_family(FONT_MONO.name)
-            .text_size(px(META_FONT * FONT_MONO.size_adjust))
+            .code(META_FONT)
             .text_color(theme.color(ColorToken::FgMuted))
             .child(Text::new(
                 "email".into(),

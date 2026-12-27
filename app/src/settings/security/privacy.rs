@@ -1,5 +1,5 @@
 use std::sync::Arc;
-use thelemail_ui::zoom::px;
+use thelemail_ui::text::TextTokens as _;
 
 use gpui_kit::{App, IntoElement, ParentElement, Styled, Text, div};
 use thelemail_core::account::draft::{Draft, Edit, Server};
@@ -8,7 +8,7 @@ use thelemail_ui::choice::Switch;
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 
 use crate::services::Services;
 
@@ -34,8 +34,7 @@ pub fn card(draft: &Arc<Draft>, theme: Theme) -> impl IntoElement {
                 .description(m::settings_security_remote_images_desc())
                 .control(
                     div()
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(11.0 * FONT_MONO.size_adjust))
+                        .figures(11.0)
                         .text_color(theme.color(ColorToken::Success700))
                         .child(Text::new(
                             "always-proxied".into(),

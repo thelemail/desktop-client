@@ -1,3 +1,4 @@
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
@@ -6,7 +7,7 @@ use gpui_kit::{
 };
 
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 const ROW_FONT: f32 = 13.0;
 const SWITCH_FONT: f32 = 14.0;
@@ -103,8 +104,7 @@ impl RenderOnce for AddressRow {
                 div()
                     .flex_1()
                     .min_w_0()
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(ADDRESS_FONT * FONT_MONO.size_adjust))
+                    .code(ADDRESS_FONT)
                     .text_color(theme.color(ColorToken::FgStrong))
                     .child(Text::new("address".into(), self.address)),
             )

@@ -14,8 +14,9 @@ use thelemail_ui::feedback::{Status, Tone};
 use thelemail_ui::field::{FieldLabel, TextArea, TextField};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use crate::services::Services;
@@ -228,8 +229,7 @@ fn mono_block(text: String, theme: Theme) -> impl IntoElement {
         .px(px(12.0))
         .py(px(8.0))
         .face(Face::new(theme.color(ColorToken::BgSunken)).edge(theme.color(ColorToken::Border)))
-        .font_family(FONT_MONO.name)
-        .text_size(px(12.0 * FONT_MONO.size_adjust))
+        .code(12.0)
         .text_color(theme.color(ColorToken::Fg))
         .child(Text::new("fingerprint".into(), text.into()))
 }
@@ -280,8 +280,7 @@ impl ImportKey {
                     .flex()
                     .flex_col()
                     .gap(px(4.0))
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(12.0 * FONT_MONO.size_adjust))
+                    .code(12.0)
                     .children(review.user_ids.iter().enumerate().map(|(i, uid)| {
                         Text::new(
                             ElementId::Name(format!("user-id-{i}").into()),

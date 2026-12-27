@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 use thelemail_ui::face::{Face, FaceHoverExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -27,7 +28,7 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::progress::ProgressBar;
 use thelemail_ui::theme::{ActiveTokens as _, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL_COMPACT};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL_COMPACT};
 use tokio_util::sync::CancellationToken;
 
 use crate::mail::reader::attachments::{kind_icon, size_text};
@@ -612,10 +613,8 @@ fn sans(size: f32) -> gpui_kit::Div {
         .text_size(px(size * FONT_SANS.size_adjust))
 }
 
-fn mono(size: f32) -> gpui_kit::Div {
-    div()
-        .font_family(FONT_MONO.name)
-        .text_size(px(size * FONT_MONO.size_adjust))
+fn figures(size: f32) -> gpui_kit::Div {
+    div().figures(size)
 }
 
 fn card(item: &Item, this: &WeakEntity<Attachments>, theme: Theme) -> AnyElement {
@@ -669,7 +668,7 @@ fn card(item: &Item, this: &WeakEntity<Attachments>, theme: Theme) -> AnyElement
             div()
                 .flex()
                 .child(
-                    mono(12.0)
+                    figures(12.0)
                         .text_color(c(ColorToken::FgMuted))
                         .child(size_text(item.size)),
                 )

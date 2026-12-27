@@ -1,4 +1,5 @@
 use crate::face::{Face, FaceExt as _};
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::rc::Rc;
 use std::time::Duration;
@@ -15,7 +16,7 @@ use crate::feedback::{Link, Status, Tone};
 use crate::icons::{IconName, glyph};
 use crate::motion::travel;
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO};
+use crate::tokens::ColorToken;
 
 pub const SLOW_AFTER: Duration = Duration::from_secs(10);
 const HOST_H: f32 = 30.0;
@@ -116,8 +117,7 @@ fn host(label: SharedString, secure: bool, theme: Theme) -> impl IntoElement {
         .h(px(HOST_H))
         .px(px(HOST_PAD))
         .face(Face::new(bg).edge(border))
-        .font_family(FONT_MONO.name)
-        .text_size(px(HOST_FONT * FONT_MONO.size_adjust))
+        .code(HOST_FONT)
         .text_color(ink)
         .whitespace_nowrap()
         .overflow_hidden()

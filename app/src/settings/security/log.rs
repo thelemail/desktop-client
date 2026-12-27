@@ -10,8 +10,9 @@ use thelemail_ui::button::{Button, Size};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::sessions::{client_name_of, now_millis};
@@ -193,8 +194,7 @@ impl Log {
             .description(client_name_of(&event.client))
             .control(
                 div()
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(11.5 * FONT_MONO.size_adjust))
+                    .figures(11.5)
                     .text_color(theme.color(ColorToken::FgMuted))
                     .child(Text::new("when".into(), self.when(event, cx).into())),
             )

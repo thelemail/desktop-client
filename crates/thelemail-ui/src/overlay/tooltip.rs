@@ -1,4 +1,5 @@
 use crate::face::{Face, FaceExt as _};
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -15,7 +16,7 @@ use super::anchor::{self, Place};
 use super::layer::{self, Layer};
 use crate::motion::{Moving as _, TOOLTIP};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 pub const TOOLTIP_DELAY: Duration = Duration::from_millis(350);
 pub const TOOLTIP_SKIP: Duration = Duration::from_millis(300);
@@ -191,8 +192,7 @@ impl Render for Tips {
                     .px(px(4.0))
                     .py(px(2.0))
                     .face(Face::new(gpui_kit::transparent_black()).edge(fg.alpha(KBD_BORDER)))
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(11.0 * FONT_MONO.size_adjust))
+                    .code(11.0)
                     .line_height(relative(1.0))
                     .child(keys)
             }));

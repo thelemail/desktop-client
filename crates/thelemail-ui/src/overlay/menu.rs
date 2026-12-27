@@ -1,6 +1,7 @@
 mod nav;
 
 use crate::face::{Face, FaceExt as _};
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -27,7 +28,7 @@ use crate::choice::roving::{Nav, step};
 use crate::icons::{IconName, glyph};
 use crate::motion::{MENU, Moving as _};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, ShadowToken};
+use crate::tokens::{ColorToken, FONT_SANS, ShadowToken};
 
 const MIN_WIDTH: f32 = 200.0;
 const PAD: f32 = 4.0;
@@ -597,8 +598,7 @@ fn item_row(
                     .ml_auto()
                     .pl(px(16.0))
                     .text_color(theme.color(ColorToken::FgMuted))
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(11.0 * FONT_MONO.size_adjust))
+                    .code(11.0)
                     .font_weight(FontWeight::MEDIUM)
                     .line_height(relative(1.0))
                     .child(keys),

@@ -3,6 +3,7 @@ use gpui_kit::{
     AnyElement, App, ElementId, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement,
     Role, SharedString, StatefulInteractiveElement, Styled, WeakEntity, Window, div, relative,
 };
+use std::time::Duration;
 use thelemail_core::mailbox::present::{
     self, AliasMember, Caps, LabelEntry, QuickAction, quick_actions,
 };
@@ -19,9 +20,11 @@ use thelemail_ui::mail_chip::{CountPill, LabelChip, LocationChip, MoreChip, coll
 use thelemail_ui::motion::{
     BASE, EASE, EASE_OUT, FAST, Look, Moving as _, Spec, animate, ease_color,
 };
-use thelemail_ui::text::{marked, tabular};
+use thelemail_ui::text::TextTokens as _;
+use thelemail_ui::text::marked;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, ShadowToken};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, ShadowToken};
+use thelemail_ui::unread_dot::UnreadDot;
 use thelemail_ui::zoom::px;
 
 use super::MessageList;
@@ -32,6 +35,8 @@ use crate::mail::folders;
 const PAD_TOP: f32 = 9.0;
 const PAD_LEFT: f32 = 13.0;
 const PAD_RIGHT: f32 = 14.0;
+const INK: Duration = Duration::from_millis(160);
+const WEIGHT: Duration = Duration::from_millis(200);
 const LEAD: f32 = 22.0;
 const LEAD_GAP: f32 = 10.0;
 const CHECK_INSET: f32 = 2.0;
@@ -398,11 +403,8 @@ fn sans(size: f32) -> gpui_kit::Div {
         .text_size(px(size * FONT_SANS.size_adjust))
 }
 
-fn mono(size: f32) -> gpui_kit::Div {
-    div()
-        .font_family(FONT_MONO.name)
-        .font_features(tabular())
-        .text_size(px(size * FONT_MONO.size_adjust))
+fn figures(size: f32) -> gpui_kit::Div {
+    div().figures(size)
 }
 
 fn ellipsis(el: gpui_kit::Div) -> gpui_kit::Div {
@@ -463,27 +465,44 @@ pub fn render(
     }
 
     let strong = view.unread;
+    let ink = ease_color(
+        id("row-ink", key),
+        c(if strong {
+            ColorToken::FgStrong
+        } else {
+            ColorToken::Fg
+        }),
+        Spec::new(INK, EASE),
+        window,
+        cx,
+    );
+    let weight = animate(
+        id("row-weight", key),
+        if strong { 1.0 } else { 0.0 },
+        Spec::new(WEIGHT, EASE),
+        window,
+        cx,
+    )
+    .value;
+    let heavy = |read: f32, unread: f32| FontWeight(read + (unread - read) * weight);
     let from = ellipsis(sans(13.0))
         .flex_shrink(1.0)
         .line_height(relative(1.35))
-        .font_weight(FontWeight(if strong { 560.0 } else { 450.0 }))
-        .text_color(c(if strong {
-            ColorToken::FgStrong
-        } else {
-            ColorToken::FgMuted
-        }))
+        .font_weight(heavy(505.0, 705.0))
+        .text_color(ink)
         .child(view.sender.clone());
     let tick = |icon: IconName, color: ColorToken| Icon::hidden(icon).size(12.0).color(c(color));
-    let time = mono(11.0)
+    let time = figures(11.0)
         .flex_none()
         .ml_auto()
         .text_color(c(if view.wake.is_some() {
             ColorToken::Brass600
-        } else if strong {
-            ColorToken::FgMuted
         } else {
-            ColorToken::FgFaint
+            ColorToken::FgMuted
         }))
+        .flex()
+        .items_center()
+        .child(UnreadDot::new(id("row-dot", key), strong).theme(theme))
         .child(view.time.clone());
     let star = state.caps.star.then(|| {
         let list = list.clone();
@@ -541,7 +560,7 @@ pub fn render(
         })
         .when_some(view.attached.clone(), |el, (n, _)| {
             el.child(
-                mono(10.5)
+                figures(10.5)
                     .flex_none()
                     .flex()
                     .items_center()
@@ -594,12 +613,8 @@ pub fn render(
             ellipsis(sans(13.5))
                 .flex_shrink(1.0)
                 .line_height(relative(1.4))
-                .when(strong, |el| el.font_weight(FontWeight(550.0)))
-                .text_color(c(if strong {
-                    ColorToken::FgStrong
-                } else {
-                    ColorToken::Fg
-                }))
+                .font_weight(heavy(460.0, 670.0))
+                .text_color(ink)
                 .child(marked(view.subject.clone(), &view.subject_marks, &theme)),
         )
         .children(view.hits.clone().map(|hits| {

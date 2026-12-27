@@ -11,8 +11,9 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::{RadioGroup, RadioItem};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::overlay::{Toast, Toasts};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body};
@@ -215,7 +216,7 @@ impl Cancellation {
                     .into_any_element(),
             ]))
             .child(
-                body(12.0, ColorToken::FgFaint, theme)
+                body(12.0, ColorToken::FgMuted, theme)
                     .text_center()
                     .child(parts::rich("legal", &m::lc_cancel_survey_legal(), theme)),
             )
@@ -340,8 +341,7 @@ impl Cancellation {
                     div()
                         .flex_none()
                         .w(px(128.0))
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(12.5 * FONT_MONO.size_adjust))
+                        .figures(12.5)
                         .text_color(theme.color(ColorToken::Pine700))
                         .child(Text::new(
                             ElementId::Name(format!("{key}-date").into()),

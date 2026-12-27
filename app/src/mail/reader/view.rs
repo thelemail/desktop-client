@@ -2,6 +2,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 use thelemail_ui::face::{Face, FaceExt as _, FaceHoverExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::{px, unzoom};
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -35,10 +36,9 @@ use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::skeleton::{BodyPending, Skeleton};
 use thelemail_ui::state::INDICATOR_MIN;
 use thelemail_ui::strip::{Strip, StripTone};
-use thelemail_ui::text::tabular;
 use thelemail_ui::theme::Theme;
 use thelemail_ui::tokens::{
-    ColorToken, FONT_MONO, FONT_SANS, RADIUS_AVATAR, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT,
+    ColorToken, FONT_SANS, RADIUS_AVATAR, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT,
 };
 
 use super::phase::{self, Check, Conversation, Letter, Phase, Sender};
@@ -141,11 +141,12 @@ fn sans(size: f32) -> Div {
         .text_size(px(size * FONT_SANS.size_adjust))
 }
 
+fn figures(size: f32) -> Div {
+    div().figures(size)
+}
+
 fn mono(size: f32) -> Div {
-    div()
-        .font_family(FONT_MONO.name)
-        .font_features(tabular())
-        .text_size(px(size * FONT_MONO.size_adjust))
+    div().code(size)
 }
 
 fn ellipsis(el: Div) -> Div {
@@ -1114,7 +1115,7 @@ fn letterhead(
                 .items_end()
                 .gap(px(6.0))
                 .child(
-                    mono(11.5)
+                    figures(11.5)
                         .text_color(c(ColorToken::FgMuted))
                         .child(Text::new(eid("reader-letter-date", &row.id), date.into())),
                 )
@@ -1220,7 +1221,7 @@ fn fold_row(
         })
         .child(
             div().flex_none().w(px(40.0)).child(
-                mono(11.5)
+                figures(11.5)
                     .size(px(ROW_AVATAR))
                     .rounded(px(RADIUS_AVATAR))
                     .border_1()
@@ -1355,7 +1356,9 @@ fn collapsed(
                                             .color(c(ColorToken::FgFaint)),
                                     )
                                 })
-                                .child(mono(11.5).text_color(c(ColorToken::FgMuted)).child(time)),
+                                .child(
+                                    figures(11.5).text_color(c(ColorToken::FgMuted)).child(time),
+                                ),
                         ),
                 )
                 .child(
@@ -1496,7 +1499,7 @@ fn open_message(
                                     ))
                                 }),
                         )
-                        .child(mono(12.0).text_color(c(ColorToken::FgMuted)).child(date)),
+                        .child(figures(12.0).text_color(c(ColorToken::FgMuted)).child(date)),
                 )
                 .child(trust_chip(
                     reader,
@@ -1676,7 +1679,7 @@ fn body_slot(
                 .child(main)
                 .when(forwarded, |el| {
                     el.child(
-                        mono(10.5)
+                        figures(10.5)
                             .mt(px(14.0))
                             .py(px(3.0))
                             .flex()

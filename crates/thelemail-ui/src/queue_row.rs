@@ -1,3 +1,4 @@
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -11,9 +12,8 @@ use gpui_kit::{
 use crate::avatar::Avatar;
 use crate::icons::{Icon, IconName};
 use crate::motion::{EASE, FAST, Spec, ease_color};
-use crate::text::tabular;
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 const PAD_X: f32 = 16.0;
 const PAD_Y: f32 = 12.0;
@@ -63,7 +63,7 @@ impl QueueRow {
             to: SharedString::default(),
             to_muted: false,
             time: SharedString::default(),
-            time_tone: ColorToken::FgFaint,
+            time_tone: ColorToken::FgMuted,
             tag: SharedString::default(),
             tag_tone: ColorToken::Danger700,
             subject: SharedString::default(),
@@ -184,11 +184,7 @@ fn line(size: f32) -> gpui_kit::Div {
 }
 
 fn mono(size: f32) -> gpui_kit::Div {
-    div()
-        .flex_none()
-        .font_family(FONT_MONO.name)
-        .font_features(tabular())
-        .text_size(px(size * FONT_MONO.size_adjust))
+    div().flex_none().figures(size)
 }
 
 impl RenderOnce for QueueRow {

@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 use thelemail_ui::face::{Face, FaceExt as _, FaceHoverExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -19,7 +20,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Tip, Toast, Toasts, Tooltipped as _};
 use thelemail_ui::skeleton::Skeleton;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
 
 use super::{BodyState, Reader};
 use crate::secure;
@@ -416,10 +417,8 @@ fn sans(size: f32) -> gpui_kit::Div {
         .text_size(px(size * FONT_SANS.size_adjust))
 }
 
-fn mono(size: f32) -> gpui_kit::Div {
-    div()
-        .font_family(FONT_MONO.name)
-        .text_size(px(size * FONT_MONO.size_adjust))
+fn figures(size: f32) -> gpui_kit::Div {
+    div().figures(size)
 }
 
 pub fn list(
@@ -600,7 +599,7 @@ fn card(
                     .child(Text::new("error".into(), error_text(err).into())),
             )
             .child(
-                mono(11.0)
+                figures(11.0)
                     .text_color(c(ColorToken::FgMuted))
                     .child(Text::new("size".into(), size_text(row.item.size()).into())),
             ),
@@ -642,7 +641,7 @@ fn card(
                     ),
             )
             .child(
-                mono(11.0)
+                figures(11.0)
                     .text_color(c(ColorToken::FgMuted))
                     .child(Text::new("size".into(), size_text(row.item.size()).into())),
             ),

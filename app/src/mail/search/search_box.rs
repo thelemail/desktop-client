@@ -2,6 +2,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{Enter, Escape, InputEvent, InputState, MoveDown, MoveUp};
@@ -25,7 +26,7 @@ use thelemail_ui::overlay::{Align, Layer, Place, Placement, anchored_passive, bo
 use thelemail_ui::progress::ProgressBar;
 use thelemail_ui::state::Latest;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, ShadowToken};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL, ShadowToken};
 
 use super::logic::{self, Choice, Pools};
 use crate::services::Services;
@@ -600,8 +601,7 @@ impl SearchBox {
                                 .overflow_hidden()
                                 .text_ellipsis()
                                 .whitespace_nowrap()
-                                .font_family(FONT_MONO.name)
-                                .text_size(px(12.0 * FONT_MONO.size_adjust))
+                                .code(12.0)
                                 .text_color(theme.color(ColorToken::FgMuted))
                                 .child(address),
                         )

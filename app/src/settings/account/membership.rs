@@ -658,7 +658,7 @@ impl Account {
                 })
         };
         let note = |line: String| {
-            text(11.5, ColorToken::FgFaint, theme).child(Text::new("foot-note".into(), line.into()))
+            text(11.5, ColorToken::FgMuted, theme).child(Text::new("foot-note".into(), line.into()))
         };
         let mut foot: Vec<AnyElement> = Vec::new();
         if may_invite && room {

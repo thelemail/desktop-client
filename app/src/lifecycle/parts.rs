@@ -9,8 +9,9 @@ use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use thelemail_ui::zoom::px;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -192,9 +193,8 @@ pub fn summary(
 pub fn price(text: impl Into<SharedString>, theme: Theme) -> AnyElement {
     div()
         .flex_none()
-        .font_family(FONT_MONO.name)
+        .figures(13.0)
         .font_weight(FontWeight::MEDIUM)
-        .text_size(px(13.0 * FONT_MONO.size_adjust))
         .text_color(theme.color(ColorToken::FgStrong))
         .child(Text::new("price".into(), text.into()))
         .into_any_element()
@@ -290,7 +290,7 @@ pub fn lock_note(text: impl Into<SharedString>, theme: Theme) -> AnyElement {
 }
 
 pub fn legal(text: impl Into<SharedString>, theme: Theme) -> AnyElement {
-    body(12.0, ColorToken::FgFaint, theme)
+    body(12.0, ColorToken::FgMuted, theme)
         .text_center()
         .child(Text::new("legal".into(), text.into()))
         .into_any_element()

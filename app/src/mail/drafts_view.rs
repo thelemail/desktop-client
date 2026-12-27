@@ -155,7 +155,7 @@ impl DraftsView {
         } else {
             (
                 format_row_time(row.epoch_ms, now_ms, style),
-                ColorToken::FgFaint,
+                ColorToken::FgMuted,
             )
         };
         let trash = {

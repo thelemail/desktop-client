@@ -6,8 +6,9 @@ mod tofu;
 use gpui_kit::{Div, Hsla, Styled, div, transparent_black};
 use thelemail_core::trust::{CheckState, TrustTier};
 use thelemail_ui::icons::IconName;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use thelemail_ui::zoom::px;
 
 pub use dirfail::DirectoryFailDialog;
@@ -89,9 +90,7 @@ fn sans(size: f32) -> Div {
 }
 
 fn mono(size: f32) -> Div {
-    div()
-        .font_family(FONT_MONO.name)
-        .text_size(px(size * FONT_MONO.size_adjust))
+    div().code(size)
 }
 
 pub(super) struct Disclose {

@@ -11,8 +11,9 @@ use thelemail_ui::button::{Button, Variant};
 use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::field::FieldLabel;
 use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::keys::rotation_blocker;
@@ -169,8 +170,7 @@ fn fingerprint_field(label: &'static str, hex: &str, theme: Theme) -> impl IntoE
                     Face::new(theme.color(ColorToken::BgSunken))
                         .edge(theme.color(ColorToken::Border)),
                 )
-                .font_family(FONT_MONO.name)
-                .text_size(px(12.0 * FONT_MONO.size_adjust))
+                .code(12.0)
                 .text_color(theme.color(ColorToken::Fg))
                 .child(Text::new(
                     ElementId::Name(format!("fingerprint-{hex}").into()),

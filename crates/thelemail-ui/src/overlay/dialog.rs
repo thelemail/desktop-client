@@ -1,4 +1,5 @@
 use crate::icon_tile::IconTile;
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -20,7 +21,7 @@ use crate::icons::IconName;
 use crate::motion::{DIALOG, Look, Moving as _, OVERLAY, SHEET};
 use crate::scroll_area::ScrollArea;
 use crate::theme::{ActiveTokens, Appearance, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_PANEL};
+use crate::tokens::{ColorToken, FONT_SANS, RADIUS_PANEL};
 
 pub const NARROW: f32 = 560.0;
 const SIDE_GAP: f32 = 16.0;
@@ -294,8 +295,7 @@ impl Dialog {
                 el.child(
                     div()
                         .mb(px(-2.0))
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(10.5 * FONT_MONO.size_adjust))
+                        .figures(10.5)
                         .font_weight(FontWeight::SEMIBOLD)
                         .line_height(relative(1.2))
                         .text_color(self.tone.eyebrow(theme))

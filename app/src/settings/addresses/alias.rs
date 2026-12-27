@@ -578,7 +578,7 @@ impl AliasCeremony {
                 .px(px(12.0))
                 .py(px(10.0))
                 .face(Face::new(theme.color(ColorToken::BgSunken)))
-                .child(text(12.0, ColorToken::FgFaint, theme).child(Text::new(
+                .child(text(12.0, ColorToken::FgMuted, theme).child(Text::new(
                     "alias-preview-label".into(),
                     m::settings_ceremony_alias_preview().into(),
                 )))

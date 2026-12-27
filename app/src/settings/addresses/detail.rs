@@ -487,7 +487,7 @@ impl Detail {
             .items_center()
             .gap(px(10.0))
             .when(!row.used_by.is_empty(), |el| {
-                el.child(text(12.0, ColorToken::FgFaint, theme).child(Text::new(
+                el.child(text(12.0, ColorToken::FgMuted, theme).child(Text::new(
                     "address-used-people".into(),
                     m::settings_address_used_people(row.people.len() as u64).into(),
                 )))
@@ -539,7 +539,7 @@ impl Detail {
                                     )
                                     .when(you, |el| {
                                         el.child(
-                                            text(11.5, ColorToken::FgFaint, theme).child(
+                                            text(11.5, ColorToken::FgMuted, theme).child(
                                                 Text::new(
                                                     SharedString::from(format!(
                                                         "person-{}-you",
@@ -558,7 +558,7 @@ impl Detail {
                             ))),
                     )
                     .child(
-                        text(12.0, ColorToken::FgFaint, theme)
+                        text(12.0, ColorToken::FgMuted, theme)
                             .flex_none()
                             .child(Text::new(
                                 SharedString::from(format!("person-{}-role", p.account_id)).into(),

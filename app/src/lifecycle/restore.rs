@@ -15,8 +15,9 @@ use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Link, Note};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body};
@@ -502,8 +503,7 @@ fn tile_body(
         )
         .child(
             div()
-                .font_family(FONT_MONO.name)
-                .text_size(px(11.5 * FONT_MONO.size_adjust))
+                .figures(11.5)
                 .text_color(theme.color(ColorToken::FgMuted))
                 .child(Text::new(
                     "per".into(),
@@ -526,8 +526,7 @@ fn tile_body(
                     )
                     .child(
                         div()
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(12.0 * FONT_MONO.size_adjust))
+                            .figures(12.0)
                             .text_color(theme.color(ColorToken::Fg))
                             .child(Text::new(("row-value", i).into(), v.into())),
                     )

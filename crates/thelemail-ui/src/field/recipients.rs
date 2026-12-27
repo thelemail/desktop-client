@@ -1,4 +1,5 @@
 use crate::face::{Face, FaceExt as _};
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -23,7 +24,7 @@ use crate::motion::{MENU, Moving as _};
 use crate::overlay::Layer;
 use crate::overlay::anchor::{Place, anchored_passive, bounds_of};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, ShadowToken};
+use crate::tokens::{ColorToken, FONT_SANS, ShadowToken};
 
 const CHIP_AVATAR: f32 = 18.0;
 const ROW_AVATAR: f32 = 28.0;
@@ -513,8 +514,7 @@ impl RecipientInput {
                         )
                         .child(
                             div()
-                                .font_family(FONT_MONO.name)
-                                .text_size(px(12.0 * FONT_MONO.size_adjust))
+                                .code(12.0)
                                 .text_color(theme.color(ColorToken::FgMuted))
                                 .overflow_hidden()
                                 .text_ellipsis()

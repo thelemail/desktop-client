@@ -4,11 +4,23 @@ use std::sync::{Arc, LazyLock};
 use gpui_kit::{FontFeatures, FontWeight, SharedString, Styled};
 
 use crate::theme::Theme;
-use crate::tokens::{Family, TextStyleToken};
+use crate::tokens::{FONT_MONO, FONT_SANS, Family, TextStyleToken};
 
 pub trait TextTokens: Styled + Sized {
     fn family(self, family: &Family) -> Self {
         self.font_family(family.name)
+    }
+
+    fn figures(self, size: f32) -> Self {
+        self.family(&FONT_SANS)
+            .font_features(tabular())
+            .text_size(px(size * FONT_SANS.size_adjust))
+    }
+
+    fn code(self, size: f32) -> Self {
+        self.family(&FONT_MONO)
+            .font_features(tabular())
+            .text_size(px(size * FONT_MONO.size_adjust))
     }
 
     fn text_token(self, style: &TextStyleToken, theme: &Theme) -> Self {

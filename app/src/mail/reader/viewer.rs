@@ -1,6 +1,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -22,7 +23,7 @@ use thelemail_ui::overlay::Lightbox;
 use thelemail_ui::scroll_area::{Axis, ScrollArea};
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use super::Reader;
 use super::attachments::{self, Listing, RowState, kind_colors, kind_icon, size_text};
@@ -673,8 +674,7 @@ pub fn render(
                 )
                 .child(
                     div()
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(11.0 * FONT_MONO.size_adjust))
+                        .figures(11.0)
                         .text_color(c(ColorToken::FgMuted))
                         .child(sub),
                 ),
@@ -801,8 +801,7 @@ pub fn render(
                         .w_full()
                         .px(px(PAD))
                         .when(ix == 0, |el| el.pt(px(16.0)))
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(12.5 * FONT_MONO.size_adjust))
+                        .code(12.5)
                         .line_height(gpui_kit::relative(1.65))
                         .text_color(fg)
                         .child(parts[ix].clone())

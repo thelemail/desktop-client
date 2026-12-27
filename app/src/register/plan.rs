@@ -16,8 +16,9 @@ use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Fine, Link, Note, Status, Tone};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use thelemail_ui::zoom::px;
 
 use super::Register;
@@ -40,11 +41,9 @@ fn product_icon(product: Product) -> IconName {
     }
 }
 
-fn small(theme: &Theme, mono: bool) -> gpui_kit::Div {
-    let font = if mono { FONT_MONO } else { FONT_SANS };
+fn small(theme: &Theme) -> gpui_kit::Div {
     div()
-        .font_family(font.name)
-        .text_size(px(SMALL * font.size_adjust))
+        .figures(SMALL)
         .text_color(theme.color(ColorToken::FgMuted))
 }
 
@@ -116,18 +115,18 @@ fn tier_body(
                         )),
                 )
                 .child(
-                    small(theme, true)
+                    small(theme)
                         .whitespace_nowrap()
                         .child(Text::new("per".into(), per.into())),
                 ),
         )
-        .child(small(theme, true).mt(px(5.0)).child(Text::new(
+        .child(small(theme).mt(px(5.0)).child(Text::new(
             "charge".into(),
             charge_note(plan, product, selection.period).into(),
         )));
     if selection.period == Period::Month {
         body = body.child(
-            small(theme, true)
+            small(theme)
                 .mt(px(3.0))
                 .text_color(theme.color(ColorToken::Pine700))
                 .child(Text::new(
@@ -145,7 +144,7 @@ fn tier_body(
         };
         body = body.child(
             div().flex().child(
-                small(theme, true)
+                small(theme)
                     .mt(px(7.0))
                     .px(px(8.0))
                     .py(px(3.0))
@@ -187,8 +186,7 @@ fn tier_body(
                 .child(
                     div()
                         .flex_none()
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(SMALL * FONT_MONO.size_adjust))
+                        .figures(SMALL)
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(theme.color(ColorToken::FgStrong))
                         .whitespace_nowrap()
@@ -255,8 +253,8 @@ impl Register {
                 .theme(theme)
                 .body(move |value, _, _, _| {
                     let found = Product::ALL.into_iter().find(|p| p.key() == value.as_ref());
-                    small(&theme, true)
-                        .text_size(px(11.5 * FONT_MONO.size_adjust))
+                    small(&theme)
+                        .figures(11.5)
                         .whitespace_nowrap()
                         .children(
                             found
@@ -345,8 +343,7 @@ impl Register {
                             div()
                                 .min_w(px(36.0))
                                 .text_center()
-                                .font_family(FONT_MONO.name)
-                                .text_size(px(15.0 * FONT_MONO.size_adjust))
+                                .figures(15.0)
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(theme.color(ColorToken::FgStrong))
                                 .child(Text::new("seats-count".into(), count.to_string().into())),
@@ -564,7 +561,7 @@ impl Register {
                             )),
                     )
                     .child(
-                        small(&theme, false)
+                        small(&theme)
                             .whitespace_nowrap()
                             .child(Text::new("billed".into(), sub.into())),
                     ),
@@ -578,8 +575,7 @@ impl Register {
                     .gap(px(1.0))
                     .child(
                         div()
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(13.5 * FONT_MONO.size_adjust))
+                            .figures(13.5)
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(theme.color(ColorToken::FgStrong))
                             .whitespace_nowrap()
@@ -715,8 +711,7 @@ impl Register {
             .items_center()
             .justify_center()
             .gap(px(8.0))
-            .font_family(FONT_MONO.name)
-            .text_size(px(SMALL * FONT_MONO.size_adjust))
+            .figures(SMALL)
             .text_color(theme.color(ColorToken::FgMuted))
             .child(
                 div().flex_none().child(

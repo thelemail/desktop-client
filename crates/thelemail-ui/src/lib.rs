@@ -42,4 +42,5 @@ pub mod text;
 pub mod theme;
 pub mod tokens;
 pub mod tree_row;
+pub mod unread_dot;
 pub mod zoom;

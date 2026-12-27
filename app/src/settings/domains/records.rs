@@ -1,5 +1,6 @@
 use std::rc::Rc;
 use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -16,7 +17,7 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 
 use super::{moment, text};
 use crate::settings::security::millis;
@@ -171,8 +172,7 @@ pub fn record_list(
                     )
                     .child(
                         div()
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(11.0 * FONT_MONO.size_adjust))
+                            .code(11.0)
                             .text_color(theme.color(ColorToken::FgMuted))
                             .child(Text::new(
                                 "type".into(),
@@ -190,13 +190,13 @@ pub fn record_list(
                             ),
                     )
                     .when(!record.required, |el| {
-                        el.child(text(11.0, ColorToken::FgFaint, theme).child(Text::new(
+                        el.child(text(11.0, ColorToken::FgMuted, theme).child(Text::new(
                             "optional".into(),
                             m::settings_domains_record_optional().into(),
                         )))
                     })
                     .when_some(verified, |el, at| {
-                        el.child(text(11.5, ColorToken::FgFaint, theme).child(Text::new(
+                        el.child(text(11.5, ColorToken::FgMuted, theme).child(Text::new(
                             "verified".into(),
                             m::settings_domains_record_verified(time_since(at, now)).into(),
                         )))
@@ -228,8 +228,7 @@ pub fn record_list(
                             .flex_1()
                             .min_w_0()
                             .pt(px(3.0))
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(12.0 * FONT_MONO.size_adjust))
+                            .code(12.0)
                             .line_height(relative(1.5))
                             .text_color(theme.color(ColorToken::FgStrong))
                             .child(Text::new("value".into(), record.value.clone().into())),

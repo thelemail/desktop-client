@@ -1,5 +1,6 @@
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
@@ -31,7 +32,7 @@ use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::skeleton::Skeleton;
 use thelemail_ui::state::{INDICATOR_MIN, Resource};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
 use thelemail_ui::tree_row::{Leading, TreeRow};
 
 mod actions;
@@ -944,8 +945,7 @@ impl CollectionsPane {
                     .my(px(-3.0))
                     .rounded(px(RADIUS_CONTROL))
                     .cursor_pointer()
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(10.0 * FONT_MONO.size_adjust))
+                    .figures(10.0)
                     .font_weight(FontWeight(500.0))
                     .text_color(theme.color(ColorToken::FgMuted))
                     .hover(|s| s.text_color(theme.color(ColorToken::FgMuted)))

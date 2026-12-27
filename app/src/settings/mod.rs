@@ -12,6 +12,7 @@ pub mod task;
 
 use std::collections::HashMap;
 use std::sync::Arc;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -32,7 +33,7 @@ use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::settings::{CONTENT_MAX, CONTENT_PAD_BOTTOM, CONTENT_PAD_TOP, CONTENT_PAD_X};
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use self::ceremony::{CeremonyHost, HostEvent};
 use self::data::{Group, groups, label, nav_section};
@@ -691,8 +692,7 @@ impl Settings {
                     div()
                         .px(px(9.0))
                         .pb(px(6.0))
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(10.0 * FONT_MONO.size_adjust))
+                        .figures(10.0)
                         .text_color(theme.color(ColorToken::FgMuted))
                         .child(Text::new(
                             "label".into(),

@@ -1,5 +1,6 @@
 use std::rc::Rc;
 use thelemail_ui::face::{Face, FaceExt as _, FaceHoverExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -143,7 +144,7 @@ impl Compose {
         } else if att_failed {
             ColorToken::Warning700
         } else {
-            ColorToken::FgFaint
+            ColorToken::FgMuted
         };
         div()
             .flex()
@@ -160,7 +161,7 @@ impl Compose {
                     c(if att_failed {
                         tone
                     } else {
-                        ColorToken::FgFaint
+                        ColorToken::FgMuted
                     }),
                 ))
             })
@@ -358,8 +359,7 @@ impl Compose {
                             .overflow_hidden()
                             .text_ellipsis()
                             .whitespace_nowrap()
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(12.0 * FONT_MONO.size_adjust))
+                            .code(12.0)
                             .text_color(c(if gone {
                                 ColorToken::Danger700
                             } else {
@@ -486,7 +486,7 @@ impl Compose {
                                         .text_size(px(13.5))
                                         .font_weight(FontWeight::SEMIBOLD)
                                         .text_color(c(if gone {
-                                            ColorToken::FgFaint
+                                            ColorToken::FgMuted
                                         } else {
                                             ColorToken::Fg
                                         }))
@@ -518,10 +518,9 @@ impl Compose {
                         )
                         .child(
                             div()
-                                .font_family(FONT_MONO.name)
-                                .text_size(px(12.0 * FONT_MONO.size_adjust))
+                                .code(12.0)
                                 .text_color(c(if gone {
-                                    ColorToken::FgFaint
+                                    ColorToken::FgMuted
                                 } else {
                                     ColorToken::Fg
                                 }))

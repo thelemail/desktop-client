@@ -17,6 +17,7 @@ use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::ConfirmDialog;
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_MONO};
 use thelemail_ui::zoom::px;
@@ -316,8 +317,7 @@ fn codeblock(id: &'static str, hex: &str, theme: Theme) -> impl IntoElement {
             div()
                 .flex_1()
                 .min_w_0()
-                .font_family(FONT_MONO.name)
-                .text_size(px(12.5 * FONT_MONO.size_adjust))
+                .code(12.5)
                 .text_color(theme.color(ColorToken::Fg))
                 .child(Text::new("fingerprint".into(), fingerprint_hex(hex).into())),
         )
@@ -564,7 +564,7 @@ impl Keys {
                                         ))
                                         .child("·")
                                         .child(
-                                            div().font_family(FONT_MONO.name).child(Text::new(
+                                            div().child(Text::new(
                                                 ElementId::Name(
                                                     format!("keys-pq-{id}-version").into(),
                                                 ),

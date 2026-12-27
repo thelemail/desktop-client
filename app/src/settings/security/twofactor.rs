@@ -1,6 +1,7 @@
 use std::sync::Arc;
 use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::icon_tile::IconTile;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
@@ -23,7 +24,7 @@ use thelemail_ui::field::{FieldLabel, PasswordField, TextField};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 use zeroize::Zeroizing;
 
 use super::Method;
@@ -985,8 +986,7 @@ impl TwoFactorCeremony {
                                     let copy = this.clone();
                                     el.child(
                                         div()
-                                            .font_family(FONT_MONO.name)
-                                            .text_size(px(13.0 * FONT_MONO.size_adjust))
+                                            .code(13.0)
                                             .text_color(theme.color(ColorToken::FgStrong))
                                             .child(Text::new(
                                                 "tfc-secret".into(),

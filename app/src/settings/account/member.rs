@@ -412,7 +412,7 @@ impl AddMember {
                     .child(
                         FieldLabel::new(m::settings_ceremony_member_send_to_label())
                             .aux(
-                                text(12.0, ColorToken::FgFaint, theme)
+                                text(12.0, ColorToken::FgMuted, theme)
                                     .child(m::settings_ceremony_member_optional()),
                             )
                             .theme(theme),

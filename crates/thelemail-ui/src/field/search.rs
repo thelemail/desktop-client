@@ -1,4 +1,5 @@
 use crate::face::{Face, FaceExt as _};
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -13,7 +14,7 @@ use super::{FieldSize, TextField};
 use crate::button::{Button, Size};
 use crate::icons::{IconName, glyph};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO};
+use crate::tokens::ColorToken;
 
 const ICON: f32 = 15.0;
 const ICON_ROOM: f32 = 36.0;
@@ -117,8 +118,7 @@ impl RenderOnce for SearchField {
                         .edge(theme.color(ColorToken::BorderSoft)),
                 )
                 .text_color(theme.color(ColorToken::FgMuted))
-                .font_family(FONT_MONO.name)
-                .text_size(px(HINT_FONT * FONT_MONO.size_adjust))
+                .code(HINT_FONT)
                 .font_weight(gpui_kit::FontWeight::MEDIUM)
                 .line_height(relative(1.0))
                 .whitespace_nowrap()

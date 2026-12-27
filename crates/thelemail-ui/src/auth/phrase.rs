@@ -1,4 +1,5 @@
 use crate::face::{Face, FaceExt as _};
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::time::Duration;
 
@@ -54,8 +55,7 @@ fn cell(theme: &Theme) -> Div {
         .h(px(CELL_H))
         .px(px(CELL_PAD))
         .face(Face::new(theme.color(ColorToken::Surface)))
-        .font_family(FONT_MONO.name)
-        .text_size(px(WORD_FONT * FONT_MONO.size_adjust))
+        .code(WORD_FONT)
 }
 
 #[derive(IntoElement)]
@@ -145,8 +145,7 @@ impl RenderOnce for WordCell {
                         .disabled(self.disabled)
                         .aria_label(self.label)
                         .w_full()
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(WORD_FONT * FONT_MONO.size_adjust))
+                        .code(WORD_FONT)
                         .text_color(theme.color(ColorToken::FgStrong)),
                 ),
             )

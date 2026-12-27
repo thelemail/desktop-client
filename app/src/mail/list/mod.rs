@@ -10,6 +10,7 @@ mod selection;
 mod spam;
 
 pub(crate) use row::one_line;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use std::collections::HashMap;
@@ -48,9 +49,8 @@ use thelemail_ui::skeleton::ListSkeleton;
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::state::INDICATOR_MIN;
 use thelemail_ui::strip::{Strip, StripTone};
-use thelemail_ui::text::tabular;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 
 use self::items::{Foot, Input, Item, Layout, Source, arrivals, top_ids};
 use self::keys::Shortcut;
@@ -1100,8 +1100,7 @@ impl MessageList {
             .pb(px(26.0));
         let text = |s: &'static str| {
             div()
-                .font_family(FONT_MONO.name)
-                .text_size(px(11.5 * FONT_MONO.size_adjust))
+                .figures(11.5)
                 .text_color(c(ColorToken::FgMuted))
                 .child(s)
         };
@@ -1444,9 +1443,7 @@ fn day_header(label: SharedString, theme: Theme) -> AnyElement {
         .child(
             div()
                 .flex_none()
-                .font_family(FONT_MONO.name)
-                .font_features(tabular())
-                .text_size(px(10.5 * FONT_MONO.size_adjust))
+                .figures(10.5)
                 .font_weight(FontWeight(600.0))
                 .text_color(theme.color(ColorToken::FgMuted))
                 .child(label),

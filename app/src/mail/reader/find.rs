@@ -11,8 +11,9 @@ use thelemail_ui::button::{Button, Size};
 use thelemail_ui::field::FieldSize;
 use thelemail_ui::field::SearchField;
 use thelemail_ui::icons::IconName;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::Reader;
@@ -269,8 +270,7 @@ pub fn bar(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> Optio
                     .id("reader-find-status")
                     .role(Role::Status)
                     .min_w(px(64.0))
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(11.5 * FONT_MONO.size_adjust))
+                    .figures(11.5)
                     .text_color(c(ColorToken::FgMuted))
                     .when(!status.is_empty(), |el| {
                         el.child(Text::new("text".into(), status.into()))

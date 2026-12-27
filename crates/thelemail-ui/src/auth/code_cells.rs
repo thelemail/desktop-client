@@ -1,4 +1,5 @@
 use crate::face::{Face, FaceExt as _};
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use gpui_kit::base::input::{InputEvent, InputState};
 use gpui_kit::component::input::{Input, InputContentType};
@@ -11,7 +12,7 @@ use gpui_kit::{
 
 use crate::motion::{EASE, FAST, Spec, ease_color};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO};
+use crate::tokens::ColorToken;
 
 pub const CODE_LENGTH: usize = 6;
 const CELL_H: f32 = 56.0;
@@ -193,8 +194,7 @@ impl RenderOnce for CodeCells {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(CELL_FONT * FONT_MONO.size_adjust))
+                    .code(CELL_FONT)
                     .text_color(theme.color(ColorToken::FgStrong))
                     .children(value.get(i).map(|c| SharedString::from(c.to_string())))
             })

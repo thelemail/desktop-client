@@ -3,20 +3,19 @@ mod look;
 use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
-use std::sync::Arc;
 
 use crate::a11y::{KeyRingExt as _, keyed_focus};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, ClickEvent, CursorStyle, ElementId, FontFeatures, FontWeight, InteractiveElement,
-    IntoElement, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
-    Window, div,
+    App, ClickEvent, CursorStyle, ElementId, FontWeight, InteractiveElement, IntoElement,
+    ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
 };
 
 pub use look::{BadgeStatus, BadgeTone, look, mark};
 
 use crate::icons::{IconName, glyph};
 use crate::spinner::Spinner;
+use crate::text::tabular;
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{FONT_SANS, LABEL_H, RADIUS_CONTROL, STATUS_H};
 
@@ -61,10 +60,6 @@ const fn metrics(size: BadgeSize, count: bool) -> Metrics {
         (BadgeSize::Sm, false) => Metrics { pad: 7.0, ..label },
         (BadgeSize::Md, false) => label,
     }
-}
-
-fn tabular() -> FontFeatures {
-    FontFeatures(Arc::new(vec![("tnum".into(), 1)]))
 }
 
 type Activate = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;

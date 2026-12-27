@@ -12,8 +12,9 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Status, Tone};
 use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body, listing};
@@ -166,8 +167,7 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
                             )
                             .child(
                                 div()
-                                    .font_family(FONT_MONO.name)
-                                    .text_size(px(11.5 * FONT_MONO.size_adjust))
+                                    .figures(11.5)
                                     .text_color(theme.color(ColorToken::FgMuted))
                                     .child(Text::new(
                                         ("date", i).into(),

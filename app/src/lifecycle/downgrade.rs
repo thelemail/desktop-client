@@ -17,8 +17,9 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::feedback::Note;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body};
@@ -227,8 +228,7 @@ fn finding_row(
             el.child(div().flex().flex_col().gap(px(2.0)).pl(px(10.0)).children(
                 addresses.into_iter().enumerate().map(|(i, line)| {
                     div()
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(12.0 * FONT_MONO.size_adjust))
+                        .code(12.0)
                         .text_color(theme.color(ColorToken::Fg))
                         .child(Text::new(("address", i).into(), line.into()))
                 }),

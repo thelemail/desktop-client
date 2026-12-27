@@ -5,6 +5,7 @@ mod search;
 mod select;
 
 use crate::face::{Face, FaceExt as _};
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use gpui_kit::component::input::{Input, InputContentType, InputState, Textarea, TextareaState};
 use gpui_kit::component::{Sizable as _, Size as KitSize};
@@ -379,8 +380,7 @@ impl RenderOnce for TextField {
                     .items_center()
                     .h_full()
                     .px(px(SUFFIX_PAD))
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(SUFFIX_FONT * FONT_MONO.size_adjust))
+                    .code(SUFFIX_FONT)
                     .text_color(theme.color(ColorToken::FgMuted))
                     .whitespace_nowrap()
                     .child(suffix),

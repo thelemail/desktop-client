@@ -9,6 +9,7 @@ mod key_reveal;
 
 use std::rc::Rc;
 use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::base::Link as LinkRoot;
@@ -34,7 +35,7 @@ use thelemail_ui::overlay::{ConfirmDialog, DropdownMenu, MenuEntry, MenuItem};
 use thelemail_ui::settings::{GROUP_GAP, SettingsCard, UpgradeNudge};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use self::alias::AliasCeremony;
 use self::catch_all::CatchAll;
@@ -163,8 +164,7 @@ pub(crate) fn text(size: f32, color: ColorToken, theme: Theme) -> gpui_kit::Div 
 pub(crate) fn mono(size: f32, color: ColorToken, theme: Theme) -> gpui_kit::Div {
     div()
         .min_w_0()
-        .font_family(FONT_MONO.name)
-        .text_size(px(size * FONT_MONO.size_adjust))
+        .code(size)
         .text_color(theme.color(color))
         .overflow_hidden()
         .text_ellipsis()
@@ -645,7 +645,7 @@ impl Addresses {
                 )
             })
             .child(
-                text(12.0, ColorToken::FgFaint, theme)
+                text(12.0, ColorToken::FgMuted, theme)
                     .child(Text::new("count".into(), group.count.clone().into())),
             );
         let head = div()

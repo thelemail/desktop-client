@@ -30,8 +30,9 @@ use thelemail_ui::load_state::LoadState;
 use thelemail_ui::settings::{GROUP_GAP, SettingsCard, SettingsRow, UpgradeNudge};
 use thelemail_ui::state::Resource;
 use thelemail_ui::storage_meter::StorageMeter;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use thelemail_ui::zoom::px;
 
 use self::delete::DeleteCeremony;
@@ -277,7 +278,7 @@ pub(crate) fn invite_link_box(
                         .child(Text::new("label".into(), spec.label.into())),
                 )
                 .child(
-                    text(11.0, ColorToken::FgFaint, theme)
+                    text(11.0, ColorToken::FgMuted, theme)
                         .ml_auto()
                         .child(Text::new("note".into(), spec.note.into())),
                 ),
@@ -291,8 +292,7 @@ pub(crate) fn invite_link_box(
                     div()
                         .flex_1()
                         .min_w_0()
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(11.5 * FONT_MONO.size_adjust))
+                        .code(11.5)
                         .line_height(relative(1.45))
                         .text_color(theme.color(ColorToken::Pine700))
                         .child(Text::new("link".into(), spec.link.to_owned().into())),
@@ -583,8 +583,7 @@ impl Account {
                     .flex_col()
                     .child(
                         div()
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(10.0 * FONT_MONO.size_adjust))
+                            .figures(10.0)
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(theme.color(ColorToken::BrassOnInverse))
                             .child(Text::new(
@@ -622,8 +621,7 @@ impl Account {
                     .child(
                         div()
                             .mt(px(6.0))
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(12.5 * FONT_MONO.size_adjust))
+                            .figures(12.5)
                             .line_height(relative(1.45))
                             .text_color(muted(on_pine, 0.72))
                             .child(price),
@@ -966,8 +964,7 @@ impl Render for Account {
                         .px(px(18.0))
                         .py(px(20.0))
                         .bg(theme.color(ColorToken::BgInverse))
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(10.0 * FONT_MONO.size_adjust))
+                        .figures(10.0)
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(theme.color(ColorToken::BrassOnInverse))
                         .child(Text::new(

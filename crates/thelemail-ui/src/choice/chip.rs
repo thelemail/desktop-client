@@ -1,4 +1,5 @@
 use crate::face::{Face, FaceExt as _};
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -17,7 +18,7 @@ use crate::icons::{IconName, glyph};
 use crate::motion::{BASE, EASE, Spec, ease_color};
 use crate::overlay::{Tip, tooltip_attach};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use crate::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
 
 const COLOR: Spec = Spec::new(BASE, EASE);
 const GAP: f32 = 6.0;
@@ -282,10 +283,7 @@ impl RenderOnce for Chip {
                     .overflow_hidden()
                     .text_ellipsis()
                     .when_some(self.max_label, |el, w| el.max_w(px(w)))
-                    .when(self.danger, |el| {
-                        el.font_family(FONT_MONO.name)
-                            .text_size(px(12.0 * FONT_MONO.size_adjust))
-                    })
+                    .when(self.danger, |el| el.code(12.0))
                     .child(label.clone()),
             )
             .when_some(self.trailing, |el, trailing| {

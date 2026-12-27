@@ -17,8 +17,9 @@ use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::field::{FieldSize, TextField};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::ConfirmDialog;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::ActiveTokens;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
 use thelemail_ui::zoom::px;
 
 use crate::mail::reader::snooze::{now, parse, preset_label};
@@ -220,8 +221,7 @@ impl Render for SchedulePicker {
                 .when_some(hint, |el, hint| {
                     el.child(
                         div()
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(12.0 * FONT_MONO.size_adjust))
+                            .figures(12.0)
                             .text_color(c(ColorToken::FgMuted))
                             .child(hint),
                     )

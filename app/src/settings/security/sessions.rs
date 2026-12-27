@@ -1,4 +1,5 @@
 use std::time::{SystemTime, UNIX_EPOCH};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -15,7 +16,7 @@ use thelemail_ui::load_state::LoadState;
 use thelemail_ui::overlay::ConfirmDialog;
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 
 use super::{action_error, date_style, declined, fmt_date, millis};
 use crate::services::Services;
@@ -183,8 +184,7 @@ impl Sessions {
                     .when(session.current, |el| {
                         el.child(
                             div()
-                                .font_family(FONT_MONO.name)
-                                .text_size(px(10.5 * FONT_MONO.size_adjust))
+                                .figures(10.5)
                                 .font_weight(FontWeight::MEDIUM)
                                 .text_color(theme.color(ColorToken::Success700))
                                 .child(Text::new(

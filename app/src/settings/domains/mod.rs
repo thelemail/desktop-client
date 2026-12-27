@@ -286,21 +286,10 @@ impl Domains {
                         .rounded_full()
                         .bg(theme.color(pip)),
                 )
-                .child(
-                    text(
-                        11.5,
-                        if done {
-                            ColorToken::FgMuted
-                        } else {
-                            ColorToken::FgFaint
-                        },
-                        theme,
-                    )
-                    .child(Text::new(
-                        ElementId::Name(format!("stage-{i}").into()),
-                        step.label().into(),
-                    )),
-                )
+                .child(text(11.5, ColorToken::FgMuted, theme).child(Text::new(
+                    ElementId::Name(format!("stage-{i}").into()),
+                    step.label().into(),
+                )))
         });
         div()
             .flex()
@@ -426,7 +415,7 @@ impl Domains {
                     .items_center()
                     .gap(px(12.0))
                     .child(
-                        text(11.5, ColorToken::FgFaint, theme)
+                        text(11.5, ColorToken::FgMuted, theme)
                             .flex_1()
                             .child(Text::new(
                                 "meta".into(),

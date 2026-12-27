@@ -3,6 +3,7 @@ use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
 use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -18,7 +19,7 @@ use thelemail_ui::a11y::keyed_focus;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL, ShadowToken};
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL, ShadowToken};
 
 use super::Reader;
 
@@ -517,8 +518,7 @@ pub fn render(doc: &PdfDoc, key: &str, theme: Theme, this: WeakEntity<Reader>) -
                 .child(
                     div()
                         .px(px(6.0))
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(11.5 * FONT_MONO.size_adjust))
+                        .figures(11.5)
                         .text_color(c(ColorToken::FgMuted))
                         .whitespace_nowrap()
                         .child(m::mail_preview_page(current as u64 + 1, total)),
@@ -598,8 +598,7 @@ pub fn render(doc: &PdfDoc, key: &str, theme: Theme, this: WeakEntity<Reader>) -
                 .child(
                     div()
                         .h(px(THUMB_LABEL))
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(11.0 * FONT_MONO.size_adjust))
+                        .figures(11.0)
                         .when(on, |el| el.font_weight(FontWeight::SEMIBOLD))
                         .text_color(if on { strong } else { muted })
                         .child(SharedString::from((i + 1).to_string())),

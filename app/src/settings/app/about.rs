@@ -5,8 +5,9 @@ use thelemail_i18n::relative::format_moment;
 use thelemail_i18n::{DateStyle, m};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::ActiveTokens;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use crate::services::Services;
@@ -156,8 +157,7 @@ pub fn view(account_id: &str, cx: &App) -> impl IntoElement {
                 .title(m::settings_about_version())
                 .control(
                     div()
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(13.0 * FONT_MONO.size_adjust))
+                        .figures(13.0)
                         .text_color(theme.color(ColorToken::FgMuted))
                         .child(Text::new(
                             "about-version".into(),

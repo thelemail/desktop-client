@@ -269,10 +269,8 @@ impl Wizard {
                                 12.5,
                                 if on {
                                     ColorToken::FgStrong
-                                } else if done {
-                                    ColorToken::FgMuted
                                 } else {
-                                    ColorToken::FgFaint
+                                    ColorToken::FgMuted
                                 },
                                 theme,
                             )

@@ -9,6 +9,7 @@ use thelemail_core::mailbox::present::{BulkAction, bulk_actions, caps_for};
 use thelemail_core::mailbox::{MailFolder, SystemFolder};
 use thelemail_i18n::m;
 use thelemail_ui::a11y::A11yStateExt as _;
+use thelemail_ui::badge::{Badge, BadgeTone};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::{Checkbox, Chip, Mark, SegmentOption, Segmented, SegmentedSize};
 use thelemail_ui::face::{Face, FaceExt as _};
@@ -17,9 +18,9 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Align, DropdownMenu, MenuEntry, MenuItem, Placement, Popover};
 use thelemail_ui::skeleton::Skeleton;
 use thelemail_ui::spinner::Spinner;
-use thelemail_ui::text::tabular;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
 use thelemail_ui::zoom::px;
 
 use super::MessageList;
@@ -205,14 +206,9 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
             .into_any_element(),
     };
     let count = list.unread_count(cx).filter(|_| width > NARROW).map(|n| {
-        div()
-            .flex_none()
-            .font_family(FONT_MONO.name)
-            .font_features(tabular())
-            .text_size(px(12.0 * FONT_MONO.size_adjust))
-            .font_weight(FontWeight(500.0))
-            .text_color(c(ColorToken::FgMuted))
-            .child(Text::new("mail-list-count".into(), n.to_string().into()))
+        Badge::count("mail-list-count", n as usize)
+            .tone(BadgeTone::Brand)
+            .theme(theme)
     });
     let heading = div()
         .flex()
@@ -364,8 +360,7 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
                     .flex()
                     .items_center()
                     .justify_center()
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(9.5 * FONT_MONO.size_adjust))
+                    .figures(9.5)
                     .font_weight(FontWeight(600.0))
                     .text_color(theme.color(ColorToken::PrimaryFg))
                     .child(active.to_string())
@@ -396,16 +391,17 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
             move |_| filter_panel(query, collection, starred_folder, active, theme, this)
         });
 
+    let narrow = width <= NARROW;
     div()
         .flex_none()
         .min_h(px(MIN_HEIGHT))
         .flex()
         .items_center()
-        .gap(px(if width <= NARROW { 2.0 } else { 4.0 }))
+        .gap(px(if narrow { 2.0 } else { 4.0 }))
         .pt(px(6.0))
         .pb(px(6.0))
-        .pl(px(10.0))
-        .pr(px(9.0))
+        .pl(px(if narrow { 8.0 } else { 10.0 }))
+        .pr(px(if narrow { 6.0 } else { 9.0 }))
         .border_b_1()
         .border_color(c(ColorToken::BorderSoft))
         .bg(c(ColorToken::Bg))
@@ -416,8 +412,8 @@ pub fn render(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -
                 .flex_none()
                 .flex()
                 .items_center()
-                .gap(px(4.0))
-                .pl(px(2.0))
+                .gap(px(if narrow { 0.0 } else { 4.0 }))
+                .pl(px(if narrow { 0.0 } else { 2.0 }))
                 .when(width > TIGHT, |el| el.child(refresh))
                 .child(select_all)
                 .child(sort_menu)
