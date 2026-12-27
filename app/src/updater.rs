@@ -310,7 +310,7 @@ pub fn banners(cx: &App) -> Vec<Banner> {
                     Alert::new(
                         "mail-update-unchecked",
                         AlertTone::Warning,
-                        IconName::ArrowsRotate,
+                        IconName::Sync,
                         m::desktop_update_cant_check(),
                     )
                     .action(later("mail-update-unchecked-later", |cx| {
@@ -370,7 +370,7 @@ fn later(id: &'static str, f: impl Fn(&mut App) + 'static) -> Button {
 fn download(id: &'static str) -> Button {
     small(id, m::desktop_update_download())
         .primary()
-        .trailing(IconName::ArrowUpRightFromSquare)
+        .trailing(IconName::External)
         .on_click(|_, _, _| crate::mail::open_latest_release())
 }
 
@@ -393,7 +393,7 @@ fn offer(available: &updates::Available, blocked: Option<&'static str>) -> Alert
     })
     .action(
         small("mail-update-notes-toggle", m::mail_update_release_notes())
-            .icon(IconName::ArrowUpRightFromSquare)
+            .icon(IconName::External)
             .on_click(move |_, _, cx| {
                 if has_notes {
                     toggle_notes(cx)

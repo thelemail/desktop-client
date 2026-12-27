@@ -8,15 +8,16 @@ mod view;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext, Context, Corners, ElementId, Entity, FocusHandle,
-    InteractiveElement, IntoElement, ParentElement, Render, Styled, Subscription, Window, div,
+    AnyElement, App, AppContext, Context, ElementId, Entity, FocusHandle, InteractiveElement,
+    IntoElement, ParentElement, Render, Styled, Subscription, Window, div,
 };
 use thelemail_core::scheduled;
 use thelemail_i18n::m;
 use thelemail_render::Mailto;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::motion::{COMPOSE_IN, CROSSFADE, Moving as _};
 use thelemail_ui::overlay::{Toast, Toasts};
-use thelemail_ui::shape::CornerRadii as _;
+use thelemail_ui::shape;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, ShadowToken};
 use thelemail_ui::zoom::px;
@@ -39,7 +40,6 @@ const DOCK_W: f32 = 250.0;
 const DOCK_W_FLAG: f32 = 330.0;
 const DOCK_MIN: f32 = 160.0;
 const STACK_PAD: f32 = 46.0;
-const RADIUS: f32 = 12.0;
 
 struct Session {
     key: u32,
@@ -244,7 +244,7 @@ impl ComposeHost {
                 }
             }
             ComposeEvent::Close => self.remove(key, window, cx),
-            ComposeEvent::Pane(_) | ComposeEvent::Typed => {}
+            ComposeEvent::Pane(_) => {}
             ComposeEvent::Sent { scheduled_at, .. } => {
                 self.remove(key, window, cx);
                 let core = cx.global::<Services>().core().clone();
@@ -293,22 +293,22 @@ impl ComposeHost {
             .find(|s| s.key == key)
             .and_then(|s| s.return_focus.clone())
             .filter(|h| {
-                !self
-                    .sessions
-                    .iter()
-                    .any(|s| s.compose.read(cx).focus.contains(h, window))
+                self.fallback.contains(h, window)
+                    && !self
+                        .sessions
+                        .iter()
+                        .any(|s| s.compose.read(cx).focus.contains(h, window))
             })
             .unwrap_or_else(|| self.fallback.clone());
         window.focus(&handle, cx);
     }
 
     fn frame(theme: Theme) -> gpui_kit::Div {
-        div()
-            .bg(theme.color(ColorToken::Surface))
-            .border_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
-            .shadow(theme.shadow(ShadowToken::Lg))
-            .overflow_hidden()
+        div().shadow(theme.shadow(ShadowToken::Lg)).face(
+            Face::new(theme.color(ColorToken::Surface))
+                .edge(theme.color(ColorToken::Border))
+                .corners(shape::TOP),
+        )
     }
 
     fn dock(&self, session: &Session, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
@@ -323,12 +323,6 @@ impl ComposeHost {
             .min_w(px(DOCK_MIN))
             .flex_shrink(1.0)
             .h(px(DOCK_H))
-            .corners(Corners {
-                top_left: px(RADIUS),
-                top_right: px(RADIUS),
-                bottom_left: px(0.0),
-                bottom_right: px(0.0),
-            })
             .child(bar)
             .into_any_element()
     }
@@ -371,6 +365,7 @@ impl Render for ComposeHost {
                 .key_context("Compose")
                 .track_focus(&focus)
                 .size_full()
+                .overflow_hidden()
                 .on_action(move |_: &SendMessage, window, cx| {
                     send.update(cx, |c, cx| c.run_send(None, window, cx)).ok();
                 })
@@ -409,14 +404,14 @@ impl Render for ComposeHost {
                     cx,
                 );
                 full = Some(
-                    Self::frame(theme)
+                    div()
+                        .bg(theme.color(ColorToken::Surface))
                         .absolute()
                         .top_0()
                         .left_0()
                         .right_0()
                         .bottom_0()
                         .pb(px(if stacked { STACK_PAD } else { 0.0 }))
-                        .border_0()
                         .opacity(look.opacity)
                         .occlude()
                         .child(shell)
@@ -434,12 +429,6 @@ impl Render for ComposeHost {
                         .flex_none()
                         .w(px(FLOAT_W))
                         .h(px(height))
-                        .corners(Corners {
-                            top_left: px(RADIUS),
-                            top_right: px(RADIUS),
-                            bottom_left: px(0.0),
-                            bottom_right: px(0.0),
-                        })
                         .look(&look)
                         .occlude()
                         .child(shell)

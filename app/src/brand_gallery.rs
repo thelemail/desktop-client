@@ -4,13 +4,14 @@ use gpui_kit::{
 };
 use thelemail_i18n::m;
 use thelemail_ui::auth::{
-    CodeCells, CodeEvent, CodeState, DoneMark, HandoffCard, StepPills, WorkSteps,
+    CodeCells, CodeEvent, CodeState, Gate, HandoffCard, Riverbank, StepPills, WorkSteps,
 };
 use thelemail_ui::brand::{Logo, Mark, Wordmark};
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::splash::Splash;
 use thelemail_ui::theme::{ActiveTokens, Appearance, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_LG};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, frame, section};
@@ -29,8 +30,8 @@ const WORK: [&str; 4] = [
 
 pub struct BrandGallery {
     step: usize,
-    fraction: f32,
-    done_runs: usize,
+    replays: usize,
+    gate: usize,
     codes: [Entity<CodeState>; 2],
     values: [SharedString; 2],
     invalid: bool,
@@ -66,8 +67,8 @@ impl BrandGallery {
             .collect();
         Self {
             step: 1,
-            fraction: 1.0,
-            done_runs: 0,
+            replays: 0,
+            gate: 0,
             codes,
             values: Default::default(),
             invalid: false,
@@ -101,10 +102,7 @@ fn card(theme: &Theme) -> gpui_kit::Div {
         .flex()
         .flex_col()
         .gap(px(20.0))
-        .rounded(px(RADIUS_LG))
-        .border_1()
-        .border_color(theme.color(ColorToken::BorderSoft))
-        .bg(theme.color(ColorToken::Surface))
+        .face(Face::new(theme.color(ColorToken::Surface)).edge(theme.color(ColorToken::BorderSoft)))
 }
 
 fn button(
@@ -154,7 +152,7 @@ impl BrandGallery {
             ))
             .child(section("Start-up splash", self.splash(&theme), &theme))
             .child(section("Step pills", self.steps(&theme, this), &theme))
-            .child(section("Done mark", self.done(&theme, this), &theme))
+            .child(section("Riverbank", self.scene(&theme, this), &theme))
             .child(section("Code cells", self.code(&theme, this), &theme))
             .child(section("Work steps", self.work(&theme, this), &theme))
             .child(section("Hand-off", self.handoff(&theme, this), &theme))
@@ -199,10 +197,10 @@ impl BrandGallery {
             let frame = div()
                 .w(px(CARD))
                 .h(px(SPLASH))
-                .rounded(px(RADIUS_LG))
-                .border_1()
-                .border_color(theme.color(ColorToken::BorderSoft))
-                .bg(theme.color(ColorToken::Bg))
+                .face(
+                    Face::new(theme.color(ColorToken::Bg))
+                        .edge(theme.color(ColorToken::BorderSoft)),
+                )
                 .child(splash.theme(*theme));
             (name.to_owned(), frame)
         };
@@ -242,31 +240,20 @@ impl BrandGallery {
             .flex_col()
             .gap(px(12.0))
             .child(
-                card(theme).child(
-                    StepPills::new(id(theme, "pills"), STEPS, self.step)
-                        .fraction(self.fraction)
-                        .theme(*theme),
-                ),
+                card(theme)
+                    .child(StepPills::new(id(theme, "pills"), STEPS, self.step).theme(*theme)),
             )
             .child(
                 row()
                     .child(button(theme, this, "back", "Back", |g| {
                         g.step = g.step.saturating_sub(1);
-                        g.fraction = 1.0;
                     }))
                     .child(button(theme, this, "next", "Next", |g| {
                         g.step = (g.step + 1).min(STEPS);
-                        g.fraction = 1.0;
-                    }))
-                    .child(button(theme, this, "third", "30%", |g| g.fraction = 0.3))
-                    .child(button(theme, this, "most", "70%", |g| g.fraction = 0.7)),
+                    })),
             )
             .child(caption(
-                format!(
-                    "step {} of {STEPS}, fraction {:.1}",
-                    (self.step + 1).min(STEPS),
-                    self.fraction
-                ),
+                format!("step {} of {STEPS}", (self.step + 1).min(STEPS)),
                 theme,
             ))
             .into_any_element()
@@ -276,7 +263,7 @@ impl BrandGallery {
         row()
             .child(
                 HandoffCard::new(
-                    id(theme, format!("handoff-{}", self.done_runs)),
+                    id(theme, format!("handoff-{}", self.replays)),
                     "Taking you to checkout",
                     "Your browser opens the payment page.",
                 )
@@ -285,21 +272,24 @@ impl BrandGallery {
                 .on_retry(|_, _| {}),
             )
             .child(button(theme, this, "handoff-replay", "Replay", |g| {
-                g.done_runs += 1
+                g.replays += 1
             }))
             .into_any_element()
     }
 
-    fn done(&self, theme: &Theme, this: &WeakEntity<Self>) -> AnyElement {
-        row()
+    fn scene(&self, theme: &Theme, this: &WeakEntity<Self>) -> AnyElement {
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(32.0))
             .child(
-                DoneMark::new(id(theme, format!("done-{}", self.done_runs)))
-                    .label("Done")
+                Riverbank::new(id(theme, "riverbank"))
+                    .gate(Gate::ALL[self.gate])
                     .theme(*theme),
             )
-            .child(button(theme, this, "replay", "Replay", |g| {
-                g.done_runs += 1
-            }))
+            .child(row().child(button(theme, this, "gate", "Next stage", |g| {
+                g.gate = (g.gate + 1) % Gate::ALL.len();
+            })))
             .into_any_element()
     }
 

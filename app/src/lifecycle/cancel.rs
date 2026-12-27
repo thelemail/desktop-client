@@ -6,13 +6,14 @@ use gpui_kit::{
 use thelemail_core::api::billing::{self, PlanChange, PlanCode};
 use thelemail_core::lifecycle::parse_ms;
 use thelemail_i18n::m;
-use thelemail_ui::auth::{AuthCard, DoneMark};
+use thelemail_ui::auth::{AuthStep, Gate};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::{RadioGroup, RadioItem};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::overlay::{Toast, Toasts};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body};
@@ -157,7 +158,7 @@ impl Cancellation {
         Button::new("lc-cancel-back")
             .variant(Variant::Neutral)
             .size(Size::Lg)
-            .icon(IconName::ArrowLeft)
+            .icon(IconName::Back)
             .accessibility_label(m::common_back())
             .theme(theme)
             .on_click(move |_, _, cx| match to {
@@ -187,8 +188,8 @@ impl Cancellation {
                 })
                 .ok();
             });
-        AuthCard::new("lc-cancel-survey", m::lc_cancel_survey_title())
-            .eyebrow(m::lc_cancel_eyebrow())
+        AuthStep::new("lc-cancel-survey", m::lc_cancel_survey_title())
+            .gate(Gate::Half)
             .lede(m::lc_cancel_survey_intro())
             .theme(theme)
             .child(group)
@@ -202,7 +203,7 @@ impl Cancellation {
                             .size(Size::Lg)
                             .block()
                             .label(m::common_continue())
-                            .trailing(IconName::ArrowRight)
+                            .trailing(IconName::Right)
                             .theme(theme)
                             .on_click(move |_, _, cx| {
                                 this.update(cx, |this, cx| {
@@ -215,7 +216,7 @@ impl Cancellation {
                     .into_any_element(),
             ]))
             .child(
-                body(12.0, ColorToken::FgFaint, theme)
+                body(12.0, ColorToken::FgMuted, theme)
                     .text_center()
                     .child(parts::rich("legal", &m::lc_cancel_survey_legal(), theme)),
             )
@@ -257,7 +258,7 @@ impl Cancellation {
                     .primary()
                     .size(Size::Lg)
                     .block()
-                    .icon(IconName::CircleArrowDown)
+                    .icon(IconName::GoDown)
                     .label(m::lc_cancel_offer_accept())
                     .busy(self.busy)
                     .theme(theme)
@@ -299,12 +300,12 @@ impl Cancellation {
                 })
                 .into_any_element(),
         );
-        AuthCard::new("lc-cancel-offer", m::lc_cancel_offer_title())
-            .eyebrow(m::lc_cancel_eyebrow())
+        AuthStep::new("lc-cancel-offer", m::lc_cancel_offer_title())
+            .gate(Gate::Half)
             .theme(theme)
             .when(cheaper, |card| {
                 card.child(parts::offer(
-                    IconName::CircleArrowDown,
+                    IconName::GoDown,
                     m::lc_cancel_offer_heading(),
                     m::lc_cancel_offer_body(),
                     theme,
@@ -340,8 +341,7 @@ impl Cancellation {
                     div()
                         .flex_none()
                         .w(px(128.0))
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(12.5 * FONT_MONO.size_adjust))
+                        .figures(12.5)
                         .text_color(theme.color(ColorToken::Pine700))
                         .child(Text::new(
                             ElementId::Name(format!("{key}-date").into()),
@@ -350,8 +350,8 @@ impl Cancellation {
                 )
                 .child(body(13.5, ColorToken::Fg, theme).flex_1().child(text))
         };
-        AuthCard::new("lc-cancel-confirm", m::lc_cancel_confirm_title())
-            .eyebrow(m::lc_cancel_eyebrow())
+        AuthStep::new("lc-cancel-confirm", m::lc_cancel_confirm_title())
+            .gate(Gate::Half)
             .lede(m::lc_cancel_confirm_intro())
             .theme(theme)
             .child(
@@ -393,7 +393,7 @@ impl Cancellation {
                             .variant(Variant::DangerSolid)
                             .size(Size::Lg)
                             .block()
-                            .icon(IconName::CircleXmark)
+                            .icon(IconName::Cancel)
                             .label(m::lc_cancel_confirm_submit())
                             .busy(self.busy)
                             .theme(theme)
@@ -416,17 +416,11 @@ impl Cancellation {
             .unwrap_or_default();
         let paid = self.paid_through(cx);
         let this = cx.weak_entity();
-        AuthCard::new("lc-cancel-done", m::lc_cancel_done_title())
+        AuthStep::new("lc-cancel-done", m::lc_cancel_done_title())
             .lede_content(parts::rich("lede", &m::lc_cancel_done_paid(&paid), theme))
             .theme(theme)
-            .child(
-                div()
-                    .flex()
-                    .justify_center()
-                    .child(DoneMark::new("lc-cancel-mark").theme(theme)),
-            )
             .child(parts::confirmed(
-                IconName::EnvelopeCircleCheck,
+                IconName::MailCheck,
                 parts::rich("email", &m::lc_cancel_done_email(&email), theme),
                 theme,
             ))
@@ -435,7 +429,7 @@ impl Cancellation {
                     .primary()
                     .size(Size::Lg)
                     .block()
-                    .icon(IconName::ArrowLeft)
+                    .icon(IconName::Back)
                     .label(m::lc_back_to_your_mailbox())
                     .theme(theme)
                     .on_click(move |_, _, cx| super::inbox(slot, cx))

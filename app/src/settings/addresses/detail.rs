@@ -12,14 +12,15 @@ use thelemail_core::addresses::model::{
 use thelemail_i18n::m;
 use thelemail_ui::badge::Badge;
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::field::TextField;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::overlay::ConfirmDialog;
 use thelemail_ui::rich::Spans;
-use thelemail_ui::settings::{GROUP_GAP, SettingsCard, SettingsNote, SettingsRow};
+use thelemail_ui::settings::{CARD_GAP, SettingsCard, SettingsNote, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_SURFACE};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::delegations::{self, Delegations};
@@ -257,8 +258,7 @@ impl Detail {
             .gap(px(10.0))
             .px(px(16.0))
             .py(px(12.0))
-            .rounded(px(RADIUS_SURFACE))
-            .bg(theme.color(ColorToken::Warning100))
+            .face(Face::new(theme.color(ColorToken::Warning100)))
             .child(
                 div().pt(px(2.0)).child(
                     Icon::hidden(icon)
@@ -299,7 +299,7 @@ impl Detail {
                 });
             out.push(Self::alert(
                 "address-suspended",
-                IconName::CircleExclamation,
+                IconName::Error,
                 m::settings_address_suspended_title(),
                 m::settings_address_suspended_body(&row.domain),
                 action,
@@ -325,7 +325,7 @@ impl Detail {
                 });
             out.push(Self::alert(
                 "address-rotate",
-                IconName::Key,
+                IconName::Passkey,
                 m::settings_address_rotate_title(),
                 m::settings_address_rotate_body().to_owned(),
                 action,
@@ -353,7 +353,7 @@ impl Detail {
                     .unwrap_or_else(|| m::settings_address_another_member_lower().to_owned());
                 m::settings_address_belongs_to(name)
             };
-            return SettingsNote::new("address-not-mine", IconName::CircleInfo)
+            return SettingsNote::new("address-not-mine", IconName::Info)
                 .theme(theme)
                 .child(Text::new("note".into(), note.into()))
                 .into_any_element();
@@ -412,7 +412,6 @@ impl Detail {
             if let Some(error) = self.name_error.clone() {
                 card = card.child(
                     text(12.5, ColorToken::Danger700, theme)
-                        .px(px(18.0))
                         .pb(px(12.0))
                         .child(Text::new("name-error".into(), error)),
                 );
@@ -434,7 +433,7 @@ impl Detail {
                 Button::new("address-make-primary")
                     .tonal()
                     .size(Size::Sm)
-                    .icon(IconName::Star)
+                    .icon(IconName::Starred)
                     .label(m::settings_address_make_primary())
                     .disabled(!row.can_promote || self.promoting)
                     .theme(theme)
@@ -453,7 +452,6 @@ impl Detail {
             if let Some(error) = self.promote_error.clone() {
                 card = card.child(
                     text(12.5, ColorToken::Danger700, theme)
-                        .px(px(18.0))
                         .pb(px(12.0))
                         .child(Text::new("promote-error".into(), error)),
                 );
@@ -475,7 +473,7 @@ impl Detail {
                 Button::new("address-change-people")
                     .tonal()
                     .size(Size::Sm)
-                    .icon(IconName::Users)
+                    .icon(IconName::Team)
                     .label(m::settings_address_change_people())
                     .theme(theme)
                     .on_click(move |_, window, cx| {
@@ -487,7 +485,7 @@ impl Detail {
             .items_center()
             .gap(px(10.0))
             .when(!row.used_by.is_empty(), |el| {
-                el.child(text(12.0, ColorToken::FgFaint, theme).child(Text::new(
+                el.child(text(12.0, ColorToken::FgMuted, theme).child(Text::new(
                     "address-used-people".into(),
                     m::settings_address_used_people(row.people.len() as u64).into(),
                 )))
@@ -502,10 +500,7 @@ impl Detail {
                     .flex()
                     .items_center()
                     .gap(px(12.0))
-                    .px(px(18.0))
                     .py(px(10.0))
-                    .border_t_1()
-                    .border_color(theme.color(ColorToken::BorderSoft))
                     .child(person_avatar(
                         cx,
                         &self.ctx.account_id,
@@ -539,7 +534,7 @@ impl Detail {
                                     )
                                     .when(you, |el| {
                                         el.child(
-                                            text(11.5, ColorToken::FgFaint, theme).child(
+                                            text(11.5, ColorToken::FgMuted, theme).child(
                                                 Text::new(
                                                     SharedString::from(format!(
                                                         "person-{}-you",
@@ -558,7 +553,7 @@ impl Detail {
                             ))),
                     )
                     .child(
-                        text(12.0, ColorToken::FgFaint, theme)
+                        text(12.0, ColorToken::FgMuted, theme)
                             .flex_none()
                             .child(Text::new(
                                 SharedString::from(format!("person-{}-role", p.account_id)).into(),
@@ -575,7 +570,7 @@ impl Detail {
                 .theme(theme)
                 .children(people)
                 .child(
-                    SettingsNote::new("address-people-note", IconName::CircleInfo)
+                    SettingsNote::new("address-people-note", IconName::Info)
                         .theme(theme)
                         .child(Text::new(
                             "note".into(),
@@ -615,7 +610,7 @@ impl Detail {
                             Button::new("address-remove-button")
                                 .variant(Variant::Danger)
                                 .size(Size::Sm)
-                                .icon(IconName::TrashCan)
+                                .icon(IconName::Trash)
                                 .label(m::settings_address_remove())
                                 .theme(theme)
                                 .on_click(move |_, _, cx| {
@@ -653,7 +648,7 @@ impl Detail {
             )
             .open(true)
             .danger()
-            .icon(IconName::TrashCan)
+            .icon(IconName::Trash)
             .subtitle(row.email.clone())
             .busy(self.removal_busy)
             .error(self.removal_error.clone())
@@ -737,14 +732,14 @@ impl Render for Detail {
         div()
             .flex()
             .flex_col()
-            .gap(px(GROUP_GAP * 0.5))
+            .gap(px(CARD_GAP))
             .child(hero)
             .children(alerts)
             .child(identity)
             .children(people)
             .when(!own_domain, |el| {
                 el.child(
-                    SettingsNote::new("address-own-domain-only", IconName::CircleInfo)
+                    SettingsNote::new("address-own-domain-only", IconName::Info)
                         .theme(theme)
                         .child(Text::new(
                             "note".into(),

@@ -1,4 +1,7 @@
+use std::time::Duration;
+
 use crate::zoom::px;
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ElementId, Hsla, InteractiveElement, IntoElement, Length, ParentElement, RenderOnce, Role,
     SharedString, StatefulInteractiveElement, Styled, Window, div, linear_color_stop,
@@ -7,11 +10,10 @@ use gpui_kit::{
 use thelemail_i18n::m;
 
 use crate::a11y::A11yStateExt as _;
-use crate::icons::{IconName, glyph};
-use crate::motion::{mix, pulse, shimmer};
-use crate::spinner::Spinner;
+use crate::badge::Badge;
+use crate::motion::{Bezier, Curve, EASE, mix, progress, pulse, shimmer};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, RADIUS_XS};
+use crate::tokens::{ColorToken, RADIUS_AVATAR, RADIUS_CONTROL};
 
 const BAR_HEIGHT: f32 = 10.0;
 const BAR_RADIUS: f32 = 5.0;
@@ -232,7 +234,7 @@ impl RenderOnce for ListSkeleton {
         let bar = |id: ElementId| {
             Skeleton::new(id)
                 .h(LIST_LINE)
-                .radius(RADIUS_XS)
+                .radius(RADIUS_CONTROL)
                 .theme(theme)
         };
         let label: SharedString = self
@@ -248,12 +250,12 @@ impl RenderOnce for ListSkeleton {
                 .pb(px(pad.bottom))
                 .pl(px(pad.left))
                 .border_b_1()
-                .border_color(theme.color(ColorToken::BorderSoft))
+                .border_color(theme.color(ColorToken::BorderRow))
                 .child(
                     Skeleton::new(self.row_id(row, "seal"))
                         .w(px(LIST_SEAL))
                         .h(LIST_SEAL)
-                        .radius(LIST_SEAL / 2.0)
+                        .radius(RADIUS_AVATAR)
                         .fill(seal)
                         .animation(Animation::Still)
                         .theme(theme),
@@ -295,38 +297,95 @@ impl RenderOnce for ListSkeleton {
     }
 }
 
-const BODY_LINES: [Option<f32>; 9] = [
-    Some(0.96),
-    Some(1.0),
-    Some(0.89),
-    Some(0.71),
-    None,
-    Some(0.93),
-    Some(1.0),
-    Some(0.82),
-    Some(0.58),
-];
-const BODY_LINE: f32 = 13.0;
-const BODY_GAP: f32 = 13.0;
-const BODY_BREAK: f32 = 14.0;
-const BODY_SPINNER: f32 = 14.0;
-const BODY_LOCK: f32 = 13.0;
-const BODY_STATUS_FONT: f32 = 11.5;
-const BODY_STATUS_GAP: f32 = 8.0;
-const BODY_STATUS_BELOW: f32 = 20.0;
+const LETTER_MEASURE: f32 = 620.0;
+const LETTER_ROW: f32 = 26.0;
+const LETTER_LINE: f32 = 12.0;
+const LETTER_RADIUS: f32 = 4.0;
+const LETTER_BREAK: f32 = 14.0;
+const LETTER_FILL: f32 = 0.135;
+const LETTER_LIGHT: f32 = 0.57;
+const LETTER_BELOW_LABEL: f32 = 20.0;
+const LETTER_MEDIUM: f32 = 550.0;
+const LETTER_NARROW: f32 = 290.0;
+const LETTER_IN: Duration = Duration::from_millis(185);
+const TIDE_PERIOD: Duration = Duration::from_millis(2550);
+const TIDE_RUN: f32 = 0.68;
+const TIDE_CURVE: Curve = Curve::Bezier(Bezier::new(0.36, 0.03, 0.18, 0.98));
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LetterLine {
+    pub width: f32,
+    pub above: f32,
+    pub below: f32,
+    pub delay: u64,
+}
+
+pub fn letter_lines(available: f32) -> Vec<LetterLine> {
+    let measure = available.min(LETTER_MEASURE);
+    let line = |share: f32, delay| LetterLine {
+        width: measure * share,
+        above: 0.0,
+        below: 0.0,
+        delay,
+    };
+    let mut lines = vec![LetterLine {
+        below: LETTER_BREAK,
+        width: (measure * 0.25).min(77.0),
+        ..line(1.0, 0)
+    }];
+    lines.push(line(
+        if available <= LETTER_MEDIUM {
+            0.94
+        } else {
+            0.90
+        },
+        65,
+    ));
+    if available <= LETTER_NARROW {
+        lines.push(line(0.86, 105));
+        lines.push(line(0.37, 135));
+    } else if available <= LETTER_MEDIUM {
+        lines.push(line(0.62, 105));
+    }
+    lines.push(LetterLine {
+        above: LETTER_BREAK,
+        width: (measure * 0.54).min(176.0),
+        ..line(1.0, 175)
+    });
+    lines.push(LetterLine {
+        width: (measure * 0.21).min(53.0),
+        ..line(1.0, 210)
+    });
+    lines
+}
+
+pub fn tide(elapsed: Duration, delay: Duration) -> Option<f32> {
+    let since = elapsed.checked_sub(delay)?;
+    let turn = since.as_secs_f32() % TIDE_PERIOD.as_secs_f32() / TIDE_PERIOD.as_secs_f32();
+    (turn < TIDE_RUN).then(|| TIDE_CURVE.value(f64::from(turn / TIDE_RUN)) as f32)
+}
 
 #[derive(IntoElement)]
 pub struct BodyPending {
     id: ElementId,
+    width: f32,
+    label: Option<SharedString>,
     theme: Option<Theme>,
 }
 
 impl BodyPending {
-    pub fn new(id: impl Into<ElementId>) -> Self {
+    pub fn new(id: impl Into<ElementId>, width: f32) -> Self {
         Self {
             id: id.into(),
+            width,
+            label: None,
             theme: None,
         }
+    }
+
+    pub fn label(mut self, label: impl Into<SharedString>) -> Self {
+        self.label = Some(label.into());
+        self
     }
 
     pub fn theme(mut self, theme: Theme) -> Self {
@@ -340,50 +399,80 @@ impl BodyPending {
 }
 
 impl RenderOnce for BodyPending {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
-        let text: SharedString = m::mail_skeleton_decrypting().into();
-        let status = div()
-            .id(self.child_id("status"))
-            .flex()
-            .items_center()
-            .gap(px(BODY_STATUS_GAP))
-            .mb(px(BODY_STATUS_BELOW))
-            .font_family(FONT_MONO.name)
-            .text_size(px(BODY_STATUS_FONT * FONT_MONO.size_adjust))
-            .text_color(theme.color(ColorToken::FgMuted))
-            .role(Role::Status)
-            .aria_label(text.clone())
-            .child(
-                Spinner::new(
-                    self.child_id("spinner"),
-                    BODY_SPINNER,
-                    theme.color(ColorToken::Pine600),
-                )
-                .ring(theme.color(ColorToken::Pine100)),
-            )
-            .child(glyph(
-                IconName::Lock,
-                px(BODY_LOCK),
-                theme.color(ColorToken::Brass600),
+        let page = theme.color(ColorToken::Bg);
+        let base = mix(page, theme.color(ColorToken::FgMuted), LETTER_FILL);
+        let light = page.alpha(LETTER_LIGHT);
+        let clear = page.alpha(0.0);
+        let now = cx.background_executor().now();
+        let started = *window
+            .use_keyed_state(self.child_id("started"), cx, |_, _| now)
+            .read(cx);
+        let elapsed = now.saturating_duration_since(started);
+        let moving = !cx.reduce_motion();
+        let shown = if moving {
+            window.request_animation_frame();
+            progress(elapsed, Duration::ZERO, LETTER_IN, EASE)
+        } else {
+            1.0
+        };
+        let half = |from, to| {
+            div().flex_1().bg(linear_gradient(
+                90.0,
+                linear_color_stop(from, 0.0),
+                linear_color_stop(to, 1.0),
             ))
-            .child(text);
-        let lines = BODY_LINES.iter().enumerate().map(|(i, width)| match width {
-            Some(width) => Skeleton::new(self.child_id(format!("line-{i}")))
-                .w(relative(*width))
-                .h(BODY_LINE)
-                .animation(Animation::Pulse)
-                .theme(theme)
-                .into_any_element(),
-            None => div().h(px(BODY_BREAK - BODY_GAP)).into_any_element(),
+        };
+        let lines = letter_lines(self.width).into_iter().map(|line| {
+            let sweep = moving
+                .then(|| tide(elapsed, Duration::from_millis(line.delay)))
+                .flatten()
+                .map(|at| {
+                    div()
+                        .absolute()
+                        .top_0()
+                        .bottom_0()
+                        .left(relative(at * 2.09 - 1.04))
+                        .w(relative(1.0))
+                        .flex()
+                        .child(half(clear, light))
+                        .child(half(light, clear))
+                });
+            div()
+                .flex()
+                .items_center()
+                .h(px(LETTER_ROW))
+                .mt(px(line.above))
+                .mb(px(line.below))
+                .child(
+                    div()
+                        .relative()
+                        .overflow_hidden()
+                        .w(px(line.width))
+                        .h(px(LETTER_LINE))
+                        .rounded(px(LETTER_RADIUS))
+                        .bg(base)
+                        .children(sweep),
+                )
         });
+        let badge = self
+            .label
+            .clone()
+            .map(|label| Badge::pending(self.child_id("label"), label).theme(theme));
+        let labelled = badge.is_some();
         div()
             .id(self.id.clone())
             .w_full()
-            .pt(px(4.0))
-            .pb(px(8.0))
-            .child(status)
-            .child(div().flex().flex_col().gap(px(BODY_GAP)).children(lines))
+            .opacity(shown)
+            .children(badge.map(|badge| div().flex().child(badge)))
+            .child(
+                div()
+                    .when(labelled, |el| el.mt(px(LETTER_BELOW_LABEL)))
+                    .flex()
+                    .flex_col()
+                    .children(lines),
+            )
             .a11y_state(true, false)
     }
 }
@@ -400,8 +489,21 @@ mod tests {
     }
 
     #[test]
-    fn the_body_keeps_one_paragraph_break() {
-        assert_eq!(BODY_LINES.iter().filter(|w| w.is_none()).count(), 1);
-        assert_eq!(BODY_LINES.len(), 9);
+    fn a_letter_gains_lines_as_it_narrows() {
+        assert_eq!(letter_lines(700.0).len(), 4);
+        assert_eq!(letter_lines(500.0).len(), 5);
+        assert_eq!(letter_lines(280.0).len(), 6);
+        assert_eq!(letter_lines(700.0)[1].width, 558.0);
+        assert_eq!(letter_lines(700.0)[0].width, 77.0);
+    }
+
+    #[test]
+    fn the_highlight_crosses_then_rests() {
+        let ms = Duration::from_millis;
+        assert_eq!(tide(ms(60), ms(65)), None);
+        assert_eq!(tide(ms(65), ms(65)), Some(0.0));
+        assert!(tide(ms(900), ms(65)).is_some_and(|at| at > 0.5));
+        assert_eq!(tide(ms(2000), ms(65)), None);
+        assert!(tide(ms(2700), ms(65)).is_some());
     }
 }

@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use gpui_kit::base::Select as SelectRoot;
 use gpui_kit::base::actions::{SelectDown, SelectUp};
@@ -12,7 +13,7 @@ use super::{FieldFlags, FieldSize, Frame, frame_look, select_padding_end};
 use crate::icons::{IconName, glyph};
 use crate::motion::{MENU, Moving as _, ToggleHandle};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_MENU, RADIUS_SM, ShadowToken};
+use crate::tokens::{ColorToken, FONT_SANS, ShadowToken};
 
 const CHEVRON: f32 = 12.0;
 const CHEVRON_INSET: f32 = 11.0;
@@ -212,7 +213,6 @@ impl Render for Select {
 
         let trigger = Frame {
             id: self.child_id("frame"),
-            radius: metrics.control.radius,
             height: Some(metrics.control.height),
             look,
             theme,
@@ -258,7 +258,7 @@ impl Render for Select {
                 .flex()
                 .items_center()
                 .child(glyph(
-                    IconName::ChevronDown,
+                    IconName::Expand,
                     px(CHEVRON),
                     theme.color(ColorToken::FgFaint),
                 )),
@@ -275,14 +275,13 @@ impl Render for Select {
                 .items_center()
                 .h(px(OPTION_HEIGHT))
                 .px(px(OPTION_PAD_X))
-                .rounded(px(RADIUS_SM))
                 .cursor_pointer()
                 .role(Role::ListBoxOption)
                 .aria_label(option.label.clone())
                 .aria_selected(selected == Some(ix))
                 .when(active, |el| {
                     el.aria_active_descendant()
-                        .bg(theme.color(ColorToken::NeutralFill))
+                        .face(Face::new(theme.color(ColorToken::NeutralFill)))
                 })
                 .text_color(theme.color(ColorToken::Fg))
                 .when(selected == Some(ix), |el| {
@@ -306,10 +305,10 @@ impl Render for Select {
             .mt(px(MENU_GAP))
             .min_w(px(MIN_WIDTH))
             .p(px(MENU_PAD))
-            .rounded(px(RADIUS_MENU))
-            .bg(theme.color(ColorToken::BgRaised))
-            .border_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
+            .face(
+                Face::new(theme.color(ColorToken::BgRaised))
+                    .edge(theme.color(ColorToken::BorderSoft)),
+            )
             .shadow(theme.shadow(ShadowToken::Md))
             .font_family(FONT_SANS.name)
             .text_size(px(metrics.font * FONT_SANS.size_adjust))

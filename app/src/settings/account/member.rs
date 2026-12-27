@@ -12,6 +12,7 @@ use thelemail_core::members::{self, rules};
 use thelemail_i18n::m;
 use thelemail_ui::badge::{Badge, BadgeTone};
 use thelemail_ui::button::{Button, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Status, Tone};
 use thelemail_ui::field::{FieldLabel, Select, SelectChanged, SelectOption, TextField};
 use thelemail_ui::icons::IconName;
@@ -320,7 +321,7 @@ impl AddMember {
             let remain = left.unwrap_or(0) - 1;
             callout(
                 "seats",
-                IconName::Users,
+                IconName::Team,
                 true,
                 m::settings_ceremony_member_seat_uses_family(
                     total.map(|t| t.to_string()).unwrap_or_default(),
@@ -411,7 +412,7 @@ impl AddMember {
                     .child(
                         FieldLabel::new(m::settings_ceremony_member_send_to_label())
                             .aux(
-                                text(12.0, ColorToken::FgFaint, theme)
+                                text(12.0, ColorToken::FgMuted, theme)
                                     .child(m::settings_ceremony_member_optional()),
                             )
                             .theme(theme),
@@ -469,7 +470,7 @@ impl AddMember {
                 .into_any_element(),
         };
         done_screen(
-            IconName::UserCheck,
+            IconName::ConfirmPerson,
             m::settings_ceremony_member_done_title(),
             m::settings_ceremony_member_done_desc(&sent.address),
             theme,
@@ -484,10 +485,10 @@ impl AddMember {
                 .gap(px(9.0))
                 .px(px(14.0))
                 .py(px(9.0))
-                .rounded_full()
-                .border_1()
-                .border_color(theme.color(ColorToken::Pine500))
-                .bg(theme.color(ColorToken::Pine100))
+                .face(
+                    Face::new(theme.color(ColorToken::Pine100))
+                        .edge(theme.color(ColorToken::Pine500)),
+                )
                 .child(
                     mono(12.5, ColorToken::Pine700, theme)
                         .child(Text::new("address".into(), sent.address.clone().into())),
@@ -516,9 +517,9 @@ impl AddMember {
         ))
         .child(reminder(
             Some(if sent.delivered_to.is_some() {
-                IconName::EnvelopeCircleCheck
+                IconName::MailCheck
             } else {
-                IconName::PaperPlane
+                IconName::Sent
             }),
             delivered,
             theme,
@@ -556,9 +557,9 @@ impl Render for AddMember {
         let dialog = shell(
             "member-ceremony",
             if self.business {
-                IconName::Building
+                IconName::Company
             } else {
-                IconName::UserPlus
+                IconName::AddPerson
             },
             if self.business {
                 m::settings_ceremony_member_eyebrow_org()
@@ -608,7 +609,7 @@ impl Render for AddMember {
                 Button::new("member-submit")
                     .primary()
                     .label(m::settings_ceremony_member_submit())
-                    .trailing(IconName::ArrowRight)
+                    .trailing(IconName::Right)
                     .busy(self.submitting)
                     .busy_label(m::settings_ceremony_member_creating())
                     .disabled(!ready && !self.submitting)

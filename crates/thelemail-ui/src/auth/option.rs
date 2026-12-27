@@ -1,3 +1,6 @@
+use crate::choice::RING_WIDTH;
+use crate::face;
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -7,17 +10,15 @@ use gpui_kit::{
     RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, relative,
 };
 
-use crate::choice::{child, focus, hovered, ring, set_hover};
+use crate::choice::{child, focus, hovered, set_hover};
 use crate::icons::{Icon, IconName};
 use crate::motion::{EASE_OUT, FAST, Spec, ease_color, mix};
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_SANS};
 
-const RADIUS: f32 = 12.0;
 const PAD: f32 = 14.0;
 const GAP: f32 = 12.0;
 const TILE: f32 = 36.0;
-const TILE_RADIUS: f32 = 9.0;
 const ICON: f32 = 17.0;
 const CHEVRON: f32 = 16.0;
 const LABEL: f32 = 14.0;
@@ -67,7 +68,7 @@ impl AuthOption {
         Self {
             icon: None,
             chevron: false,
-            ..Self::new(id, IconName::ChevronRight, label, body)
+            ..Self::new(id, IconName::Next, label, body)
         }
     }
 
@@ -160,8 +161,7 @@ impl RenderOnce for AuthOption {
                 .items_center()
                 .justify_center()
                 .size(px(TILE))
-                .rounded(px(TILE_RADIUS))
-                .when_some(bg, |el, bg| el.bg(theme.color(bg)))
+                .when_some(bg, |el, bg| el.face(Face::new(theme.color(bg))))
                 .child(Icon::hidden(icon).size(ICON).color(theme.color(color)))
         });
         div()
@@ -172,10 +172,7 @@ impl RenderOnce for AuthOption {
             .gap(px(GAP))
             .w_full()
             .p(px(PAD))
-            .rounded(px(RADIUS))
-            .border_1()
-            .border_color(border)
-            .bg(bg)
+            .face(Face::new(bg).edge(border))
             .when(interactive || self.disabled, |el| {
                 el.role(Role::Button).aria_label(self.label.clone())
             })
@@ -219,13 +216,17 @@ impl RenderOnce for AuthOption {
             )
             .when(self.chevron, |el| {
                 el.child(
-                    Icon::hidden(IconName::ChevronRight)
+                    Icon::hidden(IconName::Next)
                         .size(CHEVRON)
                         .color(theme.color(ColorToken::FgFaint)),
                 )
             })
             .when(keyboard && interactive, |el| {
-                el.child(ring(1.0, RADIUS, theme.color(ColorToken::FocusRing)))
+                el.child(face::ring(
+                    1.0,
+                    RING_WIDTH,
+                    theme.color(ColorToken::FocusRing),
+                ))
             })
     }
 }

@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -14,15 +15,17 @@ use crate::a11y::A11yStateExt as _;
 use crate::icons::{IconName, glyph};
 use crate::motion::{BASE, EASE_OUT, MotionHandle, Spec, ease_color};
 use crate::rich::Spans;
-use crate::spinner::{STATUS_PERIOD, Spinner};
+use crate::spinner::Spinner;
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_LG};
+use crate::tokens::{ColorToken, FONT_SANS};
 
-const STATUS_FONT: f32 = 13.0;
+const STATUS_FONT: f32 = 12.5;
 const STATUS_LINE: f32 = 1.45;
 const STATUS_LINES: f32 = 2.0;
-const STATUS_GAP: f32 = 7.0;
+const STATUS_GAP: f32 = 5.0;
 const STATUS_ICON: f32 = 14.0;
+const SLOT_ABOVE: f32 = -11.0;
+const SLOT_BELOW: f32 = -8.0;
 const RISE: f32 = 3.0;
 const NOTE_FONT: f32 = 13.5;
 const NOTE_GAP: f32 = 9.0;
@@ -33,6 +36,8 @@ const NOTE_BORDER_ERROR: f32 = 0.3;
 const NOTE_BORDER_OK: f32 = 0.35;
 const FINE_FONT: f32 = 13.0;
 const LINK_RADIUS: f32 = 3.0;
+const LINK_GAP: f32 = 6.0;
+const LINK_ICON: f32 = 14.0;
 const DISABLED_OPACITY: f32 = 0.5;
 const COLOR: Spec = Spec::new(BASE, EASE_OUT);
 const ARRIVE: Spec = Spec::new(BASE, EASE_OUT);
@@ -93,6 +98,7 @@ pub struct Status {
     tone: Tone,
     text: SharedString,
     spans: Option<Spans>,
+    slot: bool,
     theme: Option<Theme>,
 }
 
@@ -103,8 +109,14 @@ impl Status {
             tone: Tone::default(),
             text: SharedString::default(),
             spans: None,
+            slot: false,
             theme: None,
         }
+    }
+
+    pub fn slot(mut self) -> Self {
+        self.slot = true;
+        self
     }
 
     pub fn rich(mut self, rich: &thelemail_i18n::Rich) -> Self {
@@ -167,15 +179,10 @@ impl RenderOnce for Status {
         };
         let lifted = if cx.reduce_motion() { 0.0 } else { RISE };
         let mark = match self.tone {
-            Tone::Bad => {
-                Some(glyph(IconName::CircleExclamation, px(STATUS_ICON), color).into_any_element())
-            }
-            Tone::Ok => {
-                Some(glyph(IconName::CircleCheck, px(STATUS_ICON), color).into_any_element())
-            }
+            Tone::Bad => Some(glyph(IconName::Error, px(STATUS_ICON), color).into_any_element()),
+            Tone::Ok => Some(glyph(IconName::Selected, px(STATUS_ICON), color).into_any_element()),
             Tone::Busy => Some(
                 Spinner::new(self.child_id("spin"), STATUS_ICON, color.opacity(0.85))
-                    .period(STATUS_PERIOD)
                     .into_any_element(),
             ),
             Tone::Hint => None,
@@ -192,6 +199,7 @@ impl RenderOnce for Status {
             .items_start()
             .gap(px(STATUS_GAP))
             .min_h(px(status_height()))
+            .when(self.slot, |el| el.mt(px(SLOT_ABOVE)).mb(px(SLOT_BELOW)))
             .font_family(FONT_SANS.name)
             .text_size(px(STATUS_FONT * FONT_SANS.size_adjust))
             .line_height(relative(STATUS_LINE))
@@ -228,6 +236,10 @@ pub struct Link {
     muted: bool,
     quiet: bool,
     disabled: bool,
+    expanded: Option<bool>,
+    icon: Option<IconName>,
+    trailing: Option<IconName>,
+    size: Option<f32>,
     theme: Option<Theme>,
     on_click: Option<Activate>,
 }
@@ -240,6 +252,10 @@ impl Link {
             muted: false,
             quiet: false,
             disabled: false,
+            expanded: None,
+            icon: None,
+            trailing: None,
+            size: None,
             theme: None,
             on_click: None,
         }
@@ -247,6 +263,26 @@ impl Link {
 
     pub fn muted(mut self) -> Self {
         self.muted = true;
+        self
+    }
+
+    pub fn expanded(mut self, expanded: bool) -> Self {
+        self.expanded = Some(expanded);
+        self
+    }
+
+    pub fn icon(mut self, icon: IconName) -> Self {
+        self.icon = Some(icon);
+        self
+    }
+
+    pub fn size(mut self, size: f32) -> Self {
+        self.size = Some(size);
+        self
+    }
+
+    pub fn trailing_icon(mut self, icon: IconName) -> Self {
+        self.trailing = Some(icon);
         self
     }
 
@@ -295,7 +331,17 @@ impl RenderOnce for Link {
             .when_some(on_click, |link, on_click| {
                 link.on_activate(move |event, window, cx| on_click(event, window, cx))
             })
+            .when_some(self.expanded, |link, open| {
+                link.role(Role::Button).aria_expanded(open)
+            })
+            .when_some(self.size, |link, size| {
+                link.font_family(FONT_SANS.name)
+                    .text_size(px(size * FONT_SANS.size_adjust))
+            })
             .relative()
+            .when(self.icon.is_some() || self.trailing.is_some(), |link| {
+                link.flex().items_center().gap(px(LINK_GAP))
+            })
             .font_weight(if self.quiet {
                 FontWeight::NORMAL
             } else {
@@ -311,7 +357,13 @@ impl RenderOnce for Link {
                 link.cursor_pointer()
                     .hover(move |style| style.text_color(strong))
             })
+            .when_some(self.icon, |link, icon| {
+                link.child(glyph(icon, px(LINK_ICON), ink))
+            })
             .child(self.label)
+            .when_some(self.trailing, |link, icon| {
+                link.child(glyph(icon, px(LINK_ICON), ink))
+            })
             .when(ring, |link| {
                 link.child(
                     div()
@@ -424,19 +476,16 @@ impl RenderOnce for Note {
             .gap(px(NOTE_GAP))
             .px(px(NOTE_PAD_X))
             .py(px(NOTE_PAD_Y))
-            .rounded(px(RADIUS_LG))
-            .border_1()
-            .border_color(border)
-            .bg(bg)
+            .face(Face::new(bg).edge(border))
             .text_color(fg)
             .font_family(FONT_SANS.name)
             .text_size(px(NOTE_FONT * FONT_SANS.size_adjust))
             .line_height(relative(line))
             .when(self.kind != NoteKind::Plain, |el| {
                 let icon = if self.kind == NoteKind::Error {
-                    IconName::CircleExclamation
+                    IconName::Error
                 } else {
-                    IconName::CircleCheck
+                    IconName::Selected
                 };
                 el.child(
                     div()
@@ -509,7 +558,7 @@ mod tests {
 
     #[test]
     fn the_slot_reserves_two_lines() {
-        assert!((status_height() - 37.7).abs() < 0.01);
+        assert!((status_height() - 36.25).abs() < 0.01);
     }
 
     #[test]

@@ -5,13 +5,13 @@ use gpui_kit::{
 };
 use thelemail_i18n::{Rich, m};
 use thelemail_ui::auth::AuthShell;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{
-    ColorToken, FONT_MONO, FONT_SANS, RADIUS_LG, RADIUS_MD, RADIUS_PILL, RADIUS_SM,
-};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use thelemail_ui::zoom::px;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -37,6 +37,7 @@ pub fn frame(
         .child(card)
         .children(back.map(|slot| {
             Link::new("lc-back", m::lc_shell_back_to_mailbox())
+                .size(14.0)
                 .muted()
                 .theme(theme)
                 .on_click(move |_, _, cx| super::inbox(slot, cx))
@@ -54,20 +55,14 @@ fn state_badge(badge: Badge, theme: Theme) -> impl IntoElement {
         .gap(px(7.0))
         .px(px(12.0))
         .py(px(5.0))
-        .rounded(px(RADIUS_PILL))
-        .border_1()
-        .border_color(theme.color(ColorToken::BorderStrong))
-        .bg(theme.color(ColorToken::Surface))
+        .face(
+            Face::new(theme.color(ColorToken::Surface)).edge(theme.color(ColorToken::BorderStrong)),
+        )
         .font_family(FONT_SANS.name)
         .font_weight(FontWeight::SEMIBOLD)
         .text_size(px(11.5 * FONT_SANS.size_adjust))
         .text_color(theme.color(ColorToken::FgMuted))
-        .child(
-            div()
-                .size(px(7.0))
-                .rounded(px(RADIUS_PILL))
-                .bg(theme.color(dot)),
-        )
+        .child(div().size(px(7.0)).rounded_full().bg(theme.color(dot)))
         .child(Text::new("lc-badge".into(), badge.label.into()))
 }
 
@@ -97,10 +92,9 @@ pub fn listing(
         .gap(px(11.0))
         .px(px(18.0))
         .py(px(16.0))
-        .rounded(px(RADIUS_MD))
-        .border_1()
-        .border_color(theme.color(ColorToken::BorderStrong))
-        .bg(theme.color(ColorToken::Surface))
+        .face(
+            Face::new(theme.color(ColorToken::Surface)).edge(theme.color(ColorToken::BorderStrong)),
+        )
         .when_some(heading, |el, heading| {
             el.child(
                 body(12.0, ColorToken::FgMuted, theme)
@@ -159,10 +153,10 @@ pub fn summary(
         .gap(px(12.0))
         .px(px(15.0))
         .py(px(13.0))
-        .rounded(px(RADIUS_MD))
-        .border_1()
-        .border_color(theme.color(ColorToken::BorderStrong))
-        .bg(theme.color(ColorToken::BgRaised))
+        .face(
+            Face::new(theme.color(ColorToken::BgRaised))
+                .edge(theme.color(ColorToken::BorderStrong)),
+        )
         .child(
             div()
                 .flex_none()
@@ -170,8 +164,7 @@ pub fn summary(
                 .items_center()
                 .justify_center()
                 .size(px(34.0))
-                .rounded(px(RADIUS_SM))
-                .bg(theme.color(ColorToken::Pine100))
+                .face(Face::new(theme.color(ColorToken::Pine100)))
                 .child(
                     Icon::hidden(icon)
                         .size(17.0)
@@ -201,9 +194,8 @@ pub fn summary(
 pub fn price(text: impl Into<SharedString>, theme: Theme) -> AnyElement {
     div()
         .flex_none()
-        .font_family(FONT_MONO.name)
+        .figures(13.0)
         .font_weight(FontWeight::MEDIUM)
-        .text_size(px(13.0 * FONT_MONO.size_adjust))
         .text_color(theme.color(ColorToken::FgStrong))
         .child(Text::new("price".into(), text.into()))
         .into_any_element()
@@ -221,8 +213,7 @@ pub fn offer(
         .gap(px(16.0))
         .px(px(22.0))
         .py(px(20.0))
-        .rounded(px(RADIUS_LG))
-        .bg(theme.color(ColorToken::Pine100))
+        .face(Face::new(theme.color(ColorToken::Pine100)))
         .child(
             div()
                 .flex_none()
@@ -230,8 +221,7 @@ pub fn offer(
                 .items_center()
                 .justify_center()
                 .size(px(46.0))
-                .rounded(px(RADIUS_MD))
-                .bg(theme.color(ColorToken::Surface))
+                .face(Face::new(theme.color(ColorToken::Surface)))
                 .child(
                     Icon::hidden(icon)
                         .size(22.0)
@@ -264,10 +254,10 @@ pub fn confirmed(icon: IconName, line: AnyElement, theme: Theme) -> AnyElement {
         .gap(px(11.0))
         .px(px(15.0))
         .py(px(13.0))
-        .rounded(px(RADIUS_MD))
-        .border_1()
-        .border_color(theme.color(ColorToken::BorderStrong))
-        .bg(theme.color(ColorToken::BgRaised))
+        .face(
+            Face::new(theme.color(ColorToken::BgRaised))
+                .edge(theme.color(ColorToken::BorderStrong)),
+        )
         .child(
             Icon::hidden(icon)
                 .size(18.0)
@@ -284,11 +274,10 @@ pub fn lock_note(text: impl Into<SharedString>, theme: Theme) -> AnyElement {
         .gap(px(7.0))
         .px(px(11.0))
         .py(px(9.0))
-        .rounded(px(RADIUS_SM))
-        .bg(theme.color(ColorToken::Danger100))
+        .face(Face::new(theme.color(ColorToken::Danger100)))
         .child(
             div().flex_none().pt(px(1.0)).child(
-                Icon::hidden(IconName::Lock)
+                Icon::hidden(IconName::Secure)
                     .size(14.0)
                     .color(theme.color(ColorToken::Danger700)),
             ),
@@ -302,7 +291,7 @@ pub fn lock_note(text: impl Into<SharedString>, theme: Theme) -> AnyElement {
 }
 
 pub fn legal(text: impl Into<SharedString>, theme: Theme) -> AnyElement {
-    body(12.0, ColorToken::FgFaint, theme)
+    body(12.0, ColorToken::FgMuted, theme)
         .text_center()
         .child(Text::new("legal".into(), text.into()))
         .into_any_element()

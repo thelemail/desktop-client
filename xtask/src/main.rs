@@ -109,7 +109,8 @@ fn run_tokens(check: bool) -> Result<(), String> {
     let sources = tokens::Sources {
         tokens: git_show(&root, &tag, tokens::TOKENS_CSS)?,
         shapes: git_show(&root, &tag, tokens::SHAPES_CSS)?,
-        layout: git_show(&root, &tag, tokens::LAYOUT_CSS)?,
+        type_scale: git_show(&root, &tag, tokens::TYPE_CSS)?,
+        fonts: git_show(&root, &tag, tokens::FONTS_CSS)?,
         tag,
     };
     let generated = rustfmt(&tokens::generate(&sources)?)?;

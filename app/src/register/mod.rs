@@ -1,7 +1,7 @@
 mod cards;
 mod plan;
 
-pub(crate) use cards::{open_legal, row};
+pub(crate) use cards::open_legal;
 
 use std::sync::Arc;
 use std::time::Duration;

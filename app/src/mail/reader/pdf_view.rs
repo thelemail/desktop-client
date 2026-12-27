@@ -2,6 +2,8 @@ use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
+use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -17,7 +19,7 @@ use thelemail_ui::a11y::keyed_focus;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_PILL, RADIUS_XS, ShadowToken};
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL, ShadowToken};
 
 use super::Reader;
 
@@ -31,6 +33,7 @@ const TOP: f32 = 20.0;
 const BOTTOM: f32 = 72.0;
 const MARGIN: f32 = 800.0;
 const THUMB: f32 = 88.0;
+const THUMB_EDGE: f32 = 2.0;
 const THUMB_TOP: f32 = 12.0;
 const THUMB_LABEL: f32 = 16.0;
 const THUMB_SPACE: f32 = 4.0;
@@ -502,15 +505,12 @@ pub fn render(doc: &PdfDoc, key: &str, theme: Theme, this: WeakEntity<Reader>) -
                 .gap(px(4.0))
                 .px(px(6.0))
                 .py(px(4.0))
-                .rounded(px(RADIUS_PILL))
-                .bg(c(ColorToken::BgRaised))
-                .border_1()
-                .border_color(c(ColorToken::Border))
+                .face(Face::new(c(ColorToken::BgRaised)).edge(c(ColorToken::Border)))
                 .shadow(shadow)
                 .child(
                     button(
                         "pdf-zoom-out",
-                        IconName::MagnifyingGlassMinus,
+                        IconName::ZoomOut,
                         m::mail_preview_zoom_out().into(),
                     )
                     .disabled(zoom == 0)
@@ -519,8 +519,7 @@ pub fn render(doc: &PdfDoc, key: &str, theme: Theme, this: WeakEntity<Reader>) -
                 .child(
                     div()
                         .px(px(6.0))
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(11.5 * FONT_MONO.size_adjust))
+                        .figures(11.5)
                         .text_color(c(ColorToken::FgMuted))
                         .whitespace_nowrap()
                         .child(m::mail_preview_page(current as u64 + 1, total)),
@@ -528,7 +527,7 @@ pub fn render(doc: &PdfDoc, key: &str, theme: Theme, this: WeakEntity<Reader>) -
                 .child(
                     button(
                         "pdf-zoom-in",
-                        IconName::MagnifyingGlassPlus,
+                        IconName::ZoomIn,
                         m::mail_preview_zoom_in().into(),
                     )
                     .disabled(zoom + 1 >= ZOOM.len())
@@ -584,24 +583,26 @@ pub fn render(doc: &PdfDoc, key: &str, theme: Theme, this: WeakEntity<Reader>) -
                         .flex_none()
                         .w(px(THUMB))
                         .h(px(thumb_height(w, h)))
-                        .rounded(px(RADIUS_XS))
-                        .overflow_hidden()
-                        .bg(if failed.contains(&thumb_key) {
-                            raised
-                        } else {
-                            page_bg
-                        })
-                        .border_2()
-                        .border_color(if on { selected } else { border })
+                        .face(
+                            Face::new(if failed.contains(&thumb_key) {
+                                raised
+                            } else {
+                                page_bg
+                            })
+                            .edge_width(if on { selected } else { border }, THUMB_EDGE),
+                        )
                         .when_some(images.get(&thumb_key).cloned(), |el, image| {
-                            el.child(img(ImageSource::Render(image)).size_full())
+                            el.child(
+                                img(ImageSource::Render(image))
+                                    .size_full()
+                                    .rounded(px(RADIUS_CONTROL - THUMB_EDGE)),
+                            )
                         }),
                 )
                 .child(
                     div()
                         .h(px(THUMB_LABEL))
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(11.0 * FONT_MONO.size_adjust))
+                        .figures(11.0)
                         .when(on, |el| el.font_weight(FontWeight::SEMIBOLD))
                         .text_color(if on { strong } else { muted })
                         .child(SharedString::from((i + 1).to_string())),

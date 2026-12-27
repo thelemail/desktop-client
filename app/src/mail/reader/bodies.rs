@@ -5,6 +5,7 @@ use thelemail_render::{LinkAction, link_action, link_preview};
 use thelemail_ui::theme::Theme;
 
 use super::blitz_body::{self, BlitzBody};
+
 use super::surface::{Surface, SurfaceKey};
 use super::web_body::{self, WebSlot};
 use super::{BodyState, Reader};

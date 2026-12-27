@@ -1876,14 +1876,26 @@ async fn a_body_tells_a_deleted_message_from_a_failed_decrypt() {
         .await,
         Err(body::BodyError::Missing)
     );
-    let failed = body::load(
+    let steps = std::sync::Mutex::new(Vec::new());
+    let failed = body::load_watched(
         &rig.core,
         ACCOUNT,
         "bad",
         Default::default(),
         Default::default(),
+        |step| steps.lock().unwrap().push(step),
     )
     .await;
+    assert_eq!(
+        steps.into_inner().unwrap(),
+        vec![
+            body::Step::Decrypting,
+            body::Step::Retrying,
+            body::Step::Decrypting,
+            body::Step::Retrying,
+            body::Step::Decrypting,
+        ]
+    );
     assert!(
         matches!(failed, Err(body::BodyError::Decrypt(_))),
         "{failed:?}"

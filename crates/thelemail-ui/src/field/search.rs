@@ -5,23 +5,20 @@ use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ElementId, Entity, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window,
-    div, relative,
+    div,
 };
 
 use super::{FieldSize, TextField};
 use crate::button::{Button, Size};
 use crate::icons::{IconName, glyph};
+use crate::kbd::Kbd;
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO};
+use crate::tokens::ColorToken;
 
 const ICON: f32 = 15.0;
 const ICON_ROOM: f32 = 36.0;
 const HINT_ROOM: f32 = 40.0;
 const HINT_INSET: f32 = 10.0;
-const HINT_PAD_X: f32 = 5.0;
-const HINT_PAD_Y: f32 = 3.0;
-const HINT_RADIUS: f32 = 4.0;
-const HINT_FONT: f32 = 11.0;
 const CLEAR_ROOM: f32 = 36.0;
 
 type Clear = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -93,18 +90,14 @@ impl RenderOnce for SearchField {
         self.state
             .update(cx, |state, _| state.set_clean_on_escape(true));
         let pad_x = self.size.metrics().pad_x;
-        let icon = glyph(
-            IconName::MagnifyingGlass,
-            px(ICON),
-            theme.color(ColorToken::FgMuted),
-        );
+        let icon = glyph(IconName::Search, px(ICON), theme.color(ColorToken::FgMuted));
         let id = self.id.clone();
         let clear = self.clear.map(|(label, on_clear)| {
             div().mr(px(HINT_INSET - 8.0)).child(
                 Button::new(ElementId::NamedChild(id.into(), "clear".into()))
                     .ghost()
                     .size(Size::IconXs)
-                    .icon(IconName::Xmark)
+                    .icon(IconName::Close)
                     .tooltip(label.clone())
                     .accessibility_label(label)
                     .theme(theme)
@@ -114,19 +107,7 @@ impl RenderOnce for SearchField {
         let hint = self.shortcut.filter(|_| clear.is_none()).map(|keys| {
             div()
                 .mr(px(HINT_INSET - 4.0))
-                .px(px(HINT_PAD_X))
-                .py(px(HINT_PAD_Y))
-                .rounded(px(HINT_RADIUS))
-                .border_1()
-                .border_color(theme.color(ColorToken::BorderSoft))
-                .bg(theme.color(ColorToken::Surface))
-                .text_color(theme.color(ColorToken::FgMuted))
-                .font_family(FONT_MONO.name)
-                .text_size(px(HINT_FONT * FONT_MONO.size_adjust))
-                .font_weight(gpui_kit::FontWeight::MEDIUM)
-                .line_height(relative(1.0))
-                .whitespace_nowrap()
-                .child(keys)
+                .child(Kbd::new(keys).theme(theme))
         });
         TextField::new(self.id, &self.state)
             .size(self.size)

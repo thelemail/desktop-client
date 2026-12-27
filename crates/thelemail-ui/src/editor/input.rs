@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use gpui_kit::base::text::editor_host::Caret;
+use gpui_kit::base::text::editor_host::{Caret, CaretAffinity};
 use gpui_kit::{
     Bounds, ClipboardItem, Context, EntityInputHandler, Pixels, Point, UTF16Selection, Window, size,
 };
@@ -37,6 +37,7 @@ impl EntityInputHandler for RichEditor {
 
     fn unmark_text(&mut self, _: &mut Window, cx: &mut Context<Self>) {
         self.editor.unmark();
+        self.system_composing = false;
         self.changed(cx);
     }
 
@@ -48,6 +49,7 @@ impl EntityInputHandler for RichEditor {
         cx: &mut Context<Self>,
     ) {
         self.editor.replace_text16(range, text);
+        self.system_composing = false;
         self.changed(cx);
     }
 
@@ -61,6 +63,7 @@ impl EntityInputHandler for RichEditor {
     ) {
         self.editor
             .replace_and_mark16(range, new_text, new_selected_range);
+        self.system_composing = self.editor.is_composing();
         self.changed(cx);
     }
 
@@ -81,7 +84,10 @@ impl EntityInputHandler for RichEditor {
             ));
         };
         let line = geometry.line_height();
-        let origin = geometry.position_for_index(start.offset);
+        let origin = geometry.position_for_caret(Caret {
+            index: start.offset,
+            affinity: CaretAffinity::Downstream,
+        });
         let right = if end.key == start.key {
             geometry.position_for_caret(Caret::upstream(end.offset)).x
         } else {

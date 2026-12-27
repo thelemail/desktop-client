@@ -1,3 +1,7 @@
+use crate::face::{Face, FaceExt as _};
+use crate::icon_tile::IconTile;
+use crate::shape;
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -15,11 +19,11 @@ use thelemail_i18n::m;
 use super::layer::{self, Layer};
 use super::{Dismiss, MODAL, focus};
 use crate::button::{Button, Size};
-use crate::icons::{IconName, glyph};
+use crate::icons::IconName;
 use crate::motion::{DIALOG, Look, Moving as _, OVERLAY, SHEET};
 use crate::scroll_area::ScrollArea;
 use crate::theme::{ActiveTokens, Appearance, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_PANEL};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 pub const NARROW: f32 = 560.0;
 const SIDE_GAP: f32 = 16.0;
@@ -293,8 +297,7 @@ impl Dialog {
                 el.child(
                     div()
                         .mb(px(-2.0))
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(10.5 * FONT_MONO.size_adjust))
+                        .figures(10.5)
                         .font_weight(FontWeight::SEMIBOLD)
                         .line_height(relative(1.2))
                         .text_color(self.tone.eyebrow(theme))
@@ -333,17 +336,7 @@ impl Dialog {
                 .gap(px(12.0))
                 .when(self.close_button, |el| el.pr(px(HEADER_CLEAR)))
                 .when_some(self.icon, |el, icon| {
-                    el.child(
-                        div()
-                            .flex_none()
-                            .size(px(ICON_BOX))
-                            .rounded_full()
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .bg(icon_bg)
-                            .child(glyph(icon, px(ICON_GLYPH), icon_fg)),
-                    )
+                    el.child(IconTile::new(icon, ICON_BOX, ICON_GLYPH, icon_bg, icon_fg))
                 })
                 .child(text)
                 .into_any_element(),
@@ -452,7 +445,7 @@ impl RenderOnce for Dialog {
                     Button::new(self.child_id("close"))
                         .ghost()
                         .size(Size::IconSm)
-                        .icon(IconName::Xmark)
+                        .icon(IconName::Close)
                         .accessibility_label(m::common_close())
                         .theme(theme)
                         .on_click(move |_, window, cx| {
@@ -499,25 +492,18 @@ impl RenderOnce for Dialog {
             .px(px(PAD_X))
             .pt(px(PAD_TOP))
             .pb(px(PAD_BOTTOM))
-            .bg(theme.color(if dark {
-                ColorToken::BgRaised
-            } else {
-                ColorToken::Surface
-            }))
-            .border_color(theme.color(if dark {
-                ColorToken::BorderStrong
-            } else {
-                ColorToken::BorderSoft
-            }))
             .map(|el| {
+                let (fill, edge) = if dark {
+                    (ColorToken::BgRaised, ColorToken::BorderStrong)
+                } else {
+                    (ColorToken::Surface, ColorToken::BorderSoft)
+                };
+                let face = Face::new(theme.color(fill)).edge(theme.color(edge));
                 if sheet {
-                    el.border_t_1()
-                        .border_l_1()
-                        .border_r_1()
-                        .rounded_t(px(RADIUS_PANEL))
+                    el.face(face.corners(shape::TOP))
                         .look_within(&panel, height.get())
                 } else {
-                    el.border_1().rounded(px(RADIUS_PANEL)).look(&panel)
+                    el.face(face).look(&panel)
                 }
             })
             .font_family(FONT_SANS.name)

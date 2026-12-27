@@ -1,5 +1,6 @@
 use std::collections::HashSet;
 use std::sync::Arc;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -20,7 +21,7 @@ use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Toast, Toasts};
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_MD, RADIUS_SM};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use super::{BodyState, Reader};
 
@@ -280,12 +281,11 @@ fn card(
         .flex_col()
         .items_center()
         .justify_center()
-        .rounded(px(RADIUS_SM))
-        .bg(c(if cancelled {
+        .face(Face::new(c(if cancelled {
             ColorToken::SurfaceMuted
         } else {
             ColorToken::Pine100
-        }))
+        })))
         .child(
             sans(10.5)
                 .font_weight(FontWeight::SEMIBOLD)
@@ -342,7 +342,7 @@ fn card(
         );
     if let Some(when) = when_text(invite.start.as_ref(), invite.end.as_ref(), style) {
         info = info.child(detail(
-            IconName::Clock,
+            IconName::Snoozed,
             Text::new("when".into(), when.into()),
             theme,
         ));
@@ -370,7 +370,7 @@ fn card(
                 )
             }
             None => detail(
-                IconName::LocationDot,
+                IconName::Location,
                 Text::new("location".into(), location.into()),
                 theme,
             ),
@@ -387,7 +387,7 @@ fn card(
             None => m::cal_card_guests(count),
         };
         info = info.child(detail(
-            IconName::Users,
+            IconName::Team,
             Text::new("guests".into(), guests.into()),
             theme,
         ));
@@ -428,10 +428,7 @@ fn card(
         .flex_col()
         .gap(px(12.0))
         .p(px(14.0))
-        .rounded(px(RADIUS_MD))
-        .border_1()
-        .border_color(c(ColorToken::BorderSoft))
-        .bg(c(ColorToken::Bg))
+        .face(Face::new(c(ColorToken::Bg)).edge(c(ColorToken::BorderSoft)))
         .child(
             div()
                 .flex()

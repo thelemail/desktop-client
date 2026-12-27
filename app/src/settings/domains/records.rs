@@ -1,4 +1,6 @@
 use std::rc::Rc;
+use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -15,7 +17,7 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_CONTROL, RADIUS_MD};
+use thelemail_ui::tokens::ColorToken;
 
 use super::{moment, text};
 use crate::settings::security::millis;
@@ -49,8 +51,7 @@ pub fn note(
         .gap(px(9.0))
         .px(px(12.0))
         .py(px(10.0))
-        .rounded(px(RADIUS_CONTROL))
-        .bg(theme.color(bg))
+        .face(Face::new(theme.color(bg)))
         .child(
             div()
                 .flex_none()
@@ -99,27 +100,27 @@ fn chip(record: &DnsRecord, missing_fail: bool) -> (BadgeStatus, IconName, &'sta
         ),
         RecordStatus::Mismatch if !record.required => (
             BadgeStatus::Warning,
-            IconName::TriangleExclamation,
+            IconName::Warning,
             m::settings_dns_wrong_value(),
         ),
         _ if !record.required => (
             BadgeStatus::Warning,
-            IconName::TriangleExclamation,
+            IconName::Warning,
             m::settings_dns_not_found(),
         ),
         RecordStatus::Mismatch => (
             BadgeStatus::Danger,
-            IconName::Xmark,
+            IconName::Close,
             m::settings_dns_wrong_value(),
         ),
         _ if missing_fail => (
             BadgeStatus::Danger,
-            IconName::Xmark,
+            IconName::Close,
             m::settings_dns_not_found(),
         ),
         _ => (
             BadgeStatus::Neutral,
-            IconName::Clock,
+            IconName::Snoozed,
             m::settings_dns_waiting(),
         ),
     }
@@ -156,10 +157,7 @@ pub fn record_list(
             .gap(px(8.0))
             .px(px(14.0))
             .py(px(12.0))
-            .border_1()
-            .border_color(theme.color(ColorToken::Border))
-            .rounded(px(RADIUS_MD))
-            .bg(theme.color(ColorToken::Surface))
+            .face(Face::new(theme.color(ColorToken::Surface)).edge(theme.color(ColorToken::Border)))
             .child(
                 div()
                     .flex()
@@ -174,8 +172,7 @@ pub fn record_list(
                     )
                     .child(
                         div()
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(11.0 * FONT_MONO.size_adjust))
+                            .code(11.0)
                             .text_color(theme.color(ColorToken::FgMuted))
                             .child(Text::new(
                                 "type".into(),
@@ -193,13 +190,13 @@ pub fn record_list(
                             ),
                     )
                     .when(!record.required, |el| {
-                        el.child(text(11.0, ColorToken::FgFaint, theme).child(Text::new(
+                        el.child(text(11.0, ColorToken::FgMuted, theme).child(Text::new(
                             "optional".into(),
                             m::settings_domains_record_optional().into(),
                         )))
                     })
                     .when_some(verified, |el, at| {
-                        el.child(text(11.5, ColorToken::FgFaint, theme).child(Text::new(
+                        el.child(text(11.5, ColorToken::FgMuted, theme).child(Text::new(
                             "verified".into(),
                             m::settings_domains_record_verified(time_since(at, now)).into(),
                         )))
@@ -225,15 +222,13 @@ pub fn record_list(
                     .gap(px(8.0))
                     .px(px(10.0))
                     .py(px(8.0))
-                    .rounded(px(RADIUS_CONTROL))
-                    .bg(theme.color(ColorToken::BgSunken))
+                    .face(Face::new(theme.color(ColorToken::BgSunken)))
                     .child(
                         div()
                             .flex_1()
                             .min_w_0()
                             .pt(px(3.0))
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(12.0 * FONT_MONO.size_adjust))
+                            .code(12.0)
                             .line_height(relative(1.5))
                             .text_color(theme.color(ColorToken::FgStrong))
                             .child(Text::new("value".into(), record.value.clone().into())),
@@ -307,7 +302,7 @@ pub fn check_status(view: CheckView<'_>, theme: Theme, cx: &App) -> Vec<AnyEleme
         if let Some(reason) = reason {
             out.push(note(
                 "domain-check-reason",
-                IconName::CircleExclamation,
+                IconName::Error,
                 NoteTone::Warn,
                 Text::new("text".into(), reason.into()),
                 theme,
@@ -318,7 +313,7 @@ pub fn check_status(view: CheckView<'_>, theme: Theme, cx: &App) -> Vec<AnyEleme
     match (state, check) {
         (StageCheckState::Verified, _) => out.push(note(
             "domain-check",
-            IconName::CircleCheck,
+            IconName::Selected,
             NoteTone::Ok,
             Text::new("text".into(), ok_text(stage).into()),
             theme,
@@ -345,7 +340,7 @@ pub fn check_status(view: CheckView<'_>, theme: Theme, cx: &App) -> Vec<AnyEleme
                 .join(" ");
             out.push(note(
                 "domain-check",
-                IconName::Clock,
+                IconName::Snoozed,
                 NoteTone::Plain,
                 div()
                     .child(
@@ -378,7 +373,7 @@ pub fn check_status(view: CheckView<'_>, theme: Theme, cx: &App) -> Vec<AnyEleme
             };
             out.push(note(
                 "domain-check",
-                IconName::CircleExclamation,
+                IconName::Error,
                 NoteTone::Warn,
                 Text::new("text".into(), line.into()),
                 theme,
@@ -387,14 +382,14 @@ pub fn check_status(view: CheckView<'_>, theme: Theme, cx: &App) -> Vec<AnyEleme
         }
         _ if can_start => out.push(note(
             "domain-check",
-            IconName::CircleInfo,
+            IconName::Info,
             NoteTone::Plain,
             Text::new("text".into(), m::settings_domains_check_idle().into()),
             theme,
         )),
         _ if !manage && actionable => out.push(note(
             "domain-check",
-            IconName::CircleInfo,
+            IconName::Info,
             NoteTone::Plain,
             Text::new(
                 "text".into(),

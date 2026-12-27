@@ -246,7 +246,7 @@ impl Render for EditDialog {
             m::mail_collection_save(),
         )
         .open(self.open)
-        .icon(IconName::Pencil)
+        .icon(IconName::Edit)
         .subtitle(self.entry.path.clone())
         .busy(self.busy)
         .disabled(self.tried && problem.is_some())
@@ -480,7 +480,7 @@ impl Render for MoveDialog {
             m::mail_collection_move_confirm(),
         )
         .open(self.open)
-        .icon(IconName::FolderArrowDown)
+        .icon(IconName::FolderMove)
         .subtitle(self.entry.path.clone())
         .busy(self.busy)
         .disabled(!valid)
@@ -845,7 +845,7 @@ impl Render for DeleteDialog {
         )
         .open(self.open)
         .danger()
-        .icon(IconName::TrashCan)
+        .icon(IconName::Trash)
         .subtitle(self.entry.path.clone())
         .busy(self.busy)
         .disabled(!ready)

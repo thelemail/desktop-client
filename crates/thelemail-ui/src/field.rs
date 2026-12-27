@@ -4,17 +4,19 @@ mod recipients;
 mod search;
 mod select;
 
+use crate::face;
+use crate::face::{Face, FaceExt as _};
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use gpui_kit::component::input::{Input, InputContentType, InputState, Textarea, TextareaState};
 use gpui_kit::component::{Sizable as _, Size as KitSize};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, Corners, Div, ElementId, Entity, Focusable as _, Hsla, InteractiveElement,
-    IntoElement, ParentElement, RenderOnce, Role, SharedString, Styled, Window, div, relative,
+    AnyElement, App, Div, ElementId, Entity, Focusable as _, Hsla, InteractiveElement, IntoElement,
+    ParentElement, RenderOnce, Role, SharedString, Styled, Window, div, relative,
 };
 
 use crate::motion::{BASE, EASE, Spec, ease_color};
-use crate::shape::CornerRadii as _;
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{
     CONTROL_LG, CONTROL_MD, CONTROL_SM, ColorToken, ControlHeight, FONT_MONO, FONT_SANS,
@@ -125,7 +127,6 @@ pub fn frame_look(flags: FieldFlags) -> FrameLook {
 
 pub(crate) struct Frame {
     pub id: ElementId,
-    pub radius: f32,
     pub height: Option<f32>,
     pub look: FrameLook,
     pub theme: Theme,
@@ -150,31 +151,16 @@ impl Frame {
             None => self.theme.color(self.look.border).alpha(0.0),
         };
         let ring = self.ink("ring", ring_target, window, cx);
-        let radius = px(self.radius);
         let ring_width = self.theme.ring();
-        let reach = BORDER + RING_OFFSET + ring_width;
         div()
             .relative()
             .flex()
             .items_center()
             .w_full()
             .when_some(self.height, |el, height| el.h(px(height)))
-            .rounded(radius)
-            .border_1()
-            .border_color(border)
-            .bg(bg)
+            .face(Face::new(bg).edge(border))
             .text_color(self.theme.color(self.look.fg))
-            .child(
-                div()
-                    .absolute()
-                    .top(px(-reach))
-                    .left(px(-reach))
-                    .right(px(-reach))
-                    .bottom(px(-reach))
-                    .rounded(radius + px(RING_OFFSET + ring_width))
-                    .border(px(ring_width))
-                    .border_color(ring),
-            )
+            .child(face::ring_at(BORDER, RING_OFFSET, ring_width, ring))
     }
 }
 
@@ -306,8 +292,6 @@ impl RenderOnce for TextField {
             search: self.search,
         });
         let family = if self.mono { &FONT_MONO } else { &FONT_SANS };
-        let radius = metrics.control.radius;
-        let inner_radius = (radius - BORDER).max(0.0);
         let input = Input::new(&self.state)
             .id(ElementId::NamedChild(
                 self.id.clone().into(),
@@ -341,7 +325,6 @@ impl RenderOnce for TextField {
         }
         Frame {
             id: self.id.clone(),
-            radius,
             height: Some(metrics.control.height),
             look,
             theme,
@@ -381,17 +364,7 @@ impl RenderOnce for TextField {
                     .items_center()
                     .h_full()
                     .px(px(SUFFIX_PAD))
-                    .border_l_1()
-                    .border_color(theme.color(ColorToken::BorderSoft))
-                    .bg(theme.color(ColorToken::BgSunken))
-                    .corners(Corners {
-                        top_left: px(0.0),
-                        bottom_left: px(0.0),
-                        top_right: px(inner_radius),
-                        bottom_right: px(inner_radius),
-                    })
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(SUFFIX_FONT * FONT_MONO.size_adjust))
+                    .code(SUFFIX_FONT)
                     .text_color(theme.color(ColorToken::FgMuted))
                     .whitespace_nowrap()
                     .child(suffix),
@@ -494,7 +467,6 @@ impl RenderOnce for TextArea {
             .line_height(relative(TEXTAREA_LINE_HEIGHT));
         Frame {
             id: self.id.clone(),
-            radius: metrics.control.radius,
             height: None,
             look,
             theme,
@@ -580,16 +552,5 @@ mod tests {
         });
         assert_eq!(focused.bg, ColorToken::Surface);
         assert_eq!(focused.border, ColorToken::Primary);
-    }
-
-    #[test]
-    fn radius_follows_height() {
-        for size in FieldSize::ALL {
-            let control = size.metrics().control;
-            assert!(
-                (control.radius - control.height * 0.22).abs() < 0.25,
-                "{size:?}"
-            );
-        }
     }
 }

@@ -46,10 +46,7 @@ impl RenderOnce for SendingVeil {
             .gap(px(13.0))
             .p(px(32.0))
             .bg(c(ColorToken::Surface).opacity(0.88))
-            .child(
-                Spinner::new("sending-veil", 34.0, c(ColorToken::Primary))
-                    .ring(c(ColorToken::Pine100)),
-            )
+            .child(Spinner::new("sending-veil", 34.0, c(ColorToken::Primary)))
             .child(
                 sans(16.0)
                     .font_weight(gpui_kit::FontWeight::SEMIBOLD)

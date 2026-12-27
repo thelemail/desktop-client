@@ -1,3 +1,7 @@
+use crate::choice::RING_WIDTH;
+use crate::face;
+use crate::face::{Face, FaceExt as _};
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -9,14 +13,14 @@ use gpui_kit::{
 };
 
 use super::look::{self, DISABLED_OPACITY};
-use super::{Handler, child, focus, hovered, ring, set_hover};
+use super::{Handler, child, focus, hovered, set_hover};
 use crate::a11y::A11yStateExt as _;
 use crate::button::Phase;
 use crate::icons::{IconName, glyph};
 use crate::motion::{BASE, EASE, Spec, ease_color};
 use crate::overlay::{Tip, tooltip_attach};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_PILL};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 const COLOR: Spec = Spec::new(BASE, EASE);
 const GAP: f32 = 6.0;
@@ -217,8 +221,7 @@ impl RenderOnce for Chip {
                 .items_center()
                 .justify_center()
                 .size(px(REMOVE))
-                .rounded_full()
-                .when(lit, |el| el.bg(fg.opacity(REMOVE_HOVER)))
+                .when(lit, |el| el.face(Face::new(fg.opacity(REMOVE_HOVER))))
                 .when(!disabled, |el| el.cursor_pointer())
                 .role(Role::Button)
                 .aria_label(label)
@@ -237,11 +240,13 @@ impl RenderOnce for Chip {
                 cx,
             )
             .child(glyph(
-                IconName::Xmark,
+                IconName::Close,
                 px(REMOVE_ICON),
                 fg.opacity(if lit { 1.0 } else { REMOVE_REST }),
             ))
-            .when(keyboard, |el| el.child(ring(0.0, REMOVE / 2.0, ring_color)))
+            .when(keyboard, |el| {
+                el.child(face::ring(0.0, RING_WIDTH, ring_color))
+            })
             .a11y_state(false, disabled)
         });
 
@@ -258,10 +263,7 @@ impl RenderOnce for Chip {
             .h(px(height))
             .pl(px(if has_leading { LEADING_PAD } else { pad }))
             .pr(px(if removable { REMOVABLE_PAD } else { pad }))
-            .rounded(px(RADIUS_PILL))
-            .border_1()
-            .border_color(border)
-            .bg(bg)
+            .face(Face::new(bg).edge(border))
             .text_color(fg)
             .font_family(FONT_SANS.name)
             .text_size(px(self.size.font() * FONT_SANS.size_adjust))
@@ -270,7 +272,7 @@ impl RenderOnce for Chip {
             } else {
                 FontWeight::MEDIUM
             })
-            .line_height(relative(1.0))
+            .line_height(relative(1.4))
             .whitespace_nowrap()
             .when(self.disabled, |el| el.opacity(DISABLED_OPACITY))
             .when(on, |el| el.child(glyph(IconName::Check, px(ICON), fg)))
@@ -283,10 +285,7 @@ impl RenderOnce for Chip {
                     .overflow_hidden()
                     .text_ellipsis()
                     .when_some(self.max_label, |el, w| el.max_w(px(w)))
-                    .when(self.danger, |el| {
-                        el.font_family(FONT_MONO.name)
-                            .text_size(px(12.0 * FONT_MONO.size_adjust))
-                    })
+                    .when(self.danger, |el| el.code(12.0))
                     .child(label.clone()),
             )
             .when_some(self.trailing, |el, trailing| {
@@ -339,7 +338,9 @@ impl RenderOnce for Chip {
                     press((), window, cx);
                 }
             })
-            .when(keyboard, |el| el.child(ring(1.0, height / 2.0, ring_color)))
+            .when(keyboard, |el| {
+                el.child(face::ring(1.0, RING_WIDTH, ring_color))
+            })
             .a11y_state(false, disabled)
             .into_any_element()
     }

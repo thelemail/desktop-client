@@ -11,7 +11,7 @@ use gpui_kit::{
     Subscription, Text, Window, div, relative,
 };
 use thelemail_core::account::plans::{self, StoreStep};
-use thelemail_core::account::{self, Billing, EXPORT_TOOL_URL};
+use thelemail_core::account::{self, Billing};
 use thelemail_core::api::ApiError;
 use thelemail_core::api::billing::{
     self as billing_api, PlanCode, SubscriptionStatus, WorkspaceType,
@@ -23,14 +23,16 @@ use thelemail_core::{CoreEvent, lifecycle, shell};
 use thelemail_i18n::m;
 use thelemail_ui::badge::{Badge, BadgeTone};
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
-use thelemail_ui::settings::{GROUP_GAP, SettingsCard, SettingsRow, UpgradeNudge};
+use thelemail_ui::settings::{CARD_GAP, SettingsCard, SettingsRow, UpgradeNudge};
 use thelemail_ui::state::Resource;
 use thelemail_ui::storage_meter::StorageMeter;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use thelemail_ui::zoom::px;
 
 use self::delete::DeleteCeremony;
@@ -46,6 +48,7 @@ use super::task;
 use crate::bridge::{Hub, HubEvent};
 use crate::router::LifecyclePage;
 use crate::services::Services;
+use crate::settings::page::lede;
 
 const PLAN_WAIT: f32 = 200.0;
 
@@ -191,10 +194,7 @@ pub(crate) fn callout(
         .gap(px(11.0))
         .px(px(15.0))
         .py(px(13.0))
-        .rounded(px(RADIUS_CONTROL))
-        .border_1()
-        .border_color(theme.color(edge))
-        .bg(theme.color(bg))
+        .face(Face::new(theme.color(bg)).edge(theme.color(edge)))
         .child(
             div()
                 .flex_none()
@@ -222,8 +222,7 @@ pub(crate) fn reminder(icon: Option<IconName>, line: AnyElement, theme: Theme) -
         .gap(px(7.0))
         .px(px(14.0))
         .py(px(8.0))
-        .rounded_full()
-        .bg(theme.color(ColorToken::Pine100))
+        .face(Face::new(theme.color(ColorToken::Pine100)))
         .font_family(FONT_SANS.name)
         .text_size(px(12.0 * FONT_SANS.size_adjust))
         .font_weight(FontWeight::MEDIUM)
@@ -259,10 +258,10 @@ pub(crate) fn invite_link_box(
         .gap(px(9.0))
         .px(px(14.0))
         .py(px(12.0))
-        .rounded(px(RADIUS_CONTROL))
-        .border_1()
-        .border_color(theme.color(ColorToken::BorderStrong))
-        .bg(theme.color(ColorToken::BgRaised))
+        .face(
+            Face::new(theme.color(ColorToken::BgRaised))
+                .edge(theme.color(ColorToken::BorderStrong)),
+        )
         .text_left()
         .child(
             div()
@@ -280,7 +279,7 @@ pub(crate) fn invite_link_box(
                         .child(Text::new("label".into(), spec.label.into())),
                 )
                 .child(
-                    text(11.0, ColorToken::FgFaint, theme)
+                    text(11.0, ColorToken::FgMuted, theme)
                         .ml_auto()
                         .child(Text::new("note".into(), spec.note.into())),
                 ),
@@ -294,8 +293,7 @@ pub(crate) fn invite_link_box(
                     div()
                         .flex_1()
                         .min_w_0()
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(11.5 * FONT_MONO.size_adjust))
+                        .code(11.5)
                         .line_height(relative(1.45))
                         .text_color(theme.color(ColorToken::Pine700))
                         .child(Text::new("link".into(), spec.link.to_owned().into())),
@@ -504,9 +502,9 @@ impl Account {
         let free = billing.is_some_and(Billing::is_free);
         let past_due = sub.is_some_and(|s| s.status == SubscriptionStatus::PastDue);
         let icon = match ws.workspace.kind {
-            WorkspaceType::Business => IconName::Building,
-            WorkspaceType::Family => IconName::Users,
-            _ => IconName::User,
+            WorkspaceType::Business => IconName::Company,
+            WorkspaceType::Family => IconName::Team,
+            _ => IconName::Profile,
         };
         let name = match sub {
             Some(sub) => plans::plan_name(kind, sub, plan),
@@ -576,7 +574,7 @@ impl Account {
             .gap(px(16.0))
             .px(px(18.0))
             .py(px(20.0))
-            .bg(theme.color(ColorToken::BgInverse))
+            .face(Face::new(theme.color(ColorToken::BgInverse)))
             .text_color(on_pine)
             .child(
                 div()
@@ -586,8 +584,7 @@ impl Account {
                     .flex_col()
                     .child(
                         div()
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(10.0 * FONT_MONO.size_adjust))
+                            .figures(10.0)
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(theme.color(ColorToken::BrassOnInverse))
                             .child(Text::new(
@@ -625,8 +622,7 @@ impl Account {
                     .child(
                         div()
                             .mt(px(6.0))
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(12.5 * FONT_MONO.size_adjust))
+                            .figures(12.5)
                             .line_height(relative(1.45))
                             .text_color(muted(on_pine, 0.72))
                             .child(price),
@@ -659,11 +655,9 @@ impl Account {
             .child(top)
             .children(storage)
             .children(self.portal_error.map(|error| {
-                div().px(px(18.0)).py(px(12.0)).child(warn_line(
-                    "account-portal-error",
-                    error.to_owned(),
-                    theme,
-                ))
+                div()
+                    .py(px(12.0))
+                    .child(warn_line("account-portal-error", error.to_owned(), theme))
             }))
             .children(self.pending_line(sub, theme, cx))
             .into_any_element()
@@ -740,7 +734,7 @@ impl Account {
                     Button::new("account-portal")
                         .ghost()
                         .size(Size::Sm)
-                        .icon(IconName::ArrowUpRightFromSquare)
+                        .icon(IconName::External)
                         .label(portal_label)
                         .busy(self.portal_busy)
                         .busy_label(m::settings_account_opening())
@@ -800,7 +794,6 @@ impl Account {
         let slot = self.slot(cx)?;
         Some(
             div()
-                .px(px(18.0))
                 .py(px(12.0))
                 .flex()
                 .flex_col()
@@ -809,6 +802,7 @@ impl Account {
                 .child(
                     div().pl(px(12.0)).child(
                         Link::new("account-see-changes", m::settings_account_see_changes())
+                            .size(13.0)
                             .theme(theme)
                             .on_click(move |_, _, cx| {
                                 crate::lifecycle::go(slot, LifecyclePage::Downgrade, cx)
@@ -825,7 +819,7 @@ impl Account {
         div()
             .flex()
             .flex_col()
-            .gap(px(GROUP_GAP * 0.5))
+            .gap(px(CARD_GAP))
             .when(owner, |el| {
                 el.child(
                     SettingsCard::new("account-start-family")
@@ -839,7 +833,7 @@ impl Account {
                                     Button::new("account-start-family-button")
                                         .tonal()
                                         .size(Size::Sm)
-                                        .icon(IconName::Users)
+                                        .icon(IconName::Team)
                                         .label(m::settings_account_start_family())
                                         .theme(theme)
                                         .on_click(move |_, window, cx| {
@@ -864,28 +858,6 @@ impl Account {
             .into_any_element()
     }
 
-    fn export_card(&self, theme: Theme) -> AnyElement {
-        SettingsCard::new("account-export")
-            .title(m::settings_account_export_title())
-            .theme(theme)
-            .child(
-                SettingsRow::new("account-export-row")
-                    .title(m::settings_account_export_row())
-                    .description(m::settings_account_export_desc())
-                    .control(
-                        Button::new("account-export-button")
-                            .variant(Variant::Neutral)
-                            .size(Size::Sm)
-                            .label(m::settings_account_export_button())
-                            .trailing(IconName::ArrowUpRightFromSquare)
-                            .theme(theme)
-                            .on_click(|_, _, _| open_url(EXPORT_TOOL_URL)),
-                    )
-                    .theme(theme),
-            )
-            .into_any_element()
-    }
-
     fn delete_card(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let this = cx.weak_entity();
         SettingsCard::new("account-delete")
@@ -900,7 +872,7 @@ impl Account {
                         Button::new("account-delete-button")
                             .variant(Variant::Danger)
                             .size(Size::Sm)
-                            .icon(IconName::TrashCan)
+                            .icon(IconName::Trash)
                             .label(m::settings_account_delete_button())
                             .theme(theme)
                             .on_click(move |_, window, cx| {
@@ -945,7 +917,7 @@ impl Render for Account {
                 div()
                     .flex()
                     .flex_col()
-                    .gap(px(GROUP_GAP * 0.5))
+                    .gap(px(CARD_GAP))
                     .children(blocks)
                     .into_any_element()
             }
@@ -968,9 +940,8 @@ impl Render for Account {
                     div()
                         .px(px(18.0))
                         .py(px(20.0))
-                        .bg(theme.color(ColorToken::BgInverse))
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(10.0 * FONT_MONO.size_adjust))
+                        .face(Face::new(theme.color(ColorToken::BgInverse)))
+                        .figures(10.0)
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(theme.color(ColorToken::BrassOnInverse))
                         .child(Text::new(
@@ -984,13 +955,9 @@ impl Render for Account {
             .id("account")
             .flex()
             .flex_col()
-            .gap(px(GROUP_GAP * 0.5))
-            .child(
-                text(13.5, ColorToken::FgMuted, theme)
-                    .child(Text::new("desc".into(), m::settings_account_desc().into())),
-            )
+            .gap(px(CARD_GAP))
+            .child(lede(m::settings_account_desc(), theme))
             .child(head)
-            .child(self.export_card(theme))
             .child(self.delete_card(theme, cx))
             .children(self.leaving.clone())
             .children(self.removing.clone())

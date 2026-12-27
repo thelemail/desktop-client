@@ -1,4 +1,5 @@
 use std::time::Duration;
+use thelemail_i18n::m;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::{
@@ -15,7 +16,7 @@ use thelemail_ui::separator::Separator;
 use thelemail_ui::skeleton::{BodyPending, ListSkeleton};
 use thelemail_ui::text::TextTokens;
 use thelemail_ui::theme::{ActiveTokens, Appearance, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_LG, T_SMALL};
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL, T_SMALL};
 
 use crate::gallery::{caption, frame, section};
 use crate::language::Language;
@@ -87,7 +88,7 @@ fn id(theme: &Theme, name: impl Into<SharedString>) -> ElementId {
 fn panel(theme: &Theme) -> gpui_kit::Div {
     div()
         .w(px(PANEL))
-        .rounded(px(RADIUS_LG))
+        .rounded(px(RADIUS_CONTROL))
         .overflow_hidden()
         .border_1()
         .border_color(theme.color(ColorToken::BorderSoft))
@@ -208,7 +209,11 @@ impl StatesGallery {
     fn body(&self, theme: &Theme) -> AnyElement {
         panel(theme)
             .p(px(20.0))
-            .child(BodyPending::new(id(theme, "body")).theme(*theme))
+            .child(
+                BodyPending::new(id(theme, "body"), 420.0)
+                    .label(m::mail_reader_decrypting())
+                    .theme(*theme),
+            )
             .into_any_element()
     }
 
@@ -220,7 +225,7 @@ impl StatesGallery {
             .child(
                 panel(theme).child(
                     EmptyState::new(id(theme, "empty"), "No messages here")
-                        .icon(IconName::Inbox)
+                        .icon(IconName::Tray)
                         .description("Mail you archive or move here will show up in this folder.")
                         .theme(*theme),
                 ),
@@ -228,7 +233,7 @@ impl StatesGallery {
             .child(
                 panel(theme).child(
                     EmptyState::new(id(theme, "empty-compact"), "No drafts")
-                        .icon(IconName::FileLines)
+                        .icon(IconName::Drafts)
                         .compact()
                         .theme(*theme),
                 ),
@@ -236,7 +241,7 @@ impl StatesGallery {
             .child(
                 panel(theme).child(
                     EmptyState::new(id(theme, "empty-error"), "Search is unavailable")
-                        .icon(IconName::CircleExclamation)
+                        .icon(IconName::Error)
                         .description("The search index could not be opened.")
                         .tone(EmptyTone::Error)
                         .action(
@@ -260,6 +265,7 @@ impl StatesGallery {
             BadgeTone::Danger => "Failed",
             BadgeTone::Info => "Scheduled",
             BadgeTone::Brand => "Business",
+            BadgeTone::Raised => "Selected",
             BadgeTone::Caution => "Trial",
         };
         let status = |s: BadgeStatus| match s {

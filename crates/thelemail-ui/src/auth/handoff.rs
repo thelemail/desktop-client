@@ -1,3 +1,5 @@
+use crate::face::{Face, FaceExt as _};
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::rc::Rc;
 use std::time::Duration;
@@ -9,12 +11,12 @@ use gpui_kit::{
 };
 use thelemail_i18n::messages as m;
 
-use super::card::AuthCard;
+use super::step::AuthStep;
 use crate::feedback::{Link, Status, Tone};
 use crate::icons::{IconName, glyph};
 use crate::motion::travel;
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, RADIUS_PILL};
+use crate::tokens::ColorToken;
 
 pub const SLOW_AFTER: Duration = Duration::from_secs(10);
 const HOST_H: f32 = 30.0;
@@ -114,17 +116,13 @@ fn host(label: SharedString, secure: bool, theme: Theme) -> impl IntoElement {
         .max_w(px(HOST_MAX))
         .h(px(HOST_H))
         .px(px(HOST_PAD))
-        .rounded(px(RADIUS_PILL))
-        .border_1()
-        .border_color(border)
-        .bg(bg)
-        .font_family(FONT_MONO.name)
-        .text_size(px(HOST_FONT * FONT_MONO.size_adjust))
+        .face(Face::new(bg).edge(border))
+        .code(HOST_FONT)
         .text_color(ink)
         .whitespace_nowrap()
         .overflow_hidden()
         .when(secure, |el| {
-            el.child(glyph(IconName::Lock, px(LOCK), ink).flex_none())
+            el.child(glyph(IconName::Secure, px(LOCK), ink).flex_none())
         })
         .child(
             div()
@@ -168,7 +166,6 @@ impl RenderOnce for HandoffCard {
         let route = div()
             .flex()
             .items_center()
-            .justify_center()
             .gap(px(ROUTE_GAP))
             .min_w_0()
             .child(host(self.from.clone(), self.secure == Secure::From, theme))
@@ -178,7 +175,6 @@ impl RenderOnce for HandoffCard {
             div()
                 .flex()
                 .flex_wrap()
-                .justify_center()
                 .gap(px(6.0))
                 .text_size(px(13.5))
                 .text_color(theme.color(ColorToken::FgMuted))
@@ -193,7 +189,7 @@ impl RenderOnce for HandoffCard {
             .tone(Tone::Busy)
             .text(m::handoff_redirecting())
             .theme(theme);
-        AuthCard::new(self.id.clone(), self.title)
+        AuthStep::new(self.id.clone(), self.title)
             .lede_content(self.lede)
             .theme(theme)
             .child(route)

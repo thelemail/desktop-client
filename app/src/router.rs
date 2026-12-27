@@ -292,6 +292,7 @@ pub enum SettingsSection {
     Import,
     Notify,
     Offline,
+    Privacy,
     Profile,
     Reading,
     Region,
@@ -301,7 +302,7 @@ pub enum SettingsSection {
 }
 
 impl SettingsSection {
-    const PLAIN: [(&'static str, Self); 16] = [
+    const PLAIN: [(&'static str, Self); 17] = [
         ("about", Self::About),
         ("account", Self::Account),
         ("addresses", Self::Addresses),
@@ -312,6 +313,7 @@ impl SettingsSection {
         ("import", Self::Import),
         ("notify", Self::Notify),
         ("offline", Self::Offline),
+        ("privacy", Self::Privacy),
         ("profile", Self::Profile),
         ("reading", Self::Reading),
         ("region", Self::Region),

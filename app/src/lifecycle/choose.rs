@@ -5,7 +5,7 @@ use gpui_kit::{
 use thelemail_core::api::billing;
 use thelemail_core::register::checkout;
 use thelemail_i18n::m;
-use thelemail_ui::auth::{AuthCard, HandoffCard};
+use thelemail_ui::auth::{AuthStep, Gate, HandoffCard};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::feedback::{Link, Status, Tone};
 use thelemail_ui::theme::{ActiveTokens, Theme};
@@ -131,6 +131,7 @@ impl Choose {
             .gap(px(6.0))
             .child(
                 Link::new("billing-choose-done", m::billing_choose_handoff_done())
+                    .size(14.0)
                     .disabled(self.checking)
                     .theme(theme)
                     .on_click(move |_, _, cx| {
@@ -164,7 +165,8 @@ impl Render for Choose {
             })
             .into_any_element()
         } else {
-            AuthCard::new("billing-choose", m::billing_choose_handoff_title())
+            AuthStep::new("billing-choose", m::billing_choose_handoff_title())
+                .gate(Gate::Closed)
                 .lede(m::billing_choose_handoff_body())
                 .theme(theme)
                 .child(

@@ -10,6 +10,7 @@ mod link;
 mod menu;
 mod outside;
 mod popover;
+mod popover_item;
 mod toast;
 mod tooltip;
 mod transition;
@@ -33,6 +34,7 @@ pub use link::{LinkDialog, LinkDialogEvent};
 pub use menu::{Check, ContextMenu, DropdownMenu, MenuEntry, MenuItem};
 pub use outside::press_outside;
 pub use popover::Popover;
+pub use popover_item::PopoverItem;
 pub use toast::{
     TOAST_DEFAULT, TOAST_ERROR, TOAST_VISIBLE, TOAST_WITH_ACTION, Toast, ToastId, ToastTone,
     Toasts, duration_for,

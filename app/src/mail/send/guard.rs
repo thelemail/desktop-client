@@ -85,7 +85,7 @@ impl RenderOnce for SendGuardDialog {
             send_guard_confirm_label(&self.guards),
         )
         .open(!self.guards.is_empty())
-        .icon(IconName::ShieldExclamation)
+        .icon(IconName::Spam)
         .cancel_label(m::mail_send_guard_keep_editing())
         .theme(theme)
         .child(list);

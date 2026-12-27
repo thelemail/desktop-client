@@ -1,3 +1,5 @@
+use crate::face;
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -11,7 +13,7 @@ use crate::choice::{child, hovered, set_hover};
 use crate::icons::{Icon, IconName};
 use crate::motion::{EASE_OUT, FAST, Spec, ease_color};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL_COMPACT};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 const HEIGHT: f32 = 32.0;
 const PAD_X: f32 = 10.0;
@@ -20,7 +22,6 @@ const FONT: f32 = 13.0;
 const ICON: f32 = 16.0;
 const CHEVRON: f32 = 14.0;
 const RING: f32 = 2.0;
-const RING_OFFSET: f32 = 2.0;
 const COLOR: Spec = Spec::new(FAST, EASE_OUT);
 
 type Activate = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
@@ -129,10 +130,7 @@ impl RenderOnce for LanguageTrigger {
             .gap(px(GAP))
             .h(px(HEIGHT))
             .px(px(PAD_X))
-            .rounded(px(RADIUS_CONTROL_COMPACT))
-            .border_1()
-            .border_color(border)
-            .bg(bg)
+            .face(Face::new(bg).edge(border))
             .text_color(ink)
             .font_family(FONT_SANS.name)
             .text_size(px(FONT * FONT_SANS.size_adjust))
@@ -149,20 +147,9 @@ impl RenderOnce for LanguageTrigger {
             })
             .child(Icon::hidden(IconName::Language).size(ICON).color(ink))
             .child(div().whitespace_nowrap().child(self.label))
-            .child(Icon::hidden(IconName::ChevronDown).size(CHEVRON).color(ink))
+            .child(Icon::hidden(IconName::Expand).size(CHEVRON).color(ink))
             .when(ring, |el| {
-                let reach = 1.0 + RING_OFFSET + RING;
-                el.child(
-                    div()
-                        .absolute()
-                        .top(px(-reach))
-                        .left(px(-reach))
-                        .right(px(-reach))
-                        .bottom(px(-reach))
-                        .rounded(px(RADIUS_CONTROL_COMPACT + RING_OFFSET + RING))
-                        .border(px(RING))
-                        .border_color(theme.color(ColorToken::FocusRing)),
-                )
+                el.child(face::ring(1.0, RING, theme.color(ColorToken::FocusRing)))
             })
     }
 }

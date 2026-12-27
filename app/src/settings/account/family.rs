@@ -177,7 +177,7 @@ impl FamilyInvite {
             );
             callout(
                 "seats",
-                IconName::Users,
+                IconName::Team,
                 true,
                 m::settings_ceremony_family_invite_seat_uses(total.to_string()),
                 note,
@@ -233,7 +233,7 @@ impl FamilyInvite {
     fn done(&self, invited: &Invited, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let copy = cx.weak_entity();
         done_screen(
-            IconName::UserCheck,
+            IconName::ConfirmPerson,
             m::settings_ceremony_family_invite_done_title(),
             m::settings_ceremony_family_invite_done_desc(&invited.email),
             theme,
@@ -254,7 +254,7 @@ impl FamilyInvite {
             },
         ))
         .child(reminder(
-            Some(IconName::EnvelopeCircleCheck),
+            Some(IconName::MailCheck),
             div()
                 .child(
                     Spans::new(&m::settings_ceremony_family_invite_also_sent(
@@ -291,7 +291,7 @@ impl Render for FamilyInvite {
         let close = cx.weak_entity();
         let dialog = shell(
             "family-invite-ceremony",
-            IconName::UserPlus,
+            IconName::AddPerson,
             m::settings_ceremony_family_eyebrow(),
             m::settings_ceremony_family_invite_title(&family),
             Some((
@@ -338,7 +338,7 @@ impl Render for FamilyInvite {
                 Button::new("family-invite-submit")
                     .primary()
                     .label(m::settings_ceremony_family_invite_submit())
-                    .trailing(IconName::ArrowRight)
+                    .trailing(IconName::Right)
                     .busy(self.submitting)
                     .busy_label(m::settings_ceremony_family_invite_sending())
                     .disabled(!ready && !self.submitting)
@@ -492,7 +492,7 @@ impl Render for FamilyStart {
         if let (Some(seats), Some(plan)) = (seats, plan.as_ref()) {
             body = body.child(callout(
                 "callout",
-                IconName::Users,
+                IconName::Team,
                 true,
                 m::settings_ceremony_family_start_callout_title(
                     seats,
@@ -507,7 +507,7 @@ impl Render for FamilyStart {
         let this = cx.weak_entity();
         shell(
             "family-start-ceremony",
-            IconName::Users,
+            IconName::Team,
             m::settings_ceremony_family_eyebrow(),
             m::settings_ceremony_family_start_title(),
             None,
@@ -531,7 +531,7 @@ impl Render for FamilyStart {
             Button::new("family-start-submit")
                 .primary()
                 .label(m::settings_ceremony_family_start_submit())
-                .trailing(IconName::ArrowRight)
+                .trailing(IconName::Right)
                 .busy(self.busy)
                 .busy_label(m::settings_ceremony_family_start_creating())
                 .disabled(!ready && !self.busy)

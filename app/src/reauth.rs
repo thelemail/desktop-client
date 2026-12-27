@@ -620,7 +620,7 @@ impl Render for Reauth {
         let close = this.clone();
         ConfirmDialog::new("reauth", m::reauth_title(), m::reauth_continue())
             .open(true)
-            .icon(IconName::ShieldCheck)
+            .icon(IconName::Privacy)
             .when(!prompt.email.is_empty(), |d| {
                 d.subtitle(prompt.email.clone())
             })

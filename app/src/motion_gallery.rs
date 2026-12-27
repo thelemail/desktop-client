@@ -1,5 +1,6 @@
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::base::input::{InputEvent, InputState};
@@ -14,7 +15,7 @@ use thelemail_ui::motion::{Look, Moving, NAMED, ROW_ARRIVE, SHIMMER_PERIOD, heig
 use thelemail_ui::skeleton::Skeleton;
 use thelemail_ui::text::TextTokens;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_MD, RADIUS_SM, ShadowToken, T_LABEL, T_SMALL};
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL, ShadowToken, T_LABEL, T_SMALL};
 
 use crate::gallery::{caption, frame, section, segmented};
 use crate::language::Language;
@@ -135,10 +136,10 @@ fn chip(
         .id(id)
         .px(px(10.0))
         .py(px(3.0))
-        .rounded(px(RADIUS_SM))
-        .border_1()
-        .border_color(theme.color(ColorToken::BorderControl))
-        .bg(theme.color(ColorToken::Surface))
+        .face(
+            Face::new(theme.color(ColorToken::Surface))
+                .edge(theme.color(ColorToken::BorderControl)),
+        )
         .cursor_pointer()
         .text_token(&T_LABEL, theme)
         .child(label)
@@ -151,10 +152,9 @@ fn stage(theme: &Theme) -> Div {
         .w(px(STAGE_W))
         .h(px(STAGE_H))
         .overflow_hidden()
-        .rounded(px(RADIUS_MD))
-        .border_1()
-        .border_color(theme.color(ColorToken::BorderSoft))
-        .bg(theme.color(ColorToken::BgSunken))
+        .face(
+            Face::new(theme.color(ColorToken::BgSunken)).edge(theme.color(ColorToken::BorderSoft)),
+        )
         .flex()
         .items_center()
         .justify_center()
@@ -164,8 +164,7 @@ fn card(theme: &Theme) -> Div {
     div()
         .w(px(132.0))
         .h(px(64.0))
-        .rounded(px(RADIUS_MD))
-        .bg(theme.color(ColorToken::Surface))
+        .face(Face::new(theme.color(ColorToken::Surface)))
         .shadow(theme.shadow(ShadowToken::Md))
 }
 
@@ -343,7 +342,7 @@ impl MotionGallery {
                 div()
                     .flex()
                     .flex_col()
-                    .rounded(px(RADIUS_MD))
+                    .rounded(px(RADIUS_CONTROL))
                     .border_1()
                     .border_color(theme.color(ColorToken::Border))
                     .overflow_hidden()
@@ -384,16 +383,14 @@ impl MotionGallery {
         let note = |text: &'static str| {
             div()
                 .p(px(12.0))
-                .rounded(px(RADIUS_SM))
-                .bg(theme.color(ColorToken::Pine100))
+                .face(Face::new(theme.color(ColorToken::Pine100)))
                 .text_token(&T_SMALL, theme)
                 .child(text)
         };
         let below = || {
             div()
                 .h(px(28.0))
-                .rounded(px(RADIUS_SM))
-                .bg(theme.color(ColorToken::NeutralFill))
+                .face(Face::new(theme.color(ColorToken::NeutralFill)))
         };
         let folded = unfold(
             ElementId::Name(format!("{side}-unfold").into()),
@@ -493,8 +490,7 @@ impl MotionGallery {
             .child(
                 div()
                     .h(px(28.0))
-                    .rounded(px(RADIUS_SM))
-                    .bg(theme.color(ColorToken::NeutralFill)),
+                    .face(Face::new(theme.color(ColorToken::NeutralFill))),
             )
             .into_any_element()
     }
@@ -521,7 +517,7 @@ fn sample(name: &str, look: &Look, theme: &Theme) -> AnyElement {
                 div()
                     .w_full()
                     .h(px(72.0))
-                    .rounded_t(px(RADIUS_MD))
+                    .rounded_t(px(RADIUS_CONTROL))
                     .bg(theme.color(ColorToken::Surface))
                     .shadow(theme.shadow(ShadowToken::Lg))
                     .look_within(look, px(72.0)),
@@ -530,8 +526,7 @@ fn sample(name: &str, look: &Look, theme: &Theme) -> AnyElement {
         "tooltip" => div()
             .px(px(10.0))
             .py(px(7.0))
-            .rounded(px(RADIUS_MD))
-            .bg(theme.color(ColorToken::BgInverse))
+            .face(Face::new(theme.color(ColorToken::BgInverse)))
             .text_color(theme.color(ColorToken::FgOnPine))
             .text_size(px(12.5))
             .child("Archive")
@@ -543,15 +538,8 @@ fn sample(name: &str, look: &Look, theme: &Theme) -> AnyElement {
             div()
                 .w(px(200.0))
                 .h(px(40.0))
-                .rounded(px(RADIUS_SM))
-                .bg(theme.color(ColorToken::Surface))
-                .child(
-                    div()
-                        .size_full()
-                        .rounded(px(RADIUS_SM))
-                        .bg(flash)
-                        .look(look),
-                )
+                .face(Face::new(theme.color(ColorToken::Surface)))
+                .child(div().size_full().face(Face::new(flash)).look(look))
                 .into_any_element()
         }
         _ => card(theme).look(look).into_any_element(),

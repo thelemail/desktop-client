@@ -6,8 +6,9 @@ use thelemail_core::send::guards::SendGuard;
 use thelemail_core::send::view::{SendErrorView, send_error_view};
 use thelemail_core::send::{EncryptStage, Refusal, SendError};
 use thelemail_ui::button::{Button, Size};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::ColorToken;
+use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
 use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, frame, section};
@@ -140,10 +141,7 @@ impl SendGallery {
             .relative()
             .w(px(420.0))
             .h(px(240.0))
-            .rounded(px(10.0))
-            .border_1()
-            .border_color(theme.color(ColorToken::Border))
-            .bg(theme.color(ColorToken::Surface))
+            .face(Face::new(theme.color(ColorToken::Surface)).edge(theme.color(ColorToken::Border)))
             .overflow_hidden()
             .child(SendingVeil::new().theme(*theme))
             .into_any_element()
@@ -184,7 +182,7 @@ impl SendGallery {
                             .child(caption(format!("{name} · {}", err.code()), theme))
                             .child(
                                 div()
-                                    .rounded(px(8.0))
+                                    .rounded(px(RADIUS_CONTROL))
                                     .overflow_hidden()
                                     .border_1()
                                     .border_color(theme.color(ColorToken::Border))

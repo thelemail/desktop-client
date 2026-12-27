@@ -1,5 +1,5 @@
 use std::time::Duration;
-pub const SOURCE_TAG: &str = "v0.53.0";
+pub const SOURCE_TAG: &str = "74dd31006a85";
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ColorToken {
     Bg,
@@ -14,6 +14,7 @@ pub enum ColorToken {
     FgFaint,
     FgOnPine,
     BrassOnInverse,
+    DangerOnInverse,
     LogoMark,
     LogoType,
     BorderSoft,
@@ -71,6 +72,7 @@ pub enum ColorToken {
     Destructive,
     DestructiveForeground,
     Border,
+    BorderRow,
     Input,
     Ring,
     Chart1,
@@ -80,7 +82,7 @@ pub enum ColorToken {
     Chart5,
 }
 impl ColorToken {
-    pub const ALL: [Self; 76] = [
+    pub const ALL: [Self; 78] = [
         Self::Bg,
         Self::BgRaised,
         Self::BgSunken,
@@ -93,6 +95,7 @@ impl ColorToken {
         Self::FgFaint,
         Self::FgOnPine,
         Self::BrassOnInverse,
+        Self::DangerOnInverse,
         Self::LogoMark,
         Self::LogoType,
         Self::BorderSoft,
@@ -150,6 +153,7 @@ impl ColorToken {
         Self::Destructive,
         Self::DestructiveForeground,
         Self::Border,
+        Self::BorderRow,
         Self::Input,
         Self::Ring,
         Self::Chart1,
@@ -172,6 +176,7 @@ impl ColorToken {
             Self::FgFaint => "fg-faint",
             Self::FgOnPine => "fg-on-pine",
             Self::BrassOnInverse => "brass-on-inverse",
+            Self::DangerOnInverse => "danger-on-inverse",
             Self::LogoMark => "logo-mark",
             Self::LogoType => "logo-type",
             Self::BorderSoft => "border-soft",
@@ -229,6 +234,7 @@ impl ColorToken {
             Self::Destructive => "destructive",
             Self::DestructiveForeground => "destructive-foreground",
             Self::Border => "border",
+            Self::BorderRow => "border-row",
             Self::Input => "input",
             Self::Ring => "ring",
             Self::Chart1 => "chart-1",
@@ -253,6 +259,7 @@ pub struct Palette {
     pub fg_faint: u32,
     pub fg_on_pine: u32,
     pub brass_on_inverse: u32,
+    pub danger_on_inverse: u32,
     pub logo_mark: u32,
     pub logo_type: u32,
     pub border_soft: u32,
@@ -310,6 +317,7 @@ pub struct Palette {
     pub destructive: u32,
     pub destructive_foreground: u32,
     pub border: u32,
+    pub border_row: u32,
     pub input: u32,
     pub ring: u32,
     pub chart_1: u32,
@@ -333,6 +341,7 @@ impl Palette {
             ColorToken::FgFaint => self.fg_faint,
             ColorToken::FgOnPine => self.fg_on_pine,
             ColorToken::BrassOnInverse => self.brass_on_inverse,
+            ColorToken::DangerOnInverse => self.danger_on_inverse,
             ColorToken::LogoMark => self.logo_mark,
             ColorToken::LogoType => self.logo_type,
             ColorToken::BorderSoft => self.border_soft,
@@ -390,6 +399,7 @@ impl Palette {
             ColorToken::Destructive => self.destructive,
             ColorToken::DestructiveForeground => self.destructive_foreground,
             ColorToken::Border => self.border,
+            ColorToken::BorderRow => self.border_row,
             ColorToken::Input => self.input,
             ColorToken::Ring => self.ring,
             ColorToken::Chart1 => self.chart_1,
@@ -413,6 +423,7 @@ pub const LIGHT: Palette = Palette {
     fg_faint: 0x7A7976FF,
     fg_on_pine: 0xF0F7F3FF,
     brass_on_inverse: 0xF9E7CBFF,
+    danger_on_inverse: 0xFEE2DEFF,
     logo_mark: 0x005C3BFF,
     logo_type: 0x131312FF,
     border_soft: 0xD4D3D1FF,
@@ -470,6 +481,7 @@ pub const LIGHT: Palette = Palette {
     destructive: 0xB74C44FF,
     destructive_foreground: 0xF6FCF8FF,
     border: 0xD4D3D1FF,
+    border_row: 0xD4D3D199,
     input: 0x878683FF,
     ring: 0x358660FF,
     chart_1: 0x358660FF,
@@ -491,6 +503,7 @@ pub const DARK: Palette = Palette {
     fg_faint: 0x9A9FA5FF,
     fg_on_pine: 0xF0F7F3FF,
     brass_on_inverse: 0xE4BA72FF,
+    danger_on_inverse: 0xFEA69CFF,
     logo_mark: 0xFBFAF8FF,
     logo_type: 0xFBFAF8FF,
     border_soft: 0x393C3FFF,
@@ -548,6 +561,7 @@ pub const DARK: Palette = Palette {
     destructive: 0xE27368FF,
     destructive_foreground: 0x000E06FF,
     border: 0x393C3FFF,
+    border_row: 0x393C3F99,
     input: 0x7D8085FF,
     ring: 0x4F9F77FF,
     chart_1: 0x4F9F77FF,
@@ -795,63 +809,63 @@ pub const DARK_SHADOWS: Shadows = Shadows {
         },
     ],
 };
-pub const RADIUS_AVATAR_FRACTION: f32 = 0.22;
 pub const RADIUS_XS: f32 = 4.0;
-pub const RADIUS_SM: f32 = 6.0;
-pub const RADIUS_MD: f32 = 8.0;
-pub const RADIUS_LG: f32 = 12.0;
-pub const RADIUS_XL: f32 = 16.0;
 pub const RADIUS_PILL: f32 = 999.0;
-pub const RADIUS_CHECK: f32 = 4.0;
-pub const RADIUS_CONTROL_COMPACT: f32 = 4.0;
-pub const RADIUS_CONTROL: f32 = 6.0;
-pub const RADIUS_MENU: f32 = 8.0;
-pub const RADIUS_SURFACE: f32 = 12.0;
-pub const RADIUS_PANEL: f32 = 16.0;
-pub const RADII: [(&str, f32); 12] = [
+pub const RADIUS_CHECK: f32 = 7.0;
+pub const RADIUS_CONTROL: f32 = 7.0;
+pub const RADIUS_TRAY: f32 = 13.0;
+pub const RADIUS_CONTROL_COMPACT: f32 = 7.0;
+pub const RADIUS_MENU: f32 = 7.0;
+pub const RADIUS_SURFACE: f32 = 7.0;
+pub const RADIUS_PANEL: f32 = 7.0;
+pub const RADIUS_AVATAR: f32 = 7.0;
+pub const RADII: [(&str, f32); 10] = [
     ("xs", RADIUS_XS),
-    ("sm", RADIUS_SM),
-    ("md", RADIUS_MD),
-    ("lg", RADIUS_LG),
-    ("xl", RADIUS_XL),
     ("pill", RADIUS_PILL),
     ("check", RADIUS_CHECK),
-    ("control-compact", RADIUS_CONTROL_COMPACT),
     ("control", RADIUS_CONTROL),
+    ("tray", RADIUS_TRAY),
+    ("control-compact", RADIUS_CONTROL_COMPACT),
     ("menu", RADIUS_MENU),
     ("surface", RADIUS_SURFACE),
     ("panel", RADIUS_PANEL),
+    ("avatar", RADIUS_AVATAR),
 ];
+pub const TRAY_INSET: f32 = 6.0;
+pub const FOCUS_GAP: f32 = 2.0;
+pub const ACTION_GAP: f32 = 8.0;
+pub const LABEL_H: f32 = 22.0;
+pub const STATUS_H: f32 = 28.0;
+pub const READER_LABEL_H: f32 = 24.0;
+pub const PANE_BAR_H: f32 = 54.0;
+pub const ROW_H: f32 = 57.42;
+pub const NAV_ROW_H: f32 = 34.25;
+pub const NAV_WIDTH: f32 = 248.0;
+pub const READING_INSET: f32 = 28.0;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ControlHeight {
     pub name: &'static str,
     pub height: f32,
-    pub radius: f32,
 }
 pub const CONTROL_XS: ControlHeight = ControlHeight {
     name: "xs",
     height: 24.0,
-    radius: 5.0,
 };
 pub const CONTROL_SM: ControlHeight = ControlHeight {
     name: "sm",
     height: 32.0,
-    radius: 7.0,
 };
 pub const CONTROL_MD: ControlHeight = ControlHeight {
     name: "md",
     height: 40.0,
-    radius: 9.0,
 };
 pub const CONTROL_TOUCH: ControlHeight = ControlHeight {
     name: "touch",
     height: 44.0,
-    radius: 10.0,
 };
 pub const CONTROL_LG: ControlHeight = ControlHeight {
     name: "lg",
     height: 48.0,
-    radius: 10.5,
 };
 pub const CONTROL_HEIGHTS: [ControlHeight; 5] = [
     CONTROL_XS,
@@ -880,6 +894,12 @@ pub const FONT_SANS: Family = Family {
     size_adjust: 1.06,
     min_weight: 100.0,
     max_weight: 900.0,
+};
+pub const FONT_DISPLAY: Family = Family {
+    name: "Ysabeau",
+    size_adjust: 1.0,
+    min_weight: 1.0,
+    max_weight: 1000.0,
 };
 pub const FONT_MONO: Family = Family {
     name: "Red Hat Mono",
@@ -993,11 +1013,13 @@ pub const SPACING: [(&str, f32); 13] = [
     ("24", SPACE_24),
     ("32", SPACE_32),
 ];
-pub const EASE: [f32; 4] = [0.2, 0.6, 0.2, 1.0];
-pub const EASE_OUT: [f32; 4] = [0.16, 1.0, 0.3, 1.0];
+pub const EASE: [f32; 4] = [0.34, 0.0, 0.24, 1.0];
+pub const EASE_OUT: [f32; 4] = [0.22, 0.74, 0.18, 1.0];
+pub const DUR_PRESS: Duration = Duration::from_millis(85);
 pub const DUR_FAST: Duration = Duration::from_millis(120);
-pub const DUR: Duration = Duration::from_millis(200);
+pub const DUR: Duration = Duration::from_millis(160);
 pub const DUR_SLOW: Duration = Duration::from_millis(320);
+pub const WAIT: Duration = Duration::from_millis(300);
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TextStyleToken {
     pub name: &'static str,
@@ -1008,46 +1030,51 @@ pub struct TextStyleToken {
     pub tracking: f32,
     pub color: ColorToken,
     pub uppercase: bool,
+    pub italic: bool,
 }
 pub const T_DISPLAY_XL: TextStyleToken = TextStyleToken {
     name: "t-display-xl",
-    family: FONT_SANS,
-    weight: 400.0,
+    family: FONT_DISPLAY,
+    weight: 620.0,
     size: 80.0,
     line_height: 82.0,
     tracking: -0.022,
     color: ColorToken::FgStrong,
     uppercase: false,
+    italic: false,
 };
 pub const T_DISPLAY_LG: TextStyleToken = TextStyleToken {
     name: "t-display-lg",
-    family: FONT_SANS,
-    weight: 400.0,
+    family: FONT_DISPLAY,
+    weight: 620.0,
     size: 60.0,
     line_height: 64.0,
     tracking: -0.022,
     color: ColorToken::FgStrong,
     uppercase: false,
+    italic: false,
 };
 pub const T_DISPLAY_MD: TextStyleToken = TextStyleToken {
     name: "t-display-md",
-    family: FONT_SANS,
-    weight: 400.0,
+    family: FONT_DISPLAY,
+    weight: 620.0,
     size: 44.0,
     line_height: 50.0,
     tracking: -0.012,
     color: ColorToken::FgStrong,
     uppercase: false,
+    italic: false,
 };
 pub const T_DISPLAY_SM: TextStyleToken = TextStyleToken {
     name: "t-display-sm",
-    family: FONT_SANS,
-    weight: 500.0,
+    family: FONT_DISPLAY,
+    weight: 650.0,
     size: 32.0,
     line_height: 40.0,
     tracking: -0.012,
     color: ColorToken::FgStrong,
     uppercase: false,
+    italic: false,
 };
 pub const T_H1: TextStyleToken = TextStyleToken {
     name: "t-h1",
@@ -1058,6 +1085,7 @@ pub const T_H1: TextStyleToken = TextStyleToken {
     tracking: -0.012,
     color: ColorToken::FgStrong,
     uppercase: false,
+    italic: false,
 };
 pub const T_H2: TextStyleToken = TextStyleToken {
     name: "t-h2",
@@ -1068,6 +1096,7 @@ pub const T_H2: TextStyleToken = TextStyleToken {
     tracking: -0.012,
     color: ColorToken::FgStrong,
     uppercase: false,
+    italic: false,
 };
 pub const T_H3: TextStyleToken = TextStyleToken {
     name: "t-h3",
@@ -1078,6 +1107,7 @@ pub const T_H3: TextStyleToken = TextStyleToken {
     tracking: 0.0,
     color: ColorToken::FgStrong,
     uppercase: false,
+    italic: false,
 };
 pub const T_BODY: TextStyleToken = TextStyleToken {
     name: "t-body",
@@ -1088,6 +1118,7 @@ pub const T_BODY: TextStyleToken = TextStyleToken {
     tracking: 0.0,
     color: ColorToken::Fg,
     uppercase: false,
+    italic: false,
 };
 pub const T_BODY_MD: TextStyleToken = TextStyleToken {
     name: "t-body-md",
@@ -1098,6 +1129,7 @@ pub const T_BODY_MD: TextStyleToken = TextStyleToken {
     tracking: 0.0,
     color: ColorToken::Fg,
     uppercase: false,
+    italic: false,
 };
 pub const T_LEAD: TextStyleToken = TextStyleToken {
     name: "t-lead",
@@ -1108,6 +1140,7 @@ pub const T_LEAD: TextStyleToken = TextStyleToken {
     tracking: 0.0,
     color: ColorToken::Fg,
     uppercase: false,
+    italic: false,
 };
 pub const T_SMALL: TextStyleToken = TextStyleToken {
     name: "t-small",
@@ -1118,6 +1151,7 @@ pub const T_SMALL: TextStyleToken = TextStyleToken {
     tracking: 0.0,
     color: ColorToken::FgMuted,
     uppercase: false,
+    italic: false,
 };
 pub const T_EYEBROW: TextStyleToken = TextStyleToken {
     name: "t-eyebrow",
@@ -1128,6 +1162,7 @@ pub const T_EYEBROW: TextStyleToken = TextStyleToken {
     tracking: 0.1,
     color: ColorToken::Brass600,
     uppercase: true,
+    italic: false,
 };
 pub const T_LABEL: TextStyleToken = TextStyleToken {
     name: "t-label",
@@ -1138,6 +1173,7 @@ pub const T_LABEL: TextStyleToken = TextStyleToken {
     tracking: 0.0,
     color: ColorToken::Fg,
     uppercase: false,
+    italic: false,
 };
 pub const T_MONO: TextStyleToken = TextStyleToken {
     name: "t-mono",
@@ -1148,6 +1184,7 @@ pub const T_MONO: TextStyleToken = TextStyleToken {
     tracking: 0.0,
     color: ColorToken::Fg,
     uppercase: false,
+    italic: false,
 };
 pub const T_MONO_XS: TextStyleToken = TextStyleToken {
     name: "t-mono-xs",
@@ -1158,8 +1195,31 @@ pub const T_MONO_XS: TextStyleToken = TextStyleToken {
     tracking: 0.0,
     color: ColorToken::FgMuted,
     uppercase: false,
+    italic: false,
 };
-pub const TEXT_STYLES: [TextStyleToken; 15] = [
+pub const T_QUOTE: TextStyleToken = TextStyleToken {
+    name: "t-quote",
+    family: FONT_DISPLAY,
+    weight: 500.0,
+    size: 20.0,
+    line_height: 30.0,
+    tracking: 0.0,
+    color: ColorToken::FgStrong,
+    uppercase: false,
+    italic: true,
+};
+pub const T_READING: TextStyleToken = TextStyleToken {
+    name: "t-reading",
+    family: FONT_SANS,
+    weight: 400.0,
+    size: 17.0,
+    line_height: 26.0,
+    tracking: 0.0,
+    color: ColorToken::Fg,
+    uppercase: false,
+    italic: false,
+};
+pub const TEXT_STYLES: [TextStyleToken; 17] = [
     T_DISPLAY_XL,
     T_DISPLAY_LG,
     T_DISPLAY_MD,
@@ -1175,4 +1235,6 @@ pub const TEXT_STYLES: [TextStyleToken; 15] = [
     T_LABEL,
     T_MONO,
     T_MONO_XS,
+    T_QUOTE,
+    T_READING,
 ];

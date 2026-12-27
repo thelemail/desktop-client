@@ -1,4 +1,6 @@
 use std::time::Duration;
+use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -25,7 +27,7 @@ use thelemail_ui::overlay::{
 };
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use super::Reader;
 use crate::mail::ComposeMailto;
@@ -598,10 +600,8 @@ fn headers_dialog(
         Loaded::Ready(text) => div()
             .px(px(14.0))
             .py(px(12.0))
-            .rounded(px(RADIUS_MD))
-            .bg(theme.color(ColorToken::SurfaceMuted))
-            .font_family(FONT_MONO.name)
-            .text_size(px(12.0 * FONT_MONO.size_adjust))
+            .face(Face::new(theme.color(ColorToken::SurfaceMuted)))
+            .code(12.0)
             .line_height(relative(1.6))
             .text_color(theme.color(ColorToken::Fg))
             .child(Text::new(
@@ -670,7 +670,7 @@ fn block_dialog(
         m::mail_block_confirm(),
     )
     .open(true)
-    .icon(IconName::UserXmark)
+    .icon(IconName::BlockPerson)
     .subtitle(sub_line(&b.name, &b.address))
     .busy(b.busy)
     .error(b.error.clone())
@@ -764,7 +764,7 @@ fn report_dialog(
     )
     .open(true)
     .danger()
-    .icon(IconName::ShieldExclamation)
+    .icon(IconName::Spam)
     .when(!r.subject.is_empty(), |d| d.subtitle(r.subject.clone()))
     .busy(r.busy)
     .error(r.error.clone())
@@ -836,7 +836,7 @@ fn unsub_dialog(
     let no_identity = matches!(u.method, UnsubscribeMethod::Mailto(_)) && u.from.is_none();
     ConfirmDialog::new("reader-unsubscribe", m::mail_unsub_title(&u.name), confirm)
         .open(true)
-        .icon(IconName::InboxOut)
+        .icon(IconName::Unsubscribe)
         .subtitle(sub_line(&u.name, &u.address))
         .busy(u.busy)
         .disabled(no_identity)

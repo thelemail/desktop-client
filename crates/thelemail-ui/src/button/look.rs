@@ -60,6 +60,7 @@ fn rest(variant: Variant) -> Look {
         Variant::Primary => paint(Token(T::Primary), Token(T::PrimaryFg)),
         Variant::Tonal => paint(Token(T::Pine100), Token(T::Pine700)),
         Variant::Neutral => paint(Token(T::NeutralFill), Token(T::Fg)),
+        Variant::Outline => paint(Clear, Token(T::Fg)),
         Variant::Ghost | Variant::GhostDanger => paint(Clear, Token(T::FgMuted)),
         Variant::Danger => paint(Token(T::Danger100), Token(T::Danger700)),
         Variant::DangerSolid => paint(Token(T::Danger500), Token(T::PrimaryFg)),
@@ -73,6 +74,7 @@ fn hover(variant: Variant) -> Look {
         Variant::Primary => paint(Token(T::PrimaryHover), base.fg),
         Variant::Tonal => paint(Token(T::TonalHover), base.fg),
         Variant::Neutral => paint(Token(T::NeutralHover), Token(T::FgStrong)),
+        Variant::Outline => paint(Token(T::BgRaised), base.fg),
         Variant::Ghost => paint(Token(T::GhostHover), Token(T::FgStrong)),
         Variant::GhostDanger => paint(Token(T::Danger100), Token(T::Danger700)),
         Variant::Danger => paint(Token(T::DangerSoftHover), base.fg),
@@ -98,7 +100,7 @@ fn inverse(variant: Variant, phase: Phase) -> Option<Look> {
 fn busy(variant: Variant) -> Option<Look> {
     Some(match variant {
         Variant::Primary => paint(Alpha(T::Primary, BUSY_FILL), Token(T::PrimaryFg)),
-        Variant::Tonal | Variant::Neutral => rest(variant),
+        Variant::Tonal | Variant::Neutral | Variant::Outline => rest(variant),
         Variant::DangerSolid => paint(Alpha(T::Danger500, BUSY_FILL), Token(T::PrimaryFg)),
         _ => return None,
     })

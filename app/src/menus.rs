@@ -15,6 +15,7 @@ use crate::nav::navigator;
 use crate::router::{AccountPage, AuthPage, Route, SettingsSection};
 #[cfg(debug_assertions)]
 use crate::router::{DebugPage, GalleryTab};
+use crate::settings::search::FindSetting;
 use crate::window::show_main;
 
 #[cfg(target_os = "macos")]
@@ -167,6 +168,7 @@ fn bindings() -> Vec<KeyBinding> {
         KeyBinding::new(secondary!("]"), Forward, None),
         KeyBinding::new(secondary!("m"), Minimize, None),
         KeyBinding::new(secondary!("w"), CloseWindow, None),
+        KeyBinding::new(secondary!("k"), FindSetting, Some("Settings")),
         KeyBinding::new(secondary!("n"), NewMessage, Some("MailApp")),
         KeyBinding::new(secondary!("f"), FindInMessage, Some("MailApp")),
         KeyBinding::new(secondary!("g"), FindNext, Some("MailApp")),

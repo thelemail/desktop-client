@@ -1,8 +1,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Render, Role,
-    SharedString, StatefulInteractiveElement, Styled, Subscription, Task, Text, Window, div,
-    relative,
+    AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Render,
+    Styled, Subscription, Task, Text, Window, div, relative,
 };
 use thelemail_core::account::plans::{format_bytes, store_step};
 use thelemail_core::api::billing;
@@ -12,13 +11,14 @@ use thelemail_core::lifecycle::{
 };
 use thelemail_core::register::plans::tier_name;
 use thelemail_i18n::{DateStyle, m};
-use thelemail_ui::auth::{AuthCard, DoneMark};
+use thelemail_ui::auth::{AuthStep, Gate, StepWidth};
 use thelemail_ui::button::{Button, Size, Variant};
-use thelemail_ui::feedback::Note;
-use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::feedback::{Link, Note};
+use thelemail_ui::icons::IconName;
 use thelemail_ui::load_state::LoadState;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_PILL, RADIUS_SM};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body};
@@ -173,13 +173,13 @@ fn finding_row(
             Some(
                 div()
                     .h(px(6.0))
-                    .rounded(px(RADIUS_PILL))
+                    .rounded_full()
                     .bg(theme.color(ColorToken::Border))
                     .child(
                         div()
                             .h_full()
                             .w(relative(used))
-                            .rounded(px(RADIUS_PILL))
+                            .rounded_full()
                             .bg(theme.color(ColorToken::Warning500)),
                     )
                     .into_any_element(),
@@ -227,8 +227,7 @@ fn finding_row(
             el.child(div().flex().flex_col().gap(px(2.0)).pl(px(10.0)).children(
                 addresses.into_iter().enumerate().map(|(i, line)| {
                     div()
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(12.0 * FONT_MONO.size_adjust))
+                        .code(12.0)
                         .text_color(theme.color(ColorToken::Fg))
                         .child(Text::new(("address", i).into(), line.into()))
                 }),
@@ -237,23 +236,11 @@ fn finding_row(
         .into_any_element()
 }
 
-fn impact(
-    preview: &Preview,
-    open: bool,
-    theme: Theme,
-    window: &mut Window,
-    cx: &mut Context<Downgrade>,
-) -> AnyElement {
+fn impact(preview: &Preview, open: bool, theme: Theme, cx: &mut Context<Downgrade>) -> AnyElement {
     let all = groups(preview);
     let changed = all.iter().filter(|g| g.severity != Severity::Unaffected);
     let rest = all.iter().find(|g| g.severity == Severity::Unaffected);
     let this = cx.weak_entity();
-    let focus = window
-        .use_keyed_state("lc-impact-rest-focus", cx, |_, cx| cx.focus_handle())
-        .read(cx)
-        .clone();
-    let keyboard = focus.is_focused(window) && window.last_input_was_keyboard();
-    let ring = theme.color(ColorToken::FocusRing);
     div()
         .id("lc-impact")
         .flex()
@@ -273,7 +260,7 @@ fn impact(
                         .child(
                             div()
                                 .size(px(8.0))
-                                .rounded(px(RADIUS_PILL))
+                                .rounded_full()
                                 .bg(theme.color(severity_tint(group.severity))),
                         )
                         .child(
@@ -296,48 +283,25 @@ fn impact(
                 .flex()
                 .flex_col()
                 .child(
-                    div()
-                        .id("lc-impact-rest")
-                        .role(Role::Button)
-                        .aria_expanded(open)
-                        .aria_label(SharedString::from(group.heading.clone()))
-                        .track_focus(&focus.tab_index(0))
-                        .relative()
-                        .flex()
-                        .items_center()
-                        .gap(px(6.0))
-                        .rounded(px(RADIUS_SM))
-                        .cursor_pointer()
-                        .when(keyboard, |el| {
-                            el.child(
-                                div()
-                                    .absolute()
-                                    .top(px(-3.0))
-                                    .left(px(-3.0))
-                                    .right(px(-3.0))
-                                    .bottom(px(-3.0))
-                                    .rounded(px(RADIUS_SM + 3.0))
-                                    .border(px(2.0))
-                                    .border_color(ring),
-                            )
-                        })
-                        .on_click(move |_, _, cx| {
-                            this.update(cx, |this, cx| {
-                                this.rest_open = !this.rest_open;
-                                cx.notify();
-                            })
-                            .ok();
-                        })
-                        .child(
-                            Icon::hidden(if open {
-                                IconName::ChevronDown
+                    div().flex().child(
+                        Link::new("lc-impact-rest", group.heading.clone())
+                            .size(13.0)
+                            .quiet()
+                            .icon(if open {
+                                IconName::Expand
                             } else {
-                                IconName::ChevronRight
+                                IconName::Next
                             })
-                            .size(12.0)
-                            .color(theme.color(ColorToken::FgMuted)),
-                        )
-                        .child(body(13.0, ColorToken::FgMuted, theme).child(group.heading.clone())),
+                            .expanded(open)
+                            .theme(theme)
+                            .on_click(move |_, _, cx| {
+                                this.update(cx, |this, cx| {
+                                    this.rest_open = !this.rest_open;
+                                    cx.notify();
+                                })
+                                .ok();
+                            }),
+                    ),
                 )
                 .when(open, |el| {
                     el.children(
@@ -372,20 +336,20 @@ impl Downgrade {
         effective: Option<String>,
         workspace: &str,
         theme: Theme,
-        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let slot = self.slot;
         if let Some(reason) = ineligible_message(Some(preview), workspace) {
-            return AuthCard::new(
+            return AuthStep::new(
                 "lc-downgrade-ineligible",
                 m::lc_downgrade_plan_for(workspace),
             )
-            .eyebrow(m::lc_downgrade_plan_eyebrow())
+            .width(StepWidth::Plan)
+            .gate(Gate::Half)
             .lede(reason)
             .theme(theme)
             .when(!preview.findings.is_empty(), |card| {
-                card.child(impact(preview, self.rest_open, theme, window, cx))
+                card.child(impact(preview, self.rest_open, theme, cx))
             })
             .child(back(slot, theme))
             .into_any_element();
@@ -434,7 +398,7 @@ impl Downgrade {
                         .variant(Variant::Neutral)
                         .size(Size::Lg)
                         .block()
-                        .icon(IconName::ArrowUpRightFromSquare)
+                        .icon(IconName::External)
                         .label(m::lc_downgrade_store_open(store.label))
                         .theme(theme)
                         .on_click(move |_, _, _| {
@@ -448,7 +412,7 @@ impl Downgrade {
             Button::new("lc-downgrade-back")
                 .variant(Variant::Neutral)
                 .size(Size::Lg)
-                .icon(IconName::ArrowLeft)
+                .icon(IconName::Back)
                 .accessibility_label(m::common_back())
                 .theme(theme)
                 .on_click(move |_, _, cx| super::inbox(slot, cx))
@@ -470,22 +434,23 @@ impl Downgrade {
                 )
                 .into_any_element(),
         ]);
-        AuthCard::new("lc-downgrade", m::lc_downgrade_title())
-            .eyebrow(m::lc_downgrade_eyebrow())
+        AuthStep::new("lc-downgrade", m::lc_downgrade_title())
+            .width(StepWidth::Plan)
+            .gate(Gate::Half)
             .lede(intro)
             .theme(theme)
             .child(parts::summary(
                 "summary",
-                IconName::CircleArrowDown,
+                IconName::GoDown,
                 m::lc_downgrade_from_to(plan, target),
                 sub,
                 Some(parts::price("€0", theme)),
                 theme,
             ))
-            .child(impact(preview, self.rest_open, theme, window, cx))
+            .child(impact(preview, self.rest_open, theme, cx))
             .children(store_block)
             .child(parts::offer(
-                IconName::CircleArrowDown,
+                IconName::GoDown,
                 m::lc_downgrade_staying_title(plan),
                 m::lc_downgrade_staying_body(),
                 theme,
@@ -523,18 +488,12 @@ impl Downgrade {
             None => m::lc_downgrade_done_period_end(target),
         };
         let this = cx.weak_entity();
-        AuthCard::new("lc-downgrade-done", m::lc_downgrade_done_title())
-            .eyebrow(m::lc_downgrade_eyebrow())
+        AuthStep::new("lc-downgrade-done", m::lc_downgrade_done_title())
+            .width(StepWidth::Plan)
             .lede(lede)
             .theme(theme)
-            .child(
-                div()
-                    .flex()
-                    .justify_center()
-                    .child(DoneMark::new("lc-downgrade-mark").theme(theme)),
-            )
             .child(parts::confirmed(
-                IconName::EnvelopeCircleCheck,
+                IconName::MailCheck,
                 Text::new("email".into(), m::lc_downgrade_done_email(&email).into())
                     .into_any_element(),
                 theme,
@@ -578,7 +537,7 @@ fn effective(
 }
 
 impl Render for Downgrade {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.tokens();
         let slot = self.slot;
         let id = super::account_id(slot, cx).unwrap_or_default();
@@ -596,8 +555,9 @@ impl Render for Downgrade {
         let period_end = sub.as_ref().and_then(|s| s.current_period_end.clone());
         let card = match &self.state {
             State::Loading => {
-                AuthCard::new("lc-downgrade-loading", m::lc_downgrade_loading_title())
-                    .eyebrow(m::lc_downgrade_eyebrow())
+                AuthStep::new("lc-downgrade-loading", m::lc_downgrade_loading_title())
+                    .width(StepWidth::Plan)
+                    .gate(Gate::Half)
                     .theme(theme)
                     .child(
                         LoadState::loading("lc-downgrade-wait", m::common_loading()).theme(theme),
@@ -606,8 +566,9 @@ impl Render for Downgrade {
             }
             State::Failed => {
                 let this = cx.weak_entity();
-                AuthCard::new("lc-downgrade-error", m::lc_downgrade_load_error_title())
-                    .eyebrow(m::lc_downgrade_eyebrow())
+                AuthStep::new("lc-downgrade-error", m::lc_downgrade_load_error_title())
+                    .width(StepWidth::Plan)
+                    .gate(Gate::Closed)
                     .theme(theme)
                     .child(
                         LoadState::error("lc-downgrade-failed", m::lc_downgrade_load_failed())
@@ -622,7 +583,7 @@ impl Render for Downgrade {
             State::Ready(preview) => {
                 let preview = preview.clone();
                 let when = effective(Some(&preview), period_end.as_deref(), &style);
-                self.ready(&preview, plan, when, &workspace, theme, window, cx)
+                self.ready(&preview, plan, when, &workspace, theme, cx)
             }
             State::Done(preview) => {
                 let preview = preview.clone();

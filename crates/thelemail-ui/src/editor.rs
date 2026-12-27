@@ -1,8 +1,10 @@
 mod a11y;
 mod blocks;
 mod element;
+mod flow;
 mod input;
 mod paste;
+mod picture;
 mod spell;
 mod toolbar;
 mod view;
@@ -13,7 +15,9 @@ use gpui_kit::{App, KeyBinding, actions};
 pub use paste::{Pasted, pasted};
 pub use spell::{SpellChecker, set_spell_checker};
 pub use toolbar::{EditorToolbar, SignatureToggle};
-pub use view::{EditorEvent, ImageResolver, RichClipboard, RichEditor, set_rich_clipboard};
+pub use view::{
+    EditorEvent, ImageResolver, RichClipboard, RichEditor, set_rich_clipboard, set_text_input_reset,
+};
 
 pub const CONTEXT: &str = "RichEditor";
 

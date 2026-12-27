@@ -10,8 +10,9 @@ use thelemail_ui::button::{Button, Size};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::sessions::{client_name_of, now_millis};
@@ -23,61 +24,49 @@ const RECENT_MS: i64 = 7 * 24 * 60 * 60 * 1000;
 
 pub fn action(action: &str) -> (IconName, SharedString) {
     let (icon, label) = match action {
-        "signed_in" => (
-            IconName::ArrowRightToBracket,
-            m::settings_security_log_signed_in(),
-        ),
-        "signed_out" => (
-            IconName::ArrowRightFromBracket,
-            m::settings_security_log_signed_out(),
-        ),
+        "signed_in" => (IconName::SignIn, m::settings_security_log_signed_in()),
+        "signed_out" => (IconName::SignOut, m::settings_security_log_signed_out()),
         "session_revoked" => (
-            IconName::ArrowRightFromBracket,
+            IconName::SignOut,
             m::settings_security_log_session_revoked(),
         ),
         "other_sessions_revoked" => (
-            IconName::ArrowRightFromBracket,
+            IconName::SignOut,
             m::settings_security_log_other_sessions_revoked(),
         ),
         "session_reuse_detected" => (
-            IconName::TriangleExclamation,
+            IconName::Warning,
             m::settings_security_log_session_reuse_detected(),
         ),
-        "password_changed" => (IconName::Key, m::settings_security_log_password_changed()),
+        "password_changed" => (
+            IconName::Passkey,
+            m::settings_security_log_password_changed(),
+        ),
         "recovery_phrase_set" => (
-            IconName::LifeRing,
+            IconName::Support,
             m::settings_security_log_recovery_phrase_set(),
         ),
         "account_recovered" => (
-            IconName::LifeRing,
+            IconName::Support,
             m::settings_security_log_account_recovered(),
         ),
-        "totp_enabled" => (
-            IconName::ShieldCheck,
-            m::settings_security_log_totp_enabled(),
-        ),
+        "totp_enabled" => (IconName::Privacy, m::settings_security_log_totp_enabled()),
         "totp_disabled" => (
-            IconName::ShieldSlash,
+            IconName::ShieldOff,
             m::settings_security_log_totp_disabled(),
         ),
-        "webauthn_added" => (
-            IconName::UsbDrive,
-            m::settings_security_log_webauthn_added(),
-        ),
-        "webauthn_removed" => (
-            IconName::UsbDrive,
-            m::settings_security_log_webauthn_removed(),
-        ),
+        "webauthn_added" => (IconName::Usb, m::settings_security_log_webauthn_added()),
+        "webauthn_removed" => (IconName::Usb, m::settings_security_log_webauthn_removed()),
         "backup_codes_regenerated" => (
-            IconName::ArrowsRotate,
+            IconName::Sync,
             m::settings_security_log_backup_codes_regenerated(),
         ),
         "account_deletion_requested" => (
-            IconName::TriangleExclamation,
+            IconName::Warning,
             m::settings_security_log_account_deletion_requested(),
         ),
         "account_deletion_canceled" => (
-            IconName::ShieldCheck,
+            IconName::Privacy,
             m::settings_security_log_account_deletion_canceled(),
         ),
         other => return (IconName::Scroll, other.replace('_', " ").into()),
@@ -205,8 +194,7 @@ impl Log {
             .description(client_name_of(&event.client))
             .control(
                 div()
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(11.5 * FONT_MONO.size_adjust))
+                    .figures(11.5)
                     .text_color(theme.color(ColorToken::FgMuted))
                     .child(Text::new("when".into(), self.when(event, cx).into())),
             )
@@ -290,6 +278,6 @@ mod tests {
     #[test]
     fn unknown_actions_read_as_words() {
         assert_eq!(action("vault_exported").1.as_ref(), "vault exported");
-        assert_eq!(action("signed_in").0, IconName::ArrowRightToBracket);
+        assert_eq!(action("signed_in").0, IconName::SignIn);
     }
 }

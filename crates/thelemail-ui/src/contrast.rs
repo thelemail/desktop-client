@@ -127,6 +127,7 @@ mod tests {
         let surface = theme.rgba(T::Surface);
         assert!(ratio(theme.rgba(T::FgFaint), surface) >= TEXT);
         assert!(ratio(theme.rgba(T::BorderSoft), surface) >= NON_TEXT);
+        assert!(ratio(theme.rgba(T::BorderRow), surface) >= NON_TEXT);
     }
 
     #[test]

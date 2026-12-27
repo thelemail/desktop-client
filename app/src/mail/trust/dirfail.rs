@@ -1,4 +1,5 @@
 use std::rc::Rc;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -13,7 +14,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Dialog, DialogSize, Tone};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
+use thelemail_ui::tokens::ColorToken;
 
 use super::{Disclose, disclose, mono, sans};
 
@@ -129,13 +130,12 @@ impl RenderOnce for DirectoryFailDialog {
             .gap(px(9.0))
             .px(px(12.0))
             .py(px(10.0))
-            .rounded(px(RADIUS_CONTROL))
-            .bg(c(ColorToken::Pine100))
+            .face(Face::new(c(ColorToken::Pine100)))
             .text_color(c(ColorToken::Pine700))
             .line_height(relative(1.5))
             .child(
                 div().flex_none().mt(px(2.0)).child(
-                    Icon::hidden(IconName::Lock)
+                    Icon::hidden(IconName::Secure)
                         .size(14.0)
                         .color(c(ColorToken::Pine700)),
                 ),
@@ -148,10 +148,7 @@ impl RenderOnce for DirectoryFailDialog {
             );
         let table = div()
             .mt(px(8.0))
-            .rounded(px(RADIUS_CONTROL))
-            .border_1()
-            .border_color(c(ColorToken::BorderSoft))
-            .bg(c(ColorToken::BgRaised))
+            .face(Face::new(c(ColorToken::BgRaised)).edge(c(ColorToken::BorderSoft)))
             .children(rows.into_iter().enumerate().map(|(i, row)| {
                 div()
                     .flex()
@@ -182,17 +179,15 @@ impl RenderOnce for DirectoryFailDialog {
                 id: self.key("tech-toggle"),
                 label: m::mail_dirfail_show_details(),
                 icon: if tech_open {
-                    IconName::ChevronDown
+                    IconName::Expand
                 } else {
-                    IconName::ChevronRight
+                    IconName::Next
                 },
                 trailing: false,
                 open: tech_open,
                 size: 13.0,
             },
-            &theme,
-            window,
-            cx,
+            theme,
             flip(tech.clone()),
         );
         let what_toggle = disclose(
@@ -200,17 +195,15 @@ impl RenderOnce for DirectoryFailDialog {
                 id: self.key("what-toggle"),
                 label: m::mail_dirfail_what_is_this(),
                 icon: if what_open {
-                    IconName::ChevronUp
+                    IconName::Collapse
                 } else {
-                    IconName::ChevronDown
+                    IconName::Expand
                 },
                 trailing: false,
                 open: what_open,
                 size: 13.0,
             },
-            &theme,
-            window,
-            cx,
+            theme,
             flip(what.clone()),
         );
         let explainer = Spans::new(&m::mail_dirfail_explainer()).text("explainer", &theme);
@@ -262,7 +255,7 @@ impl RenderOnce for DirectoryFailDialog {
             .close_button(false)
             .size(DialogSize::Wide)
             .tone(Tone::Danger)
-            .icon(IconName::ShieldExclamation)
+            .icon(IconName::Spam)
             .eyebrow(m::mail_dirfail_eyebrow())
             .title(m::mail_dirfail_title())
             .theme(theme)
@@ -276,7 +269,7 @@ impl RenderOnce for DirectoryFailDialog {
             .footer(
                 Button::new(self.key("retry"))
                     .tonal()
-                    .icon(IconName::ArrowsRotate)
+                    .icon(IconName::Sync)
                     .label(m::common_retry())
                     .tooltip(m::mail_dirfail_retry_title())
                     .theme(theme)
@@ -285,7 +278,7 @@ impl RenderOnce for DirectoryFailDialog {
             .footer(
                 Button::new(self.key("edit"))
                     .primary()
-                    .icon(IconName::Pencil)
+                    .icon(IconName::Edit)
                     .label(m::mail_dirfail_edit_recipient())
                     .theme(theme)
                     .on_click(move |_, window, cx| fire(&edit, window, cx)),

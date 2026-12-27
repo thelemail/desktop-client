@@ -1,5 +1,5 @@
 use thelemail_i18n::m;
-use thelemail_ui::icons::IconName;
+use thelemail_ui::icons::{Art, IconName, Morph};
 
 use crate::router::SettingsSection;
 
@@ -13,7 +13,7 @@ pub enum GroupId {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Item {
     pub section: SettingsSection,
-    pub icon: IconName,
+    pub icon: Art,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -44,56 +44,75 @@ impl GroupId {
     }
 }
 
-fn item(section: SettingsSection, icon: IconName) -> Item {
-    Item { section, icon }
+fn item(section: SettingsSection, icon: impl Into<Art>) -> Item {
+    Item {
+        section,
+        icon: icon.into(),
+    }
 }
 
 pub fn groups() -> Vec<Group> {
     vec![
         Group {
-            id: GroupId::Account,
+            id: GroupId::Mail,
             items: vec![
-                item(SettingsSection::Profile, IconName::User),
-                item(SettingsSection::Addresses, IconName::At),
-                item(SettingsSection::Domains, IconName::EarthEurope),
-                item(SettingsSection::Account, IconName::CreditCard),
-                item(SettingsSection::Security, IconName::ShieldCheck),
+                item(SettingsSection::Reading, Morph::Reading),
+                item(SettingsSection::Sending, Morph::Sending),
+                item(SettingsSection::Collections, Morph::Folder),
+                item(SettingsSection::Search, Morph::Search),
+                item(SettingsSection::Offline, IconName::Drive),
+                item(SettingsSection::Import, Morph::Import),
             ],
         },
         Group {
-            id: GroupId::Mail,
+            id: GroupId::Account,
             items: vec![
-                item(SettingsSection::Sending, IconName::PaperPlane),
-                item(SettingsSection::Reading, IconName::EnvelopeOpen),
-                item(SettingsSection::Offline, IconName::HardDrive),
-                item(SettingsSection::Search, IconName::MagnifyingGlass),
-                item(SettingsSection::Collections, IconName::FolderTree),
-                item(SettingsSection::Blocked, IconName::UserXmark),
-                item(SettingsSection::Import, IconName::Upload),
+                item(SettingsSection::Profile, Morph::Profile),
+                item(SettingsSection::Domains, Morph::Domains),
+                item(SettingsSection::Security, Morph::Security),
+                item(SettingsSection::Privacy, Morph::Privacy),
+                item(SettingsSection::Account, Morph::Account),
             ],
         },
         Group {
             id: GroupId::App,
             items: vec![
-                item(SettingsSection::Notify, IconName::Bell),
-                item(SettingsSection::Region, IconName::Globe),
-                item(SettingsSection::Appearance, IconName::Palette),
-                item(SettingsSection::About, IconName::CircleInfo),
+                item(SettingsSection::Appearance, Morph::Appearance),
+                item(SettingsSection::Region, Morph::Region),
+                item(SettingsSection::Notify, Morph::Notifications),
+                item(SettingsSection::About, IconName::Info),
             ],
         },
     ]
 }
 
-pub fn nav_section(section: &SettingsSection) -> SettingsSection {
+pub fn parent(section: &SettingsSection) -> Option<SettingsSection> {
     match section {
-        SettingsSection::Address(_) => SettingsSection::Addresses,
-        SettingsSection::Domain(_) | SettingsSection::NewDomain => SettingsSection::Domains,
-        other => other.clone(),
+        SettingsSection::Addresses => Some(SettingsSection::Profile),
+        SettingsSection::Address(_) => Some(SettingsSection::Addresses),
+        SettingsSection::Blocked => Some(SettingsSection::Privacy),
+        SettingsSection::Domain(_) | SettingsSection::NewDomain => Some(SettingsSection::Domains),
+        _ => None,
     }
 }
 
+pub fn nav_section(section: &SettingsSection) -> SettingsSection {
+    let mut shown = section.clone();
+    while let Some(up) = parent(&shown) {
+        shown = up;
+    }
+    shown
+}
+
+pub fn has_lede(section: &SettingsSection) -> bool {
+    !matches!(
+        section,
+        SettingsSection::Address(_) | SettingsSection::Domain(_) | SettingsSection::NewDomain
+    )
+}
+
 pub fn label(section: &SettingsSection) -> &'static str {
-    match nav_section(section) {
+    match section {
         SettingsSection::About => m::settings_nav_about(),
         SettingsSection::Account => m::settings_nav_account(),
         SettingsSection::Addresses => m::settings_nav_addresses(),
@@ -104,20 +123,16 @@ pub fn label(section: &SettingsSection) -> &'static str {
         SettingsSection::Import => m::settings_nav_import(),
         SettingsSection::Notify => m::settings_nav_notify(),
         SettingsSection::Offline => m::desktop_offline_title(),
+        SettingsSection::Privacy => m::settings_nav_privacy(),
         SettingsSection::Profile => m::settings_nav_profile(),
         SettingsSection::Reading => m::settings_nav_reading(),
         SettingsSection::Region => m::settings_nav_region(),
         SettingsSection::Search => m::settings_nav_search(),
-        SettingsSection::Security => m::settings_nav_security(),
+        SettingsSection::Security => m::settings_nav_signin(),
         SettingsSection::Sending => m::settings_nav_sending(),
-        SettingsSection::Address(_) | SettingsSection::Domain(_) | SettingsSection::NewDomain => {
-            m::settings_nav_fallback()
-        }
+        SettingsSection::NewDomain => m::settings_domains_add(),
+        SettingsSection::Address(_) | SettingsSection::Domain(_) => m::settings_nav_fallback(),
     }
-}
-
-pub fn domain_of(email: &str) -> &str {
-    email.split_once('@').map_or("", |(_, domain)| domain)
 }
 
 #[cfg(test)]
@@ -158,24 +173,22 @@ mod tests {
         for (i, s) in shown.iter().enumerate() {
             assert!(!shown[i + 1..].contains(s), "{s:?} listed twice");
         }
-        assert_eq!(shown.len(), 16);
+        assert_eq!(shown.len(), 15);
     }
 
     #[test]
     fn sub_pages_highlight_their_parent() {
         assert_eq!(
             nav_section(&SettingsSection::Address("a".into())),
-            SettingsSection::Addresses
+            SettingsSection::Profile
+        );
+        assert_eq!(
+            nav_section(&SettingsSection::Blocked),
+            SettingsSection::Privacy
         );
         assert_eq!(
             nav_section(&SettingsSection::NewDomain),
             SettingsSection::Domains
         );
-    }
-
-    #[test]
-    fn the_footer_domain_comes_from_the_address() {
-        assert_eq!(domain_of("orla@temail.org"), "temail.org");
-        assert_eq!(domain_of("broken"), "");
     }
 }

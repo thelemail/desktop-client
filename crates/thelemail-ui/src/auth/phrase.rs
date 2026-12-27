@@ -1,3 +1,5 @@
+use crate::face::{Face, FaceExt as _};
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::time::Duration;
 
@@ -16,7 +18,6 @@ use crate::tokens::{ColorToken, FONT_MONO};
 
 pub const PHRASE_COLUMNS: u16 = 3;
 const CELL_H: f32 = 42.0;
-const CELL_RADIUS: f32 = 8.8;
 const CELL_PAD: f32 = 10.0;
 const GRID_GAP: f32 = 6.0;
 const NUMBER_W: f32 = 16.0;
@@ -45,7 +46,7 @@ fn number(n: usize, theme: &Theme) -> Div {
         .child(SharedString::from(n.to_string()))
 }
 
-fn cell(theme: &Theme) -> Div {
+fn cell(face: Face) -> Div {
     div()
         .flex()
         .items_center()
@@ -53,10 +54,8 @@ fn cell(theme: &Theme) -> Div {
         .min_w_0()
         .h(px(CELL_H))
         .px(px(CELL_PAD))
-        .rounded(px(CELL_RADIUS))
-        .font_family(FONT_MONO.name)
-        .text_size(px(WORD_FONT * FONT_MONO.size_adjust))
-        .bg(theme.color(ColorToken::Surface))
+        .face(face)
+        .code(WORD_FONT)
 }
 
 #[derive(IntoElement)]
@@ -123,11 +122,8 @@ impl RenderOnce for WordCell {
             cx,
         );
         let input = self.input.clone();
-        cell(&theme)
+        cell(Face::new(theme.color(bg)).edge_width(edge, if focused { 1.5 } else { 1.0 }))
             .id(self.id.clone())
-            .border(px(if focused { 1.5 } else { 1.0 }))
-            .border_color(edge)
-            .bg(theme.color(bg))
             .when(self.disabled, |el| el.opacity(0.6))
             .when(!self.disabled, |el| {
                 el.cursor_text().on_click(move |_, window, cx| {
@@ -146,8 +142,7 @@ impl RenderOnce for WordCell {
                         .disabled(self.disabled)
                         .aria_label(self.label)
                         .w_full()
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(WORD_FONT * FONT_MONO.size_adjust))
+                        .code(WORD_FONT)
                         .text_color(theme.color(ColorToken::FgStrong)),
                 ),
             )
@@ -203,7 +198,7 @@ impl RenderOnce for PhraseWord {
         } else {
             (SharedString::from(HIDDEN), ColorToken::FgFaint, 1.0)
         };
-        cell(&theme)
+        cell(Face::new(theme.color(ColorToken::Surface)).edge(theme.color(ColorToken::Border)))
             .id(self.id.clone())
             .role(Role::ListItem)
             .aria_label(if shown {
@@ -211,8 +206,6 @@ impl RenderOnce for PhraseWord {
             } else {
                 m::desktop_a11y_word_hidden(self.number)
             })
-            .border_1()
-            .border_color(theme.color(ColorToken::Border))
             .child(number(self.number, &theme))
             .child(
                 div()

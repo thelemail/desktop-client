@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
@@ -13,7 +14,9 @@ use thelemail_core::members::{self, rules};
 use thelemail_core::password::{self, Confirmation, Requirements};
 use thelemail_core::register::{self, Created, NewAccount, Proofs, RegisterError, Stage, Via};
 use thelemail_i18n::m;
-use thelemail_ui::auth::{AuthCard, DoneMark, PasswordChecks, StepPills, WorkSteps};
+use thelemail_ui::auth::{
+    AuthStep, Gate, PasswordChecks, StepPills, StepWidth, WorkSteps, link_row,
+};
 use thelemail_ui::avatar::{Avatar, sender};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::Checkbox;
@@ -43,6 +46,7 @@ const ROW_FONT: f32 = 14.0;
 enum Preview {
     Loading,
     Unavailable(SharedString),
+    Unreachable,
     Ready(InvitePreview),
 }
 
@@ -98,17 +102,20 @@ pub fn new(token: String, window: &mut Window, cx: &mut App) -> Entity<InvitePag
     cx.new(|cx| InvitePage::new(token, window, cx))
 }
 
-fn preview_error(err: &ApiError) -> SharedString {
+fn preview_error(err: &ApiError) -> Preview {
     if err.code() == Some(&ErrorCode::InviteNotAcceptable) {
-        return m::auth_invite_no_longer_valid().into();
+        return Preview::Unavailable(m::auth_invite_no_longer_valid().into());
     }
-    err.body()
-        .map(|b| b.message.trim())
-        .filter(|m| !m.is_empty())
-        .map_or_else(
-            || m::auth_invite_no_longer_valid().into(),
-            |m| m.to_owned().into(),
-        )
+    match err {
+        ApiError::Request => Preview::Unavailable(m::auth_invite_no_longer_valid().into()),
+        _ if err
+            .status()
+            .is_some_and(|s| (400..500).contains(&s) && s != 429) =>
+        {
+            Preview::Unavailable(m::auth_invite_unavailable_body().into())
+        }
+        _ => Preview::Unreachable,
+    }
 }
 
 impl InvitePage {
@@ -213,7 +220,7 @@ impl InvitePage {
                         Preview::Ready(preview)
                     }
                     Ok(_) => Preview::Unavailable(m::auth_invite_no_longer_valid().into()),
-                    Err(err) => Preview::Unavailable(preview_error(&err)),
+                    Err(err) => preview_error(&err),
                 };
                 if matches!(&this.preview, Preview::Ready(p) if p.kind == InviteKind::Provision) {
                     this.name.update(cx, |s, cx| s.focus(window, cx));
@@ -521,8 +528,7 @@ fn inviter_row(preview: &InvitePreview, theme: Theme) -> impl IntoElement {
         .items_center()
         .gap(px(12.0))
         .p(px(12.0))
-        .rounded(px(12.0))
-        .bg(theme.color(ColorToken::BgSunken))
+        .face(Face::new(theme.color(ColorToken::BgSunken)))
         .font_family(FONT_SANS.name)
         .child(
             Avatar::of("invite-inviter", &who)
@@ -604,15 +610,15 @@ fn term(
 
 impl InvitePage {
     fn loading_card(&self, theme: Theme) -> AnyElement {
-        AuthCard::new("invite-verifying", m::auth_invite_verifying_title())
-            .eyebrow(m::auth_invite_verifying_eyebrow())
+        AuthStep::new("invite-verifying", m::auth_invite_verifying_title())
+            .gate(Gate::Closed)
             .theme(theme)
             .into_any_element()
     }
 
     fn unavailable_card(&self, reason: &SharedString, theme: Theme) -> AnyElement {
-        AuthCard::new("invite-unavailable", m::auth_invite_unavailable_title())
-            .eyebrow(m::auth_invite_unavailable_eyebrow())
+        AuthStep::new("invite-unavailable", m::auth_invite_unavailable_title())
+            .gate(Gate::Closed)
             .lede(reason.clone())
             .theme(theme)
             .child(
@@ -629,6 +635,27 @@ impl InvitePage {
             .into_any_element()
     }
 
+    fn unreachable_card(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
+        AuthStep::new("invite-unreachable", m::mail_send_err_network_title())
+            .gate(Gate::Closed)
+            .lede(m::settings_ceremony_delete_err_network())
+            .theme(theme)
+            .child(
+                Button::new("invite-retry")
+                    .primary()
+                    .size(Size::Lg)
+                    .block()
+                    .label(m::common_retry())
+                    .theme(theme)
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.preview = Preview::Loading;
+                        this._load = Some(this.load(window, cx));
+                        cx.notify();
+                    })),
+            )
+            .into_any_element()
+    }
+
     fn join_card(
         &self,
         preview: &InvitePreview,
@@ -638,18 +665,12 @@ impl InvitePage {
     ) -> AnyElement {
         let workspace = preview.workspace_name.clone();
         if let Some(slot) = self.joined {
-            return AuthCard::new(
+            return AuthStep::new(
                 "invite-joined",
                 m::auth_family_invite_joined_title(&workspace),
             )
             .lede(m::auth_family_invite_joined_body())
             .theme(theme)
-            .child(
-                div()
-                    .flex()
-                    .justify_center()
-                    .child(DoneMark::new("invite-joined-mark").theme(theme)),
-            )
             .child(
                 Button::new("invite-open")
                     .primary()
@@ -671,7 +692,8 @@ impl InvitePage {
                 let this = cx.entity().downgrade();
                 let join_inviter = inviter.clone();
                 let error = self.join_error.clone();
-                AuthCard::new("invite-join", m::auth_family_invite_join_title(&workspace))
+                AuthStep::new("invite-join", m::auth_family_invite_join_title(&workspace))
+                    .gate(Gate::Half)
                     .lede(m::auth_family_invite_join_lede(&workspace))
                     .theme(theme)
                     .child(inviter_row(preview, theme))
@@ -685,7 +707,7 @@ impl InvitePage {
                             .border_color(theme.color(ColorToken::Border))
                             .child(term(
                                 0,
-                                IconName::Inbox,
+                                IconName::Tray,
                                 m::auth_family_invite_term_keep(&email),
                                 false,
                                 theme,
@@ -706,14 +728,14 @@ impl InvitePage {
                             ))
                             .child(term(
                                 3,
-                                IconName::User,
+                                IconName::Profile,
                                 m::auth_family_invite_term_privacy(&inviter),
                                 true,
                                 theme,
                             ))
                             .child(term(
                                 4,
-                                IconName::ArrowRightFromBracket,
+                                IconName::SignOut,
                                 m::auth_family_invite_term_dissolve().to_owned(),
                                 true,
                                 theme,
@@ -747,7 +769,7 @@ impl InvitePage {
                             }),
                     )
                     .child(
-                        crate::register::row(&theme).child(
+                        link_row(&theme).child(
                             Link::new("invite-not-now", m::auth_family_invite_not_now())
                                 .disabled(self.joining)
                                 .theme(theme)
@@ -793,7 +815,7 @@ impl InvitePage {
                     ),
                 };
                 let this = cx.entity().downgrade();
-                AuthCard::new(
+                AuthStep::new(
                     "invite-wrong-account",
                     m::auth_family_invite_wrong_account_title(&email),
                 )
@@ -833,7 +855,7 @@ impl InvitePage {
             .text_size(px(12.5 * FONT_SANS.size_adjust))
             .text_color(theme.color(ColorToken::FgMuted))
             .child(
-                Icon::hidden(IconName::Lock)
+                Icon::hidden(IconName::Secure)
                     .size(13.0)
                     .color(ColorToken::FgMuted),
             )
@@ -846,10 +868,9 @@ impl InvitePage {
             .items_center()
             .h(px(48.0))
             .px(px(14.0))
-            .rounded(px(10.5))
-            .bg(theme.color(ColorToken::BgSunken))
-            .border_1()
-            .border_color(theme.color(ColorToken::Border))
+            .face(
+                Face::new(theme.color(ColorToken::BgSunken)).edge(theme.color(ColorToken::Border)),
+            )
             .font_family(thelemail_ui::tokens::FONT_MONO.name)
             .text_size(px(14.0))
             .text_color(theme.color(ColorToken::Fg))
@@ -857,11 +878,11 @@ impl InvitePage {
         let next = this.clone();
         let sign_in = this.clone();
         let ready = self.name_ready(cx);
-        AuthCard::new("invite-account", m::auth_invite_setup_title())
-            .eyebrow(m::auth_step_of(1, 2))
+        AuthStep::new("invite-account", m::auth_invite_setup_title())
+            .gate(Gate::Closed)
             .lede(m::auth_invite_setup_lede())
             .theme(theme)
-            .child(StepPills::new("invite-pills", 3, 0).theme(theme))
+            .pills(StepPills::new("invite-pills", 3, 0).theme(theme))
             .when_some(signed_in, |card, email| {
                 card.child(
                     Note::new("invite-alongside").theme(theme).child(
@@ -923,7 +944,7 @@ impl InvitePage {
                     .size(Size::Lg)
                     .block()
                     .label(m::common_continue())
-                    .trailing(IconName::ArrowRight)
+                    .trailing(IconName::Right)
                     .disabled(!ready)
                     .theme(theme)
                     .on_click(move |_, window, cx| {
@@ -931,7 +952,7 @@ impl InvitePage {
                             .ok();
                     }),
             )
-            .child(crate::register::row(&theme).child(
+            .child(link_row(&theme).child(
                 Spans::new(&m::auth_register_have_account()).interactive(
                     "invite-have-account",
                     &theme,
@@ -995,14 +1016,14 @@ impl InvitePage {
         let ready = self.terms && self.password_ready(cx);
         let back = this.clone();
         let submit = this.clone();
-        AuthCard::new("invite-password", m::auth_register_password_title())
-            .eyebrow(m::auth_step_of(2, 2))
+        AuthStep::new("invite-password", m::auth_register_password_title())
+            .gate(Gate::Ajar)
             .lede_content(
                 Spans::new(&m::auth_register_password_securing(&preview.invitee_email))
                     .text("lede", &theme),
             )
             .theme(theme)
-            .child(StepPills::new("invite-pills", 3, 1).theme(theme))
+            .pills(StepPills::new("invite-pills", 3, 1).theme(theme))
             .child(
                 div()
                     .flex()
@@ -1053,7 +1074,7 @@ impl InvitePage {
                         Button::new("invite-back")
                             .variant(Variant::Neutral)
                             .size(Size::Lg)
-                            .icon(IconName::ArrowLeft)
+                            .icon(IconName::Back)
                             .accessibility_label(m::common_back())
                             .disabled(self.submitting)
                             .theme(theme)
@@ -1087,18 +1108,15 @@ impl InvitePage {
             m::auth_s_work_account().into(),
             m::auth_s_work_open().into(),
         ];
-        let fraction = (self.stage + 1) as f32 / (lines.len() + 1) as f32;
-        AuthCard::new("invite-working", m::auth_invite_setting_up())
+        AuthStep::new("invite-working", m::auth_invite_setting_up())
+            .width(StepWidth::Narrow)
+            .gate(Gate::Half)
             .lede_content(
                 Spans::new(&m::auth_register_password_securing(&preview.invitee_email))
                     .text("lede", &theme),
             )
             .theme(theme)
-            .child(
-                StepPills::new("invite-pills", 3, 2)
-                    .fraction(fraction)
-                    .theme(theme),
-            )
+            .pills(StepPills::new("invite-pills", 3, 2).theme(theme))
             .child(WorkSteps::new("invite-work", lines, self.stage).theme(theme))
             .child(
                 Fine::new()
@@ -1111,16 +1129,10 @@ impl InvitePage {
     fn done_card(&self, preview: &InvitePreview, theme: Theme) -> AnyElement {
         let landing = self.landing;
         let email = preview.invitee_email.clone();
-        AuthCard::new("invite-done", m::auth_invite_done_title())
+        AuthStep::new("invite-done", m::auth_invite_done_title())
             .lede(m::auth_invite_done_body(&preview.workspace_name))
             .theme(theme)
-            .child(StepPills::new("invite-pills", 3, 3).theme(theme))
-            .child(
-                div()
-                    .flex()
-                    .justify_center()
-                    .child(DoneMark::new("invite-done-mark").theme(theme)),
-            )
+            .pills(StepPills::new("invite-pills", 3, 3).theme(theme))
             .child(
                 div()
                     .flex()
@@ -1135,7 +1147,7 @@ impl InvitePage {
                     .primary()
                     .size(Size::Lg)
                     .block()
-                    .icon(IconName::Envelope)
+                    .icon(IconName::Inbox)
                     .label(m::auth_invite_enter())
                     .theme(theme)
                     .on_click(move |_, _, cx| {
@@ -1161,6 +1173,7 @@ impl Render for InvitePage {
         let (view, card) = match &self.preview {
             Preview::Loading => ("verifying", self.loading_card(theme)),
             Preview::Unavailable(reason) => ("unavailable", self.unavailable_card(reason, theme)),
+            Preview::Unreachable => ("unreachable", self.unreachable_card(theme, cx)),
             Preview::Ready(preview) => {
                 let preview = preview.clone();
                 match preview.kind {

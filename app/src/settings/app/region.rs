@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::{
@@ -16,7 +17,7 @@ use thelemail_ui::field::{Select, SelectChanged, SelectOption};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 
 use crate::language::{self, Language};
 use crate::settings::page::{page, reload, set};
@@ -192,8 +193,7 @@ impl Render for Region {
                     .description(m::settings_region_time_zone_desc())
                     .control(
                         div()
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(13.0 * FONT_MONO.size_adjust))
+                            .figures(13.0)
                             .text_color(theme.color(ColorToken::FgMuted))
                             .child(Text::new(
                                 "region-zone".into(),

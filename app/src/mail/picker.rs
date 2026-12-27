@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
@@ -25,7 +26,7 @@ use thelemail_ui::load_state::LoadState;
 use thelemail_ui::mail_chip::collection_color;
 use thelemail_ui::overlay::Dismiss;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use crate::mail::folders;
 use crate::mail::names::Names;
@@ -240,14 +241,14 @@ impl CollectionPicker {
                     system.push((
                         MoveTarget::Inbox,
                         folders::name(SystemFolder::Inbox),
-                        IconName::Inbox,
+                        IconName::Tray,
                     ));
                 }
                 if !self.setup.hide_archive {
                     system.push((
                         MoveTarget::Archive,
                         folders::name(SystemFolder::Archive),
-                        IconName::BoxArchive,
+                        IconName::Archive,
                     ));
                 }
                 let system_row =
@@ -530,9 +531,9 @@ impl Render for CollectionPicker {
                 let at = index;
                 let lead: AnyElement = match (row.check, row.icon) {
                     (Some(state), _) => Icon::hidden(match state {
-                        CheckState::On => IconName::SquareCheck,
-                        CheckState::Mixed => IconName::Minus,
-                        CheckState::Off => IconName::Tag,
+                        CheckState::On => IconName::Task,
+                        CheckState::Mixed => IconName::Remove,
+                        CheckState::Off => IconName::Label,
                     })
                     .size(13.0)
                     .color(c(row.color.unwrap_or(ColorToken::FgMuted)))
@@ -570,9 +571,8 @@ impl Render for CollectionPicker {
                         .h(px(30.0))
                         .pl(px(8.0 + 14.0 * row.depth as f32))
                         .pr(px(8.0))
-                        .rounded(px(RADIUS_CONTROL))
+                        .when(active, |el| el.face(Face::new(c(ColorToken::GhostHover))))
                         .cursor_pointer()
-                        .when(active, |el| el.bg(c(ColorToken::GhostHover)))
                         .on_hover(move |hovered, _, cx| {
                             if *hovered {
                                 hover

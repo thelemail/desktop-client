@@ -194,7 +194,7 @@ impl Render for Search {
             .when(retryable(status), |row| {
                 let retry = this.clone();
                 row.child(
-                    div().pt(px(6.0)).child(
+                    div().flex().pt(px(6.0)).child(
                         Button::new("search-meaning-retry")
                             .size(Size::Sm)
                             .label(m::settings_search_retry_action())

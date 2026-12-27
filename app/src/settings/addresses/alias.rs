@@ -14,11 +14,12 @@ use thelemail_core::domains::inbound_live;
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Variant};
 use thelemail_ui::choice::{Checkbox, Mark, OptionTiles, Tile};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::field::{FieldLabel, Select, SelectChanged, SelectOption, TextField};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_MD};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::{current, mono, text};
@@ -438,12 +439,11 @@ impl AliasCeremony {
             .gap(px(8.0))
             .px(px(12.0))
             .py(px(10.0))
-            .rounded(px(RADIUS_MD))
-            .bg(theme.color(ColorToken::Warning100))
+            .face(Face::new(theme.color(ColorToken::Warning100)))
             .text_color(theme.color(ColorToken::Warning700))
             .child(
                 div().pt(px(2.0)).child(
-                    Icon::hidden(IconName::CircleExclamation)
+                    Icon::hidden(IconName::Error)
                         .size(15.0)
                         .color(theme.color(ColorToken::Warning700)),
                 ),
@@ -549,10 +549,10 @@ impl AliasCeremony {
                             vec![
                                 Tile::new(SINGLE, m::settings_ceremony_alias_kind_single())
                                     .description(m::settings_ceremony_alias_kind_single_desc())
-                                    .icon(IconName::User),
+                                    .icon(IconName::Profile),
                                 Tile::new(SHARED, m::settings_ceremony_alias_kind_shared())
                                     .description(m::settings_ceremony_alias_kind_shared_desc())
-                                    .icon(IconName::Users),
+                                    .icon(IconName::Team),
                             ],
                         )
                         .columns(2)
@@ -577,9 +577,8 @@ impl AliasCeremony {
                 .gap(px(10.0))
                 .px(px(12.0))
                 .py(px(10.0))
-                .rounded(px(RADIUS_MD))
-                .bg(theme.color(ColorToken::BgSunken))
-                .child(text(12.0, ColorToken::FgFaint, theme).child(Text::new(
+                .face(Face::new(theme.color(ColorToken::BgSunken)))
+                .child(text(12.0, ColorToken::FgMuted, theme).child(Text::new(
                     "alias-preview-label".into(),
                     m::settings_ceremony_alias_preview().into(),
                 )))
@@ -619,13 +618,13 @@ impl AliasCeremony {
                     div()
                         .px(px(12.0))
                         .py(px(10.0))
-                        .rounded(px(RADIUS_MD))
-                        .border_1()
-                        .border_color(theme.color(if on {
-                            ColorToken::Pine500
-                        } else {
-                            ColorToken::Border
-                        }))
+                        .face(
+                            Face::new(gpui_kit::transparent_black()).edge(theme.color(if on {
+                                ColorToken::Pine500
+                            } else {
+                                ColorToken::Border
+                            })),
+                        )
                         .child(
                             Checkbox::new(SharedString::from(format!(
                                 "alias-member-{}",
@@ -652,7 +651,7 @@ impl AliasCeremony {
                 .map(|member| {
                     Tile::new(member.account_id.clone(), member_name(member))
                         .description(member.email.clone())
-                        .icon(IconName::User)
+                        .icon(IconName::Profile)
                 })
                 .collect();
             let picked = plan.picked.clone();
@@ -724,13 +723,12 @@ impl AliasCeremony {
             .created
             .as_ref()
             .is_some_and(|c| c.classic_until_all_post_quantum);
-        done_screen(IconName::Users, title, desc, theme)
+        done_screen(IconName::Team, title, desc, theme)
             .child(
                 div()
                     .px(px(12.0))
                     .py(px(6.0))
-                    .rounded_full()
-                    .bg(theme.color(ColorToken::BgSunken))
+                    .face(Face::new(theme.color(ColorToken::BgSunken)))
                     .child(mono(13.0, ColorToken::FgStrong, theme).child(Text::new(
                         "alias-done-address".into(),
                         plan.full.clone().into(),
@@ -796,7 +794,7 @@ impl AliasCeremony {
                     .icon(if self.members_mode() {
                         IconName::Check
                     } else {
-                        IconName::Plus
+                        IconName::Add
                     })
                     .label(if self.submitting {
                         m::settings_ceremony_alias_saving()
@@ -837,7 +835,7 @@ impl Render for AliasCeremony {
         let close = cx.weak_entity();
         let mut dialog = shell(
             "alias-ceremony",
-            IconName::Users,
+            IconName::Team,
             m::settings_ceremony_alias_eyebrow(),
             title,
             Some((self.steps(), self.step)),

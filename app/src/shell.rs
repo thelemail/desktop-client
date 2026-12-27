@@ -1,7 +1,9 @@
+use gpui_kit::base::input::Copy;
+use gpui_kit::base::{TextSelection, TextSelectionLayer};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, AnyView, AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled,
-    Subscription, Window, div,
+    AnyElement, AnyView, AppContext, ClipboardItem, Context, Entity, InteractiveElement as _,
+    IntoElement, ParentElement, Render, Styled, Subscription, Window, div,
 };
 use thelemail_core::confirmations::Kind;
 use thelemail_i18n::m;
@@ -215,6 +217,16 @@ impl Render for Shell {
             .size_full()
             .bg(cx.tokens().color(ColorToken::Bg))
             .text_color(cx.tokens().color(ColorToken::FgMuted))
+            .on_action(|_: &Copy, window, cx| {
+                let text = TextSelection::selected_text(window, cx);
+                let text = text.trim();
+                if text.is_empty() {
+                    cx.propagate();
+                } else {
+                    cx.write_to_clipboard(ClipboardItem::new_string(text.to_owned()));
+                }
+            })
+            .child(TextSelectionLayer)
             .child(leave::render(&self.leave, *cx.tokens(), cx));
         #[cfg(debug_assertions)]
         if route == Route::Debug(DebugPage::Tokens(GalleryTab::Motion)) {

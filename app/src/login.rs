@@ -11,7 +11,9 @@ use thelemail_core::api::session::{CodeKind, TwoFactorMethod};
 use thelemail_core::signin::{self, Credentials, Outcome, Pending, SignInError, SignedIn};
 use thelemail_i18n::m;
 use thelemail_mime::is_email;
-use thelemail_ui::auth::{AuthCard, AuthOption, CodeCells, CodeEvent, CodeState};
+use thelemail_ui::auth::{
+    AddressRow, AuthOption, AuthStep, CodeCells, CodeEvent, CodeState, Gate, StepWidth, link_row,
+};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::choice::Checkbox;
 use thelemail_ui::feedback::{Link, Note, Status, Tone};
@@ -21,7 +23,6 @@ use thelemail_ui::motion::unfold;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::state::Latest;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use tokio::sync::watch;
 use zeroize::Zeroizing;
 
@@ -36,7 +37,6 @@ const MAX_CODE_FAILURES: u32 = 5;
 const BACKUP_MIN: usize = 8;
 const BACKUP_MAX: usize = 48;
 const BACKUP_PLACEHOLDER: &str = "XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX";
-const ROW_FONT: f32 = 14.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Step {
@@ -762,17 +762,6 @@ impl Login {
         cx.notify();
     }
 
-    fn register(&self, cx: &mut Context<Self>) {
-        let entry = Entry {
-            add_account: self.entry.add_account,
-            slot: None,
-            redirect: self.entry.redirect.clone(),
-        };
-        navigator(cx).update(cx, |nav, cx| {
-            nav.replace(Route::Auth(AuthPage::Register(entry)), cx)
-        });
-    }
-
     fn recover(&self, cx: &mut Context<Self>) {
         let email = Some(self.identifier(cx)).filter(|e| is_email(e));
         navigator(cx).update(cx, |nav, cx| {
@@ -796,14 +785,14 @@ impl Render for Login {
         let card = match self.challenge.as_ref() {
             Some(challenge) if challenge.choosing => self.switch_card(challenge, &theme, cx),
             Some(challenge) => self.challenge_card(challenge, &theme, window, cx),
-            None => self.form_card(&theme, window, cx),
+            None => self.form_card(&theme, cx),
         };
         crate::auth_shell::shell(&page, theme, cx).child(card)
     }
 }
 
 impl Login {
-    fn form_card(&self, theme: &Theme, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+    fn form_card(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
         let theme = *theme;
         let unlocking = self.unlocking(cx) && self.step == Step::Password;
         let (title, lede) = if self.entry.add_account {
@@ -814,44 +803,35 @@ impl Login {
             (m::auth_login_title(), m::desktop_login_sub())
         };
         let this = cx.entity().downgrade();
-        let password_step = self.step == Step::Password;
-        let email_field = TextField::new("login-email", &self.email)
-            .size(FieldSize::Lg)
-            .mono()
-            .label(m::common_email_address())
-            .read_only(password_step)
-            .invalid(self.identify_error.is_some())
-            .theme(theme);
-        let change = {
-            let this = this.clone();
-            Link::new("login-change", m::auth_login_change_email())
-                .disabled(self.busy || self.sealed)
+        let step = |id: &'static str, gate: Gate| {
+            AuthStep::new(id, title)
+                .lede(lede)
+                .width(StepWidth::Narrow)
+                .prominent()
+                .gate(gate)
                 .theme(theme)
-                .on_click(move |_, window, cx| {
-                    this.update(cx, |this, cx| this.change_email(window, cx))
-                        .ok();
-                })
         };
-        let email = FieldLabel::new(m::common_email_address())
-            .theme(theme)
-            .when(password_step, |label| label.aux(change))
-            .control(email_field);
-        let mut card = AuthCard::new("login-card", title)
-            .lede(lede)
-            .theme(theme)
-            .child(email);
-        match self.step {
+        let card = match self.step {
             Step::Identify => {
                 let empty = self.identifier(cx).is_empty();
-                let this = this.clone();
-                card = card
+                let bad = self.identify_error.is_some();
+                step("login-email-step", Gate::Closed)
+                    .child(
+                        FieldLabel::new(m::common_email_address())
+                            .theme(theme)
+                            .control(
+                                TextField::new("login-email", &self.email)
+                                    .size(FieldSize::Lg)
+                                    .mono()
+                                    .label(m::common_email_address())
+                                    .invalid(bad)
+                                    .theme(theme),
+                            ),
+                    )
                     .child(
                         Status::new("login-email-status")
-                            .tone(if self.identify_error.is_some() {
-                                Tone::Bad
-                            } else {
-                                Tone::Hint
-                            })
+                            .slot()
+                            .tone(if bad { Tone::Bad } else { Tone::Hint })
                             .text(self.identify_error.clone().unwrap_or_default())
                             .theme(theme),
                     )
@@ -866,11 +846,19 @@ impl Login {
                             .on_click(move |_, window, cx| {
                                 this.update(cx, |this, cx| this.proceed(window, cx)).ok();
                             }),
-                    );
+                    )
             }
             Step::Password => {
-                let reveal = self.password_block(&theme, cx);
-                card = card.children(unfold("login-reveal", true, reveal, window, cx));
+                let change = {
+                    let this = this.clone();
+                    Link::new("login-change", m::auth_login_change_email())
+                        .disabled(self.busy || self.sealed)
+                        .theme(theme)
+                        .on_click(move |_, window, cx| {
+                            this.update(cx, |this, cx| this.change_email(window, cx))
+                                .ok();
+                        })
+                };
                 let ready =
                     !self.password.read(cx).state().read(cx).value().is_empty() && !self.sealed;
                 let busy_label = if self.verifying {
@@ -878,26 +866,53 @@ impl Login {
                 } else {
                     m::auth_login_signing_in()
                 };
-                card = card.child(
-                    Button::new("login-submit")
-                        .primary()
-                        .size(Size::Lg)
-                        .block()
-                        .label(m::auth_sign_in())
-                        .busy(self.busy && !self.sealed)
-                        .busy_label(busy_label)
-                        .disabled(!ready)
-                        .theme(theme)
-                        .on_click(move |_, window, cx| {
-                            this.update(cx, |this, cx| this.submit(window, cx)).ok();
-                        }),
-                );
+                step("login-password-step", Gate::Ajar)
+                    .child(
+                        AddressRow::new(self.identifier(cx))
+                            .action(change)
+                            .theme(theme),
+                    )
+                    .children(self.password_block(&theme, cx))
+                    .child(
+                        Button::new("login-submit")
+                            .primary()
+                            .size(Size::Lg)
+                            .block()
+                            .label(m::auth_sign_in())
+                            .busy(self.busy && !self.sealed)
+                            .busy_label(busy_label)
+                            .disabled(!ready)
+                            .theme(theme)
+                            .on_click(move |_, window, cx| {
+                                this.update(cx, |this, cx| this.submit(window, cx)).ok();
+                            }),
+                    )
             }
-        }
-        card.child(self.register_row(&theme, cx)).into_any_element()
+        };
+        let page = AuthPage::Login(self.entry.clone());
+        card.children(
+            (!self.entry.add_account)
+                .then(|| crate::auth_shell::account_switch(&page, theme))
+                .flatten(),
+        )
+        .when(self.step == Step::Identify, |card| {
+            card.child(
+                link_row(&theme).child(
+                    Link::new("login-open-link", m::desktop_open_link_entry())
+                        .muted()
+                        .theme(theme)
+                        .on_click(|_, _, cx| {
+                            navigator(cx).update(cx, |nav, cx| {
+                                nav.push(Route::Auth(AuthPage::OpenLink), cx)
+                            });
+                        }),
+                ),
+            )
+        })
+        .into_any_element()
     }
 
-    fn password_block(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
+    fn password_block(&self, theme: &Theme, cx: &mut Context<Self>) -> [AnyElement; 3] {
         let theme = *theme;
         let this = cx.entity().downgrade();
         let forgot = {
@@ -917,65 +932,33 @@ impl Login {
             (Tone::Hint, SharedString::default())
         };
         let remember = self.remember;
-        div()
-            .flex()
-            .flex_col()
-            .gap(px(12.0))
-            .child(
-                FieldLabel::new(m::common_password())
-                    .aux(forgot)
-                    .theme(theme)
-                    .control(self.password.clone()),
-            )
-            .child(
-                Status::new("login-status")
-                    .tone(tone)
-                    .text(text)
-                    .theme(theme),
-            )
-            .child(
-                Checkbox::new("login-remember")
-                    .checked(remember)
-                    .label(m::auth_login_remember_me())
-                    .hint(m::auth_login_remember_hint())
-                    .disabled(self.busy || self.sealed)
-                    .theme(theme)
-                    .on_change(move |_, _, cx| {
-                        this.update(cx, |this, cx| {
-                            this.remember = !this.remember;
-                            cx.notify();
-                        })
-                        .ok();
-                    }),
-            )
-            .into_any_element()
-    }
-
-    fn register_row(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
-        let this = cx.entity().downgrade();
-        let spans = Spans::new(&m::auth_login_new_to());
-        div()
-            .flex()
-            .flex_col()
-            .gap(px(10.0))
-            .child(
-                row(theme).child(spans.interactive("login-new-to", theme, move |_, _, cx| {
-                    this.update(cx, |this, cx| this.register(cx)).ok();
-                })),
-            )
-            .child(
-                row(theme).child(
-                    Link::new("login-open-link", m::desktop_open_link_entry())
-                        .muted()
-                        .theme(*theme)
-                        .on_click(|_, _, cx| {
-                            navigator(cx).update(cx, |nav, cx| {
-                                nav.push(Route::Auth(AuthPage::OpenLink), cx)
-                            });
-                        }),
-                ),
-            )
-            .into_any_element()
+        [
+            FieldLabel::new(m::common_password())
+                .aux(forgot)
+                .theme(theme)
+                .control(self.password.clone())
+                .into_any_element(),
+            Status::new("login-status")
+                .slot()
+                .tone(tone)
+                .text(text)
+                .theme(theme)
+                .into_any_element(),
+            Checkbox::new("login-remember")
+                .checked(remember)
+                .label(m::auth_login_remember_me())
+                .hint(m::auth_login_remember_hint())
+                .disabled(self.busy || self.sealed)
+                .theme(theme)
+                .on_change(move |_, _, cx| {
+                    this.update(cx, |this, cx| {
+                        this.remember = !this.remember;
+                        cx.notify();
+                    })
+                    .ok();
+                })
+                .into_any_element(),
+        ]
     }
 
     fn challenge_card(
@@ -1009,7 +992,9 @@ impl Login {
         } else {
             (Tone::Hint, SharedString::default())
         };
-        let mut card = AuthCard::new("login-2fa-card", m::auth_2fa_title())
+        let mut card = AuthStep::new("login-2fa-card", m::auth_2fa_title())
+            .width(StepWidth::Narrow)
+            .gate(Gate::Half)
             .lede_content(lede)
             .theme(theme);
         if challenge.again {
@@ -1062,6 +1047,7 @@ impl Login {
             .child(field)
             .child(
                 Status::new("login-2fa-status")
+                    .slot()
                     .tone(tone)
                     .text(text)
                     .theme(theme),
@@ -1086,7 +1072,7 @@ impl Login {
 
     fn key_card(
         &self,
-        card: AuthCard,
+        card: AuthStep,
         challenge: &Challenge,
         bad: bool,
         busy: bool,
@@ -1096,6 +1082,7 @@ impl Login {
         let this = cx.entity().downgrade();
         let status = if self.sealed {
             Status::new("login-2fa-status")
+                .slot()
                 .tone(Tone::Ok)
                 .text(m::auth_login_signed_in())
                 .theme(theme)
@@ -1110,6 +1097,7 @@ impl Login {
                 (Tone::Hint, m::auth_2fa_key_waiting())
             };
             Status::new("login-2fa-status")
+                .slot()
                 .tone(tone)
                 .text(rich.plain())
                 .theme(theme)
@@ -1143,23 +1131,17 @@ impl Login {
         cx: &mut Context<Self>,
     ) -> gpui_kit::Div {
         let this = cx.entity().downgrade();
-        let mut links = row(&theme);
+        let mut links = link_row(&theme);
         if challenge.methods.len() > 1 {
             let other = this.clone();
-            links = links
-                .child(
-                    Link::new("login-2fa-other", m::auth_2fa_try_another())
-                        .disabled(challenge.busy || self.sealed)
-                        .theme(theme)
-                        .on_click(move |_, _, cx| {
-                            other.update(cx, |this, cx| this.choosing(true, cx)).ok();
-                        }),
-                )
-                .child(
-                    div()
-                        .text_color(theme.color(ColorToken::FgMuted))
-                        .child("·"),
-                );
+            links = links.child(
+                Link::new("login-2fa-other", m::auth_2fa_try_another())
+                    .disabled(challenge.busy || self.sealed)
+                    .theme(theme)
+                    .on_click(move |_, _, cx| {
+                        other.update(cx, |this, cx| this.choosing(true, cx)).ok();
+                    }),
+            );
         }
         let back = this.clone();
         links = links.child(
@@ -1191,13 +1173,13 @@ impl Login {
             .map(|method| {
                 let (icon, label, pick, id) = match method {
                     Method::App => (
-                        IconName::Mobile,
+                        IconName::Phone,
                         m::auth_2fa_method_app(),
                         m::auth_2fa_method_app_pick(),
                         "login-2fa-pick-app",
                     ),
                     Method::Backup => (
-                        IconName::LifeRing,
+                        IconName::Support,
                         m::auth_2fa_method_backup(),
                         m::auth_2fa_method_backup_pick(),
                         "login-2fa-pick-backup",
@@ -1218,12 +1200,14 @@ impl Login {
                     })
             });
         let back = this.clone();
-        AuthCard::new("login-2fa-switch", m::auth_2fa_switch_title())
+        AuthStep::new("login-2fa-switch", m::auth_2fa_switch_title())
+            .width(StepWidth::Narrow)
+            .gate(Gate::Half)
             .lede(m::auth_2fa_switch_lede())
             .theme(theme)
             .child(div().flex().flex_col().gap(px(10.0)).children(options))
             .child(
-                row(&theme).child(
+                link_row(&theme).child(
                     Link::new("login-2fa-switch-back", m::common_back())
                         .muted()
                         .theme(theme)
@@ -1234,18 +1218,6 @@ impl Login {
             )
             .into_any_element()
     }
-}
-
-fn row(theme: &Theme) -> gpui_kit::Div {
-    div()
-        .flex()
-        .flex_wrap()
-        .items_center()
-        .justify_center()
-        .gap(px(8.0))
-        .font_family(FONT_SANS.name)
-        .text_size(px(ROW_FONT * FONT_SANS.size_adjust))
-        .text_color(theme.color(ColorToken::FgMuted))
 }
 
 pub fn new(entry: Entry, window: &mut Window, cx: &mut App) -> Entity<Login> {

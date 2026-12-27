@@ -1,4 +1,5 @@
 use std::time::{SystemTime, UNIX_EPOCH};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -15,7 +16,7 @@ use thelemail_ui::load_state::LoadState;
 use thelemail_ui::overlay::ConfirmDialog;
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 
 use super::{action_error, date_style, declined, fmt_date, millis};
 use crate::services::Services;
@@ -23,10 +24,10 @@ use crate::settings::task;
 
 pub fn client_icon(client: &Client) -> IconName {
     match client {
-        Client::Mobile => IconName::Mobile,
-        Client::Desktop => IconName::Display,
-        Client::Migrator => IconName::ArrowRightArrowLeft,
-        _ => IconName::Globe,
+        Client::Mobile => IconName::Phone,
+        Client::Desktop => IconName::System,
+        Client::Migrator => IconName::Swap,
+        _ => IconName::Domain,
     }
 }
 
@@ -183,8 +184,7 @@ impl Sessions {
                     .when(session.current, |el| {
                         el.child(
                             div()
-                                .font_family(FONT_MONO.name)
-                                .text_size(px(10.5 * FONT_MONO.size_adjust))
+                                .figures(10.5)
                                 .font_weight(FontWeight::MEDIUM)
                                 .text_color(theme.color(ColorToken::Success700))
                                 .child(Text::new(
@@ -271,7 +271,7 @@ impl Render for Sessions {
                         Button::new("sessions-others-go")
                             .variant(Variant::Danger)
                             .size(Size::Sm)
-                            .icon(IconName::ArrowRightFromBracket)
+                            .icon(IconName::SignOut)
                             .label(m::settings_security_revoke_all())
                             .disabled(self.busy)
                             .theme(theme)
@@ -296,7 +296,7 @@ impl Render for Sessions {
                 )
                 .open(true)
                 .danger()
-                .icon(IconName::ArrowRightFromBracket)
+                .icon(IconName::SignOut)
                 .busy(self.busy)
                 .theme(theme)
                 .child(div().child(Text::new(

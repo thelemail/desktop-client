@@ -1,5 +1,7 @@
 mod nav;
 
+use crate::face::{Face, FaceExt as _};
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -26,13 +28,12 @@ use crate::choice::roving::{Nav, step};
 use crate::icons::{IconName, glyph};
 use crate::motion::{MENU, Moving as _};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MENU, ShadowToken};
+use crate::tokens::{ColorToken, FONT_SANS, ShadowToken};
 
 const MIN_WIDTH: f32 = 200.0;
 const PAD: f32 = 4.0;
 const ITEM_HEIGHT: f32 = 34.0;
 const ITEM_PAD: f32 = 10.0;
-const ITEM_RADIUS: f32 = 5.0;
 const ITEM_GAP: f32 = 10.0;
 const ICON: f32 = 16.0;
 const INSET: f32 = 36.0;
@@ -505,7 +506,7 @@ fn item_row(
     });
     let checked = match item.kind {
         Kind::Checkbox(Check::On) | Kind::Radio(true) => Some(IconName::Check),
-        Kind::Checkbox(Check::Mixed) => Some(IconName::Minus),
+        Kind::Checkbox(Check::Mixed) => Some(IconName::Remove),
         _ => None,
     };
     let check_kind = matches!(item.kind, Kind::Checkbox(_) | Kind::Radio(_));
@@ -539,8 +540,7 @@ fn item_row(
         .px(px(ITEM_PAD))
         .when(item.inset, |el| el.pl(px(INSET)))
         .when(check_kind, |el| el.pr(px(CHECK_ROOM)))
-        .rounded(px(ITEM_RADIUS))
-        .when_some(bg, |el, bg| el.bg(bg))
+        .when_some(bg, |el, bg| el.face(Face::new(bg)))
         .text_color(if strong && !highlighted && !item.danger {
             theme.color(ColorToken::FgStrong)
         } else {
@@ -598,8 +598,7 @@ fn item_row(
                     .ml_auto()
                     .pl(px(16.0))
                     .text_color(theme.color(ColorToken::FgMuted))
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(11.0 * FONT_MONO.size_adjust))
+                    .code(11.0)
                     .font_weight(FontWeight::MEDIUM)
                     .line_height(relative(1.0))
                     .child(keys),
@@ -609,7 +608,7 @@ fn item_row(
             el.child(
                 div()
                     .ml_auto()
-                    .child(glyph(IconName::ChevronRight, px(ICON), icon_fg)),
+                    .child(glyph(IconName::Next, px(ICON), icon_fg)),
             )
         })
         .when_some(checked, |el, icon| {
@@ -689,15 +688,15 @@ fn level_panel(
                         SharedString::from(format!("title-{ix}")),
                     ))
                     .px(px(ITEM_PAD))
-                    .pt(px(8.0))
-                    .pb(px(4.0))
+                    .pt(px(6.0))
+                    .pb(px(2.0))
                     .min_w_0()
                     .overflow_hidden()
                     .text_ellipsis()
                     .whitespace_nowrap()
                     .text_size(px(12.0 * FONT_SANS.size_adjust))
                     .font_weight(FontWeight::MEDIUM)
-                    .line_height(relative(1.0))
+                    .line_height(relative(1.4))
                     .text_color(theme.color(ColorToken::FgMuted))
                     .role(Role::Label)
                     .aria_label(text.clone())
@@ -781,12 +780,7 @@ fn level_panel(
         .when_some(ctx.width, |el, width| el.w(px(width)))
         .min_w(px(MIN_WIDTH))
         .max_h(viewport.height * MAX_HEIGHT)
-        .overflow_y_scroll()
-        .p(px(PAD))
-        .rounded(px(RADIUS_MENU))
-        .border_1()
-        .border_color(theme.color(border))
-        .bg(theme.color(bg))
+        .face(Face::new(theme.color(bg)).edge(theme.color(border)))
         .shadow(theme.shadow(ShadowToken::Md))
         .font_family(FONT_SANS.name)
         .text_size(px(14.0 * FONT_SANS.size_adjust))
@@ -794,7 +788,16 @@ fn level_panel(
         .text_color(theme.color(ColorToken::Fg))
         .flex()
         .flex_col()
-        .children(rows)
+        .child(
+            div()
+                .id("rows")
+                .flex()
+                .flex_col()
+                .min_h_0()
+                .overflow_y_scroll()
+                .p(px(PAD))
+                .children(rows),
+        )
         .children(child_panel);
 
     let hit = ctx.hits.get(level).cloned();
@@ -1100,7 +1103,9 @@ impl RenderOnce for ContextMenu {
                 "target".into(),
             ))
             .relative()
-            .when(self.fill, |el| el.size_full())
+            .when(self.fill, |el| {
+                el.w_full().flex().flex_col().flex_grow(1.0).flex_shrink_0()
+            })
             .key_context(CONTEXT_TARGET)
             .on_mouse_down(MouseButton::Right, move |event, window, cx| {
                 by_mouse.update(cx, |state, _| state.show(Some(event.position)));

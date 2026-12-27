@@ -13,11 +13,13 @@ use thelemail_i18n::m;
 use thelemail_keystore::GetPublicKeyResponse;
 use thelemail_ui::badge::{Badge, BadgeTone};
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::ConfirmDialog;
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO};
 use thelemail_ui::zoom::px;
 
 use super::sessions::now_millis;
@@ -310,16 +312,12 @@ fn codeblock(id: &'static str, hex: &str, theme: Theme) -> impl IntoElement {
         .gap(px(10.0))
         .px(px(12.0))
         .py(px(8.0))
-        .rounded(px(RADIUS_MD))
-        .bg(theme.color(ColorToken::BgSunken))
-        .border_1()
-        .border_color(theme.color(ColorToken::Border))
+        .face(Face::new(theme.color(ColorToken::BgSunken)).edge(theme.color(ColorToken::Border)))
         .child(
             div()
                 .flex_1()
                 .min_w_0()
-                .font_family(FONT_MONO.name)
-                .text_size(px(12.5 * FONT_MONO.size_adjust))
+                .code(12.5)
                 .text_color(theme.color(ColorToken::Fg))
                 .child(Text::new("fingerprint".into(), fingerprint_hex(hex).into())),
         )
@@ -350,22 +348,23 @@ impl Keys {
                 .flex()
                 .items_start()
                 .gap(px(10.0))
-                .px(px(18.0))
-                .py(px(14.0))
-                .border_b_1()
-                .border_color(theme.color(ColorToken::Border))
-                .bg(theme.color(ColorToken::Danger100))
+                .px(px(14.0))
+                .py(px(11.0))
+                .my(px(12.0))
+                .face(Face::new(theme.color(ColorToken::Danger100)))
                 .text_color(theme.color(ColorToken::Danger700))
                 .text_size(px(13.0))
                 .child(
                     div().pt(px(2.0)).child(
-                        Icon::hidden(IconName::TriangleExclamation)
+                        Icon::hidden(IconName::Warning)
                             .size(16.0)
                             .color(theme.color(ColorToken::Danger700)),
                     ),
                 )
                 .child(
                     div()
+                        .flex_1()
+                        .min_w_0()
                         .flex()
                         .flex_col()
                         .items_start()
@@ -382,7 +381,7 @@ impl Keys {
                             )),
                         )
                         .child(
-                            div().child(Text::new(
+                            div().w_full().child(Text::new(
                                 "keys-verify-desc".into(),
                                 if mismatch {
                                     m::settings_security_key_unverified()
@@ -566,7 +565,7 @@ impl Keys {
                                         ))
                                         .child("·")
                                         .child(
-                                            div().font_family(FONT_MONO.name).child(Text::new(
+                                            div().child(Text::new(
                                                 ElementId::Name(
                                                     format!("keys-pq-{id}-version").into(),
                                                 ),
@@ -697,7 +696,7 @@ impl Render for Keys {
             );
         }
         let rotate = SettingsRow::new("keys-rotate")
-            .icon(IconName::ArrowsRotate)
+            .icon(IconName::Sync)
             .title(m::settings_security_rotate_title())
             .theme(theme);
         card = card.child(
@@ -712,7 +711,7 @@ impl Render for Keys {
                                 .variant(Variant::Neutral)
                                 .size(Size::Sm)
                                 .label(m::settings_security_rotate_cta())
-                                .trailing(IconName::ArrowRight)
+                                .trailing(IconName::Right)
                                 .theme(theme)
                                 .on_click(move |_, window, cx| {
                                     ctx.launch(Launch::Keys, window, cx);
@@ -764,7 +763,7 @@ impl Render for Keys {
                     )
                     .open(true)
                     .danger()
-                    .icon(IconName::ArrowRightFromBracket)
+                    .icon(IconName::SignOut)
                     .busy(self.sign_out_busy)
                     .error(self.sign_out_error)
                     .theme(theme)

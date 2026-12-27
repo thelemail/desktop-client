@@ -9,12 +9,14 @@ use thelemail_core::contact_keys::{self, ImportError, Imported, MAX_KEY_BYTES, R
 use thelemail_core::trust::format::fingerprint_hex;
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Status, Tone};
 use thelemail_ui::field::{FieldLabel, TextArea, TextField};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use crate::services::Services;
@@ -226,12 +228,8 @@ fn mono_block(text: String, theme: Theme) -> impl IntoElement {
     div()
         .px(px(12.0))
         .py(px(8.0))
-        .rounded(px(RADIUS_MD))
-        .bg(theme.color(ColorToken::BgSunken))
-        .border_1()
-        .border_color(theme.color(ColorToken::Border))
-        .font_family(FONT_MONO.name)
-        .text_size(px(12.0 * FONT_MONO.size_adjust))
+        .face(Face::new(theme.color(ColorToken::BgSunken)).edge(theme.color(ColorToken::Border)))
+        .code(12.0)
         .text_color(theme.color(ColorToken::Fg))
         .child(Text::new("fingerprint".into(), text.into()))
 }
@@ -282,8 +280,7 @@ impl ImportKey {
                     .flex()
                     .flex_col()
                     .gap(px(4.0))
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(12.0 * FONT_MONO.size_adjust))
+                    .code(12.0)
                     .children(review.user_ids.iter().enumerate().map(|(i, uid)| {
                         Text::new(
                             ElementId::Name(format!("user-id-{i}").into()),
@@ -311,12 +308,11 @@ impl ImportKey {
                             .gap(px(8.0))
                             .px(px(12.0))
                             .py(px(10.0))
-                            .rounded(px(RADIUS_MD))
-                            .bg(theme.color(ColorToken::Warning100))
+                            .face(Face::new(theme.color(ColorToken::Warning100)))
                             .text_color(theme.color(ColorToken::Warning700))
                             .child(
                                 div().pt(px(2.0)).child(
-                                    Icon::hidden(IconName::TriangleExclamation)
+                                    Icon::hidden(IconName::Warning)
                                         .size(15.0)
                                         .color(theme.color(ColorToken::Warning700)),
                                 ),
@@ -354,7 +350,7 @@ impl ImportKey {
                 div().child(
                     Button::new("ik-file")
                         .ghost()
-                        .icon(IconName::FileArrowUp)
+                        .icon(IconName::FileUpload)
                         .label(m::settings_import_key_choose_file())
                         .disabled(self.busy)
                         .theme(theme)

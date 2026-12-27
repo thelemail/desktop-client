@@ -1,15 +1,15 @@
+use crate::text::TextTokens as _;
 use crate::zoom::px;
-use std::sync::Arc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, ElementId, FontFeatures, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, relative,
+    App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement, RenderOnce, Role,
+    SharedString, StatefulInteractiveElement, Styled, Window, div, relative,
 };
 
 use crate::motion::{BASE, EASE, Spec, animate};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, WEIGHT_MEDIUM};
+use crate::tokens::{ColorToken, WEIGHT_MEDIUM};
 
 const LABEL_FONT: f32 = 10.5;
 const BAR: f32 = 3.0;
@@ -17,7 +17,6 @@ const ROW_GAP: f32 = 7.0;
 const PAD_TOP: f32 = 14.0;
 const PAD_X: f32 = 9.0;
 const PAD_BOTTOM: f32 = 2.0;
-const INSET_PAD_X: f32 = 18.0;
 const INSET_PAD_Y: f32 = 14.0;
 const MARGIN_TOP: f32 = 12.0;
 const GROW: Spec = Spec::new(BASE, EASE);
@@ -85,10 +84,6 @@ impl StorageMeter {
     }
 }
 
-fn tabular() -> FontFeatures {
-    FontFeatures(Arc::new(vec![("tnum".into(), 1)]))
-}
-
 impl RenderOnce for StorageMeter {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
@@ -104,9 +99,7 @@ impl RenderOnce for StorageMeter {
         let used = storage_label(self.used);
         let limit = storage_label(self.limit);
         let text = |el: gpui_kit::Div| {
-            el.font_family(FONT_MONO.name)
-                .font_features(tabular())
-                .text_size(px(LABEL_FONT * FONT_MONO.size_adjust))
+            el.figures(LABEL_FONT)
                 .line_height(relative(1.3))
                 .text_color(theme.color(ColorToken::FgMuted))
         };
@@ -118,7 +111,7 @@ impl RenderOnce for StorageMeter {
             .aria_value(SharedString::from(format!("{used} / {limit}")))
             .map(|el| {
                 if self.inset {
-                    el.px(px(INSET_PAD_X)).py(px(INSET_PAD_Y))
+                    el.py(px(INSET_PAD_Y))
                 } else {
                     el.mt(px(MARGIN_TOP))
                         .pt(px(PAD_TOP))

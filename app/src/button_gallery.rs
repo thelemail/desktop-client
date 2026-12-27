@@ -3,9 +3,10 @@ use gpui_kit::{
     WeakEntity, Window, div,
 };
 use thelemail_ui::button::{Button, Size, SplitButton, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::{ActiveTokens, Appearance, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_LG};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, frame, section};
@@ -35,6 +36,7 @@ fn variant_name(variant: Variant) -> &'static str {
         Variant::Primary => "primary",
         Variant::Tonal => "tonal",
         Variant::Neutral => "neutral",
+        Variant::Outline => "outline",
         Variant::Ghost => "ghost",
         Variant::GhostDanger => "ghostDanger",
         Variant::Danger => "danger",
@@ -130,7 +132,7 @@ impl ButtonGallery {
                     .child(
                         Button::new(id(theme, format!("{name}-icon-label")))
                             .variant(variant)
-                            .icon(IconName::PaperPlaneTop)
+                            .icon(IconName::ScheduledSend)
                             .label("Send")
                             .theme(*theme),
                     )
@@ -155,7 +157,7 @@ impl ButtonGallery {
                         ))
                         .variant(variant)
                         .size(size)
-                        .icon(IconName::BoxArchive)
+                        .icon(IconName::Archive)
                         .tooltip("Archive")
                         .shortcut("E")
                         .theme(*theme)
@@ -229,7 +231,7 @@ impl ButtonGallery {
                 Button::new(id(theme, "pressed-danger"))
                     .variant(Variant::GhostDanger)
                     .size(Size::Icon)
-                    .icon(IconName::TrashCan)
+                    .icon(IconName::Trash)
                     .pressed(self.pressed)
                     .tooltip("Delete")
                     .theme(*theme)
@@ -240,9 +242,9 @@ impl ButtonGallery {
                     .ghost()
                     .size(Size::Icon)
                     .icon(if self.starred {
-                        IconName::StarSolid
+                        IconName::StarredOn
                     } else {
-                        IconName::Star
+                        IconName::Starred
                     })
                     .star()
                     .pressed(self.starred)
@@ -255,7 +257,7 @@ impl ButtonGallery {
                 Button::new(id(theme, "expanded"))
                     .ghost()
                     .label("Move to")
-                    .trailing(IconName::ChevronDown)
+                    .trailing(IconName::Expand)
                     .expanded(self.expanded)
                     .tooltip("Tooltips hide while open")
                     .theme(*theme)
@@ -288,7 +290,7 @@ impl ButtonGallery {
                             Button::new(id(theme, "split-menu"))
                                 .primary()
                                 .size(Size::Icon)
-                                .icon(IconName::ChevronDown)
+                                .icon(IconName::Expand)
                                 .tooltip("Send later"),
                         )
                         .theme(*theme),
@@ -301,7 +303,7 @@ impl ButtonGallery {
                                 .size(Size::Sm),
                             Button::new(id(theme, "split-neutral-menu"))
                                 .size(Size::IconSm)
-                                .icon(IconName::ChevronDown)
+                                .icon(IconName::Expand)
                                 .tooltip("Reply all"),
                         )
                         .theme(*theme),
@@ -313,8 +315,7 @@ impl ButtonGallery {
     fn inverse(&self, theme: &Theme) -> AnyElement {
         row()
             .p(px(16.0))
-            .rounded(px(RADIUS_LG))
-            .bg(theme.color(ColorToken::BgInverse))
+            .face(Face::new(theme.color(ColorToken::BgInverse)))
             .children(
                 [Variant::Primary, Variant::Neutral, Variant::Ghost]
                     .into_iter()

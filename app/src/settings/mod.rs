@@ -5,20 +5,24 @@ pub mod ceremony;
 pub mod data;
 pub mod domains;
 pub mod mail;
+mod nav;
 pub mod page;
 pub mod profile;
+pub mod search;
 pub mod security;
 pub mod task;
 
 use std::collections::HashMap;
+use std::rc::Rc;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Entity, FontWeight, InteractiveElement as _,
-    IntoElement, ParentElement, Render, Role, ScrollHandle, SharedString,
-    StatefulInteractiveElement as _, Styled, Subscription, Task, Text, Window, div, relative,
+    AnyElement, App, AppContext as _, Context, Entity, FocusHandle, InteractiveElement as _,
+    IntoElement, KeyDownEvent, ParentElement, Render, ScrollHandle, SharedString, Styled,
+    Subscription, Task, Text, Window, div, point,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::account::draft::{Draft, SaveState};
@@ -26,17 +30,20 @@ use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::feedback::Link;
 use thelemail_ui::icons::{Icon, IconName};
-use thelemail_ui::nav_row::NavRow;
 use thelemail_ui::overlay::{Toast, Toasts};
-use thelemail_ui::rich::Spans;
 use thelemail_ui::scroll_area::ScrollArea;
-use thelemail_ui::settings::{CONTENT_MAX, CONTENT_PAD_BOTTOM, CONTENT_PAD_TOP, CONTENT_PAD_X};
+use thelemail_ui::settings::{
+    CARD_GAP, CONTENT_MAX, CONTENT_PAD_BOTTOM, CONTENT_PAD_TOP, CONTENT_PAD_X, LEDE_GAP,
+    SettingsTitle, TITLE_GAP,
+};
 use thelemail_ui::spinner::Spinner;
+use thelemail_ui::spotlight;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use self::ceremony::{CeremonyHost, HostEvent};
-use self::data::{Group, domain_of, groups, label, nav_section};
+use self::data::{has_lede, label, parent};
+use self::search::{FindSetting, SearchEvent, Setting};
 use crate::bridge::{Hub, HubEvent};
 use crate::language::Language;
 use crate::nav::navigator;
@@ -44,13 +51,18 @@ use crate::offline_scope::{self, OfflineSection};
 use crate::router::{AccountPage, LifecyclePage, Route, SettingsSection};
 use crate::services::Services;
 
-const NAV_WIDTH: f32 = 250.0;
 const NARROW: f32 = 900.0;
 const COMPACT: f32 = 760.0;
-const HEADER_HEIGHT: f32 = 52.0;
-const NAV_TOP: f32 = 38.0;
-const HEADER_HEIGHT_COMPACT: f32 = 46.0;
+const FIND_MAX: f32 = 724.0;
+const STATUS_ROOM: f32 = 1040.0;
+const REVEAL_FALLBACK: Duration = Duration::from_millis(400);
+const REVEAL_LIMIT: Duration = Duration::from_secs(4);
 const STATUS_ICON: f32 = 14.0;
+
+struct Reveal {
+    fallback: Option<&'static str>,
+    since: Instant,
+}
 
 pub struct Settings {
     account_id: String,
@@ -60,6 +72,8 @@ pub struct Settings {
     scrolls: HashMap<SettingsSection, ScrollHandle>,
     offline: Option<Entity<OfflineSection>>,
     security: Option<Entity<security::Security>>,
+    privacy: Option<Entity<security::privacy::Privacy>>,
+    sending: Option<Entity<mail::sending::Sending>>,
     profile: Option<Entity<profile::Profile>>,
     addresses: Option<Entity<addresses::Addresses>>,
     address: Option<Entity<addresses::Detail>>,
@@ -74,6 +88,9 @@ pub struct Settings {
     search: Option<Entity<mail::search::Search>>,
     region: Option<Entity<app::region::Region>>,
     notify: Option<Entity<app::notify::Notify>>,
+    finder: Entity<search::SearchBox>,
+    reveal: Option<Reveal>,
+    focus: FocusHandle,
     ceremonies: Entity<CeremonyHost>,
     failures_seen: u64,
     runtime: tokio::runtime::Handle,
@@ -127,8 +144,10 @@ impl Settings {
                 this.draft.sync();
             }
         });
-        let relabel = cx.observe_global::<Language>(|this: &mut Self, cx| {
+        let relabel = cx.observe_global_in::<Language>(window, |this: &mut Self, window, cx| {
             this.forget_hidden_pages();
+            this.finder
+                .update(cx, |finder, cx| finder.relabel(window, cx));
             cx.notify();
         });
         let ceremonies = ceremony::new(cx);
@@ -136,6 +155,17 @@ impl Settings {
             let HostEvent::Completed(kind) = *event;
             ceremony::announce_done(kind, window, cx);
         });
+        let finder = search::new(draft.clone(), window, cx);
+        let picked = cx.subscribe_in(
+            &finder,
+            window,
+            |this, _, event: &SearchEvent, window, cx| match event {
+                SearchEvent::Picked(setting) => this.reveal(setting.clone(), window, cx),
+                SearchEvent::Left => window.focus(&this.focus, cx),
+            },
+        );
+        let focus = cx.focus_handle();
+        window.focus(&focus, cx);
         let failures_seen = draft.snapshot().failures;
         Self {
             account_id,
@@ -145,6 +175,8 @@ impl Settings {
             scrolls: HashMap::new(),
             offline: None,
             security: None,
+            privacy: None,
+            sending: None,
             profile: None,
             addresses: None,
             address: None,
@@ -159,10 +191,13 @@ impl Settings {
             search: None,
             region: None,
             notify: None,
+            finder,
+            reveal: None,
+            focus,
             ceremonies,
             failures_seen,
             runtime,
-            _subscriptions: vec![events, done, relabel],
+            _subscriptions: vec![events, done, relabel, picked],
             _watch: watch,
         }
     }
@@ -191,6 +226,12 @@ impl Settings {
         }
         if !keep(SettingsSection::Security) {
             self.security = None;
+        }
+        if !keep(SettingsSection::Privacy) {
+            self.privacy = None;
+        }
+        if !keep(SettingsSection::Sending) {
+            self.sending = None;
         }
         if !keep(SettingsSection::Profile) {
             self.profile = None;
@@ -277,6 +318,94 @@ impl Settings {
         });
     }
 
+    fn reveal(&mut self, setting: Setting, window: &mut Window, cx: &mut Context<Self>) {
+        window.focus(&self.focus, cx);
+        self.reveal = setting.target.map(|target| {
+            spotlight::point(target, cx);
+            Reveal {
+                fallback: setting.fallback,
+                since: cx.background_executor().now(),
+            }
+        });
+        self.open(setting.section, cx);
+        cx.notify();
+    }
+
+    fn follow_reveal(
+        &mut self,
+        scroll: &ScrollHandle,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(reveal) = &mut self.reveal else {
+            return;
+        };
+        if let Some(target) = spotlight::found(cx) {
+            let view = scroll.bounds();
+            let offset = scroll.offset();
+            let shift = if target.size.height < view.size.height {
+                view.center().y - target.center().y
+            } else {
+                view.top() + px(CARD_GAP) - target.top()
+            };
+            let y = offset.y + shift;
+            let y = y.clamp(-scroll.max_offset().y, gpui_kit::px(0.0));
+            scroll.set_offset(point(offset.x, y));
+            self.reveal = None;
+        } else {
+            let waited = cx.background_executor().now().duration_since(reveal.since);
+            if waited > REVEAL_LIMIT {
+                spotlight::clear(cx);
+                self.reveal = None;
+                return;
+            }
+            if waited > REVEAL_FALLBACK
+                && let Some(fallback) = reveal.fallback.take()
+            {
+                spotlight::point(fallback, cx);
+            }
+        }
+        window.request_animation_frame();
+    }
+
+    fn key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let stroke = &event.keystroke;
+        let mods = stroke.modifiers;
+        if stroke.key != "/" || mods.control || mods.platform || mods.alt {
+            return;
+        }
+        let contexts = window.context_stack();
+        if crate::mail::list::keys::blocked(
+            contexts
+                .iter()
+                .filter_map(|c| c.primary())
+                .map(|p| p.key.as_ref()),
+        ) {
+            return;
+        }
+        cx.stop_propagation();
+        window.prevent_default();
+        self.finder
+            .update(cx, |finder, cx| finder.focus(window, cx));
+    }
+
+    fn opener(&self, section: SettingsSection, cx: &mut Context<Self>) -> Rc<dyn Fn(&mut App)> {
+        let this = cx.weak_entity();
+        Rc::new(move |cx| {
+            let section = section.clone();
+            let _ = this.update(cx, |this, cx| this.open(section, cx));
+        })
+    }
+
+    fn security_ctx(&self, cx: &App) -> security::Ctx {
+        security::Ctx {
+            account_id: self.account_id.clone(),
+            email: self.email(cx),
+            host: self.ceremonies.clone(),
+            draft: self.draft.clone(),
+        }
+    }
+
     fn address_ctx(&self, cx: &mut Context<Self>) -> addresses::Ctx {
         let open = cx.weak_entity();
         let replace = cx.weak_entity();
@@ -284,13 +413,13 @@ impl Settings {
         addresses::Ctx {
             account_id: self.account_id.clone(),
             host: self.ceremonies.clone(),
-            open: std::rc::Rc::new(move |section, cx| {
+            open: Rc::new(move |section, cx| {
                 let _ = open.update(cx, |this, cx| this.open(section, cx));
             }),
-            replace: std::rc::Rc::new(move |section, cx| {
+            replace: Rc::new(move |section, cx| {
                 let _ = replace.update(cx, |this, cx| this.replace(section, cx));
             }),
-            upgrade: std::rc::Rc::new(move |cx| {
+            upgrade: Rc::new(move |cx| {
                 navigator(cx).update(cx, |nav, cx| {
                     nav.push(
                         Route::Account {
@@ -305,73 +434,26 @@ impl Settings {
     }
 
     fn title(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
-        let (crumb, parent, leaf) = match &self.section {
-            SettingsSection::Address(id) => (
-                m::settings_address_breadcrumb(),
-                SettingsSection::Addresses,
-                addresses::current(cx, &self.account_id)
-                    .and_then(|view| view.row(id))
-                    .map(|row| row.email),
-            ),
-            SettingsSection::Domain(id) => (
-                m::settings_domains_wizard_all_domains(),
-                SettingsSection::Domains,
-                cx.global::<Services>()
-                    .core()
-                    .domains()
-                    .domain(&self.account_id, id)
-                    .map(|d| d.domain),
-            ),
-            SettingsSection::NewDomain => (
-                m::settings_domains_wizard_all_domains(),
-                SettingsSection::Domains,
-                Some(m::settings_domains_add().to_owned()),
-            ),
-            _ => {
-                let title = SharedString::from(label(&self.section));
-                return div()
-                    .id("settings-title")
-                    .role(Role::Heading)
-                    .aria_level(1)
-                    .aria_label(title.clone())
-                    .child(title)
-                    .into_any_element();
-            }
+        let title = match &self.section {
+            SettingsSection::Address(id) => addresses::current(cx, &self.account_id)
+                .and_then(|view| view.row(id))
+                .map(|row| row.email),
+            SettingsSection::Domain(id) => cx
+                .global::<Services>()
+                .core()
+                .domains()
+                .domain(&self.account_id, id)
+                .map(|d| d.domain),
+            _ => None,
         };
-        let back = cx.weak_entity();
-        div()
-            .flex()
-            .items_center()
-            .gap(px(6.0))
-            .min_w_0()
-            .child(
-                Link::new("settings-crumb", crumb)
-                    .quiet()
-                    .theme(theme)
-                    .on_click(move |_, _, cx| {
-                        let parent = parent.clone();
-                        let _ = back.update(cx, |this, cx| this.open(parent, cx));
-                    }),
-            )
-            .when_some(leaf, |el, email| {
-                let email = SharedString::from(email);
-                el.child(
-                    div()
-                        .text_color(theme.color(ColorToken::FgMuted))
-                        .child("/"),
-                )
-                .child(
-                    div()
-                        .id("settings-title")
-                        .role(Role::Heading)
-                        .aria_level(1)
-                        .aria_label(email.clone())
-                        .min_w_0()
-                        .overflow_hidden()
-                        .text_ellipsis()
-                        .whitespace_nowrap()
-                        .child(email),
-                )
+        let code = title.is_some();
+        let shown = title.unwrap_or_else(|| label(&self.section).to_owned());
+        let up = parent(&self.section).map(|section| (label(&section), self.opener(section, cx)));
+        SettingsTitle::new(shown)
+            .code(code)
+            .theme(theme)
+            .when_some(up, |title, (label, open)| {
+                title.parent(label, move |_, _, cx| open(cx))
             })
             .into_any_element()
     }
@@ -393,12 +475,7 @@ impl Settings {
                 let section = match &self.security {
                     Some(section) => section.clone(),
                     None => {
-                        let ctx = security::Ctx {
-                            account_id: self.account_id.clone(),
-                            email: self.email(cx),
-                            host: self.ceremonies.clone(),
-                            draft: self.draft.clone(),
-                        };
+                        let ctx = self.security_ctx(cx);
                         let section = security::new(ctx, window, cx);
                         self.security = Some(section.clone());
                         section
@@ -410,16 +487,11 @@ impl Settings {
                 let section = match &self.profile {
                     Some(section) => section.clone(),
                     None => {
-                        let this = cx.weak_entity();
                         let ctx = profile::Ctx {
                             account_id: self.account_id.clone(),
                             email: self.email(cx),
                             draft: self.draft.clone(),
-                            open_addresses: std::rc::Rc::new(move |cx| {
-                                let _ = this.update(cx, |this, cx| {
-                                    this.open(SettingsSection::Addresses, cx)
-                                });
-                            }),
+                            open_addresses: self.opener(SettingsSection::Addresses, cx),
                         };
                         let section = profile::new(ctx, window, cx);
                         self.profile = Some(section.clone());
@@ -508,8 +580,34 @@ impl Settings {
                 };
                 section.into_any_element()
             }
+            SettingsSection::Privacy => {
+                let section = match &self.privacy {
+                    Some(section) => section.clone(),
+                    None => {
+                        let ctx = self.security_ctx(cx);
+                        let open = self.opener(SettingsSection::Blocked, cx);
+                        let section = security::privacy::new(ctx, open, cx);
+                        self.privacy = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
+            }
             SettingsSection::Sending => {
-                mail::sending::view(&self.draft, *cx.tokens()).into_any_element()
+                let section = match &self.sending {
+                    Some(section) => section.clone(),
+                    None => {
+                        let ctx = mail::sending::Ctx {
+                            account_id: self.account_id.clone(),
+                            draft: self.draft.clone(),
+                            open_addresses: self.opener(SettingsSection::Addresses, cx),
+                        };
+                        let section = mail::sending::new(ctx, window, cx);
+                        self.sending = Some(section.clone());
+                        section
+                    }
+                };
+                section.into_any_element()
             }
             SettingsSection::Reading => {
                 let section = match &self.reading {
@@ -593,158 +691,6 @@ impl Settings {
         }
     }
 
-    fn nav(
-        &self,
-        narrow: bool,
-        theme: Theme,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> AnyElement {
-        let current = nav_section(&self.section);
-        let this = cx.weak_entity();
-        let row = |item: data::Item| {
-            let this = this.clone();
-            let section = item.section.clone();
-            NavRow::new(
-                SharedString::from(format!("settings-nav-{}", label(&item.section))),
-                item.icon,
-                label(&item.section),
-            )
-            .active(item.section == current)
-            .theme(theme)
-            .on_click(move |_, _, cx| {
-                let section = section.clone();
-                let _ = this.update(cx, |this, cx| this.open(section, cx));
-            })
-        };
-        let back = {
-            let this = this.clone();
-            Button::new("settings-back")
-                .variant(Variant::Ghost)
-                .size(Size::Sm)
-                .icon(IconName::ArrowLeft)
-                .accessibility_label(m::settings_nav_back_to_inbox())
-                .when(!narrow, |b| {
-                    b.label(m::settings_nav_back_to_inbox()).block()
-                })
-                .theme(theme)
-                .on_click(move |_, _, cx| {
-                    let _ = this.update(cx, |this, cx| this.back_to_mail(cx));
-                })
-        };
-        if narrow {
-            let items = groups().into_iter().enumerate().map(|(i, group)| {
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(px(2.0))
-                    .px(px(6.0))
-                    .when(i > 0, |el| {
-                        el.border_l_1()
-                            .border_color(theme.color(ColorToken::BorderSoft))
-                    })
-                    .children(group.items.into_iter().map(&row))
-            });
-            return crate::chrome::drag("settings-nav-strip-bar", window, cx)
-                .flex_none()
-                .w_full()
-                .flex()
-                .items_center()
-                .gap(px(6.0))
-                .px(px(10.0))
-                .pl(px(10.0 + crate::chrome::leading()))
-                .py(px(6.0))
-                .when(crate::chrome::WINDOWS, |el| el.pr(px(0.0)).py(px(0.0)))
-                .border_b_1()
-                .border_color(theme.color(ColorToken::BorderSoft))
-                .child(div().flex_none().occlude().child(back))
-                .child(
-                    div().flex_1().min_w_0().occlude().child(
-                        ScrollArea::horizontal("settings-nav-strip")
-                            .flex_1()
-                            .min_w_0()
-                            .content(|c| c.flex().items_center())
-                            .theme(theme)
-                            .children(items),
-                    ),
-                )
-                .children(crate::chrome::controls(window, theme))
-                .into_any_element();
-        }
-        let email = self.email(cx);
-        let footer = div()
-            .flex_none()
-            .pt(px(12.0))
-            .border_t_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
-            .font_family(FONT_SANS.name)
-            .text_size(px(11.5 * FONT_SANS.size_adjust))
-            .line_height(relative(1.5))
-            .text_color(theme.color(ColorToken::FgMuted))
-            .child(
-                Spans::new(&m::settings_nav_signed_in_as(&email))
-                    .text("settings-nav-signed-in", &theme),
-            )
-            .child(Text::new(
-                "settings-nav-domain".into(),
-                domain_of(&email).to_string().into(),
-            ));
-        let group_view = |group: Group| {
-            div()
-                .id(SharedString::from(group.id.element_id()))
-                .flex()
-                .flex_col()
-                .gap(px(2.0))
-                .child(
-                    div()
-                        .px(px(9.0))
-                        .pb(px(6.0))
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(10.0 * FONT_MONO.size_adjust))
-                        .text_color(theme.color(ColorToken::FgMuted))
-                        .child(Text::new(
-                            "label".into(),
-                            group.id.label().to_uppercase().into(),
-                        )),
-                )
-                .children(group.items.into_iter().map(&row))
-        };
-        div()
-            .id("settings-nav")
-            .role(Role::Navigation)
-            .aria_label(m::settings_nav_aria())
-            .flex_none()
-            .w(px(NAV_WIDTH))
-            .h_full()
-            .flex()
-            .flex_col()
-            .gap(px(14.0))
-            .pt(px(if crate::chrome::MACOS { 0.0 } else { 20.0 }))
-            .px(px(14.0))
-            .pb(px(14.0))
-            .border_r_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
-            .when(crate::chrome::MACOS, |el| {
-                el.child(
-                    crate::chrome::drag("settings-nav-top", window, cx)
-                        .flex_none()
-                        .h(px(NAV_TOP))
-                        .mx(px(-14.0)),
-                )
-            })
-            .child(back)
-            .child(
-                ScrollArea::vertical("settings-nav-groups")
-                    .flex_1()
-                    .min_h_0()
-                    .content(|c| c.flex().flex_col().gap(px(18.0)))
-                    .theme(theme)
-                    .children(groups().into_iter().map(group_view)),
-            )
-            .child(footer)
-            .into_any_element()
-    }
-
     fn status(&self, compact: bool, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let state = self.draft.state();
         let text = |t: &'static str| {
@@ -779,11 +725,27 @@ impl Settings {
                 )
                 .children(text(m::settings_autosave_saved()))
                 .into_any_element(),
+            SaveState::Error if compact => {
+                let this = cx.weak_entity();
+                row.child(
+                    Button::new("settings-autosave-retry")
+                        .variant(Variant::GhostDanger)
+                        .size(Size::IconXs)
+                        .icon(IconName::Error)
+                        .tooltip(m::settings_autosave_failed())
+                        .accessibility_label(m::common_retry())
+                        .theme(theme)
+                        .on_click(move |_, _, cx| {
+                            let _ = this.update(cx, |this, _| this.retry());
+                        }),
+                )
+                .into_any_element()
+            }
             SaveState::Error => {
                 let this = cx.weak_entity();
                 row.text_color(theme.color(ColorToken::Danger700))
                     .child(
-                        Icon::hidden(IconName::CircleExclamation)
+                        Icon::hidden(IconName::Error)
                             .size(STATUS_ICON)
                             .color(theme.color(ColorToken::Danger700)),
                     )
@@ -821,7 +783,8 @@ impl Render for Settings {
             });
         }
         let nav = self.nav(narrow, theme, window, cx);
-        let status = self.status(compact, theme, cx);
+        let roomy = width >= STATUS_ROOM + nav::WIDTH;
+        let status = self.status(!roomy, theme, cx);
         let body = self.body(window, cx);
         let title = self.title(theme, cx);
         let handle = self
@@ -829,39 +792,42 @@ impl Render for Settings {
             .entry(self.section.clone())
             .or_default()
             .clone();
+        let pad_x = if compact { 14.0 } else { CONTENT_PAD_X };
         let header = crate::chrome::drag("settings-header", window, cx)
+            .relative()
             .flex_none()
-            .min_h(px(if compact {
-                HEADER_HEIGHT_COMPACT
-            } else {
-                HEADER_HEIGHT
-            }))
-            .px(px(if compact { 18.0 } else { CONTENT_PAD_X }))
+            .w_full()
+            .pt(px(26.0))
+            .pb(px(18.0))
+            .px(px(pad_x))
             .flex()
-            .items_center()
-            .gap(px(12.0))
-            .border_b_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
-            .bg(theme.color(ColorToken::BgRaised))
+            .justify_center()
             .child(
                 div()
-                    .flex_1()
-                    .min_w_0()
-                    .overflow_hidden()
-                    .text_ellipsis()
-                    .whitespace_nowrap()
-                    .font_family(FONT_SANS.name)
-                    .text_size(px(15.0 * FONT_SANS.size_adjust))
-                    .font_weight(FontWeight(550.0))
-                    .text_color(theme.color(ColorToken::FgStrong))
-                    .child(title),
+                    .w_full()
+                    .max_w(px(FIND_MAX))
+                    .occlude()
+                    .child(self.finder.clone()),
             )
-            .child(div().flex_none().ml_auto().occlude().child(status))
+            .child(
+                div()
+                    .absolute()
+                    .top(px(26.0))
+                    .bottom(px(18.0))
+                    .right(px(if roomy { 16.0 } else { 7.0 }))
+                    .flex()
+                    .items_center()
+                    .child(div().occlude().child(status)),
+            )
             .when(crate::chrome::WINDOWS && !narrow, |el| {
-                el.pr(px(0.0))
-                    .children(crate::chrome::controls(window, theme))
+                el.child(
+                    div()
+                        .absolute()
+                        .top_0()
+                        .right_0()
+                        .children(crate::chrome::controls(window, theme)),
+                )
             });
-        let pad_x = if compact { 14.0 } else { CONTENT_PAD_X };
         let pad_top = if compact { 22.0 } else { CONTENT_PAD_TOP };
         let pad_bottom = if compact { 110.0 } else { CONTENT_PAD_BOTTOM };
         let scroll_id = SharedString::from(format!("settings-scroll-{:?}", self.section));
@@ -871,6 +837,7 @@ impl Render for Settings {
             .min_h_0()
             .flex()
             .flex_col()
+            .bg(theme.color(ColorToken::Surface))
             .child(header)
             .child(
                 ScrollArea::vertical(scroll_id)
@@ -886,11 +853,27 @@ impl Render for Settings {
                             .pt(px(pad_top))
                             .px(px(pad_x))
                             .pb(px(pad_bottom))
+                            .flex()
+                            .flex_col()
+                            .gap(px(if has_lede(&self.section) {
+                                LEDE_GAP
+                            } else {
+                                TITLE_GAP
+                            }))
+                            .child(title)
                             .child(body),
                     ),
             );
+        self.follow_reveal(&handle, window, cx);
         div()
             .id("settings")
+            .key_context("Settings")
+            .track_focus(&self.focus)
+            .on_action(cx.listener(|this, _: &FindSetting, window, cx| {
+                this.finder
+                    .update(cx, |finder, cx| finder.focus(window, cx));
+            }))
+            .on_key_down(cx.listener(Self::key_down))
             .relative()
             .size_full()
             .flex()

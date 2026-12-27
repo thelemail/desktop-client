@@ -1,4 +1,7 @@
+use gpui_kit::transparent_black;
 use std::rc::Rc;
+use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::shape;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -12,7 +15,7 @@ use thelemail_ui::button::{Button, Variant};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::overlay::{Dialog, Tone};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_MD};
+use thelemail_ui::tokens::ColorToken;
 
 use super::{disclose, mono, sans};
 
@@ -127,7 +130,9 @@ impl RenderOnce for TofuDialog {
                 .when(!now, |el| {
                     el.border_b_1().border_color(c(ColorToken::Border))
                 })
-                .when(now, |el| el.bg(c(ColorToken::Brass100)))
+                .when(now, |el| {
+                    el.face(Face::new(c(ColorToken::Brass100)).corners(shape::BOTTOM))
+                })
                 .child(
                     sans(12.0)
                         .flex_none()
@@ -147,10 +152,7 @@ impl RenderOnce for TofuDialog {
             .flex()
             .flex_col()
             .mb(px(12.0))
-            .rounded(px(RADIUS_MD))
-            .border_1()
-            .border_color(c(ColorToken::Border))
-            .overflow_hidden();
+            .face(Face::new(transparent_black()).edge(c(ColorToken::Border)));
         if let Some(v) = self.previous_last_seen.clone() {
             rows = rows.child(row("last-seen", m::mail_tofu_last_seen(), v, false, false));
         }
@@ -202,29 +204,22 @@ impl RenderOnce for TofuDialog {
                         )),
                 )
             })
-            .child(
-                div().flex().child(
-                    disclose(
-                        super::Disclose {
-                            id: self.key("what-toggle"),
-                            label: m::mail_tofu_what_changed(),
-                            icon: if shown {
-                                IconName::ChevronUp
-                            } else {
-                                IconName::ChevronDown
-                            },
-                            trailing: true,
-                            open: shown,
-                            size: 12.5,
-                        },
-                        &theme,
-                        window,
-                        cx,
-                        toggle,
-                    )
-                    .underline(),
-                ),
-            )
+            .child(div().flex().child(disclose(
+                super::Disclose {
+                    id: self.key("what-toggle"),
+                    label: m::mail_tofu_what_changed(),
+                    icon: if shown {
+                        IconName::Collapse
+                    } else {
+                        IconName::Expand
+                    },
+                    trailing: true,
+                    open: shown,
+                    size: 12.5,
+                },
+                theme,
+                toggle,
+            )))
             .when(shown, |el| {
                 el.child(
                     sans(13.0)
@@ -247,7 +242,7 @@ impl RenderOnce for TofuDialog {
             .alert(true)
             .close_button(false)
             .tone(Tone::Warning)
-            .icon(IconName::Key)
+            .icon(IconName::Passkey)
             .eyebrow(m::mail_tofu_eyebrow())
             .title(m::mail_tofu_title(&self.name))
             .description(if self.shared {
@@ -266,7 +261,7 @@ impl RenderOnce for TofuDialog {
             .footer(
                 Button::new(self.key("send"))
                     .variant(Variant::Caution)
-                    .icon(IconName::PaperPlane)
+                    .icon(IconName::Sent)
                     .label(m::mail_tofu_send_anyway())
                     .theme(theme)
                     .on_click(move |_, window, cx| fire(&send, window, cx)),

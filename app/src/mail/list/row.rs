@@ -3,6 +3,7 @@ use gpui_kit::{
     AnyElement, App, ElementId, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement,
     Role, SharedString, StatefulInteractiveElement, Styled, WeakEntity, Window, div, relative,
 };
+use std::time::Duration;
 use thelemail_core::mailbox::present::{
     self, AliasMember, Caps, LabelEntry, QuickAction, quick_actions,
 };
@@ -13,14 +14,17 @@ use thelemail_i18n::m;
 use thelemail_ui::avatar::{Avatar, Picture, Sender};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::Checkbox;
-use thelemail_ui::icons::{Gesture, Icon, IconName, StateIcon, Tint};
+use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::icons::{Art, Icon, IconName, Morph, MorphIcon, Tint};
 use thelemail_ui::mail_chip::{CountPill, LabelChip, LocationChip, MoreChip, collection_color};
 use thelemail_ui::motion::{
     BASE, EASE, EASE_OUT, FAST, Look, Moving as _, Spec, animate, ease_color,
 };
-use thelemail_ui::text::{marked, tabular};
+use thelemail_ui::text::TextTokens as _;
+use thelemail_ui::text::{bundled_weight, marked};
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, ShadowToken};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, ShadowToken};
+use thelemail_ui::unread_dot::UnreadDot;
 use thelemail_ui::zoom::px;
 
 use super::MessageList;
@@ -31,6 +35,8 @@ use crate::mail::folders;
 const PAD_TOP: f32 = 9.0;
 const PAD_LEFT: f32 = 13.0;
 const PAD_RIGHT: f32 = 14.0;
+const INK: Duration = Duration::from_millis(160);
+const WEIGHT: Duration = Duration::from_millis(200);
 const LEAD: f32 = 22.0;
 const LEAD_GAP: f32 = 10.0;
 const CHECK_INSET: f32 = 2.0;
@@ -93,12 +99,12 @@ pub fn key_of(id: &str) -> u64 {
 
 fn location_icon(folder: &MailFolder) -> IconName {
     match folder {
-        MailFolder::System(SystemFolder::Inbox) => IconName::Inbox,
-        MailFolder::System(SystemFolder::Archive) => IconName::BoxArchive,
-        MailFolder::System(SystemFolder::Sent) => IconName::PaperPlane,
-        MailFolder::System(SystemFolder::Snoozed) => IconName::AlarmClock,
-        MailFolder::System(SystemFolder::Spam) => IconName::ShieldExclamation,
-        MailFolder::System(SystemFolder::Trash) => IconName::TrashCan,
+        MailFolder::System(SystemFolder::Inbox) => IconName::Tray,
+        MailFolder::System(SystemFolder::Archive) => IconName::Archive,
+        MailFolder::System(SystemFolder::Sent) => IconName::Sent,
+        MailFolder::System(SystemFolder::Snoozed) => IconName::Alarm,
+        MailFolder::System(SystemFolder::Spam) => IconName::Spam,
+        MailFolder::System(SystemFolder::Trash) => IconName::Trash,
         _ => IconName::Folder,
     }
 }
@@ -397,11 +403,8 @@ fn sans(size: f32) -> gpui_kit::Div {
         .text_size(px(size * FONT_SANS.size_adjust))
 }
 
-fn mono(size: f32) -> gpui_kit::Div {
-    div()
-        .font_family(FONT_MONO.name)
-        .font_features(tabular())
-        .text_size(px(size * FONT_MONO.size_adjust))
+fn figures(size: f32) -> gpui_kit::Div {
+    div().figures(size)
 }
 
 fn ellipsis(el: gpui_kit::Div) -> gpui_kit::Div {
@@ -462,27 +465,44 @@ pub fn render(
     }
 
     let strong = view.unread;
+    let ink = ease_color(
+        id("row-ink", key),
+        c(if strong {
+            ColorToken::FgStrong
+        } else {
+            ColorToken::Fg
+        }),
+        Spec::new(INK, EASE),
+        window,
+        cx,
+    );
+    let weight = animate(
+        id("row-weight", key),
+        if strong { 1.0 } else { 0.0 },
+        Spec::new(WEIGHT, EASE),
+        window,
+        cx,
+    )
+    .value;
+    let heavy = |read: f32, unread: f32| bundled_weight(read + (unread - read) * weight);
     let from = ellipsis(sans(13.0))
         .flex_shrink(1.0)
         .line_height(relative(1.35))
-        .font_weight(FontWeight(if strong { 560.0 } else { 450.0 }))
-        .text_color(c(if strong {
-            ColorToken::FgStrong
-        } else {
-            ColorToken::FgMuted
-        }))
+        .font_weight(heavy(505.0, 705.0))
+        .text_color(ink)
         .child(view.sender.clone());
     let tick = |icon: IconName, color: ColorToken| Icon::hidden(icon).size(12.0).color(c(color));
-    let time = mono(11.0)
+    let time = figures(11.0)
         .flex_none()
         .ml_auto()
         .text_color(c(if view.wake.is_some() {
             ColorToken::Brass600
-        } else if strong {
-            ColorToken::FgMuted
         } else {
-            ColorToken::FgFaint
+            ColorToken::FgMuted
         }))
+        .flex()
+        .items_center()
+        .child(UnreadDot::new(id("row-dot", key), strong).theme(theme))
         .child(view.time.clone());
     let star = state.caps.star.then(|| {
         let list = list.clone();
@@ -505,10 +525,8 @@ pub fn render(
                     .ok();
             })
             .child(
-                StateIcon::new(id("row-star-icon", key), IconName::Star)
-                    .active_icon(IconName::StarSolid)
+                MorphIcon::new(id("row-star-icon", key), Morph::Starred)
                     .active(view.starred)
-                    .gesture(Gesture::Spin)
                     .size(13.0)
                     .color(Tint::Token(tone)),
             )
@@ -520,7 +538,7 @@ pub fn render(
         .min_w_0()
         .child(from)
         .when(view.forged, |el| {
-            el.child(tick(IconName::ShieldExclamation, ColorToken::Danger700))
+            el.child(tick(IconName::Spam, ColorToken::Danger700))
         })
         .when_some(view.by.clone(), |el, by| {
             el.child(
@@ -538,17 +556,17 @@ pub fn render(
             )
         })
         .when(view.invitation, |el| {
-            el.child(tick(IconName::Calendar, ColorToken::FgFaint))
+            el.child(tick(IconName::Scheduled, ColorToken::FgFaint))
         })
         .when_some(view.attached.clone(), |el, (n, _)| {
             el.child(
-                mono(10.5)
+                figures(10.5)
                     .flex_none()
                     .flex()
                     .items_center()
                     .gap(px(3.0))
                     .text_color(c(ColorToken::FgMuted))
-                    .child(tick(IconName::Paperclip, ColorToken::FgFaint))
+                    .child(tick(IconName::Attach, ColorToken::FgFaint))
                     .child(n),
             )
         })
@@ -595,12 +613,8 @@ pub fn render(
             ellipsis(sans(13.5))
                 .flex_shrink(1.0)
                 .line_height(relative(1.4))
-                .when(strong, |el| el.font_weight(FontWeight(550.0)))
-                .text_color(c(if strong {
-                    ColorToken::FgStrong
-                } else {
-                    ColorToken::Fg
-                }))
+                .font_weight(heavy(460.0, 670.0))
+                .text_color(ink)
                 .child(marked(view.subject.clone(), &view.subject_marks, &theme)),
         )
         .children(view.hits.clone().map(|hits| {
@@ -704,7 +718,7 @@ pub fn render(
         .pl(px(PAD_LEFT))
         .pr(px(PAD_RIGHT))
         .border_b_1()
-        .border_color(c(ColorToken::BorderSoft))
+        .border_color(c(ColorToken::BorderRow))
         .bg(bg)
         .cursor_pointer()
         .role(Role::ListBoxOption)
@@ -750,28 +764,6 @@ pub fn render(
                 .child(r1)
                 .child(r2),
         )
-        .when(view.unread, |el| {
-            el.child(
-                div()
-                    .absolute()
-                    .left_0()
-                    .top_0()
-                    .bottom_0()
-                    .w(px(2.0))
-                    .bg(c(ColorToken::Primary)),
-            )
-        })
-        .when(state.active, |el| {
-            el.child(
-                div()
-                    .absolute()
-                    .left_0()
-                    .top_0()
-                    .bottom_0()
-                    .w(px(2.0))
-                    .bg(c(ColorToken::Brass500)),
-            )
-        })
         .children(qa);
     if let Some(look) = state.arrive {
         let mut flash = c(ColorToken::Pine100);
@@ -798,22 +790,17 @@ fn quick_panel(
         .flex()
         .gap(px(2.0))
         .p(px(2.0))
-        .bg(theme.color(ColorToken::Surface))
-        .border_1()
-        .border_color(theme.color(ColorToken::BorderSoft))
-        .rounded(px(RADIUS_CONTROL))
+        .face(Face::new(theme.color(ColorToken::Surface)).edge(theme.color(ColorToken::BorderSoft)))
         .shadow(theme.shadow(ShadowToken::Md))
         .children(quick_actions(state.caps).map(|action| {
-            let (label, icon, solid, gesture, active, danger) = match action {
+            let (label, art, active, danger): (_, Art, _, _) = match action {
                 QuickAction::Star => (
                     if view.starred {
                         m::mail_action_unstar()
                     } else {
                         m::mail_action_star()
                     },
-                    IconName::Star,
-                    IconName::StarSolid,
-                    Gesture::Spin,
+                    Morph::Starred.into(),
                     view.starred,
                     false,
                 ),
@@ -823,49 +810,41 @@ fn quick_panel(
                     } else {
                         m::mail_action_mark_unread()
                     },
-                    IconName::Envelope,
-                    IconName::EnvelopeOpen,
-                    Gesture::Pulse,
+                    if view.unread {
+                        IconName::Read.into()
+                    } else {
+                        IconName::Inbox.into()
+                    },
                     view.unread,
                     false,
                 ),
                 QuickAction::Restore => (
                     m::mail_action_restore(),
-                    IconName::ArrowRotateLeft,
-                    IconName::ArrowRotateLeft,
-                    Gesture::Tilt,
+                    IconName::Undo.into(),
                     state.acting == Some(action),
                     false,
                 ),
                 QuickAction::Archive => (
                     m::mail_action_archive(),
-                    IconName::BoxArchive,
-                    IconName::BoxArchiveSolid,
-                    Gesture::Drop,
+                    Morph::Archive.into(),
                     state.acting == Some(action),
                     false,
                 ),
                 QuickAction::Spam => (
                     m::mail_action_report_spam(),
-                    IconName::ShieldExclamation,
-                    IconName::ShieldExclamationSolid,
-                    Gesture::Pulse,
+                    Morph::Spam.into(),
                     state.acting == Some(action),
                     false,
                 ),
                 QuickAction::Trash => (
                     m::mail_action_trash(),
-                    IconName::TrashCan,
-                    IconName::TrashCanSolid,
-                    Gesture::Shake,
+                    Morph::Trash.into(),
                     state.acting == Some(action),
                     true,
                 ),
                 QuickAction::Delete => (
                     m::mail_action_delete_forever(),
-                    IconName::TrashCan,
-                    IconName::TrashCanSolid,
-                    Gesture::Shake,
+                    Morph::Trash.into(),
                     state.acting == Some(action),
                     true,
                 ),
@@ -890,14 +869,12 @@ fn quick_panel(
                 .accessibility_label(label)
                 .theme(theme)
                 .locked(state.lock.clone().filter(|_| action != QuickAction::Read))
-                .content(
-                    StateIcon::new(ElementId::NamedInteger(qa_icon(action).into(), key), icon)
-                        .active_icon(solid)
-                        .active(active)
-                        .gesture(gesture)
-                        .size(15.0)
-                        .color(Tint::Token(tone)),
-                )
+                .content(art.show(
+                    ElementId::NamedInteger(qa_icon(action).into(), key),
+                    active,
+                    15.0,
+                    tone,
+                ))
                 .on_click(move |_, window, cx| {
                     cx.stop_propagation();
                     list.update(cx, |l, cx| l.quick(&row, action, window, cx))

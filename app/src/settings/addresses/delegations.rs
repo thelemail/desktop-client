@@ -70,7 +70,6 @@ pub(super) fn flash(line: SharedString, theme: Theme) -> AnyElement {
         .flex()
         .items_center()
         .gap(px(6.0))
-        .px(px(16.0))
         .py(px(10.0))
         .child(
             Icon::hidden(IconName::Check)
@@ -213,7 +212,6 @@ impl Delegations {
             .flex()
             .items_start()
             .gap(px(12.0))
-            .px(px(16.0))
             .py(px(12.0))
             .child(
                 div()
@@ -302,7 +300,7 @@ impl Delegations {
             .open(true)
             .danger()
             .wide()
-            .icon(IconName::TrashCan)
+            .icon(IconName::Trash)
             .cancel_label(m::settings_delegation_revoke_keep())
             .busy(self.busy)
             .disabled(!ready)
@@ -316,15 +314,15 @@ impl Delegations {
             .child(points(
                 vec![
                     (
-                        IconName::ShieldSlash,
+                        IconName::ShieldOff,
                         m::settings_delegation_revoke_point_stop().to_owned(),
                     ),
                     (
-                        IconName::Clock,
+                        IconName::Snoozed,
                         m::settings_delegation_revoke_point_outside().to_owned(),
                     ),
                     (
-                        IconName::Ban,
+                        IconName::Block,
                         m::settings_delegation_revoke_point_untouched().to_owned(),
                     ),
                 ],
@@ -429,7 +427,7 @@ impl Render for Delegations {
                     Button::new("delegation-authorize")
                         .tonal()
                         .size(Size::Sm)
-                        .icon(IconName::Plus)
+                        .icon(IconName::Add)
                         .label(m::settings_delegation_authorize())
                         .disabled(blocked.is_some())
                         .theme(theme)
@@ -445,7 +443,6 @@ impl Render for Delegations {
             .theme(theme)
             .child(
                 text(13.0, ColorToken::FgMuted, theme)
-                    .px(px(16.0))
                     .py(px(12.0))
                     .child(Text::new(
                         "delegation-lede".into(),
@@ -455,7 +452,7 @@ impl Render for Delegations {
         if let Some(note) = blocked.clone() {
             card = card.child(
                 div().px(px(12.0)).py(px(8.0)).child(
-                    SettingsNote::new("delegation-blocked", IconName::CircleInfo)
+                    SettingsNote::new("delegation-blocked", IconName::Info)
                         .theme(theme)
                         .child(Text::new("note".into(), note.into())),
                 ),
@@ -471,22 +468,19 @@ impl Render for Delegations {
             card = card.child(
                 div().p(px(12.0)).child(
                     EmptyState::new("delegation-empty", m::settings_delegation_empty())
-                        .icon(IconName::UserPen)
+                        .icon(IconName::EditPerson)
                         .compact()
                         .theme(theme),
                 ),
             );
         }
         if failed && items.is_none() {
-            card = card.child(
-                text(12.5, ColorToken::Danger700, theme)
-                    .px(px(16.0))
-                    .py(px(12.0))
-                    .child(Text::new(
-                        "delegation-failed".into(),
-                        m::store_delegations_load_failed().into(),
-                    )),
-            );
+            card = card.child(text(12.5, ColorToken::Danger700, theme).py(px(12.0)).child(
+                Text::new(
+                    "delegation-failed".into(),
+                    m::store_delegations_load_failed().into(),
+                ),
+            ));
         }
         if !can_add {
             let upgrade = self.ctx.upgrade.clone();

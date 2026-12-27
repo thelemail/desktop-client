@@ -1,3 +1,5 @@
+use crate::face;
+use crate::face::{Face, FaceExt as _, FaceHoverExt as _};
 use crate::zoom::px;
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -20,7 +22,7 @@ use super::layer::{self, Layer};
 use crate::icons::{IconName, glyph};
 use crate::motion::{Moving as _, SLOW, TOAST_IN};
 use crate::theme::ActiveTokens;
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_MENU, RADIUS_SM, ShadowToken};
+use crate::tokens::{ColorToken, FONT_SANS, ShadowToken};
 
 pub const TOAST_DEFAULT: Duration = Duration::from_millis(2600);
 pub const TOAST_WITH_ACTION: Duration = Duration::from_millis(7000);
@@ -49,7 +51,7 @@ impl ToastTone {
 
     pub fn icon(self) -> Option<IconName> {
         match self {
-            Self::Error => Some(IconName::CircleExclamation),
+            Self::Error => Some(IconName::Error),
             Self::Success | Self::Info => None,
         }
     }
@@ -265,23 +267,10 @@ fn button_look(
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(RADIUS_SM))
+        .quiet(fg.alpha(HOVER_FILL))
         .cursor_pointer()
-        .hover(move |style| style.bg(fg.alpha(HOVER_FILL)))
         .role(Role::Button)
-        .when(keyboard, |el| {
-            el.child(
-                div()
-                    .absolute()
-                    .top(px(-1.0 - RING))
-                    .left(px(-1.0 - RING))
-                    .right(px(-1.0 - RING))
-                    .bottom(px(-1.0 - RING))
-                    .rounded(px(RADIUS_SM + 1.0 + RING))
-                    .border(px(RING))
-                    .border_color(ring),
-            )
-        })
+        .when(keyboard, |el| el.child(face::ring(1.0, RING, ring)))
 }
 
 impl Render for Toasts {
@@ -357,7 +346,7 @@ impl Render for Toasts {
                         });
                     })
                     .child(glyph(
-                        IconName::Xmark,
+                        IconName::Close,
                         px(14.0),
                         fg.alpha(DISMISS_FG),
                     ))
@@ -374,8 +363,7 @@ impl Render for Toasts {
                     .pl(px(14.0))
                     .pr(px(if trailing { 6.0 } else { 14.0 }))
                     .py(px(6.0))
-                    .rounded(px(RADIUS_MENU))
-                    .bg(theme.color(ColorToken::BgInverse))
+                    .face(Face::new(theme.color(ColorToken::BgInverse)))
                     .shadow(theme.shadow(ShadowToken::Lg))
                     .text_color(fg)
                     .font_family(FONT_SANS.name)
@@ -453,9 +441,9 @@ mod tests {
     fn no_tone_ever_shows_a_check() {
         for tone in ToastTone::ALL {
             assert_ne!(tone.icon(), Some(IconName::Check));
-            assert_ne!(tone.icon(), Some(IconName::CircleCheck));
+            assert_ne!(tone.icon(), Some(IconName::Selected));
         }
-        assert_eq!(ToastTone::Error.icon(), Some(IconName::CircleExclamation));
+        assert_eq!(ToastTone::Error.icon(), Some(IconName::Error));
     }
 
     #[test]

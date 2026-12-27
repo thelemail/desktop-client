@@ -233,7 +233,7 @@ pub const OVERLAY: Toggle = Toggle::new(
 pub const ROW_ARRIVE: Toggle = Toggle::entrance(Spec::new(SLOW, EASE_OUT), -8.0).keep_fade(SLOW);
 
 pub const READER_CONTENT_IN: Toggle =
-    Toggle::entrance(Spec::new(BASE, EASE_OUT), 5.0).keep_fade(FAST);
+    Toggle::entrance(Spec::new(Duration::from_millis(160), EASE_OUT), 0.0);
 
 pub const COMPOSE_IN: Toggle = Toggle::entrance(Spec::new(SLOW, EASE_OUT), 22.0).hidden_at(0.4);
 
@@ -382,8 +382,10 @@ mod tests {
         assert_eq!(SHIMMER_PERIOD, Duration::from_millis(1400));
         assert_eq!(PULSE_PERIOD, Duration::from_millis(1600));
         assert_eq!(ROW_ARRIVE.kept_fade, Some(SLOW));
-        assert_eq!(READER_CONTENT_IN.kept_fade, Some(FAST));
-        assert!(NAMED.iter().all(|(name, toggle)| toggle.kept_fade.is_none()
-            || matches!(*name, "row_arrive" | "reader_content_in")));
+        assert!(
+            NAMED
+                .iter()
+                .all(|(name, toggle)| toggle.kept_fade.is_none() || *name == "row_arrive")
+        );
     }
 }

@@ -83,21 +83,14 @@ fn role_label(role: &MemberRole) -> &'static str {
     }
 }
 
-fn role_pill(role: &MemberRole, theme: Theme) -> AnyElement {
-    let (bg, fg) = match role {
-        MemberRole::Owner => (ColorToken::Pine100, ColorToken::Pine700),
-        MemberRole::Admin => (ColorToken::Brass100, ColorToken::Brass700),
-        _ => (ColorToken::BgSunken, ColorToken::FgMuted),
-    };
-    text(11.0, fg, theme)
-        .flex_none()
-        .px(px(10.0))
-        .py(px(3.0))
-        .rounded_full()
-        .bg(theme.color(bg))
-        .font_weight(FontWeight::SEMIBOLD)
-        .child(Text::new("role".into(), role_label(role).into()))
-        .into_any_element()
+fn role_badge(role: &MemberRole, id: impl Into<gpui_kit::ElementId>, theme: Theme) -> Badge {
+    Badge::new(id, role_label(role))
+        .tone(match role {
+            MemberRole::Owner => BadgeTone::Brand,
+            MemberRole::Admin => BadgeTone::Caution,
+            _ => BadgeTone::Neutral,
+        })
+        .theme(theme)
 }
 
 fn seat_meter(used: u32, total: u32, theme: Theme) -> AnyElement {
@@ -128,7 +121,7 @@ fn seat_note(line: impl Into<SharedString>, theme: Theme) -> AnyElement {
         .gap(px(9.0))
         .child(
             div().flex_none().pt(px(2.0)).child(
-                Icon::hidden(IconName::CircleInfo)
+                Icon::hidden(IconName::Info)
                     .size(15.0)
                     .color(theme.color(ColorToken::Brass600)),
             ),
@@ -277,28 +270,28 @@ impl Account {
         entry(
             rights.promote,
             m::settings_member_make_admin(),
-            IconName::ShieldCheck,
+            IconName::Privacy,
             Action::Promote,
             false,
         );
         entry(
             rights.demote,
             m::settings_member_make_member(),
-            IconName::User,
+            IconName::Profile,
             Action::Demote,
             false,
         );
         entry(
             rights.revoke,
             m::settings_member_revoke_invite(),
-            IconName::TrashCan,
+            IconName::Trash,
             Action::Revoke,
             true,
         );
         entry(
             rights.remove,
             m::settings_member_remove_from_workspace(),
-            IconName::TrashCan,
+            IconName::Trash,
             Action::Remove,
             true,
         );
@@ -313,7 +306,7 @@ impl Account {
                     .track_focus(&focus)
                     .variant(Variant::Ghost)
                     .size(Size::IconSm)
-                    .icon(IconName::EllipsisVertical)
+                    .icon(IconName::MoreVertical)
                     .accessibility_label(m::settings_member_actions())
                     .expanded(open)
                     .disabled(busy)
@@ -383,9 +376,9 @@ impl Account {
 
     fn feedback(&self, feedback: &Feedback, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let (icon, tint) = if feedback.error {
-            (IconName::CircleExclamation, ColorToken::Danger700)
+            (IconName::Error, ColorToken::Danger700)
         } else if feedback.link.is_some() {
-            (IconName::CircleInfo, ColorToken::FgMuted)
+            (IconName::Info, ColorToken::FgMuted)
         } else {
             (IconName::Check, ColorToken::Success700)
         };
@@ -394,9 +387,8 @@ impl Account {
             .flex()
             .items_start()
             .gap(px(8.0))
-            .px(px(18.0))
             .pb(px(12.0))
-            .pl(px(64.0))
+            .pl(px(46.0))
             .child(
                 div()
                     .flex_none()
@@ -423,7 +415,7 @@ impl Account {
                 Button::new("member-feedback-dismiss")
                     .ghost()
                     .size(Size::IconXs)
-                    .icon(IconName::Xmark)
+                    .icon(IconName::Close)
                     .accessibility_label(m::settings_member_dismiss())
                     .theme(theme)
                     .on_click(move |_, _, cx| {
@@ -481,7 +473,6 @@ impl Account {
                     .flex_wrap()
                     .items_center()
                     .gap(px(12.0))
-                    .px(px(18.0))
                     .py(px(12.0))
                     .child(
                         Avatar::new(
@@ -533,7 +524,11 @@ impl Account {
                                     .child(Text::new("email".into(), email.to_owned().into())),
                             ),
                     )
-                    .child(role_pill(role, theme))
+                    .child(role_badge(
+                        role,
+                        SharedString::from(format!("member-role-{key}")),
+                        theme,
+                    ))
                     .children(actions),
             )
             .children(feedback)
@@ -589,7 +584,6 @@ impl Account {
                 .flex_wrap()
                 .items_center()
                 .gap(px(12.0))
-                .px(px(18.0))
                 .py(px(13.0))
                 .bg(theme.color(ColorToken::BgRaised))
                 .children(total.map(|total| seat_meter(used.min(total), total, theme)))
@@ -652,7 +646,7 @@ impl Account {
             Button::new("members-add")
                 .tonal()
                 .size(Size::Sm)
-                .icon(IconName::UserPlus)
+                .icon(IconName::AddPerson)
                 .label(add_label)
                 .disabled(disabled)
                 .theme(theme)
@@ -661,7 +655,7 @@ impl Account {
                 })
         };
         let note = |line: String| {
-            text(11.5, ColorToken::FgFaint, theme).child(Text::new("foot-note".into(), line.into()))
+            text(11.5, ColorToken::FgMuted, theme).child(Text::new("foot-note".into(), line.into()))
         };
         let mut foot: Vec<AnyElement> = Vec::new();
         if may_invite && room {
@@ -699,7 +693,7 @@ impl Account {
                 Button::new("members-domains")
                     .tonal()
                     .size(Size::Sm)
-                    .icon(IconName::Globe)
+                    .icon(IconName::Domain)
                     .label(if has_domains {
                         m::settings_member_finish_domain()
                     } else {
@@ -765,7 +759,6 @@ impl Account {
                         .flex_wrap()
                         .items_center()
                         .gap(px(14.0))
-                        .px(px(18.0))
                         .py(px(14.0))
                         .children(foot),
                 )

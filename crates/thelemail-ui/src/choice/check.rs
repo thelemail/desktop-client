@@ -12,9 +12,11 @@ use super::look::{self, DISABLED_OPACITY, Mark};
 use super::roving::{self, Pick};
 use super::{Handler, child, focus, is_enter, ring};
 use crate::a11y::A11yStateExt as _;
+use crate::choice::RING_WIDTH;
+use crate::face::{self, Face, FaceExt as _};
 use crate::motion::{EASE, EASE_OUT, FAST, Spec, animate, ease_color};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_CHECK};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 const BOX: f32 = 18.0;
 const BORDER: f32 = 1.5;
@@ -282,10 +284,7 @@ impl RenderOnce for Checkbox {
             .items_center()
             .justify_center()
             .size(px(BOX))
-            .rounded(px(RADIUS_CHECK))
-            .border(px(BORDER))
-            .border_color(border)
-            .bg(bg)
+            .face(Face::new(bg).edge_width(border, BORDER))
             .map(|el| {
                 if as_bar {
                     el.child(
@@ -300,7 +299,7 @@ impl RenderOnce for Checkbox {
                 }
             })
             .when(keyboard, |el| {
-                el.child(ring(BORDER, RADIUS_CHECK, ring_color))
+                el.child(face::ring(BORDER, RING_WIDTH, ring_color))
             });
 
         let name = self.accessibility_label.clone();

@@ -9,10 +9,11 @@ use thelemail_ui::choice::{
     Checkbox, Chip, ChipRow, ChipSize, Mark, OptionTiles, Radio, RadioGroup, RadioItem,
     SegmentOption, Segmented, SegmentedSize, Switch, SwitchSize, Tile,
 };
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::field::{FieldSize, SearchField};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::theme::{ActiveTokens, Appearance, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_LG};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use crate::gallery::{caption, frame, section};
@@ -170,13 +171,13 @@ impl ChoiceGallery {
         ];
         let layouts = vec![
             SegmentOption::new("list", "List")
-                .icon(IconName::ListUl)
+                .icon(IconName::List)
                 .hide_label(),
             SegmentOption::new("calendar", "Calendar")
                 .icon(IconName::CalendarDays)
                 .hide_label(),
             SegmentOption::new("inbox", "Inbox")
-                .icon(IconName::Inbox)
+                .icon(IconName::Tray)
                 .hide_label(),
         ];
         let rsvp = |value: &'static str, label: &'static str| {
@@ -389,8 +390,7 @@ impl ChoiceGallery {
         div()
             .w(px(NARROW))
             .p(px(10.0))
-            .rounded(px(RADIUS_LG))
-            .bg(theme.color(ColorToken::BgRaised))
+            .face(Face::new(theme.color(ColorToken::BgRaised)))
             .child(
                 ChipRow::new(id(theme, "filters-row"))
                     .fade(ColorToken::BgRaised)
@@ -585,17 +585,17 @@ impl ChoiceGallery {
     fn tiles(&self, theme: &Theme, this: &WeakEntity<Self>) -> AnyElement {
         let plans = vec![
             Tile::new("personal", "Personal")
-                .icon(IconName::User)
+                .icon(IconName::Profile)
                 .description("One person, every address on your own domain."),
             Tile::new("household", "Household")
-                .icon(IconName::UserGroup)
+                .icon(IconName::People)
                 .badge("Popular")
                 .description("Up to six people sharing a domain."),
             Tile::new("team", "Team")
-                .icon(IconName::Users)
+                .icon(IconName::Team)
                 .description("Seats, shared addresses and admin controls."),
             Tile::new("archive", "Archive only")
-                .icon(IconName::Lock)
+                .icon(IconName::Secure)
                 .description("Keep old mail readable without receiving new mail.")
                 .disabled(true),
         ];

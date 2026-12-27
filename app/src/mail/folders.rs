@@ -1,6 +1,7 @@
 use thelemail_core::api::messages::MailboxCounts;
 use thelemail_i18n::m;
-use thelemail_ui::icons::{Gesture, IconName};
+use thelemail_ui::artwork::Artwork;
+use thelemail_ui::icons::Morph;
 
 use crate::router::SystemFolder;
 
@@ -25,44 +26,31 @@ pub enum Tally {
     Total,
 }
 
-pub struct Look {
-    pub icon: IconName,
-    pub active: IconName,
-    pub gesture: Gesture,
+pub fn morph(folder: SystemFolder) -> Morph {
+    match folder {
+        SystemFolder::Inbox => Morph::Inbox,
+        SystemFolder::Starred => Morph::Starred,
+        SystemFolder::Sent => Morph::Sent,
+        SystemFolder::Drafts => Morph::Drafts,
+        SystemFolder::Archive => Morph::Archive,
+        SystemFolder::Snoozed => Morph::Snoozed,
+        SystemFolder::Scheduled => Morph::Scheduled,
+        SystemFolder::Spam => Morph::Spam,
+        SystemFolder::Trash => Morph::Trash,
+    }
 }
 
-pub fn look(folder: SystemFolder) -> Look {
-    let (icon, active, gesture) = match folder {
-        SystemFolder::Inbox => (IconName::Envelope, IconName::EnvelopeSolid, Gesture::Drop),
-        SystemFolder::Starred => (IconName::Star, IconName::StarSolid, Gesture::Spin),
-        SystemFolder::Sent => (
-            IconName::PaperPlane,
-            IconName::PaperPlaneSolid,
-            Gesture::Fly,
-        ),
-        SystemFolder::Drafts => (IconName::FileLines, IconName::FileLinesSolid, Gesture::Tilt),
-        SystemFolder::Archive => (
-            IconName::BoxArchive,
-            IconName::BoxArchiveSolid,
-            Gesture::Drop,
-        ),
-        SystemFolder::Snoozed => (IconName::Clock, IconName::ClockSolid, Gesture::Ring),
-        SystemFolder::Scheduled => (
-            IconName::PaperPlaneTop,
-            IconName::PaperPlaneTopSolid,
-            Gesture::FlyLevel,
-        ),
-        SystemFolder::Spam => (
-            IconName::ShieldExclamation,
-            IconName::ShieldExclamationSolid,
-            Gesture::Pulse,
-        ),
-        SystemFolder::Trash => (IconName::TrashCan, IconName::TrashCanSolid, Gesture::Shake),
-    };
-    Look {
-        icon,
-        active,
-        gesture,
+pub fn artwork(folder: SystemFolder) -> Artwork {
+    match folder {
+        SystemFolder::Inbox => Artwork::Inbox,
+        SystemFolder::Starred => Artwork::Starred,
+        SystemFolder::Sent => Artwork::Sent,
+        SystemFolder::Drafts => Artwork::Drafts,
+        SystemFolder::Archive => Artwork::Archive,
+        SystemFolder::Snoozed => Artwork::Snoozed,
+        SystemFolder::Scheduled => Artwork::Scheduled,
+        SystemFolder::Spam => Artwork::Spam,
+        SystemFolder::Trash => Artwork::Trash,
     }
 }
 
@@ -95,10 +83,6 @@ pub fn count(
         SystemFolder::Sent | SystemFolder::Archive | SystemFolder::Trash => return None,
     };
     (value > 0).then_some((value, tally))
-}
-
-pub fn brass(folder: SystemFolder) -> bool {
-    folder == SystemFolder::Inbox
 }
 
 #[cfg(test)]

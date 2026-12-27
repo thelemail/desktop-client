@@ -260,3 +260,16 @@ fn the_corpus_renders_in_both_themes_without_leaving_memory() {
         }
     }
 }
+
+#[test]
+fn a_resized_body_is_as_tall_as_one_opened_at_that_width() {
+    let html = "<p>Painters are done. The sage green works better than I expected with the \
+                oak from the kitchen.</p><p>I left the leftover paint in the storage room, \
+                labelled.</p>";
+    let open = |width| BodyDocument::new(&build_src_doc(html, false), Theme::Light, width, 2.0);
+    let mut doc = open(594.0);
+    for width in [330.0, 280.0, 420.0, 594.0] {
+        doc.set_width(width);
+        assert_eq!(doc.height(), open(width).height(), "{width}");
+    }
+}

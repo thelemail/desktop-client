@@ -14,7 +14,7 @@ use thelemail_ui::theme::{ActiveTokens, Theme};
 
 use crate::gallery::{caption, frame, section};
 use crate::language::Language;
-use crate::mail::trust::{DirectoryFailDialog, TofuDialog, TrustMark};
+use crate::mail::trust::{DirectoryFailDialog, Sender, TofuDialog, TrustMark};
 use crate::router::GalleryTab;
 
 const TIERS: &str = include_str!(concat!(
@@ -150,15 +150,21 @@ impl TrustGallery {
                             .items_center()
                             .gap(px(10.0))
                             .child(
-                                TrustMark::chip(format!("{side}-trust-chip-{i}"), trust.clone())
-                                    .theme(*theme)
-                                    .on_confirm(|pending, _, cx| pending.finish(true, cx)),
+                                TrustMark::chip(
+                                    format!("{side}-trust-chip-{i}"),
+                                    Sender::Known(trust.clone()),
+                                )
+                                .theme(*theme)
+                                .on_confirm(|pending, _, cx| pending.finish(true, cx)),
                             )
                             .child(
-                                TrustMark::chip(format!("{side}-trust-dot-{i}"), trust.clone())
-                                    .compact(true)
-                                    .theme(*theme)
-                                    .on_confirm(|pending, _, cx| pending.finish(false, cx)),
+                                TrustMark::chip(
+                                    format!("{side}-trust-dot-{i}"),
+                                    Sender::Known(trust.clone()),
+                                )
+                                .compact(true)
+                                .theme(*theme)
+                                .on_confirm(|pending, _, cx| pending.finish(false, cx)),
                             )
                             .child(
                                 TrustMark::fixed(format!("{side}-trust-static-{i}"), trust)

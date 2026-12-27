@@ -1,6 +1,8 @@
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
+use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{Enter, Escape, InputEvent, InputState, MoveDown, MoveUp};
@@ -24,10 +26,7 @@ use thelemail_ui::overlay::{Align, Layer, Place, Placement, anchored_passive, bo
 use thelemail_ui::progress::ProgressBar;
 use thelemail_ui::state::Latest;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{
-    ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT, RADIUS_MENU,
-    ShadowToken,
-};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, ShadowToken};
 
 use super::logic::{self, Choice, Pools};
 use crate::services::Services;
@@ -39,6 +38,7 @@ const ROW_ICON: f32 = 14.0;
 const PROGRESS_BUSY: Duration = Duration::from_secs(1);
 const PROGRESS_IDLE: Duration = Duration::from_secs(5);
 const PROGRESS_LINE: f32 = 2.0;
+const PROGRESS_INSET: f32 = 10.0;
 
 pub enum SearchEvent {
     Commit(String),
@@ -466,15 +466,24 @@ impl SearchBox {
             .aria_label(self.label.clone())
             .w(field.size.width)
             .max_h(px(MENU_MAX_HEIGHT))
-            .overflow_y_scroll()
-            .p(px(5.0))
-            .rounded(px(RADIUS_MENU))
-            .border_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
-            .bg(theme.color(ColorToken::Surface))
+            .flex()
+            .flex_col()
+            .face(
+                Face::new(theme.color(ColorToken::Surface))
+                    .edge(theme.color(ColorToken::BorderSoft)),
+            )
             .shadow(theme.shadow(ShadowToken::Lg))
             .look(&look)
-            .children(rows);
+            .child(
+                div()
+                    .id("mail-search-suggest-rows")
+                    .flex()
+                    .flex_col()
+                    .min_h_0()
+                    .overflow_y_scroll()
+                    .p(px(5.0))
+                    .children(rows),
+            );
         anchored_passive(
             &id,
             Layer::Popover,
@@ -538,7 +547,7 @@ impl SearchBox {
                     .items_center()
                     .gap(px(10.0))
                     .w_full()
-                    .child(icon(IconName::ClockRotateLeft))
+                    .child(icon(IconName::History))
                     .child(text(h, false))
                     .child(side(m::mail_search_group_history().into()))
                     .into_any_element()
@@ -550,7 +559,11 @@ impl SearchBox {
                     .items_center()
                     .gap(px(10.0))
                     .w_full()
-                    .child(icon(if tag { IconName::Tag } else { IconName::Folder }))
+                    .child(icon(if tag {
+                        IconName::Label
+                    } else {
+                        IconName::Folder
+                    }))
                     .child(text(path, false))
                     .child(side(
                         if tag {
@@ -573,7 +586,7 @@ impl SearchBox {
                     .items_center()
                     .gap(px(10.0))
                     .w_full()
-                    .child(icon(IconName::User))
+                    .child(icon(IconName::Profile))
                     .child(text(
                         if name.is_empty() {
                             address.clone()
@@ -589,8 +602,7 @@ impl SearchBox {
                                 .overflow_hidden()
                                 .text_ellipsis()
                                 .whitespace_nowrap()
-                                .font_family(FONT_MONO.name)
-                                .text_size(px(12.0 * FONT_MONO.size_adjust))
+                                .code(12.0)
                                 .text_color(theme.color(ColorToken::FgMuted))
                                 .child(address),
                         )
@@ -604,7 +616,7 @@ impl SearchBox {
                     .items_center()
                     .gap(px(10.0))
                     .w_full()
-                    .child(icon(IconName::MagnifyingGlass))
+                    .child(icon(IconName::Search))
                     .child(text(w, false))
                     .into_any_element()
             }
@@ -652,9 +664,9 @@ impl SearchBox {
                     .items_center()
                     .gap(px(10.0))
                     .w_full()
-                    .child(icon(IconName::MagnifyingGlass))
+                    .child(icon(IconName::Search))
                     .child(text(m::mail_search_show_all(typed), false))
-                    .child(div().ml_auto().child(icon(IconName::ArrowTurnDownLeft)))
+                    .child(div().ml_auto().child(icon(IconName::Enter)))
                     .into_any_element()
             }
         };
@@ -669,9 +681,10 @@ impl SearchBox {
             .w_full()
             .px(px(9.0))
             .py(px(7.0))
-            .rounded(px(RADIUS_CONTROL_COMPACT))
+            .when(active, |el| {
+                el.face(Face::new(theme.color(ColorToken::Pine100)))
+            })
             .cursor_pointer()
-            .when(active, |el| el.bg(theme.color(ColorToken::Pine100)))
             .on_hover(move |over, _, cx| {
                 if *over {
                     hover
@@ -735,14 +748,12 @@ impl Render for SearchBox {
                 div()
                     .id("mail-search-progress-track")
                     .absolute()
-                    .inset_0()
-                    .rounded(px(RADIUS_CONTROL))
-                    .overflow_hidden()
+                    .bottom_0()
+                    .left(px(PROGRESS_INSET))
+                    .right(px(PROGRESS_INSET))
+                    .h(px(PROGRESS_LINE))
                     .child(
                         div()
-                            .absolute()
-                            .left_0()
-                            .bottom_0()
                             .h(px(PROGRESS_LINE))
                             .w(gpui_kit::relative(p.fraction))
                             .bg(theme.color(color)),

@@ -4,7 +4,8 @@ use gpui_kit::{
 };
 use thelemail_i18n::m;
 use thelemail_ui::feedback::{Status, Tone};
-use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::icon_tile::IconTile;
+use thelemail_ui::icons::IconName;
 use thelemail_ui::overlay::{Dialog, DialogSize, Toast, Toasts};
 use thelemail_ui::settings::CeremonySteps;
 use thelemail_ui::theme::Theme;
@@ -165,20 +166,13 @@ pub fn done_screen(
         .gap(px(10.0))
         .py(px(18.0))
         .text_center()
-        .child(
-            div()
-                .size(px(56.0))
-                .rounded_full()
-                .bg(theme.color(ColorToken::Success100))
-                .flex()
-                .items_center()
-                .justify_center()
-                .child(
-                    Icon::hidden(icon)
-                        .size(24.0)
-                        .color(theme.color(ColorToken::Success700)),
-                ),
-        )
+        .child(IconTile::new(
+            icon,
+            56.0,
+            24.0,
+            theme.color(ColorToken::Success100),
+            theme.color(ColorToken::Success700),
+        ))
         .child(
             div()
                 .font_family(FONT_SANS.name)

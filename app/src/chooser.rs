@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use thelemail_ui::face::{Face, FaceExt as _, FaceHoverExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -10,7 +11,7 @@ use gpui_kit::{
 use thelemail_core::accounts::AccountRecord;
 use thelemail_core::{CoreEvent, account, session};
 use thelemail_i18n::m;
-use thelemail_ui::auth::AuthCard;
+use thelemail_ui::auth::{AuthStep, Gate, StepWidth};
 use thelemail_ui::avatar::sender;
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
@@ -276,7 +277,7 @@ impl Render for Chooser {
             .border_color(theme.color(ColorToken::Border))
             .child(link(
                 "chooser-sign-in",
-                IconName::ArrowRightToBracket,
+                IconName::SignIn,
                 m::auth_picker_sign_in_another(),
                 &theme,
                 window,
@@ -285,15 +286,16 @@ impl Render for Chooser {
             ))
             .child(link(
                 "chooser-create",
-                IconName::UserPlus,
+                IconName::AddPerson,
                 m::auth_picker_create_new(),
                 &theme,
                 window,
                 cx,
                 click(&this, |this, cx| this.add(true, cx)),
             ));
-        let card = AuthCard::new("chooser-card", m::auth_picker_title())
-            .eyebrow(m::auth_picker_eyebrow())
+        let card = AuthStep::new("chooser-card", m::auth_picker_title())
+            .width(StepWidth::Narrow)
+            .gate(Gate::Closed)
             .theme(theme)
             .children(manage)
             .child(list)
@@ -318,7 +320,7 @@ impl Render for Chooser {
             )
             .open(true)
             .danger()
-            .icon(IconName::UserXmark)
+            .icon(IconName::BlockPerson)
             .subtitle(subtitle)
             .busy(self.busy)
             .error(self.error.clone())
@@ -409,7 +411,7 @@ impl Chooser {
         let remove = Button::new(("chooser-remove", index))
             .variant(Variant::GhostDanger)
             .size(Size::IconSm)
-            .icon(IconName::Xmark)
+            .icon(IconName::Close)
             .tooltip(m::auth_picker_remove_title())
             .accessibility_label(m::auth_picker_remove_label(&row.record.email))
             .theme(*theme)
@@ -418,7 +420,7 @@ impl Chooser {
                 this.error = None;
                 cx.notify();
             }));
-        let chevron = Icon::hidden(IconName::ChevronRight)
+        let chevron = Icon::hidden(IconName::Next)
             .size(16.0)
             .color(ColorToken::FgFaint);
         let el = div().id(("chooser-row", index));
@@ -427,7 +429,6 @@ impl Chooser {
                 el,
                 ("chooser-row-focus", index).into(),
                 name.into(),
-                12.0,
                 theme,
                 window,
                 cx,
@@ -443,16 +444,22 @@ impl Chooser {
             .py(px(12.0))
             .pl(px(12.0))
             .pr(px(if editing { 8.0 } else { 14.0 }))
-            .border_1()
-            .border_color(theme.color(ColorToken::Border))
-            .rounded(px(12.0))
+            .map(|el| {
+                let edge = theme.color(ColorToken::Border);
+                let rest = Face::new(gpui_kit::transparent_black()).edge(edge);
+                if actionable {
+                    el.face_hover(
+                        rest,
+                        theme.color(ColorToken::BgRaised),
+                        theme.color(ColorToken::BorderStrong),
+                    )
+                } else {
+                    el.face(rest)
+                }
+            })
             .when(disabled, |el| el.opacity(0.6))
             .when(actionable, |el| {
                 el.cursor_pointer()
-                    .hover(|s| {
-                        s.bg(theme.color(ColorToken::BgRaised))
-                            .border_color(theme.color(ColorToken::BorderStrong))
-                    })
                     .on_click(click(this, move |this, cx| this.open(&target, cx)))
             })
             .child(avatar)
@@ -522,7 +529,6 @@ fn link(
         div().id(id),
         ElementId::Name(format!("{id}-focus").into()),
         label.into(),
-        10.0,
         theme,
         window,
         cx,
@@ -532,12 +538,11 @@ fn link(
     .gap(px(10.0))
     .py(px(10.0))
     .px(px(8.0))
-    .rounded(px(10.0))
+    .quiet(theme.color(ColorToken::BgRaised))
     .cursor_pointer()
     .text_size(px(14.0 * FONT_SANS.size_adjust))
     .font_weight(FontWeight::SEMIBOLD)
     .text_color(theme.color(ColorToken::Link))
-    .hover(|s| s.bg(theme.color(ColorToken::BgRaised)))
     .on_click(on_click)
     .child(Icon::hidden(icon).size(17.0).color(ColorToken::Link))
     .child(label)
@@ -547,7 +552,6 @@ fn pressable(
     el: Stateful<Div>,
     key: ElementId,
     label: SharedString,
-    radius: f32,
     theme: &Theme,
     window: &mut Window,
     cx: &mut App,
@@ -563,17 +567,7 @@ fn pressable(
         .track_focus(&focus.tab_index(0))
         .relative()
         .when(keyboard, |el| {
-            el.child(
-                div()
-                    .absolute()
-                    .top(px(-3.0))
-                    .left(px(-3.0))
-                    .right(px(-3.0))
-                    .bottom(px(-3.0))
-                    .rounded(px(radius + 3.0))
-                    .border(px(2.0))
-                    .border_color(ring),
-            )
+            el.child(thelemail_ui::face::ring(0.0, 2.0, ring))
         })
 }
 

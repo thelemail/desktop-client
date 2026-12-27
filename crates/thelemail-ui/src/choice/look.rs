@@ -31,11 +31,11 @@ pub fn chip(on: bool, interactive: bool, phase: Phase) -> Paint {
     if interactive && phase != Phase::Rest {
         return paint(
             Token(T::NeutralHover),
-            Token(T::BorderControl),
+            Token(T::BorderSoft),
             Token(T::FgStrong),
         );
     }
-    paint(Token(T::NeutralFill), Token(T::BorderControl), Token(T::Fg))
+    paint(Token(T::NeutralFill), Token(T::BorderSoft), Token(T::Fg))
 }
 
 pub fn segment(checked: bool, interactive: bool, phase: Phase) -> Fill {

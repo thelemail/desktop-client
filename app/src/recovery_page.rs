@@ -1,4 +1,6 @@
 use std::time::Instant;
+use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -10,14 +12,14 @@ use thelemail_core::recovery::kit::{self, KitInput, KitText};
 use thelemail_core::recovery::{self, Setup, SetupError};
 use thelemail_i18n::dates::format_date_spelled;
 use thelemail_i18n::{DateFormat, DateStyle, TimeFormat, m};
-use thelemail_ui::auth::{AuthCard, AuthOption, PhraseWord, phrase_grid};
+use thelemail_ui::auth::{AuthOption, AuthStep, PhraseWord, phrase_grid};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::choice::Checkbox;
 use thelemail_ui::feedback::{Fine, Status, Tone};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::state::{Delayed, Latest};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use zeroize::Zeroizing;
 
 use crate::account_head::blocked_message;
@@ -27,7 +29,6 @@ use crate::secure::{self, CaptureGuard};
 use crate::services::Services;
 
 const PANEL_PAD: f32 = 12.0;
-const PANEL_RADIUS: f32 = 16.0;
 const META_FONT: f32 = 11.5;
 const COVER_ALPHA: f32 = 0.55;
 const COVER_PAD: f32 = 24.0;
@@ -388,8 +389,7 @@ impl RecoveryPage {
             .mx(px(2.0))
             .mt(px(2.0))
             .mb(px(10.0))
-            .font_family(FONT_MONO.name)
-            .text_size(px(META_FONT * FONT_MONO.size_adjust))
+            .code(META_FONT)
             .text_color(theme.color(ColorToken::FgMuted))
             .child(Text::new(
                 "email".into(),
@@ -404,10 +404,9 @@ impl RecoveryPage {
         let panel = div()
             .relative()
             .p(px(PANEL_PAD))
-            .rounded(px(PANEL_RADIUS))
-            .bg(theme.color(ColorToken::BgRaised))
-            .border_1()
-            .border_color(theme.color(ColorToken::Border))
+            .face(
+                Face::new(theme.color(ColorToken::BgRaised)).edge(theme.color(ColorToken::Border)),
+            )
             .child(meta)
             .child(grid)
             .children(cover);
@@ -446,7 +445,7 @@ impl RecoveryPage {
         let (tone, text) = self.hint();
         let ack = this.clone();
         let finish = this.clone();
-        AuthCard::new("recovery-card", m::recovery_start_title())
+        AuthStep::new("recovery-card", m::recovery_start_title())
             .lede(m::auth_s_recovery_sentence())
             .theme(theme)
             .child(panel)
@@ -486,6 +485,7 @@ impl RecoveryPage {
             )
             .child(
                 Status::new("recovery-status")
+                    .slot()
                     .tone(tone)
                     .text(text)
                     .theme(theme),
@@ -504,7 +504,7 @@ impl RecoveryPage {
                         finish.update(cx, |this, cx| this.finish(window, cx)).ok();
                     }),
             )
-            .child(Fine::new().center().theme(theme).child(Text::new(
+            .child(Fine::new().theme(theme).child(Text::new(
                 "footer".into(),
                 m::recovery_start_footer().into(),
             )))
@@ -546,7 +546,7 @@ impl RecoveryPage {
                     .child(
                         Button::new("recovery-retry")
                             .size(Size::Lg)
-                            .icon(IconName::RotateRight)
+                            .icon(IconName::Redo)
                             .label(m::recovery_start_retry())
                             .disabled(self.generating)
                             .theme(theme)
@@ -573,8 +573,7 @@ impl RecoveryPage {
             .flex()
             .items_center()
             .justify_center()
-            .rounded(px(PANEL_RADIUS))
-            .bg(veil.alpha(veil.a * COVER_ALPHA))
+            .face(Face::new(veil.alpha(veil.a * COVER_ALPHA)))
             .when_some(body, |el, body| el.child(body))
             .into_any_element()
     }

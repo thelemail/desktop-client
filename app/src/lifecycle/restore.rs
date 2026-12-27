@@ -8,14 +8,16 @@ use thelemail_core::api::billing::{BillingInterval, PlanCode};
 use thelemail_core::lifecycle::{self, Mailboxes, Offer, Payment};
 use thelemail_core::register::plans::{eur, tier_name};
 use thelemail_i18n::m;
-use thelemail_ui::auth::{AuthCard, HandoffCard};
+use thelemail_ui::auth::{AuthStep, Gate, HandoffCard, StepWidth};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::{OptionTiles, SegmentOption, Segmented, Tile};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Link, Note};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body};
@@ -65,9 +67,9 @@ fn framing(code: &PlanCode) -> Option<&'static str> {
 
 fn icon(code: &PlanCode) -> IconName {
     match code {
-        PlanCode::Family | PlanCode::FamilyPlus => IconName::UserGroup,
+        PlanCode::Family | PlanCode::FamilyPlus => IconName::People,
         PlanCode::Team | PlanCode::Business => IconName::Briefcase,
-        _ => IconName::User,
+        _ => IconName::Profile,
     }
 }
 
@@ -222,8 +224,7 @@ impl Restore {
                 .gap(px(12.0))
                 .px(px(15.0))
                 .py(px(12.0))
-                .rounded(px(RADIUS_MD))
-                .bg(theme.color(ColorToken::Pine100))
+                .face(Face::new(theme.color(ColorToken::Pine100)))
                 .child(
                     div()
                         .flex()
@@ -231,8 +232,7 @@ impl Restore {
                         .justify_center()
                         .flex_none()
                         .size(px(36.0))
-                        .rounded(px(6.0))
-                        .bg(theme.color(ColorToken::Surface))
+                        .face(Face::new(theme.color(ColorToken::Surface)))
                         .child(
                             Icon::hidden(IconName::Database)
                                 .size(18.0)
@@ -321,7 +321,7 @@ impl Restore {
             Button::new("lc-restore-back")
                 .variant(Variant::Neutral)
                 .size(Size::Lg)
-                .icon(IconName::ArrowLeft)
+                .icon(IconName::Back)
                 .accessibility_label(m::common_back())
                 .theme(theme)
                 .on_click(move |_, _, cx| super::inbox(slot, cx))
@@ -334,7 +334,7 @@ impl Restore {
                         .size(Size::Lg)
                         .block()
                         .label(SharedString::from(next.unwrap_or_default()))
-                        .trailing(IconName::ArrowRight)
+                        .trailing(IconName::Right)
                         .disabled(picked.is_none())
                         .theme(theme)
                         .on_click(move |_, _, cx| {
@@ -347,10 +347,10 @@ impl Restore {
                 )
                 .into_any_element(),
         ]);
-        AuthCard::new("lc-restore-choose", m::lc_restore_choose_title())
-            .eyebrow(m::lc_restore_eyebrow())
+        AuthStep::new("lc-restore-choose", m::lc_restore_choose_title())
+            .width(StepWidth::Plan)
+            .gate(Gate::Half)
             .lede(m::lc_restore_choose_intro())
-            .wide()
             .theme(theme)
             .children(stored_note)
             .child(div().flex().justify_center().child(switch))
@@ -382,6 +382,7 @@ impl Restore {
         let change = {
             let this = this.clone();
             Link::new("lc-restore-change", m::lc_restore_change())
+                .size(13.0)
                 .theme(theme)
                 .on_click(move |_, _, cx| {
                     this.update(cx, |this, cx| {
@@ -407,7 +408,7 @@ impl Restore {
             Button::new("lc-restore-confirm-back")
                 .variant(Variant::Neutral)
                 .size(Size::Lg)
-                .icon(IconName::ArrowLeft)
+                .icon(IconName::Back)
                 .accessibility_label(m::common_back())
                 .disabled(self.busy)
                 .theme(theme)
@@ -426,7 +427,7 @@ impl Restore {
                         .primary()
                         .size(Size::Lg)
                         .block()
-                        .icon(IconName::RotateLeft)
+                        .icon(IconName::Undo)
                         .label(m::lc_restore_pay(&price))
                         .busy(self.busy)
                         .busy_label(m::lc_restore_busy())
@@ -438,8 +439,8 @@ impl Restore {
                 )
                 .into_any_element(),
         ]);
-        AuthCard::new("lc-restore-confirm", m::lc_restore_confirm_title())
-            .eyebrow(m::lc_restore_eyebrow())
+        AuthStep::new("lc-restore-confirm", m::lc_restore_confirm_title())
+            .gate(Gate::Half)
             .theme(theme)
             .child(parts::summary(
                 "plan",
@@ -451,7 +452,7 @@ impl Restore {
             ))
             .child(parts::summary(
                 "checkout",
-                IconName::CreditCard,
+                IconName::Billing,
                 m::lc_restore_checkout_title(),
                 m::lc_restore_checkout_detail(),
                 None,
@@ -503,8 +504,7 @@ fn tile_body(
         )
         .child(
             div()
-                .font_family(FONT_MONO.name)
-                .text_size(px(11.5 * FONT_MONO.size_adjust))
+                .figures(11.5)
                 .text_color(theme.color(ColorToken::FgMuted))
                 .child(Text::new(
                     "per".into(),
@@ -527,8 +527,7 @@ fn tile_body(
                     )
                     .child(
                         div()
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(12.0 * FONT_MONO.size_adjust))
+                            .figures(12.0)
                             .text_color(theme.color(ColorToken::Fg))
                             .child(Text::new(("row-value", i).into(), v.into())),
                     )
@@ -592,8 +591,9 @@ impl Render for Restore {
                 } else {
                     LoadState::loading("lc-restore-loading", m::common_loading())
                 };
-                AuthCard::new("lc-restore-wait", m::lc_restore_choose_title())
-                    .eyebrow(m::lc_restore_eyebrow())
+                AuthStep::new("lc-restore-wait", m::lc_restore_choose_title())
+                    .width(StepWidth::Plan)
+                    .gate(Gate::Half)
                     .theme(theme)
                     .child(state.theme(theme))
                     .into_any_element()

@@ -1,3 +1,4 @@
+mod catch_all;
 mod new;
 mod polling;
 mod records;
@@ -6,6 +7,7 @@ mod wizard;
 
 use std::rc::Rc;
 use std::sync::Arc;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -31,20 +33,22 @@ use thelemail_ui::empty_state::EmptyState;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::overlay::{Align, DropdownMenu, MenuItem, Placement, Toast, Toasts};
-use thelemail_ui::settings::{GROUP_GAP, SettingsCard, UpgradeNudge};
+use thelemail_ui::settings::{CARD_GAP, SettingsCard, UpgradeNudge};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL, RADIUS_SURFACE};
+use thelemail_ui::tokens::ColorToken;
 
+use self::catch_all::CatchAll;
 pub use self::new::{NewDomain, new as new_domain};
 use self::polling::{Polling, Run, clock};
 use self::remove::{RemoveDomain, RemoveEvent};
 pub use self::wizard::{Wizard, new as wizard};
-use super::addresses::{Ctx, mono, text};
+use super::addresses::{Ctx, current, mono, text};
 use super::security::{date_style, millis};
 use crate::bridge::{Hub, HubEvent};
 use crate::router::SettingsSection;
 use crate::services::Services;
+use crate::settings::page::lede;
 
 pub(crate) fn load(cx: &App, account_id: &str) {
     let services = cx.global::<Services>();
@@ -139,11 +143,10 @@ pub(crate) fn warn_line(id: impl Into<SharedString>, line: String, theme: Theme)
         .gap(px(7.0))
         .px(px(12.0))
         .py(px(9.0))
-        .rounded(px(RADIUS_CONTROL))
-        .bg(theme.color(ColorToken::Warning100))
+        .face(Face::new(theme.color(ColorToken::Warning100)))
         .child(
             div().flex_none().pt(px(2.0)).child(
-                Icon::hidden(IconName::CircleExclamation)
+                Icon::hidden(IconName::Error)
                     .size(13.0)
                     .color(theme.color(ColorToken::Warning700)),
             ),
@@ -168,6 +171,7 @@ fn spawn_load(cx: &App, account_id: &str) -> Run {
 
 pub struct Domains {
     ctx: Ctx,
+    catch_all: Entity<CatchAll>,
     removing: Option<Entity<RemoveDomain>>,
     polling: Option<Polling>,
     _clock: Task<()>,
@@ -182,8 +186,10 @@ impl Domains {
     fn new(ctx: Ctx, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let subscriptions = vec![watch(ctx.account_id.clone(), window, cx)];
         load(cx, &ctx.account_id);
+        let catch_all = cx.new(|cx| CatchAll::new(ctx.account_id.clone(), window, cx));
         Self {
             ctx,
+            catch_all,
             removing: None,
             polling: None,
             _clock: clock(cx),
@@ -286,21 +292,10 @@ impl Domains {
                         .rounded_full()
                         .bg(theme.color(pip)),
                 )
-                .child(
-                    text(
-                        11.5,
-                        if done {
-                            ColorToken::FgMuted
-                        } else {
-                            ColorToken::FgFaint
-                        },
-                        theme,
-                    )
-                    .child(Text::new(
-                        ElementId::Name(format!("stage-{i}").into()),
-                        step.label().into(),
-                    )),
-                )
+                .child(text(11.5, ColorToken::FgMuted, theme).child(Text::new(
+                    ElementId::Name(format!("stage-{i}").into()),
+                    step.label().into(),
+                )))
         });
         div()
             .flex()
@@ -338,7 +333,7 @@ impl Domains {
             } else {
                 m::settings_domains_continue_setup()
             })
-            .when(!live, |b| b.trailing(IconName::ArrowRight))
+            .when(!live, |b| b.trailing(IconName::Right))
             .theme(theme)
             .on_click(move |_, _, cx| open(SettingsSection::Domain(id.clone()), cx));
         let menu = manage.then(|| {
@@ -351,7 +346,7 @@ impl Domains {
                 .theme(theme)
                 .entries(vec![
                     MenuItem::new(m::settings_domains_remove())
-                        .icon(IconName::TrashCan)
+                        .icon(IconName::Trash)
                         .danger()
                         .on_select(move |window, cx| {
                             let target = target.clone();
@@ -365,7 +360,7 @@ impl Domains {
                         .track_focus(&focus)
                         .variant(Variant::Ghost)
                         .size(Size::IconSm)
-                        .icon(IconName::EllipsisVertical)
+                        .icon(IconName::MoreVertical)
                         .accessibility_label(m::settings_domains_actions_aria())
                         .expanded(open)
                         .theme(theme)
@@ -379,18 +374,18 @@ impl Domains {
             .gap(px(12.0))
             .px(px(16.0))
             .py(px(15.0))
-            .border_1()
-            .rounded(px(RADIUS_SURFACE))
-            .border_color(theme.color(if live {
-                ColorToken::Border
-            } else {
-                ColorToken::BorderStrong
-            }))
-            .bg(theme.color(if live {
-                ColorToken::BgRaised
-            } else {
-                ColorToken::Surface
-            }))
+            .face(
+                Face::new(theme.color(if live {
+                    ColorToken::BgRaised
+                } else {
+                    ColorToken::Surface
+                }))
+                .edge(theme.color(if live {
+                    ColorToken::Border
+                } else {
+                    ColorToken::BorderStrong
+                })),
+            )
             .child(
                 div()
                     .flex()
@@ -426,7 +421,7 @@ impl Domains {
                     .items_center()
                     .gap(px(12.0))
                     .child(
-                        text(11.5, ColorToken::FgFaint, theme)
+                        text(11.5, ColorToken::FgMuted, theme)
                             .flex_1()
                             .child(Text::new(
                                 "meta".into(),
@@ -459,20 +454,13 @@ impl Domains {
             .into_any_element(),
             true => Button::new("domains-add")
                 .primary()
-                .icon(IconName::Plus)
+                .icon(IconName::Add)
                 .label(m::settings_domains_add())
                 .theme(theme)
                 .on_click(move |_, _, cx| open(SettingsSection::NewDomain, cx))
                 .into_any_element(),
         };
-        Some(
-            div()
-                .flex()
-                .px(px(18.0))
-                .py(px(14.0))
-                .child(element)
-                .into_any_element(),
-        )
+        Some(div().flex().py(px(14.0)).child(element).into_any_element())
     }
 }
 
@@ -490,7 +478,7 @@ impl Render for Domains {
         let body = match (&list, list.data()) {
             (_, Some(data)) if data.domains.is_empty() => {
                 EmptyState::new("domains-empty", m::settings_domains_empty())
-                    .icon(IconName::Globe)
+                    .icon(IconName::Domain)
                     .compact()
                     .theme(theme)
                     .into_any_element()
@@ -505,7 +493,6 @@ impl Render for Domains {
                     .flex()
                     .flex_col()
                     .gap(px(10.0))
-                    .px(px(18.0))
                     .py(px(16.0))
                     .children(rows)
                     .into_any_element()
@@ -524,14 +511,12 @@ impl Render for Domains {
         };
         let stale = list.data().is_some() && list.error().is_some();
         let footer = self.footer(theme, cx);
+        let owner = current(cx, &self.ctx.account_id).is_some_and(|view| view.owner);
         div()
             .flex()
             .flex_col()
-            .gap(px(GROUP_GAP * 0.5))
-            .child(text(13.5, ColorToken::FgMuted, theme).child(Text::new(
-                "domains-desc".into(),
-                m::settings_domains_desc().into(),
-            )))
+            .gap(px(CARD_GAP))
+            .child(lede(m::settings_domains_desc(), theme))
             .child(
                 SettingsCard::new("domains-card")
                     .title(m::settings_domains_title())
@@ -539,13 +524,14 @@ impl Render for Domains {
                     .child(body)
                     .children(footer)
                     .when(stale, |card| {
-                        card.child(div().px(px(18.0)).py(px(12.0)).child(warn_line(
+                        card.child(div().py(px(12.0)).child(warn_line(
                             "domains-stale",
                             m::settings_domains_load_failed().to_owned(),
                             theme,
                         )))
                     }),
             )
+            .when(owner, |el| el.child(self.catch_all.clone()))
             .children(self.removing.clone())
             .into_any_element()
     }

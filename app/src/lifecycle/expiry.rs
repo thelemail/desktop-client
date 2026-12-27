@@ -7,12 +7,14 @@ use thelemail_core::api::lifecycle as api;
 use thelemail_core::guard::Stage;
 use thelemail_core::lifecycle::{Context as Ladder, timeline_fill, timeline_here};
 use thelemail_i18n::{DateStyle, Rich, m};
-use thelemail_ui::auth::AuthCard;
+use thelemail_ui::auth::{AuthStep, Gate, StepWidth};
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Status, Tone};
 use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_MD, RADIUS_PILL};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body, listing};
@@ -117,7 +119,7 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
     let track = div()
         .relative()
         .h(px(6.0))
-        .rounded(px(RADIUS_PILL))
+        .rounded_full()
         .bg(theme.color(ColorToken::Border))
         .child(
             div()
@@ -126,7 +128,7 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
                 .left_0()
                 .h_full()
                 .w(relative(fill / 100.0))
-                .rounded(px(RADIUS_PILL))
+                .rounded_full()
                 .bg(theme.color(ColorToken::Pine600)),
         );
     let row =
@@ -157,7 +159,7 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
                             .child(
                                 div()
                                     .size(px(10.0))
-                                    .rounded(px(RADIUS_PILL))
+                                    .rounded_full()
                                     .bg(theme.color(dot))
                                     .when(here == Some(i), |el| {
                                         el.border_2().border_color(theme.color(ColorToken::Pine100))
@@ -165,8 +167,7 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
                             )
                             .child(
                                 div()
-                                    .font_family(FONT_MONO.name)
-                                    .text_size(px(11.5 * FONT_MONO.size_adjust))
+                                    .figures(11.5)
                                     .text_color(theme.color(ColorToken::FgMuted))
                                     .child(Text::new(
                                         ("date", i).into(),
@@ -213,10 +214,7 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
             .gap(px(8.0))
             .px(px(12.0))
             .py(px(10.0))
-            .rounded(px(RADIUS_MD))
-            .border_1()
-            .border_color(theme.color(ColorToken::Border))
-            .bg(theme.color(ColorToken::Surface))
+            .face(Face::new(theme.color(ColorToken::Surface)).edge(theme.color(ColorToken::Border)))
             .child(Icon::hidden(icon).size(15.0).color(theme.color(tint)))
             .child(
                 div()
@@ -263,13 +261,13 @@ pub(super) fn timeline(ctx: &Ladder, style: &DateStyle, theme: Theme) -> AnyElem
                 .gap(px(8.0))
                 .child(phase(
                     "read-only",
-                    IconName::Inbox,
+                    IconName::Tray,
                     m::lc_timeline_phase_read_only(),
                     ColorToken::Success700,
                 ))
                 .child(phase(
                     "inactive",
-                    IconName::Ban,
+                    IconName::Block,
                     m::lc_timeline_phase_inactive(),
                     ColorToken::Warning700,
                 )),
@@ -297,11 +295,11 @@ impl Render for Expiry {
             Some(m::lc_expiry_changed_heading().into()),
             vec![
                 (
-                    IconName::PaperPlane,
+                    IconName::Sent,
                     parts::rich("sending", &m::lc_expiry_changed_sending(), theme),
                 ),
                 (
-                    IconName::Share,
+                    IconName::Forward,
                     body(13.5, ColorToken::FgStrong, theme)
                         .font_weight(FontWeight::SEMIBOLD)
                         .child(Text::new(
@@ -311,7 +309,7 @@ impl Render for Expiry {
                         .into_any_element(),
                 ),
                 (
-                    IconName::Clock,
+                    IconName::Snoozed,
                     parts::rich("scheduled", &m::lc_expiry_changed_scheduled(), theme),
                 ),
             ],
@@ -335,7 +333,7 @@ impl Render for Expiry {
                     .tonal()
                     .size(Size::Lg)
                     .block()
-                    .icon(IconName::CircleArrowDown)
+                    .icon(IconName::GoDown)
                     .label(m::lc_expiry_move_to_free())
                     .disabled(busy)
                     .theme(theme)
@@ -366,12 +364,12 @@ impl Render for Expiry {
                 .on_click(exit(Exit::Inbox))
                 .into_any_element(),
         );
-        let card = AuthCard::new("lc-expiry", m::lc_expiry_title())
-            .eyebrow(m::lc_expiry_eyebrow())
-            .wide()
+        let card = AuthStep::new("lc-expiry", m::lc_expiry_title())
+            .width(StepWidth::Plan)
+            .gate(Gate::Ajar)
             .theme(theme)
             .child(parts::reassure(
-                IconName::ShieldCheck,
+                IconName::Privacy,
                 m::lc_expiry_reassure(ctx.retention_days.max(0) as u64),
                 theme,
             ))

@@ -48,7 +48,7 @@ fn point(
         .gap(px(8.0))
         .child(
             div().flex_none().pt(px(4.0)).child(
-                Icon::hidden(IconName::CircleExclamation)
+                Icon::hidden(IconName::Error)
                     .size(12.0)
                     .color(theme.color(ColorToken::Danger700)),
             ),
@@ -214,7 +214,7 @@ impl Render for RemoveDomain {
         .open(true)
         .danger()
         .wide()
-        .icon(IconName::TrashCan)
+        .icon(IconName::Trash)
         .cancel_label(m::settings_domains_remove_keep())
         .busy(self.busy)
         .disabled(!ready)

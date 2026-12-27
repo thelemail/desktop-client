@@ -8,8 +8,9 @@ use thelemail_core::{CoreEvent, shell};
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::settings::{SettingsCard, SettingsRow};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::ActiveTokens;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use crate::bridge::{Hub, HubEvent};
@@ -161,8 +162,7 @@ impl Render for Notify {
             .when_some(last_error, |row, error| {
                 row.child(
                     div()
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(12.0 * FONT_MONO.size_adjust))
+                        .code(12.0)
                         .line_height(relative(1.45))
                         .text_color(theme.color(ColorToken::FgMuted))
                         .child(Text::new("notify-error".into(), SharedString::from(error))),

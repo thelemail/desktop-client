@@ -1,10 +1,9 @@
 use crate::zoom::px;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use gpui_kit::base::Scrollbar;
 use gpui_kit::base::input::{Copy, Cut, Paste, Redo, SelectAll, Undo};
 use gpui_kit::base::text::TextViewStyle;
 use gpui_kit::base::text::editor_host::{
@@ -12,10 +11,10 @@ use gpui_kit::base::text::editor_host::{
 };
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, Bounds, ClipboardItem, Context, EventEmitter, FocusHandle, Focusable, Global, Hsla,
-    ImageSource, InteractiveElement as _, IntoElement, ListAlignment, ListSizingBehavior,
-    ListState, ParentElement as _, Pixels, Point, Render, Role, SharedString,
-    StatefulInteractiveElement as _, Styled as _, Task, Window, div, list, point, rems,
+    AnyElement, App, Bounds, ClipboardItem, Context, Edges, EventEmitter, FocusHandle, Focusable,
+    Global, Hsla, ImageSource, InteractiveElement as _, IntoElement, ParentElement as _, Pixels,
+    Point, Render, Role, ScrollHandle, SharedString, Size, StatefulInteractiveElement as _,
+    Styled as _, Task, Window, div, point, rems,
 };
 use thelemail_editor::clipboard::{nodes_from_html, to_html, to_text};
 use thelemail_editor::{
@@ -26,10 +25,11 @@ use thelemail_i18n::m;
 use super::a11y::TextRuns;
 use super::blocks::{IMAGE_SCHEME, block};
 use super::element::EditorElement;
+use super::flow::{self, Extent, Slot};
+use super::picture;
 use super::spell::{Spell, segments};
 use super::*;
 use crate::overlay::{ContextMenu, MenuEntry, MenuItem};
-use crate::scroll_area::{mode, styles};
 use crate::text::TextTokens as _;
 use crate::theme::{ActiveTokens as _, Theme};
 use crate::tokens::{ColorToken, FONT_SANS};
@@ -38,8 +38,18 @@ const BLINK: Duration = Duration::from_millis(530);
 const TEXT_SIZE: f32 = 14.5;
 const LINE_HEIGHT: f32 = 24.0;
 const PARAGRAPH_GAP: f32 = 12.0;
+const PAD: f32 = 16.0;
 
 pub type ImageResolver = Arc<dyn Fn(&str) -> Option<ImageSource> + Send + Sync>;
+
+#[derive(Clone, Copy)]
+struct TextInputReset(fn());
+
+impl Global for TextInputReset {}
+
+pub fn set_text_input_reset(cx: &mut App, reset: fn()) {
+    cx.set_global(TextInputReset(reset));
+}
 
 pub trait RichClipboard: 'static {
     fn write(&self, html: &str, text: &str) -> bool;
@@ -78,14 +88,75 @@ struct Drag {
     origin: Selection,
 }
 
+struct Row {
+    node: Node,
+    block: BlockNode,
+    height: Pixels,
+    known: bool,
+    steady: bool,
+}
+
+impl Row {
+    fn new(node: &Node) -> Self {
+        Self {
+            node: node.clone(),
+            block: block(node, &mut |_| None),
+            height: px(LINE_HEIGHT),
+            known: false,
+            steady: !has_images(node),
+        }
+    }
+
+    fn extent(&self) -> Extent {
+        Extent {
+            height: self.height,
+            known: self.known && self.steady,
+        }
+    }
+}
+
+fn has_images(node: &Node) -> bool {
+    match node {
+        Node::Para(para) => !para.content.images().is_empty(),
+        Node::Container(container) => container.children.iter().any(has_images),
+    }
+}
+
+pub(super) struct Reveal {
+    pub(super) row: usize,
+    pub(super) shown_in: Option<Size<Pixels>>,
+}
+
+pub(super) struct Item {
+    key: u64,
+    block: BlockNode,
+    flow: FlowPosition,
+    context: RenderContext,
+}
+
+impl Item {
+    pub(super) fn render(&self, window: &mut Window, cx: &mut App) -> AnyElement {
+        self.block.render_with_id(
+            ("rich-block", self.key),
+            self.flow,
+            &self.context,
+            window,
+            cx,
+        )
+    }
+}
+
 pub struct RichEditor {
     pub(super) editor: Editor,
     pub(super) focus: FocusHandle,
-    pub(super) list: ListState,
-    top: Vec<Node>,
-    blocks: Vec<BlockNode>,
+    rows: Vec<Row>,
+    scroll: Option<ScrollHandle>,
+    top: Pixels,
+    measured_at: (Pixels, f32),
     pub(super) geometry: HashMap<u64, LeafGeometry>,
     pub(super) viewport: Bounds<Pixels>,
+    content_right: Pixels,
+    shown_in: Option<Size<Pixels>>,
     pub(super) affinity: CaretAffinity,
     pub(super) caret_visible: bool,
     pub(super) reveal: bool,
@@ -93,13 +164,13 @@ pub struct RichEditor {
     drag: Option<Drag>,
     blink: Option<Task<()>>,
     image_source: Option<ImageResolver>,
+    pub(super) system_composing: bool,
     label: SharedString,
     placeholder: SharedString,
     context: Option<RenderContext>,
     seen_doc: u64,
     accepts_attachments: bool,
     pub(super) read_only: bool,
-    grow: Option<(Pixels, Pixels)>,
     intercept_paste: bool,
     pub(super) frame_work: Duration,
     pub(super) spell: Spell,
@@ -124,17 +195,18 @@ fn same(a: &Node, b: &Node) -> bool {
 impl RichEditor {
     pub fn new(doc: Doc, cx: &mut Context<Self>) -> Self {
         let editor = Editor::new(doc);
-        let top: Vec<Node> = editor.doc().children().to_vec();
-        let blocks = top.iter().map(block).collect();
-        let list = ListState::new(top.len(), ListAlignment::Top, px(400.));
+        let rows = editor.doc().children().iter().map(Row::new).collect();
         let mut this = Self {
             editor,
             focus: cx.focus_handle().tab_stop(true),
-            list,
-            top,
-            blocks,
+            rows,
+            scroll: None,
+            top: Pixels::ZERO,
+            measured_at: (Pixels::ZERO, 0.),
             geometry: HashMap::new(),
             viewport: Bounds::default(),
+            content_right: Pixels::ZERO,
+            shown_in: None,
             affinity: CaretAffinity::Downstream,
             caret_visible: true,
             reveal: false,
@@ -142,13 +214,13 @@ impl RichEditor {
             drag: None,
             blink: None,
             image_source: None,
+            system_composing: false,
             label: SharedString::default(),
             placeholder: SharedString::default(),
             context: None,
             seen_doc: 0,
             accepts_attachments: false,
             read_only: false,
-            grow: None,
             intercept_paste: false,
             frame_work: Duration::ZERO,
             spell: Spell::default(),
@@ -199,12 +271,6 @@ impl RichEditor {
         self.read_only = read_only;
     }
 
-    pub fn set_auto_height(&mut self, range: Option<(Pixels, Pixels)>) -> bool {
-        let changed = self.grow != range;
-        self.grow = range;
-        changed
-    }
-
     pub fn set_intercept_paste(&mut self, intercept: bool) {
         self.intercept_paste = intercept;
     }
@@ -222,56 +288,172 @@ impl RichEditor {
 
     pub fn set_image_source(&mut self, resolver: ImageResolver) {
         self.image_source = Some(resolver);
-        self.blocks = self.top.iter().map(block).collect();
+        self.rows = self.rows.iter().map(|row| Row::new(&row.node)).collect();
     }
 
     pub fn focus(&self, window: &mut Window, cx: &mut App) {
         window.focus(&self.focus, cx);
     }
 
-    pub fn caret_bounds(&self) -> Option<Bounds<Pixels>> {
-        self.caret_rect()
-    }
-
     fn sync(&mut self) {
         let next = self.editor.doc().children();
-        if next.len() == self.top.len() && next.iter().zip(&self.top).all(|(a, b)| same(a, b)) {
+        let kept = |(a, b): (&Node, &Row)| same(a, &b.node);
+        if next.len() == self.rows.len() && next.iter().zip(&self.rows).all(kept) {
             return;
         }
         let prefix = next
             .iter()
-            .zip(&self.top)
-            .take_while(|(a, b)| same(a, b))
+            .zip(&self.rows)
+            .take_while(|(a, b)| same(a, &b.node))
             .count();
-        let max_suffix = next.len().min(self.top.len()) - prefix;
+        let max_suffix = next.len().min(self.rows.len()) - prefix;
         let suffix = next
             .iter()
             .rev()
-            .zip(self.top.iter().rev())
+            .zip(self.rows.iter().rev())
             .take(max_suffix)
-            .take_while(|(a, b)| same(a, b))
+            .take_while(|(a, b)| same(a, &b.node))
             .count();
-        let old = prefix..self.top.len() - suffix;
+        let old = prefix..self.rows.len() - suffix;
         let new = prefix..next.len() - suffix;
-        let fresh: Vec<BlockNode> = next[new.clone()].iter().map(block).collect();
-        self.blocks.splice(old.clone(), fresh);
-        self.list.splice(old, new.len());
-        self.top = next.to_vec();
+        let mut fresh: Vec<Row> = next[new.clone()].iter().map(Row::new).collect();
+        for (row, was) in fresh.iter_mut().zip(&self.rows[old.clone()]) {
+            row.height = was.height;
+        }
+        self.rows.splice(old, fresh);
+        for ix in [new.start.checked_sub(1), Some(new.end)]
+            .into_iter()
+            .flatten()
+        {
+            if let Some(row) = self.rows.get_mut(ix) {
+                row.known = false;
+            }
+        }
     }
 
-    fn item(&self, ix: usize) -> Option<(u64, BlockNode, FlowPosition, RenderContext)> {
-        let node = self.blocks.get(ix)?;
-        let is_last = ix + 1 == self.blocks.len();
-        let flow = match ix.checked_sub(1).and_then(|prev| self.blocks.get(prev)) {
-            Some(prev) => FlowPosition::at(&[prev, node], 1, is_last),
-            None => FlowPosition::at(&[node], 0, is_last),
+    fn end_stray_composition(&mut self, window: &Window, cx: &mut App) {
+        if self.editor.is_composing() && !self.focus.is_focused(window) {
+            self.editor.unmark();
+        }
+        if self.system_composing && !self.editor.is_composing() {
+            self.system_composing = false;
+            if let Some(reset) = cx.try_global::<TextInputReset>().copied() {
+                cx.defer(move |_| (reset.0)());
+            }
+        }
+    }
+
+    fn loading_size(&self, key: &str, window: &mut Window, cx: &mut App) -> Option<Size<Pixels>> {
+        let ImageSource::Image(image) = self.image_source.as_ref()?(key)? else {
+            return None;
         };
-        Some((
-            self.top.get(ix).map_or(0, Node::key),
-            node.clone(),
+        let room = self.measured_at.0 - px(PAD) * 2.;
+        if room <= Pixels::ZERO || image.clone().get_render_image(window, cx).is_some() {
+            return None;
+        }
+        Some(picture::fitted(picture::natural(&image.bytes)?, room))
+    }
+
+    pub(super) fn item(&self, ix: usize, window: &mut Window, cx: &mut App) -> Option<Item> {
+        let row = self.rows.get(ix)?;
+        let is_last = ix + 1 == self.rows.len();
+        let flow = match ix.checked_sub(1).and_then(|prev| self.rows.get(prev)) {
+            Some(prev) => FlowPosition::at(&[&prev.block, &row.block], 1, is_last),
+            None => FlowPosition::at(&[&row.block], 0, is_last),
+        };
+        Some(Item {
+            key: row.node.key(),
+            block: if row.steady {
+                row.block.clone()
+            } else {
+                block(&row.node, &mut |key| self.loading_size(key, window, cx))
+            },
             flow,
-            self.context.clone()?,
-        ))
+            context: self.context.clone()?,
+        })
+    }
+
+    pub(super) fn begin_frame(
+        &mut self,
+        scroll: Option<ScrollHandle>,
+        focused: bool,
+    ) -> (Vec<Slot>, Option<Reveal>) {
+        self.scroll = scroll;
+        let factor = crate::zoom::factor();
+        if self.measured_at.1 != factor {
+            self.measured_at.1 = factor;
+            self.forget_heights();
+        }
+        let head = self.editor.selection().head;
+        let caret = self
+            .editor
+            .outline()
+            .by_key(head.key)
+            .and_then(|leaf| leaf.path.first().copied());
+        let reveal = std::mem::take(&mut self.reveal) && focused;
+        let target = caret.filter(|_| focused).map(|row| Reveal {
+            row,
+            shown_in: match reveal {
+                true => None,
+                false => self.shown_in,
+            },
+        });
+        let target = target.filter(|target| reveal || target.shown_in.is_some());
+        let extents: Vec<Extent> = self.rows.iter().map(Row::extent).collect();
+        let Some(view) = self
+            .scroll
+            .as_ref()
+            .map(|handle| (handle.offset().y, handle.bounds().size.height))
+            .filter(|(_, height)| *height > Pixels::ZERO)
+        else {
+            return ((0..self.rows.len()).map(Slot::Row).collect(), target);
+        };
+        let (offset, height) = view;
+        let mut near = vec![flow::window(&extents, -offset - self.top, self.top, height)];
+        if reveal && let Some(ix) = caret {
+            let top = flow::top_of(&extents, ix);
+            let bottom = top + extents.get(ix).map_or(Pixels::ZERO, |row| row.height);
+            near.push(top - height * 2.0..bottom + height * 2.0);
+        }
+        (flow::slots(&extents, caret, &near), target)
+    }
+
+    pub(super) fn end_frame(
+        &mut self,
+        geometry: HashMap<u64, LeafGeometry>,
+        bounds: Bounds<Pixels>,
+        padding: Edges<Pixels>,
+        heights: &[(usize, Pixels)],
+    ) -> bool {
+        self.geometry = geometry;
+        self.viewport = bounds;
+        self.content_right = bounds.right() - padding.right;
+        self.top = self.scroll.as_ref().map_or(Pixels::ZERO, |handle| {
+            bounds.top() + padding.top - handle.bounds().top() - handle.offset().y
+        });
+        let view = self.scroll.as_ref().map(ScrollHandle::bounds);
+        self.shown_in = view.zip(self.caret_rect()).and_then(|(view, caret)| {
+            flow::within(view.top()..view.bottom(), caret.top()..caret.bottom())
+                .then_some(view.size)
+        });
+        let settled = self.measured_at.0 == bounds.size.width || heights.len() == self.rows.len();
+        if self.measured_at.0 != bounds.size.width {
+            self.measured_at.0 = bounds.size.width;
+            self.forget_heights();
+        }
+        for (ix, height) in heights {
+            if let Some(row) = self.rows.get_mut(*ix) {
+                row.height = *height;
+                row.known = true;
+            }
+        }
+        settled
+    }
+
+    fn forget_heights(&mut self) {
+        for row in &mut self.rows {
+            row.known = false;
+        }
     }
 
     fn context(&self, theme: &Theme) -> RenderContext {
@@ -304,6 +486,7 @@ impl RichEditor {
     pub(super) fn decorations(
         &self,
         theme: &Theme,
+        shown: &HashSet<usize>,
     ) -> HashMap<u64, Vec<(std::ops::Range<usize>, Hsla)>> {
         let mut out: HashMap<u64, Vec<(std::ops::Range<usize>, Hsla)>> = HashMap::new();
         let (a, b) = self.editor.ordered();
@@ -317,7 +500,7 @@ impl RichEditor {
         let color = theme.color(ColorToken::Selection);
         for index in ia..=ib {
             let leaf = outline.leaf(index);
-            if !self.geometry.contains_key(&leaf.key()) && index != ia && index != ib {
+            if !leaf.path.first().is_some_and(|row| shown.contains(row)) {
                 continue;
             }
             let from = if index == ia { a.offset } else { 0 };
@@ -328,8 +511,14 @@ impl RichEditor {
     }
 
     pub(super) fn caret_rect(&self) -> Option<Bounds<Pixels>> {
+        let mut caret = self.caret_in(&self.geometry)?;
+        caret.origin.x = caret.origin.x.min(self.content_right);
+        Some(caret)
+    }
+
+    pub(super) fn caret_in(&self, geometry: &HashMap<u64, LeafGeometry>) -> Option<Bounds<Pixels>> {
         let head = self.editor.selection().head;
-        let geometry = self.geometry.get(&head.key)?;
+        let geometry = geometry.get(&head.key)?;
         let origin = geometry.position_for_caret(Caret {
             index: head.offset,
             affinity: self.affinity,
@@ -753,10 +942,18 @@ impl RichEditor {
         let Some(drag) = self.drag else {
             return;
         };
-        if position.y < self.viewport.top() {
-            self.list.scroll_by(position.y - self.viewport.top());
-        } else if position.y > self.viewport.bottom() {
-            self.list.scroll_by(position.y - self.viewport.bottom());
+        if let Some(scroll) = &self.scroll {
+            let view = scroll.bounds();
+            let past = if position.y < view.top() {
+                position.y - view.top()
+            } else {
+                (position.y - view.bottom()).max(Pixels::ZERO)
+            };
+            if past != Pixels::ZERO {
+                let offset = scroll.offset();
+                let y = (offset.y - past).clamp(-scroll.max_offset().y, Pixels::ZERO);
+                scroll.set_offset(point(offset.x, y));
+            }
         }
         let Some((target, affinity)) = self.hit(position) else {
             return;
@@ -790,35 +987,6 @@ impl RichEditor {
 
     pub(super) fn dragging(&self) -> bool {
         self.drag.is_some()
-    }
-
-    pub(super) fn reveal_caret(&mut self, window: &mut Window) {
-        if !self.reveal {
-            return;
-        }
-        self.reveal = false;
-        let head = self.editor.selection().head;
-        match self.caret_rect() {
-            Some(caret) => {
-                let viewport = self.list.viewport_bounds();
-                let margin = px(LINE_HEIGHT / 2.);
-                if caret.top() < viewport.top() + margin {
-                    self.list.scroll_by(caret.top() - viewport.top() - margin);
-                    window.refresh();
-                } else if caret.bottom() > viewport.bottom() - margin {
-                    self.list
-                        .scroll_by(caret.bottom() - viewport.bottom() + margin);
-                    window.refresh();
-                }
-            }
-            None => {
-                if let Some(leaf) = self.editor.outline().by_key(head.key) {
-                    self.list.scroll_to_reveal_item(leaf.path[0]);
-                    self.reveal = true;
-                    window.refresh();
-                }
-            }
-        }
     }
 
     fn copy_selection(&self, cx: &mut App) -> bool {
@@ -1049,23 +1217,9 @@ fn blank_image() -> ImageSource {
 impl Render for RichEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.sync();
+        self.end_stray_composition(window, cx);
         let theme = *cx.tokens();
         self.context = Some(self.context(&theme));
-        let entity = cx.entity();
-        let items = list(self.list.clone(), move |ix, window, cx| {
-            let Some((key, node, flow, context)) = entity.read(cx).item(ix) else {
-                return div().into_any_element();
-            };
-            node.render_with_id(("rich-block", key), flow, &context, window, cx)
-        });
-        let grow = self.grow;
-        let items = match grow {
-            Some((_, max)) => items
-                .with_sizing_behavior(ListSizingBehavior::Infer)
-                .w_full()
-                .max_h(max - px(32.)),
-            None => items.size_full(),
-        };
         let runs = window
             .is_a11y_active()
             .then(|| TextRuns::capture(self.editor.outline(), self.editor.selection()))
@@ -1073,10 +1227,6 @@ impl Render for RichEditor {
         let value = window
             .is_a11y_active()
             .then(|| self.editor.outline().text16(0..self.editor.len16()));
-        let bar = Scrollbar::new(&self.list)
-            .id("rich-editor-bar")
-            .mode(mode())
-            .styles(move |_| styles(&theme));
         let read_only = self.read_only;
         let root = div()
             .id("rich-editor")
@@ -1092,10 +1242,11 @@ impl Render for RichEditor {
                 el.a11y_synthetic_children(move |b| runs.push(b))
             })
             .relative()
-            .map(|el| match grow {
-                Some((min, max)) => el.w_full().min_h(min).max_h(max),
-                None => el.size_full().min_h_0(),
-            })
+            .w_full()
+            .flex()
+            .flex_col()
+            .flex_grow(1.0)
+            .flex_shrink_0()
             .family(&FONT_SANS)
             .text_size(px(TEXT_SIZE * FONT_SANS.size_adjust))
             .line_height(px(LINE_HEIGHT))
@@ -1115,42 +1266,26 @@ impl Render for RichEditor {
             self.actions(root, cx)
         };
         let body = root
-            .child(
-                div()
-                    .map(|el| {
-                        if grow.is_some() {
-                            el.w_full()
-                        } else {
-                            el.size_full()
-                        }
-                    })
-                    .px(px(17.))
-                    .py(px(16.))
-                    .child(
-                        EditorElement::new(cx.entity(), items.into_any_element())
-                            .grow(grow.is_some()),
-                    ),
-            )
+            .child(EditorElement::new(cx.entity(), Edges::all(px(PAD))))
             .when_some(placeholder, |el, text| {
                 el.child(
                     div()
                         .absolute()
-                        .top(px(16.))
-                        .left(px(17.))
-                        .right(px(17.))
+                        .top(px(PAD))
+                        .left(px(PAD))
+                        .right(px(PAD))
                         .text_color(theme.color(ColorToken::FgMuted))
                         .whitespace_nowrap()
                         .overflow_hidden()
                         .text_ellipsis()
                         .child(text),
                 )
-            })
-            .child(div().absolute().inset_0().child(bar));
+            });
         if read_only {
             return body.into_any_element();
         }
         ContextMenu::new(menu_id, body)
-            .when(grow.is_none(), ContextMenu::fill)
+            .fill()
             .theme(theme)
             .entries(entries)
             .key_point(key_point)

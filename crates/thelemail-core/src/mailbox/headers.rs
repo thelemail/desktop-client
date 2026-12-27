@@ -58,7 +58,7 @@ pub async fn original_headers(
     let mime = match mirrored.and_then(|m| m.mime) {
         Some(mime) => mime,
         None => {
-            let bytes = reader_body(core, account_id, message_id, in_mirror)
+            let bytes = reader_body(core, account_id, message_id, in_mirror, || {})
                 .await
                 .map_err(|fault| match fault {
                     ReaderFault::Decrypt(code) if code == "locked" => HeadersError::Locked,

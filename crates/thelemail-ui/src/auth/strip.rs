@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -7,12 +8,12 @@ use gpui_kit::{
     SharedString, Styled, Window, div, relative,
 };
 
-use super::card::CARD_WIDTH;
 use crate::feedback::Link;
 use crate::icons::{Icon, IconName};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_PANEL};
+use crate::tokens::{ColorToken, FONT_SANS};
 
+const WIDTH: f32 = 420.0;
 const GAP: f32 = 10.0;
 const PAD_Y: f32 = 9.0;
 const PAD_LEFT: f32 = 10.0;
@@ -73,7 +74,7 @@ impl RenderOnce for SignedInStrip {
         let on_click = self.on_click;
         let link_id = ElementId::NamedChild(self.id.clone().into(), "go".into());
         div()
-            .w(px(CARD_WIDTH))
+            .w(px(WIDTH))
             .max_w_full()
             .flex()
             .items_center()
@@ -82,10 +83,7 @@ impl RenderOnce for SignedInStrip {
             .pb(px(PAD_Y))
             .pl(px(PAD_LEFT))
             .pr(px(PAD_RIGHT))
-            .bg(theme.color(ColorToken::Surface))
-            .border_1()
-            .border_color(theme.color(ColorToken::Border))
-            .rounded(px(RADIUS_PANEL))
+            .face(Face::new(theme.color(ColorToken::Surface)).edge(theme.color(ColorToken::Border)))
             .font_family(FONT_SANS.name)
             .text_size(px(FONT * FONT_SANS.size_adjust))
             .line_height(relative(1.3))
@@ -114,7 +112,7 @@ impl RenderOnce for SignedInStrip {
                         },
                     ))
                     .child(
-                        Icon::hidden(IconName::ArrowRight)
+                        Icon::hidden(IconName::Right)
                             .size(ARROW)
                             .color(theme.color(ColorToken::Link)),
                     ),

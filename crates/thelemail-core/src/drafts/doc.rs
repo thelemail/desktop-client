@@ -155,6 +155,23 @@ pub fn may_close(f: DraftSaveFacts) -> bool {
     !f.saving && !f.failed && !f.dirty
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Closing {
+    Close,
+    Stay,
+    Ask,
+}
+
+pub fn closing(f: DraftSaveFacts, kept: bool) -> Closing {
+    if may_close(f) || (!f.saving && f.failed && (kept || !f.dirty)) {
+        Closing::Close
+    } else if f.failed && !f.saving {
+        Closing::Ask
+    } else {
+        Closing::Stay
+    }
+}
+
 #[derive(Serialize)]
 struct ReplyFlag<'a> {
     source: &'a str,

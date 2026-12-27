@@ -7,13 +7,14 @@ use gpui_kit::{
 use thelemail_core::api::lifecycle as api;
 use thelemail_core::guard::Stage;
 use thelemail_i18n::m;
-use thelemail_ui::auth::AuthCard;
+use thelemail_ui::auth::{AuthStep, Gate};
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::field::TextField;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Toast, Toasts};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_PILL};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, body, listing};
@@ -116,7 +117,7 @@ impl Suspended {
                 .items_start()
                 .gap(px(8.0))
                 .child(
-                    Icon::hidden(IconName::CircleCheck)
+                    Icon::hidden(IconName::Selected)
                         .size(15.0)
                         .color(theme.color(ColorToken::Success700)),
                 )
@@ -185,10 +186,9 @@ impl Render for Suspended {
                 .items_center()
                 .justify_center()
                 .size(px(60.0))
-                .rounded(px(RADIUS_PILL))
-                .bg(theme.color(ColorToken::Danger100))
+                .face(Face::new(theme.color(ColorToken::Danger100)))
                 .child(
-                    Icon::hidden(IconName::Lock)
+                    Icon::hidden(IconName::Secure)
                         .size(24.0)
                         .color(theme.color(ColorToken::Danger700)),
                 ),
@@ -198,7 +198,7 @@ impl Render for Suspended {
             None,
             vec![
                 (
-                    IconName::ArrowTurnLeftUp,
+                    IconName::TurnUp,
                     parts::rich(
                         "returning",
                         &m::lc_suspended_returning(super::medium(ctx.dates.suspend, &style)),
@@ -206,7 +206,7 @@ impl Render for Suspended {
                     ),
                 ),
                 (
-                    IconName::TriangleExclamation,
+                    IconName::Warning,
                     Text::new(
                         "sign-in-errors".into(),
                         m::lc_suspended_sign_in_errors().into(),
@@ -230,7 +230,7 @@ impl Render for Suspended {
                 .primary()
                 .size(Size::Lg)
                 .block()
-                .icon(IconName::RotateLeft)
+                .icon(IconName::Undo)
                 .label(m::lc_suspended_restore())
                 .theme(theme)
                 .on_click(move |_, _, cx| super::go(slot, LifecyclePage::Restore, cx))
@@ -244,7 +244,7 @@ impl Render for Suspended {
             .into_any_element(),
             button(
                 "lc-suspended-email",
-                IconName::Key,
+                IconName::Passkey,
                 m::lc_suspended_add_email(),
             )
             .expanded(self.open)
@@ -258,7 +258,7 @@ impl Render for Suspended {
             .into_any_element(),
             button(
                 "lc-suspended-support",
-                IconName::LifeRing,
+                IconName::Support,
                 m::lc_suspended_contact_support(),
             )
             .on_click(|_, window, cx| {
@@ -266,7 +266,8 @@ impl Render for Suspended {
             })
             .into_any_element(),
         ]);
-        let card = AuthCard::new("lc-suspended", m::lc_suspended_title())
+        let card = AuthStep::new("lc-suspended", m::lc_suspended_title())
+            .gate(Gate::Closed)
             .lede_content(parts::rich(
                 "lede",
                 &m::lc_suspended_lede(super::full(ctx.dates.remove, &style)),

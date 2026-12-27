@@ -1,5 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
+use thelemail_ui::feedback::Link;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
@@ -18,7 +20,7 @@ use thelemail_core::collections::tree::{
 };
 use thelemail_core::{CoreEvent, account, collections};
 use thelemail_i18n::m;
-use thelemail_ui::a11y::{A11yStateExt as _, FocusRingExt as _, keyed_focus};
+use thelemail_ui::a11y::{A11yStateExt as _, KeyRingExt as _, keyed_focus};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::field::{FieldSize, SearchField};
 use thelemail_ui::icons::{Icon, IconName};
@@ -31,7 +33,7 @@ use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::skeleton::Skeleton;
 use thelemail_ui::state::{INDICATOR_MIN, Resource};
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_XS};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
 use thelemail_ui::tree_row::{Leading, TreeRow};
 
 mod actions;
@@ -752,7 +754,7 @@ impl CollectionsPane {
                     Button::new(SharedString::from(format!("{key}-more-btn")))
                         .ghost()
                         .size(Size::IconXs)
-                        .icon(IconName::Ellipsis)
+                        .icon(IconName::More)
                         .tab_index(-1)
                         .expanded(open)
                         .accessibility_label(m::mail_sidebar_actions(&path))
@@ -933,7 +935,7 @@ impl CollectionsPane {
             .child(
                 div()
                     .id(head)
-                    .focus_ring(&focus, RADIUS_XS, window, cx)
+                    .key_ring(&focus.clone().tab_index(0), RADIUS_CONTROL, &theme)
                     .flex_1()
                     .min_w_0()
                     .flex()
@@ -942,10 +944,8 @@ impl CollectionsPane {
                     .px(px(5.0))
                     .py(px(3.0))
                     .my(px(-3.0))
-                    .rounded(px(RADIUS_XS))
                     .cursor_pointer()
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(10.0 * FONT_MONO.size_adjust))
+                    .figures(10.0)
                     .font_weight(FontWeight(500.0))
                     .text_color(theme.color(ColorToken::FgMuted))
                     .hover(|s| s.text_color(theme.color(ColorToken::FgMuted)))
@@ -954,7 +954,7 @@ impl CollectionsPane {
                     .aria_expanded(open)
                     .on_click(cx.listener(move |this, _, _, cx| this.toggle_section(sec, cx)))
                     .child(
-                        Icon::hidden(IconName::ChevronRight)
+                        Icon::hidden(IconName::Next)
                             .size(12.0)
                             .color(ColorToken::FgFaint)
                             .pose(Transformation::rotate(radians(
@@ -971,11 +971,9 @@ impl CollectionsPane {
         model: &Model,
         wait: bool,
         theme: Theme,
-        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         if model.load == Load::Failed {
-            let focus = keyed_focus("ctree-retry-focus", window, cx);
             let core = cx.global::<Services>().core().clone();
             let runtime = cx.global::<Services>().runtime().clone();
             let id = self.account_id.clone();
@@ -999,20 +997,13 @@ impl CollectionsPane {
                         m::mail_sidebar_collections_failed().into(),
                     ))
                     .child(
-                        div()
-                            .id("ctree-retry")
-                            .focus_ring(&focus, RADIUS_XS, window, cx)
-                            .cursor_pointer()
-                            .font_weight(FontWeight(600.0))
-                            .text_color(theme.color(ColorToken::Pine700))
-                            .role(Role::Button)
-                            .aria_label(m::common_retry())
+                        Link::new("ctree-retry", m::common_retry())
+                            .theme(theme)
                             .on_click(move |_, _, _| {
                                 let core = core.clone();
                                 let id = id.clone();
                                 runtime.spawn(async move { collections::load(&core, &id).await });
-                            })
-                            .child(m::common_retry()),
+                            }),
                     )
                     .a11y_state(false, false)
                     .live(accesskit::Live::Assertive)
@@ -1080,7 +1071,7 @@ impl Render for CollectionsPane {
             }
             if model.load == Load::Ready {
                 body.push(self.render_tree(sec, &model, touch, window, theme, cx));
-            } else if let Some(pending) = self.render_pending(&model, wait, theme, window, cx) {
+            } else if let Some(pending) = self.render_pending(&model, wait, theme, cx) {
                 body.push(pending);
             }
         }

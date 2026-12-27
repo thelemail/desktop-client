@@ -308,7 +308,6 @@ impl Reader {
                 }
             }
             ComposeEvent::Pane(next) => save_pane(*next, cx),
-            ComposeEvent::Typed => self.follow_caret(window, cx),
             ComposeEvent::Sent { archive, .. } => {
                 let sent = self.reply.take();
                 window.focus(&self.heading, cx);
@@ -443,29 +442,6 @@ impl Reader {
         } else {
             window.request_animation_frame();
         }
-    }
-
-    fn follow_caret(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(compose) = self
-            .reply
-            .as_ref()
-            .filter(|b| !b.expanded)
-            .map(|b| b.compose.clone())
-        else {
-            return;
-        };
-        let reader = cx.entity().downgrade();
-        window.on_next_frame(move |window, cx| {
-            let Some(caret) = compose.read(cx).caret_in_window(window, cx) else {
-                return;
-            };
-            reader
-                .update(cx, |reader, cx| {
-                    reader.glide = None;
-                    reader.scroll_into_view(caret.origin.y, f32::from(caret.size.height), cx);
-                })
-                .ok();
-        });
     }
 
     pub(super) fn workspace(&self, content: AnyElement, theme: Theme) -> AnyElement {

@@ -3,26 +3,30 @@ use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Entity, ExternalPaths, FontWeight,
+    AnyElement, App, AppContext as _, Context, Entity, ExternalPaths, FocusHandle, FontWeight,
     InteractiveElement as _, IntoElement, ParentElement, PathPromptOptions, Render, Role,
     SharedString, StatefulInteractiveElement as _, Styled, Task, Text, Window, div,
 };
+use thelemail_core::account::EXPORT_TOOL_URL;
 use thelemail_core::import::{
     self, Failure, FileStatus, ImportItem, ImportSnapshot, MAX_ATTACHMENTS, MAX_EML_BYTES,
 };
 use thelemail_i18n::m;
+use thelemail_ui::a11y::KeyRingExt as _;
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::drop::drop_overlay;
+use thelemail_ui::face::{Face, FaceHoverExt as _};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::progress::ProgressBar;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::scroll_area::ScrollArea;
-use thelemail_ui::settings::{SettingsCard, SettingsNote};
+use thelemail_ui::settings::{SettingsCard, SettingsNote, SettingsRow};
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_MENU};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
 
 use crate::services::Services;
+use crate::settings::account::open_url;
 use crate::settings::page::page;
 
 const DROP_GROUP: &str = "settings-import-drop";
@@ -33,6 +37,7 @@ pub struct Import {
     account_id: String,
     snapshot: ImportSnapshot,
     unavailable: bool,
+    drop_focus: FocusHandle,
     _watch: Task<()>,
 }
 
@@ -115,6 +120,7 @@ impl Import {
             unavailable: !snapshot.loaded,
             account_id,
             snapshot,
+            drop_focus: cx.focus_handle(),
             _watch: watch,
         }
     }
@@ -194,8 +200,6 @@ impl Import {
         div()
             .id("settings-import-zone")
             .group(DROP_GROUP)
-            .relative()
-            .tab_index(0)
             .role(Role::Button)
             .aria_label(m::settings_import_drop())
             .aria_description(m::settings_import_drop_desc())
@@ -205,17 +209,19 @@ impl Import {
             .gap(px(6.0))
             .px(px(20.0))
             .py(px(26.0))
-            .rounded(px(RADIUS_MENU))
-            .border_1()
-            .border_dashed()
-            .border_color(theme.color(ColorToken::BorderStrong))
-            .bg(theme.color(ColorToken::BgSunken))
+            .face_hover(
+                Face::new(theme.color(ColorToken::BgSunken))
+                    .edge(theme.color(ColorToken::BorderStrong))
+                    .dashed(),
+                theme.color(ColorToken::BgSunken),
+                theme.color(ColorToken::Primary),
+            )
+            .key_ring(
+                &self.drop_focus.clone().tab_index(0),
+                RADIUS_CONTROL,
+                &theme,
+            )
             .cursor_pointer()
-            .hover(|s| s.border_color(theme.color(ColorToken::Primary)))
-            .focus_visible(|s| {
-                s.border_2()
-                    .border_color(theme.color(ColorToken::FocusRing))
-            })
             .on_click(move |_, window, cx| {
                 let _ = click.update(cx, |this, cx| this.pick(window, cx));
             })
@@ -302,11 +308,11 @@ impl Import {
             meta.push(error);
         }
         let (icon, color) = match item.status {
-            FileStatus::Imported => (IconName::CircleCheck, ColorToken::Success700),
+            FileStatus::Imported => (IconName::Selected, ColorToken::Success700),
             FileStatus::Duplicate => (IconName::Copy, ColorToken::FgMuted),
-            FileStatus::Failed => (IconName::CircleExclamation, ColorToken::Danger700),
-            FileStatus::Importing => (IconName::ArrowsRotate, ColorToken::Primary),
-            FileStatus::Queued => (IconName::Clock, ColorToken::FgFaint),
+            FileStatus::Failed => (IconName::Error, ColorToken::Danger700),
+            FileStatus::Importing => (IconName::Sync, ColorToken::Primary),
+            FileStatus::Queued => (IconName::Snoozed, ColorToken::FgFaint),
         };
         div()
             .id(SharedString::from(format!("settings-import-item-{index}")))
@@ -316,7 +322,7 @@ impl Import {
             .py(px(7.0))
             .when(index > 0, |el| {
                 el.border_t_1()
-                    .border_color(theme.color(ColorToken::BorderSoft))
+                    .border_color(theme.color(ColorToken::BorderRow))
             })
             .child(Icon::hidden(icon).size(14.0).color(theme.color(color)))
             .child(
@@ -344,6 +350,28 @@ impl Import {
     }
 }
 
+fn export_card(theme: Theme) -> AnyElement {
+    SettingsCard::new("import-export")
+        .title(m::settings_account_export_title())
+        .theme(theme)
+        .child(
+            SettingsRow::new("import-export-row")
+                .title(m::settings_account_export_row())
+                .description(m::settings_account_export_desc())
+                .control(
+                    Button::new("import-export-button")
+                        .variant(Variant::Neutral)
+                        .size(Size::Sm)
+                        .label(m::settings_account_export_button())
+                        .trailing(IconName::External)
+                        .theme(theme)
+                        .on_click(|_, _, _| open_url(EXPORT_TOOL_URL)),
+                )
+                .theme(theme),
+        )
+        .into_any_element()
+}
+
 impl Render for Import {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.tokens();
@@ -351,15 +379,10 @@ impl Render for Import {
         let mut card = SettingsCard::new("settings-import-card")
             .title(m::settings_import_title())
             .theme(theme);
-        let mut body = div()
-            .flex()
-            .flex_col()
-            .gap(px(14.0))
-            .px(px(16.0))
-            .py(px(14.0));
+        let mut body = div().flex().flex_col().gap(px(14.0)).py(px(14.0));
         if s.locked || self.unavailable {
             body = body.child(
-                SettingsNote::new("settings-import-locked", IconName::Lock)
+                SettingsNote::new("settings-import-locked", IconName::Secure)
                     .warn()
                     .theme(theme)
                     .child(Text::new(
@@ -372,7 +395,7 @@ impl Render for Import {
             let this = cx.weak_entity();
             body =
                 body.child(
-                    SettingsNote::new("settings-import-resumable", IconName::CircleInfo)
+                    SettingsNote::new("settings-import-resumable", IconName::Info)
                         .theme(theme)
                         .child(
                             Spans::new(&m::settings_import_resumable(s.pending() as u64))
@@ -402,7 +425,7 @@ impl Render for Import {
         card = card.child(body);
         page(
             m::settings_import_desc(),
-            vec![card.into_any_element()],
+            vec![card.into_any_element(), export_card(theme)],
             theme,
         )
     }

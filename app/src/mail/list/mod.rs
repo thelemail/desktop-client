@@ -10,6 +10,7 @@ mod selection;
 mod spam;
 
 pub(crate) use row::one_line;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use std::collections::HashMap;
@@ -36,6 +37,7 @@ use thelemail_core::mailbox::{self, MailFolder, MailRow, SearchSpec, StreamSnaps
 use thelemail_core::{Core, CoreEvent};
 use thelemail_i18n::dates::DateStyle;
 use thelemail_i18n::m;
+use thelemail_ui::artwork::Artwork;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::empty_state::EmptyState;
 use thelemail_ui::icons::IconName;
@@ -47,9 +49,8 @@ use thelemail_ui::skeleton::ListSkeleton;
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::state::INDICATOR_MIN;
 use thelemail_ui::strip::{Strip, StripTone};
-use thelemail_ui::text::tabular;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO};
+use thelemail_ui::tokens::ColorToken;
 
 use self::items::{Foot, Input, Item, Layout, Source, arrivals, top_ids};
 use self::keys::Shortcut;
@@ -1099,8 +1100,7 @@ impl MessageList {
             .pb(px(26.0));
         let text = |s: &'static str| {
             div()
-                .font_family(FONT_MONO.name)
-                .text_size(px(11.5 * FONT_MONO.size_adjust))
+                .figures(11.5)
                 .text_color(c(ColorToken::FgMuted))
                 .child(s)
         };
@@ -1127,10 +1127,7 @@ impl MessageList {
         }
         if snap.loading_more {
             return base
-                .child(
-                    Spinner::new("mail-list-more", 13.0, c(ColorToken::Primary))
-                        .ring(c(ColorToken::Pine100)),
-                )
+                .child(Spinner::new("mail-list-more", 13.0, c(ColorToken::Primary)))
                 .child(text(m::mail_list_loading_more()))
                 .into_any_element();
         }
@@ -1223,6 +1220,7 @@ impl MessageList {
             let empty = if filtered {
                 let this = cx.entity().downgrade();
                 EmptyState::new("mail-list-empty", m::mail_list_nothing_matches())
+                    .artwork(Artwork::Search)
                     .description(m::mail_list_filters_none())
                     .action(
                         Button::new("mail-list-clear-filters")
@@ -1240,9 +1238,22 @@ impl MessageList {
                             }),
                     )
             } else {
-                let name = self.title(cx).map(|t| t.to_string()).unwrap_or_default();
-                EmptyState::new("mail-list-empty", m::mail_list_folder_empty(name))
-                    .description(m::mail_list_empty_detail())
+                let (artwork, starred) = match &self.folder {
+                    MailFolder::System(folder) => {
+                        (folders::artwork(*folder), *folder == SystemFolder::Starred)
+                    }
+                    MailFolder::Folder(_) => (Artwork::Folder, false),
+                    MailFolder::Label(_) => (Artwork::Label, false),
+                };
+                if starred {
+                    EmptyState::new("mail-list-empty", m::mail_starred_empty())
+                        .description(m::mail_starred_empty_detail())
+                } else {
+                    let name = self.title(cx).map(|t| t.to_string()).unwrap_or_default();
+                    EmptyState::new("mail-list-empty", m::mail_list_folder_empty(name))
+                        .description(m::mail_list_empty_detail())
+                }
+                .artwork(artwork)
             };
             return div().flex_1().child(empty.theme(theme)).into_any_element();
         }
@@ -1309,7 +1320,7 @@ impl MessageList {
                     Strip::new(
                         "mail-list-new",
                         StripTone::Primary,
-                        IconName::ArrowUp,
+                        IconName::Up,
                         m::mail_list_new_messages(pending as u64),
                     )
                     .theme(theme)
@@ -1331,7 +1342,7 @@ impl MessageList {
                     Strip::new(
                         "mail-list-snoozed",
                         StripTone::Pine,
-                        IconName::AlarmClock,
+                        IconName::Alarm,
                         m::mail_list_snooze_returned(back as u64),
                     )
                     .theme(theme)
@@ -1351,7 +1362,7 @@ impl MessageList {
                 Strip::new(
                     "mail-list-offline",
                     StripTone::Muted,
-                    IconName::WifiSlash,
+                    IconName::WifiOff,
                     m::mail_list_offline(),
                 )
                 .theme(theme)
@@ -1363,7 +1374,7 @@ impl MessageList {
                 Strip::new(
                     "mail-list-refresh-failed",
                     StripTone::Warn,
-                    IconName::TriangleExclamation,
+                    IconName::Warning,
                     m::mail_list_refresh_failed(),
                 )
                 .theme(theme)
@@ -1432,9 +1443,7 @@ fn day_header(label: SharedString, theme: Theme) -> AnyElement {
         .child(
             div()
                 .flex_none()
-                .font_family(FONT_MONO.name)
-                .font_features(tabular())
-                .text_size(px(10.5 * FONT_MONO.size_adjust))
+                .figures(10.5)
                 .font_weight(FontWeight(600.0))
                 .text_color(theme.color(ColorToken::FgMuted))
                 .child(label),
@@ -1443,9 +1452,7 @@ fn day_header(label: SharedString, theme: Theme) -> AnyElement {
             div()
                 .flex_1()
                 .h(px(1.0))
-                .border_t_1()
-                .border_dashed()
-                .border_color(theme.color(ColorToken::BorderStrong)),
+                .bg(theme.color(ColorToken::BorderSoft)),
         )
         .into_any_element()
 }

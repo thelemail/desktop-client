@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use thelemail_ui::artwork::Artwork;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::InputState;
@@ -143,6 +144,8 @@ impl DraftsView {
         let to_empty = row.to.is_empty();
         let initials = if row.unreadable {
             "!".to_owned()
+        } else if row.subject.trim().is_empty() {
+            "D".to_owned()
         } else {
             initials(Some(&row.subject), None)
         };
@@ -154,7 +157,7 @@ impl DraftsView {
         } else {
             (
                 format_row_time(row.epoch_ms, now_ms, style),
-                ColorToken::FgFaint,
+                ColorToken::FgMuted,
             )
         };
         let trash = {
@@ -168,7 +171,7 @@ impl DraftsView {
                 .theme(theme)
                 .locked(crate::lifecycle::grace::readonly_tip(&self.account_id, cx))
                 .content(
-                    Icon::hidden(IconName::TrashCan)
+                    Icon::hidden(IconName::Trash)
                         .size(16.0)
                         .color(theme.color(ColorToken::Danger700)),
                 )
@@ -260,7 +263,7 @@ impl Render for DraftsView {
                     queue::empty(
                         "drafts-empty",
                         searching,
-                        IconName::FileLines,
+                        Artwork::Drafts,
                         m::mail_drafts_empty(),
                         m::mail_drafts_empty_detail(),
                         m::mail_drafts_no_matches(),

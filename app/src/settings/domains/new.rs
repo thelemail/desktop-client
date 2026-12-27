@@ -12,7 +12,7 @@ use thelemail_ui::feedback::{Status, Tone};
 use thelemail_ui::field::{FieldLabel, TextField};
 use thelemail_ui::icons::IconName;
 use thelemail_ui::load_state::LoadState;
-use thelemail_ui::settings::{GROUP_GAP, SettingsCard, SettingsNote, UpgradeNudge};
+use thelemail_ui::settings::{CARD_GAP, SettingsCard, SettingsNote, UpgradeNudge};
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
@@ -114,7 +114,6 @@ impl NewDomain {
             .flex()
             .flex_col()
             .gap(px(14.0))
-            .px(px(18.0))
             .py(px(18.0))
             .child(
                 div()
@@ -132,7 +131,7 @@ impl NewDomain {
                     .child(status.theme(theme)),
             )
             .child(
-                SettingsNote::new("domain-new-note", IconName::CircleInfo)
+                SettingsNote::new("domain-new-note", IconName::Info)
                     .theme(theme)
                     .child(Text::new(
                         "dns-note".into(),
@@ -142,12 +141,11 @@ impl NewDomain {
         let foot = div()
             .flex()
             .items_center()
-            .px(px(18.0))
             .py(px(14.0))
             .child(
                 Button::new("domain-new-cancel")
                     .variant(Variant::Ghost)
-                    .icon(IconName::ArrowLeft)
+                    .icon(IconName::Back)
                     .label(m::common_cancel())
                     .theme(theme)
                     .on_click(move |_, _, cx| open(SettingsSection::Domains, cx)),
@@ -159,7 +157,7 @@ impl NewDomain {
                     .label(m::common_continue())
                     .busy(self.submitting)
                     .busy_label(m::settings_domains_new_adding())
-                    .trailing(IconName::ArrowRight)
+                    .trailing(IconName::Right)
                     .disabled(!valid || self.submitting)
                     .theme(theme)
                     .on_click(move |_, _, cx| {
@@ -197,7 +195,7 @@ impl Render for NewDomain {
         div()
             .flex()
             .flex_col()
-            .gap(px(GROUP_GAP * 0.5))
+            .gap(px(CARD_GAP))
             .child(text(13.5, ColorToken::FgMuted, theme).child(Text::new(
                 "domain-new-desc".into(),
                 m::settings_domains_new_desc().into(),

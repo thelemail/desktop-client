@@ -1,3 +1,5 @@
+use crate::face::{Face, FaceExt as _};
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -22,9 +24,7 @@ use crate::motion::{MENU, Moving as _};
 use crate::overlay::Layer;
 use crate::overlay::anchor::{Place, anchored_passive, bounds_of};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{
-    ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL_COMPACT, RADIUS_MENU, ShadowToken,
-};
+use crate::tokens::{ColorToken, FONT_SANS, ShadowToken};
 
 const CHIP_AVATAR: f32 = 18.0;
 const ROW_AVATAR: f32 = 28.0;
@@ -381,7 +381,7 @@ impl RecipientInput {
             div()
                 .pl(px(3.0))
                 .child(glyph(
-                    IconName::CircleExclamation,
+                    IconName::Error,
                     px(BAD),
                     theme.color(ColorToken::Danger700),
                 ))
@@ -390,12 +390,12 @@ impl RecipientInput {
         let lock = token.valid.then_some(token.lock).flatten().map(|lock| {
             let (icon, tone, label) = match lock {
                 RecipientLock::Encrypted => (
-                    IconName::Lock,
+                    IconName::Secure,
                     ColorToken::Success700,
                     m::mail_recip_encrypted(),
                 ),
                 RecipientLock::Cleartext => (
-                    IconName::LockOpen,
+                    IconName::Unlock,
                     ColorToken::Warning700,
                     m::mail_recip_cleartext(),
                 ),
@@ -458,9 +458,10 @@ impl RecipientInput {
                 .w_full()
                 .px(px(9.0))
                 .py(px(7.0))
-                .rounded(px(RADIUS_CONTROL_COMPACT))
+                .when(active, |el| {
+                    el.face(Face::new(theme.color(ColorToken::Pine100)))
+                })
                 .cursor_pointer()
-                .when(active, |el| el.bg(theme.color(ColorToken::Pine100)))
                 .on_hover(move |over, _, cx| {
                     if *over {
                         hover
@@ -513,8 +514,7 @@ impl RecipientInput {
                         )
                         .child(
                             div()
-                                .font_family(FONT_MONO.name)
-                                .text_size(px(12.0 * FONT_MONO.size_adjust))
+                                .code(12.0)
                                 .text_color(theme.color(ColorToken::FgMuted))
                                 .overflow_hidden()
                                 .text_ellipsis()
@@ -530,10 +530,10 @@ impl RecipientInput {
             .min_w(px(MENU_MIN))
             .max_w(px(MENU_MAX))
             .p(px(5.0))
-            .rounded(px(RADIUS_MENU))
-            .border_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
-            .bg(theme.color(ColorToken::Surface))
+            .face(
+                Face::new(theme.color(ColorToken::Surface))
+                    .edge(theme.color(ColorToken::BorderSoft)),
+            )
             .shadow(theme.shadow(ShadowToken::Lg))
             .look(&look)
             .children(rows);

@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -15,7 +16,7 @@ use super::layer::{self, Layer};
 use super::{Dismiss, MODAL, focus};
 use crate::motion::{MENU, Moving as _};
 use crate::theme::{ActiveTokens, Appearance, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_MENU, ShadowToken};
+use crate::tokens::{ColorToken, FONT_SANS, ShadowToken};
 
 const WIDTH: f32 = 288.0;
 const PAD: f32 = 12.0;
@@ -193,10 +194,7 @@ impl RenderOnce for Popover {
                 .w(px(self.width))
                 .max_w(viewport.width - px(EDGE))
                 .p(px(PAD))
-                .rounded(px(RADIUS_MENU))
-                .border_1()
-                .border_color(theme.color(border))
-                .bg(theme.color(bg))
+                .face(Face::new(theme.color(bg)).edge(theme.color(border)))
                 .shadow(theme.shadow(ShadowToken::Md))
                 .font_family(FONT_SANS.name)
                 .text_color(theme.color(ColorToken::Fg))

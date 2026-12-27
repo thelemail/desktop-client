@@ -1,4 +1,7 @@
 use std::rc::Rc;
+use thelemail_ui::face::{Face, FaceExt as _, FaceHoverExt as _};
+use thelemail_ui::feedback::Link;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -27,10 +30,7 @@ use thelemail_ui::overlay::{
 };
 use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{
-    ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT, RADIUS_PILL,
-    RADIUS_SURFACE, RADIUS_XS,
-};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 
 use super::session::{Compose, ComposeEvent, Field};
 use super::{CloseCompose, SendMessage};
@@ -41,8 +41,7 @@ pub const DROP_GROUP: &str = "compose-drop";
 const LABEL_W: f32 = 50.0;
 const ROW_PAD: f32 = 16.0;
 const ROW_MIN: f32 = 42.0;
-const INLINE_BODY_MIN: f32 = 170.0;
-const INLINE_BODY_MAX: f32 = 420.0;
+const BODY_MIN: f32 = 170.0;
 const FROM_FILTER_AT: usize = 7;
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -96,16 +95,11 @@ fn banner(theme: Theme, tone: ColorToken, text: impl Into<SharedString>) -> gpui
         .my(px(6.0))
         .px(px(12.0))
         .py(px(8.0))
-        .rounded(px(RADIUS_CONTROL))
-        .bg(theme.color(ColorToken::Warning100))
+        .face(Face::new(theme.color(ColorToken::Warning100)))
         .text_color(theme.color(tone))
         .font_family(FONT_SANS.name)
         .text_size(px(13.0))
-        .child(glyph(
-            IconName::CircleExclamation,
-            px(14.0),
-            theme.color(tone),
-        ))
+        .child(glyph(IconName::Error, px(14.0), theme.color(tone)))
         .child(div().flex_1().min_w_0().child(text.into()))
 }
 
@@ -130,10 +124,7 @@ impl Compose {
             DraftSaveStatus::Loading => (None, m::mail_compose_opening()),
             DraftSaveStatus::Saving => (None, m::mail_compose_saving()),
             DraftSaveStatus::Saved => (Some(IconName::Check), m::mail_compose_draft_saved()),
-            DraftSaveStatus::Failed => (
-                Some(IconName::CircleExclamation),
-                m::mail_compose_not_saved(),
-            ),
+            DraftSaveStatus::Failed => (Some(IconName::Error), m::mail_compose_not_saved()),
             DraftSaveStatus::Unsaved => (None, m::mail_compose_unsaved()),
             DraftSaveStatus::Idle | DraftSaveStatus::LoadFailed => (None, m::mail_compose_draft()),
         };
@@ -144,7 +135,7 @@ impl Compose {
             _ => text.to_owned(),
         };
         let icon = if att_failed {
-            Some(IconName::CircleExclamation)
+            Some(IconName::Error)
         } else {
             icon
         };
@@ -153,7 +144,7 @@ impl Compose {
         } else if att_failed {
             ColorToken::Warning700
         } else {
-            ColorToken::FgFaint
+            ColorToken::FgMuted
         };
         div()
             .flex()
@@ -170,7 +161,7 @@ impl Compose {
                     c(if att_failed {
                         tone
                     } else {
-                        ColorToken::FgFaint
+                        ColorToken::FgMuted
                     }),
                 ))
             })
@@ -201,7 +192,7 @@ impl Compose {
                     Button::new("compose-return")
                         .ghost()
                         .size(Size::Sm)
-                        .icon(IconName::ArrowLeft)
+                        .icon(IconName::Back)
                         .label(m::mail_compose_collapse())
                         .theme(theme)
                         .on_click(move |_, window, cx| collapse(window, cx)),
@@ -239,7 +230,7 @@ impl Compose {
                 Button::new("compose-minimize")
                     .ghost()
                     .size(Size::IconSm)
-                    .icon(IconName::Minus)
+                    .icon(IconName::Remove)
                     .tooltip(m::mail_compose_minimize())
                     .theme(theme)
                     .on_click(move |_, window, cx| minimize(window, cx)),
@@ -249,9 +240,9 @@ impl Compose {
                     .ghost()
                     .size(Size::IconSm)
                     .icon(if expanded {
-                        IconName::DownLeftAndUpRightToCenter
+                        IconName::Shrink
                     } else {
-                        IconName::UpRightAndDownLeftFromCenter
+                        IconName::Enlarge
                     })
                     .pressed(expanded)
                     .tooltip(if expanded {
@@ -266,7 +257,7 @@ impl Compose {
                 Button::new("compose-close")
                     .ghost()
                     .size(Size::IconSm)
-                    .icon(IconName::Xmark)
+                    .icon(IconName::Close)
                     .busy(self.closing)
                     .tooltip(m::common_close())
                     .theme(theme)
@@ -323,8 +314,7 @@ impl Compose {
                     .role(Role::Button)
                     .aria_label(from_label.clone())
                     .aria_expanded(open)
-                    .track_focus(&focus)
-                    .key_ring(RADIUS_CONTROL, &theme)
+                    .key_ring(&focus, RADIUS_CONTROL, &theme)
                     .on_key_down(move |event, window, cx| {
                         trigger_keys
                             .update(cx, |c, cx| c.trigger_key(event, window, cx))
@@ -336,10 +326,14 @@ impl Compose {
                     .min_w_0()
                     .px(px(6.0))
                     .py(px(4.0))
-                    .rounded(px(RADIUS_CONTROL))
+                    .map(|el| {
+                        if open {
+                            el.face(Face::new(c(ColorToken::GhostHover)))
+                        } else {
+                            el.quiet(c(ColorToken::GhostHover))
+                        }
+                    })
                     .cursor_pointer()
-                    .when(open, |el| el.bg(c(ColorToken::GhostHover)))
-                    .hover(|s| s.bg(c(ColorToken::GhostHover)))
                     .on_click(move |_, window, cx| toggle(window, cx))
                     .child(face)
                     .child(
@@ -365,8 +359,7 @@ impl Compose {
                             .overflow_hidden()
                             .text_ellipsis()
                             .whitespace_nowrap()
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(12.0 * FONT_MONO.size_adjust))
+                            .code(12.0)
                             .text_color(c(if gone {
                                 ColorToken::Danger700
                             } else {
@@ -375,11 +368,7 @@ impl Compose {
                             .when(gone, |el| el.line_through())
                             .child(format!("<{email}>")),
                     )
-                    .child(glyph(
-                        IconName::ChevronDown,
-                        px(14.0),
-                        c(ColorToken::FgMuted),
-                    ))
+                    .child(glyph(IconName::Expand, px(14.0), c(ColorToken::FgMuted)))
             })
             .content(move |_| menu);
         let choose = self.listen(cx, |c, _, cx| {
@@ -453,12 +442,19 @@ impl Compose {
                 .w_full()
                 .px(px(9.0))
                 .py(px(8.0))
-                .rounded(px(RADIUS_CONTROL_COMPACT))
-                .when(on, |el| el.bg(c(ColorToken::Pine100)))
-                .when(active && !on, |el| el.bg(c(ColorToken::BgSunken)))
-                .when(!gone, |el| {
-                    el.cursor_pointer().hover(|s| s.bg(c(ColorToken::BgSunken)))
+                .map(|el| {
+                    let sunken = c(ColorToken::BgSunken);
+                    if on {
+                        el.face(Face::new(c(ColorToken::Pine100)))
+                    } else if active {
+                        el.face(Face::new(sunken))
+                    } else if gone {
+                        el
+                    } else {
+                        el.quiet(sunken)
+                    }
                 })
+                .when(!gone, |el| el.cursor_pointer())
                 .child(
                     Avatar::new(
                         ElementId::Name(format!("from-av-{email}").into()),
@@ -490,7 +486,7 @@ impl Compose {
                                         .text_size(px(13.5))
                                         .font_weight(FontWeight::SEMIBOLD)
                                         .text_color(c(if gone {
-                                            ColorToken::FgFaint
+                                            ColorToken::FgMuted
                                         } else {
                                             ColorToken::Fg
                                         }))
@@ -504,12 +500,11 @@ impl Compose {
                                         .flex_none()
                                         .px(px(7.0))
                                         .py(px(1.0))
-                                        .rounded(px(RADIUS_PILL))
-                                        .bg(c(if gone {
+                                        .face(Face::new(c(if gone {
                                             ColorToken::Danger100
                                         } else {
                                             ColorToken::Brass100
-                                        }))
+                                        })))
                                         .text_color(c(if gone {
                                             ColorToken::Danger700
                                         } else {
@@ -523,10 +518,9 @@ impl Compose {
                         )
                         .child(
                             div()
-                                .font_family(FONT_MONO.name)
-                                .text_size(px(12.0 * FONT_MONO.size_adjust))
+                                .code(12.0)
                                 .text_color(c(if gone {
-                                    ColorToken::FgFaint
+                                    ColorToken::FgMuted
                                 } else {
                                     ColorToken::Fg
                                 }))
@@ -677,7 +671,7 @@ impl Compose {
                     })
                     .ghost()
                     .size(Size::IconSm)
-                    .icon(IconName::Xmark)
+                    .icon(IconName::Close)
                     .tooltip(m::mail_recip_remove_field(text))
                     .theme(theme)
                     .on_click(move |_, window, cx| hide(window, cx))
@@ -701,11 +695,11 @@ impl Compose {
         let c = |t| theme.color(t);
         let summary = self.summary();
         let (icon, tone) = match summary.tone {
-            EncTone::None => (IconName::Envelope, ColorToken::FgMuted),
-            EncTone::Partial => (IconName::Envelope, ColorToken::Warning700),
-            EncTone::Unknown => (IconName::CircleExclamation, ColorToken::Warning700),
-            EncTone::Pending => (IconName::Lock, ColorToken::FgMuted),
-            EncTone::Ok => (IconName::Lock, ColorToken::Success700),
+            EncTone::None => (IconName::Inbox, ColorToken::FgMuted),
+            EncTone::Partial => (IconName::Inbox, ColorToken::Warning700),
+            EncTone::Unknown => (IconName::Error, ColorToken::Warning700),
+            EncTone::Pending => (IconName::Secure, ColorToken::FgMuted),
+            EncTone::Ok => (IconName::Secure, ColorToken::Success700),
         };
         let toggle = self.listen(cx, |c, _, cx| {
             c.enc_open = !c.enc_open;
@@ -733,19 +727,12 @@ impl Compose {
                             .child(summary.label.clone()),
                     )
                     .child(
-                        div()
-                            .id("compose-enc-details")
-                            .role(Role::Button)
-                            .aria_label(m::mail_compose_enc_details())
-                            .aria_expanded(self.enc_open)
-                            .track_focus(&self.enc_focus.clone().tab_index(0))
-                            .key_ring(RADIUS_XS, &theme)
-                            .font_family(FONT_SANS.name)
-                            .text_size(px(12.5))
-                            .text_color(c(ColorToken::Link))
-                            .cursor_pointer()
-                            .on_click(move |_, window, cx| toggle(window, cx))
-                            .child(m::mail_compose_enc_details()),
+                        div().font_family(FONT_SANS.name).text_size(px(12.5)).child(
+                            Link::new("compose-enc-details", m::mail_compose_enc_details())
+                                .expanded(self.enc_open)
+                                .theme(theme)
+                                .on_click(move |_, window, cx| toggle(window, cx)),
+                        ),
                     ),
             )
             .when(self.enc_open, |el| {
@@ -925,25 +912,25 @@ impl Compose {
             })
             .entry(
                 MenuItem::new(m::mail_compose_send_now())
-                    .icon(IconName::PaperPlane)
+                    .icon(IconName::Sent)
                     .on_select(move |window, cx| send_now(window, cx)),
             )
             .entry(
                 MenuItem::new(m::mail_compose_schedule())
-                    .icon(IconName::Clock)
+                    .icon(IconName::Snoozed)
                     .on_select(move |window, cx| schedule_menu(window, cx)),
             );
         let menu_button = Button::new("compose-send-options")
             .primary()
             .size(Size::Icon)
-            .icon(IconName::ChevronDown)
+            .icon(IconName::Expand)
             .tooltip(m::mail_compose_send_options())
             .locked(crate::lifecycle::grace::readonly_tip(&self.account_id, cx))
             .disabled(sending);
         let lock = crate::lifecycle::grace::readonly_tip(&self.account_id, cx);
         let main = Button::new("compose-send")
             .primary()
-            .icon(IconName::PaperPlane)
+            .icon(IconName::Sent)
             .label(m::mail_compose_send())
             .shortcut("⌘↵")
             .locked(lock.clone())
@@ -973,7 +960,7 @@ impl Compose {
             .child(
                 Button::new("compose-schedule")
                     .variant(Variant::Neutral)
-                    .icon(IconName::Clock)
+                    .icon(IconName::Snoozed)
                     .label(m::mail_compose_schedule())
                     .locked(lock)
                     .disabled(sending)
@@ -984,7 +971,7 @@ impl Compose {
             .child(
                 Button::new("compose-discard")
                     .variant(Variant::GhostDanger)
-                    .icon(IconName::TrashCan)
+                    .icon(IconName::Trash)
                     .label(m::mail_compose_discard_draft())
                     .theme(theme)
                     .on_click(move |_, window, cx| discard(window, cx)),
@@ -999,7 +986,6 @@ impl Compose {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let c = |t| theme.color(t);
         let header = self.header(view, theme, cx);
         let failed_load = (self.load == DraftLoad::Failed).then(|| {
             let retry = self.listen(cx, |c, window, cx| c.retry_load(window, cx));
@@ -1033,7 +1019,7 @@ impl Compose {
         let attachments = self.attachments_row(cx);
         let (inline_err, modal) = self.error_parts(theme, cx);
         let warning = self.warning(cx);
-        let save_failed = (self.save_status(cx) == DraftSaveStatus::Failed).then(|| {
+        let save_failed = self.save_failed().then(|| {
             let retry = self.listen(cx, |c, _, cx| c.retry_save(cx));
             banner(theme, ColorToken::Danger700, m::mail_compose_save_failed()).child(
                 Button::new("compose-retry-save")
@@ -1064,7 +1050,7 @@ impl Compose {
                 Button::new("compose-attach")
                     .ghost()
                     .size(Size::IconSm)
-                    .icon(IconName::Paperclip)
+                    .icon(IconName::Attach)
                     .tooltip(m::mail_compose_attach_files())
                     .accessibility_label(m::mail_compose_attach_files())
                     .theme(theme)
@@ -1086,7 +1072,7 @@ impl Compose {
             .flex_1()
             .min_h_0()
             .theme(theme)
-            .content(|d| d.flex().flex_col())
+            .content(|d| d.flex().flex_col().flex_grow(1.0))
             .child(from)
             .child(to)
             .children(cc)
@@ -1095,9 +1081,15 @@ impl Compose {
             .child(subject)
             .child(
                 div()
-                    .px(px(ROW_PAD))
-                    .py(px(12.0))
-                    .min_h(px(if view == View::Expanded { 320.0 } else { 160.0 }))
+                    .flex()
+                    .flex_col()
+                    .flex_grow(1.0)
+                    .flex_shrink_0()
+                    .min_h(px(if view == View::Expanded {
+                        320.0
+                    } else {
+                        BODY_MIN
+                    }))
                     .child(self.editor.clone()),
             )
             .children(quote)
@@ -1111,33 +1103,7 @@ impl Compose {
                 .on_cancel(move |window, cx| cancel(window, cx))
                 .into_any_element()
         });
-        let discard = self.confirm_discard.then(|| {
-            let confirm = self.listen(cx, |c, _, cx| c.discard(cx));
-            let close = self.listen(cx, |c, _, cx| {
-                c.confirm_discard = false;
-                cx.notify();
-            });
-            ConfirmDialog::new(
-                "compose-discard-confirm",
-                m::mail_compose_discard_title(),
-                m::mail_compose_discard_draft(),
-            )
-            .open(true)
-            .danger()
-            .icon(IconName::TrashCan)
-            .subtitle(self.title_line(cx))
-            .child(
-                div()
-                    .font_family(FONT_SANS.name)
-                    .text_size(px(14.0))
-                    .text_color(c(ColorToken::FgMuted))
-                    .child(m::mail_compose_discard_body()),
-            )
-            .theme(theme)
-            .on_confirm(move |window, cx| confirm(window, cx))
-            .on_close(move |window, cx| close(window, cx))
-            .into_any_element()
-        });
+        let discard = self.discard_dialog(theme, cx);
         let _ = window;
         div()
             .id("compose-window")
@@ -1162,15 +1128,7 @@ impl Compose {
                     .when(self.sending, |el| el.child(SendingVeil::new().theme(theme)))
                     .child(drop_overlay(DROP_GROUP, m::mail_compose_drop(), theme)),
             )
-            .child(
-                div()
-                    .flex_none()
-                    .px(px(8.0))
-                    .py(px(4.0))
-                    .border_t_1()
-                    .border_color(c(ColorToken::BorderSoft))
-                    .child(toolbar),
-            )
+            .child(div().flex_none().px(px(ROW_PAD)).py(px(4.0)).child(toolbar))
             .when_some(warning, |el, text| {
                 el.child(banner(theme, ColorToken::Warning700, text))
             })
@@ -1184,6 +1142,36 @@ impl Compose {
             .child(self.link.clone())
             .child(overlay_cover("compose-cover", window, cx))
             .into_any_element()
+    }
+
+    fn discard_dialog(&self, theme: Theme, cx: &mut Context<Self>) -> Option<AnyElement> {
+        self.confirm_discard.then(|| {
+            let confirm = self.listen(cx, |c, _, cx| c.discard(cx));
+            let close = self.listen(cx, |c, _, cx| {
+                c.confirm_discard = false;
+                cx.notify();
+            });
+            ConfirmDialog::new(
+                "compose-discard-confirm",
+                m::mail_compose_discard_title(),
+                m::mail_compose_discard_draft(),
+            )
+            .open(true)
+            .danger()
+            .icon(IconName::Trash)
+            .subtitle(self.title_line(cx))
+            .child(
+                div()
+                    .font_family(FONT_SANS.name)
+                    .text_size(px(14.0))
+                    .text_color(theme.color(ColorToken::FgMuted))
+                    .child(m::mail_compose_discard_body()),
+            )
+            .theme(theme)
+            .on_confirm(move |window, cx| confirm(window, cx))
+            .on_close(move |window, cx| close(window, cx))
+            .into_any_element()
+        })
     }
 
     fn reply_header(
@@ -1272,7 +1260,7 @@ impl Compose {
                             Button::new("reply-pane")
                                 .ghost()
                                 .size(Size::IconSm)
-                                .icon(IconName::Sidebar)
+                                .icon(IconName::Panel)
                                 .pressed(pane)
                                 .tooltip(if pane {
                                     m::mail_compose_hide_conversation()
@@ -1288,9 +1276,9 @@ impl Compose {
                             .ghost()
                             .size(Size::IconSm)
                             .icon(if expanded {
-                                IconName::DownLeftAndUpRightToCenter
+                                IconName::Shrink
                             } else {
-                                IconName::UpRightAndDownLeftFromCenter
+                                IconName::Enlarge
                             })
                             .pressed(expanded)
                             .tooltip(if expanded {
@@ -1313,7 +1301,7 @@ impl Compose {
                 Button::new("reply-close")
                     .ghost()
                     .size(Size::IconSm)
-                    .icon(IconName::Xmark)
+                    .icon(IconName::Close)
                     .busy(self.closing)
                     .disabled(self.sending)
                     .tooltip(m::common_close())
@@ -1344,12 +1332,11 @@ impl Compose {
                 .my(px(6.0))
                 .px(px(12.0))
                 .py(px(8.0))
-                .rounded(px(RADIUS_CONTROL))
-                .bg(theme.color(if warn {
+                .face(Face::new(theme.color(if warn {
                     ColorToken::Warning100
                 } else {
                     ColorToken::BgSunken
-                }))
+                })))
                 .text_color(theme.color(tone))
                 .font_family(FONT_SANS.name)
                 .text_size(px(13.0))
@@ -1357,7 +1344,7 @@ impl Compose {
                 .child(div().flex_1().min_w_0().child(text))
         };
         if let Some(line) = presence {
-            notes.push(note(IconName::Users, line, false).into_any_element());
+            notes.push(note(IconName::Team, line, false).into_any_element());
         }
         if let Some(reply) = self.reply.as_ref().filter(|r| !r.notice.is_empty()) {
             let list = reply
@@ -1383,7 +1370,7 @@ impl Compose {
             };
             let instead = self.listen(cx, |c, _, cx| c.reply_to_sender(cx));
             notes.push(
-                note(IconName::CircleExclamation, text, offsite)
+                note(IconName::Error, text, offsite)
                     .child(
                         Button::new("reply-to-sender")
                             .variant(Variant::Neutral)
@@ -1420,7 +1407,7 @@ impl Compose {
                             Button::new("reply-quote-toggle")
                                 .variant(Variant::Neutral)
                                 .size(Size::IconSm)
-                                .icon(IconName::Ellipsis)
+                                .icon(IconName::More)
                                 .pressed(shown)
                                 .expanded(shown)
                                 .tooltip(match (forward, shown) {
@@ -1447,7 +1434,7 @@ impl Compose {
                             Button::new("reply-quote-remove")
                                 .ghost()
                                 .size(Size::IconSm)
-                                .icon(IconName::Xmark)
+                                .icon(IconName::Close)
                                 .tooltip(m::mail_compose_remove_quoted())
                                 .theme(theme)
                                 .on_click(move |_, window, cx| remove(window, cx)),
@@ -1484,7 +1471,7 @@ impl Compose {
         let main = Button::new("reply-send")
             .primary()
             .size(Size::Sm)
-            .icon(IconName::PaperPlane)
+            .icon(IconName::Sent)
             .label(m::mail_compose_send())
             .shortcut("⌘↵")
             .locked(lock.clone())
@@ -1515,18 +1502,18 @@ impl Compose {
                 })
                 .entry(
                     MenuItem::new(m::mail_compose_send())
-                        .icon(IconName::PaperPlane)
+                        .icon(IconName::Sent)
                         .on_select(move |window, cx| send_menu(window, cx)),
                 )
                 .entry(
                     MenuItem::new(m::mail_compose_send_archive())
-                        .icon(IconName::BoxArchive)
+                        .icon(IconName::Archive)
                         .on_select(move |window, cx| archive(window, cx)),
                 );
             let chevron = Button::new("reply-send-options")
                 .primary()
                 .size(Size::IconSm)
-                .icon(IconName::ChevronDown)
+                .icon(IconName::Expand)
                 .tooltip(m::mail_compose_send_options())
                 .locked(lock)
                 .disabled(sending);
@@ -1551,7 +1538,7 @@ impl Compose {
                 Button::new("reply-discard")
                     .variant(Variant::GhostDanger)
                     .size(Size::Sm)
-                    .icon(IconName::TrashCan)
+                    .icon(IconName::Trash)
                     .label(m::mail_compose_discard_draft())
                     .theme(theme)
                     .on_click(move |_, window, cx| discard(window, cx)),
@@ -1613,23 +1600,13 @@ impl Compose {
                     .text_color(c(ColorToken::Fg))
                     .child(subject_text),
             );
-        let grow = (!expanded).then_some((px(INLINE_BODY_MIN), px(INLINE_BODY_MAX)));
-        self.editor.update(cx, |editor, cx| {
-            if editor.set_auto_height(grow) {
-                cx.notify();
-            }
-        });
         let editor = div()
-            .px(px(ROW_PAD))
-            .py(px(12.0))
-            .when(expanded, |el| {
-                el.flex()
-                    .flex_col()
-                    .min_h(px(320.0))
-                    .flex_grow(1.0)
-                    .child(div().flex_1().min_h_0().child(self.editor.clone()))
-            })
-            .when(!expanded, |el| el.child(self.editor.clone()));
+            .flex()
+            .flex_col()
+            .flex_grow(1.0)
+            .flex_shrink_0()
+            .min_h(px(if expanded { 320.0 } else { BODY_MIN }))
+            .child(self.editor.clone());
         let quote = self.reply_quote(theme, cx);
         let attachments = self.attachments_row(cx);
         let signature_body = self.signature_body(cx);
@@ -1653,7 +1630,7 @@ impl Compose {
                 Button::new("reply-attach")
                     .ghost()
                     .size(Size::IconSm)
-                    .icon(IconName::Paperclip)
+                    .icon(IconName::Attach)
                     .tooltip(m::mail_compose_attach_files())
                     .accessibility_label(m::mail_compose_attach_files())
                     .theme(theme)
@@ -1661,7 +1638,7 @@ impl Compose {
             );
         let (inline_err, modal) = self.error_parts(theme, cx);
         let warning = self.warning(cx);
-        let save_failed = (self.save_status(cx) == DraftSaveStatus::Failed).then(|| {
+        let save_failed = self.save_failed().then(|| {
             let retry = self.listen(cx, |c, _, cx| c.retry_save(cx));
             banner(theme, ColorToken::Danger700, m::mail_compose_save_failed()).child(
                 Button::new("reply-retry-save")
@@ -1680,6 +1657,7 @@ impl Compose {
                 .on_cancel(move |window, cx| cancel(window, cx))
                 .into_any_element()
         });
+        let discard = self.discard_dialog(theme, cx);
         let footer = self.reply_footer(theme, cx);
         let middle = div()
             .flex()
@@ -1742,10 +1720,7 @@ impl Compose {
             .when(expanded, |el| el.size_full().bg(c(ColorToken::Bg)))
             .when(!expanded, |el| {
                 el.mt(px(28.0))
-                    .border_1()
-                    .border_color(c(ColorToken::BorderStrong))
-                    .rounded(px(RADIUS_SURFACE))
-                    .bg(c(ColorToken::Surface))
+                    .face(Face::new(c(ColorToken::Surface)).edge(c(ColorToken::BorderStrong)))
                     .overflow_hidden()
             })
             .on_drop::<ExternalPaths>(move |paths, _, cx| {
@@ -1754,15 +1729,7 @@ impl Compose {
             .child(header)
             .children(failed_load)
             .child(middle)
-            .child(
-                div()
-                    .flex_none()
-                    .px(px(8.0))
-                    .py(px(4.0))
-                    .border_t_1()
-                    .border_color(c(ColorToken::BorderSoft))
-                    .child(toolbar),
-            )
+            .child(div().flex_none().px(px(ROW_PAD)).py(px(4.0)).child(toolbar))
             .when_some(warning, |el, text| {
                 el.child(banner(theme, ColorToken::Warning700, text))
             })
@@ -1772,6 +1739,7 @@ impl Compose {
             .when(self.sending, |el| el.child(SendingVeil::new().theme(theme)))
             .child(drop_overlay(DROP_GROUP, m::mail_compose_drop(), theme))
             .children(guards)
+            .children(discard)
             .children(modal)
             .child(self.link.clone())
             .into_any_element()
@@ -1792,7 +1760,7 @@ impl Compose {
             .px(px(12.0))
             .cursor_pointer()
             .on_click(move |_, window, cx| open(window, cx))
-            .child(glyph(IconName::PenLine, px(15.0), c(ColorToken::FgMuted)))
+            .child(glyph(IconName::Compose, px(15.0), c(ColorToken::FgMuted)))
             .child(
                 div()
                     .flex_1()
@@ -1816,11 +1784,7 @@ impl Compose {
                         .font_family(FONT_SANS.name)
                         .text_size(px(12.0))
                         .text_color(c(ColorToken::Danger700))
-                        .child(glyph(
-                            IconName::CircleExclamation,
-                            px(13.0),
-                            c(ColorToken::Danger700),
-                        ))
+                        .child(glyph(IconName::Error, px(13.0), c(ColorToken::Danger700)))
                         .child(flag),
                 )
             })
@@ -1828,7 +1792,7 @@ impl Compose {
                 Button::new("compose-dock-open")
                     .ghost()
                     .size(Size::IconXs)
-                    .icon(IconName::ChevronUp)
+                    .icon(IconName::Collapse)
                     .tooltip(m::mail_compose_open())
                     .theme(theme)
                     .on_click(move |_, window, cx| {
@@ -1840,7 +1804,7 @@ impl Compose {
                 Button::new("compose-dock-close")
                     .ghost()
                     .size(Size::IconXs)
-                    .icon(IconName::Xmark)
+                    .icon(IconName::Close)
                     .busy(self.closing)
                     .tooltip(m::common_close())
                     .theme(theme)

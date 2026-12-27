@@ -1,4 +1,5 @@
 use std::rc::Rc;
+use thelemail_ui::icon_tile::IconTile;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::{
@@ -9,7 +10,7 @@ use thelemail_core::send::view::{InlineAction, InlineError, InlineKind, Tone};
 use thelemail_i18n::m;
 use thelemail_ui::a11y::A11yStateExt as _;
 use thelemail_ui::button::{Button, Size, Variant};
-use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::icons::IconName;
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
@@ -29,27 +30,25 @@ pub struct InlineSendError {
 fn glyph(kind: InlineKind) -> IconName {
     match kind {
         InlineKind::RecipientUnknown => IconName::At,
-        InlineKind::Locked => IconName::Lock,
-        InlineKind::SignedOut => IconName::ArrowRightToBracket,
-        InlineKind::Encrypt | InlineKind::EncryptAgain => IconName::CircleExclamation,
-        InlineKind::Downgrade | InlineKind::Unsupported | InlineKind::Malware => {
-            IconName::ShieldExclamation
-        }
-        InlineKind::KeyInvalid | InlineKind::Rejected => IconName::CircleExclamation,
+        InlineKind::Locked => IconName::Secure,
+        InlineKind::SignedOut => IconName::SignIn,
+        InlineKind::Encrypt | InlineKind::EncryptAgain => IconName::Error,
+        InlineKind::Downgrade | InlineKind::Unsupported | InlineKind::Malware => IconName::Spam,
+        InlineKind::KeyInvalid | InlineKind::Rejected => IconName::Error,
         InlineKind::RateLimited | InlineKind::ScheduleUnsupported => IconName::Timer,
         InlineKind::Server => IconName::Server,
-        InlineKind::Network => IconName::WifiSlash,
-        InlineKind::UpdateRequired => IconName::ArrowsRotate,
+        InlineKind::Network => IconName::WifiOff,
+        InlineKind::UpdateRequired => IconName::Sync,
     }
 }
 
 fn action_glyph(action: InlineAction) -> IconName {
     match action {
-        InlineAction::EditRecipient | InlineAction::BackToDraft => IconName::Pencil,
-        InlineAction::Unlock => IconName::Key,
-        InlineAction::SignIn => IconName::ArrowRightToBracket,
-        InlineAction::Retry => IconName::ArrowsRotate,
-        InlineAction::Reload => IconName::RotateRight,
+        InlineAction::EditRecipient | InlineAction::BackToDraft => IconName::Edit,
+        InlineAction::Unlock => IconName::Passkey,
+        InlineAction::SignIn => IconName::SignIn,
+        InlineAction::Retry => IconName::Sync,
+        InlineAction::Reload => IconName::Redo,
         InlineAction::GotIt => IconName::Timer,
         InlineAction::Update => IconName::Download,
     }
@@ -116,18 +115,13 @@ impl RenderOnce for InlineSendError {
             .border_t_1()
             .border_color(c(ColorToken::Border))
             .bg(c(bg))
-            .child(
-                div()
-                    .flex_none()
-                    .size(px(30.0))
-                    .mt(px(1.0))
-                    .rounded_full()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .bg(c(ColorToken::Surface))
-                    .child(Icon::hidden(glyph(self.error.kind)).size(17.0).color(c(ic))),
-            )
+            .child(div().flex_none().mt(px(1.0)).child(IconTile::new(
+                glyph(self.error.kind),
+                30.0,
+                17.0,
+                c(ColorToken::Surface),
+                c(ic),
+            )))
             .child(
                 div()
                     .flex_1()
@@ -170,7 +164,7 @@ impl RenderOnce for InlineSendError {
                         Button::new(format!("{}-dismiss", self.id))
                             .ghost()
                             .size(Size::IconXs)
-                            .icon(IconName::Xmark)
+                            .icon(IconName::Close)
                             .tooltip(m::mail_send_err_dismiss())
                             .accessibility_label(m::mail_send_err_dismiss())
                             .theme(theme)

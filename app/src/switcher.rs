@@ -1,4 +1,6 @@
 use std::collections::HashMap;
+use thelemail_ui::face::{Face, FaceExt as _, FaceHoverExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::base::{Align, Placement};
@@ -18,7 +20,7 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{DropdownMenu, MenuEntry, MenuItem};
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::theme::{ActiveTokens, Theme, ThemeChoice};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL_COMPACT, RADIUS_PILL};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL_COMPACT};
 
 use crate::bridge::{Hub, HubEvent};
 use crate::gate::gate;
@@ -226,7 +228,7 @@ fn state_color(readiness: Readiness) -> ColorToken {
     match readiness {
         Readiness::Locked | Readiness::Expired => ColorToken::Warning700,
         Readiness::Unavailable => ColorToken::Danger700,
-        Readiness::Syncing => ColorToken::FgFaint,
+        Readiness::Syncing => ColorToken::FgMuted,
         Readiness::Ready => ColorToken::FgMuted,
     }
 }
@@ -346,14 +348,14 @@ impl AccountSwitcher {
         }
         entries.push(
             MenuItem::new(m::mail_acct_add())
-                .icon(IconName::Plus)
+                .icon(IconName::Add)
                 .on_select(|_, cx| push(Route::login(Entry::add_account(None)), cx))
                 .into(),
         );
         if several {
             entries.push(
                 MenuItem::new(m::mail_acct_manage())
-                    .icon(IconName::UserGroup)
+                    .icon(IconName::People)
                     .on_select(|_, cx| push(Route::chooser(), cx))
                     .into(),
             );
@@ -361,12 +363,12 @@ impl AccountSwitcher {
         entries.push(MenuEntry::Separator);
         entries.push(
             MenuItem::new(m::mail_acct_profile())
-                .icon(IconName::User)
+                .icon(IconName::Profile)
                 .on_select(|_, cx| open_settings(SettingsSection::Profile, cx))
                 .into(),
         );
         let security = MenuItem::new(m::mail_acct_security())
-            .icon(IconName::ShieldCheck)
+            .icon(IconName::Privacy)
             .on_select(|_, cx| open_settings(SettingsSection::Security, cx));
         entries.push(
             match self.two_factor {
@@ -403,7 +405,7 @@ impl AccountSwitcher {
         entries.push(MenuEntry::Separator);
         entries.push(
             MenuItem::new(m::mail_acct_sign_out())
-                .icon(IconName::ArrowRightFromBracket)
+                .icon(IconName::SignOut)
                 .danger()
                 .on_select(|_, cx| gate(cx).update(cx, |gate, cx| gate.sign_out(cx)))
                 .into(),
@@ -411,7 +413,7 @@ impl AccountSwitcher {
         if several {
             entries.push(
                 MenuItem::new(m::mail_acct_sign_out_all())
-                    .icon(IconName::ArrowRightFromBracket)
+                    .icon(IconName::SignOut)
                     .danger()
                     .on_select(|_, cx| gate(cx).update(cx, |gate, cx| gate.sign_out_all(cx)))
                     .into(),
@@ -440,8 +442,7 @@ fn account_body(
                 .flex_none()
                 .px(px(9.0))
                 .py(px(3.0))
-                .rounded(px(RADIUS_PILL))
-                .bg(theme.color(ColorToken::Pine100))
+                .face(Face::new(theme.color(ColorToken::Pine100)))
                 .text_color(theme.color(ColorToken::Pine700))
                 .text_size(px(11.0 * FONT_SANS.size_adjust))
                 .font_weight(FontWeight::SEMIBOLD)
@@ -459,14 +460,13 @@ fn account_body(
                 .flex_none()
                 .px(px(9.0))
                 .py(px(4.0))
-                .rounded(px(RADIUS_CONTROL_COMPACT))
-                .border_1()
-                .border_color(theme.color(if highlighted {
-                    ColorToken::Pine600
-                } else {
-                    ColorToken::BorderStrong
-                }))
-                .bg(theme.color(ColorToken::Surface))
+                .face(
+                    Face::new(theme.color(ColorToken::Surface)).edge(theme.color(if highlighted {
+                        ColorToken::Pine600
+                    } else {
+                        ColorToken::BorderStrong
+                    })),
+                )
                 .text_color(theme.color(if highlighted {
                     ColorToken::Pine700
                 } else {
@@ -495,7 +495,7 @@ fn account_body(
                     )
                 })
                 .child(
-                    Icon::hidden(IconName::ChevronRight)
+                    Icon::hidden(IconName::Next)
                         .size(15.0)
                         .color(if highlighted {
                             ColorToken::Pine600
@@ -512,8 +512,7 @@ fn account_body(
         .flex()
         .flex_wrap()
         .when(named, |el| {
-            el.font_family(FONT_MONO.name)
-                .text_size(px(11.5 * FONT_MONO.size_adjust))
+            el.code(11.5)
                 .line_height(px(11.5 * 1.35))
                 .text_color(theme.color(ColorToken::FgMuted))
         })
@@ -546,14 +545,11 @@ fn account_body(
                         .flex()
                         .items_center()
                         .justify_center()
-                        .child(
-                            Spinner::new(
-                                SharedString::from(format!("switcher-sync-{}", row.account_id)),
-                                SYNC_SPINNER,
-                                theme.color(ColorToken::FgMuted),
-                            )
-                            .ring(theme.color(ColorToken::BorderSoft)),
-                        ),
+                        .child(Spinner::new(
+                            SharedString::from(format!("switcher-sync-{}", row.account_id)),
+                            SYNC_SPINNER,
+                            theme.color(ColorToken::FgMuted),
+                        )),
                 )
             } else {
                 el.child(avatar)
@@ -641,20 +637,18 @@ impl Render for AccountSwitcher {
             .trigger(move |open, toggle, focus| {
                 div()
                     .id("account-switcher-trigger")
-                    .track_focus(&focus.tab_index(0))
                     .w_full()
                     .flex()
                     .items_center()
                     .gap(px(9.0))
                     .px(px(8.0))
                     .py(px(6.0))
-                    .rounded(px(RADIUS_CONTROL_COMPACT))
+                    .quiet(theme.color(ColorToken::BgSunken))
                     .cursor_pointer()
-                    .hover(|s| s.bg(theme.color(ColorToken::BgSunken)))
                     .role(Role::Button)
                     .aria_label(m::mail_acct_accounts())
                     .aria_expanded(open)
-                    .key_ring(RADIUS_CONTROL_COMPACT, &theme)
+                    .key_ring(&focus.tab_index(0), RADIUS_CONTROL_COMPACT, &theme)
                     .on_click(move |_, window, cx| toggle(window, cx))
                     .child(div().relative().flex_none().child(avatar).when(
                         background_unread,
@@ -691,8 +685,7 @@ impl Render for AccountSwitcher {
                             .child(
                                 div()
                                     .truncate()
-                                    .font_family(FONT_MONO.name)
-                                    .text_size(px(10.5 * FONT_MONO.size_adjust))
+                                    .code(10.5)
                                     .text_color(theme.color(ColorToken::FgMuted))
                                     .child(email),
                             ),
@@ -700,9 +693,9 @@ impl Render for AccountSwitcher {
                     .child(
                         div().flex_none().child(
                             Icon::hidden(if open {
-                                IconName::ChevronUp
+                                IconName::Collapse
                             } else {
-                                IconName::ChevronDown
+                                IconName::Expand
                             })
                             .size(15.0)
                             .color(ColorToken::FgFaint),

@@ -1,26 +1,25 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, BoxShadow, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, point,
+    App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement, RenderOnce, Role,
+    SharedString, StatefulInteractiveElement, Styled, Window, div, transparent_black,
 };
 
 use crate::icons::{Icon, IconName};
 use crate::text::tabular;
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_PILL};
+use crate::tokens::{ColorToken, FONT_SANS, LABEL_H};
 
-const HEIGHT: f32 = 18.0;
-const RADIUS: f32 = 5.0;
-const PAD_X: f32 = 6.0;
-const GAP: f32 = 4.0;
-const FONT: f32 = 11.0;
+const HEIGHT: f32 = LABEL_H;
+const PAD_X: f32 = 7.0;
+const GAP: f32 = 5.0;
+const FONT: f32 = 12.0;
+const LINE: f32 = 16.0;
 const DOT: f32 = 6.0;
 const GLYPH: f32 = 12.0;
 const LABEL_MAX: f32 = 140.0;
 const LOCATION_MAX: f32 = 150.0;
-const COUNT_HEIGHT: f32 = 16.0;
-const COUNT_FONT: f32 = 10.5;
 
 pub fn collection_color(key: Option<&str>) -> ColorToken {
     match key {
@@ -42,13 +41,12 @@ fn shell(theme: &Theme) -> gpui_kit::Div {
         .h(px(HEIGHT))
         .px(px(PAD_X))
         .min_w_0()
-        .rounded(px(RADIUS))
         .overflow_hidden()
         .whitespace_nowrap()
         .font_family(FONT_SANS.name)
         .text_size(px(FONT * FONT_SANS.size_adjust))
-        .font_weight(FontWeight(500.0))
-        .line_height(px(HEIGHT))
+        .font_weight(FontWeight(550.0))
+        .line_height(px(LINE))
         .text_color(theme.color(ColorToken::FgMuted))
 }
 
@@ -109,15 +107,16 @@ impl RenderOnce for LabelChip {
             .id(self.id)
             .flex_shrink(1.0)
             .max_w(px(LABEL_MAX))
-            .border_1()
             .text_color(theme.color(ColorToken::Fg))
             .map(|el| {
                 if self.partial {
-                    el.border_dashed()
-                        .border_color(theme.color(ColorToken::BorderStrong))
+                    el.face(
+                        Face::new(transparent_black())
+                            .edge(theme.color(ColorToken::BorderStrong))
+                            .dashed(),
+                    )
                 } else {
-                    el.bg(theme.color(ColorToken::NeutralFill))
-                        .border_color(theme.color(ColorToken::BorderSoft))
+                    el.face(Face::new(theme.color(ColorToken::BgSunken)))
                 }
             })
             .role(Role::Group)
@@ -126,7 +125,7 @@ impl RenderOnce for LabelChip {
                 div()
                     .flex_none()
                     .size(px(DOT))
-                    .rounded(px(2.0))
+                    .rounded_full()
                     .bg(theme.color(self.color)),
             )
             .child(name(self.name))
@@ -171,13 +170,7 @@ impl RenderOnce for LocationChip {
             .id(self.id)
             .flex_shrink(1.0)
             .max_w(px(LOCATION_MAX))
-            .shadow(vec![BoxShadow {
-                color: theme.color(ColorToken::BorderStrong),
-                offset: point(px(0.0), px(0.0)),
-                blur_radius: px(0.0),
-                spread_radius: px(1.0),
-                inset: true,
-            }])
+            .face(Face::new(transparent_black()).edge(theme.color(ColorToken::BorderStrong)))
             .role(Role::Group)
             .aria_label(self.described)
             .child(
@@ -218,9 +211,8 @@ impl RenderOnce for MoreChip {
         let theme = self.theme.unwrap_or(*cx.tokens());
         shell(&theme)
             .id(self.id)
-            .bg(theme.color(ColorToken::BgSunken))
-            .font_family(FONT_MONO.name)
-            .text_size(px(FONT * FONT_MONO.size_adjust))
+            .face(Face::new(theme.color(ColorToken::BgSunken)))
+            .font_features(tabular())
             .role(Role::Group)
             .aria_label(self.described)
             .child(format!("+{}", self.count))
@@ -273,9 +265,9 @@ impl RenderOnce for CountPill {
             )
         } else {
             (
-                ColorToken::BorderStrong,
+                ColorToken::BgSunken,
                 ColorToken::FgMuted,
-                ColorToken::FgFaint,
+                ColorToken::FgMuted,
             )
         };
         div()
@@ -284,20 +276,20 @@ impl RenderOnce for CountPill {
             .flex()
             .items_center()
             .gap(px(3.0))
-            .h(px(COUNT_HEIGHT))
+            .h(px(HEIGHT))
             .pl(px(5.0))
             .pr(px(6.0))
-            .rounded(px(RADIUS_PILL))
-            .bg(theme.color(bg))
+            .face(Face::new(theme.color(bg)))
             .text_color(theme.color(fg))
-            .font_family(FONT_MONO.name)
+            .font_family(FONT_SANS.name)
             .font_features(tabular())
-            .text_size(px(COUNT_FONT * FONT_MONO.size_adjust))
-            .font_weight(FontWeight(600.0))
+            .text_size(px(FONT * FONT_SANS.size_adjust))
+            .line_height(px(LINE))
+            .font_weight(FontWeight(550.0))
             .role(Role::Group)
             .aria_label(self.described)
             .child(
-                Icon::hidden(IconName::Messages)
+                Icon::hidden(IconName::Thread)
                     .size(GLYPH)
                     .color(theme.color(glyph)),
             )

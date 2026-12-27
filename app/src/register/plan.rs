@@ -9,18 +9,20 @@ use thelemail_core::register::plans::{
     price_cents, saving_percent, tier_badge, tier_framing, tier_name, tier_rows, total_cents,
 };
 use thelemail_i18n::m;
-use thelemail_ui::auth::{AuthCard, StepPills};
+use thelemail_ui::auth::{AuthStep, Gate, StepPills, StepWidth, link_row};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::choice::{Checkbox, OptionTiles, SegmentOption, Segmented, Tile};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Fine, Link, Note, Status, Tone};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_PILL};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use thelemail_ui::zoom::px;
 
 use super::Register;
-use super::cards::{open_legal, row};
+use super::cards::open_legal;
 
 const PILL_COUNT: usize = 4;
 const PLAN_STEP: usize = 2;
@@ -30,21 +32,18 @@ const TIER_COLUMNS: usize = 2;
 const SMALL: f32 = 12.0;
 const ROW_TEXT: f32 = 12.5;
 const PRICE: f32 = 32.0;
-const PANEL_RADIUS: f32 = 10.0;
 
 fn product_icon(product: Product) -> IconName {
     match product {
-        Product::Personal => IconName::User,
-        Product::Family => IconName::UserGroup,
+        Product::Personal => IconName::Profile,
+        Product::Family => IconName::People,
         Product::Business => IconName::Briefcase,
     }
 }
 
-fn small(theme: &Theme, mono: bool) -> gpui_kit::Div {
-    let font = if mono { FONT_MONO } else { FONT_SANS };
+fn small(theme: &Theme) -> gpui_kit::Div {
     div()
-        .font_family(font.name)
-        .text_size(px(SMALL * font.size_adjust))
+        .figures(SMALL)
         .text_color(theme.color(ColorToken::FgMuted))
 }
 
@@ -116,18 +115,18 @@ fn tier_body(
                         )),
                 )
                 .child(
-                    small(theme, true)
+                    small(theme)
                         .whitespace_nowrap()
                         .child(Text::new("per".into(), per.into())),
                 ),
         )
-        .child(small(theme, true).mt(px(5.0)).child(Text::new(
+        .child(small(theme).mt(px(5.0)).child(Text::new(
             "charge".into(),
             charge_note(plan, product, selection.period).into(),
         )));
     if selection.period == Period::Month {
         body = body.child(
-            small(theme, true)
+            small(theme)
                 .mt(px(3.0))
                 .text_color(theme.color(ColorToken::Pine700))
                 .child(Text::new(
@@ -145,12 +144,11 @@ fn tier_body(
         };
         body = body.child(
             div().flex().child(
-                small(theme, true)
+                small(theme)
                     .mt(px(7.0))
                     .px(px(8.0))
                     .py(px(3.0))
-                    .rounded(px(6.0))
-                    .bg(theme.color(bg))
+                    .face(Face::new(theme.color(bg)))
                     .text_color(theme.color(ink))
                     .when(selected, |el| el.font_weight(FontWeight::SEMIBOLD))
                     .whitespace_nowrap()
@@ -188,8 +186,7 @@ fn tier_body(
                 .child(
                     div()
                         .flex_none()
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(SMALL * FONT_MONO.size_adjust))
+                        .figures(SMALL)
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(theme.color(ColorToken::FgStrong))
                         .whitespace_nowrap()
@@ -219,11 +216,12 @@ impl Register {
         let this = cx.entity().downgrade();
         let selection = self.selection.clone();
         let product = selection.product;
-        let card = AuthCard::new("register-plan-card", m::auth_plan_heading())
-            .wide()
+        let card = AuthStep::new("register-plan-card", m::auth_plan_heading())
+            .width(StepWidth::Plan)
+            .gate(Gate::Half)
             .lede(product.tagline())
             .theme(theme)
-            .child(StepPills::new("register-pills", PILL_COUNT, PLAN_STEP).theme(theme));
+            .pills(StepPills::new("register-pills", PILL_COUNT, PLAN_STEP).theme(theme));
         let Some(catalog) = self.catalog.clone() else {
             return card
                 .child(
@@ -255,8 +253,8 @@ impl Register {
                 .theme(theme)
                 .body(move |value, _, _, _| {
                     let found = Product::ALL.into_iter().find(|p| p.key() == value.as_ref());
-                    small(&theme, true)
-                        .text_size(px(11.5 * FONT_MONO.size_adjust))
+                    small(&theme)
+                        .figures(11.5)
                         .whitespace_nowrap()
                         .children(
                             found
@@ -306,10 +304,10 @@ impl Register {
                 .gap(px(14.0))
                 .py(px(9.0))
                 .px(px(14.0))
-                .rounded(px(PANEL_RADIUS))
-                .border_1()
-                .border_color(theme.color(ColorToken::BorderStrong))
-                .bg(theme.color(ColorToken::BgRaised))
+                .face(
+                    Face::new(theme.color(ColorToken::BgRaised))
+                        .edge(theme.color(ColorToken::BorderStrong)),
+                )
                 .font_family(FONT_SANS.name)
                 .child(
                     div()
@@ -329,7 +327,7 @@ impl Register {
                         .child(
                             Button::new("register-seats-fewer")
                                 .size(Size::IconSm)
-                                .icon(IconName::Minus)
+                                .icon(IconName::Remove)
                                 .accessibility_label(m::auth_plan_seats_fewer())
                                 .disabled(count <= MIN_SEATS)
                                 .theme(theme)
@@ -345,8 +343,7 @@ impl Register {
                             div()
                                 .min_w(px(36.0))
                                 .text_center()
-                                .font_family(FONT_MONO.name)
-                                .text_size(px(15.0 * FONT_MONO.size_adjust))
+                                .figures(15.0)
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(theme.color(ColorToken::FgStrong))
                                 .child(Text::new("seats-count".into(), count.to_string().into())),
@@ -354,7 +351,7 @@ impl Register {
                         .child(
                             Button::new("register-seats-more")
                                 .size(Size::IconSm)
-                                .icon(IconName::Plus)
+                                .icon(IconName::Add)
                                 .accessibility_label(m::auth_plan_seats_more())
                                 .disabled(count >= MAX_SEATS)
                                 .theme(theme)
@@ -422,7 +419,7 @@ impl Register {
             .text_color(theme.color(ColorToken::FgMuted))
             .child(
                 div().flex_none().mt(px(2.0)).child(
-                    Icon::hidden(IconName::ShieldCheck)
+                    Icon::hidden(IconName::Privacy)
                         .size(15.0)
                         .color(ColorToken::Pine600),
                 ),
@@ -452,7 +449,7 @@ impl Register {
             .child(
                 Button::new("register-plan-back")
                     .size(Size::IconLg)
-                    .icon(IconName::ArrowLeft)
+                    .icon(IconName::Back)
                     .accessibility_label(m::common_back())
                     .theme(theme)
                     .on_click(move |_, _, cx| {
@@ -466,7 +463,7 @@ impl Register {
                         .size(Size::Lg)
                         .block()
                         .label(cta)
-                        .when(tier.is_some(), |b| b.trailing(IconName::ArrowRight))
+                        .when(tier.is_some(), |b| b.trailing(IconName::Right))
                         .disabled(tier.is_none())
                         .theme(theme)
                         .on_click(move |_, _, cx| {
@@ -491,7 +488,7 @@ impl Register {
                     .child(Text::new("legal".into(), legal.into())),
             )
             .child(
-                row(&theme).child(Spans::new(&m::auth_register_free_foot()).interactive(
+                link_row(&theme).child(Spans::new(&m::auth_register_free_foot()).interactive(
                     "register-free-foot",
                     &theme,
                     move |_, window, cx| {
@@ -528,10 +525,10 @@ impl Register {
             .gap(px(12.0))
             .py(px(13.0))
             .px(px(15.0))
-            .rounded(px(PANEL_RADIUS))
-            .border_1()
-            .border_color(theme.color(ColorToken::BorderStrong))
-            .bg(theme.color(ColorToken::BgRaised))
+            .face(
+                Face::new(theme.color(ColorToken::BgRaised))
+                    .edge(theme.color(ColorToken::BorderStrong)),
+            )
             .font_family(FONT_SANS.name)
             .child(
                 div()
@@ -540,8 +537,7 @@ impl Register {
                     .items_center()
                     .justify_center()
                     .size(px(36.0))
-                    .rounded(px(8.0))
-                    .bg(theme.color(ColorToken::Pine100))
+                    .face(Face::new(theme.color(ColorToken::Pine100)))
                     .child(
                         Icon::hidden(product_icon(product))
                             .size(17.0)
@@ -565,7 +561,7 @@ impl Register {
                             )),
                     )
                     .child(
-                        small(&theme, false)
+                        small(&theme)
                             .whitespace_nowrap()
                             .child(Text::new("billed".into(), sub.into())),
                     ),
@@ -579,8 +575,7 @@ impl Register {
                     .gap(px(1.0))
                     .child(
                         div()
-                            .font_family(FONT_MONO.name)
-                            .text_size(px(13.5 * FONT_MONO.size_adjust))
+                            .figures(13.5)
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(theme.color(ColorToken::FgStrong))
                             .whitespace_nowrap()
@@ -591,6 +586,7 @@ impl Register {
                     )
                     .child(
                         Link::new("register-payment-change", m::auth_payment_change())
+                            .size(13.0)
                             .disabled(self.submitting)
                             .theme(theme)
                             .on_click(move |_, _, cx| {
@@ -605,10 +601,7 @@ impl Register {
                 .gap(px(6.0))
                 .py(px(4.0))
                 .px(px(10.0))
-                .rounded(px(RADIUS_PILL))
-                .border_1()
-                .border_color(theme.color(ColorToken::Border))
-                .bg(theme.color(ColorToken::Bg))
+                .face(Face::new(theme.color(ColorToken::Bg)).edge(theme.color(ColorToken::Border)))
                 .child(Icon::hidden(icon).size(15.0).color(ColorToken::FgMuted))
                 .child(Text::new(key.into(), label.into()))
         };
@@ -617,10 +610,10 @@ impl Register {
             .flex_col()
             .gap(px(12.0))
             .p(px(16.0))
-            .rounded(px(8.0))
-            .border_1()
-            .border_color(theme.color(ColorToken::BorderStrong))
-            .bg(theme.color(ColorToken::BgRaised))
+            .face(
+                Face::new(theme.color(ColorToken::BgRaised))
+                    .edge(theme.color(ColorToken::BorderStrong)),
+            )
             .font_family(FONT_SANS.name)
             .child(
                 div()
@@ -632,7 +625,7 @@ impl Register {
                     .text_color(theme.color(ColorToken::Fg))
                     .child(
                         div().flex_none().mt(px(2.0)).child(
-                            Icon::hidden(IconName::ShieldCheck)
+                            Icon::hidden(IconName::Privacy)
                                 .size(15.0)
                                 .color(ColorToken::Pine700),
                         ),
@@ -650,12 +643,12 @@ impl Register {
                     .text_color(theme.color(ColorToken::FgMuted))
                     .child(method(
                         "card",
-                        IconName::CreditCard,
+                        IconName::Billing,
                         m::auth_payment_method_card(),
                     ))
                     .child(method(
                         "sepa",
-                        IconName::Landmark,
+                        IconName::Bank,
                         m::auth_payment_method_sepa(),
                     )),
             );
@@ -689,7 +682,7 @@ impl Register {
             .child(
                 Button::new("register-payment-back")
                     .size(Size::IconLg)
-                    .icon(IconName::ArrowLeft)
+                    .icon(IconName::Back)
                     .accessibility_label(m::common_back())
                     .disabled(self.submitting)
                     .theme(theme)
@@ -703,7 +696,7 @@ impl Register {
                         .primary()
                         .size(Size::Lg)
                         .block()
-                        .icon(IconName::Lock)
+                        .icon(IconName::Secure)
                         .label(m::auth_payment_pay(eur(total)))
                         .busy(self.submitting)
                         .busy_label(m::auth_preparing_checkout())
@@ -719,12 +712,11 @@ impl Register {
             .items_center()
             .justify_center()
             .gap(px(8.0))
-            .font_family(FONT_MONO.name)
-            .text_size(px(SMALL * FONT_MONO.size_adjust))
+            .figures(SMALL)
             .text_color(theme.color(ColorToken::FgMuted))
             .child(
                 div().flex_none().child(
-                    Icon::hidden(IconName::Lock)
+                    Icon::hidden(IconName::Secure)
                         .size(14.0)
                         .color(ColorToken::FgFaint),
                 ),
@@ -737,10 +729,11 @@ impl Register {
             Period::Month => m::auth_payment_renews_monthly(),
             Period::Year => m::auth_payment_renews_yearly(),
         };
-        AuthCard::new("register-payment-card", m::auth_payment_heading())
+        AuthStep::new("register-payment-card", m::auth_payment_heading())
+            .gate(Gate::Half)
             .lede_content(Spans::new(&m::auth_payment_for(&address)).text("lede", &theme))
             .theme(theme)
-            .child(StepPills::new("register-pills", PILL_COUNT, PAYMENT_STEP).theme(theme))
+            .pills(StepPills::new("register-pills", PILL_COUNT, PAYMENT_STEP).theme(theme))
             .child(summary)
             .child(handoff)
             .when_some(self.error.clone(), |card, error| {

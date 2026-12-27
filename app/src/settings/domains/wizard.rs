@@ -1,6 +1,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::base::Link as LinkRoot;
@@ -25,10 +26,10 @@ use thelemail_ui::empty_state::EmptyState;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::rich::Spans;
-use thelemail_ui::settings::{GROUP_GAP, SettingsCard};
+use thelemail_ui::settings::{CARD_GAP, SettingsCard};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_PILL};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use super::polling::{Polling, Run, clock};
 use super::records::{CheckView, NoteTone, OnCopy, check_status, note, record_list};
@@ -222,7 +223,7 @@ impl Wizard {
                         .color(theme.color(dot_fg))
                         .into_any_element()
                 } else if running {
-                    Icon::hidden(IconName::Clock)
+                    Icon::hidden(IconName::Snoozed)
                         .size(13.0)
                         .color(theme.color(dot_fg))
                         .into_any_element()
@@ -254,7 +255,7 @@ impl Wizard {
                             div()
                                 .flex_none()
                                 .size(px(DOT))
-                                .rounded(px(RADIUS_PILL))
+                                .rounded_full()
                                 .border_1()
                                 .border_color(theme.color(border))
                                 .bg(theme.color(dot_bg))
@@ -268,10 +269,8 @@ impl Wizard {
                                 12.5,
                                 if on {
                                     ColorToken::FgStrong
-                                } else if done {
-                                    ColorToken::FgMuted
                                 } else {
-                                    ColorToken::FgFaint
+                                    ColorToken::FgMuted
                                 },
                                 theme,
                             )
@@ -320,7 +319,7 @@ impl Wizard {
             };
             return Some(note(
                 "domain-lapse",
-                IconName::TriangleExclamation,
+                IconName::Warning,
                 NoteTone::Bad,
                 bold("text", &rich, ColorToken::Danger700, theme),
                 theme,
@@ -329,7 +328,7 @@ impl Wizard {
         is_dormant(d).then(|| {
             note(
                 "domain-paused",
-                IconName::CircleInfo,
+                IconName::Info,
                 NoteTone::Warn,
                 Text::new(
                     "text".into(),
@@ -421,9 +420,10 @@ impl Wizard {
                     .gap(px(9.0))
                     .px(px(12.0))
                     .py(px(9.0))
-                    .border_1()
-                    .border_color(theme.color(ColorToken::Border))
-                    .rounded(px(8.0))
+                    .face(
+                        Face::new(gpui_kit::transparent_black())
+                            .edge(theme.color(ColorToken::Border)),
+                    )
                     .child(
                         Icon::hidden(IconName::At)
                             .size(14.0)
@@ -465,7 +465,7 @@ impl Wizard {
         if count == 0 {
             out.push(note(
                 "domain-no-addresses",
-                IconName::TriangleExclamation,
+                IconName::Warning,
                 NoteTone::Warn,
                 Text::new(
                     "text".into(),
@@ -482,7 +482,7 @@ impl Wizard {
                 .child(
                     Button::new("domain-add-address")
                         .tonal()
-                        .icon(IconName::Plus)
+                        .icon(IconName::Add)
                         .label(m::settings_domains_wizard_add_address())
                         .disabled(!manage || !usable(d))
                         .theme(theme)
@@ -494,7 +494,7 @@ impl Wizard {
         );
         out.push(note(
             "domain-invite-note",
-            IconName::CircleInfo,
+            IconName::Info,
             NoteTone::Plain,
             Text::new(
                 "text".into(),
@@ -514,8 +514,7 @@ impl Wizard {
                 .gap(px(6.0))
                 .px(px(10.0))
                 .py(px(5.0))
-                .rounded(px(RADIUS_PILL))
-                .bg(theme.color(ColorToken::Success100))
+                .face(Face::new(theme.color(ColorToken::Success100)))
                 .child(
                     Icon::hidden(IconName::Check)
                         .size(12.0)
@@ -536,8 +535,7 @@ impl Wizard {
                 div()
                     .flex_none()
                     .size(px(48.0))
-                    .rounded(px(RADIUS_PILL))
-                    .bg(theme.color(ColorToken::Success100))
+                    .face(Face::new(theme.color(ColorToken::Success100)))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -605,7 +603,7 @@ impl Wizard {
         {
             return Some(note(
                 "domain-start-error",
-                IconName::CircleExclamation,
+                IconName::Error,
                 NoteTone::Bad,
                 Text::new("text".into(), text.clone().into()),
                 theme,
@@ -621,7 +619,7 @@ impl Wizard {
             .map(|reason| {
                 note(
                     "domain-stored-error",
-                    IconName::CircleExclamation,
+                    IconName::Error,
                     NoteTone::Warn,
                     Text::new("text".into(), reason.into()),
                     theme,
@@ -649,12 +647,11 @@ impl Wizard {
             .flex()
             .items_center()
             .gap(px(8.0))
-            .px(px(18.0))
             .py(px(14.0))
             .when(step != DomainStep::Ownership, |el| {
                 el.child(
                     Button::new("domain-back")
-                        .icon(IconName::ArrowLeft)
+                        .icon(IconName::Back)
                         .label(m::common_back())
                         .theme(theme)
                         .on_click(move |_, _, cx| {
@@ -666,7 +663,7 @@ impl Wizard {
             .when_some(may_check, |el, stage| {
                 el.child(
                     Button::new("domain-check-dns")
-                        .icon(IconName::ArrowsRotate)
+                        .icon(IconName::Sync)
                         .label(m::settings_domains_wizard_check_dns())
                         .busy(self.starting)
                         .busy_label(m::settings_domains_wizard_checking())
@@ -684,7 +681,7 @@ impl Wizard {
                         Button::new("domain-all")
                             .primary()
                             .label(m::settings_domains_wizard_all_domains())
-                            .trailing(IconName::ArrowRight)
+                            .trailing(IconName::Right)
                             .theme(theme)
                             .on_click(move |_, _, cx| open(SettingsSection::Domains, cx)),
                     )
@@ -693,7 +690,7 @@ impl Wizard {
                         Button::new("domain-continue")
                             .primary()
                             .label(m::common_continue())
-                            .trailing(IconName::ArrowRight)
+                            .trailing(IconName::Right)
                             .disabled(!can_continue)
                             .theme(theme)
                             .on_click(move |_, _, cx| {
@@ -711,11 +708,11 @@ impl Wizard {
         let open = self.ctx.open.clone();
         if is_gone(cx, &account_id, &domain_id) {
             return EmptyState::new("domain-gone", m::settings_domains_not_found())
-                .icon(IconName::Globe)
+                .icon(IconName::Domain)
                 .action(
                     Button::new("domain-gone-back")
                         .label(m::settings_domains_wizard_all_domains())
-                        .icon(IconName::ArrowLeft)
+                        .icon(IconName::Back)
                         .theme(theme)
                         .on_click(move |_, _, cx| open(SettingsSection::Domains, cx)),
                 )
@@ -770,7 +767,7 @@ impl Render for Wizard {
             return div()
                 .flex()
                 .flex_col()
-                .gap(px(GROUP_GAP * 0.5))
+                .gap(px(CARD_GAP))
                 .child(lede)
                 .child(self.missing(theme, cx))
                 .into_any_element();
@@ -829,7 +826,7 @@ impl Render for Wizard {
         div()
             .flex()
             .flex_col()
-            .gap(px(GROUP_GAP * 0.5))
+            .gap(px(CARD_GAP))
             .child(lede)
             .child(rail)
             .child(
@@ -841,7 +838,6 @@ impl Render for Wizard {
                             .flex()
                             .flex_col()
                             .gap(px(14.0))
-                            .px(px(18.0))
                             .py(px(18.0))
                             .children(pane),
                     )

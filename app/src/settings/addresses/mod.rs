@@ -1,5 +1,4 @@
 mod alias;
-mod catch_all;
 mod delegation_ceremony;
 mod delegations;
 mod detail;
@@ -8,6 +7,8 @@ mod forwarding_ceremony;
 mod key_reveal;
 
 use std::rc::Rc;
+use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::base::Link as LinkRoot;
@@ -30,19 +31,19 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::overlay::{Align, Placement};
 use thelemail_ui::overlay::{ConfirmDialog, DropdownMenu, MenuEntry, MenuItem};
-use thelemail_ui::settings::{GROUP_GAP, SettingsCard, UpgradeNudge};
+use thelemail_ui::settings::{CARD_GAP, SettingsCard, UpgradeNudge};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use self::alias::AliasCeremony;
-use self::catch_all::CatchAll;
 pub use self::detail::{Detail, new as detail};
 use super::ceremony::{CeremonyHost, Kind};
 use super::task;
 use crate::bridge::{Hub, HubEvent};
 use crate::router::SettingsSection;
 use crate::services::Services;
+use crate::settings::page::lede;
 
 const USED_BY_WIDTH: f32 = 200.0;
 const CHIP: f32 = 32.0;
@@ -162,8 +163,7 @@ pub(crate) fn text(size: f32, color: ColorToken, theme: Theme) -> gpui_kit::Div 
 pub(crate) fn mono(size: f32, color: ColorToken, theme: Theme) -> gpui_kit::Div {
     div()
         .min_w_0()
-        .font_family(FONT_MONO.name)
-        .text_size(px(size * FONT_MONO.size_adjust))
+        .code(size)
         .text_color(theme.color(color))
         .overflow_hidden()
         .text_ellipsis()
@@ -174,14 +174,13 @@ pub(crate) fn chip(kind: AddressKind, size: f32, theme: Theme) -> gpui_kit::Div 
     div()
         .flex_none()
         .size(px(size))
-        .rounded(px(RADIUS_MD))
-        .bg(theme.color(ColorToken::Pine100))
+        .face(Face::new(theme.color(ColorToken::Pine100)))
         .flex()
         .items_center()
         .justify_center()
         .child(
             Icon::hidden(if kind == AddressKind::Shared {
-                IconName::Users
+                IconName::Team
             } else {
                 IconName::At
             })
@@ -204,16 +203,16 @@ fn summary_line(row: &AddressRow, theme: Theme) -> Option<AnyElement> {
     let mut parts = Vec::new();
     if row.health == AddressHealth::Suspended {
         parts.push(summary_part(
-            IconName::CircleExclamation,
+            IconName::Error,
             m::settings_address_suspended_line(&row.domain),
             ColorToken::Warning700,
             theme,
         ));
     }
     for (icon, line, color) in [
-        (IconName::Key, &row.signer_summary, ColorToken::FgMuted),
-        (IconName::Share, &row.forward_summary, ColorToken::FgMuted),
-        (IconName::Clock, &row.pending_summary, ColorToken::Info700),
+        (IconName::Passkey, &row.signer_summary, ColorToken::FgMuted),
+        (IconName::Forward, &row.forward_summary, ColorToken::FgMuted),
+        (IconName::Snoozed, &row.pending_summary, ColorToken::Info700),
     ] {
         if !line.is_empty() {
             parts.push(summary_part(icon, line.clone(), color, theme));
@@ -301,7 +300,6 @@ pub(crate) fn person_avatar(
 
 pub struct Addresses {
     ctx: Ctx,
-    catch_all: Entity<CatchAll>,
     removing: Option<AddressRow>,
     removal_busy: bool,
     removal_error: Option<SharedString>,
@@ -315,12 +313,10 @@ pub fn new(ctx: Ctx, window: &mut Window, cx: &mut App) -> Entity<Addresses> {
 
 impl Addresses {
     fn new(ctx: Ctx, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let catch_all = cx.new(|cx| CatchAll::new(ctx.account_id.clone(), window, cx));
         let subscriptions = vec![watch(ctx.account_id.clone(), window, cx)];
         load(cx, &ctx.account_id);
         Self {
             ctx,
-            catch_all,
             removing: None,
             removal_busy: false,
             removal_error: None,
@@ -409,10 +405,7 @@ impl Addresses {
                     .flex()
                     .flex_col()
                     .gap(px(6.0))
-                    .child(text(13.5, ColorToken::FgMuted, theme).child(Text::new(
-                        "addresses-lede".into(),
-                        m::settings_address_list_lede().into(),
-                    )))
+                    .child(lede(m::settings_address_list_lede(), theme))
                     .when_some(view.note.clone(), |el, note| {
                         el.child(
                             text(12.5, ColorToken::FgMuted, theme)
@@ -424,7 +417,7 @@ impl Addresses {
                 el.child(
                     Button::new("addresses-add")
                         .primary()
-                        .icon(IconName::Plus)
+                        .icon(IconName::Add)
                         .label(m::settings_address_add_alias())
                         .theme(theme)
                         .on_click(move |_, window, cx| launch_alias(&ctx, None, window, cx)),
@@ -478,9 +471,10 @@ impl Addresses {
                 let key = format!("address-used-{}", row.id);
                 div()
                     .when(i > 0, |el| el.ml(px(-6.0)))
-                    .rounded_full()
-                    .border_2()
-                    .border_color(theme.color(ColorToken::Surface))
+                    .face(
+                        Face::new(theme.color(ColorToken::Surface))
+                            .edge_width(theme.color(ColorToken::Surface), 2.0),
+                    )
                     .child(person_avatar(
                         cx,
                         &self.ctx.account_id,
@@ -513,14 +507,11 @@ impl Addresses {
         div()
             .flex()
             .flex_col()
-            .border_t_1()
-            .border_color(theme.color(ColorToken::BorderSoft))
             .child(
                 div()
                     .flex()
                     .items_center()
                     .gap(px(14.0))
-                    .px(px(18.0))
                     .py(px(12.0))
                     .child(main)
                     .child(used)
@@ -529,16 +520,12 @@ impl Addresses {
             .when(
                 self.promote_failed.as_deref() == Some(row.id.as_str()),
                 |el| {
-                    el.child(
-                        text(12.5, ColorToken::Danger700, theme)
-                            .px(px(18.0))
-                            .pb(px(10.0))
-                            .child(Text::new(
-                                SharedString::from(format!("address-promote-failed-{}", row.id))
-                                    .into(),
-                                m::settings_address_promote_failed().into(),
-                            )),
-                    )
+                    el.child(text(12.5, ColorToken::Danger700, theme).pb(px(10.0)).child(
+                        Text::new(
+                            SharedString::from(format!("address-promote-failed-{}", row.id)).into(),
+                            m::settings_address_promote_failed().into(),
+                        ),
+                    ))
                 },
             )
             .into_any_element()
@@ -554,13 +541,13 @@ impl Addresses {
                 .icon(icon)
                 .on_select(move |_, cx| open(SettingsSection::Address(id.clone()), cx))
         };
-        entries.push(open_item(m::common_open(), IconName::ArrowRight).into());
+        entries.push(open_item(m::common_open(), IconName::Right).into());
         if row.can_promote {
             let this = this.clone();
             let target = row.clone();
             entries.push(
                 MenuItem::new(m::settings_address_make_primary())
-                    .icon(IconName::Star)
+                    .icon(IconName::Starred)
                     .on_select(move |_, cx| {
                         let _ = this.update(cx, |this, cx| this.promote(&target, cx));
                     })
@@ -568,7 +555,7 @@ impl Addresses {
             );
         }
         if row.can_rename {
-            entries.push(open_item(m::settings_address_rename(), IconName::PenLine).into());
+            entries.push(open_item(m::settings_address_rename(), IconName::Compose).into());
         }
         if row.can_manage_people
             && let Some(alias) = row.shared_alias_id.clone()
@@ -576,7 +563,7 @@ impl Addresses {
             let ctx = self.ctx.clone();
             entries.push(
                 MenuItem::new(m::settings_address_manage_people())
-                    .icon(IconName::Users)
+                    .icon(IconName::Team)
                     .on_select(move |window, cx| {
                         launch_alias(&ctx, Some(alias.clone()), window, cx)
                     })
@@ -589,7 +576,7 @@ impl Addresses {
             entries.push(MenuEntry::Separator);
             entries.push(
                 MenuItem::new(m::settings_address_remove())
-                    .icon(IconName::TrashCan)
+                    .icon(IconName::Trash)
                     .danger()
                     .on_select(move |_, cx| {
                         let target = target.clone();
@@ -609,7 +596,7 @@ impl Addresses {
                     .track_focus(&focus)
                     .variant(Variant::Ghost)
                     .size(Size::IconSm)
-                    .icon(IconName::Ellipsis)
+                    .icon(IconName::More)
                     .accessibility_label(m::settings_address_actions())
                     .expanded(open)
                     .theme(theme)
@@ -644,14 +631,13 @@ impl Addresses {
                 )
             })
             .child(
-                text(12.0, ColorToken::FgFaint, theme)
+                text(12.0, ColorToken::FgMuted, theme)
                     .child(Text::new("count".into(), group.count.clone().into())),
             );
         let head = div()
             .flex()
             .items_center()
             .gap(px(14.0))
-            .px(px(18.0))
             .py(px(8.0))
             .font_family(FONT_SANS.name)
             .text_size(px(11.0 * FONT_SANS.size_adjust))
@@ -688,7 +674,7 @@ impl Addresses {
             )
             .open(true)
             .danger()
-            .icon(IconName::TrashCan)
+            .icon(IconName::Trash)
             .subtitle(row.email.clone())
             .busy(self.removal_busy)
             .error(self.removal_error.clone())
@@ -754,7 +740,7 @@ impl Render for Addresses {
         div()
             .flex()
             .flex_col()
-            .gap(px(GROUP_GAP * 0.5))
+            .gap(px(CARD_GAP))
             .child(intro)
             .children(cards)
             .when(empty, |el| {
@@ -776,7 +762,6 @@ impl Render for Addresses {
                     m::settings_load_failed().into(),
                 )))
             })
-            .when(view.owner, |el| el.child(self.catch_all.clone()))
             .children(removal)
             .into_any_element()
     }

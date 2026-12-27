@@ -1,24 +1,26 @@
+mod change;
 mod look;
 
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
-use std::sync::Arc;
 
 use crate::a11y::{KeyRingExt as _, keyed_focus};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, ClickEvent, CursorStyle, ElementId, FontFeatures, FontWeight, InteractiveElement,
-    IntoElement, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
-    Window, div,
+    App, ClickEvent, CursorStyle, ElementId, InteractiveElement, IntoElement, ParentElement,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
+    transparent_black,
 };
 
-pub use look::{BadgeStatus, BadgeTone, look};
+pub use change::{Content, Mark, Shown, change};
+pub use look::{BadgeStatus, BadgeTone, look, mark};
 
-use crate::icons::{IconName, glyph};
+use crate::icons::IconName;
+use crate::text::{bundled_weight, tabular};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{FONT_SANS, RADIUS_PILL};
+use crate::tokens::{FONT_SANS, LABEL_H, RADIUS_CONTROL, STATUS_H};
 
-const ICON: f32 = 12.0;
 const GAP: f32 = 5.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -26,38 +28,40 @@ pub enum BadgeSize {
     Sm,
     #[default]
     Md,
+    Status,
 }
 
 struct Metrics {
     height: f32,
     pad: f32,
     font: f32,
+    weight: f32,
+    line: f32,
+    icon: f32,
 }
 
 const fn metrics(size: BadgeSize, count: bool) -> Metrics {
+    let label = Metrics {
+        height: LABEL_H,
+        pad: 9.0,
+        font: 12.0,
+        weight: 550.0,
+        line: 16.0,
+        icon: 12.0,
+    };
     match (size, count) {
-        (BadgeSize::Sm, _) => Metrics {
-            height: 18.0,
-            pad: 7.0,
-            font: 11.0,
+        (BadgeSize::Status, _) => Metrics {
+            height: STATUS_H,
+            pad: 8.0,
+            font: 12.5,
+            weight: 560.0,
+            line: 18.0,
+            icon: 15.0,
         },
-        (BadgeSize::Md, true) => Metrics {
-            height: 20.0,
-            pad: 6.0,
-            font: 11.5,
-        },
-        (BadgeSize::Md, false) => Metrics {
-            height: 22.0,
-            pad: 9.0,
-            font: 12.0,
-        },
+        (_, true) => Metrics { pad: 6.0, ..label },
+        (BadgeSize::Sm, false) => Metrics { pad: 7.0, ..label },
+        (BadgeSize::Md, false) => label,
     }
-}
-
-const COUNT_MIN: f32 = 20.0;
-
-fn tabular() -> FontFeatures {
-    FontFeatures(Arc::new(vec![("tnum".into(), 1)]))
 }
 
 type Activate = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
@@ -69,6 +73,7 @@ pub struct Badge {
     tone: BadgeTone,
     size: BadgeSize,
     icon: Option<IconName>,
+    pending: bool,
     count: bool,
     theme: Option<Theme>,
     on_click: Option<Activate>,
@@ -82,6 +87,7 @@ impl Badge {
             tone: BadgeTone::default(),
             size: BadgeSize::default(),
             icon: None,
+            pending: false,
             count: false,
             theme: None,
             on_click: None,
@@ -95,6 +101,15 @@ impl Badge {
         }
     }
 
+    pub fn pending(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
+        Self {
+            tone: BadgeTone::Info,
+            size: BadgeSize::Status,
+            pending: true,
+            ..Self::new(id, label)
+        }
+    }
+
     pub fn tone(mut self, tone: BadgeTone) -> Self {
         self.tone = tone;
         self
@@ -103,6 +118,7 @@ impl Badge {
     pub fn status(mut self, status: BadgeStatus) -> Self {
         self.tone = status.tone();
         self.icon = Some(status.icon());
+        self.size = BadgeSize::Status;
         self
     }
 
@@ -130,6 +146,39 @@ impl Badge {
     }
 }
 
+impl Content {
+    fn toned(tone: BadgeTone, theme: &Theme) -> Self {
+        let (bg, fg) = look(tone);
+        Self {
+            label: SharedString::default(),
+            mark: None,
+            state: tone as usize,
+            words: true,
+            bg: bg.resolve(theme),
+            edge: transparent_black(),
+            fg: fg.resolve(theme),
+            icon: mark(tone).resolve(theme),
+            width: 0.0,
+        }
+    }
+
+    pub fn pending(label: impl Into<SharedString>, theme: &Theme) -> Self {
+        Self {
+            label: label.into(),
+            mark: Some(Mark::Spinner),
+            ..Self::toned(BadgeTone::Info, theme)
+        }
+    }
+
+    pub fn status(status: BadgeStatus, label: impl Into<SharedString>, theme: &Theme) -> Self {
+        Self {
+            label: label.into(),
+            mark: Some(Mark::Icon(status.icon())),
+            ..Self::toned(status.tone(), theme)
+        }
+    }
+}
+
 impl RenderOnce for Badge {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
@@ -138,9 +187,22 @@ impl RenderOnce for Badge {
             window,
             cx,
         );
-        let (bg, fg) = look(self.tone);
-        let fg = fg.resolve(&theme);
         let m = metrics(self.size, self.count);
+        let shown = change(
+            &self.id,
+            Content {
+                label: self.label.clone(),
+                mark: if self.pending {
+                    Some(Mark::Spinner)
+                } else {
+                    self.icon.map(Mark::Icon)
+                },
+                words: self.size == BadgeSize::Status,
+                ..Content::toned(self.tone, &theme)
+            },
+            window,
+            cx,
+        );
         let clickable = self.on_click.clone();
         div()
             .id(self.id)
@@ -148,29 +210,27 @@ impl RenderOnce for Badge {
             .flex()
             .items_center()
             .justify_center()
+            .opacity(shown.opacity())
             .gap(px(GAP))
-            .h(px(m.height))
+            .min_h(px(m.height))
             .px(px(m.pad))
-            .when(self.count, |el| el.min_w(px(COUNT_MIN)))
-            .rounded(px(RADIUS_PILL))
-            .bg(bg.resolve(&theme))
-            .text_color(fg)
+            .face(Face::new(shown.bg()))
+            .when(self.count, |el| el.min_w(px(m.height)))
             .font_family(FONT_SANS.name)
-            .font_weight(FontWeight::SEMIBOLD)
+            .font_weight(bundled_weight(m.weight))
             .text_size(px(m.font * FONT_SANS.size_adjust))
-            .line_height(px(m.height))
+            .line_height(px(m.line))
             .whitespace_nowrap()
             .when(self.count, |el| el.font_features(tabular()))
-            .children(self.icon.map(|icon| glyph(icon, px(ICON), fg)))
-            .child(self.label.clone())
+            .children(shown.mark(m.icon))
+            .child(shown.words())
             .when(clickable.is_none(), |el| {
                 el.role(Role::Label).aria_value(self.label.clone())
             })
             .when_some(clickable, |el, handler| {
                 el.role(Role::Link)
                     .aria_label(self.label.clone())
-                    .track_focus(&focus.tab_index(0))
-                    .key_ring(RADIUS_PILL, &theme)
+                    .key_ring(&focus.tab_index(0), RADIUS_CONTROL, &theme)
                     .cursor(CursorStyle::PointingHand)
                     .on_click(move |event, window, cx| handler(event, window, cx))
             })

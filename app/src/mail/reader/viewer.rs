@@ -1,5 +1,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
+use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -21,7 +23,7 @@ use thelemail_ui::overlay::Lightbox;
 use thelemail_ui::scroll_area::{Axis, ScrollArea};
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use super::Reader;
 use super::attachments::{self, Listing, RowState, kind_colors, kind_icon, size_text};
@@ -645,11 +647,10 @@ pub fn render(
                 .flex_none()
                 .size(px(34.0))
                 .mr(px(4.0))
-                .rounded(px(RADIUS_MD))
+                .face(Face::new(icon_bg))
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(icon_bg)
                 .child(Icon::hidden(kind_icon(file_kind)).size(17.0).color(icon_fg)),
         )
         .child(
@@ -673,8 +674,7 @@ pub fn render(
                 )
                 .child(
                     div()
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(11.0 * FONT_MONO.size_adjust))
+                        .figures(11.0)
                         .text_color(c(ColorToken::FgMuted))
                         .child(sub),
                 ),
@@ -683,7 +683,7 @@ pub fn render(
             el.child(
                 button(
                     "att-viewer-zoom-out",
-                    IconName::MagnifyingGlassMinus,
+                    IconName::ZoomOut,
                     m::mail_preview_zoom_out(),
                 )
                 .disabled(scale <= STEPS[0] + 0.001)
@@ -692,7 +692,7 @@ pub fn render(
             .child(
                 button(
                     "att-viewer-zoom-in",
-                    IconName::MagnifyingGlassPlus,
+                    IconName::ZoomIn,
                     m::mail_preview_zoom_in(),
                 )
                 .disabled(scale >= STEPS[STEPS.len() - 1] - 0.001)
@@ -702,9 +702,9 @@ pub fn render(
                 button(
                     "att-viewer-fit",
                     if viewer.zoom == Zoom::Fit {
-                        IconName::Expand
+                        IconName::Fullscreen
                     } else {
-                        IconName::Compress
+                        IconName::ExitFullscreen
                     },
                     toggle_label,
                 )
@@ -715,31 +715,23 @@ pub fn render(
             el.child(
                 button(
                     "att-viewer-prev",
-                    IconName::ChevronLeft,
+                    IconName::Previous,
                     m::mail_preview_prev(),
                 )
                 .on_click(listen(|r, w, cx| r.step_viewer(-1, w, cx))),
             )
             .child(
-                button(
-                    "att-viewer-next",
-                    IconName::ChevronRight,
-                    m::mail_preview_next(),
-                )
-                .on_click(listen(|r, w, cx| r.step_viewer(1, w, cx))),
+                button("att-viewer-next", IconName::Next, m::mail_preview_next())
+                    .on_click(listen(|r, w, cx| r.step_viewer(1, w, cx))),
             )
         })
         .when_some(viewer.scan.as_ref(), |el, panel| {
             el.child(scan_langs::control(panel, &key, theme, this.clone()))
         })
         .child(
-            button(
-                "att-viewer-open",
-                IconName::ArrowUpRightFromSquare,
-                m::common_open(),
-            )
-            .disabled(saving)
-            .on_click(listen(|r, w, cx| r.save_from_viewer(true, w, cx))),
+            button("att-viewer-open", IconName::External, m::common_open())
+                .disabled(saving)
+                .on_click(listen(|r, w, cx| r.save_from_viewer(true, w, cx))),
         )
         .child(
             button(
@@ -755,7 +747,7 @@ pub fn render(
             .on_click(listen(|r, w, cx| r.save_from_viewer(false, w, cx))),
         )
         .child(
-            button("att-viewer-close", IconName::Xmark, m::common_close())
+            button("att-viewer-close", IconName::Close, m::common_close())
                 .on_click(listen(|r, _, cx| r.close_viewer(cx))),
         );
 
@@ -809,8 +801,7 @@ pub fn render(
                         .w_full()
                         .px(px(PAD))
                         .when(ix == 0, |el| el.pt(px(16.0)))
-                        .font_family(FONT_MONO.name)
-                        .text_size(px(12.5 * FONT_MONO.size_adjust))
+                        .code(12.5)
                         .line_height(gpui_kit::relative(1.65))
                         .text_color(fg)
                         .child(parts[ix].clone())

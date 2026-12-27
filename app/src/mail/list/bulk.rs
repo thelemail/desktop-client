@@ -54,6 +54,7 @@ pub enum Count {
 pub struct BulkPicker {
     pub kind: Kind,
     pub entity: Entity<CollectionPicker>,
+    closed: bool,
     _events: Subscription,
 }
 
@@ -458,7 +459,7 @@ impl MessageList {
     }
 
     pub fn open_bulk_picker(&mut self, kind: Kind, window: &mut Window, cx: &mut Context<Self>) {
-        if self.bulk_picker.as_ref().is_some_and(|p| p.kind == kind) {
+        if self.bulk_picker_open(kind) {
             self.close_bulk_picker(window, cx);
             return;
         }
@@ -521,25 +522,45 @@ impl MessageList {
         let account = self.account_id.clone();
         let entity = cx.new(|cx| CollectionPicker::new(kind, account, setup, window, cx));
         let events = cx.subscribe_in(&entity, window, |this, _, picked: &Picked, window, cx| {
-            this.bulk_picker = None;
+            this.finish_bulk_picker();
             this.bulk_picked(picked.clone(), window, cx);
         });
         self.bulk_picker = Some(BulkPicker {
             kind,
             entity,
+            closed: false,
             _events: events,
         });
         cx.notify();
     }
 
     pub fn close_bulk_picker(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(picker) = self.bulk_picker.take() else {
+        let Some(entity) = self.finish_bulk_picker() else {
             return;
         };
-        if let Some(picked) = picker.entity.update(cx, |p, cx| p.dismissed(cx)) {
+        if let Some(picked) = entity.update(cx, |p, cx| p.dismissed(cx)) {
             self.bulk_picked(picked, window, cx);
         }
         cx.notify();
+    }
+
+    pub fn bulk_picker_open(&self, kind: Kind) -> bool {
+        self.bulk_picker
+            .as_ref()
+            .is_some_and(|p| p.kind == kind && !p.closed)
+    }
+
+    pub fn bulk_picker_shown(&self, kind: Kind) -> Option<Entity<CollectionPicker>> {
+        self.bulk_picker
+            .as_ref()
+            .filter(|p| p.kind == kind)
+            .map(|p| p.entity.clone())
+    }
+
+    fn finish_bulk_picker(&mut self) -> Option<Entity<CollectionPicker>> {
+        let picker = self.bulk_picker.as_mut().filter(|p| !p.closed)?;
+        picker.closed = true;
+        Some(picker.entity.clone())
     }
 
     fn bulk_picked(&mut self, picked: Picked, window: &mut Window, cx: &mut Context<Self>) {
@@ -754,10 +775,7 @@ fn sel_strip(theme: Theme, busy: bool, text: String, action: Option<Link>) -> An
         .text_color(c(ColorToken::FgMuted))
         .role(Role::Status)
         .when(busy, |el| {
-            el.child(
-                Spinner::new("mail-job-spin", 12.0, c(ColorToken::Primary))
-                    .ring(c(ColorToken::Pine100)),
-            )
+            el.child(Spinner::new("mail-job-spin", 12.0, c(ColorToken::Primary)))
         })
         .child(
             div()

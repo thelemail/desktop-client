@@ -1,3 +1,5 @@
+use crate::face::{Face, FaceExt as _};
+use crate::text::TextTokens as _;
 use crate::zoom::px;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -14,7 +16,7 @@ use super::anchor::{self, Place};
 use super::layer::{self, Layer};
 use crate::motion::{Moving as _, TOOLTIP};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MENU, RADIUS_XS};
+use crate::tokens::{ColorToken, FONT_SANS};
 
 pub const TOOLTIP_DELAY: Duration = Duration::from_millis(350);
 pub const TOOLTIP_SKIP: Duration = Duration::from_millis(300);
@@ -178,8 +180,7 @@ impl Render for Tips {
             .max_w(px(MAX_WIDTH))
             .px(px(10.0))
             .py(px(7.0))
-            .rounded(px(RADIUS_MENU))
-            .bg(theme.color(ColorToken::BgInverse))
+            .face(Face::new(theme.color(ColorToken::BgInverse)))
             .text_color(fg)
             .font_family(FONT_SANS.name)
             .text_size(px(12.5 * FONT_SANS.size_adjust))
@@ -190,11 +191,8 @@ impl Render for Tips {
                 div()
                     .px(px(4.0))
                     .py(px(2.0))
-                    .border_1()
-                    .border_color(fg.alpha(KBD_BORDER))
-                    .rounded(px(RADIUS_XS))
-                    .font_family(FONT_MONO.name)
-                    .text_size(px(11.0 * FONT_MONO.size_adjust))
+                    .face(Face::new(gpui_kit::transparent_black()).edge(fg.alpha(KBD_BORDER)))
+                    .code(11.0)
                     .line_height(relative(1.0))
                     .child(keys)
             }));
@@ -223,6 +221,24 @@ fn bounds_slot(tip: &Tip, window: &mut Window, cx: &mut App) -> Rc<Cell<Bounds<P
     anchor::slot(&tip.id, "tooltip-trigger", window, cx)
 }
 
+struct Presence;
+
+fn hide_when_removed(tip: &Tip, window: &mut Window, cx: &mut App) {
+    let Some(tips) = Tips::entity(window, cx) else {
+        return;
+    };
+    let id = tip.id.clone();
+    let key = ElementId::NamedChild(tip.id.clone().into(), "tooltip-presence".into());
+    window.use_keyed_state(key, cx, move |_, cx| {
+        let tips = tips.downgrade();
+        cx.on_release(move |_, cx| {
+            tips.update(cx, |tips, cx| tips.hide(&id, None, cx)).ok();
+        })
+        .detach();
+        Presence
+    });
+}
+
 fn update(
     window: &mut Window,
     cx: &mut App,
@@ -247,6 +263,7 @@ pub(crate) fn attach(
         return el.on_hover(on_hover);
     };
     let slot = bounds_slot(&tip, window, cx);
+    hide_when_removed(&tip, window, cx);
     let keyboard =
         focus.is_some_and(|focus| focus.is_focused(window) && window.last_input_was_keyboard());
     let owned = Tips::entity(window, cx).is_some_and(|tips| tips.read(cx).owns(&tip.id));

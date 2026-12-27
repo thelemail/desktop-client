@@ -4,16 +4,17 @@ use gpui_kit::{
     SharedString, StatefulInteractiveElement as _, Styled, Text, Window, div,
 };
 use thelemail_i18n::m;
+use thelemail_ui::artwork::Artwork;
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::empty_state::{EmptyState, EmptyTone};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::indicator;
 use thelemail_ui::skeleton::ListSkeleton;
-use thelemail_ui::spinner::{BUTTON_PERIOD, Spinner};
+use thelemail_ui::spinner::Spinner;
 use thelemail_ui::state::INDICATOR_MIN;
-use thelemail_ui::text::tabular;
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use thelemail_ui::zoom::px;
 
 const MIN_HEIGHT: f32 = 54.0;
@@ -30,9 +31,7 @@ pub(super) fn header(
     let count = count.filter(|n| *n > 0).map(|n| {
         div()
             .flex_none()
-            .font_family(FONT_MONO.name)
-            .font_features(tabular())
-            .text_size(px(12.0 * FONT_MONO.size_adjust))
+            .figures(12.0)
             .font_weight(FontWeight(500.0))
             .text_color(c(ColorToken::FgMuted))
             .child(Text::new("count".into(), n.to_string().into()))
@@ -50,10 +49,9 @@ pub(super) fn header(
                 16.0,
                 c(ColorToken::FgMuted),
             )
-            .period(BUTTON_PERIOD)
             .into_any_element()
         } else {
-            Icon::hidden(IconName::ArrowsRotate)
+            Icon::hidden(IconName::Sync)
                 .size(16.0)
                 .color(c(ColorToken::FgMuted))
                 .into_any_element()
@@ -110,7 +108,7 @@ pub(super) fn failed(
     theme: Theme,
 ) -> AnyElement {
     let mut state = EmptyState::new(id, title)
-        .icon(IconName::CircleExclamation)
+        .icon(IconName::Error)
         .tone(EmptyTone::Error)
         .action(
             Button::new(SharedString::from(format!("{id}-retry")))
@@ -157,7 +155,7 @@ pub(super) fn loading(
 pub(super) fn empty(
     id: &'static str,
     searching: bool,
-    icon: IconName,
+    artwork: Artwork,
     title: &'static str,
     detail: &'static str,
     no_matches: &'static str,
@@ -165,10 +163,12 @@ pub(super) fn empty(
 ) -> AnyElement {
     let state = if searching {
         EmptyState::new(id, m::mail_no_matches())
-            .icon(IconName::MagnifyingGlass)
+            .artwork(Artwork::Search)
             .description(no_matches)
     } else {
-        EmptyState::new(id, title).icon(icon).description(detail)
+        EmptyState::new(id, title)
+            .artwork(artwork)
+            .description(detail)
     };
     div().flex_1().child(state.theme(theme)).into_any_element()
 }

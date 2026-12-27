@@ -118,9 +118,9 @@ pub fn favorite_item<T: Manage>(this: &WeakEntity<T>, entry: &CollectionEntry) -
         m::mail_sidebar_add_favorite()
     })
     .icon(if favorite {
-        IconName::StarSolid
+        IconName::StarredOn
     } else {
-        IconName::Star
+        IconName::Starred
     })
     .on_select(move |window, cx| {
         weak.update(cx, |this, cx| {
@@ -149,9 +149,9 @@ pub fn create_item<T: Manage>(
             m::mail_sidebar_new_sublabel()
         })
         .icon(if folder {
-            IconName::FolderPlus
+            IconName::FolderAdd
         } else {
-            IconName::Plus
+            IconName::Add
         })
         .on_select(move |window, cx| {
             weak.update(cx, |this, cx| this.begin_create(place, &target, window, cx))
@@ -188,7 +188,7 @@ pub fn manage_items<T: Manage>(
         this,
         DialogKind::Edit,
         entry,
-        MenuItem::new(m::mail_collection_rename()).icon(IconName::Pencil),
+        MenuItem::new(m::mail_collection_rename()).icon(IconName::Edit),
     )];
 
     let current = shown_color(&kind, entry.node.color.as_deref());
@@ -219,7 +219,7 @@ pub fn manage_items<T: Manage>(
         .collect();
     out.push(
         MenuItem::new(m::mail_collection_color())
-            .icon(IconName::Palette)
+            .icon(IconName::Appearance)
             .submenu(colors)
             .into(),
     );
@@ -227,17 +227,17 @@ pub fn manage_items<T: Manage>(
         this,
         DialogKind::Move,
         entry,
-        MenuItem::new(m::mail_collection_move_to()).icon(IconName::FolderArrowDown),
+        MenuItem::new(m::mail_collection_move_to()).icon(IconName::FolderMove),
     ));
 
     if siblings.len() > 1 {
         let at = siblings.iter().position(|id| *id == entry.node.id);
         for (delta, label, icon, edge) in [
-            (-1, m::mail_sidebar_move_up(), IconName::ArrowUp, Some(0)),
+            (-1, m::mail_sidebar_move_up(), IconName::Up, Some(0)),
             (
                 1,
                 m::mail_sidebar_move_down(),
-                IconName::ArrowDown,
+                IconName::Down,
                 Some(siblings.len() - 1),
             ),
         ] {
@@ -267,7 +267,7 @@ pub fn manage_items<T: Manage>(
         } else {
             m::mail_collection_delete_label_item()
         })
-        .icon(IconName::TrashCan)
+        .icon(IconName::Trash)
         .danger(),
     ));
     out

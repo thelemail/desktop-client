@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _, FaceHoverExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -11,23 +12,33 @@ use gpui_kit::{
 use thelemail_i18n::m;
 
 use crate::icons::{IconName, glyph};
+use crate::spotlight;
+use crate::text::TextTokens as _;
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_SANS, RADIUS_MD, RADIUS_SURFACE};
+use crate::tokens::{ColorToken, FONT_SANS};
 
-pub const CONTENT_MAX: f32 = 768.0;
-pub const CONTENT_PAD_X: f32 = 40.0;
-pub const CONTENT_PAD_TOP: f32 = 34.0;
+pub const CONTENT_MAX: f32 = 800.0;
+pub const CONTENT_PAD_X: f32 = 38.0;
+pub const CONTENT_PAD_TOP: f32 = 28.0;
 pub const CONTENT_PAD_BOTTOM: f32 = 120.0;
-pub const GROUP_GAP: f32 = 36.0;
-const CARD_GAP: f32 = 16.0;
-const GROUP_FONT: f32 = 15.0;
-const CARD_HEAD_FONT: f32 = 12.0;
-const ROW_PAD_X: f32 = 18.0;
-const ROW_PAD_Y: f32 = 15.0;
+pub const CARD_GAP: f32 = 31.0;
+pub const TITLE_GAP: f32 = 23.0;
+pub const LEDE_GAP: f32 = 7.0;
+const CARD_HEAD_FONT: f32 = 16.0;
+const CARD_HEAD_WEIGHT: f32 = 660.0;
+const CARD_HEAD_H: f32 = 32.0;
+const NOTE_PAD_X: f32 = 14.0;
+const ROW_MIN_H: f32 = 56.0;
+const ROW_PAD_Y: f32 = 13.0;
 const ROW_GAP: f32 = 18.0;
-const ROW_TITLE: f32 = 14.0;
-const ROW_DESC: f32 = 12.5;
-const ROW_DESC_MAX: f32 = 380.0;
+const ROW_TITLE: f32 = 14.75;
+const ROW_TITLE_WEIGHT: f32 = 555.0;
+const ROW_DESC: f32 = 13.5;
+const ROW_DESC_MAX: f32 = 400.0;
+const TITLE_FONT: f32 = 26.0;
+const TITLE_MONO_FONT: f32 = 20.0;
+const TITLE_WEIGHT: f32 = 665.0;
+const PARENT_FONT: f32 = 13.5;
 const TILE: f32 = 40.0;
 const TILE_ICON: f32 = 18.0;
 
@@ -36,25 +47,34 @@ fn sized(size: f32) -> gpui_kit::Pixels {
 }
 
 #[derive(IntoElement)]
-pub struct SettingsGroup {
-    id: ElementId,
-    heading: Option<SharedString>,
-    children: Vec<AnyElement>,
+pub struct SettingsTitle {
+    title: SharedString,
+    code: bool,
+    parent: Option<(SharedString, Activate)>,
     theme: Option<Theme>,
 }
 
-impl SettingsGroup {
-    pub fn new(id: impl Into<ElementId>) -> Self {
+impl SettingsTitle {
+    pub fn new(title: impl Into<SharedString>) -> Self {
         Self {
-            id: id.into(),
-            heading: None,
-            children: Vec::new(),
+            title: title.into(),
+            code: false,
+            parent: None,
             theme: None,
         }
     }
 
-    pub fn heading(mut self, heading: impl Into<SharedString>) -> Self {
-        self.heading = Some(heading.into());
+    pub fn code(mut self, code: bool) -> Self {
+        self.code = code;
+        self
+    }
+
+    pub fn parent(
+        mut self,
+        label: impl Into<SharedString>,
+        on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.parent = Some((label.into(), Rc::new(on_click)));
         self
     }
 
@@ -64,35 +84,55 @@ impl SettingsGroup {
     }
 }
 
-impl ParentElement for SettingsGroup {
-    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
-        self.children.extend(elements);
-    }
-}
-
-impl RenderOnce for SettingsGroup {
+impl RenderOnce for SettingsTitle {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
+        let parent = self.parent.map(|(label, on_click)| {
+            LinkRoot::new("settings-parent")
+                .accessibility_label(label.clone())
+                .on_activate(move |event, window, cx| on_click(event, window, cx))
+                .cursor_pointer()
+                .flex()
+                .items_center()
+                .gap(px(5.0))
+                .mb(px(7.0))
+                .font_family(FONT_SANS.name)
+                .text_size(sized(PARENT_FONT))
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(theme.color(ColorToken::FgMuted))
+                .hover(|el| el.text_color(theme.color(ColorToken::FgStrong)))
+                .child(glyph(
+                    IconName::Back,
+                    px(14.0),
+                    theme.color(ColorToken::FgMuted),
+                ))
+                .child(label)
+        });
         div()
-            .id(self.id)
             .flex()
             .flex_col()
-            .gap(px(CARD_GAP))
-            .when_some(self.heading, |el, heading| {
-                el.child(
-                    div()
-                        .font_family(FONT_SANS.name)
-                        .text_size(sized(GROUP_FONT))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(theme.color(ColorToken::FgStrong))
-                        .id("heading")
-                        .role(Role::Heading)
-                        .aria_level(2)
-                        .aria_label(heading.clone())
-                        .child(heading),
-                )
-            })
-            .children(self.children)
+            .items_start()
+            .children(parent)
+            .child(
+                div()
+                    .id("settings-title")
+                    .role(Role::Heading)
+                    .aria_level(1)
+                    .aria_label(self.title.clone())
+                    .w_full()
+                    .line_height(relative(1.2))
+                    .text_color(theme.color(ColorToken::FgStrong))
+                    .map(|el| {
+                        if self.code {
+                            el.code(TITLE_MONO_FONT).font_weight(FontWeight::MEDIUM)
+                        } else {
+                            el.font_family(FONT_SANS.name)
+                                .text_size(sized(TITLE_FONT))
+                                .font_weight(FontWeight(TITLE_WEIGHT))
+                        }
+                    })
+                    .child(self.title),
+            )
     }
 }
 
@@ -146,24 +186,28 @@ impl ParentElement for SettingsCard {
 }
 
 impl RenderOnce for SettingsCard {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
-        let border = theme.color(ColorToken::BorderSoft);
-        let (edge, heading) = if self.danger {
-            (ColorToken::Danger100, ColorToken::Danger700)
+        let mark = spotlight::mark(&self.id, theme, window, cx);
+        let border = theme.color(ColorToken::BorderRow);
+        let heading = if self.danger {
+            ColorToken::Danger700
         } else {
-            (ColorToken::BorderSoft, ColorToken::FgMuted)
+            ColorToken::FgStrong
         };
         let head = (self.title.is_some() || self.badge.is_some()).then(|| {
             div()
                 .flex()
                 .items_center()
                 .justify_between()
-                .gap(px(8.0))
-                .px(px(2.0))
+                .gap(px(10.0))
+                .min_h(px(CARD_HEAD_H))
+                .pb(px(8.0))
+                .border_b_1()
+                .border_color(border)
                 .font_family(FONT_SANS.name)
                 .text_size(sized(CARD_HEAD_FONT))
-                .font_weight(FontWeight::SEMIBOLD)
+                .font_weight(FontWeight(CARD_HEAD_WEIGHT))
                 .text_color(theme.color(heading))
                 .when_some(self.title, |el, title| {
                     el.child(
@@ -184,21 +228,12 @@ impl RenderOnce for SettingsCard {
         });
         div()
             .id(self.id)
+            .relative()
             .flex()
             .flex_col()
-            .gap(px(8.0))
+            .children(mark)
             .children(head)
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .bg(theme.color(ColorToken::Surface))
-                    .border_1()
-                    .border_color(theme.color(edge))
-                    .rounded(px(RADIUS_SURFACE))
-                    .overflow_hidden()
-                    .children(rows),
-            )
+            .children(rows)
     }
 }
 
@@ -270,14 +305,14 @@ impl ParentElement for SettingsRow {
 }
 
 impl RenderOnce for SettingsRow {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
+        let mark = spotlight::mark(&self.id, theme, window, cx);
         let tile = self.icon.map(|icon| {
             div()
                 .flex_none()
                 .size(px(TILE))
-                .rounded(px(RADIUS_MD))
-                .bg(theme.color(ColorToken::BgSunken))
+                .face(Face::new(theme.color(ColorToken::BgSunken)))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -285,12 +320,14 @@ impl RenderOnce for SettingsRow {
         });
         div()
             .id(self.id)
+            .relative()
             .flex()
             .items_center()
             .gap(px(ROW_GAP))
-            .px(px(ROW_PAD_X))
-            .py(px(if self.icon.is_some() { 14.0 } else { ROW_PAD_Y }))
+            .min_h(px(ROW_MIN_H))
+            .py(px(ROW_PAD_Y))
             .font_family(FONT_SANS.name)
+            .children(mark)
             .children(tile)
             .child(
                 div()
@@ -303,7 +340,7 @@ impl RenderOnce for SettingsRow {
                         el.child(
                             div()
                                 .text_size(sized(ROW_TITLE))
-                                .font_weight(FontWeight::SEMIBOLD)
+                                .font_weight(FontWeight(ROW_TITLE_WEIGHT))
                                 .text_color(theme.color(ColorToken::FgStrong))
                                 .child(title),
                         )
@@ -525,9 +562,10 @@ impl RenderOnce for SettingsNote {
             .flex()
             .items_start()
             .gap(px(8.0))
-            .px(px(ROW_PAD_X))
+            .my(px(12.0))
+            .px(px(NOTE_PAD_X))
             .py(px(11.0))
-            .bg(theme.color(bg))
+            .face(Face::new(theme.color(bg)))
             .font_family(FONT_SANS.name)
             .text_size(sized(12.5))
             .line_height(relative(1.45))
@@ -609,21 +647,20 @@ impl RenderOnce for UpgradeNudge {
             .gap(px(14.0))
             .px(px(18.0))
             .py(px(15.0))
-            .rounded(px(RADIUS_SURFACE))
-            .border_1()
-            .border_color(theme.color(if ring {
-                ColorToken::FocusRing
-            } else {
-                ColorToken::Border
-            }))
-            .bg(theme.color(ColorToken::Surface))
-            .hover(move |style| style.border_color(edge).bg(lift))
+            .face_hover(
+                Face::new(theme.color(ColorToken::Surface)).edge(theme.color(if ring {
+                    ColorToken::FocusRing
+                } else {
+                    ColorToken::Border
+                })),
+                lift,
+                edge,
+            )
             .child(
                 div()
                     .flex_none()
                     .size(px(TILE))
-                    .rounded(px(RADIUS_MD))
-                    .bg(theme.color(ColorToken::Pine100))
+                    .face(Face::new(theme.color(ColorToken::Pine100)))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -657,12 +694,8 @@ impl RenderOnce for UpgradeNudge {
                     ),
             )
             .child(
-                glyph(
-                    IconName::ArrowRight,
-                    px(16.0),
-                    theme.color(ColorToken::FgFaint),
-                )
-                .group_hover(group, move |style| style.text_color(arrow)),
+                glyph(IconName::Right, px(16.0), theme.color(ColorToken::FgFaint))
+                    .group_hover(group, move |style| style.text_color(arrow)),
             )
     }
 }

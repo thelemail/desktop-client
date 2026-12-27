@@ -5,11 +5,13 @@ use gpui_kit::{
 };
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size, Variant};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Status, Tone};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{ConfirmDialog, Dialog, DialogSize};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use thelemail_ui::zoom::px;
 use zeroize::Zeroizing;
 
@@ -128,13 +130,11 @@ fn cell(index: usize, code: &str, theme: Theme) -> AnyElement {
         .gap(px(10.0))
         .px(px(12.0))
         .py(px(8.0))
-        .rounded(px(RADIUS_MD))
-        .bg(theme.color(ColorToken::BgSunken))
+        .face(Face::new(theme.color(ColorToken::BgSunken)))
         .child(
             div()
                 .w(px(18.0))
-                .font_family(FONT_MONO.name)
-                .text_size(px(11.0 * FONT_MONO.size_adjust))
+                .figures(11.0)
                 .text_color(theme.color(ColorToken::FgMuted))
                 .child(Text::new(
                     ElementId::Name(format!("backup-code-{index}-n").into()),
@@ -143,8 +143,7 @@ fn cell(index: usize, code: &str, theme: Theme) -> AnyElement {
         )
         .child(
             div()
-                .font_family(FONT_MONO.name)
-                .text_size(px(13.0 * FONT_MONO.size_adjust))
+                .code(13.0)
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(theme.color(ColorToken::FgStrong))
                 .child(Text::new(
@@ -285,7 +284,7 @@ pub fn leave_confirm(
     )
     .open(true)
     .danger()
-    .icon(IconName::TriangleExclamation)
+    .icon(IconName::Warning)
     .cancel_label(m::settings_secret_leave_stay())
     .theme(theme)
     .child(div().child(Text::new("desc".into(), text.into())))
@@ -307,7 +306,7 @@ impl Render for BackupCodesDialog {
                 Dialog::new("backup-codes-dialog")
                     .open(true)
                     .size(DialogSize::Wide)
-                    .icon(IconName::ShieldCheck)
+                    .icon(IconName::Privacy)
                     .eyebrow(m::settings_security_eyebrow())
                     .title(m::settings_security_backup_new_title())
                     .theme(theme)

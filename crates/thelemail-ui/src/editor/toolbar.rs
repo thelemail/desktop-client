@@ -175,8 +175,8 @@ impl RenderOnce for EditorToolbar {
                 .size(Size::IconSm)
                 .track_focus(&focus)
                 .tab_stop(stop)
-                .icon(IconName::PenLine)
-                .active_icon(IconName::PenLineSolid)
+                .icon(IconName::Compose)
+                .active_icon(IconName::ComposeOn)
                 .pressed(on)
                 .disabled(signature.disabled)
                 .tooltip(if on {
@@ -195,15 +195,13 @@ impl RenderOnce for EditorToolbar {
             .flex_none()
             .items_center()
             .gap(px(1.))
-            .px(px(13.))
             .py(px(6.))
             .border_t_1()
             .border_color(tokens.color(ColorToken::Border))
-            .bg(tokens.color(ColorToken::BgRaised))
             .child(self.button(
                 &roving,
                 "bold",
-                (IconName::Bold, IconName::BoldSolid),
+                (IconName::Bold, IconName::BoldOn),
                 active.bold,
                 (m::mail_toolbar_bold(), Some(keys("B", false))),
                 mark(MarkKind::Bold),
@@ -211,7 +209,7 @@ impl RenderOnce for EditorToolbar {
             .child(self.button(
                 &roving,
                 "italic",
-                (IconName::Italic, IconName::ItalicSolid),
+                (IconName::Italic, IconName::ItalicOn),
                 active.italic,
                 (m::mail_toolbar_italic(), Some(keys("I", false))),
                 mark(MarkKind::Italic),
@@ -220,7 +218,7 @@ impl RenderOnce for EditorToolbar {
                 row.child(self.button(
                     &roving,
                     "underline",
-                    (IconName::Underline, IconName::UnderlineSolid),
+                    (IconName::Underline, IconName::UnderlineOn),
                     active.underline,
                     (m::mail_toolbar_underline(), Some(keys("U", false))),
                     mark(MarkKind::Underline),
@@ -229,7 +227,7 @@ impl RenderOnce for EditorToolbar {
                 .child(self.button(
                     &roving,
                     "bulleted",
-                    (IconName::ListUl, IconName::ListUlSolid),
+                    (IconName::List, IconName::ListOn),
                     active.bullet_list,
                     (m::mail_toolbar_bulleted(), Some(keys("8", true))),
                     list(ListKind::Bullet),
@@ -237,7 +235,7 @@ impl RenderOnce for EditorToolbar {
                 .child(self.button(
                     &roving,
                     "numbered",
-                    (IconName::ListOl, IconName::ListOlSolid),
+                    (IconName::Numbered, IconName::NumberedOn),
                     active.ordered_list,
                     (m::mail_toolbar_numbered(), Some(keys("7", true))),
                     list(ListKind::Ordered),
@@ -246,7 +244,7 @@ impl RenderOnce for EditorToolbar {
             .child(self.button(
                 &roving,
                 "link",
-                (IconName::Link, IconName::LinkSolid),
+                (IconName::Link, IconName::LinkOn),
                 active.link.is_some(),
                 (m::mail_toolbar_link(), Some(keys("K", false))),
                 |editor, cx| editor.request_link(cx),
@@ -255,7 +253,7 @@ impl RenderOnce for EditorToolbar {
                 row.child(self.button(
                     &roving,
                     "quote",
-                    (IconName::QuoteLeft, IconName::QuoteLeftSolid),
+                    (IconName::Quote, IconName::QuoteOn),
                     active.quote,
                     (m::mail_toolbar_quote(), Some(keys("B", true))),
                     |editor, cx| {

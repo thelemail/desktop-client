@@ -1,10 +1,11 @@
 use gpui_kit::{Context, IntoElement, ParentElement, Render, Styled, Text, Window, div};
 use thelemail_i18n::m;
-use thelemail_ui::auth::AuthCard;
+use thelemail_ui::auth::{AuthStep, StepWidth};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::ActiveTokens;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, RADIUS_PILL};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::parts::{self, Badge, Sev, body, listing};
@@ -12,8 +13,8 @@ use super::parts::{self, Badge, Sev, body, listing};
 const RELEASES: &str = "https://thelemail.com/export-tool";
 
 const DOWNLOADS: [(&str, IconName, &str); 3] = [
-    ("macOS", IconName::Apple, "macos"),
-    ("Windows", IconName::Display, "windows"),
+    ("macOS", IconName::Laptop, "macos"),
+    ("Windows", IconName::System, "windows"),
     ("Linux", IconName::Terminal, "linux"),
 ];
 
@@ -48,11 +49,11 @@ impl Render for Export {
             Some(m::lc_export_get_heading().into()),
             vec![
                 (
-                    IconName::Envelope,
+                    IconName::Inbox,
                     parts::rich("mbox", &m::lc_export_get_mbox(), theme),
                 ),
                 (
-                    IconName::Key,
+                    IconName::Passkey,
                     parts::rich("keys", &m::lc_export_get_keys(), theme),
                 ),
                 (
@@ -100,10 +101,9 @@ impl Render for Export {
             .items_center()
             .justify_center()
             .size(px(15.0))
-            .rounded(px(RADIUS_PILL))
+            .rounded_full()
             .bg(theme.color(ColorToken::Pine100))
-            .font_family(FONT_MONO.name)
-            .text_size(px(10.0 * FONT_MONO.size_adjust))
+            .figures(10.0)
             .text_color(theme.color(ColorToken::Pine700))
             .child("2")
             .into_any_element();
@@ -117,18 +117,14 @@ impl Render for Export {
                 m::lc_export_step_download(),
             ))
             .child(step(2, number, m::lc_export_step_sign_in()))
-            .child(step(
-                3,
-                icon(IconName::HardDrive),
-                m::lc_export_step_folder(),
-            ));
-        let card = AuthCard::new("lc-export", m::lc_export_title())
-            .eyebrow(m::lc_export_eyebrow())
+            .child(step(3, icon(IconName::Drive), m::lc_export_step_folder()));
+        let card = AuthStep::new("lc-export", m::lc_export_title())
+            .width(StepWidth::Plan)
             .lede(m::lc_export_intro())
             .theme(theme)
             .child(gets)
             .child(parts::reassure(
-                IconName::ShieldCheck,
+                IconName::Privacy,
                 m::lc_export_reassure(),
                 theme,
             ))

@@ -6,7 +6,8 @@ use gpui_kit::{
 };
 use thelemail_i18n::Rich;
 
-use crate::icons::{Icon, IconName};
+use crate::icon_tile::IconTile;
+use crate::icons::IconName;
 use crate::layout::nav_is_drawer;
 use crate::motion::{mix, ring};
 use crate::rich::Spans;
@@ -189,17 +190,13 @@ impl RenderOnce for Alert {
             .text_size(px(FONT * FONT_SANS.size_adjust))
             .line_height(relative(1.45))
             .text_color(theme.color(ColorToken::Fg))
-            .child(
-                div()
-                    .flex()
-                    .flex_none()
-                    .items_center()
-                    .justify_center()
-                    .size(px(BADGE))
-                    .rounded_full()
-                    .bg(theme.color(ColorToken::Surface).opacity(0.72))
-                    .child(Icon::hidden(self.icon).size(GLYPH).color(strong)),
-            )
+            .child(IconTile::new(
+                self.icon,
+                BADGE,
+                GLYPH,
+                theme.color(ColorToken::Surface).opacity(0.72),
+                strong,
+            ))
             .child(
                 div()
                     .flex_1()

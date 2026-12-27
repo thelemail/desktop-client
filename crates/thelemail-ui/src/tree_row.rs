@@ -1,38 +1,35 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
-use std::sync::Arc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, ClickEvent, ElementId, FocusHandle, FontFeatures, FontWeight, Hsla,
-    InteractiveElement, IntoElement, ParentElement, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement, Styled, Transformation, Window, div, radians, relative,
+    AnyElement, App, ClickEvent, ElementId, FocusHandle, Hsla, InteractiveElement, IntoElement,
+    ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
+    Transformation, Window, div, radians, relative,
 };
 
-use crate::icons::{Gesture, Icon, IconName, StateIcon, Tint};
+use crate::face::FaceHoverExt as _;
+use crate::icons::{Icon, IconName, Morph, MorphIcon, Tint};
 use crate::motion::{BASE, EASE, EASE_OUT, FAST, Spec, animate, ease_color, mix, once};
-use crate::nav_row::{HEIGHT_TOUCH, row_look};
+use crate::nav_row::{HEIGHT_TOUCH, row_count, row_look};
+use crate::text::bundled_weight;
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_XS};
+use crate::tokens::{ColorToken, FONT_SANS, NAV_ROW_H};
 
 const INDENT: f32 = 14.0;
 const PAD_LEFT: f32 = 3.0;
 const PAD_RIGHT: f32 = 3.0;
 const LINK_PAD_X: f32 = 6.0;
-const LINK_PAD_Y: f32 = 7.0;
 const GAP: f32 = 11.0;
 const ICON: f32 = 16.0;
 const DOT: f32 = 9.0;
 const CHEVRON_BOX: f32 = 22.0;
-const CHEVRON_ICON: f32 = 14.0;
+const CHEVRON_ICON: f32 = 12.0;
 const CHEVRON_LEFT: f32 = 6.0;
 const TRAILING_ROOM: f32 = 30.0;
 const TRAILING_RIGHT: f32 = 6.0;
 const FONT: f32 = 13.5;
-const COUNT_FONT: f32 = 11.0;
-const WEIGHT: f32 = 450.0;
-const WEIGHT_ACTIVE: f32 = 560.0;
-const WEIGHT_UNREAD: f32 = 600.0;
 const FADE: Spec = Spec::new(FAST, EASE);
 const DRAGGING: f32 = 0.45;
 const DROP_LINE: f32 = 2.0;
@@ -211,10 +208,6 @@ impl TreeRow {
     }
 }
 
-fn tabular() -> FontFeatures {
-    FontFeatures(Arc::new(vec![("tnum".into(), 1)]))
-}
-
 impl RenderOnce for TreeRow {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
@@ -225,7 +218,7 @@ impl RenderOnce for TreeRow {
         let focused = self.focus.contains_focused(window, cx);
         let keyboard = self.focus.is_focused(window) && window.last_input_was_keyboard();
         let revealed = self.touch || hovered || focused || self.held;
-        let look = row_look(self.active, hovered || self.held, self.count.is_some());
+        let look = row_look(self.active, hovered || self.held, false);
         let bg = ease_color(
             self.child_id("bg"),
             look.bg
@@ -236,7 +229,7 @@ impl RenderOnce for TreeRow {
         );
         let label_color = ease_color(
             self.child_id("label"),
-            theme.color(look.label),
+            theme.color(look.ink),
             FADE,
             window,
             cx,
@@ -261,21 +254,12 @@ impl RenderOnce for TreeRow {
 
         let leading = match self.leading {
             Leading::Folder { open, tint } => {
-                let tint = tint.unwrap_or(look.label);
-                StateIcon::new(
-                    self.child_id("icon"),
-                    if open {
-                        IconName::FolderOpen
-                    } else {
-                        IconName::Folder
-                    },
-                )
-                .active_icon(IconName::FolderOpenSolid)
-                .active(self.active)
-                .gesture(Gesture::Drop)
-                .size(ICON)
-                .color(Tint::Token(tint))
-                .into_any_element()
+                let tint = tint.unwrap_or(look.ink);
+                MorphIcon::new(self.child_id("icon"), Morph::Folder)
+                    .active(self.active || open)
+                    .size(ICON)
+                    .color(Tint::Token(tint))
+                    .into_any_element()
             }
             Leading::Dot(color) => div()
                 .size(px(DOT))
@@ -295,18 +279,7 @@ impl RenderOnce for TreeRow {
         let count = (!trailing_shown || self.touch)
             .then_some(self.count)
             .flatten()
-            .map(|count| {
-                div()
-                    .flex_none()
-                    .font_family(FONT_MONO.name)
-                    .font_features(tabular())
-                    .text_size(px(COUNT_FONT * FONT_MONO.size_adjust))
-                    .when(look.count_strong, |el| {
-                        el.font_weight(FontWeight(WEIGHT_UNREAD))
-                    })
-                    .text_color(theme.color(look.count))
-                    .child(count.to_string())
-            });
+            .map(|count| row_count(self.child_id("count"), count, look.count, theme));
 
         let toggle = self.on_toggle.clone();
         let chevron_el = self.expandable.then(|| {
@@ -326,9 +299,8 @@ impl RenderOnce for TreeRow {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(px(RADIUS_XS))
+                        .quiet(theme.color(ColorToken::BorderStrong))
                         .cursor_pointer()
-                        .hover(|s| s.bg(theme.color(ColorToken::BorderStrong)))
                         .role(Role::Button)
                         .when_some(self.toggle_label.clone(), |el, label| el.aria_label(label))
                         .on_click(move |event, window, cx| {
@@ -338,7 +310,7 @@ impl RenderOnce for TreeRow {
                             }
                         })
                         .child(
-                            Icon::hidden(IconName::ChevronRight)
+                            Icon::hidden(IconName::Next)
                                 .size(CHEVRON_ICON)
                                 .color(ColorToken::FgFaint)
                                 .pose(Transformation::rotate(radians(
@@ -434,15 +406,15 @@ impl RenderOnce for TreeRow {
             .gap(px(2.0))
             .pl(px(PAD_LEFT + indent))
             .pr(px(PAD_RIGHT))
-            .when(touch, |el| el.min_h(px(HEIGHT_TOUCH)))
-            .rounded(px(RADIUS_XS))
-            .bg(bg)
+            .h(px(if touch { HEIGHT_TOUCH } else { NAV_ROW_H }))
+            .face(if keyboard {
+                Face::new(bg).edge_width(theme.color(ColorToken::Pine600), 2.0)
+            } else {
+                Face::new(bg)
+            })
             .opacity(opacity)
             .when(settled < 1.0, |el| {
                 el.top(px(SETTLE_RISE * (1.0 - settled)))
-            })
-            .when(keyboard, |el| {
-                el.border_2().border_color(theme.color(ColorToken::Pine600))
             })
             .on_hover(move |hovered, _, cx| {
                 hover.update(cx, |state, cx| {
@@ -459,10 +431,8 @@ impl RenderOnce for TreeRow {
                     .items_center()
                     .gap(px(GAP))
                     .px(px(LINK_PAD_X))
-                    .py(px(LINK_PAD_Y))
-                    .when(keyboard, |el| {
-                        el.px(px(LINK_PAD_X - 2.0)).py(px(LINK_PAD_Y - 2.0))
-                    })
+                    .h_full()
+                    .when(keyboard, |el| el.px(px(LINK_PAD_X - 2.0)))
                     .when(trailing_shown && !touch, |el| el.pr(px(TRAILING_ROOM)))
                     .cursor_pointer()
                     .role(Role::TreeItem)
@@ -488,12 +458,8 @@ impl RenderOnce for TreeRow {
                             .whitespace_nowrap()
                             .font_family(FONT_SANS.name)
                             .text_size(px(FONT * FONT_SANS.size_adjust))
-                            .line_height(relative(1.4))
-                            .font_weight(FontWeight(if look.label_weight_active {
-                                WEIGHT_ACTIVE
-                            } else {
-                                WEIGHT
-                            }))
+                            .line_height(relative(1.5))
+                            .font_weight(bundled_weight(look.weight))
                             .text_color(label_color)
                             .child(self.label),
                     )

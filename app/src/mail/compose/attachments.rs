@@ -1,6 +1,8 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
+use thelemail_ui::face::{Face, FaceHoverExt as _};
+use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -26,7 +28,7 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::progress::ProgressBar;
 use thelemail_ui::theme::{ActiveTokens as _, Theme};
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL_COMPACT, RADIUS_MD};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL_COMPACT};
 use tokio_util::sync::CancellationToken;
 
 use crate::mail::reader::attachments::{kind_icon, size_text};
@@ -361,6 +363,23 @@ impl Attachments {
     }
 
     pub fn add_image(&mut self, image: &Image, cx: &mut Context<Self>) -> Option<String> {
+        let content_id = new_content_id();
+        self.attach_inline(image, content_id.clone(), cx)
+            .then_some(content_id)
+    }
+
+    pub fn has_inline(&self, content_id: &str) -> bool {
+        self.items
+            .iter()
+            .any(|i| i.content_id.as_deref() == Some(content_id))
+    }
+
+    pub fn attach_inline(
+        &mut self,
+        image: &Image,
+        content_id: String,
+        cx: &mut Context<Self>,
+    ) -> bool {
         self.error = None;
         let content_type = image.format.mime_type();
         let size = image.bytes.len() as u64;
@@ -371,9 +390,8 @@ impl Attachments {
         if let Some(err) = admitted.error {
             self.error = Some(Self::admit_error(err));
             cx.notify();
-            return None;
+            return false;
         }
-        let content_id = new_content_id();
         let mut item = self.item(m::desktop_compose_pasted_image().to_owned(), size, cx);
         item.content_id = Some(content_id.clone());
         item.preview = Some(Arc::new(Image::from_bytes(
@@ -384,7 +402,7 @@ impl Attachments {
             filename: String::new(),
             content_type: content_type.to_owned(),
             disposition: Disposition::Inline,
-            content_id: Some(content_id.clone()),
+            content_id: Some(content_id),
             bytes: Arc::new(image.bytes.clone()),
         });
         let id = item.id.clone();
@@ -392,7 +410,7 @@ impl Attachments {
         self.start(&id, cx);
         cx.emit(AttachmentsEvent::Changed);
         cx.notify();
-        Some(content_id)
+        true
     }
 
     pub fn retry(&mut self, id: &str, cx: &mut Context<Self>) {
@@ -611,10 +629,8 @@ fn sans(size: f32) -> gpui_kit::Div {
         .text_size(px(size * FONT_SANS.size_adjust))
 }
 
-fn mono(size: f32) -> gpui_kit::Div {
-    div()
-        .font_family(FONT_MONO.name)
-        .text_size(px(size * FONT_MONO.size_adjust))
+fn figures(size: f32) -> gpui_kit::Div {
+    div().figures(size)
 }
 
 fn card(item: &Item, this: &WeakEntity<Attachments>, theme: Theme) -> AnyElement {
@@ -668,7 +684,7 @@ fn card(item: &Item, this: &WeakEntity<Attachments>, theme: Theme) -> AnyElement
             div()
                 .flex()
                 .child(
-                    mono(12.0)
+                    figures(12.0)
                         .text_color(c(ColorToken::FgMuted))
                         .child(size_text(item.size)),
                 )
@@ -714,7 +730,7 @@ fn card(item: &Item, this: &WeakEntity<Attachments>, theme: Theme) -> AnyElement
             Button::new(eid("compose-att-x", &key))
                 .ghost()
                 .size(Size::IconSm)
-                .icon(IconName::Xmark)
+                .icon(IconName::Close)
                 .tooltip(m::common_remove())
                 .accessibility_label(m::common_remove())
                 .theme(theme)
@@ -738,10 +754,11 @@ fn card(item: &Item, this: &WeakEntity<Attachments>, theme: Theme) -> AnyElement
         .max_w_full()
         .px(px(12.0))
         .py(px(9.0))
-        .rounded(px(RADIUS_MD))
-        .border_1()
-        .border_color(border)
-        .hover(|s| s.border_color(c(ColorToken::BorderStrong)))
+        .face_hover(
+            Face::new(gpui_kit::transparent_black()).edge(border),
+            gpui_kit::transparent_black(),
+            c(ColorToken::BorderStrong),
+        )
         .child(div().flex_none().child(thumb))
         .child(info)
         .child(actions)
