@@ -221,6 +221,24 @@ fn bounds_slot(tip: &Tip, window: &mut Window, cx: &mut App) -> Rc<Cell<Bounds<P
     anchor::slot(&tip.id, "tooltip-trigger", window, cx)
 }
 
+struct Presence;
+
+fn hide_when_removed(tip: &Tip, window: &mut Window, cx: &mut App) {
+    let Some(tips) = Tips::entity(window, cx) else {
+        return;
+    };
+    let id = tip.id.clone();
+    let key = ElementId::NamedChild(tip.id.clone().into(), "tooltip-presence".into());
+    window.use_keyed_state(key, cx, move |_, cx| {
+        let tips = tips.downgrade();
+        cx.on_release(move |_, cx| {
+            tips.update(cx, |tips, cx| tips.hide(&id, None, cx)).ok();
+        })
+        .detach();
+        Presence
+    });
+}
+
 fn update(
     window: &mut Window,
     cx: &mut App,
@@ -245,6 +263,7 @@ pub(crate) fn attach(
         return el.on_hover(on_hover);
     };
     let slot = bounds_slot(&tip, window, cx);
+    hide_when_removed(&tip, window, cx);
     let keyboard =
         focus.is_some_and(|focus| focus.is_focused(window) && window.last_input_was_keyboard());
     let owned = Tips::entity(window, cx).is_some_and(|tips| tips.read(cx).owns(&tip.id));
