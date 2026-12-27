@@ -26,4 +26,4 @@ pub use shell::{AuthShell, PRIVACY_URL, TERMS_URL};
 pub use step::{AuthStep, StepWidth};
 pub use step_pills::StepPills;
 pub use strip::SignedInStrip;
-pub use work_steps::{Row, WorkSteps, progress, row_state};
+pub use work_steps::{Row, WorkSteps, row_state};
