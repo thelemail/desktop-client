@@ -623,6 +623,7 @@ pub fn element(
             let _ = down_this.update(cx, |reader, cx| {
                 window.focus(&reader.heading, cx);
                 cx.stop_propagation();
+                gpui_kit::base::TextSelection::clear(window, cx);
                 press(reader, &down_key, event.position, event.click_count, cx);
             });
         })

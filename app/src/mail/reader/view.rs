@@ -1,9 +1,10 @@
+use gpui_kit::base::SelectableText;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 use thelemail_ui::face::{Face, FaceExt as _, FaceHoverExt as _};
 use thelemail_ui::kbd::Kbd;
-use thelemail_ui::text::TextTokens as _;
+use thelemail_ui::text::{TextTokens as _, selectable};
 use thelemail_ui::zoom::{px, unzoom};
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -633,7 +634,7 @@ fn header(
                     .font_weight(FontWeight::BOLD)
                     .line_height(relative(SUBJECT_LINE))
                     .text_color(c(ColorToken::FgStrong))
-                    .child(subject),
+                    .child(SelectableText::new("reader-subject", subject)),
             )
             .when(count > 1, |el| {
                 el.child(beside_subject().ml(px(12.0)).child(
@@ -836,7 +837,7 @@ fn who(
         ellipsis(mono(12.0))
             .w_full()
             .text_color(c(ColorToken::FgMuted))
-            .child(Text::new(id.into(), text.into()))
+            .child(selectable(id, text))
     };
     let to = if thread {
         addresses(&row.recipients, RecipientKind::To)
@@ -871,7 +872,7 @@ fn who(
             ellipsis(mono(if thread { 12.0 } else { 11.5 }))
                 .max_w_full()
                 .text_color(c(ColorToken::FgMuted))
-                .child(Text::new("who-from".into(), row.from_addr.clone().into())),
+                .child(selectable("who-from", row.from_addr.clone())),
         )
         .children(unsub)
         .child(line(
@@ -902,7 +903,7 @@ fn who(
                                 ColorToken::FgMuted
                             }))
                             .when(offsite, |el| el.font_weight(FontWeight::SEMIBOLD))
-                            .child(Text::new("who-reply-to".into(), text.into())),
+                            .child(selectable("who-reply-to", text)),
                     )
                     .when(offsite, |el| {
                         el.tip(
@@ -928,7 +929,7 @@ fn who(
                 .line_height(relative(1.3))
                 .font_weight(FontWeight(if thread { 600.0 } else { 580.0 }))
                 .text_color(c(ColorToken::FgStrong))
-                .child(Text::new("who-name".into(), name.into())),
+                .child(selectable("who-name", name)),
         )
         .child(det)
 }
@@ -1423,7 +1424,10 @@ fn open_message(
         .on_click({
             let this = this.clone();
             let id = id.clone();
-            move |_, _, cx| {
+            move |_, window, cx| {
+                if gpui_kit::base::TextSelection::has_selection(window, cx) {
+                    return;
+                }
                 this.update(cx, |r, cx| r.set_expanded(&id, false, cx)).ok();
             }
         })

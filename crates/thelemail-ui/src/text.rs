@@ -1,7 +1,11 @@
 use crate::zoom::px;
 use std::sync::{Arc, LazyLock};
 
-use gpui_kit::{FontFeatures, FontWeight, SharedString, Styled};
+use gpui_kit::base::SelectableText;
+use gpui_kit::{
+    Div, ElementId, FontFeatures, FontWeight, InteractiveElement as _, ParentElement as _, Role,
+    SharedString, Stateful, StatefulInteractiveElement as _, Styled, div,
+};
 
 use crate::theme::Theme;
 use crate::tokens::{FONT_MONO, FONT_SANS, Family, TextStyleToken};
@@ -82,4 +86,18 @@ pub fn marked(
         })
         .collect();
     gpui_kit::StyledText::new(text).with_highlights(highlights)
+}
+
+pub fn selectable(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Stateful<Div> {
+    let id = id.into();
+    let text = text.into();
+    div()
+        .id(id.clone())
+        .role(Role::Label)
+        .aria_value(text.clone())
+        .min_w_0()
+        .child(SelectableText::new(
+            ElementId::NamedChild(id.into(), "text".into()),
+            text,
+        ))
 }

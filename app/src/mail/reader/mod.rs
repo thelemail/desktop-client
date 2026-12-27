@@ -1168,11 +1168,15 @@ impl Render for Reader {
             .on_action(cx.listener(|this, _: &CloseFind, window, cx| {
                 this.close_find(window, cx);
             }))
-            .capture_action(cx.listener(|this, _: &gpui_kit::base::input::Copy, _, cx| {
-                if !this.copy_selection(cx) {
-                    cx.propagate();
-                }
-            }))
+            .capture_action(
+                cx.listener(|this, _: &gpui_kit::base::input::Copy, window, cx| {
+                    if gpui_kit::base::TextSelection::has_selection(window, cx)
+                        || !this.copy_selection(cx)
+                    {
+                        cx.propagate();
+                    }
+                }),
+            )
             .child(content)
             .children(viewer)
             .children(tool)
