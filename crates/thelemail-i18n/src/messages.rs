@@ -2,7 +2,7 @@ use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
 pub const SOURCE_TAG: &str = "f56e4a896e92";
-pub const KEY_COUNT: usize = 4194;
+pub const KEY_COUNT: usize = 4193;
 pub fn account_head_held() -> &'static str {
     match locale() {
         Locale::En => {
@@ -11886,22 +11886,6 @@ pub fn desktop_reauth_no_method() -> &'static str {
         }
         Locale::Pt => {
             "As chaves de segurança ainda não funcionam aqui. Adicione uma aplicação de autenticação ou códigos de recuperação na web."
-        }
-    }
-}
-pub fn desktop_register_side_keys() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Your encryption keys are made on this device and sealed with your password. We never see either."
-        }
-        Locale::De => {
-            "Ihre Schlüssel werden auf diesem Gerät erzeugt und mit Ihrem Passwort versiegelt. Wir sehen weder das eine noch das andere."
-        }
-        Locale::Fr => {
-            "Vos clés de chiffrement sont créées sur cet appareil et scellées par votre mot de passe. Nous ne voyons ni l’un ni l’autre."
-        }
-        Locale::Pt => {
-            "As suas chaves de cifra são criadas neste dispositivo e seladas com a sua palavra-passe. Nunca vemos nenhuma delas."
         }
     }
 }
