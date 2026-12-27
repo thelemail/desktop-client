@@ -134,7 +134,7 @@ impl Settings {
             .flex_none()
             .pt(px(8.0))
             .border_t_1()
-            .border_color(theme.color(ColorToken::Border))
+            .border_color(theme.color(ColorToken::BorderRow))
             .child(
                 LinkRoot::new("settings-nav-account")
                     .track_focus(&focus)
@@ -224,7 +224,7 @@ impl Settings {
             .py(px(6.0))
             .when(crate::chrome::WINDOWS, |el| el.pr(px(0.0)).py(px(0.0)))
             .border_b_1()
-            .border_color(theme.color(ColorToken::Border))
+            .border_color(theme.color(ColorToken::BorderRow))
             .bg(theme.color(ColorToken::BgRaised))
             .child(div().flex_none().occlude().child(back))
             .child(
@@ -287,7 +287,7 @@ impl Settings {
             .pb(px(8.0))
             .bg(theme.color(ColorToken::BgRaised))
             .border_r_1()
-            .border_color(theme.color(ColorToken::Border))
+            .border_color(theme.color(ColorToken::BorderRow))
             .map(|el| {
                 if crate::chrome::MACOS {
                     el.child(

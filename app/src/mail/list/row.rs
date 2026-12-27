@@ -718,7 +718,7 @@ pub fn render(
         .pl(px(PAD_LEFT))
         .pr(px(PAD_RIGHT))
         .border_b_1()
-        .border_color(c(ColorToken::BorderSoft))
+        .border_color(c(ColorToken::BorderRow))
         .bg(bg)
         .cursor_pointer()
         .role(Role::ListBoxOption)

@@ -410,7 +410,7 @@ impl SearchBox {
                         .px(px(20.0))
                         .py(px(10.0))
                         .border_t_1()
-                        .border_color(theme.color(ColorToken::BorderSoft))
+                        .border_color(theme.color(ColorToken::BorderRow))
                         .child(help("↑ ↓", m::settings_find_navigate()))
                         .child(help("↵", m::common_open()))
                         .child(help("Esc", m::common_close())),

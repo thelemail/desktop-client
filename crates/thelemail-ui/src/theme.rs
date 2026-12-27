@@ -203,7 +203,9 @@ impl Theme {
 
 fn stronger(token: ColorToken) -> ColorToken {
     match token {
-        ColorToken::BorderSoft | ColorToken::Border => ColorToken::BorderControl,
+        ColorToken::BorderSoft | ColorToken::BorderRow | ColorToken::Border => {
+            ColorToken::BorderControl
+        }
         ColorToken::FgFaint => ColorToken::FgMuted,
         ColorToken::FgMuted | ColorToken::MutedForeground => ColorToken::Fg,
         other => other,

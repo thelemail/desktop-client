@@ -1,5 +1,5 @@
 use std::time::Duration;
-pub const SOURCE_TAG: &str = "f56e4a896e92";
+pub const SOURCE_TAG: &str = "74dd31006a85";
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ColorToken {
     Bg,
@@ -72,6 +72,7 @@ pub enum ColorToken {
     Destructive,
     DestructiveForeground,
     Border,
+    BorderRow,
     Input,
     Ring,
     Chart1,
@@ -81,7 +82,7 @@ pub enum ColorToken {
     Chart5,
 }
 impl ColorToken {
-    pub const ALL: [Self; 77] = [
+    pub const ALL: [Self; 78] = [
         Self::Bg,
         Self::BgRaised,
         Self::BgSunken,
@@ -152,6 +153,7 @@ impl ColorToken {
         Self::Destructive,
         Self::DestructiveForeground,
         Self::Border,
+        Self::BorderRow,
         Self::Input,
         Self::Ring,
         Self::Chart1,
@@ -232,6 +234,7 @@ impl ColorToken {
             Self::Destructive => "destructive",
             Self::DestructiveForeground => "destructive-foreground",
             Self::Border => "border",
+            Self::BorderRow => "border-row",
             Self::Input => "input",
             Self::Ring => "ring",
             Self::Chart1 => "chart-1",
@@ -314,6 +317,7 @@ pub struct Palette {
     pub destructive: u32,
     pub destructive_foreground: u32,
     pub border: u32,
+    pub border_row: u32,
     pub input: u32,
     pub ring: u32,
     pub chart_1: u32,
@@ -395,6 +399,7 @@ impl Palette {
             ColorToken::Destructive => self.destructive,
             ColorToken::DestructiveForeground => self.destructive_foreground,
             ColorToken::Border => self.border,
+            ColorToken::BorderRow => self.border_row,
             ColorToken::Input => self.input,
             ColorToken::Ring => self.ring,
             ColorToken::Chart1 => self.chart_1,
@@ -476,6 +481,7 @@ pub const LIGHT: Palette = Palette {
     destructive: 0xB74C44FF,
     destructive_foreground: 0xF6FCF8FF,
     border: 0xD4D3D1FF,
+    border_row: 0xD4D3D199,
     input: 0x878683FF,
     ring: 0x358660FF,
     chart_1: 0x358660FF,
@@ -555,6 +561,7 @@ pub const DARK: Palette = Palette {
     destructive: 0xE27368FF,
     destructive_foreground: 0x000E06FF,
     border: 0x393C3FFF,
+    border_row: 0x393C3F99,
     input: 0x7D8085FF,
     ring: 0x4F9F77FF,
     chart_1: 0x4F9F77FF,

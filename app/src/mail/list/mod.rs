@@ -1452,9 +1452,7 @@ fn day_header(label: SharedString, theme: Theme) -> AnyElement {
             div()
                 .flex_1()
                 .h(px(1.0))
-                .border_t_1()
-                .border_dashed()
-                .border_color(theme.color(ColorToken::BorderStrong)),
+                .bg(theme.color(ColorToken::BorderSoft)),
         )
         .into_any_element()
 }

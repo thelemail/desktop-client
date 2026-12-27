@@ -189,7 +189,7 @@ impl RenderOnce for SettingsCard {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
         let mark = spotlight::mark(&self.id, theme, window, cx);
-        let border = theme.color(ColorToken::BorderSoft);
+        let border = theme.color(ColorToken::BorderRow);
         let heading = if self.danger {
             ColorToken::Danger700
         } else {

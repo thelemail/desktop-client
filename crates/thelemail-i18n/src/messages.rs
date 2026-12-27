@@ -1,7 +1,7 @@
 use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
-pub const SOURCE_TAG: &str = "f56e4a896e92";
+pub const SOURCE_TAG: &str = "74dd31006a85";
 pub const KEY_COUNT: usize = 4193;
 pub fn account_head_held() -> &'static str {
     match locale() {

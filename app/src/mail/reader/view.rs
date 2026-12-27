@@ -1141,35 +1141,28 @@ fn conversation_view(
     let rows = fold_rows(&entries, &open.expanded, open.revealed);
     let expanded = open.expanded.clone();
     let mut list = div().mt(px(22.0)).flex().flex_col();
-    let mut after: Option<bool> = None;
-    for row in rows {
-        let (el, open) = match row {
+    for (at, row) in rows.into_iter().enumerate() {
+        let el = match row {
             FoldRow::Entry(i) => {
                 let entry = &view.entries[i];
                 if expanded.contains(&entry.row.id) {
-                    (open_message(reader, entry, theme, window, cx), true)
+                    open_message(reader, entry, theme, window, cx)
                 } else {
-                    (collapsed(reader, entry, theme, window, cx), false)
+                    collapsed(reader, entry, theme, window, cx)
                 }
             }
-            FoldRow::Fold { start, count } => (
-                fold_row(view, start, count as u64, theme, window, cx),
-                false,
-            ),
+            FoldRow::Fold { start, count } => {
+                fold_row(view, start, count as u64, theme, window, cx)
+            }
         };
-        let divider = after.map(|open| {
-            theme.color(if open {
-                ColorToken::BorderStrong
-            } else {
-                ColorToken::BorderSoft
-            })
-        });
         list = list.child(
             div()
-                .when_some(divider, |el, color| el.border_t_1().border_color(color))
+                .when(at > 0, |el| {
+                    el.border_t_1()
+                        .border_color(theme.color(ColorToken::BorderRow))
+                })
                 .child(el),
         );
-        after = Some(open);
     }
     list.into_any_element()
 }
@@ -1573,7 +1566,7 @@ fn open_message(
                         .mt(px(18.0))
                         .pt(px(18.0))
                         .border_t_1()
-                        .border_color(c(ColorToken::BorderSoft))
+                        .border_color(c(ColorToken::BorderRow))
                         .child(el)
                 })),
         )

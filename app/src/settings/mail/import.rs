@@ -318,7 +318,7 @@ impl Import {
             .py(px(7.0))
             .when(index > 0, |el| {
                 el.border_t_1()
-                    .border_color(theme.color(ColorToken::BorderSoft))
+                    .border_color(theme.color(ColorToken::BorderRow))
             })
             .child(Icon::hidden(icon).size(14.0).color(theme.color(color)))
             .child(

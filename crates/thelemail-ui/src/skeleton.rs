@@ -250,7 +250,7 @@ impl RenderOnce for ListSkeleton {
                 .pb(px(pad.bottom))
                 .pl(px(pad.left))
                 .border_b_1()
-                .border_color(theme.color(ColorToken::BorderSoft))
+                .border_color(theme.color(ColorToken::BorderRow))
                 .child(
                     Skeleton::new(self.row_id(row, "seal"))
                         .w(px(LIST_SEAL))
