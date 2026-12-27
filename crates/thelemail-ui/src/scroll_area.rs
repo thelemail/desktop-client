@@ -1,3 +1,5 @@
+mod follow;
+
 use crate::zoom::px;
 use gpui_kit::base::{Scrollbar, ScrollbarAxis, ScrollbarMode, ScrollbarMotion, ScrollbarStyles};
 use gpui_kit::{
@@ -7,6 +9,8 @@ use gpui_kit::{
 
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, RADIUS_PILL};
+
+pub use follow::Scope;
 
 pub const TRACK: f32 = 11.0;
 pub const INSET: f32 = 3.0;
@@ -165,7 +169,7 @@ impl RenderOnce for ScrollArea {
             .id(self.id)
             .relative()
             .overflow_hidden()
-            .child(viewport)
+            .child(follow::Follow::new(viewport.into_any_element(), handle))
             .child(div().absolute().inset_0().child(bar))
     }
 }
