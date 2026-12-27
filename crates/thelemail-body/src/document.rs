@@ -98,6 +98,7 @@ impl BodyDocument {
             base_url: None,
             net_provider: Some(Arc::new(MemoryOnly { log: log.clone() })),
             font_ctx: Some(fonts()),
+            incremental: Some(false),
             ..DocumentConfig::default()
         };
         let doc = HtmlDocument::from_html(&with_theme(src_doc, theme), config);
