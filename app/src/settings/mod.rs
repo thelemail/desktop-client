@@ -8,19 +8,21 @@ pub mod mail;
 mod nav;
 pub mod page;
 pub mod profile;
+pub mod search;
 pub mod security;
 pub mod task;
 
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Entity, InteractiveElement as _, IntoElement,
-    ParentElement, Render, ScrollHandle, SharedString, Styled, Subscription, Task, Text, Window,
-    div,
+    AnyElement, App, AppContext as _, Context, Entity, FocusHandle, InteractiveElement as _,
+    IntoElement, KeyDownEvent, ParentElement, Render, ScrollHandle, SharedString, Styled,
+    Subscription, Task, Text, Window, div, point,
 };
 use thelemail_core::CoreEvent;
 use thelemail_core::account::draft::{Draft, SaveState};
@@ -30,15 +32,17 @@ use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Toast, Toasts};
 use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::settings::{
-    CONTENT_MAX, CONTENT_PAD_BOTTOM, CONTENT_PAD_TOP, CONTENT_PAD_X, LEDE_GAP, SettingsTitle,
-    TITLE_GAP,
+    CARD_GAP, CONTENT_MAX, CONTENT_PAD_BOTTOM, CONTENT_PAD_TOP, CONTENT_PAD_X, LEDE_GAP,
+    SettingsTitle, TITLE_GAP,
 };
 use thelemail_ui::spinner::Spinner;
+use thelemail_ui::spotlight;
 use thelemail_ui::theme::{ActiveTokens, Theme};
 use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 
 use self::ceremony::{CeremonyHost, HostEvent};
 use self::data::{has_lede, label, parent};
+use self::search::{FindSetting, SearchEvent, Setting};
 use crate::bridge::{Hub, HubEvent};
 use crate::language::Language;
 use crate::nav::navigator;
@@ -48,8 +52,17 @@ use crate::services::Services;
 
 const NARROW: f32 = 900.0;
 const COMPACT: f32 = 760.0;
-const HEADER_HEIGHT: f32 = 52.0;
+const FIND_MAX: f32 = 724.0;
+const FIND_SIDE: f32 = 49.0;
+const STATUS_ROOM: f32 = 1040.0;
+const REVEAL_FALLBACK: Duration = Duration::from_millis(400);
+const REVEAL_LIMIT: Duration = Duration::from_secs(4);
 const STATUS_ICON: f32 = 14.0;
+
+struct Reveal {
+    fallback: Option<&'static str>,
+    since: Instant,
+}
 
 pub struct Settings {
     account_id: String,
@@ -75,6 +88,9 @@ pub struct Settings {
     search: Option<Entity<mail::search::Search>>,
     region: Option<Entity<app::region::Region>>,
     notify: Option<Entity<app::notify::Notify>>,
+    finder: Entity<search::SearchBox>,
+    reveal: Option<Reveal>,
+    focus: FocusHandle,
     ceremonies: Entity<CeremonyHost>,
     failures_seen: u64,
     runtime: tokio::runtime::Handle,
@@ -128,8 +144,10 @@ impl Settings {
                 this.draft.sync();
             }
         });
-        let relabel = cx.observe_global::<Language>(|this: &mut Self, cx| {
+        let relabel = cx.observe_global_in::<Language>(window, |this: &mut Self, window, cx| {
             this.forget_hidden_pages();
+            this.finder
+                .update(cx, |finder, cx| finder.relabel(window, cx));
             cx.notify();
         });
         let ceremonies = ceremony::new(cx);
@@ -137,6 +155,17 @@ impl Settings {
             let HostEvent::Completed(kind) = *event;
             ceremony::announce_done(kind, window, cx);
         });
+        let finder = search::new(draft.clone(), window, cx);
+        let picked = cx.subscribe_in(
+            &finder,
+            window,
+            |this, _, event: &SearchEvent, window, cx| match event {
+                SearchEvent::Picked(setting) => this.reveal(setting.clone(), window, cx),
+                SearchEvent::Left => window.focus(&this.focus, cx),
+            },
+        );
+        let focus = cx.focus_handle();
+        window.focus(&focus, cx);
         let failures_seen = draft.snapshot().failures;
         Self {
             account_id,
@@ -162,10 +191,13 @@ impl Settings {
             search: None,
             region: None,
             notify: None,
+            finder,
+            reveal: None,
+            focus,
             ceremonies,
             failures_seen,
             runtime,
-            _subscriptions: vec![events, done, relabel],
+            _subscriptions: vec![events, done, relabel, picked],
             _watch: watch,
         }
     }
@@ -284,6 +316,77 @@ impl Settings {
             let route = nav.mail_route(slot);
             nav.push(route, cx);
         });
+    }
+
+    fn reveal(&mut self, setting: Setting, window: &mut Window, cx: &mut Context<Self>) {
+        window.focus(&self.focus, cx);
+        self.reveal = setting.target.map(|target| {
+            spotlight::point(target, cx);
+            Reveal {
+                fallback: setting.fallback,
+                since: cx.background_executor().now(),
+            }
+        });
+        self.open(setting.section, cx);
+        cx.notify();
+    }
+
+    fn follow_reveal(
+        &mut self,
+        scroll: &ScrollHandle,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(reveal) = &mut self.reveal else {
+            return;
+        };
+        if let Some(target) = spotlight::found(cx) {
+            let view = scroll.bounds();
+            let offset = scroll.offset();
+            let shift = if target.size.height < view.size.height {
+                view.center().y - target.center().y
+            } else {
+                view.top() + px(CARD_GAP) - target.top()
+            };
+            let y = offset.y + shift;
+            let y = y.clamp(-scroll.max_offset().y, gpui_kit::px(0.0));
+            scroll.set_offset(point(offset.x, y));
+            self.reveal = None;
+        } else {
+            let waited = cx.background_executor().now().duration_since(reveal.since);
+            if waited > REVEAL_LIMIT {
+                spotlight::clear(cx);
+                self.reveal = None;
+                return;
+            }
+            if waited > REVEAL_FALLBACK
+                && let Some(fallback) = reveal.fallback.take()
+            {
+                spotlight::point(fallback, cx);
+            }
+        }
+        window.request_animation_frame();
+    }
+
+    fn key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let stroke = &event.keystroke;
+        let mods = stroke.modifiers;
+        if stroke.key != "/" || mods.control || mods.platform || mods.alt {
+            return;
+        }
+        let contexts = window.context_stack();
+        if crate::mail::list::keys::blocked(
+            contexts
+                .iter()
+                .filter_map(|c| c.primary())
+                .map(|p| p.key.as_ref()),
+        ) {
+            return;
+        }
+        cx.stop_propagation();
+        window.prevent_default();
+        self.finder
+            .update(cx, |finder, cx| finder.focus(window, cx));
     }
 
     fn opener(&self, section: SettingsSection, cx: &mut Context<Self>) -> Rc<dyn Fn(&mut App)> {
@@ -664,7 +767,7 @@ impl Render for Settings {
             });
         }
         let nav = self.nav(narrow, theme, window, cx);
-        let status = self.status(compact, theme, cx);
+        let status = self.status(width < STATUS_ROOM + nav::WIDTH, theme, cx);
         let body = self.body(window, cx);
         let title = self.title(theme, cx);
         let handle = self
@@ -673,15 +776,39 @@ impl Render for Settings {
             .or_default()
             .clone();
         let header = crate::chrome::drag("settings-header", window, cx)
+            .relative()
             .flex_none()
-            .h(px(HEADER_HEIGHT))
-            .px(px(CONTENT_PAD_X))
+            .w_full()
+            .pt(px(26.0))
+            .pb(px(18.0))
+            .px(px(FIND_SIDE))
             .flex()
-            .items_center()
-            .child(div().flex_none().ml_auto().occlude().child(status))
+            .justify_center()
+            .child(
+                div()
+                    .w_full()
+                    .max_w(px(FIND_MAX))
+                    .occlude()
+                    .child(self.finder.clone()),
+            )
+            .child(
+                div()
+                    .absolute()
+                    .top(px(26.0))
+                    .bottom(px(18.0))
+                    .right(px(16.0))
+                    .flex()
+                    .items_center()
+                    .child(div().occlude().child(status)),
+            )
             .when(crate::chrome::WINDOWS && !narrow, |el| {
-                el.pr(px(0.0))
-                    .children(crate::chrome::controls(window, theme))
+                el.child(
+                    div()
+                        .absolute()
+                        .top_0()
+                        .right_0()
+                        .children(crate::chrome::controls(window, theme)),
+                )
             });
         let pad_x = if compact { 14.0 } else { CONTENT_PAD_X };
         let pad_top = if compact { 22.0 } else { CONTENT_PAD_TOP };
@@ -720,8 +847,16 @@ impl Render for Settings {
                             .child(body),
                     ),
             );
+        self.follow_reveal(&handle, window, cx);
         div()
             .id("settings")
+            .key_context("Settings")
+            .track_focus(&self.focus)
+            .on_action(cx.listener(|this, _: &FindSetting, window, cx| {
+                this.finder
+                    .update(cx, |finder, cx| finder.focus(window, cx));
+            }))
+            .on_key_down(cx.listener(Self::key_down))
             .relative()
             .size_full()
             .flex()

@@ -26,7 +26,7 @@ fn mark_read_value(value: MarkRead) -> &'static str {
     }
 }
 
-fn mark_read_label(value: MarkRead) -> &'static str {
+pub fn mark_read_label(value: MarkRead) -> &'static str {
     match value {
         MarkRead::Immediately => m::settings_reading_mark_read_immediately(),
         MarkRead::After2s => m::settings_reading_mark_read_2s(),

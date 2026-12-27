@@ -20,7 +20,7 @@ use super::data::{Group, Item, groups, label, nav_section};
 use crate::router::SettingsSection;
 use crate::services::Services;
 
-const WIDTH: f32 = 248.0;
+pub(super) const WIDTH: f32 = 248.0;
 const PAD_X: f32 = 14.0;
 const LABEL_PAD_X: f32 = 10.0;
 const DRAG_STRIP: f32 = 38.0;

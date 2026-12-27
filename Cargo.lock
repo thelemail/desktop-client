@@ -9796,6 +9796,7 @@ dependencies = [
  "block2 0.6.2",
  "gpui-kit",
  "gpui-webview",
+ "icu_normalizer",
  "image",
  "interprocess",
  "jiff",

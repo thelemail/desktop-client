@@ -3,7 +3,7 @@ pub(crate) mod collections;
 pub(crate) mod compose;
 mod drafts_view;
 mod folders;
-mod list;
+pub(crate) mod list;
 mod menu;
 mod names;
 mod picker;
