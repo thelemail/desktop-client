@@ -8,7 +8,7 @@ use gpui_kit::{
     Window, canvas, deferred, div,
 };
 
-use super::layer::{self, Clearance, Layer, clear_of};
+use super::layer::{self, Layer};
 
 const MARGIN: f32 = 12.0;
 
@@ -21,25 +21,6 @@ pub enum Place {
         offset: Pixels,
     },
     At(Point<Pixels>),
-}
-
-impl Place {
-    fn trigger(&self) -> Bounds<Pixels> {
-        match *self {
-            Self::Side { trigger, .. } => trigger,
-            Self::At(point) => Bounds {
-                origin: point,
-                size: Default::default(),
-            },
-        }
-    }
-}
-
-#[derive(Default)]
-struct Moved {
-    from: Cell<Option<Bounds<Pixels>>>,
-    to: Cell<Option<Point<Pixels>>>,
-    pending: Cell<bool>,
 }
 
 pub fn bounds_of(slot: Rc<Cell<Bounds<Pixels>>>) -> impl IntoElement {
@@ -105,54 +86,25 @@ fn position(
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
-    let moved = window
-        .use_keyed_state(
-            ElementId::NamedChild(id.clone().into(), "moved".into()),
-            cx,
-            |_, _| Rc::new(Moved::default()),
-        )
-        .read(cx)
-        .clone();
-    let trigger = place.trigger();
-    if moved.from.get() != Some(trigger) {
-        moved.from.set(Some(trigger));
-        moved.to.set(None);
-    }
     let cover = layer::cover(id, window, cx);
-    let surfaces = layer::surfaces(window, cx);
-    let viewport = window.viewport_size();
-
-    let positioner = match (moved.to.get(), place) {
-        (Some(origin), _) => Positioner::corner(Anchor::TopLeft, origin),
-        (
-            None,
-            Place::Side {
-                trigger,
-                placement,
-                align,
-                offset,
-            },
-        ) => Positioner::side(trigger)
+    let positioner = match place {
+        Place::Side {
+            trigger,
+            placement,
+            align,
+            offset,
+        } => Positioner::side(trigger)
             .placement(placement)
             .align(align)
             .offset(offset),
-        (None, Place::At(point)) => Positioner::corner(Anchor::TopLeft, point),
+        Place::At(point) => Positioner::corner(Anchor::TopLeft, point),
     };
-    let watch = moved.clone();
     let positioner = if occlude {
         positioner.occlude()
     } else {
         positioner
     };
-    let positioner = positioner.margin(px(MARGIN)).on_position(move |resolved| {
-        if watch.to.get().is_some() {
-            return;
-        }
-        if let Clearance::Move(origin) = clear_of(resolved.bounds, trigger, &surfaces, viewport) {
-            watch.to.set(Some(origin));
-            watch.pending.set(true);
-        }
-    });
+    let positioner = positioner.margin(px(MARGIN));
 
     let tracked = div().relative().child(child).child(
         div().absolute().top_0().left_0().size_full().child(
@@ -161,9 +113,6 @@ fn position(
                     cover.set(bounds, window, cx);
                     if let Some(slot) = on_bounds.as_ref() {
                         slot.set(bounds);
-                    }
-                    if moved.pending.replace(false) {
-                        layer::redraw(window, cx);
                     }
                 },
                 |_, _, _, _| {},
