@@ -12,6 +12,7 @@ use gpui_kit::{
 use thelemail_i18n::m;
 
 use crate::icons::{IconName, glyph};
+use crate::spotlight;
 use crate::text::TextTokens as _;
 use crate::theme::{ActiveTokens, Theme};
 use crate::tokens::{ColorToken, FONT_SANS};
@@ -185,8 +186,9 @@ impl ParentElement for SettingsCard {
 }
 
 impl RenderOnce for SettingsCard {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
+        let mark = spotlight::mark(&self.id, theme, window, cx);
         let border = theme.color(ColorToken::BorderSoft);
         let heading = if self.danger {
             ColorToken::Danger700
@@ -226,8 +228,10 @@ impl RenderOnce for SettingsCard {
         });
         div()
             .id(self.id)
+            .relative()
             .flex()
             .flex_col()
+            .children(mark)
             .children(head)
             .children(rows)
     }
@@ -301,8 +305,9 @@ impl ParentElement for SettingsRow {
 }
 
 impl RenderOnce for SettingsRow {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
+        let mark = spotlight::mark(&self.id, theme, window, cx);
         let tile = self.icon.map(|icon| {
             div()
                 .flex_none()
@@ -315,12 +320,14 @@ impl RenderOnce for SettingsRow {
         });
         div()
             .id(self.id)
+            .relative()
             .flex()
             .items_center()
             .gap(px(ROW_GAP))
             .min_h(px(ROW_MIN_H))
             .py(px(ROW_PAD_Y))
             .font_family(FONT_SANS.name)
+            .children(mark)
             .children(tile)
             .child(
                 div()

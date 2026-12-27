@@ -49,6 +49,7 @@ artwork! {
     Spam => "mail/spam.svg", PLATE;
     Starred => "mail/starred.svg", PLATE;
     Trash => "mail/trash.svg", PLATE;
+    ReadingGlasses => "settings/reading-glasses.svg", PLATE;
     GateBack => "riverbank/gate-back.svg", PLATE;
     GateFront => "riverbank/gate-front.svg", PLATE;
     HillsLeft => "riverbank/hills-left.svg", HILLS;

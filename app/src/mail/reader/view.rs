@@ -2,6 +2,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 use thelemail_ui::face::{Face, FaceExt as _, FaceHoverExt as _};
+use thelemail_ui::kbd::Kbd;
 use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::zoom::{px, unzoom};
 
@@ -312,16 +313,7 @@ fn empty(theme: Theme) -> AnyElement {
             .flex()
             .items_center()
             .gap(px(8.0))
-            .child(
-                mono(11.0)
-                    .px(px(6.0))
-                    .py(px(1.0))
-                    .rounded(px(4.0))
-                    .border_1()
-                    .border_color(theme.color(ColorToken::BorderSoft))
-                    .text_color(theme.color(ColorToken::FgMuted))
-                    .child(Text::new("keys".into(), keys.into())),
-            )
+            .child(Kbd::new(keys).theme(theme))
             .child(
                 sans(12.5)
                     .text_color(theme.color(ColorToken::FgMuted))
