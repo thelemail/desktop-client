@@ -293,10 +293,11 @@ impl ComposeHost {
             .find(|s| s.key == key)
             .and_then(|s| s.return_focus.clone())
             .filter(|h| {
-                !self
-                    .sessions
-                    .iter()
-                    .any(|s| s.compose.read(cx).focus.contains(h, window))
+                self.fallback.contains(h, window)
+                    && !self
+                        .sessions
+                        .iter()
+                        .any(|s| s.compose.read(cx).focus.contains(h, window))
             })
             .unwrap_or_else(|| self.fallback.clone());
         window.focus(&handle, cx);
