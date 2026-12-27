@@ -18,7 +18,6 @@ const RADIUS: f32 = 12.0;
 const PAD: f32 = 14.0;
 const GAP: f32 = 12.0;
 const TILE: f32 = 36.0;
-const TILE_RADIUS: f32 = 9.0;
 const ICON: f32 = 17.0;
 const CHEVRON: f32 = 16.0;
 const LABEL: f32 = 14.0;
@@ -161,8 +160,7 @@ impl RenderOnce for AuthOption {
                 .items_center()
                 .justify_center()
                 .size(px(TILE))
-                .rounded(px(TILE_RADIUS))
-                .when_some(bg, |el, bg| el.bg(theme.color(bg)))
+                .when_some(bg, |el, bg| el.face(Face::new(theme.color(bg))))
                 .child(Icon::hidden(icon).size(ICON).color(theme.color(color)))
         });
         div()

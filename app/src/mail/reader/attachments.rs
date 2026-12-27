@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 use std::sync::Arc;
-use thelemail_ui::face::{Face, FaceHoverExt as _};
+use thelemail_ui::face::{Face, FaceExt as _, FaceHoverExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -522,9 +522,7 @@ fn skeleton_card(message_id: &str, theme: Theme) -> impl IntoElement {
         .w(px(CARD_WIDTH))
         .px(px(10.0))
         .py(px(8.0))
-        .rounded(px(RADIUS_CONTROL))
-        .border_1()
-        .border_color(theme.color(ColorToken::Border))
+        .face(Face::new(gpui_kit::transparent_black()).edge(theme.color(ColorToken::Border)))
         .child(
             Skeleton::new(eid("reader-att-skel-icon", message_id))
                 .w(px(32.0))
@@ -615,9 +613,6 @@ fn card(
                 sans(13.0)
                     .id(eid("reader-att-name", &key))
                     .min_w_0()
-                    .overflow_hidden()
-                    .whitespace_nowrap()
-                    .text_ellipsis()
                     .text_color(c(ColorToken::FgStrong))
                     .when(previewable, |el| {
                         let (this, message, id) =
@@ -625,8 +620,7 @@ fn card(
                         el.role(Role::Link)
                             .aria_label(name.clone())
                             .aria_description(m::mail_preview_open())
-                            .track_focus(&preview_focus.clone().tab_index(0))
-                            .key_ring(RADIUS_CONTROL, &theme)
+                            .key_ring(&preview_focus.clone().tab_index(0), RADIUS_CONTROL, &theme)
                             .group_hover(group.clone(), |s| {
                                 s.text_color(c(ColorToken::Pine700)).underline()
                             })
@@ -636,10 +630,16 @@ fn card(
                                     .ok();
                             })
                     })
-                    .when(previewable, |el| el.child(name.clone()))
-                    .when(!previewable, |el| {
-                        el.child(Text::new("name".into(), name.clone().into()))
-                    }),
+                    .child(
+                        div()
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                            .when(previewable, |el| el.child(name.clone()))
+                            .when(!previewable, |el| {
+                                el.child(Text::new("name".into(), name.clone().into()))
+                            }),
+                    ),
             )
             .child(
                 mono(11.0)
@@ -746,11 +746,10 @@ fn card(
             div()
                 .flex_none()
                 .size(px(32.0))
-                .rounded(px(RADIUS_CONTROL))
+                .face(Face::new(icon_bg))
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(icon_bg)
                 .child(Icon::hidden(icon).size(17.0).color(icon_fg)),
         )
         .child(div().flex_1().min_w_0().child(text))

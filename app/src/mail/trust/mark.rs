@@ -12,7 +12,7 @@ use thelemail_core::trust::{CheckState, MessageTrust, TrustAction};
 use thelemail_i18n::m;
 use thelemail_ui::a11y::{A11yStateExt as _, KeyRingExt as _, keyed_focus};
 use thelemail_ui::button::{Button, Size, Variant};
-use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::face::{Face, FaceHoverExt as _};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::{Popover, Tip, Tooltipped as _};
 use thelemail_ui::theme::{ActiveTokens, Theme};
@@ -189,7 +189,6 @@ impl RenderOnce for TrustMark {
                     .child(
                         div()
                             .id(trigger_id)
-                            .track_focus(&focus)
                             .role(Role::Button)
                             .aria_label(trigger_label.clone())
                             .aria_expanded(open)
@@ -201,7 +200,7 @@ impl RenderOnce for TrustMark {
                             .map(|el| {
                                 if compact {
                                     el.rounded_full()
-                                        .key_ring(DOT / 2.0, &theme)
+                                        .key_ring(&focus, DOT / 2.0, &theme)
                                         .hover(|s| s.opacity(0.88))
                                         .child(dot(icon, &look, DOT, DOT_ICON))
                                 } else {
@@ -210,9 +209,11 @@ impl RenderOnce for TrustMark {
                                         .items_center()
                                         .gap(px(5.0))
                                         .px(px(7.0))
-                                        .key_ring(RADIUS_CONTROL, &theme)
-                                        .face(
-                                            Face::new(look.bg).edge(look.edge).hover(look.bg, over),
+                                        .key_ring(&focus, RADIUS_CONTROL, &theme)
+                                        .face_hover(
+                                            Face::new(look.bg).edge(look.edge),
+                                            look.bg,
+                                            over,
                                         )
                                         .child(Icon::hidden(icon).size(CHIP_ICON).color(look.icon))
                                         .child(
@@ -284,16 +285,15 @@ fn panel(
             .flex()
             .items_start()
             .gap(px(7.0))
-            .key_ring(RADIUS_CONTROL_COMPACT, &theme)
-            .mx(px(-6.0 - theme.ring()))
+            .when_some(focus.get(i), |el, focus| {
+                el.key_ring(&focus.clone().tab_index(0), RADIUS_CONTROL_COMPACT, &theme)
+            })
+            .mx(px(-6.0))
             .px(px(6.0))
             .py(px(4.0))
             .cursor_pointer()
             .role(Role::Button)
             .aria_label(SharedString::from(check.label.clone()))
-            .when_some(focus.get(i), |el, focus| {
-                el.track_focus(&focus.clone().tab_index(0))
-            })
             .hover(|s| s.bg(c(ColorToken::SurfaceMuted)))
             .text_color(c(tone))
             .on_click(move |_, window, cx| {

@@ -33,7 +33,6 @@ const MIN_WIDTH: f32 = 200.0;
 const PAD: f32 = 4.0;
 const ITEM_HEIGHT: f32 = 34.0;
 const ITEM_PAD: f32 = 10.0;
-const ITEM_RADIUS: f32 = 5.0;
 const ITEM_GAP: f32 = 10.0;
 const ICON: f32 = 16.0;
 const INSET: f32 = 36.0;
@@ -540,8 +539,7 @@ fn item_row(
         .px(px(ITEM_PAD))
         .when(item.inset, |el| el.pl(px(INSET)))
         .when(check_kind, |el| el.pr(px(CHECK_ROOM)))
-        .rounded(px(ITEM_RADIUS))
-        .when_some(bg, |el, bg| el.bg(bg))
+        .when_some(bg, |el, bg| el.face(Face::new(bg)))
         .text_color(if strong && !highlighted && !item.danger {
             theme.color(ColorToken::FgStrong)
         } else {
@@ -690,15 +688,15 @@ fn level_panel(
                         SharedString::from(format!("title-{ix}")),
                     ))
                     .px(px(ITEM_PAD))
-                    .pt(px(8.0))
-                    .pb(px(4.0))
+                    .pt(px(6.0))
+                    .pb(px(2.0))
                     .min_w_0()
                     .overflow_hidden()
                     .text_ellipsis()
                     .whitespace_nowrap()
                     .text_size(px(12.0 * FONT_SANS.size_adjust))
                     .font_weight(FontWeight::MEDIUM)
-                    .line_height(relative(1.0))
+                    .line_height(relative(1.4))
                     .text_color(theme.color(ColorToken::FgMuted))
                     .role(Role::Label)
                     .aria_label(text.clone())

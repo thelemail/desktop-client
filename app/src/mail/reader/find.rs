@@ -16,6 +16,7 @@ use thelemail_ui::tokens::{ColorToken, FONT_MONO};
 use thelemail_ui::zoom::px;
 
 use super::Reader;
+
 use super::surface::SurfaceKey;
 use super::web_body;
 use crate::language;

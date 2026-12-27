@@ -1,3 +1,4 @@
+use crate::face::FaceHoverExt as _;
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -8,7 +9,7 @@ use gpui_kit::{
     relative,
 };
 
-use crate::a11y::{FocusRingExt as _, KeyRingExt as _, keyed_focus};
+use crate::a11y::{KeyRingExt as _, keyed_focus};
 use crate::button::{Button, Size};
 use crate::icons::{Icon, IconName};
 use crate::motion::{EASE, FAST, Spec, ease_color, mix};
@@ -183,17 +184,15 @@ impl RenderOnce for Strip {
                     focus: &gpui_kit::FocusHandle| {
             div()
                 .id(id)
-                .track_focus(&focus.clone().tab_index(0))
-                .key_ring(RADIUS_CONTROL_COMPACT, &theme)
+                .key_ring(&focus.clone().tab_index(0), RADIUS_CONTROL_COMPACT, &theme)
                 .aria_label(label.clone())
                 .flex_none()
                 .px(px(4.0))
                 .py(px(2.0))
-                .rounded(px(RADIUS_CONTROL_COMPACT))
+                .quiet(theme.color(ColorToken::BorderSoft))
                 .font_weight(FontWeight(600.0))
                 .text_color(color)
                 .cursor_pointer()
-                .hover(|el| el.bg(theme.color(ColorToken::BorderSoft)))
                 .role(Role::Button)
                 .on_click(move |e, w, cx| f(e, w, cx))
                 .child(label)
@@ -255,7 +254,7 @@ impl RenderOnce for Strip {
                 el.cursor_pointer()
                     .role(Role::Button)
                     .aria_label(self.text.clone())
-                    .focus_ring(&strip_focus, 0.0, window, cx)
+                    .key_ring(&strip_focus.clone().tab_index(0), 0.0, &theme)
                     .on_hover(move |h, _, cx| {
                         hover.update(cx, |s, cx| {
                             *s = *h;

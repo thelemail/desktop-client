@@ -18,7 +18,7 @@ use thelemail_core::collections::tree::{
 };
 use thelemail_core::{CoreEvent, account, collections};
 use thelemail_i18n::m;
-use thelemail_ui::a11y::{A11yStateExt as _, FocusRingExt as _, keyed_focus};
+use thelemail_ui::a11y::{A11yStateExt as _, KeyRingExt as _, keyed_focus};
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::field::{FieldSize, SearchField};
 use thelemail_ui::icons::{Icon, IconName};
@@ -933,7 +933,7 @@ impl CollectionsPane {
             .child(
                 div()
                     .id(head)
-                    .focus_ring(&focus, RADIUS_CONTROL, window, cx)
+                    .key_ring(&focus.clone().tab_index(0), RADIUS_CONTROL, &theme)
                     .flex_1()
                     .min_w_0()
                     .flex()
@@ -1001,7 +1001,7 @@ impl CollectionsPane {
                     .child(
                         div()
                             .id("ctree-retry")
-                            .focus_ring(&focus, RADIUS_CONTROL, window, cx)
+                            .key_ring(&focus.clone().tab_index(0), RADIUS_CONTROL, &theme)
                             .cursor_pointer()
                             .font_weight(FontWeight(600.0))
                             .text_color(theme.color(ColorToken::Pine700))

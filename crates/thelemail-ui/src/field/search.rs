@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::rc::Rc;
 
@@ -20,7 +21,6 @@ const HINT_ROOM: f32 = 40.0;
 const HINT_INSET: f32 = 10.0;
 const HINT_PAD_X: f32 = 5.0;
 const HINT_PAD_Y: f32 = 3.0;
-const HINT_RADIUS: f32 = 4.0;
 const HINT_FONT: f32 = 11.0;
 const CLEAR_ROOM: f32 = 36.0;
 
@@ -112,10 +112,10 @@ impl RenderOnce for SearchField {
                 .mr(px(HINT_INSET - 4.0))
                 .px(px(HINT_PAD_X))
                 .py(px(HINT_PAD_Y))
-                .rounded(px(HINT_RADIUS))
-                .border_1()
-                .border_color(theme.color(ColorToken::BorderSoft))
-                .bg(theme.color(ColorToken::Surface))
+                .face(
+                    Face::new(theme.color(ColorToken::Surface))
+                        .edge(theme.color(ColorToken::BorderSoft)),
+                )
                 .text_color(theme.color(ColorToken::FgMuted))
                 .font_family(FONT_MONO.name)
                 .text_size(px(HINT_FONT * FONT_MONO.size_adjust))

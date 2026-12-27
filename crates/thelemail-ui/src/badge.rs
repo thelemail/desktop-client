@@ -196,8 +196,7 @@ impl RenderOnce for Badge {
             .when_some(clickable, |el, handler| {
                 el.role(Role::Link)
                     .aria_label(self.label.clone())
-                    .track_focus(&focus.tab_index(0))
-                    .key_ring(RADIUS_CONTROL, &theme)
+                    .key_ring(&focus.tab_index(0), RADIUS_CONTROL, &theme)
                     .cursor(CursorStyle::PointingHand)
                     .on_click(move |event, window, cx| handler(event, window, cx))
             })

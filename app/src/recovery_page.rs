@@ -1,4 +1,5 @@
 use std::time::Instant;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -27,7 +28,6 @@ use crate::secure::{self, CaptureGuard};
 use crate::services::Services;
 
 const PANEL_PAD: f32 = 12.0;
-const PANEL_RADIUS: f32 = 16.0;
 const META_FONT: f32 = 11.5;
 const COVER_ALPHA: f32 = 0.55;
 const COVER_PAD: f32 = 24.0;
@@ -404,10 +404,9 @@ impl RecoveryPage {
         let panel = div()
             .relative()
             .p(px(PANEL_PAD))
-            .rounded(px(PANEL_RADIUS))
-            .bg(theme.color(ColorToken::BgRaised))
-            .border_1()
-            .border_color(theme.color(ColorToken::Border))
+            .face(
+                Face::new(theme.color(ColorToken::BgRaised)).edge(theme.color(ColorToken::Border)),
+            )
             .child(meta)
             .child(grid)
             .children(cover);
@@ -573,8 +572,7 @@ impl RecoveryPage {
             .flex()
             .items_center()
             .justify_center()
-            .rounded(px(PANEL_RADIUS))
-            .bg(veil.alpha(veil.a * COVER_ALPHA))
+            .face(Face::new(veil.alpha(veil.a * COVER_ALPHA)))
             .when_some(body, |el, body| el.child(body))
             .into_any_element()
     }

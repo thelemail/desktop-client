@@ -1,4 +1,4 @@
-use crate::face::{Face, FaceExt as _};
+use crate::face::{Face, FaceExt as _, FaceHoverExt as _};
 use crate::zoom::px;
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -266,9 +266,8 @@ fn button_look(
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(RADIUS_CONTROL))
+        .quiet(fg.alpha(HOVER_FILL))
         .cursor_pointer()
-        .hover(move |style| style.bg(fg.alpha(HOVER_FILL)))
         .role(Role::Button)
         .when(keyboard, |el| {
             el.child(

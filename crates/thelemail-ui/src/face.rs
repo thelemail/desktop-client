@@ -177,6 +177,10 @@ pub trait FaceHoverExt: FaceExt + InteractiveElement {
     fn face_hover(self, face: Face, fill: Hsla, edge: Hsla) -> Self {
         self.hover(|style| style).face(face.hover(fill, edge))
     }
+
+    fn quiet(self, fill: Hsla) -> Self {
+        self.face_hover(Face::new(transparent_black()), fill, transparent_black())
+    }
 }
 
 impl<E: FaceExt + InteractiveElement> FaceHoverExt for E {}

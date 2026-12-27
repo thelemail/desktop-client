@@ -1,12 +1,12 @@
 use crate::zoom::px;
-use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    A11ySubtreeBuilder, App, Bounds, Div, Element, ElementId, FocusHandle, GlobalElementId,
-    InspectorElementId, InteractiveElement, Interactivity, LayoutId, ParentElement, Pixels, Role,
-    Stateful, Styled, Window, accesskit, div,
+    A11ySubtreeBuilder, App, BorderStyle, Bounds, Div, Element, ElementId, FocusHandle,
+    GlobalElementId, InspectorElementId, InteractiveElement, Interactivity, IntoElement, LayoutId,
+    ParentElement, Pixels, Role, Stateful, Styled, Window, accesskit, canvas, div, quad,
+    transparent_black,
 };
 
-use crate::theme::ActiveTokens as _;
+use crate::theme::Theme;
 use crate::tokens::ColorToken;
 
 pub struct A11yState<E> {
@@ -144,47 +144,45 @@ pub fn keyed_focus(id: impl Into<ElementId>, window: &mut Window, cx: &mut App) 
         .clone()
 }
 
-pub trait FocusRingExt: Sized {
-    fn focus_ring(self, focus: &FocusHandle, radius: f32, window: &Window, cx: &App) -> Self;
-}
+const CLEARANCE: f32 = 2.0;
 
-impl FocusRingExt for Stateful<Div> {
-    fn focus_ring(self, focus: &FocusHandle, radius: f32, window: &Window, cx: &App) -> Self {
-        let ringed = focus.is_focused(window) && window.last_input_was_keyboard();
-        let color = cx.tokens().color(ColorToken::FocusRing);
-        let ring = cx.tokens().ring();
-        self.track_focus(&focus.clone().tab_index(0))
-            .relative()
-            .when(ringed, |el| {
-                el.child(
-                    div()
-                        .absolute()
-                        .top(px(-ring))
-                        .left(px(-ring))
-                        .right(px(-ring))
-                        .bottom(px(-ring))
-                        .rounded(px(radius + ring))
-                        .border(px(ring))
-                        .border_color(color),
-                )
-            })
-    }
+fn ring(focus: FocusHandle, radius: f32, theme: &Theme) -> impl IntoElement {
+    let (color, width) = (theme.color(ColorToken::FocusRing), theme.ring());
+    let reach = if radius > 0.0 { CLEARANCE + width } else { 0.0 };
+    div()
+        .absolute()
+        .top(px(-reach))
+        .left(px(-reach))
+        .right(px(-reach))
+        .bottom(px(-reach))
+        .child(
+            canvas(
+                |_, _, _| {},
+                move |bounds, _, window, _| {
+                    if focus.is_focused(window) && window.last_input_was_keyboard() {
+                        window.paint_quad(quad(
+                            bounds,
+                            px(if radius > 0.0 { radius + reach } else { 0.0 }),
+                            transparent_black(),
+                            px(width),
+                            color,
+                            BorderStyle::Solid,
+                        ));
+                    }
+                },
+            )
+            .size_full(),
+        )
 }
 
 pub trait KeyRingExt: Sized {
-    fn key_ring(self, radius: f32, theme: &crate::theme::Theme) -> Self;
+    fn key_ring(self, focus: &FocusHandle, radius: f32, theme: &Theme) -> Self;
 }
 
 impl KeyRingExt for Stateful<Div> {
-    fn key_ring(self, radius: f32, theme: &crate::theme::Theme) -> Self {
-        let ring = theme.color(ColorToken::FocusRing);
-        let width = theme.ring();
-        let mut clear = ring;
-        clear.a = 0.0;
-        self.border(px(width))
-            .border_color(clear)
-            .m(px(-width))
-            .rounded(px(radius + width))
-            .focus_visible(move |style| style.border_color(ring))
+    fn key_ring(self, focus: &FocusHandle, radius: f32, theme: &Theme) -> Self {
+        self.track_focus(focus)
+            .relative()
+            .child(ring(focus.clone(), radius, theme))
     }
 }

@@ -1,5 +1,5 @@
 use std::rc::Rc;
-use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::face::{Face, FaceExt as _, FaceHoverExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -18,7 +18,7 @@ use thelemail_core::trust::MessageTrust;
 use thelemail_i18n::dates::format_clock;
 use thelemail_i18n::m;
 use thelemail_render::{FoldEntry, FoldRow, fold_rows};
-use thelemail_ui::a11y::{FocusRingExt as _, keyed_focus};
+use thelemail_ui::a11y::{KeyRingExt as _, keyed_focus};
 use thelemail_ui::badge::Badge;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::empty_state::EmptyState;
@@ -508,7 +508,7 @@ fn header(
             } else {
                 Toggled::False
             })
-            .focus_ring(&focus, RADIUS_CONTROL, window, cx)
+            .key_ring(&focus.clone().tab_index(0), RADIUS_CONTROL, &theme)
             .flex_none()
             .ml(px(10.0))
             .cursor_pointer()
@@ -1060,7 +1060,7 @@ fn fold_row(
         .role(Role::Button)
         .aria_label(spoken)
         .aria_expanded(false)
-        .focus_ring(&focus, 0.0, window, cx)
+        .key_ring(&focus.clone().tab_index(0), 0.0, &theme)
         .group(group.clone())
         .flex()
         .items_center()
@@ -1145,7 +1145,7 @@ fn collapsed(
         .role(Role::Button)
         .aria_label(spoken)
         .aria_expanded(false)
-        .focus_ring(&focus, 0.0, window, cx)
+        .key_ring(&focus.clone().tab_index(0), 0.0, &theme)
         .flex()
         .items_start()
         .gap(px(14.0))
@@ -1265,7 +1265,7 @@ fn open_message(
         .role(Role::Button)
         .aria_label(format!("{}, {date}", sender_name(row, entry.me)))
         .aria_expanded(true)
-        .focus_ring(&head_focus, 0.0, window, cx)
+        .key_ring(&head_focus.clone().tab_index(0), 0.0, &theme)
         .flex()
         .items_start()
         .gap(px(13.0))
@@ -1550,23 +1550,31 @@ fn body_slot(
                                 .role(Role::Button)
                                 .aria_label(label)
                                 .aria_expanded(quoted_open)
-                                .focus_ring(&quoted_focus, RADIUS_CONTROL_COMPACT, window, cx)
+                                .key_ring(
+                                    &quoted_focus.clone().tab_index(0),
+                                    RADIUS_CONTROL_COMPACT,
+                                    &theme,
+                                )
                                 .h(px(21.0))
                                 .px(px(9.0))
                                 .flex()
                                 .items_center()
                                 .justify_center()
-                                .rounded(px(RADIUS_CONTROL_COMPACT))
-                                .border_1()
                                 .cursor_pointer()
-                                .when(quoted_open, |el| {
-                                    el.bg(c(ColorToken::Pine100))
-                                        .border_color(c(ColorToken::Link))
-                                })
-                                .when(!quoted_open, |el| {
-                                    el.bg(c(ColorToken::BgSunken))
-                                        .border_color(c(ColorToken::BorderStrong))
-                                        .hover(|s| s.bg(c(ColorToken::BorderStrong)))
+                                .map(|el| {
+                                    let strong = c(ColorToken::BorderStrong);
+                                    if quoted_open {
+                                        el.face(
+                                            Face::new(c(ColorToken::Pine100))
+                                                .edge(c(ColorToken::Link)),
+                                        )
+                                    } else {
+                                        el.face_hover(
+                                            Face::new(c(ColorToken::BgSunken)).edge(strong),
+                                            strong,
+                                            strong,
+                                        )
+                                    }
                                 })
                                 .child(Icon::hidden(IconName::More).size(16.0).color(c(
                                     if quoted_open {

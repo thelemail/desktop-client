@@ -35,7 +35,7 @@ use thelemail_ui::overlay::{Align, DropdownMenu, MenuItem, Placement, Toast, Toa
 use thelemail_ui::settings::{GROUP_GAP, SettingsCard, UpgradeNudge};
 use thelemail_ui::state::Resource;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_SURFACE};
+use thelemail_ui::tokens::ColorToken;
 
 pub use self::new::{NewDomain, new as new_domain};
 use self::polling::{Polling, Run, clock};
@@ -379,18 +379,18 @@ impl Domains {
             .gap(px(12.0))
             .px(px(16.0))
             .py(px(15.0))
-            .border_1()
-            .rounded(px(RADIUS_SURFACE))
-            .border_color(theme.color(if live {
-                ColorToken::Border
-            } else {
-                ColorToken::BorderStrong
-            }))
-            .bg(theme.color(if live {
-                ColorToken::BgRaised
-            } else {
-                ColorToken::Surface
-            }))
+            .face(
+                Face::new(theme.color(if live {
+                    ColorToken::BgRaised
+                } else {
+                    ColorToken::Surface
+                }))
+                .edge(theme.color(if live {
+                    ColorToken::Border
+                } else {
+                    ColorToken::BorderStrong
+                })),
+            )
             .child(
                 div()
                     .flex()

@@ -15,7 +15,7 @@ use super::anchor::{self, Place};
 use super::layer::{self, Layer};
 use crate::motion::{Moving as _, TOOLTIP};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS};
 
 pub const TOOLTIP_DELAY: Duration = Duration::from_millis(350);
 pub const TOOLTIP_SKIP: Duration = Duration::from_millis(300);
@@ -190,9 +190,7 @@ impl Render for Tips {
                 div()
                     .px(px(4.0))
                     .py(px(2.0))
-                    .border_1()
-                    .border_color(fg.alpha(KBD_BORDER))
-                    .rounded(px(RADIUS_CONTROL))
+                    .face(Face::new(gpui_kit::transparent_black()).edge(fg.alpha(KBD_BORDER)))
                     .font_family(FONT_MONO.name)
                     .text_size(px(11.0 * FONT_MONO.size_adjust))
                     .line_height(relative(1.0))

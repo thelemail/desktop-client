@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::face::{Face, FaceExt as _, FaceHoverExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::base::{Align, Placement};
@@ -637,20 +637,18 @@ impl Render for AccountSwitcher {
             .trigger(move |open, toggle, focus| {
                 div()
                     .id("account-switcher-trigger")
-                    .track_focus(&focus.tab_index(0))
                     .w_full()
                     .flex()
                     .items_center()
                     .gap(px(9.0))
                     .px(px(8.0))
                     .py(px(6.0))
-                    .rounded(px(RADIUS_CONTROL_COMPACT))
+                    .quiet(theme.color(ColorToken::BgSunken))
                     .cursor_pointer()
-                    .hover(|s| s.bg(theme.color(ColorToken::BgSunken)))
                     .role(Role::Button)
                     .aria_label(m::mail_acct_accounts())
                     .aria_expanded(open)
-                    .key_ring(RADIUS_CONTROL_COMPACT, &theme)
+                    .key_ring(&focus.tab_index(0), RADIUS_CONTROL_COMPACT, &theme)
                     .on_click(move |_, window, cx| toggle(window, cx))
                     .child(div().relative().flex_none().child(avatar).when(
                         background_unread,

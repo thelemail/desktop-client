@@ -19,7 +19,7 @@ use thelemail_ui::field::{FieldLabel, Select, SelectChanged, SelectOption, TextF
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::rich::Spans;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{ColorToken, RADIUS_CONTROL};
+use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::{current, mono, text};
@@ -618,13 +618,13 @@ impl AliasCeremony {
                     div()
                         .px(px(12.0))
                         .py(px(10.0))
-                        .rounded(px(RADIUS_CONTROL))
-                        .border_1()
-                        .border_color(theme.color(if on {
-                            ColorToken::Pine500
-                        } else {
-                            ColorToken::Border
-                        }))
+                        .face(
+                            Face::new(gpui_kit::transparent_black()).edge(theme.color(if on {
+                                ColorToken::Pine500
+                            } else {
+                                ColorToken::Border
+                            })),
+                        )
                         .child(
                             Checkbox::new(SharedString::from(format!(
                                 "alias-member-{}",

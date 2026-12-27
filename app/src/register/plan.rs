@@ -31,7 +31,6 @@ const TIER_COLUMNS: usize = 2;
 const SMALL: f32 = 12.0;
 const ROW_TEXT: f32 = 12.5;
 const PRICE: f32 = 32.0;
-const PANEL_RADIUS: f32 = 10.0;
 
 fn product_icon(product: Product) -> IconName {
     match product {
@@ -306,10 +305,10 @@ impl Register {
                 .gap(px(14.0))
                 .py(px(9.0))
                 .px(px(14.0))
-                .rounded(px(PANEL_RADIUS))
-                .border_1()
-                .border_color(theme.color(ColorToken::BorderStrong))
-                .bg(theme.color(ColorToken::BgRaised))
+                .face(
+                    Face::new(theme.color(ColorToken::BgRaised))
+                        .edge(theme.color(ColorToken::BorderStrong)),
+                )
                 .font_family(FONT_SANS.name)
                 .child(
                     div()
@@ -528,10 +527,10 @@ impl Register {
             .gap(px(12.0))
             .py(px(13.0))
             .px(px(15.0))
-            .rounded(px(PANEL_RADIUS))
-            .border_1()
-            .border_color(theme.color(ColorToken::BorderStrong))
-            .bg(theme.color(ColorToken::BgRaised))
+            .face(
+                Face::new(theme.color(ColorToken::BgRaised))
+                    .edge(theme.color(ColorToken::BorderStrong)),
+            )
             .font_family(FONT_SANS.name)
             .child(
                 div()

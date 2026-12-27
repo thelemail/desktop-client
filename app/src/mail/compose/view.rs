@@ -1,5 +1,5 @@
 use std::rc::Rc;
-use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::face::{Face, FaceExt as _, FaceHoverExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -28,9 +28,7 @@ use thelemail_ui::overlay::{
 };
 use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{
-    ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT,
-};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
 
 use super::session::{Compose, ComposeEvent, Field};
 use super::{CloseCompose, SendMessage};
@@ -315,8 +313,7 @@ impl Compose {
                     .role(Role::Button)
                     .aria_label(from_label.clone())
                     .aria_expanded(open)
-                    .track_focus(&focus)
-                    .key_ring(RADIUS_CONTROL, &theme)
+                    .key_ring(&focus, RADIUS_CONTROL, &theme)
                     .on_key_down(move |event, window, cx| {
                         trigger_keys
                             .update(cx, |c, cx| c.trigger_key(event, window, cx))
@@ -328,10 +325,14 @@ impl Compose {
                     .min_w_0()
                     .px(px(6.0))
                     .py(px(4.0))
-                    .rounded(px(RADIUS_CONTROL))
+                    .map(|el| {
+                        if open {
+                            el.face(Face::new(c(ColorToken::GhostHover)))
+                        } else {
+                            el.quiet(c(ColorToken::GhostHover))
+                        }
+                    })
                     .cursor_pointer()
-                    .when(open, |el| el.bg(c(ColorToken::GhostHover)))
-                    .hover(|s| s.bg(c(ColorToken::GhostHover)))
                     .on_click(move |_, window, cx| toggle(window, cx))
                     .child(face)
                     .child(
@@ -441,12 +442,19 @@ impl Compose {
                 .w_full()
                 .px(px(9.0))
                 .py(px(8.0))
-                .rounded(px(RADIUS_CONTROL_COMPACT))
-                .when(on, |el| el.bg(c(ColorToken::Pine100)))
-                .when(active && !on, |el| el.bg(c(ColorToken::BgSunken)))
-                .when(!gone, |el| {
-                    el.cursor_pointer().hover(|s| s.bg(c(ColorToken::BgSunken)))
+                .map(|el| {
+                    let sunken = c(ColorToken::BgSunken);
+                    if on {
+                        el.face(Face::new(c(ColorToken::Pine100)))
+                    } else if active {
+                        el.face(Face::new(sunken))
+                    } else if gone {
+                        el
+                    } else {
+                        el.quiet(sunken)
+                    }
                 })
+                .when(!gone, |el| el.cursor_pointer())
                 .child(
                     Avatar::new(
                         ElementId::Name(format!("from-av-{email}").into()),
@@ -725,8 +733,7 @@ impl Compose {
                             .role(Role::Button)
                             .aria_label(m::mail_compose_enc_details())
                             .aria_expanded(self.enc_open)
-                            .track_focus(&self.enc_focus.clone().tab_index(0))
-                            .key_ring(RADIUS_CONTROL, &theme)
+                            .key_ring(&self.enc_focus.clone().tab_index(0), RADIUS_CONTROL, &theme)
                             .font_family(FONT_SANS.name)
                             .text_size(px(12.5))
                             .text_color(c(ColorToken::Link))

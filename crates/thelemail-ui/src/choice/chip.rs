@@ -269,7 +269,7 @@ impl RenderOnce for Chip {
             } else {
                 FontWeight::MEDIUM
             })
-            .line_height(relative(1.0))
+            .line_height(relative(1.4))
             .whitespace_nowrap()
             .when(self.disabled, |el| el.opacity(DISABLED_OPACITY))
             .when(on, |el| el.child(glyph(IconName::Check, px(ICON), fg)))

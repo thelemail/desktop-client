@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
+use thelemail_ui::face::{Face, FaceHoverExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -26,9 +27,7 @@ use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::progress::ProgressBar;
 use thelemail_ui::theme::{ActiveTokens as _, Theme};
-use thelemail_ui::tokens::{
-    ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT,
-};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL_COMPACT};
 use tokio_util::sync::CancellationToken;
 
 use crate::mail::reader::attachments::{kind_icon, size_text};
@@ -740,10 +739,11 @@ fn card(item: &Item, this: &WeakEntity<Attachments>, theme: Theme) -> AnyElement
         .max_w_full()
         .px(px(12.0))
         .py(px(9.0))
-        .rounded(px(RADIUS_CONTROL))
-        .border_1()
-        .border_color(border)
-        .hover(|s| s.border_color(c(ColorToken::BorderStrong)))
+        .face_hover(
+            Face::new(gpui_kit::transparent_black()).edge(border),
+            gpui_kit::transparent_black(),
+            c(ColorToken::BorderStrong),
+        )
         .child(div().flex_none().child(thumb))
         .child(info)
         .child(actions)

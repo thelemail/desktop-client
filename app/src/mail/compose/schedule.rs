@@ -13,6 +13,7 @@ use thelemail_core::time_presets::{
 use thelemail_i18n::dates::DateStyle;
 use thelemail_i18n::m;
 use thelemail_ui::a11y::{KeyRingExt as _, keyed_focus};
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::field::{FieldSize, TextField};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::overlay::ConfirmDialog;
@@ -178,22 +179,25 @@ impl Render for SchedulePicker {
                 .role(Role::RadioButton)
                 .aria_label(spoken)
                 .aria_toggled(if on { Toggled::True } else { Toggled::False })
-                .key_ring(RADIUS_CONTROL, &theme)
-                .track_focus(&focus.tab_index(0))
+                .key_ring(&focus.tab_index(0), RADIUS_CONTROL, &theme)
                 .flex()
                 .items_center()
                 .gap(px(10.0))
                 .w_full()
                 .min_h(px(40.0))
                 .px(px(12.0))
-                .rounded(px(RADIUS_CONTROL))
-                .border_1()
-                .border_color(c(if on {
-                    ColorToken::Primary
-                } else {
-                    ColorToken::BorderSoft
-                }))
-                .when(on, |el| el.bg(c(ColorToken::Pine100)))
+                .face(
+                    Face::new(if on {
+                        c(ColorToken::Pine100)
+                    } else {
+                        gpui_kit::transparent_black()
+                    })
+                    .edge(c(if on {
+                        ColorToken::Primary
+                    } else {
+                        ColorToken::BorderSoft
+                    })),
+                )
                 .when(!on, |el| el.hover(|s| s.bg(c(ColorToken::GhostHover))))
                 .cursor_pointer()
                 .on_click(move |_, window, cx| {

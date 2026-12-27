@@ -14,6 +14,7 @@ use thelemail_i18n::dates::{format_clock, format_weekday};
 use thelemail_i18n::m;
 use thelemail_ui::a11y::KeyRingExt as _;
 use thelemail_ui::button::{Button, Size};
+use thelemail_ui::face::FaceHoverExt as _;
 use thelemail_ui::field::{FieldSize, TextField};
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::theme::Theme;
@@ -169,15 +170,13 @@ pub fn content(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> A
             .id(ElementId::Name(preset.id.as_str().into()))
             .role(Role::Button)
             .aria_label(format!("{}, {hint}", preset_label(preset.id)))
-            .track_focus(&focus[i].clone().tab_index(0))
-            .key_ring(RADIUS_CONTROL, &theme)
+            .key_ring(&focus[i].clone().tab_index(0), RADIUS_CONTROL, &theme)
             .flex()
             .items_center()
             .h(px(32.0))
             .px(px(8.0))
-            .rounded(px(RADIUS_CONTROL))
+            .quiet(c(ColorToken::GhostHover))
             .cursor_pointer()
-            .hover(|s| s.bg(c(ColorToken::GhostHover)))
             .on_click(move |_, window, cx| {
                 let when = when.clone();
                 this.update(cx, |r, cx| r.snooze_at(when, window, cx)).ok();
@@ -212,16 +211,14 @@ pub fn content(reader: &mut Reader, theme: Theme, cx: &mut Context<Reader>) -> A
                 .role(Role::Button)
                 .aria_label(m::mail_pick_date_time())
                 .aria_expanded(false)
-                .track_focus(&custom_focus.tab_index(0))
-                .key_ring(RADIUS_CONTROL, &theme)
+                .key_ring(&custom_focus.tab_index(0), RADIUS_CONTROL, &theme)
                 .flex()
                 .items_center()
                 .gap(px(8.0))
                 .h(px(32.0))
                 .px(px(8.0))
-                .rounded(px(RADIUS_CONTROL))
+                .quiet(c(ColorToken::GhostHover))
                 .cursor_pointer()
-                .hover(|s| s.bg(c(ColorToken::GhostHover)))
                 .on_click(move |_, window, cx| {
                     this.update(cx, |r, cx| r.open_custom(window, cx)).ok();
                 })

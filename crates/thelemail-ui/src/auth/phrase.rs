@@ -1,3 +1,4 @@
+use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::time::Duration;
 
@@ -16,7 +17,6 @@ use crate::tokens::{ColorToken, FONT_MONO};
 
 pub const PHRASE_COLUMNS: u16 = 3;
 const CELL_H: f32 = 42.0;
-const CELL_RADIUS: f32 = 8.8;
 const CELL_PAD: f32 = 10.0;
 const GRID_GAP: f32 = 6.0;
 const NUMBER_W: f32 = 16.0;
@@ -53,10 +53,9 @@ fn cell(theme: &Theme) -> Div {
         .min_w_0()
         .h(px(CELL_H))
         .px(px(CELL_PAD))
-        .rounded(px(CELL_RADIUS))
+        .face(Face::new(theme.color(ColorToken::Surface)))
         .font_family(FONT_MONO.name)
         .text_size(px(WORD_FONT * FONT_MONO.size_adjust))
-        .bg(theme.color(ColorToken::Surface))
 }
 
 #[derive(IntoElement)]

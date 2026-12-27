@@ -1,3 +1,4 @@
+use crate::badge::{Badge, BadgeSize, BadgeTone};
 use crate::face::{Face, FaceExt as _};
 use crate::zoom::px;
 use std::cell::Cell;
@@ -37,9 +38,6 @@ const DOT: f32 = 8.0;
 const SQUARE_MARK_RADIUS: f32 = 5.0;
 const SQUARE_DOT: f32 = 10.0;
 const SQUARE_DOT_RADIUS: f32 = 2.0;
-const BADGE_HEIGHT: f32 = 20.0;
-const BADGE_PAD: f32 = 7.0;
-const BADGE_FONT: f32 = 11.0;
 const COLOR: Spec = Spec::new(BASE, EASE);
 const GROW: Spec = Spec::new(FAST, EASE_OUT);
 
@@ -184,22 +182,6 @@ impl OptionTiles {
     }
 }
 
-fn badge(text: SharedString, theme: &Theme) -> impl IntoElement {
-    div()
-        .flex()
-        .flex_none()
-        .items_center()
-        .h(px(BADGE_HEIGHT))
-        .px(px(BADGE_PAD))
-        .face(Face::new(theme.color(ColorToken::Pine100)))
-        .text_color(theme.color(ColorToken::Pine700))
-        .text_size(px(BADGE_FONT * FONT_SANS.size_adjust))
-        .font_weight(FontWeight::SEMIBOLD)
-        .line_height(relative(1.0))
-        .whitespace_nowrap()
-        .child(text)
-}
-
 impl RenderOnce for OptionTiles {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = self.theme.unwrap_or(*cx.tokens());
@@ -319,7 +301,14 @@ impl RenderOnce for OptionTiles {
                         .font_weight(FontWeight::SEMIBOLD)
                         .line_height(relative(1.3))
                         .child(div().min_w_0().child(tile.title.clone()))
-                        .when_some(tile.badge, |el, text| el.child(badge(text, &theme))),
+                        .when_some(tile.badge, |el, text| {
+                            el.child(
+                                Badge::new(child(&self.id, "badge"), text)
+                                    .tone(BadgeTone::Brand)
+                                    .size(BadgeSize::Sm)
+                                    .theme(theme),
+                            )
+                        }),
                 )
                 .when_some(tile.description.clone(), |el, text| {
                     el.child(

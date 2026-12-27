@@ -1,5 +1,6 @@
 use std::rc::Rc;
 use std::sync::Arc;
+use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::zoom::px;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -21,7 +22,7 @@ use thelemail_ui::overlay::Lightbox;
 use thelemail_ui::scroll_area::{Axis, ScrollArea};
 use thelemail_ui::spinner::Spinner;
 use thelemail_ui::theme::Theme;
-use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS};
 
 use super::Reader;
 use super::attachments::{self, Listing, RowState, kind_colors, kind_icon, size_text};
@@ -645,11 +646,10 @@ pub fn render(
                 .flex_none()
                 .size(px(34.0))
                 .mr(px(4.0))
-                .rounded(px(RADIUS_CONTROL))
+                .face(Face::new(icon_bg))
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(icon_bg)
                 .child(Icon::hidden(kind_icon(file_kind)).size(17.0).color(icon_fg)),
         )
         .child(

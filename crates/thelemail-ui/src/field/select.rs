@@ -276,14 +276,13 @@ impl Render for Select {
                 .items_center()
                 .h(px(OPTION_HEIGHT))
                 .px(px(OPTION_PAD_X))
-                .rounded(px(RADIUS_CONTROL))
                 .cursor_pointer()
                 .role(Role::ListBoxOption)
                 .aria_label(option.label.clone())
                 .aria_selected(selected == Some(ix))
                 .when(active, |el| {
                     el.aria_active_descendant()
-                        .bg(theme.color(ColorToken::NeutralFill))
+                        .face(Face::new(theme.color(ColorToken::NeutralFill)))
                 })
                 .text_color(theme.color(ColorToken::Fg))
                 .when(selected == Some(ix), |el| {

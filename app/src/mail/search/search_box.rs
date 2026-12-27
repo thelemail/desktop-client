@@ -25,9 +25,7 @@ use thelemail_ui::overlay::{Align, Layer, Place, Placement, anchored_passive, bo
 use thelemail_ui::progress::ProgressBar;
 use thelemail_ui::state::Latest;
 use thelemail_ui::theme::{ActiveTokens, Theme};
-use thelemail_ui::tokens::{
-    ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, RADIUS_CONTROL_COMPACT, ShadowToken,
-};
+use thelemail_ui::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL, ShadowToken};
 
 use super::logic::{self, Choice, Pools};
 use crate::services::Services;
@@ -682,9 +680,10 @@ impl SearchBox {
             .w_full()
             .px(px(9.0))
             .py(px(7.0))
-            .rounded(px(RADIUS_CONTROL_COMPACT))
+            .when(active, |el| {
+                el.face(Face::new(theme.color(ColorToken::Pine100)))
+            })
             .cursor_pointer()
-            .when(active, |el| el.bg(theme.color(ColorToken::Pine100)))
             .on_hover(move |over, _, cx| {
                 if *over {
                     hover

@@ -23,7 +23,7 @@ use crate::motion::{MENU, Moving as _};
 use crate::overlay::Layer;
 use crate::overlay::anchor::{Place, anchored_passive, bounds_of};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, RADIUS_CONTROL_COMPACT, ShadowToken};
+use crate::tokens::{ColorToken, FONT_MONO, FONT_SANS, ShadowToken};
 
 const CHIP_AVATAR: f32 = 18.0;
 const ROW_AVATAR: f32 = 28.0;
@@ -457,9 +457,10 @@ impl RecipientInput {
                 .w_full()
                 .px(px(9.0))
                 .py(px(7.0))
-                .rounded(px(RADIUS_CONTROL_COMPACT))
+                .when(active, |el| {
+                    el.face(Face::new(theme.color(ColorToken::Pine100)))
+                })
                 .cursor_pointer()
-                .when(active, |el| el.bg(theme.color(ColorToken::Pine100)))
                 .on_hover(move |over, _, cx| {
                     if *over {
                         hover

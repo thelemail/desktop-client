@@ -17,10 +17,11 @@ use crate::icons::{IconName, glyph};
 use crate::motion::{BASE, EASE, EASE_OUT, SLOW, Spec, ease_color};
 use crate::overlay::{Tip, tooltip_attach};
 use crate::theme::{ActiveTokens, Theme};
-use crate::tokens::{CONTROL_MD, CONTROL_SM, ColorToken, FONT_SANS, RADIUS_CONTROL, ShadowToken};
+use crate::tokens::{CONTROL_MD, CONTROL_SM, ColorToken, FONT_SANS, RADIUS_CONTROL};
 
 const SLIDE: Spec = Spec::new(SLOW, EASE_OUT);
 const COLOR: Spec = Spec::new(BASE, EASE);
+const PAD: f32 = 3.0;
 const ITEM_PAD: f32 = 12.0;
 const GAP: f32 = 6.0;
 const ICON: f32 = 14.0;
@@ -37,13 +38,6 @@ impl SegmentedSize {
         match self {
             Self::Sm => CONTROL_SM.height,
             Self::Md => CONTROL_MD.height,
-        }
-    }
-
-    fn pad(self) -> f32 {
-        match self {
-            Self::Sm => 3.0,
-            Self::Md => 4.0,
         }
     }
 
@@ -163,9 +157,6 @@ impl RenderOnce for Segmented {
         let theme = self.theme.unwrap_or(*cx.tokens());
         let count = self.options.len();
         let height = self.size.height();
-        let pad = self.size.pad();
-        let radius = RADIUS_CONTROL;
-        let item_radius = radius - pad;
         let selected = self
             .options
             .iter()
@@ -198,10 +189,10 @@ impl RenderOnce for Segmented {
 
         let thumb = div()
             .absolute()
-            .top(px(pad))
-            .bottom(px(pad))
-            .left(px(pad))
-            .right(px(pad))
+            .top(px(PAD))
+            .bottom(px(PAD))
+            .left(px(PAD))
+            .right(px(PAD))
             .child(
                 div()
                     .absolute()
@@ -209,10 +200,9 @@ impl RenderOnce for Segmented {
                     .bottom_0()
                     .left(relative(at * share))
                     .w(relative(share))
-                    .rounded(px(item_radius + 1.0))
-                    .bg(theme.color(look::THUMB))
-                    .shadow(theme.shadow(ShadowToken::Thumb))
-                    .when(selected.is_none(), |el| el.opacity(0.0)),
+                    .when(selected.is_some(), |el| {
+                        el.face(Face::new(theme.color(look::THUMB)))
+                    }),
             );
 
         let mut items = Vec::with_capacity(count);
@@ -253,16 +243,11 @@ impl RenderOnce for Segmented {
                 .min_w_0()
                 .h_full()
                 .px(px(ITEM_PAD))
-                .rounded(px(item_radius))
                 .text_color(fg)
                 .font_family(FONT_SANS.name)
                 .text_size(px(self.size.font() * FONT_SANS.size_adjust))
-                .font_weight(if checked {
-                    FontWeight::SEMIBOLD
-                } else {
-                    FontWeight::MEDIUM
-                })
-                .line_height(relative(1.0))
+                .font_weight(FontWeight(550.0))
+                .line_height(px(18.0))
                 .whitespace_nowrap()
                 .when(interactive, |el| el.cursor_pointer())
                 .when(!interactive, |el| {
@@ -302,7 +287,9 @@ impl RenderOnce for Segmented {
                                 .child(label),
                         )
                     })
-                    .when(keyboard, |el| el.child(ring(0.0, item_radius, ring_color)))
+                    .when(keyboard, |el| {
+                        el.child(ring(0.0, RADIUS_CONTROL, ring_color))
+                    })
                     .a11y_state(false, !interactive),
             );
         }
@@ -315,7 +302,7 @@ impl RenderOnce for Segmented {
             .when(self.block, |el| el.w_full())
             .when(!self.block, |el| el.flex_none())
             .h(px(height))
-            .p(px(pad))
+            .p(px(PAD))
             .face(Face::new(theme.color(look::TRACK)))
             .role(Role::RadioGroup)
             .aria_orientation(accesskit::Orientation::Horizontal)
