@@ -1,9 +1,7 @@
 use gpui_kit::component::input::{InputEvent, InputState};
-use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AppContext, Context, ElementId, Entity, EventEmitter, FocusHandle, FontWeight,
-    InteractiveElement, IntoElement, ParentElement, Render, Role, StatefulInteractiveElement,
-    Styled, Subscription, Toggled, Window, div,
+    AppContext, Context, Entity, EventEmitter, IntoElement, ParentElement, Render, Styled,
+    Subscription, Window, div,
 };
 use jiff::{Timestamp, ZonedDateTime};
 use thelemail_core::send::preview::iso_millis;
@@ -12,19 +10,20 @@ use thelemail_core::time_presets::{
 };
 use thelemail_i18n::dates::DateStyle;
 use thelemail_i18n::m;
-use thelemail_ui::a11y::{KeyRingExt as _, keyed_focus};
-use thelemail_ui::face::{Face, FaceExt as _};
+use thelemail_ui::choice::{OptionTiles, Tile};
 use thelemail_ui::field::{FieldSize, TextField};
-use thelemail_ui::icons::{Icon, IconName};
+use thelemail_ui::icons::IconName;
 use thelemail_ui::overlay::ConfirmDialog;
-use thelemail_ui::text::TextTokens as _;
 use thelemail_ui::theme::ActiveTokens;
-use thelemail_ui::tokens::{ColorToken, FONT_SANS, RADIUS_CONTROL};
+use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use thelemail_ui::zoom::px;
 
 use crate::mail::reader::snooze::{now, parse, preset_label};
 use crate::services::Services;
 use thelemail_i18n::dates::format_when_long;
+
+const CUSTOM: &str = "custom";
+const SHORT_WINDOW: f32 = 760.0;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ScheduleEvent {
@@ -147,111 +146,42 @@ impl Render for SchedulePicker {
         let c = |t| theme.color(t);
         let now_ms = Timestamp::now().as_millisecond();
         let this = cx.entity().downgrade();
-        let mut focus = |id: &ElementId| {
-            keyed_focus(
-                ElementId::NamedChild(id.clone().into(), "focus".into()),
-                window,
-                cx,
-            )
-        };
-        let preset_focus: Vec<_> = self
+        let mut tiles: Vec<Tile> = self
             .presets
             .iter()
             .map(|p| {
-                focus(&ElementId::Name(
-                    format!("schedule-{}", p.id.as_str()).into(),
+                Tile::new(p.id.as_str(), preset_label(p.id)).description(format_when_long(
+                    p.when.timestamp().as_millisecond(),
+                    now_ms,
+                    &self.style,
                 ))
             })
             .collect();
-        let custom_focus = focus(&"schedule-custom".into());
-        let option = |id: ElementId,
-                      label: String,
-                      hint: Option<String>,
-                      choice: Choice,
-                      focus: FocusHandle| {
-            let on = self.choice == choice;
-            let this = this.clone();
-            let spoken = match &hint {
-                Some(hint) => format!("{label}, {hint}"),
-                None => label.clone(),
-            };
-            div()
-                .id(id)
-                .role(Role::RadioButton)
-                .aria_label(spoken)
-                .aria_toggled(if on { Toggled::True } else { Toggled::False })
-                .key_ring(&focus.tab_index(0), RADIUS_CONTROL, &theme)
-                .flex()
-                .items_center()
-                .gap(px(10.0))
-                .w_full()
-                .min_h(px(40.0))
-                .px(px(12.0))
-                .face(
-                    Face::new(if on {
-                        c(ColorToken::Pine100)
-                    } else {
-                        gpui_kit::transparent_black()
-                    })
-                    .edge(c(if on {
-                        ColorToken::Primary
-                    } else {
-                        ColorToken::BorderSoft
-                    })),
-                )
-                .when(!on, |el| el.hover(|s| s.bg(c(ColorToken::GhostHover))))
-                .cursor_pointer()
-                .on_click(move |_, window, cx| {
-                    this.update(cx, |p, cx| p.pick(choice, window, cx)).ok();
-                })
-                .child(
-                    Icon::hidden(IconName::Snoozed)
-                        .size(16.0)
-                        .color(c(ColorToken::FgMuted)),
-                )
-                .child(
-                    div()
-                        .flex_1()
-                        .font_family(FONT_SANS.name)
-                        .text_size(px(13.5))
-                        .font_weight(FontWeight::MEDIUM)
-                        .text_color(c(ColorToken::Fg))
-                        .child(label),
-                )
-                .when_some(hint, |el, hint| {
-                    el.child(
-                        div()
-                            .figures(12.0)
-                            .text_color(c(ColorToken::FgMuted))
-                            .child(hint),
-                    )
-                })
+        tiles.push(Tile::new(CUSTOM, m::mail_pick_date_time()));
+        let selected = match self.choice {
+            Choice::Preset(id) => id.as_str(),
+            Choice::Custom => CUSTOM,
         };
-        let presets: Vec<_> = self
-            .presets
-            .iter()
-            .zip(preset_focus)
-            .map(|(p, focus)| {
-                option(
-                    ElementId::Name(format!("schedule-{}", p.id.as_str()).into()),
-                    preset_label(p.id).to_owned(),
-                    Some(format_when_long(
-                        p.when.timestamp().as_millisecond(),
-                        now_ms,
-                        &self.style,
-                    )),
-                    Choice::Preset(p.id),
-                    focus,
-                )
-            })
-            .collect();
-        let custom = option(
-            "schedule-custom".into(),
-            m::mail_pick_date_time().to_owned(),
-            None,
-            Choice::Custom,
-            custom_focus,
-        );
+        let choose = this.clone();
+        let short = window.viewport_size().height < px(SHORT_WINDOW);
+        let options = OptionTiles::new("schedule-options", tiles)
+            .columns(if short { 2 } else { 1 })
+            .value(Some(selected))
+            .label(m::mail_schedule_body())
+            .theme(theme)
+            .on_change(move |value, window, cx| {
+                choose
+                    .update(cx, |p, cx| {
+                        let choice = p
+                            .presets
+                            .iter()
+                            .map(|preset| preset.id)
+                            .find(|id| id.as_str() == value.as_ref())
+                            .map_or(Choice::Custom, Choice::Preset);
+                        p.pick(choice, window, cx);
+                    })
+                    .ok();
+            });
         let when = self.when(cx);
         let ok = when.is_ok();
         let hint = match &when {
@@ -317,14 +247,7 @@ impl Render for SchedulePicker {
                         .text_color(c(ColorToken::FgMuted))
                         .child(m::mail_schedule_body()),
                 )
-                .child(
-                    div()
-                        .flex()
-                        .flex_col()
-                        .gap(px(6.0))
-                        .children(presets)
-                        .child(custom),
-                )
+                .child(options)
                 .children(fields)
                 .child(
                     div()
