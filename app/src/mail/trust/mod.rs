@@ -13,7 +13,7 @@ use thelemail_ui::tokens::{ColorToken, FONT_SANS};
 use thelemail_ui::zoom::px;
 
 pub use dirfail::DirectoryFailDialog;
-pub use mark::{MARK_HEIGHT, Pending, TrustMark};
+pub use mark::{MARK_HEIGHT, Pending, Sender, TrustMark};
 pub use tofu::TofuDialog;
 
 pub fn tier_icon(tier: TrustTier) -> IconName {

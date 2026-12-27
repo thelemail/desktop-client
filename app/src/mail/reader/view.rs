@@ -25,7 +25,7 @@ use thelemail_i18n::m;
 use thelemail_render::{FoldEntry, FoldRow, fold_rows};
 use thelemail_ui::a11y::{KeyRingExt as _, keyed_focus};
 use thelemail_ui::artwork::Artwork;
-use thelemail_ui::badge::{Badge, BadgeStatus};
+use thelemail_ui::badge::Badge;
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::empty_state::EmptyState;
 use thelemail_ui::feedback::Link;
@@ -50,7 +50,7 @@ use super::{
 };
 use crate::avatars;
 use crate::mail::folders;
-use crate::mail::trust::{MARK_HEIGHT, TrustMark};
+use crate::mail::trust::{self, MARK_HEIGHT, TrustMark};
 use thelemail_i18n::dates::format_when_long;
 
 const MEASURE: f32 = 760.0;
@@ -1013,39 +1013,34 @@ fn trust_chip(
             .h(px(MARK_HEIGHT))
             .when(!compact, |el| el.min_w(px(TRUST_SLOT)))
     };
-    let Some(trust) = trust_of(reader, id) else {
-        let label = match sender_check(reader, id) {
-            Sender::Checking(step) if reader.phase != Phase::Opening => Some((
-                true,
+    let sender = match (trust_of(reader, id), sender_check(reader, id)) {
+        (Some(trust), _) => trust::Sender::Known(trust),
+        (None, Sender::Checking(step)) if reader.phase != Phase::Opening => {
+            trust::Sender::Checking(
                 match step {
                     Some(Step::Fetching) => m::mail_reader_fetching(),
                     Some(Step::Retrying) => m::mail_reader_retrying(),
                     Some(Step::Decrypting) => m::mail_reader_decrypting(),
                     None => m::mail_reader_checking_sender(),
-                },
-            )),
-            Sender::Unchecked => Some((false, m::mail_reader_sender_unverified())),
-            _ => None,
-        };
-        return slot()
-            .when_some(label.filter(|_| !compact), |el, (pending, label)| {
-                let key = eid("reader-sender", id);
-                el.child(if pending {
-                    Badge::pending(key, label).theme(theme)
-                } else {
-                    Badge::new(key, label)
-                        .status(BadgeStatus::Warning)
-                        .theme(theme)
-                })
-            })
-            .into_any_element();
+                }
+                .into(),
+            )
+        }
+        (None, Sender::Unchecked) => {
+            trust::Sender::Unchecked(m::mail_reader_sender_unverified().into())
+        }
+        _ => return slot().into_any_element(),
     };
-    let address = trust.address.clone();
+    let address = match &sender {
+        trust::Sender::Known(trust) => trust.address.clone(),
+        _ => Default::default(),
+    };
     let this = cx.entity().downgrade();
     slot()
         .child(
-            TrustMark::chip(format!("reader-trust-{id}"), trust)
+            TrustMark::chip(format!("reader-trust-{id}"), sender)
                 .compact(compact)
+                .widest(m::trust_sender_domain_authenticated())
                 .theme(theme)
                 .on_confirm(move |pending, _, cx| {
                     let address = address.clone();
