@@ -11734,7 +11734,7 @@ pub fn desktop_offline_body() -> &'static str {
             "Choose which messages this device keeps for reading and searching without a connection. Older messages still open while you’re online."
         }
         Locale::De => {
-            "Wähle, welche Nachrichten dieses Gerät zum Lesen und Suchen ohne Verbindung behält. Ältere Nachrichten lassen sich online weiterhin öffnen."
+            "Wählen Sie, welche Nachrichten dieses Gerät zum Lesen und Suchen ohne Verbindung behält. Ältere Nachrichten lassen sich online weiterhin öffnen."
         }
         Locale::Fr => {
             "Choisissez les messages que cet appareil conserve pour la lecture et la recherche sans connexion. Les messages plus anciens restent accessibles en ligne."
