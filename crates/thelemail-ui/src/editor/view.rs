@@ -37,8 +37,7 @@ const BLINK: Duration = Duration::from_millis(530);
 const TEXT_SIZE: f32 = 14.5;
 const LINE_HEIGHT: f32 = 24.0;
 const PARAGRAPH_GAP: f32 = 12.0;
-const PAD_X: f32 = 17.0;
-const PAD_Y: f32 = 16.0;
+const PAD: f32 = 16.0;
 
 pub type ImageResolver = Arc<dyn Fn(&str) -> Option<ImageSource> + Send + Sync>;
 
@@ -1231,22 +1230,14 @@ impl Render for RichEditor {
             self.actions(root, cx)
         };
         let body = root
-            .child(EditorElement::new(
-                cx.entity(),
-                Edges {
-                    top: px(PAD_Y),
-                    right: px(PAD_X),
-                    bottom: px(PAD_Y),
-                    left: px(PAD_X),
-                },
-            ))
+            .child(EditorElement::new(cx.entity(), Edges::all(px(PAD))))
             .when_some(placeholder, |el, text| {
                 el.child(
                     div()
                         .absolute()
-                        .top(px(PAD_Y))
-                        .left(px(PAD_X))
-                        .right(px(PAD_X))
+                        .top(px(PAD))
+                        .left(px(PAD))
+                        .right(px(PAD))
                         .text_color(theme.color(ColorToken::FgMuted))
                         .whitespace_nowrap()
                         .overflow_hidden()

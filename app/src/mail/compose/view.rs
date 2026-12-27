@@ -41,7 +41,7 @@ pub const DROP_GROUP: &str = "compose-drop";
 const LABEL_W: f32 = 50.0;
 const ROW_PAD: f32 = 16.0;
 const ROW_MIN: f32 = 42.0;
-const INLINE_BODY_MIN: f32 = 170.0;
+const BODY_MIN: f32 = 170.0;
 const FROM_FILTER_AT: usize = 7;
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -1082,13 +1082,15 @@ impl Compose {
             .child(subject)
             .child(
                 div()
-                    .px(px(ROW_PAD))
-                    .py(px(12.0))
                     .flex()
                     .flex_col()
                     .flex_grow(1.0)
                     .flex_shrink_0()
-                    .min_h(px(if view == View::Expanded { 320.0 } else { 160.0 }))
+                    .min_h(px(if view == View::Expanded {
+                        320.0
+                    } else {
+                        BODY_MIN
+                    }))
                     .child(self.editor.clone()),
             )
             .children(quote)
@@ -1596,17 +1598,11 @@ impl Compose {
                     .child(subject_text),
             );
         let editor = div()
-            .px(px(ROW_PAD))
-            .py(px(12.0))
             .flex()
             .flex_col()
             .flex_grow(1.0)
             .flex_shrink_0()
-            .min_h(px(if expanded {
-                320.0
-            } else {
-                INLINE_BODY_MIN + 24.0
-            }))
+            .min_h(px(if expanded { 320.0 } else { BODY_MIN }))
             .child(self.editor.clone());
         let quote = self.reply_quote(theme, cx);
         let attachments = self.attachments_row(cx);
