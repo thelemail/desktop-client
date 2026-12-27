@@ -74,7 +74,6 @@ fn bulk_bar(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -> 
                 this.update(cx, |l, cx| l.toggle_all(cx)).ok();
             })
     };
-    let open_kind = list.bulk_picker.as_ref().map(|p| p.kind);
     let lock = crate::lifecycle::grace::readonly_tip(&list.account_id, cx);
     let actions = bulk_actions(caps_for(&list.folder), matching.is_some()).map(|action| {
         let (icon, label) = bulk_icon(action);
@@ -103,10 +102,8 @@ fn bulk_bar(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -> 
         let this = this.clone();
         match kind {
             Some(kind) => {
-                let open = open_kind == Some(kind);
-                let body = open
-                    .then(|| list.bulk_picker.as_ref().map(|p| p.entity.clone()))
-                    .flatten();
+                let open = list.bulk_picker_open(kind);
+                let body = list.bulk_picker_shown(kind);
                 let change = this.clone();
                 Popover::new(ElementId::Name(
                     format!("mail-bulk-picker-{action:?}").into(),
@@ -146,15 +143,16 @@ fn bulk_bar(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -> 
                 .into_any_element(),
         }
     });
+    let narrow = list.width <= NARROW;
     div()
         .id("mail-bulk-bar")
         .flex_none()
         .min_h(px(MIN_HEIGHT))
         .flex()
         .items_center()
-        .gap(px(4.0))
-        .pl(px(16.0))
-        .pr(px(10.0))
+        .gap(px(if narrow { 0.0 } else { 4.0 }))
+        .pl(px(if narrow { 12.0 } else { 16.0 }))
+        .pr(px(if narrow { 4.0 } else { 10.0 }))
         .border_b_1()
         .border_color(c(ColorToken::BorderSoft))
         .bg(c(ColorToken::Pine100))
@@ -163,9 +161,12 @@ fn bulk_bar(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -> 
             div()
                 .id("count")
                 .role(Role::Status)
-                .flex_none()
+                .flex_1()
+                .min_w_0()
+                .overflow_hidden()
                 .whitespace_nowrap()
-                .mr(px(6.0))
+                .text_ellipsis()
+                .mr(px(if narrow { 2.0 } else { 6.0 }))
                 .font_family(FONT_SANS.name)
                 .text_size(px(13.0 * FONT_SANS.size_adjust))
                 .font_weight(FontWeight(600.0))
@@ -174,7 +175,6 @@ fn bulk_bar(list: &MessageList, theme: Theme, cx: &mut Context<MessageList>) -> 
                 .a11y_state(false, false)
                 .live(accesskit::Live::Polite),
         )
-        .child(div().flex_1())
         .children(actions)
         .into_any_element()
 }
