@@ -363,6 +363,23 @@ impl Attachments {
     }
 
     pub fn add_image(&mut self, image: &Image, cx: &mut Context<Self>) -> Option<String> {
+        let content_id = new_content_id();
+        self.attach_inline(image, content_id.clone(), cx)
+            .then_some(content_id)
+    }
+
+    pub fn has_inline(&self, content_id: &str) -> bool {
+        self.items
+            .iter()
+            .any(|i| i.content_id.as_deref() == Some(content_id))
+    }
+
+    pub fn attach_inline(
+        &mut self,
+        image: &Image,
+        content_id: String,
+        cx: &mut Context<Self>,
+    ) -> bool {
         self.error = None;
         let content_type = image.format.mime_type();
         let size = image.bytes.len() as u64;
@@ -373,9 +390,8 @@ impl Attachments {
         if let Some(err) = admitted.error {
             self.error = Some(Self::admit_error(err));
             cx.notify();
-            return None;
+            return false;
         }
-        let content_id = new_content_id();
         let mut item = self.item(m::desktop_compose_pasted_image().to_owned(), size, cx);
         item.content_id = Some(content_id.clone());
         item.preview = Some(Arc::new(Image::from_bytes(
@@ -386,7 +402,7 @@ impl Attachments {
             filename: String::new(),
             content_type: content_type.to_owned(),
             disposition: Disposition::Inline,
-            content_id: Some(content_id.clone()),
+            content_id: Some(content_id),
             bytes: Arc::new(image.bytes.clone()),
         });
         let id = item.id.clone();
@@ -394,7 +410,7 @@ impl Attachments {
         self.start(&id, cx);
         cx.emit(AttachmentsEvent::Changed);
         cx.notify();
-        Some(content_id)
+        true
     }
 
     pub fn retry(&mut self, id: &str, cx: &mut Context<Self>) {

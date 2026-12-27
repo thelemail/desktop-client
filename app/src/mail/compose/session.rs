@@ -339,6 +339,7 @@ impl Compose {
                         let cids = this.editor.read(cx).editor().doc().inline_content_ids();
                         this.attachments
                             .update(cx, |a, cx| a.keep_inline(&cids, cx));
+                        this.reattach_inline(&cids, cx);
                         this.touched(cx);
                     }
                     EditorEvent::Pasted(Pasted::Files(paths)) => {
@@ -354,9 +355,6 @@ impl Compose {
                 |this, _, event: &AttachmentsEvent, cx| match event {
                     AttachmentsEvent::Changed => this.touched(cx),
                     AttachmentsEvent::InlineRemoved(cid) => {
-                        if let Ok(mut images) = this.editor_images.lock() {
-                            images.remove(&format!("cid:{cid}"));
-                        }
                         let cid = cid.clone();
                         this.editor.update(cx, |editor, cx| {
                             editor.edit(cx, |e| {
@@ -1604,6 +1602,33 @@ impl Compose {
             }
         });
         self._tasks.push(task);
+    }
+
+    fn reattach_inline(&mut self, cids: &[String], cx: &mut Context<Self>) {
+        if self.bundle_locked {
+            return;
+        }
+        for cid in cids {
+            if self.attachments.read(cx).has_inline(cid) {
+                continue;
+            }
+            let image = self
+                .editor_images
+                .lock()
+                .ok()
+                .and_then(|images| images.get(&format!("cid:{cid}")).cloned());
+            let attached = image.is_some_and(|image| {
+                self.attachments
+                    .update(cx, |a, cx| a.attach_inline(&image, cid.clone(), cx))
+            });
+            if !attached {
+                self.editor.update(cx, |editor, cx| {
+                    editor.edit(cx, |e| {
+                        e.remove_inline_image(cid);
+                    })
+                });
+            }
+        }
     }
 
     fn paste_image(&mut self, image: &Arc<Image>, cx: &mut Context<Self>) {
