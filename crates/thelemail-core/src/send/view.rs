@@ -291,6 +291,20 @@ pub fn send_error_view(err: &SendError, attempts: u32, recipient_email: &str) ->
             plain(m::desktop_update_send_text()),
             InlineAction::Update,
         ),
+        SendError::PolicyPaused => inline(
+            InlineKind::Server,
+            Tone::Warn,
+            m::desktop_policy_sends_paused_title(),
+            plain(m::desktop_policy_sends_paused_text()),
+            InlineAction::Retry,
+        ),
+        SendError::ProfileStopped => inline(
+            InlineKind::UpdateRequired,
+            Tone::Warn,
+            m::desktop_update_send_title(),
+            plain(m::desktop_policy_profile_stopped()),
+            InlineAction::Update,
+        ),
         SendError::AccountKeyStale
         | SendError::AccountKeyUnverified
         | SendError::AccountKeyUnchecked

@@ -81,6 +81,10 @@ pub enum SendError {
     },
     #[error("client update required")]
     UpdateRequired,
+    #[error("sending is paused")]
+    PolicyPaused,
+    #[error("message protection was stopped")]
+    ProfileStopped,
     #[error("network unavailable")]
     Network,
     #[error("unknown failure")]
@@ -112,6 +116,8 @@ impl SendError {
             Self::Rejected { .. } => "rejected",
             Self::ServerError { .. } => "server_error",
             Self::UpdateRequired => "update_required",
+            Self::PolicyPaused => "policy_paused",
+            Self::ProfileStopped => "profile_stopped",
             Self::Network => "network",
             Self::Unknown { .. } => "unknown",
         }
@@ -127,6 +133,7 @@ impl SendError {
                 return Self::AccountKeyStale;
             }
             Some(ErrorCode::ClientUpdateRequired) => return Self::UpdateRequired,
+            Some(ErrorCode::CryptoProfileStopped) => return Self::ProfileStopped,
             _ => {}
         }
         let refusal = match code {
