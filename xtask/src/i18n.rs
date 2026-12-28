@@ -2,11 +2,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
+use serde::de::{Deserialize, Deserializer, MapAccess, Visitor};
 use serde_json::Value;
 
 pub const LOCALES: [&str; 4] = ["en", "de", "fr", "pt"];
-pub const WEB_DIR: &str = "packages/core/messages";
-pub const DESKTOP_DIR: &str = "messages";
+pub const MESSAGES_DIR: &str = "messages";
 pub const MESSAGES_RS: &str = "crates/thelemail-i18n/src/messages.rs";
 
 pub struct Catalog {
@@ -56,27 +56,16 @@ pub fn keys(catalog: &Catalog) -> Result<BTreeSet<String>, String> {
     Ok(parsed.into_keys().collect())
 }
 
-pub fn generate(tag: &str, catalogs: &[Catalog]) -> Result<String, String> {
-    let mut messages: BTreeMap<String, Message> = BTreeMap::new();
-    for catalog in catalogs {
-        for (key, texts) in parse_catalog(catalog)? {
-            if messages.contains_key(&key) {
-                return Err(format!(
-                    "{key} in {} is already defined elsewhere",
-                    catalog.origin
-                ));
-            }
-            messages.insert(key.clone(), Message { key, texts });
-        }
-    }
+pub fn generate(catalog: &Catalog) -> Result<String, String> {
+    let messages = parse_catalog(catalog)?;
     let mut out = String::new();
     writeln!(out, "use crate::plural::{{Category, cardinal, ordinal}};").unwrap();
     writeln!(out, "use crate::rich::{{Rich, fill}};").unwrap();
     writeln!(out, "use crate::{{Locale, locale}};").unwrap();
-    writeln!(out, "pub const SOURCE_TAG: &str = {tag:?};").unwrap();
     writeln!(out, "pub const KEY_COUNT: usize = {};", messages.len()).unwrap();
-    for message in messages.values() {
-        emit(&mut out, message).map_err(|e| format!("{}: {e}", message.key))?;
+    for (key, texts) in messages {
+        let message = Message { key, texts };
+        emit(&mut out, &message).map_err(|e| format!("{}: {e}", message.key))?;
     }
     Ok(out)
 }
@@ -152,19 +141,42 @@ fn parse_catalog(catalog: &Catalog) -> Result<BTreeMap<String, Vec<Text>>, Strin
     Ok(out)
 }
 
+struct Entries(Vec<(String, Value)>);
+
+impl<'de> Deserialize<'de> for Entries {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Pairs;
+        impl<'de> Visitor<'de> for Pairs {
+            type Value = Entries;
+
+            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+                f.write_str("a JSON object")
+            }
+
+            fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Entries, A::Error> {
+                let mut out = Vec::new();
+                while let Some(entry) = map.next_entry()? {
+                    out.push(entry);
+                }
+                Ok(Entries(out))
+            }
+        }
+        deserializer.deserialize_map(Pairs)
+    }
+}
+
 fn parse_file(raw: &str) -> Result<BTreeMap<String, Text>, String> {
-    let value: Value = serde_json::from_str(raw).map_err(|e| e.to_string())?;
-    let object = value.as_object().ok_or("not a JSON object")?;
+    let Entries(entries) = serde_json::from_str(raw).map_err(|e| e.to_string())?;
     let mut out = BTreeMap::new();
-    for (key, value) in object {
+    for (key, value) in entries {
         if key.starts_with('$') {
             continue;
         }
-        if !valid_key(key) {
+        if !valid_key(&key) {
             return Err(format!("{key} is not a valid message key"));
         }
         let text = match value {
-            Value::String(s) => Text::Plain(s.clone()),
+            Value::String(s) => Text::Plain(s),
             Value::Array(items) => {
                 let [item] = items.as_slice() else {
                     return Err(format!("{key} must have exactly one variant entry"));
@@ -173,7 +185,9 @@ fn parse_file(raw: &str) -> Result<BTreeMap<String, Text>, String> {
             }
             _ => return Err(format!("{key} is neither a string nor a variant list")),
         };
-        out.insert(key.clone(), text);
+        if out.insert(key.clone(), text).is_some() {
+            return Err(format!("{key} is defined twice"));
+        }
     }
     Ok(out)
 }
@@ -558,36 +572,36 @@ mod tests {
     #[test]
     fn rejects_a_key_missing_in_one_locale() {
         let full = r#"{"a": "A", "b": "B"}"#;
-        let err = generate("t", &[catalog([full, full, r#"{"a": "A"}"#, full])]).unwrap_err();
+        let err = generate(&catalog([full, full, r#"{"a": "A"}"#, full])).unwrap_err();
         assert_eq!(err, "b is missing in test/fr.json");
     }
 
     #[test]
-    fn rejects_collisions_between_catalogs() {
-        let err = generate("t", &[same(r#"{"a": "A"}"#), same(r#"{"a": "B"}"#)]).unwrap_err();
-        assert!(err.contains("already defined"), "{err}");
+    fn rejects_a_key_defined_twice() {
+        let err = generate(&same(r#"{"a": "A", "a": "B"}"#)).unwrap_err();
+        assert!(err.contains("a is defined twice"), "{err}");
     }
 
     #[test]
     fn rejects_undeclared_placeholders_in_translations() {
         let en = r#"{"a": "Hi {name}"}"#;
         let de = r#"{"a": "Hallo {nom}"}"#;
-        let err = generate("t", &[catalog([en, de, en, en])]).unwrap_err();
+        let err = generate(&catalog([en, de, en, en])).unwrap_err();
         assert!(err.contains("undeclared placeholder {nom}"), "{err}");
     }
 
     #[test]
     fn rejects_variants_without_a_fallback() {
         let file = r#"{"a": [{"declarations": ["input count", "local p = count: plural"], "selectors": ["p"], "match": {"p=one": "one"}}]}"#;
-        let err = generate("t", &[same(file)]).unwrap_err();
+        let err = generate(&same(file)).unwrap_err();
         assert!(err.contains("no * variant"), "{err}");
     }
 
     #[test]
     fn rejects_bad_braces() {
-        let err = generate("t", &[same(r#"{"a": "x } y"}"#)]).unwrap_err();
+        let err = generate(&same(r#"{"a": "x } y"}"#)).unwrap_err();
         assert!(err.contains("stray }"), "{err}");
-        let err = generate("t", &[same(r#"{"a": "x {y"}"#)]).unwrap_err();
+        let err = generate(&same(r#"{"a": "x {y"}"#)).unwrap_err();
         assert!(err.contains("unclosed {"), "{err}");
     }
 
@@ -600,7 +614,7 @@ mod tests {
             "sig_html": "<p>{name}</p>",
             "counted": [{"declarations": ["input count", "input lastChecked", "local p = count: plural"], "selectors": ["p"], "match": {"p=*": "{count} {lastChecked}", "p=one": "one"}}]
         }"#;
-        let code = generate("v1", &[same(file)]).unwrap();
+        let code = generate(&same(file)).unwrap();
         assert!(code.contains("pub fn plain() -> &'static str"));
         assert!(code.contains("pub fn named(address: impl std::fmt::Display) -> String"));
         assert!(code.contains("pub fn rich(domain: impl std::fmt::Display) -> Rich"));
@@ -619,7 +633,7 @@ mod tests {
                       "s": [{"declarations": ["input partstat"], "selectors": ["partstat"], "match": {"partstat=accepted": "yes", "partstat=*": "{partstat}"}}]}"#;
         let pt = r#"{"a": [{"declarations": ["input count", "local p = count: plural"], "selectors": ["count"], "match": {"count=1": "1", "count=*": "n"}}],
                       "s": [{"declarations": ["input partstat"], "selectors": ["partstat"], "match": {"partstat=accepted": "sim", "partstat=*": "{partstat}"}}]}"#;
-        let code = generate("v1", &[catalog([en, en, en, pt])]).unwrap();
+        let code = generate(&catalog([en, en, en, pt])).unwrap();
         assert!(code.contains("Locale::Pt => match count {1 => fill(\"1\", args),_ =>"));
         assert!(code.contains("match partstat.to_string().as_str() {\"accepted\" =>"));
     }

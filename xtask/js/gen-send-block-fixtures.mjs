@@ -45,10 +45,10 @@ export async function resolve(specifier, context, next) {
 register('data:text/javascript,' + encodeURIComponent(hooks));
 
 const { resolveRecipient, externalKeyChangePayload, SendError } = await import(
-	'../../web-client/packages/core/src/mail/send.ts'
+	core + 'mail/send.ts'
 );
 const { DirectoryVerificationError } = await import(
-	'../../web-client/packages/core/src/directory/errors.ts'
+	core + 'directory/errors.ts'
 );
 
 const CODES = [

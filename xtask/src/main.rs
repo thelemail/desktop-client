@@ -1,6 +1,7 @@
 mod bundle;
 mod color;
 mod css;
+mod drift;
 mod i18n;
 mod installer;
 mod onnxruntime;
@@ -25,6 +26,7 @@ fn main() -> ExitCode {
         ["tokens", "--check"] => run_tokens(true),
         ["i18n"] => run_i18n(false),
         ["i18n", "--check"] => run_i18n(true),
+        ["drift", web] => run_drift(Path::new(web)),
         ["app", flags @ ..] => run_app(flags),
         ["installer"] => run_installer(bundle::Profile::Debug),
         ["installer", "--release"] => run_installer(bundle::Profile::Release),
@@ -34,7 +36,7 @@ fn main() -> ExitCode {
         ["preview", "--release"] => run_preview(true, None),
         ["preview", "--release", "--identity", identity] => run_preview(true, Some(identity)),
         _ => Err(
-            "usage: cargo xtask <tokens|i18n> [--check] | app [--release | --profiling] [--universal] [--signed] | installer [--release] | tesseract [--release] | preview [--release [--identity ID]]"
+            "usage: cargo xtask <tokens|i18n> [--check] | drift WEB_CLIENT_DIR | app [--release | --profiling] [--universal] [--signed] | installer [--release] | tesseract [--release] | preview [--release [--identity ID]]"
                 .to_string(),
         ),
     };
@@ -54,27 +56,8 @@ fn root() -> PathBuf {
         .unwrap_or_default()
 }
 
-fn pinned_tag(root: &Path) -> Result<String, String> {
-    std::fs::read_to_string(root.join("web-client.version"))
-        .map(|s| s.trim().to_string())
-        .map_err(|e| format!("reading web-client.version: {e}"))
-}
-
-fn git_show(root: &Path, tag: &str, path: &str) -> Result<String, String> {
-    let output = Command::new("git")
-        .arg("-C")
-        .arg(root.join("web-client"))
-        .arg("show")
-        .arg(format!("{tag}:{path}"))
-        .output()
-        .map_err(|e| format!("running git: {e}"))?;
-    if !output.status.success() {
-        return Err(format!(
-            "git show {tag}:{path} failed: {}",
-            String::from_utf8_lossy(&output.stderr).trim()
-        ));
-    }
-    String::from_utf8(output.stdout).map_err(|e| format!("{path} is not UTF-8: {e}"))
+fn read(path: &Path) -> Result<String, String> {
+    std::fs::read_to_string(path).map_err(|e| format!("reading {}: {e}", path.display()))
 }
 
 fn rustfmt(source: &str) -> Result<String, String> {
@@ -105,13 +88,12 @@ fn rustfmt(source: &str) -> Result<String, String> {
 
 fn run_tokens(check: bool) -> Result<(), String> {
     let root = root();
-    let tag = pinned_tag(&root)?;
+    let styles = root.join(tokens::STYLES_DIR);
     let sources = tokens::Sources {
-        tokens: git_show(&root, &tag, tokens::TOKENS_CSS)?,
-        shapes: git_show(&root, &tag, tokens::SHAPES_CSS)?,
-        type_scale: git_show(&root, &tag, tokens::TYPE_CSS)?,
-        fonts: git_show(&root, &tag, tokens::FONTS_CSS)?,
-        tag,
+        tokens: read(&styles.join(tokens::TOKENS_CSS))?,
+        shapes: read(&styles.join(tokens::SHAPES_CSS))?,
+        type_scale: read(&styles.join(tokens::TYPE_CSS))?,
+        fonts: read(&styles.join(tokens::FONTS_CSS))?,
     };
     let generated = rustfmt(&tokens::generate(&sources)?)?;
     let target = root.join(TOKENS_RS);
@@ -119,8 +101,8 @@ fn run_tokens(check: bool) -> Result<(), String> {
         let current = std::fs::read_to_string(&target).unwrap_or_default();
         if current != generated {
             return Err(format!(
-                "{TOKENS_RS} is out of date with web-client {}; run cargo xtask tokens",
-                sources.tag
+                "{TOKENS_RS} is out of date with {}; run cargo xtask tokens",
+                tokens::STYLES_DIR
             ));
         }
         return Ok(());
@@ -128,33 +110,16 @@ fn run_tokens(check: bool) -> Result<(), String> {
     std::fs::write(&target, generated).map_err(|e| format!("writing {TOKENS_RS}: {e}"))
 }
 
-fn desktop_catalog(root: &Path) -> Result<i18n::Catalog, String> {
-    let files = i18n::LOCALES
-        .iter()
-        .map(|l| {
-            let path = root.join(i18n::DESKTOP_DIR).join(format!("{l}.json"));
-            std::fs::read_to_string(&path).map_err(|e| format!("reading {}: {e}", path.display()))
-        })
-        .collect::<Result<_, _>>()?;
-    Ok(i18n::Catalog {
-        origin: i18n::DESKTOP_DIR.to_string(),
-        files,
-    })
-}
-
 fn run_i18n(check: bool) -> Result<(), String> {
     let root = root();
-    let tag = pinned_tag(&root)?;
-    let web = i18n::Catalog {
-        origin: format!("web-client {tag} {}", i18n::WEB_DIR),
+    let catalog = i18n::Catalog {
+        origin: i18n::MESSAGES_DIR.to_string(),
         files: i18n::LOCALES
             .iter()
-            .map(|l| git_show(&root, &tag, &format!("{}/{l}.json", i18n::WEB_DIR)))
+            .map(|l| read(&root.join(i18n::MESSAGES_DIR).join(format!("{l}.json"))))
             .collect::<Result<_, _>>()?,
     };
-    let desktop = desktop_catalog(&root)?;
-    let desktop_keys = i18n::keys(&desktop)?;
-    let generated = rustfmt(&i18n::generate(&tag, &[web, desktop])?)?;
+    let generated = rustfmt(&i18n::generate(&catalog)?)?;
     let target = root.join(i18n::MESSAGES_RS);
     if !check {
         return std::fs::write(&target, generated)
@@ -163,18 +128,24 @@ fn run_i18n(check: bool) -> Result<(), String> {
     let current = std::fs::read_to_string(&target).unwrap_or_default();
     if current != generated {
         return Err(format!(
-            "{} is out of date with web-client {tag} and {}; run cargo xtask i18n",
+            "{} is out of date with {}; run cargo xtask i18n",
             i18n::MESSAGES_RS,
-            i18n::DESKTOP_DIR
+            i18n::MESSAGES_DIR
         ));
     }
-    let unused = i18n::unused(&desktop_keys, &root)?;
+    let unused = i18n::unused(&i18n::keys(&catalog)?, &root)?;
     if !unused.is_empty() {
-        return Err(format!(
-            "desktop messages not used anywhere: {}",
-            unused.join(", ")
-        ));
+        return Err(format!("messages not used anywhere: {}", unused.join(", ")));
     }
+    Ok(())
+}
+
+fn run_drift(web: &Path) -> Result<(), String> {
+    let found = drift::run(&root(), web)?;
+    for line in &found {
+        println!("{line}");
+    }
+    println!("{} differences from {}", found.len(), web.display());
     Ok(())
 }
 

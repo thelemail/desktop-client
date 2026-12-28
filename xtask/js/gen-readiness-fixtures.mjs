@@ -1,7 +1,8 @@
 import './core-loader.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { core } from './web-client.mjs';
 
-const { readinessOf } = await import('../../web-client/packages/core/src/mail/accountReadiness.ts');
+const { readinessOf } = await import(core + 'mail/accountReadiness.ts');
 
 const dir = new URL('../../fixtures/readiness/', import.meta.url);
 mkdirSync(dir, { recursive: true });

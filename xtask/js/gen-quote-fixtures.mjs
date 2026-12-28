@@ -1,8 +1,9 @@
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { core, setLocale, setMailLocale } from './core-loader.mjs';
+import { corePackage } from './web-client.mjs';
 
-const require = createRequire(new URL('../../web-client/packages/core/package.json', import.meta.url));
+const require = createRequire(corePackage);
 const { JSDOM } = require('jsdom');
 const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>');
 globalThis.window = dom.window;

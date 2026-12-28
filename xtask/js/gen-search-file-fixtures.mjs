@@ -17,10 +17,11 @@ register(
 }`)
 );
 const { core } = await import('./core-loader.mjs');
+const { corePackage } = await import('./web-client.mjs');
 const { extractFile, FILE_LIMITS, setPdfAssets } = await import(core + 'search/extract/files/index.ts');
 const { readdirSync, readFileSync } = await import('node:fs');
 const { createRequire } = await import('node:module');
-const pdfRoot = createRequire(import.meta.url.replace(/xtask\/js\/.*/, 'web-client/packages/core/package.json')).resolve('pdfjs-dist/package.json').replace(/package\.json$/, '');
+const pdfRoot = createRequire(corePackage).resolve('pdfjs-dist/package.json').replace(/package\.json$/, '');
 const assets = new Map();
 for (const dir of ['cmaps', 'standard_fonts']) for (const name of readdirSync(pdfRoot + dir)) assets.set(`${dir}/${name}`, new Uint8Array(readFileSync(`${pdfRoot}${dir}/${name}`)));
 setPdfAssets(assets);

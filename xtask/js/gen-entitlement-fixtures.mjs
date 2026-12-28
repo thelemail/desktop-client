@@ -1,5 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import {
+import { core } from './web-client.mjs';
+
+const {
 	isFreePlan,
 	isFreeFamily,
 	allowsCustomDomains,
@@ -7,7 +9,7 @@ import {
 	allowsSharedDomainAlias,
 	allowsMembers,
 	inviteMode
-} from '../../web-client/packages/core/src/settings/entitlements.ts';
+} = await import(core + 'settings/entitlements.ts');
 
 const dir = new URL('../../fixtures/entitlements/', import.meta.url);
 mkdirSync(dir, { recursive: true });

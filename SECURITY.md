@@ -23,7 +23,7 @@ This repository is the macOS and Windows desktop client. Findings that are in sc
 - Any way to make the app install or run code the user did not ask for, including anything that defeats the user-initiated-only install policy or gets an update accepted without the release signature, the pinned Developer ID requirement on macOS, or a newer version
 - A release whose signatures, notarization, provenance or checksums do not match the commit it claims
 
-Findings in the shared UI belong to [thelemail/web-client](https://github.com/thelemail/web-client), and server-side issues to the backend, but report them to the same address and we will route them.
+Findings in the web app belong to [thelemail/web-client](https://github.com/thelemail/web-client), and server-side issues to the backend, but report them to the same address and we will route them.
 
 ## Out of scope
 

@@ -1,13 +1,14 @@
 import './core-loader.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { core, messagesUrl } from './web-client.mjs';
 
 const messages = JSON.parse(
-	readFileSync(new URL('../../web-client/packages/core/messages/en.json', import.meta.url), 'utf8')
+	readFileSync(messagesUrl('en'), 'utf8')
 );
 globalThis.__m = new Proxy({}, { get: (_, key) => () => messages[key] });
 
-const steps = await import('../../web-client/packages/core/src/settings/domains/steps.ts');
-const { domainFromInput } = await import('../../web-client/packages/core/src/settings/domains/input.ts');
+const steps = await import(core + 'settings/domains/steps.ts');
+const { domainFromInput } = await import(core + 'settings/domains/input.ts');
 
 const NOW = Date.parse('2026-09-22T12:00:00Z');
 const MIN = 60_000;

@@ -1,10 +1,11 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { core } from './core-loader.mjs';
+import { corePackage } from './web-client.mjs';
 
 process.env.TZ = 'UTC';
 
-const require = createRequire(new URL('../../web-client/packages/core/package.json', import.meta.url));
+const require = createRequire(corePackage);
 const ICAL = require('ical.js');
 const { parseInvitation } = await import(core + 'calendar/ics/fromMail.ts');
 const { parseIcs } = await import(core + 'mail/render/icalParse.ts');

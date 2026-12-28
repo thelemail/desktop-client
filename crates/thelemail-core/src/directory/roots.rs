@@ -2,17 +2,17 @@ use std::sync::OnceLock;
 
 pub const DIRECTORY_SIGNING_KEY: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../web-client/trust-roots/directory-signing-key.asc"
+    "/roots/directory-signing-key.asc"
 ));
 
 pub const OFFICIAL_SENDER_POLICY: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../web-client/trust-roots/official-sender.json"
+    "/roots/official-sender.json"
 ));
 
 pub const TLOG_POLICY: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../web-client/trust-roots/tlog-policy.json"
+    "/roots/tlog-policy.json"
 ));
 
 #[cfg(feature = "devroot")]
@@ -90,8 +90,7 @@ pub(crate) fn js_trim(value: &str) -> &str {
 mod tests {
     use super::*;
 
-    #[test]
-    fn the_embedded_root_is_the_one_trust_compiles_in() {
+    fn trust_file(path: &str) -> String {
         let dir = std::process::Command::new(std::env::var("GO").unwrap_or_else(|_| "go".into()))
             .current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../trust"))
             .args(["list", "-m", "-f", "{{.Dir}}", "github.com/thelemail/trust"])
@@ -103,12 +102,24 @@ mod tests {
             String::from_utf8_lossy(&dir.stderr)
         );
         let dir = String::from_utf8(dir.stdout).expect("utf-8");
-        let compiled = std::fs::read_to_string(
-            std::path::Path::new(dir.trim()).join("roots/directory-signing-key.asc"),
-        )
-        .expect("trust root");
+        std::fs::read_to_string(std::path::Path::new(dir.trim()).join(path)).expect("trust file")
+    }
+
+    #[test]
+    fn the_embedded_root_is_the_one_trust_compiles_in() {
+        let compiled = trust_file("roots/directory-signing-key.asc");
         assert_eq!(compiled.trim(), DIRECTORY_SIGNING_KEY.trim());
         let root = Root::from_armored(DIRECTORY_SIGNING_KEY).expect("embedded root");
         assert_eq!(root.fingerprint.len(), 64);
+    }
+
+    #[test]
+    fn the_log_policy_is_the_one_trust_ships() {
+        let trust: serde_json::Value =
+            serde_json::from_str(&trust_file("tlog/production-policy.json")).expect("trust policy");
+        let mut ours: serde_json::Value = serde_json::from_str(TLOG_POLICY).expect("policy");
+        let mode = ours.as_object_mut().and_then(|p| p.remove("mode"));
+        assert_eq!(mode, Some("enforce".into()));
+        assert_eq!(ours, trust);
     }
 }

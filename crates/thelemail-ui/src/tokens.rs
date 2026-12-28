@@ -1,5 +1,4 @@
 use std::time::Duration;
-pub const SOURCE_TAG: &str = "74dd31006a85";
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ColorToken {
     Bg,

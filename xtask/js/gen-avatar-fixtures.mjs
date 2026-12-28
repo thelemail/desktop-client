@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { register } from 'node:module';
+import { core } from './web-client.mjs';
 
-const core = new URL('../../web-client/packages/core/src/', import.meta.url).href;
 const hooks = `
 export async function resolve(specifier, context, next) {
 	if (specifier === '$paraglide/messages.js') {
@@ -14,10 +14,10 @@ export async function resolve(specifier, context, next) {
 }`;
 register('data:text/javascript,' + encodeURIComponent(hooks));
 
-const { initialsFor } = await import('../../web-client/packages/core/src/mail/initials.ts');
-const { paletteFor } = await import('../../web-client/packages/core/src/mail/avatarPalette.ts');
+const { initialsFor } = await import(core + 'mail/initials.ts');
+const { paletteFor } = await import(core + 'mail/avatarPalette.ts');
 const { attestedMismatch, senderFields } = await import(
-	'../../web-client/packages/core/src/mail/attestedSender.ts'
+	core + 'mail/attestedSender.ts'
 );
 
 const dir = new URL('../../fixtures/avatar/', import.meta.url);

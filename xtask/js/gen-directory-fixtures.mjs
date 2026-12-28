@@ -1,11 +1,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire, register } from 'node:module';
 import { core } from './core-loader.mjs';
+import { web } from './web-client.mjs';
 
-const webRoot = new URL('../../web-client/', import.meta.url);
-const official = readFileSync(new URL('trust-roots/official-sender.json', webRoot), 'utf8').trim();
+const official = readFileSync(new URL('trust-roots/official-sender.json', web), 'utf8').trim();
 const rotation = JSON.parse(
-	readFileSync(new URL('packages/core/src/directory/fixtures/rotation-vectors.json', webRoot), 'utf8')
+	readFileSync(new URL('packages/core/src/directory/fixtures/rotation-vectors.json', web), 'utf8')
 );
 
 globalThis.__directory = {
@@ -55,7 +55,7 @@ export async function resolve(specifier, context, next) {
 }`;
 register('data:text/javascript,' + encodeURIComponent(hooks));
 
-const require = createRequire(new URL('packages/core/package.json', webRoot));
+const require = createRequire(new URL('packages/core/package.json', web));
 const openpgp = require('openpgp');
 
 const { verifyDirectoryLookup, verifyOwnStatement } = await import(core + 'directory/verify.ts');

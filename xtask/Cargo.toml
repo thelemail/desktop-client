@@ -11,5 +11,6 @@ dataview = "1.1"
 hex.workspace = true
 pelite = "0.10.0"
 plist = "1.10"
+serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

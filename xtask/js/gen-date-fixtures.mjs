@@ -1,9 +1,10 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { core, setLocale, setMailLocale } from './core-loader.mjs';
+import { messagesUrl } from './web-client.mjs';
 
 const locales = ['en', 'de', 'fr', 'pt'];
 const catalogs = Object.fromEntries(
-	locales.map((l) => [l, JSON.parse(readFileSync(new URL(`../../web-client/packages/core/messages/${l}.json`, import.meta.url), 'utf8'))])
+	locales.map((l) => [l, JSON.parse(readFileSync(messagesUrl(l), 'utf8'))])
 );
 globalThis.__m = new Proxy(
 	{},

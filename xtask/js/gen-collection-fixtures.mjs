@@ -1,8 +1,7 @@
 import './core-loader.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { register } from 'node:module';
-
-const corePackage = new URL('../../web-client/packages/core/package.json', import.meta.url).href;
+import { core, corePackage } from './web-client.mjs';
 
 const stubs = {
 	'$core/stores/accountKeys.svelte': `
@@ -40,9 +39,9 @@ export async function load(url, context, next) {
 }`;
 register('data:text/javascript,' + encodeURIComponent(hooks));
 
-const tree = await import('../../web-client/packages/core/src/mail/collections/tree.ts');
-const rules = await import('../../web-client/packages/core/src/mail/collections/rules.ts');
-const seal = await import('../../web-client/packages/core/src/mail/collections/seal.ts');
+const tree = await import(core + 'mail/collections/tree.ts');
+const rules = await import(core + 'mail/collections/rules.ts');
+const seal = await import(core + 'mail/collections/seal.ts');
 
 const dir = new URL('../../fixtures/collections/', import.meta.url);
 mkdirSync(dir, { recursive: true });
