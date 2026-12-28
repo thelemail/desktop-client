@@ -117,9 +117,9 @@ pub fn verify_delegation(
     let raw = atob(statement).ok_or(DelegationStop::Unreachable(Unreachable::Verifier))?;
     let parsed: DelegationStatement =
         parse(&raw).ok_or(DelegationStop::Refused(DelegationCode::StatementMalformed))?;
-    if parsed.signing_key_fingerprint.to_lowercase() != root.fingerprint {
+    let Some(root) = root.signer(&parsed.signing_key_fingerprint) else {
         return Err(DelegationStop::Refused(DelegationCode::SigningKeyMismatch));
-    }
+    };
     if parsed.address.to_lowercase() != requested.to_lowercase() {
         return Err(DelegationStop::Refused(DelegationCode::AddressMismatch));
     }
@@ -160,9 +160,9 @@ pub fn verify_read_delegate(
     let raw = atob(statement).ok_or(DelegationStop::Unreachable(Unreachable::Verifier))?;
     let parsed: ReadDelegationStatement =
         parse(&raw).ok_or(DelegationStop::Refused(DelegationCode::StatementMalformed))?;
-    if parsed.signing_key_fingerprint.to_lowercase() != root.fingerprint {
+    let Some(root) = root.signer(&parsed.signing_key_fingerprint) else {
         return Err(DelegationStop::Refused(DelegationCode::SigningKeyMismatch));
-    }
+    };
     if parsed.address.to_lowercase() != address {
         return Err(DelegationStop::Refused(DelegationCode::AddressMismatch));
     }

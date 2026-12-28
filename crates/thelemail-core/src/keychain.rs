@@ -20,6 +20,11 @@ const UPDATES_SERVICE: &str = "com.thelemail.desktop.updates";
 const UPDATES_SERVICE: &str = "com.thelemail.desktop.dev.updates";
 const UPDATES_ACCOUNT: &str = "accepted-release";
 #[cfg(not(debug_assertions))]
+const POLICY_SERVICE: &str = "com.thelemail.desktop.policy";
+#[cfg(debug_assertions)]
+const POLICY_SERVICE: &str = "com.thelemail.desktop.dev.policy";
+const POLICY_ACCOUNT: &str = "accepted-versions";
+#[cfg(not(debug_assertions))]
 pub(crate) const DPOP_SERVICE: &str = "com.thelemail.desktop.dpop";
 #[cfg(debug_assertions)]
 pub(crate) const DPOP_SERVICE: &str = "com.thelemail.desktop.dev.dpop";
@@ -135,6 +140,14 @@ pub fn accepted_release() -> Read {
 
 pub fn put_accepted_release(value: &str) -> Result<(), String> {
     platform::write(UPDATES_SERVICE, UPDATES_ACCOUNT, value)
+}
+
+pub fn policy_marks() -> Read {
+    platform::read(POLICY_SERVICE, POLICY_ACCOUNT)
+}
+
+pub fn put_policy_marks(value: &str) -> Result<(), String> {
+    platform::write(POLICY_SERVICE, POLICY_ACCOUNT, value)
 }
 
 pub fn ensure_db_key(account_id: &str) -> Result<String, String> {

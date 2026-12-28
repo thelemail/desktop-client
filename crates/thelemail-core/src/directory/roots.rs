@@ -1,4 +1,4 @@
-use std::sync::OnceLock;
+use std::sync::{OnceLock, PoisonError, RwLock};
 
 pub const DIRECTORY_SIGNING_KEY: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -14,6 +14,9 @@ pub const TLOG_POLICY: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/roots/tlog-policy.json"
 ));
+
+#[cfg(feature = "devroot")]
+const DEV_POLICY_ANCHOR: Option<&str> = option_env!("PUBLIC_POLICY_ANCHOR");
 
 #[cfg(feature = "devroot")]
 const DEV_TLOG_POLICY: Option<&str> = option_env!("PUBLIC_TLOG_POLICY");
@@ -49,6 +52,26 @@ pub fn official_sender_policy() -> &'static str {
     OFFICIAL_SENDER_POLICY
 }
 
+#[cfg(not(feature = "devroot"))]
+pub fn policy_anchor() -> Option<serde_json::Value> {
+    None
+}
+
+#[cfg(feature = "devroot")]
+pub fn policy_anchor() -> Option<serde_json::Value> {
+    use base64::Engine as _;
+
+    let text = DEV_POLICY_ANCHOR.filter(|a| !a.trim().is_empty())?;
+    let mut anchor: serde_json::Value = serde_json::from_str(text).ok()?;
+    let mut log: serde_json::Value = serde_json::from_str(tlog_policy()).ok()?;
+    log.as_object_mut()?.remove("mode");
+    let root = base64::engine::general_purpose::STANDARD.encode(anchor["root"].to_string());
+    anchor["root"] = root.into();
+    anchor["directoryKey"] = directory_signing_key().into();
+    anchor["log"] = log;
+    Some(anchor)
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Root {
     pub armored: String,
@@ -67,6 +90,28 @@ impl Root {
             fingerprint: key.fingerprint.to_lowercase(),
         })
     }
+
+    pub fn signer(&self, fingerprint: &str) -> Option<Self> {
+        let fingerprint = fingerprint.to_lowercase();
+        let followed = FOLLOWED.read().unwrap_or_else(PoisonError::into_inner);
+        if followed.is_empty() {
+            return (self.fingerprint == fingerprint).then(|| self.clone());
+        }
+        followed
+            .iter()
+            .find(|r| r.fingerprint == fingerprint)
+            .cloned()
+    }
+}
+
+static FOLLOWED: RwLock<Vec<Root>> = RwLock::new(Vec::new());
+
+pub(crate) fn follow(armored: &[String]) {
+    let keys = armored
+        .iter()
+        .filter_map(|a| Root::from_armored(a))
+        .collect();
+    *FOLLOWED.write().unwrap_or_else(PoisonError::into_inner) = keys;
 }
 
 #[cfg(test)]
