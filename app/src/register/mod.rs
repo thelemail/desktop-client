@@ -672,6 +672,7 @@ impl Register {
     fn message(&self, err: &RegisterError, cx: &App) -> SharedString {
         match err {
             RegisterError::Busy => m::auth_register_busy_error().into(),
+            RegisterError::Paused => m::desktop_policy_keys_paused().into(),
             RegisterError::KeysFailed => m::auth_register_keys_failed().into(),
             RegisterError::AddressTaken => m::auth_s_handle_taken(self.address(cx)).into(),
             RegisterError::Refused(message) if !message.is_empty() => message.clone().into(),

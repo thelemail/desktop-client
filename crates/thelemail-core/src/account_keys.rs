@@ -429,6 +429,21 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_paused_policy_keeps_the_key_and_posts_nothing() {
+        let (stub, core, account, key) = rotation_rig(|_| reply("201 Created", "{}")).await;
+        core.policy().hold(crate::policy::Standing::NeedsReset);
+        assert_eq!(
+            rotate(&core, &account, |_| {}).await,
+            Err(RotateError::Head(Blocked::Paused))
+        );
+        assert_eq!(stub.hits(ROTATIONS), 0);
+        assert_eq!(
+            current_fingerprint(&core, &account),
+            key["fingerprint"].as_str().map(str::to_lowercase)
+        );
+    }
+
+    #[tokio::test]
     async fn a_refused_rotation_maps_the_reason_and_keeps_the_old_key() {
         for (status, code, want) in [
             (
