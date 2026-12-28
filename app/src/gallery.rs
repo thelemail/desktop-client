@@ -7,7 +7,7 @@ use thelemail_ui::scroll_area::ScrollArea;
 use thelemail_ui::text::{TextTokens, cased};
 use thelemail_ui::theme::{ActiveTokens, Appearance, Theme, ThemeChoice};
 use thelemail_ui::tokens::{
-    CONTROL_HEIGHTS, ColorToken, FONT_MONO, FONT_SANS, Family, RADIUS_CONTROL, SOURCE_TAG, SPACING,
+    CONTROL_HEIGHTS, ColorToken, FONT_MONO, FONT_SANS, Family, RADIUS_CONTROL, SPACING,
     ShadowToken, T_H2, T_LABEL, T_MONO_XS, T_SMALL, TEXT_STYLES, TRACKING, TYPE_SCALE, Z_LAYERS,
 };
 use thelemail_ui::zoom::px;
@@ -114,11 +114,7 @@ fn header(current: &Theme, tab: GalleryTab, language: Language) -> impl IntoElem
         .border_b_1()
         .border_color(current.color(ColorToken::BorderSoft))
         .bg(current.color(ColorToken::Bg))
-        .child(
-            div()
-                .text_token(&T_LABEL, current)
-                .child(format!("Tokens from web-client {SOURCE_TAG}")),
-        )
+        .child(div().text_token(&T_LABEL, current).child("Design tokens"))
         .child(segmented(
             "gallery-tabs",
             GalleryTab::ALL.into_iter().map(|(_, each)| {

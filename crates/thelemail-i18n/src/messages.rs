@@ -1,48 +1,7 @@
 use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
-pub const SOURCE_TAG: &str = "74dd31006a85";
-pub const KEY_COUNT: usize = 4193;
-pub fn account_head_held() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "We couldn’t check this account’s keys, so nothing was changed. Check your connection and try again."
-        }
-        Locale::De => {
-            "Die Schlüssel dieses Kontos konnten nicht geprüft werden, daher wurde nichts geändert. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
-        }
-        Locale::Fr => {
-            "Nous n’avons pas pu vérifier les clés de ce compte, rien n’a donc été modifié. Vérifiez votre connexion et réessayez."
-        }
-        Locale::Pt => {
-            "Não foi possível verificar as chaves desta conta, por isso nada foi alterado. Verifique a sua ligação e tente novamente."
-        }
-    }
-}
-pub fn account_head_refused_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "The key record our server sent is older than the one this browser last accepted, or doesn’t match it. Nothing was changed. Try again, and contact support if this keeps happening."
-        }
-        Locale::De => {
-            "Der Schlüsselnachweis von unserem Server ist älter als der zuletzt in diesem Browser akzeptierte oder stimmt nicht damit überein. Es wurde nichts geändert. Versuchen Sie es erneut und wenden Sie sich an den Support, falls das wieder passiert."
-        }
-        Locale::Fr => {
-            "L’état des clés envoyé par notre serveur est plus ancien que le dernier accepté par ce navigateur, ou ne lui correspond pas. Rien n’a été modifié. Réessayez, et contactez l’assistance si cela se reproduit."
-        }
-        Locale::Pt => {
-            "O registo de chaves enviado pelo nosso servidor é mais antigo do que o último aceite por este navegador, ou não corresponde a ele. Nada foi alterado. Tente novamente e contacte o suporte se isto continuar a acontecer."
-        }
-    }
-}
-pub fn account_head_refused_title() -> &'static str {
-    match locale() {
-        Locale::En => "We couldn’t confirm this account’s keys",
-        Locale::De => "Die Schlüssel dieses Kontos konnten nicht bestätigt werden",
-        Locale::Fr => "Impossible de confirmer les clés de ce compte",
-        Locale::Pt => "Não foi possível confirmar as chaves desta conta",
-    }
-}
+pub const KEY_COUNT: usize = 3134;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -98,46 +57,6 @@ pub fn account_transition_signing_out() -> &'static str {
         Locale::De => "Abmeldung läuft",
         Locale::Fr => "Déconnexion",
         Locale::Pt => "A terminar sessão",
-    }
-}
-pub fn app_error_default_message() -> &'static str {
-    match locale() {
-        Locale::En => "Something went wrong loading this page.",
-        Locale::De => "Beim Laden dieser Seite ist ein Fehler aufgetreten.",
-        Locale::Fr => "Une erreur s’est produite lors du chargement de cette page.",
-        Locale::Pt => "Ocorreu um erro ao carregar esta página.",
-    }
-}
-pub fn app_error_failed_title() -> &'static str {
-    match locale() {
-        Locale::En => "This page did not load",
-        Locale::De => "Diese Seite konnte nicht geladen werden",
-        Locale::Fr => "Cette page n’a pas pu être chargée",
-        Locale::Pt => "Esta página não foi carregada",
-    }
-}
-pub fn app_error_go_to_mailbox() -> &'static str {
-    match locale() {
-        Locale::En => "Go to your mailbox",
-        Locale::De => "Zu Ihrem Postfach",
-        Locale::Fr => "Accéder à votre boîte mail",
-        Locale::Pt => "Ir para a caixa de correio",
-    }
-}
-pub fn app_error_not_found_message() -> &'static str {
-    match locale() {
-        Locale::En => "That page does not exist.",
-        Locale::De => "Diese Seite existiert nicht.",
-        Locale::Fr => "Cette page n’existe pas.",
-        Locale::Pt => "Essa página não existe.",
-    }
-}
-pub fn app_error_not_found_title() -> &'static str {
-    match locale() {
-        Locale::En => "Page not found",
-        Locale::De => "Seite nicht gefunden",
-        Locale::Fr => "Page introuvable",
-        Locale::Pt => "Página não encontrada",
     }
 }
 pub fn auth_2fa_back_to_sign_in() -> &'static str {
@@ -405,14 +324,6 @@ pub fn auth_2fa_verify_code() -> &'static str {
         Locale::De => "Code verifizieren",
         Locale::Fr => "Vérifier le code",
         Locale::Pt => "Verificar código",
-    }
-}
-pub fn auth_account_page_title() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Account security",
-        Locale::De => "Thelemail · Kontosicherheit",
-        Locale::Fr => "Thelemail · Sécurité du compte",
-        Locale::Pt => "Thelemail · Segurança da conta",
     }
 }
 pub fn auth_family_invite_add(email: impl std::fmt::Display) -> String {
@@ -776,14 +687,6 @@ pub fn auth_forwarding_confirm_expired_title() -> &'static str {
         Locale::Pt => "Esta ligação expirou",
     }
 }
-pub fn auth_forwarding_confirm_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Forwarding",
-        Locale::De => "Weiterleitung",
-        Locale::Fr => "Transfert",
-        Locale::Pt => "Reencaminhamento",
-    }
-}
 pub fn auth_forwarding_confirm_invalid_body() -> &'static str {
     match locale() {
         Locale::En => {
@@ -830,14 +733,6 @@ pub fn auth_forwarding_confirm_missing_title() -> &'static str {
         Locale::De => "Dieser Link hat nicht funktioniert",
         Locale::Fr => "Ce lien n’a pas fonctionné",
         Locale::Pt => "Esta ligação não funcionou",
-    }
-}
-pub fn auth_forwarding_confirm_page_title() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Confirm forwarding",
-        Locale::De => "Thelemail · Weiterleitung bestätigen",
-        Locale::Fr => "Thelemail · Confirmer le transfert",
-        Locale::Pt => "Thelemail · Confirmar reencaminhamento",
     }
 }
 pub fn auth_forwarding_confirm_title() -> &'static str {
@@ -1010,14 +905,6 @@ pub fn auth_invite_no_longer_valid() -> &'static str {
         Locale::Pt => "Este convite já não é válido.",
     }
 }
-pub fn auth_invite_page_title() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Accept your invitation",
-        Locale::De => "Thelemail · Einladung annehmen",
-        Locale::Fr => "Thelemail · Accepter votre invitation",
-        Locale::Pt => "Thelemail · Aceitar o convite",
-    }
-}
 pub fn auth_invite_set_by_admin() -> &'static str {
     match locale() {
         Locale::En => "Set by admin",
@@ -1086,36 +973,12 @@ pub fn auth_invite_unavailable_body() -> &'static str {
         Locale::Pt => "O convite poderá ter expirado, ter sido revogado ou já ter sido usado.",
     }
 }
-pub fn auth_invite_unavailable_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Invitation unavailable",
-        Locale::De => "Einladung nicht verfügbar",
-        Locale::Fr => "Invitation indisponible",
-        Locale::Pt => "Convite indisponível",
-    }
-}
 pub fn auth_invite_unavailable_title() -> &'static str {
     match locale() {
         Locale::En => "This link can’t be used",
         Locale::De => "Dieser Link kann nicht verwendet werden",
         Locale::Fr => "Ce lien ne peut pas être utilisé",
         Locale::Pt => "Esta ligação não pode ser usada",
-    }
-}
-pub fn auth_invite_vault_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not initialize local vault",
-        Locale::De => "Lokaler Tresor konnte nicht initialisiert werden",
-        Locale::Fr => "Impossible d’initialiser le coffre-fort local",
-        Locale::Pt => "Não foi possível inicializar o cofre local",
-    }
-}
-pub fn auth_invite_verifying_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Verifying invitation",
-        Locale::De => "Einladung wird verifiziert",
-        Locale::Fr => "Vérification de l’invitation",
-        Locale::Pt => "A verificar convite",
     }
 }
 pub fn auth_invite_verifying_title() -> &'static str {
@@ -1248,14 +1111,6 @@ pub fn auth_login_interrupted() -> &'static str {
         Locale::Pt => "O início de sessão foi interrompido. Tente novamente.",
     }
 }
-pub fn auth_login_new_to() -> Rich {
-    match locale() {
-        Locale::En => Rich::parse("New to Thelemail? <link>Create an account</link>"),
-        Locale::De => Rich::parse("Neu bei Thelemail? <link>Konto erstellen</link>"),
-        Locale::Fr => Rich::parse("Vous découvrez Thelemail ? <link>Créer un compte</link>"),
-        Locale::Pt => Rich::parse("Novo no Thelemail? <link>Criar uma conta</link>"),
-    }
-}
 pub fn auth_login_origin_unavailable() -> &'static str {
     match locale() {
         Locale::En => "This account can’t sign in here yet. Sign in to Thelemail Mail instead.",
@@ -1268,14 +1123,6 @@ pub fn auth_login_origin_unavailable() -> &'static str {
         Locale::Pt => {
             "Esta conta ainda não pode iniciar sessão aqui. Inicie sessão no Thelemail Mail."
         }
-    }
-}
-pub fn auth_login_page_title() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Sign in",
-        Locale::De => "Thelemail · Anmelden",
-        Locale::Fr => "Thelemail · Connexion",
-        Locale::Pt => "Thelemail · Iniciar sessão",
     }
 }
 pub fn auth_login_rate_limited() -> &'static str {
@@ -1302,14 +1149,6 @@ pub fn auth_login_remember_me() -> &'static str {
         Locale::Pt => "Memorizar-me neste dispositivo",
     }
 }
-pub fn auth_login_server_unverified() -> &'static str {
-    match locale() {
-        Locale::En => "Could not verify the server. Please try again.",
-        Locale::De => "Der Server konnte nicht verifiziert werden. Bitte versuchen Sie es erneut.",
-        Locale::Fr => "Impossible de vérifier le serveur. Réessayez.",
-        Locale::Pt => "Não foi possível verificar o servidor. Tente novamente.",
-    }
-}
 pub fn auth_login_signed_in() -> &'static str {
     match locale() {
         Locale::En => "Signed in. Opening your mailbox…",
@@ -1324,20 +1163,6 @@ pub fn auth_login_signing_in() -> &'static str {
         Locale::De => "Anmeldung läuft…",
         Locale::Fr => "Connexion…",
         Locale::Pt => "A iniciar sessão…",
-    }
-}
-pub fn auth_login_sub() -> &'static str {
-    match locale() {
-        Locale::En => "Your mail is decrypted in this browser. We never see your password.",
-        Locale::De => {
-            "Ihre E-Mails werden in diesem Browser entschlüsselt. Ihr Passwort sehen wir nie."
-        }
-        Locale::Fr => {
-            "Vos e-mails sont déchiffrés dans ce navigateur. Nous ne voyons jamais votre mot de passe."
-        }
-        Locale::Pt => {
-            "O seu correio é desencriptado neste navegador. Nunca vemos a sua palavra-passe."
-        }
     }
 }
 pub fn auth_login_title() -> &'static str {
@@ -1406,193 +1231,6 @@ pub fn auth_login_wrong_credentials() -> &'static str {
         Locale::De => "Falsche E-Mail-Adresse oder falsches Passwort.",
         Locale::Fr => "Adresse e-mail ou mot de passe incorrect.",
         Locale::Pt => "Email ou palavra-passe incorretos.",
-    }
-}
-pub fn auth_migrator_passkey_account(account: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("account", &account)];
-    match locale() {
-        Locale::En => fill("Signing in as {account}", args),
-        Locale::De => fill("Anmeldung als {account}", args),
-        Locale::Fr => fill("Connexion en tant que {account}", args),
-        Locale::Pt => fill("A iniciar sessão como {account}", args),
-    }
-}
-pub fn auth_migrator_passkey_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Migrator is signing in to your account and asked this browser to check your passkey or security key."
-        }
-        Locale::De => {
-            "Migrator meldet sich bei Ihrem Konto an und hat diesen Browser gebeten, Ihren Passkey oder Sicherheitsschlüssel zu prüfen."
-        }
-        Locale::Fr => {
-            "Migrator se connecte à votre compte et a demandé à ce navigateur de vérifier votre clé d’accès ou votre clé de sécurité."
-        }
-        Locale::Pt => {
-            "O Migrator está a iniciar sessão na sua conta e pediu a este navegador que verifique a sua chave de acesso ou chave de segurança."
-        }
-    }
-}
-pub fn auth_migrator_passkey_button() -> &'static str {
-    match locale() {
-        Locale::En => "Use passkey",
-        Locale::De => "Passkey verwenden",
-        Locale::Fr => "Utiliser la clé d’accès",
-        Locale::Pt => "Usar chave de acesso",
-    }
-}
-pub fn auth_migrator_passkey_cancel() -> &'static str {
-    match locale() {
-        Locale::En => "Choose another method",
-        Locale::De => "Andere Methode wählen",
-        Locale::Fr => "Choisir une autre méthode",
-        Locale::Pt => "Escolher outro método",
-    }
-}
-pub fn auth_migrator_passkey_cancelled_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Return to Migrator to choose another verification method. You can close this tab."
-        }
-        Locale::De => {
-            "Kehren Sie zu Migrator zurück, um eine andere Bestätigungsmethode zu wählen. Sie können diesen Tab schließen."
-        }
-        Locale::Fr => {
-            "Revenez à Migrator pour choisir une autre méthode de vérification. Vous pouvez fermer cet onglet."
-        }
-        Locale::Pt => {
-            "Volte ao Migrator para escolher outro método de verificação. Pode fechar este separador."
-        }
-    }
-}
-pub fn auth_migrator_passkey_cancelled_title() -> &'static str {
-    match locale() {
-        Locale::En => "Verification cancelled",
-        Locale::De => "Bestätigung abgebrochen",
-        Locale::Fr => "Vérification annulée",
-        Locale::Pt => "Verificação cancelada",
-    }
-}
-pub fn auth_migrator_passkey_code_hint() -> &'static str {
-    match locale() {
-        Locale::En => "Migrator shows a code too. Continue only if it matches this one.",
-        Locale::De => {
-            "Migrator zeigt ebenfalls einen Code an. Fahren Sie nur fort, wenn er mit diesem übereinstimmt."
-        }
-        Locale::Fr => {
-            "Migrator affiche aussi un code. Continuez uniquement s’il correspond à celui-ci."
-        }
-        Locale::Pt => "O Migrator também mostra um código. Continue apenas se for igual a este.",
-    }
-}
-pub fn auth_migrator_passkey_done_body() -> &'static str {
-    match locale() {
-        Locale::En => "Return to Migrator to finish signing in. You can close this tab.",
-        Locale::De => {
-            "Kehren Sie zu Migrator zurück, um die Anmeldung abzuschließen. Sie können diesen Tab schließen."
-        }
-        Locale::Fr => {
-            "Revenez à Migrator pour terminer la connexion. Vous pouvez fermer cet onglet."
-        }
-        Locale::Pt => {
-            "Volte ao Migrator para concluir o início de sessão. Pode fechar este separador."
-        }
-    }
-}
-pub fn auth_migrator_passkey_done_title() -> &'static str {
-    match locale() {
-        Locale::En => "Passkey confirmed",
-        Locale::De => "Passkey bestätigt",
-        Locale::Fr => "Clé d’accès confirmée",
-        Locale::Pt => "Chave de acesso confirmada",
-    }
-}
-pub fn auth_migrator_passkey_failed_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Return to Migrator to try again or choose another verification method. You can close this tab."
-        }
-        Locale::De => {
-            "Kehren Sie zu Migrator zurück, um es erneut zu versuchen oder eine andere Methode zu wählen. Sie können diesen Tab schließen."
-        }
-        Locale::Fr => {
-            "Revenez à Migrator pour réessayer ou choisir une autre méthode de vérification. Vous pouvez fermer cet onglet."
-        }
-        Locale::Pt => {
-            "Volte ao Migrator para tentar novamente ou escolher outro método de verificação. Pode fechar este separador."
-        }
-    }
-}
-pub fn auth_migrator_passkey_failed_title() -> &'static str {
-    match locale() {
-        Locale::En => "Verification didn’t go through",
-        Locale::De => "Die Bestätigung hat nicht geklappt",
-        Locale::Fr => "La vérification n’a pas abouti",
-        Locale::Pt => "A verificação não foi concluída",
-    }
-}
-pub fn auth_migrator_passkey_invalid_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Start passkey verification from Migrator, and it will open this page for you."
-        }
-        Locale::De => {
-            "Starten Sie die Passkey-Bestätigung in Migrator. Migrator öffnet diese Seite dann für Sie."
-        }
-        Locale::Fr => {
-            "Lancez la vérification par clé d’accès depuis Migrator, qui ouvrira cette page pour vous."
-        }
-        Locale::Pt => {
-            "Inicie a verificação por chave de acesso no Migrator, que abre esta página automaticamente."
-        }
-    }
-}
-pub fn auth_migrator_passkey_invalid_title() -> &'static str {
-    match locale() {
-        Locale::En => "This page can’t be used on its own",
-        Locale::De => "Diese Seite funktioniert nicht für sich allein",
-        Locale::Fr => "Cette page ne s’utilise pas seule",
-        Locale::Pt => "Esta página não funciona sozinha",
-    }
-}
-pub fn auth_migrator_passkey_page_title() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Migrator verification",
-        Locale::De => "Thelemail · Migrator-Bestätigung",
-        Locale::Fr => "Thelemail · Vérification Migrator",
-        Locale::Pt => "Thelemail · Verificação do Migrator",
-    }
-}
-pub fn auth_migrator_passkey_title() -> &'static str {
-    match locale() {
-        Locale::En => "Confirm it’s you",
-        Locale::De => "Bestätigen Sie, dass Sie es sind",
-        Locale::Fr => "Confirmez qu’il s’agit bien de vous",
-        Locale::Pt => "Confirme a sua identidade",
-    }
-}
-pub fn auth_migrator_passkey_unsupported() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This browser can’t use passkeys. Return to Migrator and choose another verification method."
-        }
-        Locale::De => {
-            "Dieser Browser kann keine Passkeys verwenden. Kehren Sie zu Migrator zurück und wählen Sie eine andere Bestätigungsmethode."
-        }
-        Locale::Fr => {
-            "Ce navigateur ne prend pas en charge les clés d’accès. Revenez à Migrator et choisissez une autre méthode de vérification."
-        }
-        Locale::Pt => {
-            "Este navegador não aceita chaves de acesso. Volte ao Migrator e escolha outro método de verificação."
-        }
-    }
-}
-pub fn auth_migrator_passkey_working() -> &'static str {
-    match locale() {
-        Locale::En => "Waiting for your passkey…",
-        Locale::De => "Warten auf Ihren Passkey…",
-        Locale::Fr => "En attente de votre clé d’accès…",
-        Locale::Pt => "A aguardar a sua chave de acesso…",
     }
 }
 pub fn auth_notification_confirm_already_body() -> &'static str {
@@ -1695,14 +1333,6 @@ pub fn auth_notification_confirm_expired_title() -> &'static str {
         Locale::Pt => "Esta ligação expirou",
     }
 }
-pub fn auth_notification_confirm_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Your account",
-        Locale::De => "Ihr Konto",
-        Locale::Fr => "Votre compte",
-        Locale::Pt => "A sua conta",
-    }
-}
 pub fn auth_notification_confirm_invalid_body() -> &'static str {
     match locale() {
         Locale::En => {
@@ -1757,14 +1387,6 @@ pub fn auth_notification_confirm_open_app() -> &'static str {
         Locale::De => "Thelemail öffnen",
         Locale::Fr => "Ouvrir Thelemail",
         Locale::Pt => "Abrir o Thelemail",
-    }
-}
-pub fn auth_notification_confirm_page_title() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Confirm your address",
-        Locale::De => "Thelemail · Adresse bestätigen",
-        Locale::Fr => "Thelemail · Confirmer votre adresse",
-        Locale::Pt => "Thelemail · Confirmar o seu endereço",
     }
 }
 pub fn auth_notification_confirm_title() -> &'static str {
@@ -2021,14 +1643,6 @@ pub fn auth_picker_create_new() -> &'static str {
         Locale::Pt => "Criar uma nova conta",
     }
 }
-pub fn auth_picker_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Signed in on this device",
-        Locale::De => "Auf diesem Gerät angemeldet",
-        Locale::Fr => "Connecté sur cet appareil",
-        Locale::Pt => "Com sessão iniciada neste dispositivo",
-    }
-}
 pub fn auth_picker_note() -> &'static str {
     match locale() {
         Locale::En => "Locked accounts ask for your password before the mailbox opens.",
@@ -2041,14 +1655,6 @@ pub fn auth_picker_note() -> &'static str {
         Locale::Pt => {
             "As contas bloqueadas pedem a palavra-passe antes de abrir a caixa de correio."
         }
-    }
-}
-pub fn auth_picker_page_title() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Choose an account",
-        Locale::De => "Thelemail · Konto auswählen",
-        Locale::Fr => "Thelemail · Choisir un compte",
-        Locale::Pt => "Thelemail · Escolher uma conta",
     }
 }
 pub fn auth_picker_remove_label(email: impl std::fmt::Display) -> String {
@@ -2289,15 +1895,6 @@ pub fn auth_plan_heading() -> &'static str {
         Locale::Pt => "Escolher o seu plano",
     }
 }
-pub fn auth_plan_label(plan: impl std::fmt::Display, price: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("plan", &plan), ("price", &price)];
-    match locale() {
-        Locale::En => fill("{plan} · {price}", args),
-        Locale::De => fill("{plan} · {price}", args),
-        Locale::Fr => fill("{plan} · {price}", args),
-        Locale::Pt => fill("{plan} · {price}", args),
-    }
-}
 pub fn auth_plan_legal_annual() -> &'static str {
     match locale() {
         Locale::En => {
@@ -2424,22 +2021,6 @@ pub fn auth_plan_product_group() -> &'static str {
         Locale::De => "Produkt",
         Locale::Fr => "Produit",
         Locale::Pt => "Produto",
-    }
-}
-pub fn auth_plan_row_address() -> &'static str {
-    match locale() {
-        Locale::En => "Address",
-        Locale::De => "Adresse",
-        Locale::Fr => "Adresse",
-        Locale::Pt => "Endereço",
-    }
-}
-pub fn auth_plan_row_addresses() -> &'static str {
-    match locale() {
-        Locale::En => "Addresses",
-        Locale::De => "Adressen",
-        Locale::Fr => "Adresses",
-        Locale::Pt => "Endereços",
     }
 }
 pub fn auth_plan_row_audit_logs() -> &'static str {
@@ -2655,14 +2236,6 @@ pub fn auth_plan_value_included() -> &'static str {
         Locale::Pt => "Incluído",
     }
 }
-pub fn auth_plan_value_none() -> &'static str {
-    match locale() {
-        Locale::En => "None",
-        Locale::De => "Keine",
-        Locale::Fr => "Aucun",
-        Locale::Pt => "Nenhum",
-    }
-}
 pub fn auth_plan_value_retention_days(days: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("days", &days)];
     match locale() {
@@ -2833,14 +2406,6 @@ pub fn auth_recover_nophrase_title() -> &'static str {
         Locale::De => "Keine Phrase, keine Hintertür",
         Locale::Fr => "Pas de phrase, pas de porte dérobée",
         Locale::Pt => "Sem frase, sem porta das traseiras",
-    }
-}
-pub fn auth_recover_page_title() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Account recovery",
-        Locale::De => "Thelemail · Kontowiederherstellung",
-        Locale::Fr => "Thelemail · Récupération du compte",
-        Locale::Pt => "Thelemail · Recuperação da conta",
     }
 }
 pub fn auth_recover_password_sub(email: impl std::fmt::Display) -> Rich {
@@ -3148,27 +2713,6 @@ pub fn auth_register_confirm_label() -> &'static str {
         Locale::Pt => "Confirmar palavra-passe",
     }
 }
-pub fn auth_register_details_for(address: impl std::fmt::Display) -> Rich {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("address", &address)];
-    match locale() {
-        Locale::En => Rich::template(
-            "Almost there. Add your name and a password for <b>{address}</b>.",
-            args,
-        ),
-        Locale::De => Rich::template(
-            "Fast geschafft. Fügen Sie Ihren Namen und ein Passwort für <b>{address}</b> hinzu.",
-            args,
-        ),
-        Locale::Fr => Rich::template(
-            "Presque fini. Ajoutez votre nom et un mot de passe pour <b>{address}</b>.",
-            args,
-        ),
-        Locale::Pt => Rich::template(
-            "Quase pronto. Adicione o seu nome e uma palavra-passe para <b>{address}</b>.",
-            args,
-        ),
-    }
-}
 pub fn auth_register_details_sub() -> &'static str {
     match locale() {
         Locale::En => "Add your name and choose a password.",
@@ -3404,14 +2948,6 @@ pub fn auth_register_name_label() -> &'static str {
         Locale::Pt => "O seu nome",
     }
 }
-pub fn auth_register_page_title() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Create account",
-        Locale::De => "Thelemail · Konto erstellen",
-        Locale::Fr => "Thelemail · Créer un compte",
-        Locale::Pt => "Thelemail · Criar conta",
-    }
-}
 pub fn auth_register_paid_instead() -> &'static str {
     match locale() {
         Locale::En => "Choose a paid plan instead",
@@ -3491,59 +3027,6 @@ pub fn auth_register_ready_title() -> &'static str {
         Locale::De => "Ihr Konto ist bereit",
         Locale::Fr => "Votre compte est prêt",
         Locale::Pt => "A sua conta está pronta",
-    }
-}
-pub fn auth_register_side_address(domain: impl std::fmt::Display) -> Rich {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("domain", &domain)];
-    match locale() {
-        Locale::En => Rich::template("Your own <b>@{domain}</b> address", args),
-        Locale::De => Rich::template("Eine eigene <b>@{domain}</b>-Adresse", args),
-        Locale::Fr => Rich::template("Votre propre adresse <b>@{domain}</b>", args),
-        Locale::Pt => Rich::template("O seu próprio endereço <b>@{domain}</b>", args),
-    }
-}
-pub fn auth_register_side_no_card() -> &'static str {
-    match locale() {
-        Locale::En => "No card and no phone number",
-        Locale::De => "Keine Karte und keine Telefonnummer",
-        Locale::Fr => "Ni carte bancaire, ni numéro de téléphone",
-        Locale::Pt => "Sem cartão e sem número de telefone",
-    }
-}
-pub fn auth_register_side_price() -> &'static str {
-    match locale() {
-        Locale::En => "for as long as you like",
-        Locale::De => "so lange Sie möchten",
-        Locale::Fr => "aussi longtemps que vous voulez",
-        Locale::Pt => "durante o tempo que quiser",
-    }
-}
-pub fn auth_register_side_storage() -> &'static str {
-    match locale() {
-        Locale::En => "1 GB of mail storage",
-        Locale::De => "1 GB Speicher für E-Mails",
-        Locale::Fr => "1 Go de stockage pour vos e-mails",
-        Locale::Pt => "1 GB de armazenamento de correio",
-    }
-}
-pub fn auth_register_side_title() -> &'static str {
-    match locale() {
-        Locale::En => "Everything you need to start",
-        Locale::De => "Alles, was Sie zum Start brauchen",
-        Locale::Fr => "Tout ce qu’il faut pour commencer",
-        Locale::Pt => "Tudo o que precisa para começar",
-    }
-}
-pub fn auth_register_side_upgrade() -> &'static str {
-    match locale() {
-        Locale::En => "Your own domain and more storage on a paid plan, whenever you’re ready",
-        Locale::De => {
-            "Eigene Domain und mehr Speicher mit einem bezahlten Tarif, wann immer Sie möchten"
-        }
-        Locale::Fr => {
-            "Votre propre domaine et plus de stockage avec une offre payante, quand vous le souhaitez"
-        }
-        Locale::Pt => "O seu próprio domínio e mais armazenamento num plano pago, quando quiser",
     }
 }
 pub fn auth_register_submitted_title() -> &'static str {
@@ -3972,22 +3455,6 @@ pub fn auth_step_of(step: impl std::fmt::Display, total: impl std::fmt::Display)
         Locale::Pt => fill("Passo {step} de {total}", args),
     }
 }
-pub fn auth_storage_blocked() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This browser is blocking Thelemail's local storage, so accounts saved on this device can't be read. Close other Thelemail tabs and reload, or sign in again."
-        }
-        Locale::De => {
-            "Dieser Browser blockiert den lokalen Speicher von Thelemail. Auf diesem Gerät gespeicherte Konten können daher nicht gelesen werden. Schließen Sie andere Thelemail-Tabs und laden Sie die Seite neu oder melden Sie sich erneut an."
-        }
-        Locale::Fr => {
-            "Ce navigateur bloque le stockage local de Thelemail : les comptes enregistrés sur cet appareil ne peuvent donc pas être lus. Fermez les autres onglets Thelemail et rechargez la page, ou reconnectez-vous."
-        }
-        Locale::Pt => {
-            "Este navegador está a bloquear o armazenamento local do Thelemail, pelo que não é possível ler as contas guardadas neste dispositivo. Feche os outros separadores do Thelemail e recarregue ou volte a iniciar sessão."
-        }
-    }
-}
 pub fn auth_switch_create() -> &'static str {
     match locale() {
         Locale::En => "Create account",
@@ -4054,22 +3521,6 @@ pub fn auth_webauthn_err_duplicate() -> &'static str {
         Locale::Pt => "Esta chave já está configurada na sua conta. Use outra chave.",
     }
 }
-pub fn auth_webauthn_err_no_verification() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This key can’t confirm it’s you with a PIN or fingerprint. Set a PIN on the key, or use a different one."
-        }
-        Locale::De => {
-            "Dieser Schlüssel kann Sie nicht per PIN oder Fingerabdruck bestätigen. Legen Sie eine PIN für den Schlüssel fest oder verwenden Sie einen anderen."
-        }
-        Locale::Fr => {
-            "Cette clé ne peut pas confirmer votre identité par code PIN ou empreinte. Définissez un code PIN sur la clé ou utilisez-en une autre."
-        }
-        Locale::Pt => {
-            "Esta chave não consegue confirmar a sua identidade com PIN ou impressão digital. Defina um PIN na chave ou use outra."
-        }
-    }
-}
 pub fn auth_webauthn_err_not_allowed() -> &'static str {
     match locale() {
         Locale::En => {
@@ -4084,18 +3535,6 @@ pub fn auth_webauthn_err_not_allowed() -> &'static str {
         Locale::Pt => {
             "O navegador fechou o pedido antes de a chave ou a chave de acesso responder. Pode ter sido cancelado ou expirado."
         }
-    }
-}
-pub fn auth_webauthn_err_security() -> &'static str {
-    match locale() {
-        Locale::En => "Security keys can’t be used on this page until it is reloaded.",
-        Locale::De => {
-            "Sicherheitsschlüssel können auf dieser Seite erst nach dem Neuladen verwendet werden."
-        }
-        Locale::Fr => {
-            "Les clés de sécurité ne peuvent pas être utilisées sur cette page avant de la recharger."
-        }
-        Locale::Pt => "Só é possível usar chaves de segurança nesta página depois de a recarregar.",
     }
 }
 pub fn auth_webauthn_err_unknown() -> &'static str {
@@ -4128,76 +3567,6 @@ pub fn billing_cancel_badge() -> &'static str {
         Locale::De => "Abbrechen",
         Locale::Fr => "Résilier",
         Locale::Pt => "Cancelar",
-    }
-}
-pub fn billing_cancel_page_title() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Cancel plan",
-        Locale::De => "Thelemail · Tarif kündigen",
-        Locale::Fr => "Thelemail · Résilier l’offre",
-        Locale::Pt => "Thelemail · Cancelar plano",
-    }
-}
-pub fn billing_choose_activate_heading() -> &'static str {
-    match locale() {
-        Locale::En => "Choose your plan",
-        Locale::De => "Ihren Tarif auswählen",
-        Locale::Fr => "Choisir votre offre",
-        Locale::Pt => "Escolher o seu plano",
-    }
-}
-pub fn billing_choose_already_current() -> &'static str {
-    match locale() {
-        Locale::En => "That is already your current plan.",
-        Locale::De => "Das ist bereits Ihr aktueller Tarif.",
-        Locale::Fr => "Il s’agit déjà de votre offre actuelle.",
-        Locale::Pt => "Esse já é o seu plano atual.",
-    }
-}
-pub fn billing_choose_canceled_notice() -> &'static str {
-    match locale() {
-        Locale::En => "Checkout was cancelled. Nothing was charged. Pick a plan when you’re ready.",
-        Locale::De => {
-            "Der Zahlungsvorgang wurde abgebrochen. Es wurde nichts berechnet. Wählen Sie einen Tarif, wenn Sie bereit sind."
-        }
-        Locale::Fr => {
-            "Le paiement a été annulé, aucun montant n’a été facturé. Choisissez une offre lorsque vous le souhaitez."
-        }
-        Locale::Pt => {
-            "O pagamento foi cancelado. Nada foi cobrado. Escolha um plano quando quiser."
-        }
-    }
-}
-pub fn billing_choose_change_busy() -> &'static str {
-    match locale() {
-        Locale::En => "Switching your plan…",
-        Locale::De => "Ihr Tarif wird gewechselt…",
-        Locale::Fr => "Changement de votre offre…",
-        Locale::Pt => "A mudar o plano…",
-    }
-}
-pub fn billing_choose_change_cta() -> &'static str {
-    match locale() {
-        Locale::En => "Switch plan",
-        Locale::De => "Tarif wechseln",
-        Locale::Fr => "Changer d’offre",
-        Locale::Pt => "Mudar de plano",
-    }
-}
-pub fn billing_choose_change_heading() -> &'static str {
-    match locale() {
-        Locale::En => "Change your plan",
-        Locale::De => "Ihren Tarif ändern",
-        Locale::Fr => "Changer votre offre",
-        Locale::Pt => "Alterar o seu plano",
-    }
-}
-pub fn billing_choose_checkout_cta() -> &'static str {
-    match locale() {
-        Locale::En => "Continue to secure checkout",
-        Locale::De => "Weiter zur sicheren Zahlung",
-        Locale::Fr => "Continuer vers le paiement sécurisé",
-        Locale::Pt => "Continuar para o pagamento seguro",
     }
 }
 pub fn billing_choose_checkout_failed() -> &'static str {
@@ -4248,186 +3617,6 @@ pub fn billing_choose_handoff_title() -> &'static str {
         Locale::De => "Tarif im Browser auswählen",
         Locale::Fr => "Choisissez une offre dans votre navigateur",
         Locale::Pt => "Escolher um plano no navegador",
-    }
-}
-pub fn billing_choose_member_active_body() -> &'static str {
-    match locale() {
-        Locale::En => "This workspace has an active plan. Only the workspace owner can change it.",
-        Locale::De => {
-            "Dieser Arbeitsbereich hat einen aktiven Tarif. Nur der Inhaber des Arbeitsbereichs kann ihn ändern."
-        }
-        Locale::Fr => {
-            "Cet espace de travail dispose d’une offre active. Seul son propriétaire peut la modifier."
-        }
-        Locale::Pt => {
-            "Este espaço de trabalho tem um plano ativo. Só o proprietário o pode alterar."
-        }
-    }
-}
-pub fn billing_choose_member_active_title() -> &'static str {
-    match locale() {
-        Locale::En => "You’re all set",
-        Locale::De => "Alles eingerichtet",
-        Locale::Fr => "Tout est prêt",
-        Locale::Pt => "Está tudo pronto",
-    }
-}
-pub fn billing_choose_member_pending_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This workspace doesn’t have an active plan yet. Your workspace owner needs to choose a plan before mail is available."
-        }
-        Locale::De => {
-            "Dieser Arbeitsbereich hat noch keinen aktiven Tarif. Der Inhaber muss einen Tarif auswählen, bevor E-Mail verfügbar ist."
-        }
-        Locale::Fr => {
-            "Cet espace de travail n’a pas encore d’offre active. Son propriétaire doit en choisir une avant que la messagerie soit disponible."
-        }
-        Locale::Pt => {
-            "Este espaço de trabalho ainda não tem um plano ativo. O proprietário precisa de escolher um plano para disponibilizar o correio."
-        }
-    }
-}
-pub fn billing_choose_member_pending_title() -> &'static str {
-    match locale() {
-        Locale::En => "Almost there",
-        Locale::De => "Fast geschafft",
-        Locale::Fr => "Vous y êtes presque",
-        Locale::Pt => "Está quase",
-    }
-}
-pub fn billing_choose_move_to_free() -> &'static str {
-    match locale() {
-        Locale::En => "Move to the free plan instead",
-        Locale::De => "Stattdessen zum kostenlosen Tarif wechseln",
-        Locale::Fr => "Passer plutôt à l’offre gratuite",
-        Locale::Pt => "Mudar para o plano gratuito",
-    }
-}
-pub fn billing_choose_page_title() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Choose a plan",
-        Locale::De => "Thelemail · Tarif auswählen",
-        Locale::Fr => "Thelemail · Choisir une offre",
-        Locale::Pt => "Thelemail · Escolher um plano",
-    }
-}
-pub fn billing_choose_past_due_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "The last payment for this workspace didn’t go through. Update your payment method from the billing portal to keep your mailbox active."
-        }
-        Locale::De => {
-            "Die letzte Zahlung für diesen Arbeitsbereich ist fehlgeschlagen. Aktualisieren Sie Ihre Zahlungsmethode im Abrechnungsportal, damit Ihr Postfach aktiv bleibt."
-        }
-        Locale::Fr => {
-            "Le dernier paiement de cet espace de travail a échoué. Mettez à jour votre moyen de paiement dans le portail de facturation pour garder votre boîte mail active."
-        }
-        Locale::Pt => {
-            "O último pagamento deste espaço de trabalho não foi concluído. Atualize o método de pagamento no portal de faturação para manter a caixa de correio ativa."
-        }
-    }
-}
-pub fn billing_choose_past_due_settings() -> &'static str {
-    match locale() {
-        Locale::En => "Go to Settings → Manage billing",
-        Locale::De => "Zu Einstellungen → Abrechnung verwalten",
-        Locale::Fr => "Accéder à Paramètres → Gérer la facturation",
-        Locale::Pt => "Ir para Definições → Gerir faturação",
-    }
-}
-pub fn billing_choose_past_due_title() -> &'static str {
-    match locale() {
-        Locale::En => "Payment problem",
-        Locale::De => "Zahlungsproblem",
-        Locale::Fr => "Problème de paiement",
-        Locale::Pt => "Problema de pagamento",
-    }
-}
-pub fn billing_choose_sign_out() -> &'static str {
-    match locale() {
-        Locale::En => "Sign out",
-        Locale::De => "Abmelden",
-        Locale::Fr => "Se déconnecter",
-        Locale::Pt => "Terminar sessão",
-    }
-}
-pub fn billing_choose_signed_in_as(email: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
-    match locale() {
-        Locale::En => fill("Signed in as {email}.", args),
-        Locale::De => fill("Angemeldet als {email}.", args),
-        Locale::Fr => fill("Connecté en tant que {email}.", args),
-        Locale::Pt => fill("Sessão iniciada como {email}.", args),
-    }
-}
-pub fn billing_choose_switch_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not switch plans. Please try again.",
-        Locale::De => "Tarifwechsel nicht möglich. Bitte versuchen Sie es erneut.",
-        Locale::Fr => "Impossible de changer d’offre. Réessayez.",
-        Locale::Pt => "Não foi possível mudar de plano. Tente novamente.",
-    }
-}
-pub fn billing_choose_switched_generic() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "You’re now on your new plan. The difference is prorated on your next invoice."
-        }
-        Locale::De => {
-            "Sie nutzen jetzt Ihren neuen Tarif. Die Differenz wird auf Ihrer nächsten Rechnung anteilig verrechnet."
-        }
-        Locale::Fr => {
-            "Vous utilisez désormais votre nouvelle offre. La différence sera calculée au prorata sur votre prochaine facture."
-        }
-        Locale::Pt => {
-            "Já tem o novo plano. A diferença é calculada proporcionalmente na próxima fatura."
-        }
-    }
-}
-pub fn billing_choose_switched_plan(plan: impl std::fmt::Display) -> Rich {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("plan", &plan)];
-    match locale() {
-        Locale::En => Rich::template(
-            "You’re now on <b>{plan}</b>. The difference is prorated on your next invoice.",
-            args,
-        ),
-        Locale::De => Rich::template(
-            "Sie nutzen jetzt <b>{plan}</b>. Die Differenz wird auf Ihrer nächsten Rechnung anteilig verrechnet.",
-            args,
-        ),
-        Locale::Fr => Rich::template(
-            "Vous utilisez désormais <b>{plan}</b>. La différence sera calculée au prorata sur votre prochaine facture.",
-            args,
-        ),
-        Locale::Pt => Rich::template(
-            "Tem agora o plano <b>{plan}</b>. A diferença é calculada proporcionalmente na próxima fatura.",
-            args,
-        ),
-    }
-}
-pub fn billing_choose_switched_title() -> &'static str {
-    match locale() {
-        Locale::En => "Plan updated",
-        Locale::De => "Tarif aktualisiert",
-        Locale::Fr => "Offre mise à jour",
-        Locale::Pt => "Plano atualizado",
-    }
-}
-pub fn billing_choose_this_account() -> &'static str {
-    match locale() {
-        Locale::En => "this account",
-        Locale::De => "dieses Konto",
-        Locale::Fr => "ce compte",
-        Locale::Pt => "esta conta",
-    }
-}
-pub fn billing_choose_upgrade_heading() -> &'static str {
-    match locale() {
-        Locale::En => "Upgrade your plan",
-        Locale::De => "Ihren Tarif erweitern",
-        Locale::Fr => "Passer à une offre supérieure",
-        Locale::Pt => "Mudar para um plano superior",
     }
 }
 pub fn billing_open_mailbox() -> &'static str {
@@ -4491,36 +3680,12 @@ pub fn billing_return_check_failed() -> &'static str {
         Locale::Pt => "Não foi possível contactar a faturação. Tente novamente daqui a pouco.",
     }
 }
-pub fn billing_return_confirming_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This usually takes a few seconds. We’ll take you to your mailbox automatically."
-        }
-        Locale::De => {
-            "Das dauert normalerweise nur wenige Sekunden. Wir öffnen danach automatisch Ihr Postfach."
-        }
-        Locale::Fr => {
-            "Cela prend généralement quelques secondes. Nous vous redirigerons automatiquement vers votre boîte mail."
-        }
-        Locale::Pt => {
-            "Normalmente demora alguns segundos. Será encaminhado automaticamente para a sua caixa de correio."
-        }
-    }
-}
 pub fn billing_return_confirming_title() -> &'static str {
     match locale() {
         Locale::En => "Confirming your payment…",
         Locale::De => "Ihre Zahlung wird bestätigt…",
         Locale::Fr => "Confirmation de votre paiement…",
         Locale::Pt => "A confirmar o pagamento…",
-    }
-}
-pub fn billing_return_page_title() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Confirming payment",
-        Locale::De => "Thelemail · Zahlung bestätigen",
-        Locale::Fr => "Thelemail · Confirmation du paiement",
-        Locale::Pt => "Thelemail · A confirmar pagamento",
     }
 }
 pub fn billing_return_slow_body() -> &'static str {
@@ -4547,1570 +3712,12 @@ pub fn billing_return_slow_title() -> &'static str {
         Locale::Pt => "Está a demorar mais do que o esperado",
     }
 }
-pub fn cal_account_go_to_mail() -> &'static str {
-    match locale() {
-        Locale::En => "Go to Mail",
-        Locale::De => "Zu E-Mail",
-        Locale::Fr => "Accéder à la messagerie",
-        Locale::Pt => "Ir para o Email",
-    }
-}
-pub fn cal_account_profile() -> &'static str {
-    match locale() {
-        Locale::En => "Profile",
-        Locale::De => "Profil",
-        Locale::Fr => "Profil",
-        Locale::Pt => "Perfil",
-    }
-}
-pub fn cal_account_settings() -> &'static str {
-    match locale() {
-        Locale::En => "Settings",
-        Locale::De => "Einstellungen",
-        Locale::Fr => "Paramètres",
-        Locale::Pt => "Definições",
-    }
-}
-pub fn cal_agenda_empty(period: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("period", &period)];
-    match locale() {
-        Locale::En => fill("Nothing scheduled for {period}.", args),
-        Locale::De => fill("Für {period} ist nichts geplant.", args),
-        Locale::Fr => fill("Rien de prévu pour {period}.", args),
-        Locale::Pt => fill("Nada agendado para {period}.", args),
-    }
-}
-pub fn cal_agenda_encrypted_members() -> &'static str {
-    match locale() {
-        Locale::En => "Encrypted for members",
-        Locale::De => "Für Mitglieder verschlüsselt",
-        Locale::Fr => "Chiffré pour les membres",
-        Locale::Pt => "Cifrado para os membros",
-    }
-}
-pub fn cal_agenda_guests(count: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, count) {
-            Category::One => fill("{count} guest", args),
-            _ => fill("{count} guests", args),
-        },
-        Locale::De => match cardinal(Locale::De, count) {
-            Category::One => fill("{count} Gast", args),
-            _ => fill("{count} Gäste", args),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, count) {
-            Category::One => fill("{count} invité", args),
-            _ => fill("{count} invités", args),
-        },
-        Locale::Pt => match count {
-            1 => fill("{count} convidado", args),
-            _ => fill("{count} convidados", args),
-        },
-    }
-}
-pub fn cal_agenda_hero_solo() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Every commitment can name an owner. Acknowledgement is per person and never inferred from opening the app."
-        }
-        Locale::De => {
-            "Für jede Verpflichtung kann eine verantwortliche Person festgelegt werden. Jede Person bestätigt selbst; das Öffnen der App gilt nie als Bestätigung."
-        }
-        Locale::Fr => {
-            "Chaque engagement peut avoir un responsable. Chaque personne confirme individuellement, jamais par la simple ouverture de l’application."
-        }
-        Locale::Pt => {
-            "Cada compromisso pode ter um responsável. A confirmação é individual e nunca é deduzida da abertura da aplicação."
-        }
-    }
-}
-pub fn cal_agenda_hero_team(
-    count: impl std::fmt::Display,
-    domain: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count), ("domain", &domain)];
-    match locale() {
-        Locale::En => fill(
-            "Shared across the {count} people behind {domain}. Owners are set by whoever creates the commitment; acknowledgement is per person and never inferred from opening the app.",
-            args,
-        ),
-        Locale::De => fill(
-            "Mit den {count} Personen hinter {domain} geteilt. Wer eine Verpflichtung erstellt, legt die verantwortliche Person fest. Jede Person bestätigt selbst; das Öffnen der App gilt nie als Bestätigung.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "Partagé entre les {count} personnes de {domain}. Le responsable est désigné par la personne qui crée l’engagement ; chaque personne confirme individuellement, jamais par la simple ouverture de l’application.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "Partilhado entre as {count} pessoas de {domain}. Os responsáveis são definidos por quem cria o compromisso; a confirmação é individual e nunca é deduzida da abertura da aplicação.",
-            args,
-        ),
-    }
-}
-pub fn cal_agenda_hero_title() -> &'static str {
-    match locale() {
-        Locale::En => "Every commitment has an owner.",
-        Locale::De => "Jede Verpflichtung hat eine verantwortliche Person.",
-        Locale::Fr => "Chaque engagement a un responsable.",
-        Locale::Pt => "Cada compromisso tem um responsável.",
-    }
-}
-pub fn cal_agenda_mark_seen() -> &'static str {
-    match locale() {
-        Locale::En => "Mark seen",
-        Locale::De => "Als gesehen markieren",
-        Locale::Fr => "Marquer comme vu",
-        Locale::Pt => "Marcar como visto",
-    }
-}
-pub fn cal_agenda_owns(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("{name} owns this", args),
-        Locale::De => fill("{name} ist verantwortlich", args),
-        Locale::Fr => fill("{name} en est responsable", args),
-        Locale::Pt => fill("{name} é responsável", args),
-    }
-}
-pub fn cal_agenda_recurring() -> &'static str {
-    match locale() {
-        Locale::En => "Recurring",
-        Locale::De => "Wiederkehrend",
-        Locale::Fr => "Récurrent",
-        Locale::Pt => "Recorrente",
-    }
-}
-pub fn cal_agenda_seen() -> &'static str {
-    match locale() {
-        Locale::En => "You have seen it",
-        Locale::De => "Sie haben es gesehen",
-        Locale::Fr => "Vous l’avez vu",
-        Locale::Pt => "Já viu",
-    }
-}
-pub fn cal_agenda_task_from_mail() -> &'static str {
-    match locale() {
-        Locale::En => "Task · from mail",
-        Locale::De => "Aufgabe · aus E-Mail",
-        Locale::Fr => "Tâche · depuis un e-mail",
-        Locale::Pt => "Tarefa · a partir do email",
-    }
-}
-pub fn cal_allday() -> &'static str {
-    match locale() {
-        Locale::En => "All day",
-        Locale::De => "Ganztägig",
-        Locale::Fr => "Toute la journée",
-        Locale::Pt => "Todo o dia",
-    }
-}
-pub fn cal_app_go_to_thelemail() -> &'static str {
-    match locale() {
-        Locale::En => "Go to Thelemail",
-        Locale::De => "Zu Thelemail",
-        Locale::Fr => "Accéder à Thelemail",
-        Locale::Pt => "Ir para o Thelemail",
-    }
-}
-pub fn cal_app_open_desc() -> &'static str {
-    match locale() {
-        Locale::En => "Calendar opens from your mailbox, which hands it the keys it needs.",
-        Locale::De => {
-            "Der Kalender wird aus Ihrem Postfach geöffnet, das ihm die benötigten Schlüssel übergibt."
-        }
-        Locale::Fr => {
-            "Le calendrier s’ouvre depuis votre boîte mail, qui lui transmet les clés nécessaires."
-        }
-        Locale::Pt => {
-            "O calendário abre a partir da caixa de correio, que lhe entrega as chaves necessárias."
-        }
-    }
-}
-pub fn cal_app_open_title() -> &'static str {
-    match locale() {
-        Locale::En => "Open calendar from Thelemail",
-        Locale::De => "Kalender aus Thelemail öffnen",
-        Locale::Fr => "Ouvrir le calendrier depuis Thelemail",
-        Locale::Pt => "Abrir o calendário a partir do Thelemail",
-    }
-}
-pub fn cal_avail_block_busy(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("{name} is busy", args),
-        Locale::De => fill("{name} ist beschäftigt", args),
-        Locale::Fr => fill("{name} est indisponible", args),
-        Locale::Pt => fill("{name} tem um compromisso", args),
-    }
-}
-pub fn cal_avail_block_busy_unconfirmed(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("{name} is busy, unconfirmed", args),
-        Locale::De => fill("{name} ist beschäftigt, unbestätigt", args),
-        Locale::Fr => fill("{name} est indisponible, non confirmé", args),
-        Locale::Pt => fill("{name} tem um compromisso, não confirmado", args),
-    }
-}
-pub fn cal_avail_lane_you(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("{name} (you)", args),
-        Locale::De => fill("{name} (Sie)", args),
-        Locale::Fr => fill("{name} (vous)", args),
-        Locale::Pt => fill("{name} (eu)", args),
-    }
-}
-pub fn cal_avail_load_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not load availability.",
-        Locale::De => "Verfügbarkeit konnte nicht geladen werden.",
-        Locale::Fr => "Impossible de charger les disponibilités.",
-        Locale::Pt => "Não foi possível carregar a disponibilidade.",
-    }
-}
-pub fn cal_avail_nothing_published() -> &'static str {
-    match locale() {
-        Locale::En => "Nothing is published for this week.",
-        Locale::De => "Für diese Woche ist nichts veröffentlicht.",
-        Locale::Fr => "Rien n’est publié pour cette semaine.",
-        Locale::Pt => "Nada publicado para esta semana.",
-    }
-}
-pub fn cal_avail_range_too_long() -> &'static str {
-    match locale() {
-        Locale::En => "That range is longer than availability can cover.",
-        Locale::De => "Dieser Zeitraum überschreitet den Bereich der Verfügbarkeitsanzeige.",
-        Locale::Fr => "Cette période dépasse la plage couverte par les disponibilités.",
-        Locale::Pt => "Esse intervalo excede o período coberto pela disponibilidade.",
-    }
-}
-pub fn cal_avail_role_calendar() -> &'static str {
-    match locale() {
-        Locale::En => "A role calendar",
-        Locale::De => "Ein Rollenkalender",
-        Locale::Fr => "Un calendrier de rôle",
-        Locale::Pt => "Um calendário funcional",
-    }
-}
-pub fn cal_avail_tally_all() -> &'static str {
-    match locale() {
-        Locale::En => "Every block here is signed by the account that published it.",
-        Locale::De => "Jeder Zeitblock hier ist vom veröffentlichenden Konto signiert.",
-        Locale::Fr => "Chaque plage affichée ici est signée par le compte qui l’a publiée.",
-        Locale::Pt => "Todos os blocos aqui estão assinados pela conta que os publicou.",
-    }
-}
-pub fn cal_avail_tally_partial(verified: impl std::fmt::Display, total: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("verified", &verified), ("total", &total)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, total) {
-            Category::One => fill(
-                "{verified} of {total} blocks are signed by the account that published them and check out.",
-                args,
-            ),
-            _ => fill(
-                "{verified} of {total} blocks are signed by the account that published them and check out.",
-                args,
-            ),
-        },
-        Locale::De => match cardinal(Locale::De, total) {
-            Category::One => fill(
-                "Durch das veröffentlichende Konto signierte und erfolgreich geprüfte Zeitblöcke: {verified} von {total}.",
-                args,
-            ),
-            _ => fill(
-                "Durch das veröffentlichende Konto signierte und erfolgreich geprüfte Zeitblöcke: {verified} von {total}.",
-                args,
-            ),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, total) {
-            Category::One => fill(
-                "Plages signées par le compte qui les a publiées et vérifiées : {verified} sur {total}.",
-                args,
-            ),
-            _ => fill(
-                "Plages signées par le compte qui les a publiées et vérifiées : {verified} sur {total}.",
-                args,
-            ),
-        },
-        Locale::Pt => match cardinal(Locale::Pt, total) {
-            Category::One => fill(
-                "Blocos assinados pela conta que os publicou e validados: {verified} de {total}.",
-                args,
-            ),
-            _ => fill(
-                "Blocos assinados pela conta que os publicou e validados: {verified} de {total}.",
-                args,
-            ),
-        },
-    }
-}
-pub fn cal_avail_trust_key_mismatch() -> &'static str {
-    match locale() {
-        Locale::En => "Signed with a key we do not have for this person.",
-        Locale::De => "Mit einem uns unbekannten Schlüssel dieser Person signiert.",
-        Locale::Fr => "Signé avec une clé que nous ne possédons pas pour cette personne.",
-        Locale::Pt => "Assinado com uma chave que não temos para esta pessoa.",
-    }
-}
-pub fn cal_avail_trust_key_unresolved() -> &'static str {
-    match locale() {
-        Locale::En => "We could not fetch this signer’s key, so nothing here is confirmed.",
-        Locale::De => {
-            "Der Schlüssel des Unterzeichners konnte nicht abgerufen werden. Hier ist daher nichts bestätigt."
-        }
-        Locale::Fr => {
-            "Nous n’avons pas pu récupérer la clé de ce signataire : rien n’est donc confirmé ici."
-        }
-        Locale::Pt => {
-            "Não foi possível obter a chave deste signatário, pelo que nada aqui está confirmado."
-        }
-    }
-}
-pub fn cal_avail_trust_signature_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Signature did not match. Treat these blocks as unconfirmed.",
-        Locale::De => {
-            "Die Signatur stimmt nicht überein. Betrachten Sie diese Zeitblöcke als unbestätigt."
-        }
-        Locale::Fr => "La signature ne correspond pas. Considérez ces plages comme non confirmées.",
-        Locale::Pt => "A assinatura não correspondeu. Trate estes blocos como não confirmados.",
-    }
-}
-pub fn cal_avail_trust_signer_unknown() -> &'static str {
-    match locale() {
-        Locale::En => "Published by an account we cannot identify.",
-        Locale::De => "Von einem nicht identifizierbaren Konto veröffentlicht.",
-        Locale::Fr => "Publié par un compte que nous ne pouvons pas identifier.",
-        Locale::Pt => "Publicado por uma conta que não conseguimos identificar.",
-    }
-}
-pub fn cal_avail_trust_unsigned() -> &'static str {
-    match locale() {
-        Locale::En => "These blocks arrived without a signature.",
-        Locale::De => "Diese Zeitblöcke wurden ohne Signatur empfangen.",
-        Locale::Fr => "Ces plages sont arrivées sans signature.",
-        Locale::Pt => "Estes blocos chegaram sem assinatura.",
-    }
-}
-pub fn cal_avail_unattributed() -> &'static str {
-    match locale() {
-        Locale::En => "An account in this workspace",
-        Locale::De => "Ein Konto in diesem Arbeitsbereich",
-        Locale::Fr => "Un compte de cet espace de travail",
-        Locale::Pt => "Uma conta neste espaço de trabalho",
-    }
-}
-pub fn cal_availview_busy_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Busy windows only, with no titles. This is what the server can see about each of you."
-        }
-        Locale::De => {
-            "Nur belegte Zeitfenster, ohne Titel. Das kann der Server über jede Person sehen."
-        }
-        Locale::Fr => {
-            "Uniquement les plages occupées, sans titres. C’est ce que le serveur peut voir de chacun de vous."
-        }
-        Locale::Pt => {
-            "Apenas períodos ocupados, sem títulos. É isto que o servidor pode ver sobre cada pessoa."
-        }
-    }
-}
-pub fn cal_availview_busy_title() -> &'static str {
-    match locale() {
-        Locale::En => "Who is busy this week",
-        Locale::De => "Wer diese Woche beschäftigt ist",
-        Locale::Fr => "Qui est occupé cette semaine",
-        Locale::Pt => "Quem tem compromissos esta semana",
-    }
-}
-pub fn cal_availview_cannot_protect() -> &'static str {
-    match locale() {
-        Locale::En => "What we cannot protect",
-        Locale::De => "Was wir nicht schützen können",
-        Locale::Fr => "Ce que nous ne pouvons pas protéger",
-        Locale::Pt => "O que não podemos proteger",
-    }
-}
-pub fn cal_availview_default_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Applies to anything you create without choosing otherwise. Changing it never rewrites existing events."
-        }
-        Locale::De => {
-            "Gilt für alles, was Sie ohne andere Auswahl erstellen. Eine Änderung schreibt vorhandene Termine niemals um."
-        }
-        Locale::Fr => {
-            "S’applique à tout ce que vous créez sans choisir un autre mode. Le modifier ne change jamais les événements existants."
-        }
-        Locale::Pt => {
-            "Aplica-se ao que criar sem escolher outro modo. Alterá-lo nunca modifica os eventos existentes."
-        }
-    }
-}
-pub fn cal_availview_default_title() -> &'static str {
-    match locale() {
-        Locale::En => "Default mode for new commitments",
-        Locale::De => "Standardmodus für neue Verpflichtungen",
-        Locale::Fr => "Mode par défaut des nouveaux engagements",
-        Locale::Pt => "Modo predefinido para novos compromissos",
-    }
-}
-pub fn cal_availview_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "One switch called “private” would be a lie. A calendar has to disclose something to be useful, so the mode is a property of each relationship, and every row below states what the other side can read."
-        }
-        Locale::De => {
-            "Ein einzelner Schalter namens „privat“ wäre irreführend. Ein nützlicher Kalender muss etwas offenlegen. Deshalb wird der Modus für jede Beziehung einzeln festgelegt, und jede Zeile unten nennt, was die andere Seite lesen kann."
-        }
-        Locale::Fr => {
-            "Un simple bouton « privé » serait trompeur. Un calendrier doit divulguer certaines informations pour être utile : le mode dépend donc de chaque relation, et chaque ligne ci-dessous précise ce que l’autre côté peut lire."
-        }
-        Locale::Pt => {
-            "Um único botão chamado «privado» seria enganador. Um calendário tem de divulgar algo para ser útil, por isso o modo é uma propriedade de cada relação, e cada linha abaixo indica o que o outro lado pode ler."
-        }
-    }
-}
-pub fn cal_availview_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Availability",
-        Locale::De => "Verfügbarkeit",
-        Locale::Fr => "Disponibilités",
-        Locale::Pt => "Disponibilidade",
-    }
-}
-pub fn cal_availview_grid_private() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Items set to Private publish nothing. An empty row does not mean a free person."
-        }
-        Locale::De => {
-            "Private Einträge veröffentlichen nichts. Eine leere Zeile bedeutet nicht, dass die Person frei ist."
-        }
-        Locale::Fr => {
-            "Les éléments privés ne publient rien. Une ligne vide ne signifie pas que la personne est libre."
-        }
-        Locale::Pt => {
-            "Os itens Privados não publicam nada. Uma linha vazia não significa que a pessoa esteja livre."
-        }
-    }
-}
-pub fn cal_availview_grid_published() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "These blocks are the busy windows your workspace publishes. Titles, guests and locations are not part of them and never left anyone’s device."
-        }
-        Locale::De => {
-            "Diese Blöcke zeigen die belegten Zeitfenster Ihres Arbeitsbereichs. Titel, Gäste und Orte gehören nicht dazu und haben die jeweiligen Geräte nie verlassen."
-        }
-        Locale::Fr => {
-            "Ces plages sont les périodes occupées publiées par votre espace de travail. Les titres, invités et lieux n’en font pas partie et n’ont jamais quitté les appareils."
-        }
-        Locale::Pt => {
-            "Estes blocos são os períodos ocupados publicados pelo seu espaço de trabalho. Títulos, convidados e locais não fazem parte deles e nunca saíram do dispositivo de ninguém."
-        }
-    }
-}
-pub fn cal_availview_grid_server_reads() -> &'static str {
-    match locale() {
-        Locale::En => "server reads: start, end",
-        Locale::De => "Server liest: Beginn, Ende",
-        Locale::Fr => "le serveur lit : début, fin",
-        Locale::Pt => "o servidor lê: início, fim",
-    }
-}
-pub fn cal_availview_grid_signed() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Each block is signed by the account that published it. Blocks we could not check are marked."
-        }
-        Locale::De => {
-            "Jeder Zeitblock ist vom veröffentlichenden Konto signiert. Nicht prüfbare Blöcke sind gekennzeichnet."
-        }
-        Locale::Fr => {
-            "Chaque plage est signée par le compte qui l’a publiée. Celles que nous n’avons pas pu vérifier sont signalées."
-        }
-        Locale::Pt => {
-            "Cada bloco está assinado pela conta que o publicou. Os blocos que não conseguimos verificar estão assinalados."
-        }
-    }
-}
-pub fn cal_availview_limit_caldav() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Direct CalDAV is not offered yet. It cannot be honest about zero-access storage without a local bridge, so it is listed as coming rather than shipped."
-        }
-        Locale::De => {
-            "Direktes CalDAV wird noch nicht angeboten. Ohne lokale Bridge lässt es sich nicht ehrlich mit Zero-Access-Speicherung vereinbaren. Deshalb ist es als geplant statt als verfügbar aufgeführt."
-        }
-        Locale::Fr => {
-            "L’accès CalDAV direct n’est pas encore proposé. Il ne peut garantir honnêtement un stockage à accès nul sans passerelle locale ; il est donc indiqué comme prévu et non comme disponible."
-        }
-        Locale::Pt => {
-            "O CalDAV direto ainda não está disponível. Não pode garantir armazenamento sem acesso pelo fornecedor sem uma ponte local, por isso está indicado como previsto, não como lançado."
-        }
-    }
-}
-pub fn cal_availview_limit_envelope() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Invitations are mail. Envelope metadata (who you invited and when) is visible, as it is for any mail. We don’t pretend otherwise."
-        }
-        Locale::De => {
-            "Einladungen sind E-Mails. Metadaten (wen Sie wann eingeladen haben) sind sichtbar, wie bei jeder E-Mail. Wir behaupten nichts anderes."
-        }
-        Locale::Fr => {
-            "Les invitations sont des e-mails. Les métadonnées d’enveloppe (les personnes invitées et le moment de l’invitation) sont visibles, comme pour tout e-mail. Nous ne prétendons pas le contraire."
-        }
-        Locale::Pt => {
-            "Os convites são mensagens de email. Os metadados do envelope (quem convidou e quando) são visíveis, como em qualquer mensagem. Não afirmamos o contrário."
-        }
-    }
-}
-pub fn cal_availview_limit_mirroring() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Busy-only mirroring necessarily reveals that a window is taken. It never reveals by what."
-        }
-        Locale::De => {
-            "Das Spiegeln von Belegtzeiten zeigt zwangsläufig, dass ein Zeitfenster belegt ist. Niemals jedoch, womit."
-        }
-        Locale::Fr => {
-            "La réplication de l’occupation révèle nécessairement qu’une plage est prise. Elle ne révèle jamais par quoi."
-        }
-        Locale::Pt => {
-            "O espelhamento de períodos ocupados revela necessariamente que um intervalo está ocupado. Nunca revela porquê."
-        }
-    }
-}
-pub fn cal_availview_mirrors_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "One truthful schedule across identities, without one merged calendar. Nothing here copies titles."
-        }
-        Locale::De => {
-            "Ein verlässlicher Zeitplan über alle Identitäten hinweg, ohne zusammengeführten Kalender. Hier werden keine Titel kopiert."
-        }
-        Locale::Fr => {
-            "Un planning fidèle entre vos identités, sans fusionner les calendriers. Aucun titre n’est copié ici."
-        }
-        Locale::Pt => {
-            "Uma agenda fiel entre identidades, sem juntar tudo num calendário. Nada aqui copia títulos."
-        }
-    }
-}
-pub fn cal_availview_mirrors_title() -> &'static str {
-    match locale() {
-        Locale::En => "Busy-only mirrors",
-        Locale::De => "Spiegelung von Belegtzeiten",
-        Locale::Fr => "Répliques de l’occupation uniquement",
-        Locale::Pt => "Espelhamentos de períodos ocupados",
-    }
-}
-pub fn cal_availview_solo() -> &'static str {
-    match locale() {
-        Locale::En => "Availability across people needs more than one person in this workspace.",
-        Locale::De => {
-            "Für die Verfügbarkeit mehrerer Personen muss dieser Arbeitsbereich mehr als eine Person enthalten."
-        }
-        Locale::Fr => {
-            "L’affichage des disponibilités de plusieurs personnes nécessite plusieurs membres dans cet espace de travail."
-        }
-        Locale::Pt => {
-            "A disponibilidade entre pessoas requer mais do que uma pessoa neste espaço de trabalho."
-        }
-    }
-}
-pub fn cal_availview_suggest_desc() -> &'static str {
-    match locale() {
-        Locale::En => "Every rule here is visible to you and invisible to the person booking.",
-        Locale::De => {
-            "Jede Regel hier ist für Sie sichtbar, für die buchende Person jedoch unsichtbar."
-        }
-        Locale::Fr => {
-            "Toutes ces règles sont visibles pour vous et invisibles pour la personne qui réserve."
-        }
-        Locale::Pt => {
-            "Todas as regras aqui são visíveis para si e invisíveis para quem faz a marcação."
-        }
-    }
-}
-pub fn cal_availview_suggest_title() -> &'static str {
-    match locale() {
-        Locale::En => "How times get suggested",
-        Locale::De => "Wie Zeiten vorgeschlagen werden",
-        Locale::Fr => "Comment les horaires sont suggérés",
-        Locale::Pt => "Como são sugeridos os horários",
-    }
-}
-pub fn cal_availview_title() -> &'static str {
-    match locale() {
-        Locale::En => "Say exactly what leaves.",
-        Locale::De => "Genau benennen, was weitergegeben wird.",
-        Locale::Fr => "Indiquer exactement ce qui est partagé.",
-        Locale::Pt => "Indicar exatamente o que sai.",
-    }
-}
-pub fn cal_bkprev_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Thirty minutes to talk through a migration, a domain, or whether we are the wrong choice for you."
-        }
-        Locale::De => {
-            "Dreißig Minuten, um über einen Umzug, eine Domain oder darüber zu sprechen, ob wir die falsche Wahl für Sie sind."
-        }
-        Locale::Fr => {
-            "Trente minutes pour parler d’une migration, d’un domaine ou déterminer si nous sommes le bon choix pour vous."
-        }
-        Locale::Pt => {
-            "Trinta minutos para falar sobre uma migração, um domínio ou se somos a escolha errada para si."
-        }
-    }
-}
-pub fn cal_bkprev_duration() -> &'static str {
-    match locale() {
-        Locale::En => "30 min",
-        Locale::De => "30 Min.",
-        Locale::Fr => "30 min",
-        Locale::Pt => "30 min",
-    }
-}
-pub fn cal_bkprev_fallback_body() -> &'static str {
-    match locale() {
-        Locale::En => "Reply to the thread and ask for other times. Someone will offer three.",
-        Locale::De => {
-            "Antworten Sie in der Unterhaltung und bitten Sie um andere Zeiten. Jemand wird drei Termine vorschlagen."
-        }
-        Locale::Fr => {
-            "Répondez à la conversation pour demander d’autres horaires. Quelqu’un vous en proposera trois."
-        }
-        Locale::Pt => "Responda à conversa e peça outros horários. Alguém proporá três.",
-    }
-}
-pub fn cal_bkprev_fallback_title() -> &'static str {
-    match locale() {
-        Locale::En => "If none of these work",
-        Locale::De => "Wenn keiner dieser Termine passt",
-        Locale::Fr => "Si aucun créneau ne convient",
-        Locale::Pt => "Se nenhum destes horários servir",
-    }
-}
-pub fn cal_bkprev_full() -> &'static str {
-    match locale() {
-        Locale::En => "full",
-        Locale::De => "ausgebucht",
-        Locale::Fr => "complet",
-        Locale::Pt => "completo",
-    }
-}
-pub fn cal_bkprev_hosted() -> &'static str {
-    match locale() {
-        Locale::En => "Hosted by Thelemail",
-        Locale::De => "Bereitgestellt von Thelemail",
-        Locale::Fr => "Hébergé par Thelemail",
-        Locale::Pt => "Alojado pelo Thelemail",
-    }
-}
-pub fn cal_bkprev_hosted_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "No account needed to book. Your name and address are used for the invitation and nothing else."
-        }
-        Locale::De => {
-            "Zur Buchung ist kein Konto erforderlich. Ihr Name und Ihre Adresse werden ausschließlich für die Einladung verwendet."
-        }
-        Locale::Fr => {
-            "Aucun compte requis pour réserver. Votre nom et votre adresse servent uniquement à l’invitation."
-        }
-        Locale::Pt => {
-            "Não precisa de conta para marcar. O seu nome e endereço são usados apenas para o convite."
-        }
-    }
-}
-pub fn cal_bkprev_link_note() -> &'static str {
-    match locale() {
-        Locale::En => "Link sent on confirmation",
-        Locale::De => "Link wird bei Bestätigung gesendet",
-        Locale::Fr => "Lien envoyé après confirmation",
-        Locale::Pt => "Ligação enviada na confirmação",
-    }
-}
-pub fn cal_bkprev_notice_body() -> &'static str {
-    match locale() {
-        Locale::En => "Twelve hours, so nothing lands on a morning that is already gone.",
-        Locale::De => {
-            "Zwölf Stunden, damit keine Buchung auf einen bereits vergangenen Vormittag fällt."
-        }
-        Locale::Fr => "Douze heures, pour éviter de proposer un créneau déjà passé.",
-        Locale::Pt => "Doze horas, para evitar marcações numa manhã que já passou.",
-    }
-}
-pub fn cal_bkprev_notice_title() -> &'static str {
-    match locale() {
-        Locale::En => "Minimum notice",
-        Locale::De => "Mindestvorlauf",
-        Locale::Fr => "Préavis minimal",
-        Locale::Pt => "Antecedência mínima",
-    }
-}
-pub fn cal_bkprev_open(count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => fill("{count} open", args),
-        Locale::De => fill("{count} frei", args),
-        Locale::Fr => fill("{count} disponibles", args),
-        Locale::Pt => fill("Livres: {count}", args),
-    }
-}
-pub fn cal_bkprev_title() -> &'static str {
-    match locale() {
-        Locale::En => "Consultation with Thélème Co",
-        Locale::De => "Beratung mit Thélème Co",
-        Locale::Fr => "Consultation avec Thélème Co",
-        Locale::Pt => "Consulta com a Thélème Co",
-    }
-}
-pub fn cal_bkprev_zone(note: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("note", &note)];
-    match locale() {
-        Locale::En => fill("All times in Europe/Paris (CEST). {note}", args),
-        Locale::De => fill("Alle Zeiten in Europe/Paris (MESZ). {note}", args),
-        Locale::Fr => fill(
-            "Tous les horaires sont en Europe/Paris (CEST). {note}",
-            args,
-        ),
-        Locale::Pt => fill("Todas as horas em Europe/Paris (CEST). {note}", args),
-    }
-}
-pub fn cal_bkset_assign() -> &'static str {
-    match locale() {
-        Locale::En => "Assign to",
-        Locale::De => "Zuweisen an",
-        Locale::Fr => "Attribuer à",
-        Locale::Pt => "Atribuir a",
-    }
-}
-pub fn cal_bkset_assign_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Round-robin across the two people on bookings@ is on the roadmap, not in this build."
-        }
-        Locale::De => {
-            "Die abwechselnde Zuweisung an die beiden Personen hinter bookings@ ist geplant, aber in dieser Version noch nicht verfügbar."
-        }
-        Locale::Fr => {
-            "La répartition à tour de rôle entre les deux personnes de bookings@ est prévue, mais absente de cette version."
-        }
-        Locale::Pt => {
-            "A distribuição rotativa pelas duas pessoas em bookings@ está prevista, mas não está nesta versão."
-        }
-    }
-}
-pub fn cal_bkset_buffer() -> &'static str {
-    match locale() {
-        Locale::En => "Buffer either side",
-        Locale::De => "Puffer davor und danach",
-        Locale::Fr => "Marge avant et après",
-        Locale::Pt => "Margem antes e depois",
-    }
-}
-pub fn cal_bkset_buffer_value() -> &'static str {
-    match locale() {
-        Locale::En => "15 min",
-        Locale::De => "15 Min.",
-        Locale::Fr => "15 min",
-        Locale::Pt => "15 min",
-    }
-}
-pub fn cal_bkset_cap() -> &'static str {
-    match locale() {
-        Locale::En => "Cap per week",
-        Locale::De => "Höchstzahl pro Woche",
-        Locale::Fr => "Limite par semaine",
-        Locale::Pt => "Limite semanal",
-    }
-}
-pub fn cal_bkset_cap_value() -> &'static str {
-    match locale() {
-        Locale::En => "6 bookings",
-        Locale::De => "6 Buchungen",
-        Locale::Fr => "6 réservations",
-        Locale::Pt => "6 marcações",
-    }
-}
-pub fn cal_bkset_drawn_from() -> &'static str {
-    match locale() {
-        Locale::En => "Availability drawn from",
-        Locale::De => "Verfügbarkeit ermittelt aus",
-        Locale::Fr => "Disponibilités issues de",
-        Locale::Pt => "Disponibilidade obtida de",
-    }
-}
-pub fn cal_bkset_drawn_from_body() -> &'static str {
-    match locale() {
-        Locale::En => "Thélème Co and My calendar, as busy windows only",
-        Locale::De => "Thélème Co und Mein Kalender, ausschließlich als belegte Zeitfenster",
-        Locale::Fr => "Thélème Co et Mon calendrier, sous forme de plages occupées uniquement",
-        Locale::Pt => "Thélème Co e O meu calendário, apenas como períodos ocupados",
-    }
-}
-pub fn cal_bkset_min_notice() -> &'static str {
-    match locale() {
-        Locale::En => "Minimum notice",
-        Locale::De => "Mindestvorlauf",
-        Locale::Fr => "Préavis minimal",
-        Locale::Pt => "Antecedência mínima",
-    }
-}
-pub fn cal_bkset_min_notice_value() -> &'static str {
-    match locale() {
-        Locale::En => "12 hours",
-        Locale::De => "12 Stunden",
-        Locale::Fr => "12 heures",
-        Locale::Pt => "12 horas",
-    }
-}
-pub fn cal_bkset_public_address() -> &'static str {
-    match locale() {
-        Locale::En => "Public address",
-        Locale::De => "Öffentliche Adresse",
-        Locale::Fr => "Adresse publique",
-        Locale::Pt => "Endereço público",
-    }
-}
-pub fn cal_bkset_request() -> &'static str {
-    match locale() {
-        Locale::En => "Request to book",
-        Locale::De => "Buchung anfragen",
-        Locale::Fr => "Demande de réservation",
-        Locale::Pt => "Pedido de marcação",
-    }
-}
-pub fn cal_bkset_request_desc() -> &'static str {
-    match locale() {
-        Locale::En => "The visitor asks; you accept. Creates a Proposal, not an Event.",
-        Locale::De => {
-            "Der Besucher fragt an; Sie bestätigen. Erstellt einen Vorschlag, keinen Termin."
-        }
-        Locale::Fr => "Le visiteur demande, vous acceptez. Crée une proposition, pas un événement.",
-        Locale::Pt => "O visitante pede; a aceitação é sua. Cria uma Proposta, não um Evento.",
-    }
-}
-pub fn cal_bkset_title() -> &'static str {
-    match locale() {
-        Locale::En => "Consultation · 30 min",
-        Locale::De => "Beratung · 30 Min.",
-        Locale::Fr => "Consultation · 30 min",
-        Locale::Pt => "Consulta · 30 min",
-    }
-}
-pub fn cal_bkset_vis_computed() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Slots are computed from encrypted busy windows. Generating this page never decrypts content."
-        }
-        Locale::De => {
-            "Zeitfenster werden aus verschlüsselten Belegtzeiten berechnet. Beim Erstellen dieser Seite werden niemals Inhalte entschlüsselt."
-        }
-        Locale::Fr => {
-            "Les créneaux sont calculés à partir des plages occupées chiffrées. La génération de cette page ne déchiffre jamais le contenu."
-        }
-        Locale::Pt => {
-            "Os horários são calculados a partir de períodos ocupados cifrados. A geração desta página nunca decifra conteúdo."
-        }
-    }
-}
-pub fn cal_bkset_vis_hidden() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Not what fills the rest: no titles, no guests, not even how many events there are."
-        }
-        Locale::De => {
-            "Nicht, was die übrige Zeit belegt: keine Titel, keine Gäste, nicht einmal die Anzahl der Termine."
-        }
-        Locale::Fr => {
-            "Pas ce qui occupe le reste : ni titres, ni invités, ni même le nombre d’événements."
-        }
-        Locale::Pt => {
-            "Sem revelar o que ocupa o resto: nem títulos, nem convidados, nem sequer o número de eventos."
-        }
-    }
-}
-pub fn cal_bkset_vis_open() -> &'static str {
-    match locale() {
-        Locale::En => "Which 30-minute windows are open in the next 14 days.",
-        Locale::De => "Welche 30-minütigen Zeitfenster in den nächsten 14 Tagen frei sind.",
-        Locale::Fr => "Les créneaux de 30 minutes disponibles au cours des 14 prochains jours.",
-        Locale::Pt => "Os períodos de 30 minutos disponíveis nos próximos 14 dias.",
-    }
-}
-pub fn cal_bkset_visitor_heading() -> &'static str {
-    match locale() {
-        Locale::En => "What a visitor can learn",
-        Locale::De => "Was Besucher erfahren können",
-        Locale::Fr => "Ce qu’un visiteur peut voir",
-        Locale::Pt => "O que um visitante pode saber",
-    }
-}
-pub fn cal_block_due(when: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("when", &when)];
-    match locale() {
-        Locale::En => fill("due {when}", args),
-        Locale::De => fill("fällig {when}", args),
-        Locale::Fr => fill("échéance : {when}", args),
-        Locale::Pt => fill("prazo: {when}", args),
-    }
-}
-pub fn cal_block_due_estimate(
-    due: impl std::fmt::Display,
-    estimate: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("due", &due), ("estimate", &estimate)];
-    match locale() {
-        Locale::En => fill("{due} · {estimate}", args),
-        Locale::De => fill("{due} · {estimate}", args),
-        Locale::Fr => fill("{due} · {estimate}", args),
-        Locale::Pt => fill("{due} · {estimate}", args),
-    }
-}
-pub fn cal_block_no_deadline() -> &'static str {
-    match locale() {
-        Locale::En => "no deadline",
-        Locale::De => "keine Frist",
-        Locale::Fr => "sans échéance",
-        Locale::Pt => "sem prazo",
-    }
-}
-pub fn cal_block_private_hold() -> &'static str {
-    match locale() {
-        Locale::En => "private hold",
-        Locale::De => "privater Zeitblock",
-        Locale::Fr => "créneau réservé privé",
-        Locale::Pt => "reserva privada",
-    }
-}
-pub fn cal_booking_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "A booking page belongs to a role address. The invitation it produces is sent as that role, and the person booking sees free times, never the events that made the rest unavailable."
-        }
-        Locale::De => {
-            "Eine Buchungsseite gehört zu einer Rollenadresse. Die erzeugte Einladung wird unter dieser Adresse gesendet. Wer bucht, sieht freie Zeiten, aber niemals die Termine, die die übrigen Zeiten belegen."
-        }
-        Locale::Fr => {
-            "Une page de réservation est associée à une adresse de rôle. L’invitation qu’elle génère est envoyée au nom de ce rôle. La personne qui réserve voit les créneaux libres, jamais les événements qui occupent les autres."
-        }
-        Locale::Pt => {
-            "Uma página de marcação pertence a um endereço funcional. O convite que gera é enviado em nome desse endereço, e quem faz a marcação vê os horários livres, nunca os eventos que tornam os restantes indisponíveis."
-        }
-    }
-}
-pub fn cal_booking_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Booking pages",
-        Locale::De => "Buchungsseiten",
-        Locale::Fr => "Pages de réservation",
-        Locale::Pt => "Páginas de marcação",
-    }
-}
-pub fn cal_booking_title() -> &'static str {
-    match locale() {
-        Locale::En => "A page on your domain, not a vendor’s.",
-        Locale::De => "Eine Seite auf Ihrer Domain, nicht auf der eines Anbieters.",
-        Locale::Fr => "Une page sur votre domaine, pas celui d’un prestataire.",
-        Locale::Pt => "Uma página no seu domínio, não no de um fornecedor.",
-    }
-}
-pub fn cal_boundary_heading_device() -> &'static str {
-    match locale() {
-        Locale::En => "What leaves this device",
-        Locale::De => "Was dieses Gerät verlässt",
-        Locale::Fr => "Ce qui quitte cet appareil",
-        Locale::Pt => "O que sai deste dispositivo",
-    }
-}
-pub fn cal_busy() -> &'static str {
-    match locale() {
-        Locale::En => "Busy",
-        Locale::De => "Belegt",
-        Locale::Fr => "Occupé",
-        Locale::Pt => "Ocupado",
-    }
-}
-pub fn cal_busy_sign_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not sign busy windows",
-        Locale::De => "Belegte Zeitfenster konnten nicht signiert werden",
-        Locale::Fr => "Impossible de signer les plages occupées",
-        Locale::Pt => "Não foi possível assinar os períodos ocupados",
-    }
-}
-pub fn cal_caldlg_alias_key_missing() -> &'static str {
-    match locale() {
-        Locale::En => "The shared address key is not loaded yet",
-        Locale::De => "Der Schlüssel der gemeinsamen Adresse ist noch nicht geladen",
-        Locale::Fr => "La clé de l’adresse partagée n’est pas encore chargée",
-        Locale::Pt => "A chave do endereço partilhado ainda não foi carregada",
-    }
-}
-pub fn cal_caldlg_choose_address() -> &'static str {
-    match locale() {
-        Locale::En => "Choose an address",
-        Locale::De => "Adresse auswählen",
-        Locale::Fr => "Choisir une adresse",
-        Locale::Pt => "Escolher um endereço",
-    }
-}
-pub fn cal_caldlg_colour() -> &'static str {
-    match locale() {
-        Locale::En => "Colour",
-        Locale::De => "Farbe",
-        Locale::Fr => "Couleur",
-        Locale::Pt => "Cor",
-    }
-}
-pub fn cal_caldlg_create() -> &'static str {
-    match locale() {
-        Locale::En => "Create",
-        Locale::De => "Erstellen",
-        Locale::Fr => "Créer",
-        Locale::Pt => "Criar",
-    }
-}
-pub fn cal_caldlg_created(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("Created “{name}”", args),
-        Locale::De => fill("„{name}“ erstellt", args),
-        Locale::Fr => fill("« {name} » créé", args),
-        Locale::Pt => fill("«{name}» criado", args),
-    }
-}
-pub fn cal_caldlg_creating_key() -> &'static str {
-    match locale() {
-        Locale::En => "Creating the calendar key",
-        Locale::De => "Kalenderschlüssel wird erstellt",
-        Locale::Fr => "Création de la clé du calendrier",
-        Locale::Pt => "A criar a chave do calendário",
-    }
-}
-pub fn cal_caldlg_default_privacy() -> &'static str {
-    match locale() {
-        Locale::En => "New items default to",
-        Locale::De => "Standard für neue Einträge",
-        Locale::Fr => "Mode par défaut des nouveaux éléments",
-        Locale::Pt => "Modo predefinido dos novos itens",
-    }
-}
-pub fn cal_caldlg_delete_lead(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill(
-            "Delete “{name}” and everything in it? Members lose access; the server keeps tombstones for a month so devices can catch up, then removes the rows.",
-            args,
-        ),
-        Locale::De => fill(
-            "„{name}“ und alle Inhalte löschen? Mitglieder verlieren den Zugriff. Der Server bewahrt Löschmarkierungen einen Monat lang auf, damit Geräte sich synchronisieren können, und entfernt dann die Einträge.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "Supprimer « {name} » et tout son contenu ? Les membres perdent l’accès. Le serveur conserve les marqueurs de suppression pendant un mois pour permettre la synchronisation des appareils, puis supprime les entrées.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "Eliminar «{name}» e tudo o que contém? Os membros perdem o acesso; o servidor guarda marcadores de eliminação durante um mês para os dispositivos se atualizarem e depois remove os registos.",
-            args,
-        ),
-    }
-}
-pub fn cal_caldlg_deleted(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("Deleted “{name}”", args),
-        Locale::De => fill("„{name}“ gelöscht", args),
-        Locale::Fr => fill("« {name} » supprimé", args),
-        Locale::Pt => fill("«{name}» eliminado", args),
-    }
-}
-pub fn cal_caldlg_description() -> &'static str {
-    match locale() {
-        Locale::En => "Description",
-        Locale::De => "Beschreibung",
-        Locale::Fr => "Description",
-        Locale::Pt => "Descrição",
-    }
-}
-pub fn cal_caldlg_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Something went wrong",
-        Locale::De => "Etwas ist schiefgelaufen",
-        Locale::Fr => "Une erreur s’est produite",
-        Locale::Pt => "Ocorreu um erro",
-    }
-}
-pub fn cal_caldlg_key_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not create the key",
-        Locale::De => "Schlüssel konnte nicht erstellt werden",
-        Locale::Fr => "Impossible de créer la clé",
-        Locale::Pt => "Não foi possível criar a chave",
-    }
-}
-pub fn cal_caldlg_members() -> &'static str {
-    match locale() {
-        Locale::En => "Members",
-        Locale::De => "Mitglieder",
-        Locale::Fr => "Membres",
-        Locale::Pt => "Membros",
-    }
-}
-pub fn cal_caldlg_members_updated() -> &'static str {
-    match locale() {
-        Locale::En => "Members updated · items re-sealed to the new key",
-        Locale::De => "Mitglieder aktualisiert · Einträge mit neuem Schlüssel verschlüsselt",
-        Locale::Fr => "Membres mis à jour · éléments chiffrés avec la nouvelle clé",
-        Locale::Pt => "Membros atualizados · itens novamente cifrados com a nova chave",
-    }
-}
-pub fn cal_caldlg_name() -> &'static str {
-    match locale() {
-        Locale::En => "Name",
-        Locale::De => "Name",
-        Locale::Fr => "Nom",
-        Locale::Pt => "Nome",
-    }
-}
-pub fn cal_caldlg_name_placeholder() -> &'static str {
-    match locale() {
-        Locale::En => "Family, Studio, Domains…",
-        Locale::De => "Familie, Studio, Domains…",
-        Locale::Fr => "Famille, Studio, Domaines…",
-        Locale::Pt => "Família, Estúdio, Domínios…",
-    }
-}
-pub fn cal_caldlg_name_required() -> &'static str {
-    match locale() {
-        Locale::En => "Give the calendar a name",
-        Locale::De => "Geben Sie dem Kalender einen Namen",
-        Locale::Fr => "Donnez un nom au calendrier",
-        Locale::Pt => "Dê um nome ao calendário",
-    }
-}
-pub fn cal_caldlg_needs_owner() -> &'static str {
-    match locale() {
-        Locale::En => "A shared calendar needs an owner",
-        Locale::De => "Ein gemeinsamer Kalender benötigt einen Inhaber",
-        Locale::Fr => "Un calendrier partagé doit avoir un propriétaire",
-        Locale::Pt => "Um calendário partilhado precisa de um proprietário",
-    }
-}
-pub fn cal_caldlg_optional() -> &'static str {
-    match locale() {
-        Locale::En => "Optional",
-        Locale::De => "Optional",
-        Locale::Fr => "Facultatif",
-        Locale::Pt => "Opcional",
-    }
-}
-pub fn cal_caldlg_personal_sealed() -> &'static str {
-    match locale() {
-        Locale::En => "Sealed to your own key. Nobody else can open a single field.",
-        Locale::De => {
-            "Mit Ihrem eigenen Schlüssel verschlüsselt. Niemand sonst kann ein einziges Feld öffnen."
-        }
-        Locale::Fr => {
-            "Chiffré avec votre propre clé. Personne d’autre ne peut ouvrir le moindre champ."
-        }
-        Locale::Pt => "Cifrado com a sua própria chave. Mais ninguém pode abrir um único campo.",
-    }
-}
-pub fn cal_caldlg_personal_server() -> &'static str {
-    match locale() {
-        Locale::En => "The server keeps the calendar id and when it changes, nothing more.",
-        Locale::De => "Der Server speichert nur die Kalender-ID und den Zeitpunkt von Änderungen.",
-        Locale::Fr => {
-            "Le serveur conserve uniquement l’identifiant du calendrier et les dates de modification."
-        }
-        Locale::Pt => "O servidor guarda apenas o identificador do calendário e quando é alterado.",
-    }
-}
-pub fn cal_caldlg_pick_address() -> &'static str {
-    match locale() {
-        Locale::En => "Pick a shared address",
-        Locale::De => "Wählen Sie eine gemeinsame Adresse",
-        Locale::Fr => "Choisissez une adresse partagée",
-        Locale::Pt => "Escolha um endereço partilhado",
-    }
-}
-pub fn cal_caldlg_pick_member() -> &'static str {
-    match locale() {
-        Locale::En => "Pick at least one member",
-        Locale::De => "Wählen Sie mindestens ein Mitglied",
-        Locale::Fr => "Choisissez au moins un membre",
-        Locale::Pt => "Escolha pelo menos um membro",
-    }
-}
-pub fn cal_caldlg_progress(step: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("step", &step)];
-    match locale() {
-        Locale::En => fill("{step}…", args),
-        Locale::De => fill("{step}…", args),
-        Locale::Fr => fill("{step}…", args),
-        Locale::Pt => fill("{step}…", args),
-    }
-}
-pub fn cal_caldlg_resealing() -> &'static str {
-    match locale() {
-        Locale::En => "Re-sealing existing items for the new members",
-        Locale::De => "Vorhandene Einträge werden für die neuen Mitglieder neu verschlüsselt",
-        Locale::Fr => "Nouveau chiffrement des éléments existants pour les nouveaux membres",
-        Locale::Pt => "A voltar a cifrar os itens existentes para os novos membros",
-    }
-}
-pub fn cal_caldlg_role_sealed() -> &'static str {
-    match locale() {
-        Locale::En => "Sealed to the shared address key its members already hold.",
-        Locale::De => {
-            "Mit dem Schlüssel der gemeinsamen Adresse verschlüsselt, den ihre Mitglieder bereits besitzen."
-        }
-        Locale::Fr => "Chiffré avec la clé de l’adresse partagée que ses membres possèdent déjà.",
-        Locale::Pt => "Cifrado com a chave do endereço partilhado que os membros já possuem.",
-    }
-}
-pub fn cal_caldlg_role_warn() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Whoever can read the address can read this calendar. Membership follows the address."
-        }
-        Locale::De => {
-            "Wer die Adresse lesen kann, kann diesen Kalender lesen. Die Mitgliedschaft folgt der Adresse."
-        }
-        Locale::Fr => {
-            "Toute personne pouvant lire les e-mails de l’adresse peut lire ce calendrier. Les membres sont ceux de l’adresse."
-        }
-        Locale::Pt => {
-            "Quem pode ler o endereço pode ler este calendário. Os membros são os mesmos do endereço."
-        }
-    }
-}
-pub fn cal_caldlg_rotating() -> &'static str {
-    match locale() {
-        Locale::En => "Turning the key over",
-        Locale::De => "Schlüssel wird erneuert",
-        Locale::Fr => "Renouvellement de la clé",
-        Locale::Pt => "A renovar a chave",
-    }
-}
-pub fn cal_caldlg_save_members() -> &'static str {
-    match locale() {
-        Locale::En => "Save members",
-        Locale::De => "Mitglieder speichern",
-        Locale::Fr => "Enregistrer les membres",
-        Locale::Pt => "Guardar membros",
-    }
-}
-pub fn cal_caldlg_saving() -> &'static str {
-    match locale() {
-        Locale::En => "Saving",
-        Locale::De => "Wird gespeichert",
-        Locale::Fr => "Enregistrement",
-        Locale::Pt => "A guardar",
-    }
-}
-pub fn cal_caldlg_sealing() -> &'static str {
-    match locale() {
-        Locale::En => "Sealing",
-        Locale::De => "Wird verschlüsselt",
-        Locale::Fr => "Chiffrement",
-        Locale::Pt => "A cifrar",
-    }
-}
-pub fn cal_caldlg_server_learns() -> &'static str {
-    match locale() {
-        Locale::En => "What the server learns",
-        Locale::De => "Was der Server erfährt",
-        Locale::Fr => "Ce que le serveur sait",
-        Locale::Pt => "O que o servidor fica a saber",
-    }
-}
-pub fn cal_caldlg_shared_address() -> &'static str {
-    match locale() {
-        Locale::En => "Shared address",
-        Locale::De => "Gemeinsame Adresse",
-        Locale::Fr => "Adresse partagée",
-        Locale::Pt => "Endereço partilhado",
-    }
-}
-pub fn cal_caldlg_shared_key(count: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, count) {
-            Category::One => fill(
-                "A fresh calendar key, wrapped to {count} member. Every membership change turns the key over.",
-                args,
-            ),
-            _ => fill(
-                "A fresh calendar key, wrapped to {count} members. Every membership change turns the key over.",
-                args,
-            ),
-        },
-        Locale::De => match cardinal(Locale::De, count) {
-            Category::One => fill(
-                "Ein neuer Kalenderschlüssel, für {count} Mitglied verschlüsselt. Jede Mitgliedschaftsänderung erneuert den Schlüssel.",
-                args,
-            ),
-            _ => fill(
-                "Ein neuer Kalenderschlüssel, für {count} Mitglieder verschlüsselt. Jede Mitgliedschaftsänderung erneuert den Schlüssel.",
-                args,
-            ),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, count) {
-            Category::One => fill(
-                "Une nouvelle clé de calendrier, chiffrée pour {count} membre. Chaque modification des membres renouvelle la clé.",
-                args,
-            ),
-            _ => fill(
-                "Une nouvelle clé de calendrier, chiffrée pour {count} membres. Chaque modification des membres renouvelle la clé.",
-                args,
-            ),
-        },
-        Locale::Pt => match count {
-            1 => fill(
-                "Uma nova chave de calendário, protegida para {count} membro. Cada alteração de membros renova a chave.",
-                args,
-            ),
-            _ => fill(
-                "Uma nova chave de calendário, protegida para {count} membros. Cada alteração de membros renova a chave.",
-                args,
-            ),
-        },
-    }
-}
-pub fn cal_caldlg_shared_server() -> &'static str {
-    match locale() {
-        Locale::En => "The server learns who is a member and their role, never a title.",
-        Locale::De => {
-            "Der Server erfährt, wer Mitglied ist und welche Rolle die Person hat, niemals einen Titel."
-        }
-        Locale::Fr => "Le serveur connaît les membres et leur rôle, jamais les titres.",
-        Locale::Pt => "O servidor sabe quem é membro e qual a sua função, mas nunca um título.",
-    }
-}
-pub fn cal_caldlg_title_create() -> &'static str {
-    match locale() {
-        Locale::En => "New calendar",
-        Locale::De => "Neuer Kalender",
-        Locale::Fr => "Nouveau calendrier",
-        Locale::Pt => "Novo calendário",
-    }
-}
-pub fn cal_caldlg_title_delete() -> &'static str {
-    match locale() {
-        Locale::En => "Delete calendar",
-        Locale::De => "Kalender löschen",
-        Locale::Fr => "Supprimer le calendrier",
-        Locale::Pt => "Eliminar calendário",
-    }
-}
-pub fn cal_caldlg_title_edit() -> &'static str {
-    match locale() {
-        Locale::En => "Calendar settings",
-        Locale::De => "Kalendereinstellungen",
-        Locale::Fr => "Paramètres du calendrier",
-        Locale::Pt => "Definições do calendário",
-    }
-}
-pub fn cal_caldlg_title_share() -> &'static str {
-    match locale() {
-        Locale::En => "Members and key",
-        Locale::De => "Mitglieder und Schlüssel",
-        Locale::Fr => "Membres et clé",
-        Locale::Pt => "Membros e chave",
-    }
-}
-pub fn cal_caldlg_unlock() -> &'static str {
-    match locale() {
-        Locale::En => "Unlock your mailbox and try again",
-        Locale::De => "Entsperren Sie Ihr Postfach und versuchen Sie es erneut",
-        Locale::Fr => "Déverrouillez votre boîte mail et réessayez",
-        Locale::Pt => "Desbloqueie a caixa de correio e tente novamente",
-    }
-}
-pub fn cal_caldlg_updated() -> &'static str {
-    match locale() {
-        Locale::En => "Calendar updated",
-        Locale::De => "Kalender aktualisiert",
-        Locale::Fr => "Calendrier mis à jour",
-        Locale::Pt => "Calendário atualizado",
-    }
-}
-pub fn cal_caldlg_use_colour_aria(color: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("color", &color)];
-    match locale() {
-        Locale::En => fill("Use colour {color}", args),
-        Locale::De => fill("Farbe {color} verwenden", args),
-        Locale::Fr => fill("Utiliser la couleur {color}", args),
-        Locale::Pt => fill("Usar a cor {color}", args),
-    }
-}
-pub fn cal_caldlg_verifying(email: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
-    match locale() {
-        Locale::En => fill("Verifying {email}", args),
-        Locale::De => fill("{email} wird verifiziert", args),
-        Locale::Fr => fill("Vérification de {email}", args),
-        Locale::Pt => fill("A verificar {email}", args),
-    }
-}
-pub fn cal_caldlg_who() -> &'static str {
-    match locale() {
-        Locale::En => "Who can see it",
-        Locale::De => "Wer ihn sehen kann",
-        Locale::Fr => "Qui peut le voir",
-        Locale::Pt => "Quem pode ver",
-    }
-}
-pub fn cal_caldlg_who_address() -> &'static str {
-    match locale() {
-        Locale::En => "A shared address",
-        Locale::De => "Eine gemeinsame Adresse",
-        Locale::Fr => "Une adresse partagée",
-        Locale::Pt => "Um endereço partilhado",
-    }
-}
-pub fn cal_caldlg_who_me() -> &'static str {
-    match locale() {
-        Locale::En => "Just me",
-        Locale::De => "Nur ich",
-        Locale::Fr => "Moi uniquement",
-        Locale::Pt => "Só eu",
-    }
-}
-pub fn cal_caldlg_who_members() -> &'static str {
-    match locale() {
-        Locale::En => "Chosen members",
-        Locale::De => "Ausgewählte Mitglieder",
-        Locale::Fr => "Membres choisis",
-        Locale::Pt => "Membros escolhidos",
-    }
-}
-pub fn cal_capacity_committed(used: impl std::fmt::Display, total: impl std::fmt::Display) -> Rich {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("used", &used), ("total", &total)];
-    match locale() {
-        Locale::En => Rich::template("Committed this week <b>{used}h of {total}h</b>", args),
-        Locale::De => Rich::template(
-            "Diese Woche verplant: <b>{used} Std. von {total} Std.</b>",
-            args,
-        ),
-        Locale::Fr => Rich::template(
-            "Temps engagé cette semaine <b>{used} h sur {total} h</b>",
-            args,
-        ),
-        Locale::Pt => Rich::template(
-            "Tempo reservado esta semana: <b>{used}h de {total}h</b>",
-            args,
-        ),
-    }
-}
-pub fn cal_capacity_events() -> &'static str {
-    match locale() {
-        Locale::En => "Events",
-        Locale::De => "Termine",
-        Locale::Fr => "Événements",
-        Locale::Pt => "Eventos",
-    }
-}
-pub fn cal_capacity_timeboxed() -> &'static str {
-    match locale() {
-        Locale::En => "Timeboxed tasks",
-        Locale::De => "Aufgaben mit Zeitblock",
-        Locale::Fr => "Tâches planifiées",
-        Locale::Pt => "Tarefas com tempo reservado",
-    }
-}
-pub fn cal_capacity_unclaimed() -> &'static str {
-    match locale() {
-        Locale::En => "Unclaimed",
-        Locale::De => "Nicht verplant",
-        Locale::Fr => "Non attribué",
-        Locale::Pt => "Por atribuir",
-    }
-}
-pub fn cal_card_ack_accepted() -> &'static str {
-    match locale() {
-        Locale::En => "You’re going.",
-        Locale::De => "Sie haben zugesagt.",
-        Locale::Fr => "Vous participez.",
-        Locale::Pt => "Vai participar.",
-    }
-}
-pub fn cal_card_ack_declined() -> &'static str {
-    match locale() {
-        Locale::En => "You declined.",
-        Locale::De => "Sie haben abgesagt.",
-        Locale::Fr => "Vous avez décliné.",
-        Locale::Pt => "Recusou.",
-    }
-}
-pub fn cal_card_ack_tentative() -> &'static str {
-    match locale() {
-        Locale::En => "You replied maybe.",
-        Locale::De => "Sie haben vorläufig zugesagt.",
-        Locale::Fr => "Vous avez répondu peut-être.",
-        Locale::Pt => "Respondeu talvez.",
-    }
-}
-pub fn cal_card_add() -> &'static str {
-    match locale() {
-        Locale::En => "Add to calendar",
-        Locale::De => "Zum Kalender hinzufügen",
-        Locale::Fr => "Ajouter au calendrier",
-        Locale::Pt => "Adicionar ao calendário",
-    }
-}
-pub fn cal_card_add_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not add to the calendar.",
-        Locale::De => "Konnte nicht zum Kalender hinzugefügt werden.",
-        Locale::Fr => "Impossible d’ajouter au calendrier.",
-        Locale::Pt => "Não foi possível adicionar ao calendário.",
-    }
-}
-pub fn cal_card_adding() -> &'static str {
-    match locale() {
-        Locale::En => "Adding…",
-        Locale::De => "Wird hinzugefügt…",
-        Locale::Fr => "Ajout…",
-        Locale::Pt => "A adicionar…",
-    }
-}
 pub fn cal_card_cancelled() -> &'static str {
     match locale() {
         Locale::En => "The organiser cancelled this event",
         Locale::De => "Der Organisator hat diesen Termin abgesagt",
         Locale::Fr => "L’organisateur a annulé cet événement",
         Locale::Pt => "O organizador cancelou este evento",
-    }
-}
-pub fn cal_card_cancelled_removed() -> &'static str {
-    match locale() {
-        Locale::En => "The organiser cancelled this event · removed from your calendar",
-        Locale::De => "Der Organisator hat diesen Termin abgesagt · aus Ihrem Kalender entfernt",
-        Locale::Fr => "L’organisateur a annulé cet événement · supprimé de votre calendrier",
-        Locale::Pt => "O organizador cancelou este evento · removido do calendário",
-    }
-}
-pub fn cal_card_change() -> &'static str {
-    match locale() {
-        Locale::En => "Change",
-        Locale::De => "Ändern",
-        Locale::Fr => "Modifier",
-        Locale::Pt => "Alterar",
     }
 }
 pub fn cal_card_going() -> &'static str {
@@ -6171,23 +3778,6 @@ pub fn cal_card_guests_organised(count: u64, organizer: impl std::fmt::Display) 
         },
     }
 }
-pub fn cal_card_in_calendar() -> &'static str {
-    match locale() {
-        Locale::En => "In your calendar",
-        Locale::De => "In Ihrem Kalender",
-        Locale::Fr => "Dans votre calendrier",
-        Locale::Pt => "No seu calendário",
-    }
-}
-pub fn cal_card_in_named_calendar(calendar: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("calendar", &calendar)];
-    match locale() {
-        Locale::En => fill("In your calendar · {calendar}", args),
-        Locale::De => fill("In Ihrem Kalender · {calendar}", args),
-        Locale::Fr => fill("Dans votre calendrier · {calendar}", args),
-        Locale::Pt => fill("No seu calendário · {calendar}", args),
-    }
-}
 pub fn cal_card_kicker_cancel() -> &'static str {
     match locale() {
         Locale::En => "Event cancelled",
@@ -6220,23 +3810,6 @@ pub fn cal_card_month_placeholder() -> &'static str {
         Locale::Pt => "EVT",
     }
 }
-pub fn cal_card_no_uid() -> &'static str {
-    match locale() {
-        Locale::En => "Cannot RSVP: event has no UID.",
-        Locale::De => "Teilnahmeantwort nicht möglich: Termin hat keine UID.",
-        Locale::Fr => "Réponse impossible : l’événement n’a pas d’UID.",
-        Locale::Pt => "Não é possível responder: o evento não tem UID.",
-    }
-}
-pub fn cal_card_noted_in(who: impl std::fmt::Display, calendar: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("who", &who), ("calendar", &calendar)];
-    match locale() {
-        Locale::En => fill("{who} · noted in {calendar}", args),
-        Locale::De => fill("{who} · in {calendar} vermerkt", args),
-        Locale::Fr => fill("{who} · noté dans {calendar}", args),
-        Locale::Pt => fill("{who} · registado em {calendar}", args),
-    }
-}
 pub fn cal_card_replied_accepted(name: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
     match locale() {
@@ -6264,15 +3837,6 @@ pub fn cal_card_replied_needs_action(name: impl std::fmt::Display) -> String {
         Locale::Pt => fill("{name} ainda não respondeu", args),
     }
 }
-pub fn cal_card_replied_other(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("{name} replied", args),
-        Locale::De => fill("{name} hat geantwortet", args),
-        Locale::Fr => fill("{name} a répondu", args),
-        Locale::Pt => fill("{name} respondeu", args),
-    }
-}
 pub fn cal_card_replied_tentative(name: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
     match locale() {
@@ -6296,2282 +3860,6 @@ pub fn cal_card_untitled() -> &'static str {
         Locale::De => "Termineinladung",
         Locale::Fr => "Invitation à un événement",
         Locale::Pt => "Convite para evento",
-    }
-}
-pub fn cal_card_your_calendar() -> &'static str {
-    match locale() {
-        Locale::En => "your calendar",
-        Locale::De => "Ihrem Kalender",
-        Locale::Fr => "votre calendrier",
-        Locale::Pt => "o seu calendário",
-    }
-}
-pub fn cal_create() -> &'static str {
-    match locale() {
-        Locale::En => "Create",
-        Locale::De => "Erstellen",
-        Locale::Fr => "Créer",
-        Locale::Pt => "Criar",
-    }
-}
-pub fn cal_create_booking() -> &'static str {
-    match locale() {
-        Locale::En => "Booking page",
-        Locale::De => "Buchungsseite",
-        Locale::Fr => "Page de réservation",
-        Locale::Pt => "Página de marcação",
-    }
-}
-pub fn cal_create_calendar() -> &'static str {
-    match locale() {
-        Locale::En => "New calendar",
-        Locale::De => "Neuer Kalender",
-        Locale::Fr => "Nouveau calendrier",
-        Locale::Pt => "Novo calendário",
-    }
-}
-pub fn cal_create_event() -> &'static str {
-    match locale() {
-        Locale::En => "Event",
-        Locale::De => "Termin",
-        Locale::Fr => "Événement",
-        Locale::Pt => "Evento",
-    }
-}
-pub fn cal_create_hold() -> &'static str {
-    match locale() {
-        Locale::En => "Hold (private busy)",
-        Locale::De => "Zeitblock (privat belegt)",
-        Locale::Fr => "Créneau réservé (occupation privée)",
-        Locale::Pt => "Reserva (ocupado, privado)",
-    }
-}
-pub fn cal_create_more() -> &'static str {
-    match locale() {
-        Locale::En => "More things to create",
-        Locale::De => "Weitere Elemente erstellen",
-        Locale::Fr => "Créer autre chose",
-        Locale::Pt => "Criar outro tipo",
-    }
-}
-pub fn cal_create_proposal() -> &'static str {
-    match locale() {
-        Locale::En => "Proposal: offer times",
-        Locale::De => "Terminvorschlag: Zeiten anbieten",
-        Locale::Fr => "Proposition : proposer des créneaux",
-        Locale::Pt => "Proposta: sugerir horários",
-    }
-}
-pub fn cal_create_task() -> &'static str {
-    match locale() {
-        Locale::En => "Task",
-        Locale::De => "Aufgabe",
-        Locale::Fr => "Tâche",
-        Locale::Pt => "Tarefa",
-    }
-}
-pub fn cal_default_calendar_name() -> &'static str {
-    match locale() {
-        Locale::En => "My calendar",
-        Locale::De => "Mein Kalender",
-        Locale::Fr => "Mon calendrier",
-        Locale::Pt => "O meu calendário",
-    }
-}
-pub fn cal_delivery_no_sender() -> &'static str {
-    match locale() {
-        Locale::En => "This invitation has no address to send from",
-        Locale::De => "Für diese Einladung gibt es keine Absenderadresse",
-        Locale::Fr => "Cette invitation n'a pas d'adresse d'expédition",
-        Locale::Pt => "Este convite não tem endereço de envio",
-    }
-}
-pub fn cal_delivery_reply_from_mail() -> &'static str {
-    match locale() {
-        Locale::En => "This invitation came by email. Reply to it from Mail.",
-        Locale::De => "Diese Einladung kam per E-Mail. Antworten Sie darauf in Mail.",
-        Locale::Fr => "Cette invitation est arrivée par e-mail. Répondez-y depuis Mail.",
-        Locale::Pt => "Este convite chegou por e-mail. Responda a ele no Mail.",
-    }
-}
-pub fn cal_delivery_sign_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not sign the invitation",
-        Locale::De => "Die Einladung konnte nicht signiert werden",
-        Locale::Fr => "Impossible de signer l'invitation",
-        Locale::Pt => "Não foi possível assinar o convite",
-    }
-}
-pub fn cal_desc_busy_published() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Busy windows are published to your workspace so others can find a free slot."
-        }
-        Locale::De => {
-            "Belegte Zeitfenster werden in Ihrem Arbeitsbereich veröffentlicht, damit andere freie Zeiten finden können."
-        }
-        Locale::Fr => {
-            "Les plages occupées sont publiées dans votre espace de travail pour permettre aux autres de trouver un créneau libre."
-        }
-        Locale::Pt => {
-            "Os períodos ocupados são publicados no espaço de trabalho para os outros encontrarem um horário livre."
-        }
-    }
-}
-pub fn cal_desc_calendar_fallback() -> &'static str {
-    match locale() {
-        Locale::En => "calendar",
-        Locale::De => "Kalender",
-        Locale::Fr => "calendrier",
-        Locale::Pt => "calendário",
-    }
-}
-pub fn cal_desc_due(date: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("date", &date)];
-    match locale() {
-        Locale::En => fill("due {date}", args),
-        Locale::De => fill("fällig am {date}", args),
-        Locale::Fr => fill("échéance : {date}", args),
-        Locale::Pt => fill("prazo: {date}", args),
-    }
-}
-pub fn cal_desc_encrypted_members(calendar: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("calendar", &calendar)];
-    match locale() {
-        Locale::En => fill(
-            "Encrypted for {calendar} members. Reminders fire on your devices.",
-            args,
-        ),
-        Locale::De => fill(
-            "Für Mitglieder von {calendar} verschlüsselt. Erinnerungen werden auf Ihren Geräten ausgelöst.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "Chiffré pour les membres de {calendar}. Les rappels se déclenchent sur vos appareils.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "Cifrado para os membros de {calendar}. Os lembretes são emitidos nos seus dispositivos.",
-            args,
-        ),
-    }
-}
-pub fn cal_desc_encrypted_own() -> &'static str {
-    match locale() {
-        Locale::En => "Encrypted to your own key. Reminders fire on your devices.",
-        Locale::De => {
-            "Mit Ihrem eigenen Schlüssel verschlüsselt. Erinnerungen werden auf Ihren Geräten ausgelöst."
-        }
-        Locale::Fr => {
-            "Chiffré avec votre propre clé. Les rappels se déclenchent sur vos appareils."
-        }
-        Locale::Pt => {
-            "Cifrado com a sua própria chave. Os lembretes são emitidos nos seus dispositivos."
-        }
-    }
-}
-pub fn cal_desc_envelope() -> &'static str {
-    match locale() {
-        Locale::En => "Envelope metadata for invitations is visible, as with any mail.",
-        Locale::De => "Metadaten von Einladungen sind sichtbar, wie bei jeder E-Mail.",
-        Locale::Fr => {
-            "Les métadonnées d’enveloppe des invitations sont visibles, comme pour tout e-mail."
-        }
-        Locale::Pt => {
-            "Os metadados do envelope dos convites são visíveis, como em qualquer mensagem."
-        }
-    }
-}
-pub fn cal_desc_estimate(minutes: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("minutes", &minutes)];
-    match locale() {
-        Locale::En => fill("{minutes} min", args),
-        Locale::De => fill("{minutes} Min.", args),
-        Locale::Fr => fill("{minutes} min", args),
-        Locale::Pt => fill("{minutes} min", args),
-    }
-}
-pub fn cal_desc_external_guests(count: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, count) {
-            Category::One => fill(
-                "Sending title, time and location to one guest outside your workspace.",
-                args,
-            ),
-            _ => fill(
-                "Sending title, time and location to {count} guests outside your workspace.",
-                args,
-            ),
-        },
-        Locale::De => match cardinal(Locale::De, count) {
-            Category::One => fill(
-                "Titel, Zeit und Ort werden an einen Gast außerhalb Ihres Arbeitsbereichs gesendet.",
-                args,
-            ),
-            _ => fill(
-                "Titel, Zeit und Ort werden an {count} Gäste außerhalb Ihres Arbeitsbereichs gesendet.",
-                args,
-            ),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, count) {
-            Category::One => fill(
-                "Envoi du titre, de l’horaire et du lieu à un invité hors de votre espace de travail.",
-                args,
-            ),
-            _ => fill(
-                "Envoi du titre, de l’horaire et du lieu à {count} invités hors de votre espace de travail.",
-                args,
-            ),
-        },
-        Locale::Pt => match count {
-            1 => fill(
-                "A enviar título, hora e local a um convidado fora do espaço de trabalho.",
-                args,
-            ),
-            _ => fill(
-                "A enviar título, hora e local a {count} convidados fora do espaço de trabalho.",
-                args,
-            ),
-        },
-    }
-}
-pub fn cal_desc_external_mono(emails: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("emails", &emails)];
-    match locale() {
-        Locale::En => fill(
-            "{emails} · sealed for Thelemail guests, plain iTIP elsewhere",
-            args,
-        ),
-        Locale::De => fill(
-            "{emails} · für Thelemail-Gäste verschlüsselt, sonst unverschlüsseltes iTIP",
-            args,
-        ),
-        Locale::Fr => fill(
-            "{emails} · chiffré pour les invités Thelemail, iTIP en clair ailleurs",
-            args,
-        ),
-        Locale::Pt => fill(
-            "{emails} · cifrado para convidados Thelemail, iTIP em claro para os restantes",
-            args,
-        ),
-    }
-}
-pub fn cal_desc_from(email: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
-    match locale() {
-        Locale::En => fill("from: {email}", args),
-        Locale::De => fill("von: {email}", args),
-        Locale::Fr => fill("de : {email}", args),
-        Locale::Pt => fill("de: {email}", args),
-    }
-}
-pub fn cal_desc_guest_external(
-    email: impl std::fmt::Display,
-    status: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email), ("status", &status)];
-    match locale() {
-        Locale::En => fill("{email} · external, {status}", args),
-        Locale::De => fill("{email} · extern, {status}", args),
-        Locale::Fr => fill("{email} · externe, {status}", args),
-        Locale::Pt => fill("{email} · externo, {status}", args),
-    }
-}
-pub fn cal_desc_guest_internal(
-    email: impl std::fmt::Display,
-    status: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email), ("status", &status)];
-    match locale() {
-        Locale::En => fill("{email} · {status}", args),
-        Locale::De => fill("{email} · {status}", args),
-        Locale::Fr => fill("{email} · {status}", args),
-        Locale::Pt => fill("{email} · {status}", args),
-    }
-}
-pub fn cal_desc_hold_line() -> &'static str {
-    match locale() {
-        Locale::En => "A busy window only. This device holds the title; the server never had one.",
-        Locale::De => {
-            "Nur ein belegtes Zeitfenster. Der Titel liegt auf diesem Gerät; der Server hatte ihn nie."
-        }
-        Locale::Fr => {
-            "Une plage occupée uniquement. Le titre est sur cet appareil ; le serveur ne l’a jamais reçu."
-        }
-        Locale::Pt => {
-            "Apenas um período ocupado. Este dispositivo guarda o título; o servidor nunca o teve."
-        }
-    }
-}
-pub fn cal_desc_hold_no_leak() -> &'static str {
-    match locale() {
-        Locale::En => "No location, guests or notes exist to leak.",
-        Locale::De => {
-            "Es gibt keinen Ort, keine Gäste und keine Notizen, die offengelegt werden könnten."
-        }
-        Locale::Fr => "Aucun lieu, invité ou note ne peut être divulgué : il n’y en a pas.",
-        Locale::Pt => "Não existem local, convidados nem notas que possam ser expostos.",
-    }
-}
-pub fn cal_desc_kind_on(kind: impl std::fmt::Display, calendar: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("kind", &kind), ("calendar", &calendar)];
-    match locale() {
-        Locale::En => fill("{kind} on {calendar}", args),
-        Locale::De => fill("{kind} in {calendar}", args),
-        Locale::Fr => fill("{kind} sur {calendar}", args),
-        Locale::Pt => fill("{kind} em {calendar}", args),
-    }
-}
-pub fn cal_desc_needs_owner() -> &'static str {
-    match locale() {
-        Locale::En => "Needs an owner",
-        Locale::De => "Verantwortliche Person fehlt",
-        Locale::Fr => "Responsable nécessaire",
-        Locale::Pt => "Precisa de um responsável",
-    }
-}
-pub fn cal_desc_notes_stay() -> &'static str {
-    match locale() {
-        Locale::En => "Notes and the source thread stay encrypted and are not attached.",
-        Locale::De => {
-            "Notizen und die ursprüngliche Unterhaltung bleiben verschlüsselt und werden nicht angehängt."
-        }
-        Locale::Fr => {
-            "Les notes et la conversation d’origine restent chiffrées et ne sont pas jointes."
-        }
-        Locale::Pt => "As notas e a conversa de origem permanecem cifradas e não são anexadas.",
-    }
-}
-pub fn cal_desc_occurrence_differs(when: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("when", &when)];
-    match locale() {
-        Locale::En => fill("{when} · this occurrence differs", args),
-        Locale::De => fill("{when} · dieses Vorkommen weicht ab", args),
-        Locale::Fr => fill("{when} · cette occurrence diffère", args),
-        Locale::Pt => fill("{when} · esta ocorrência difere", args),
-    }
-}
-pub fn cal_desc_organised_by(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("Organised by {name}", args),
-        Locale::De => fill("Organisiert von {name}", args),
-        Locale::Fr => fill("Organisé par {name}", args),
-        Locale::Pt => fill("Organizado por {name}", args),
-    }
-}
-pub fn cal_desc_organiser_record() -> &'static str {
-    match locale() {
-        Locale::En => "Organiser of record: Thelemail",
-        Locale::De => "Eingetragener Organisator: Thelemail",
-        Locale::Fr => "Organisateur enregistré : Thelemail",
-        Locale::Pt => "Organizador registado: Thelemail",
-    }
-}
-pub fn cal_desc_owner(owner: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("owner", &owner)];
-    match locale() {
-        Locale::En => fill("Owner: {owner}", args),
-        Locale::De => fill("Verantwortlich: {owner}", args),
-        Locale::Fr => fill("Responsable : {owner}", args),
-        Locale::Pt => fill("Responsável: {owner}", args),
-    }
-}
-pub fn cal_desc_private_none() -> &'static str {
-    match locale() {
-        Locale::En => "No availability is published from this item.",
-        Locale::De => "Für diesen Eintrag wird keine Verfügbarkeit veröffentlicht.",
-        Locale::Fr => "Cet élément ne publie aucune disponibilité.",
-        Locale::Pt => "Este item não publica disponibilidade.",
-    }
-}
-pub fn cal_desc_revision(rev: impl std::fmt::Display, when: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("rev", &rev), ("when", &when)];
-    match locale() {
-        Locale::En => fill("Revision {rev} · last edited {when} · history kept", args),
-        Locale::De => fill(
-            "Version {rev} · zuletzt bearbeitet: {when} · Verlauf gespeichert",
-            args,
-        ),
-        Locale::Fr => fill(
-            "Version {rev} · dernière modification : {when} · historique conservé",
-            args,
-        ),
-        Locale::Pt => fill(
-            "Revisão {rev} · última edição {when} · histórico guardado",
-            args,
-        ),
-    }
-}
-pub fn cal_desc_role_identity() -> &'static str {
-    match locale() {
-        Locale::En => "Organiser identity is the role address, not your personal one.",
-        Locale::De => {
-            "Als Organisator erscheint die Rollenadresse, nicht Ihre persönliche Adresse."
-        }
-        Locale::Fr => {
-            "L’identité de l’organisateur est l’adresse de rôle, pas votre adresse personnelle."
-        }
-        Locale::Pt => {
-            "A identidade do organizador é o endereço funcional, não o seu endereço pessoal."
-        }
-    }
-}
-pub fn cal_desc_saved_waiting() -> &'static str {
-    match locale() {
-        Locale::En => "Saved on this device · waiting to sync",
-        Locale::De => "Auf diesem Gerät gespeichert · wartet auf Synchronisierung",
-        Locale::Fr => "Enregistré sur cet appareil · en attente de synchronisation",
-        Locale::Pt => "Guardado neste dispositivo · a aguardar sincronização",
-    }
-}
-pub fn cal_desc_saving() -> &'static str {
-    match locale() {
-        Locale::En => "Saving…",
-        Locale::De => "Wird gespeichert…",
-        Locale::Fr => "Enregistrement…",
-        Locale::Pt => "A guardar…",
-    }
-}
-pub fn cal_desc_server_busy_shared() -> &'static str {
-    match locale() {
-        Locale::En => "server reads: start, end · shared with your workspace as busy",
-        Locale::De => "Server liest: Beginn, Ende · als belegt mit Ihrem Arbeitsbereich geteilt",
-        Locale::Fr => {
-            "le serveur lit : début, fin · occupation partagée avec votre espace de travail"
-        }
-        Locale::Pt => {
-            "o servidor lê: início, fim · partilhado com o espaço de trabalho como ocupado"
-        }
-    }
-}
-pub fn cal_desc_server_nothing() -> &'static str {
-    match locale() {
-        Locale::En => "server reads: nothing",
-        Locale::De => "Server liest: nichts",
-        Locale::Fr => "le serveur ne lit rien",
-        Locale::Pt => "o servidor lê: nada",
-    }
-}
-pub fn cal_desc_server_start_end() -> &'static str {
-    match locale() {
-        Locale::En => "server reads: start, end",
-        Locale::De => "Server liest: Beginn, Ende",
-        Locale::Fr => "le serveur lit : début, fin",
-        Locale::Pt => "o servidor lê: início, fim",
-    }
-}
-pub fn cal_desc_this_calendar() -> &'static str {
-    match locale() {
-        Locale::En => "this calendar",
-        Locale::De => "diesem Kalender",
-        Locale::Fr => "ce calendrier",
-        Locale::Pt => "este calendário",
-    }
-}
-pub fn cal_desc_timeboxed(when: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("when", &when)];
-    match locale() {
-        Locale::En => fill("{when} · timeboxed", args),
-        Locale::De => fill("{when} · mit Zeitblock", args),
-        Locale::Fr => fill("{when} · créneau planifié", args),
-        Locale::Pt => fill("{when} · com tempo reservado", args),
-    }
-}
-pub fn cal_desc_you_organise() -> &'static str {
-    match locale() {
-        Locale::En => "You are the organiser",
-        Locale::De => "Sie sind der Organisator",
-        Locale::Fr => "Vous êtes l’organisateur",
-        Locale::Pt => "É o organizador",
-    }
-}
-pub fn cal_desc_zero_access() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · zero-access storage",
-        Locale::De => "Thelemail · Zero-Access-Speicherung",
-        Locale::Fr => "Thelemail · stockage à accès nul",
-        Locale::Pt => "Thelemail · armazenamento sem acesso pelo fornecedor",
-    }
-}
-pub fn cal_desc_zero_access_mono() -> &'static str {
-    match locale() {
-        Locale::En => "zero-access at rest · title, notes, guests",
-        Locale::De => "Zero-Access bei Speicherung · Titel, Notizen, Gäste",
-        Locale::Fr => "accès nul au repos · titre, notes, invités",
-        Locale::Pt => "sem acesso pelo fornecedor em repouso · título, notas, convidados",
-    }
-}
-pub fn cal_editor_add_reminder() -> &'static str {
-    match locale() {
-        Locale::En => "Add…",
-        Locale::De => "Hinzufügen…",
-        Locale::Fr => "Ajouter…",
-        Locale::Pt => "Adicionar…",
-    }
-}
-pub fn cal_editor_add_reminder_aria() -> &'static str {
-    match locale() {
-        Locale::En => "Add a reminder",
-        Locale::De => "Erinnerung hinzufügen",
-        Locale::Fr => "Ajouter un rappel",
-        Locale::Pt => "Adicionar um lembrete",
-    }
-}
-pub fn cal_editor_all_day() -> &'static str {
-    match locale() {
-        Locale::En => "All day",
-        Locale::De => "Ganztägig",
-        Locale::Fr => "Toute la journée",
-        Locale::Pt => "Todo o dia",
-    }
-}
-pub fn cal_editor_busy_line() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "The start and end of each occurrence are sent so your workspace can see you are busy."
-        }
-        Locale::De => {
-            "Beginn und Ende jedes Vorkommens werden übermittelt, damit Ihr Arbeitsbereich sieht, dass Sie beschäftigt sind."
-        }
-        Locale::Fr => {
-            "Le début et la fin de chaque occurrence sont envoyés pour que votre espace de travail voie votre indisponibilité."
-        }
-        Locale::Pt => {
-            "O início e o fim de cada ocorrência são enviados para o espaço de trabalho saber que está ocupado."
-        }
-    }
-}
-pub fn cal_editor_calendar() -> &'static str {
-    match locale() {
-        Locale::En => "Calendar",
-        Locale::De => "Kalender",
-        Locale::Fr => "Calendrier",
-        Locale::Pt => "Calendário",
-    }
-}
-pub fn cal_editor_due_date() -> &'static str {
-    match locale() {
-        Locale::En => "Due date",
-        Locale::De => "Fälligkeitsdatum",
-        Locale::Fr => "Échéance",
-        Locale::Pt => "Prazo",
-    }
-}
-pub fn cal_editor_ends() -> &'static str {
-    match locale() {
-        Locale::En => "Ends",
-        Locale::De => "Endet",
-        Locale::Fr => "Fin",
-        Locale::Pt => "Termina",
-    }
-}
-pub fn cal_editor_estimate() -> &'static str {
-    match locale() {
-        Locale::En => "Estimate (minutes)",
-        Locale::De => "Geschätzter Aufwand (Minuten)",
-        Locale::Fr => "Durée estimée (minutes)",
-        Locale::Pt => "Estimativa (minutos)",
-    }
-}
-pub fn cal_editor_event_added() -> &'static str {
-    match locale() {
-        Locale::En => "Event added",
-        Locale::De => "Termin hinzugefügt",
-        Locale::Fr => "Événement ajouté",
-        Locale::Pt => "Evento adicionado",
-    }
-}
-pub fn cal_editor_external_guests(count: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, count) {
-            Category::One => fill(
-                "Title, time and location go by mail to {count} guest outside your workspace, sealed when they use Thelemail.",
-                args,
-            ),
-            _ => fill(
-                "Title, time and location go by mail to {count} guests outside your workspace, sealed when they use Thelemail.",
-                args,
-            ),
-        },
-        Locale::De => match cardinal(Locale::De, count) {
-            Category::One => fill(
-                "Titel, Zeit und Ort gehen per E-Mail an {count} Gast außerhalb Ihres Arbeitsbereichs, bei Thelemail-Nutzung verschlüsselt.",
-                args,
-            ),
-            _ => fill(
-                "Titel, Zeit und Ort gehen per E-Mail an {count} Gäste außerhalb Ihres Arbeitsbereichs, bei Thelemail-Nutzung verschlüsselt.",
-                args,
-            ),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, count) {
-            Category::One => fill(
-                "Le titre, l’horaire et le lieu sont envoyés par e-mail à {count} invité hors de votre espace de travail, sous forme chiffrée s’il utilise Thelemail.",
-                args,
-            ),
-            _ => fill(
-                "Le titre, l’horaire et le lieu sont envoyés par e-mail à {count} invités hors de votre espace de travail, sous forme chiffrée s’ils utilisent Thelemail.",
-                args,
-            ),
-        },
-        Locale::Pt => match count {
-            1 => fill(
-                "O título, a hora e o local são enviados por email a {count} convidado fora do espaço de trabalho, cifrados se usar Thelemail.",
-                args,
-            ),
-            _ => fill(
-                "O título, a hora e o local são enviados por email a {count} convidados fora do espaço de trabalho, cifrados se usarem Thelemail.",
-                args,
-            ),
-        },
-    }
-}
-pub fn cal_editor_floating() -> &'static str {
-    match locale() {
-        Locale::En => "Floating time",
-        Locale::De => "Ortszeit ohne feste Zeitzone",
-        Locale::Fr => "Heure locale sans fuseau",
-        Locale::Pt => "Hora flutuante",
-    }
-}
-pub fn cal_editor_from(email: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
-    match locale() {
-        Locale::En => fill("from: {email}", args),
-        Locale::De => fill("von: {email}", args),
-        Locale::Fr => fill("de : {email}", args),
-        Locale::Pt => fill("de: {email}", args),
-    }
-}
-pub fn cal_editor_guests() -> &'static str {
-    match locale() {
-        Locale::En => "Guests",
-        Locale::De => "Gäste",
-        Locale::Fr => "Invités",
-        Locale::Pt => "Convidados",
-    }
-}
-pub fn cal_editor_hold_label() -> &'static str {
-    match locale() {
-        Locale::En => "Label (stays on your devices)",
-        Locale::De => "Bezeichnung (bleibt auf Ihren Geräten)",
-        Locale::Fr => "Libellé (reste sur vos appareils)",
-        Locale::Pt => "Etiqueta (fica nos seus dispositivos)",
-    }
-}
-pub fn cal_editor_hold_placed() -> &'static str {
-    match locale() {
-        Locale::En => "Hold placed",
-        Locale::De => "Zeitblock erstellt",
-        Locale::Fr => "Créneau réservé",
-        Locale::Pt => "Reserva criada",
-    }
-}
-pub fn cal_editor_hold_sealed() -> &'static str {
-    match locale() {
-        Locale::En => "A busy window only. The title stays on your devices.",
-        Locale::De => "Nur ein belegtes Zeitfenster. Der Titel bleibt auf Ihren Geräten.",
-        Locale::Fr => "Une plage occupée uniquement. Le titre reste sur vos appareils.",
-        Locale::Pt => "Apenas um período ocupado. O título fica nos seus dispositivos.",
-    }
-}
-pub fn cal_editor_internal_guests() -> &'static str {
-    match locale() {
-        Locale::En => "Invitations travel as encrypted mail between Thelemail members.",
-        Locale::De => {
-            "Einladungen werden zwischen Thelemail-Mitgliedern als verschlüsselte E-Mails übertragen."
-        }
-        Locale::Fr => {
-            "Les invitations circulent sous forme d’e-mails chiffrés entre les membres Thelemail."
-        }
-        Locale::Pt => {
-            "Os convites são enviados como mensagens cifradas entre membros do Thelemail."
-        }
-    }
-}
-pub fn cal_editor_kind_event() -> &'static str {
-    match locale() {
-        Locale::En => "Event",
-        Locale::De => "Termin",
-        Locale::Fr => "Événement",
-        Locale::Pt => "Evento",
-    }
-}
-pub fn cal_editor_kind_hold() -> &'static str {
-    match locale() {
-        Locale::En => "Hold",
-        Locale::De => "Zeitblock",
-        Locale::Fr => "Créneau réservé",
-        Locale::Pt => "Reserva",
-    }
-}
-pub fn cal_editor_kind_task() -> &'static str {
-    match locale() {
-        Locale::En => "Task",
-        Locale::De => "Aufgabe",
-        Locale::Fr => "Tâche",
-        Locale::Pt => "Tarefa",
-    }
-}
-pub fn cal_editor_location() -> &'static str {
-    match locale() {
-        Locale::En => "Location",
-        Locale::De => "Ort",
-        Locale::Fr => "Lieu",
-        Locale::Pt => "Local",
-    }
-}
-pub fn cal_editor_location_placeholder() -> &'static str {
-    match locale() {
-        Locale::En => "Where",
-        Locale::De => "Wo",
-        Locale::Fr => "Où",
-        Locale::Pt => "Onde",
-    }
-}
-pub fn cal_editor_no_occurrence() -> &'static str {
-    match locale() {
-        Locale::En => "No occurrence to edit",
-        Locale::De => "Kein Vorkommen zum Bearbeiten",
-        Locale::Fr => "Aucune occurrence à modifier",
-        Locale::Pt => "Sem ocorrência para editar",
-    }
-}
-pub fn cal_editor_note_offline() -> &'static str {
-    match locale() {
-        Locale::En => "Offline. Saved here and sent when you reconnect.",
-        Locale::De => "Offline. Wird hier gespeichert und bei erneuter Verbindung gesendet.",
-        Locale::Fr => "Hors ligne. Enregistré ici et envoyé à la reconnexion.",
-        Locale::Pt => "Sem ligação. Guardado aqui e enviado quando restabelecer a ligação.",
-    }
-}
-pub fn cal_editor_note_online() -> &'static str {
-    match locale() {
-        Locale::En => "Saved to Thelemail as soon as you confirm.",
-        Locale::De => "Wird nach Ihrer Bestätigung sofort in Thelemail gespeichert.",
-        Locale::Fr => "Enregistré dans Thelemail dès votre confirmation.",
-        Locale::Pt => "Guardado no Thelemail assim que confirmar.",
-    }
-}
-pub fn cal_editor_notes() -> &'static str {
-    match locale() {
-        Locale::En => "Notes",
-        Locale::De => "Notizen",
-        Locale::Fr => "Notes",
-        Locale::Pt => "Notas",
-    }
-}
-pub fn cal_editor_owner() -> &'static str {
-    match locale() {
-        Locale::En => "Owner",
-        Locale::De => "Verantwortlich",
-        Locale::Fr => "Responsable",
-        Locale::Pt => "Responsável",
-    }
-}
-pub fn cal_editor_pick_calendar() -> &'static str {
-    match locale() {
-        Locale::En => "Pick a calendar",
-        Locale::De => "Kalender auswählen",
-        Locale::Fr => "Choisissez un calendrier",
-        Locale::Pt => "Escolha um calendário",
-    }
-}
-pub fn cal_editor_pick_date() -> &'static str {
-    match locale() {
-        Locale::En => "Pick a date",
-        Locale::De => "Datum auswählen",
-        Locale::Fr => "Choisissez une date",
-        Locale::Pt => "Escolha uma data",
-    }
-}
-pub fn cal_editor_placeholder_event() -> &'static str {
-    match locale() {
-        Locale::En => "What is happening",
-        Locale::De => "Was stattfindet",
-        Locale::Fr => "Ce qui est prévu",
-        Locale::Pt => "O que vai acontecer",
-    }
-}
-pub fn cal_editor_placeholder_hold() -> &'static str {
-    match locale() {
-        Locale::En => "Busy",
-        Locale::De => "Belegt",
-        Locale::Fr => "Occupé",
-        Locale::Pt => "Ocupado",
-    }
-}
-pub fn cal_editor_placeholder_task() -> &'static str {
-    match locale() {
-        Locale::En => "What needs doing",
-        Locale::De => "Was zu tun ist",
-        Locale::Fr => "Ce qu’il faut faire",
-        Locale::Pt => "O que é preciso fazer",
-    }
-}
-pub fn cal_editor_private_line() -> &'static str {
-    match locale() {
-        Locale::En => "No busy window leaves this device.",
-        Locale::De => "Keine Belegtzeiten verlassen dieses Gerät.",
-        Locale::Fr => "Aucune plage occupée ne quitte cet appareil.",
-        Locale::Pt => "Nenhum período ocupado sai deste dispositivo.",
-    }
-}
-pub fn cal_editor_reminders() -> &'static str {
-    match locale() {
-        Locale::En => "Reminders",
-        Locale::De => "Erinnerungen",
-        Locale::Fr => "Rappels",
-        Locale::Pt => "Lembretes",
-    }
-}
-pub fn cal_editor_remove_reminder_aria() -> &'static str {
-    match locale() {
-        Locale::En => "Remove reminder",
-        Locale::De => "Erinnerung entfernen",
-        Locale::Fr => "Supprimer le rappel",
-        Locale::Pt => "Remover lembrete",
-    }
-}
-pub fn cal_editor_repeats(summary: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("summary", &summary)];
-    match locale() {
-        Locale::En => fill("Repeats · {summary}", args),
-        Locale::De => fill("Wiederholt sich · {summary}", args),
-        Locale::Fr => fill("Répétition · {summary}", args),
-        Locale::Pt => fill("Repete-se · {summary}", args),
-    }
-}
-pub fn cal_editor_save_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not save",
-        Locale::De => "Speichern nicht möglich",
-        Locale::Fr => "Enregistrement impossible",
-        Locale::Pt => "Não foi possível guardar",
-    }
-}
-pub fn cal_editor_saved() -> &'static str {
-    match locale() {
-        Locale::En => "Saved",
-        Locale::De => "Gespeichert",
-        Locale::Fr => "Enregistré",
-        Locale::Pt => "Guardado",
-    }
-}
-pub fn cal_editor_saved_invites() -> &'static str {
-    match locale() {
-        Locale::En => "Saved · invitations queued",
-        Locale::De => "Gespeichert · Einladungen in der Warteschlange",
-        Locale::Fr => "Enregistré · invitations en attente",
-        Locale::Pt => "Guardado · convites em fila",
-    }
-}
-pub fn cal_editor_sealed_members(calendar: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("calendar", &calendar)];
-    match locale() {
-        Locale::En => fill(
-            "Title, notes and guests are sealed for {calendar} members.",
-            args,
-        ),
-        Locale::De => fill(
-            "Titel, Notizen und Gäste sind für Mitglieder von {calendar} verschlüsselt.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "Le titre, les notes et les invités sont chiffrés pour les membres de {calendar}.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "O título, as notas e os convidados são cifrados para os membros de {calendar}.",
-            args,
-        ),
-    }
-}
-pub fn cal_editor_sealed_personal() -> &'static str {
-    match locale() {
-        Locale::En => "Title, notes and guests are sealed to your key.",
-        Locale::De => "Titel, Notizen und Gäste sind mit Ihrem Schlüssel verschlüsselt.",
-        Locale::Fr => "Le titre, les notes et les invités sont chiffrés avec votre clé.",
-        Locale::Pt => "O título, as notas e os convidados são cifrados com a sua chave.",
-    }
-}
-pub fn cal_editor_server_reads() -> &'static str {
-    match locale() {
-        Locale::En => "server reads: start, end",
-        Locale::De => "Server liest: Beginn, Ende",
-        Locale::Fr => "le serveur lit : début, fin",
-        Locale::Pt => "o servidor lê: início, fim",
-    }
-}
-pub fn cal_editor_starts() -> &'static str {
-    match locale() {
-        Locale::En => "Starts",
-        Locale::De => "Beginn",
-        Locale::Fr => "Début",
-        Locale::Pt => "Começa",
-    }
-}
-pub fn cal_editor_task_added() -> &'static str {
-    match locale() {
-        Locale::En => "Task added",
-        Locale::De => "Aufgabe hinzugefügt",
-        Locale::Fr => "Tâche ajoutée",
-        Locale::Pt => "Tarefa adicionada",
-    }
-}
-pub fn cal_editor_the_calendar() -> &'static str {
-    match locale() {
-        Locale::En => "the calendar",
-        Locale::De => "diesem Kalender",
-        Locale::Fr => "le calendrier",
-        Locale::Pt => "o calendário",
-    }
-}
-pub fn cal_editor_time() -> &'static str {
-    match locale() {
-        Locale::En => "Time",
-        Locale::De => "Uhrzeit",
-        Locale::Fr => "Heure",
-        Locale::Pt => "Hora",
-    }
-}
-pub fn cal_editor_time_zone_aria() -> &'static str {
-    match locale() {
-        Locale::En => "Time zone",
-        Locale::De => "Zeitzone",
-        Locale::Fr => "Fuseau horaire",
-        Locale::Pt => "Fuso horário",
-    }
-}
-pub fn cal_editor_timebox() -> &'static str {
-    match locale() {
-        Locale::En => "Timebox it on the grid",
-        Locale::De => "Zeitblock im Raster einplanen",
-        Locale::Fr => "Planifier un créneau sur la grille",
-        Locale::Pt => "Reservar tempo na grelha",
-    }
-}
-pub fn cal_editor_title() -> &'static str {
-    match locale() {
-        Locale::En => "Title",
-        Locale::De => "Titel",
-        Locale::Fr => "Titre",
-        Locale::Pt => "Título",
-    }
-}
-pub fn cal_editor_title_duplicate(kind: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("kind", &kind)];
-    match locale() {
-        Locale::En => fill("Duplicate {kind}", args),
-        Locale::De => fill("{kind} duplizieren", args),
-        Locale::Fr => fill("Dupliquer : {kind}", args),
-        Locale::Pt => fill("Duplicar: {kind}", args),
-    }
-}
-pub fn cal_editor_title_edit(kind: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("kind", &kind)];
-    match locale() {
-        Locale::En => fill("Edit {kind}", args),
-        Locale::De => fill("{kind} bearbeiten", args),
-        Locale::Fr => fill("Modifier : {kind}", args),
-        Locale::Pt => fill("Editar: {kind}", args),
-    }
-}
-pub fn cal_editor_title_new(kind: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("kind", &kind)];
-    match locale() {
-        Locale::En => fill("New {kind}", args),
-        Locale::De => fill("Neu: {kind}", args),
-        Locale::Fr => fill("Créer : {kind}", args),
-        Locale::Pt => fill("Criar: {kind}", args),
-    }
-}
-pub fn cal_editor_title_required() -> &'static str {
-    match locale() {
-        Locale::En => "Give it a title",
-        Locale::De => "Titel eingeben",
-        Locale::Fr => "Donnez un titre",
-        Locale::Pt => "Dê-lhe um título",
-    }
-}
-pub fn cal_editor_title_this_only(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill("{title} · this occurrence only", args),
-        Locale::De => fill("{title} · nur dieses Vorkommen", args),
-        Locale::Fr => fill("{title} · cette occurrence uniquement", args),
-        Locale::Pt => fill("{title} · apenas esta ocorrência", args),
-    }
-}
-pub fn cal_editor_unassigned() -> &'static str {
-    match locale() {
-        Locale::En => "Unassigned",
-        Locale::De => "Nicht zugewiesen",
-        Locale::Fr => "Non attribué",
-        Locale::Pt => "Por atribuir",
-    }
-}
-pub fn cal_editor_video() -> &'static str {
-    match locale() {
-        Locale::En => "Video link",
-        Locale::De => "Videolink",
-        Locale::Fr => "Lien de visioconférence",
-        Locale::Pt => "Ligação de vídeo",
-    }
-}
-pub fn cal_editor_visibility() -> &'static str {
-    match locale() {
-        Locale::En => "Who can see it is busy",
-        Locale::De => "Wer sehen kann, dass die Zeit belegt ist",
-        Locale::Fr => "Qui peut voir l’occupation",
-        Locale::Pt => "Quem pode ver que está ocupado",
-    }
-}
-pub fn cal_entry_no_calendar() -> &'static str {
-    match locale() {
-        Locale::En => "No calendar to add it to yet",
-        Locale::De => "Noch kein Kalender zum Hinzufügen vorhanden",
-        Locale::Fr => "Aucun calendrier disponible pour l’ajout",
-        Locale::Pt => "Ainda não há um calendário para o adicionar",
-    }
-}
-pub fn cal_entry_no_data() -> &'static str {
-    match locale() {
-        Locale::En => "This invitation carries no calendar data",
-        Locale::De => "Diese Einladung enthält keine Kalenderdaten",
-        Locale::Fr => "Cette invitation ne contient aucune donnée de calendrier",
-        Locale::Pt => "Este convite não contém dados de calendário",
-    }
-}
-pub fn cal_entry_unreadable() -> &'static str {
-    match locale() {
-        Locale::En => "Could not read the invitation",
-        Locale::De => "Einladung konnte nicht gelesen werden",
-        Locale::Fr => "Impossible de lire l’invitation",
-        Locale::Pt => "Não foi possível ler o convite",
-    }
-}
-pub fn cal_fmt_all_day(date: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("date", &date)];
-    match locale() {
-        Locale::En => fill("{date} · all day", args),
-        Locale::De => fill("{date} · ganztägig", args),
-        Locale::Fr => fill("{date} · toute la journée", args),
-        Locale::Pt => fill("{date} · todo o dia", args),
-    }
-}
-pub fn cal_fmt_hours_minutes_short(
-    hours: impl std::fmt::Display,
-    minutes: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("hours", &hours), ("minutes", &minutes)];
-    match locale() {
-        Locale::En => fill("{hours}h {minutes}m", args),
-        Locale::De => fill("{hours} Std. {minutes} Min.", args),
-        Locale::Fr => fill("{hours} h {minutes} min", args),
-        Locale::Pt => fill("{hours}h {minutes}m", args),
-    }
-}
-pub fn cal_fmt_hours_short(hours: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("hours", &hours)];
-    match locale() {
-        Locale::En => fill("{hours}h", args),
-        Locale::De => fill("{hours} Std.", args),
-        Locale::Fr => fill("{hours} h", args),
-        Locale::Pt => fill("{hours}h", args),
-    }
-}
-pub fn cal_fmt_minutes_short(minutes: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("minutes", &minutes)];
-    match locale() {
-        Locale::En => fill("{minutes}m", args),
-        Locale::De => fill("{minutes} Min.", args),
-        Locale::Fr => fill("{minutes} min", args),
-        Locale::Pt => fill("{minutes}m", args),
-    }
-}
-pub fn cal_fmt_today() -> &'static str {
-    match locale() {
-        Locale::En => "Today",
-        Locale::De => "Heute",
-        Locale::Fr => "Aujourd’hui",
-        Locale::Pt => "Hoje",
-    }
-}
-pub fn cal_fmt_tomorrow() -> &'static str {
-    match locale() {
-        Locale::En => "Tomorrow",
-        Locale::De => "Morgen",
-        Locale::Fr => "Demain",
-        Locale::Pt => "Amanhã",
-    }
-}
-pub fn cal_fmt_was(date: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("date", &date)];
-    match locale() {
-        Locale::En => fill("Was {date}", args),
-        Locale::De => fill("War am {date}", args),
-        Locale::Fr => fill("Prévu le {date}", args),
-        Locale::Pt => fill("Era {date}", args),
-    }
-}
-pub fn cal_fmt_yesterday() -> &'static str {
-    match locale() {
-        Locale::En => "Yesterday",
-        Locale::De => "Gestern",
-        Locale::Fr => "Hier",
-        Locale::Pt => "Ontem",
-    }
-}
-pub fn cal_fork_back() -> &'static str {
-    match locale() {
-        Locale::En => "Back to Thelemail",
-        Locale::De => "Zurück zu Thelemail",
-        Locale::Fr => "Retour à Thelemail",
-        Locale::Pt => "Voltar ao Thelemail",
-    }
-}
-pub fn cal_fork_failed() -> &'static str {
-    match locale() {
-        Locale::En => "This link could not be opened.",
-        Locale::De => "Dieser Link konnte nicht geöffnet werden.",
-        Locale::Fr => "Ce lien n’a pas pu être ouvert.",
-        Locale::Pt => "Não foi possível abrir esta ligação.",
-    }
-}
-pub fn cal_fork_title() -> &'static str {
-    match locale() {
-        Locale::En => "Calendar could not open",
-        Locale::De => "Kalender konnte nicht geöffnet werden",
-        Locale::Fr => "Le calendrier n’a pas pu s’ouvrir",
-        Locale::Pt => "Não foi possível abrir o calendário",
-    }
-}
-pub fn cal_group_add_aria() -> &'static str {
-    match locale() {
-        Locale::En => "Add a calendar",
-        Locale::De => "Kalender hinzufügen",
-        Locale::Fr => "Ajouter un calendrier",
-        Locale::Pt => "Adicionar um calendário",
-    }
-}
-pub fn cal_group_key_badge_title() -> &'static str {
-    match locale() {
-        Locale::En => "A member needs a new key",
-        Locale::De => "Ein Mitglied benötigt einen neuen Schlüssel",
-        Locale::Fr => "Un membre a besoin d’une nouvelle clé",
-        Locale::Pt => "Um membro precisa de uma nova chave",
-    }
-}
-pub fn cal_group_read_only_title(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("{name} (read only)", args),
-        Locale::De => fill("{name} (schreibgeschützt)", args),
-        Locale::Fr => fill("{name} (lecture seule)", args),
-        Locale::Pt => fill("{name} (só de leitura)", args),
-    }
-}
-pub fn cal_guest_member(email: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
-    match locale() {
-        Locale::En => fill("{email} · member", args),
-        Locale::De => fill("{email} · Mitglied", args),
-        Locale::Fr => fill("{email} · membre", args),
-        Locale::Pt => fill("{email} · membro", args),
-    }
-}
-pub fn cal_guest_placeholder() -> &'static str {
-    match locale() {
-        Locale::En => "Add people by name or address",
-        Locale::De => "Personen nach Name oder Adresse hinzufügen",
-        Locale::Fr => "Ajouter des personnes par nom ou adresse",
-        Locale::Pt => "Adicionar pessoas por nome ou endereço",
-    }
-}
-pub fn cal_guest_remove_aria(email: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
-    match locale() {
-        Locale::En => fill("Remove {email}", args),
-        Locale::De => fill("{email} entfernen", args),
-        Locale::Fr => fill("Retirer {email}", args),
-        Locale::Pt => fill("Remover {email}", args),
-    }
-}
-pub fn cal_history_author_other() -> &'static str {
-    match locale() {
-        Locale::En => "another member",
-        Locale::De => "ein anderes Mitglied",
-        Locale::Fr => "un autre membre",
-        Locale::Pt => "outro membro",
-    }
-}
-pub fn cal_history_author_you() -> &'static str {
-    match locale() {
-        Locale::En => "you",
-        Locale::De => "Sie",
-        Locale::Fr => "vous",
-        Locale::Pt => "eu",
-    }
-}
-pub fn cal_history_datetime(date: impl std::fmt::Display, time: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("date", &date), ("time", &time)];
-    match locale() {
-        Locale::En => fill("{date} · {time}", args),
-        Locale::De => fill("{date} · {time}", args),
-        Locale::Fr => fill("{date} · {time}", args),
-        Locale::Pt => fill("{date} · {time}", args),
-    }
-}
-pub fn cal_history_deleted() -> &'static str {
-    match locale() {
-        Locale::En => "Deleted",
-        Locale::De => "Gelöscht",
-        Locale::Fr => "Supprimé",
-        Locale::Pt => "Eliminado",
-    }
-}
-pub fn cal_history_due_date(date: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("date", &date)];
-    match locale() {
-        Locale::En => fill("Due {date}", args),
-        Locale::De => fill("Fällig am {date}", args),
-        Locale::Fr => fill("Échéance : {date}", args),
-        Locale::Pt => fill("Prazo: {date}", args),
-    }
-}
-pub fn cal_history_due_datetime(
-    date: impl std::fmt::Display,
-    time: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("date", &date), ("time", &time)];
-    match locale() {
-        Locale::En => fill("Due {date} · {time}", args),
-        Locale::De => fill("Fällig am {date} · {time}", args),
-        Locale::Fr => fill("Échéance : {date} · {time}", args),
-        Locale::Pt => fill("Prazo: {date} · {time}", args),
-    }
-}
-pub fn cal_history_empty() -> &'static str {
-    match locale() {
-        Locale::En => "No history yet",
-        Locale::De => "Noch kein Verlauf",
-        Locale::Fr => "Aucun historique pour le moment",
-        Locale::Pt => "Ainda sem histórico",
-    }
-}
-pub fn cal_history_empty_desc() -> &'static str {
-    match locale() {
-        Locale::En => "Older versions appear here once the item has been edited.",
-        Locale::De => "Ältere Versionen erscheinen hier, sobald der Eintrag bearbeitet wurde.",
-        Locale::Fr => "Les anciennes versions apparaissent ici après modification de l’élément.",
-        Locale::Pt => "As versões anteriores aparecem aqui após editar o item.",
-    }
-}
-pub fn cal_history_lead(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill(
-            "Every saved version of “{title}” stays sealed on Thelemail. Restoring one makes a new revision; nothing is overwritten.",
-            args,
-        ),
-        Locale::De => fill(
-            "Jede gespeicherte Version von „{title}“ bleibt auf Thelemail verschlüsselt. Beim Wiederherstellen entsteht eine neue Version; nichts wird überschrieben.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "Chaque version enregistrée de « {title} » reste chiffrée sur Thelemail. En restaurer une crée une nouvelle version ; rien n’est écrasé.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "Todas as versões guardadas de «{title}» permanecem cifradas no Thelemail. Restaurar uma cria uma nova revisão; nada é substituído.",
-            args,
-        ),
-    }
-}
-pub fn cal_history_load_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not load the history",
-        Locale::De => "Verlauf konnte nicht geladen werden",
-        Locale::Fr => "Impossible de charger l’historique",
-        Locale::Pt => "Não foi possível carregar o histórico",
-    }
-}
-pub fn cal_history_no_due() -> &'static str {
-    match locale() {
-        Locale::En => "No due date",
-        Locale::De => "Kein Fälligkeitsdatum",
-        Locale::Fr => "Aucune échéance",
-        Locale::Pt => "Sem prazo",
-    }
-}
-pub fn cal_history_restore() -> &'static str {
-    match locale() {
-        Locale::En => "Restore this version",
-        Locale::De => "Diese Version wiederherstellen",
-        Locale::Fr => "Restaurer cette version",
-        Locale::Pt => "Restaurar esta versão",
-    }
-}
-pub fn cal_history_restore_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not restore that revision",
-        Locale::De => "Diese Version konnte nicht wiederhergestellt werden",
-        Locale::Fr => "Impossible de restaurer cette version",
-        Locale::Pt => "Não foi possível restaurar essa revisão",
-    }
-}
-pub fn cal_history_restored(rev: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("rev", &rev)];
-    match locale() {
-        Locale::En => fill("Restored revision {rev}", args),
-        Locale::De => fill("Version {rev} wiederhergestellt", args),
-        Locale::Fr => fill("Version {rev} restaurée", args),
-        Locale::Pt => fill("Revisão {rev} restaurada", args),
-    }
-}
-pub fn cal_history_restoring() -> &'static str {
-    match locale() {
-        Locale::En => "Restoring…",
-        Locale::De => "Wird reaktiviert…",
-        Locale::Fr => "Restauration…",
-        Locale::Pt => "A reativar…",
-    }
-}
-pub fn cal_history_rev_line(
-    rev: impl std::fmt::Display,
-    when: impl std::fmt::Display,
-    author: impl std::fmt::Display,
-    summary: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[
-        ("rev", &rev),
-        ("when", &when),
-        ("author", &author),
-        ("summary", &summary),
-    ];
-    match locale() {
-        Locale::En => fill("Revision {rev} · {when} · {author} · {summary}", args),
-        Locale::De => fill("Version {rev} · {when} · {author} · {summary}", args),
-        Locale::Fr => fill("Version {rev} · {when} · {author} · {summary}", args),
-        Locale::Pt => fill("Revisão {rev} · {when} · {author} · {summary}", args),
-    }
-}
-pub fn cal_history_sealed() -> &'static str {
-    match locale() {
-        Locale::En => "(sealed)",
-        Locale::De => "(verschlüsselt)",
-        Locale::Fr => "(chiffré)",
-        Locale::Pt => "(cifrado)",
-    }
-}
-pub fn cal_history_state_current() -> &'static str {
-    match locale() {
-        Locale::En => "current",
-        Locale::De => "aktuell",
-        Locale::Fr => "actuelle",
-        Locale::Pt => "atual",
-    }
-}
-pub fn cal_history_state_deleted() -> &'static str {
-    match locale() {
-        Locale::En => "deleted",
-        Locale::De => "gelöscht",
-        Locale::Fr => "supprimée",
-        Locale::Pt => "eliminado",
-    }
-}
-pub fn cal_history_title() -> &'static str {
-    match locale() {
-        Locale::En => "History",
-        Locale::De => "Verlauf",
-        Locale::Fr => "Historique",
-        Locale::Pt => "Histórico",
-    }
-}
-pub fn cal_history_unreadable() -> &'static str {
-    match locale() {
-        Locale::En => "Cannot open this revision on this device",
-        Locale::De => "Diese Version kann auf diesem Gerät nicht geöffnet werden",
-        Locale::Fr => "Impossible d’ouvrir cette version sur cet appareil",
-        Locale::Pt => "Não é possível abrir esta revisão neste dispositivo",
-    }
-}
-pub fn cal_history_unscheduled() -> &'static str {
-    match locale() {
-        Locale::En => "Unscheduled",
-        Locale::De => "Nicht geplant",
-        Locale::Fr => "Non planifié",
-        Locale::Pt => "Por agendar",
-    }
-}
-pub fn cal_kind_event() -> &'static str {
-    match locale() {
-        Locale::En => "Event",
-        Locale::De => "Termin",
-        Locale::Fr => "Événement",
-        Locale::Pt => "Evento",
-    }
-}
-pub fn cal_kind_event_lower() -> &'static str {
-    match locale() {
-        Locale::En => "event",
-        Locale::De => "Termin",
-        Locale::Fr => "événement",
-        Locale::Pt => "evento",
-    }
-}
-pub fn cal_kind_hold() -> &'static str {
-    match locale() {
-        Locale::En => "Hold",
-        Locale::De => "Zeitblock",
-        Locale::Fr => "Créneau réservé",
-        Locale::Pt => "Reserva",
-    }
-}
-pub fn cal_kind_hold_lower() -> &'static str {
-    match locale() {
-        Locale::En => "hold",
-        Locale::De => "Zeitblock",
-        Locale::Fr => "créneau réservé",
-        Locale::Pt => "reserva",
-    }
-}
-pub fn cal_kind_task() -> &'static str {
-    match locale() {
-        Locale::En => "Task",
-        Locale::De => "Aufgabe",
-        Locale::Fr => "Tâche",
-        Locale::Pt => "Tarefa",
-    }
-}
-pub fn cal_kind_task_lower() -> &'static str {
-    match locale() {
-        Locale::En => "task",
-        Locale::De => "Aufgabe",
-        Locale::Fr => "tâche",
-        Locale::Pt => "tarefa",
-    }
-}
-pub fn cal_layout_close_menu() -> &'static str {
-    match locale() {
-        Locale::En => "Close menu",
-        Locale::De => "Menü schließen",
-        Locale::Fr => "Fermer le menu",
-        Locale::Pt => "Fechar menu",
-    }
-}
-pub fn cal_legend_default_busy() -> &'static str {
-    match locale() {
-        Locale::En => "New items default to Busy-only",
-        Locale::De => "Neue Einträge zeigen standardmäßig nur „Belegt“",
-        Locale::Fr => "Les nouveaux éléments affichent uniquement l’occupation par défaut",
-        Locale::Pt => "Os novos itens mostram Apenas ocupado por predefinição",
-    }
-}
-pub fn cal_legend_default_private() -> &'static str {
-    match locale() {
-        Locale::En => "New items default to Private",
-        Locale::De => "Neue Einträge sind standardmäßig privat",
-        Locale::Fr => "Les nouveaux éléments sont privés par défaut",
-        Locale::Pt => "Os novos itens são Privados por predefinição",
-    }
-}
-pub fn cal_legend_default_shared() -> &'static str {
-    match locale() {
-        Locale::En => "New items default to Shared",
-        Locale::De => "Neue Einträge sind standardmäßig geteilt",
-        Locale::Fr => "Les nouveaux éléments sont partagés par défaut",
-        Locale::Pt => "Os novos itens são Partilhados por predefinição",
-    }
-}
-pub fn cal_legend_event() -> &'static str {
-    match locale() {
-        Locale::En => "Event",
-        Locale::De => "Termin",
-        Locale::Fr => "Événement",
-        Locale::Pt => "Evento",
-    }
-}
-pub fn cal_legend_event_note() -> &'static str {
-    match locale() {
-        Locale::En => "fixed commitment",
-        Locale::De => "feste Verpflichtung",
-        Locale::Fr => "engagement fixe",
-        Locale::Pt => "compromisso fixo",
-    }
-}
-pub fn cal_legend_hide_early() -> &'static str {
-    match locale() {
-        Locale::En => "Hide the early hours",
-        Locale::De => "Frühe Stunden ausblenden",
-        Locale::Fr => "Masquer les premières heures",
-        Locale::Pt => "Ocultar as primeiras horas",
-    }
-}
-pub fn cal_legend_hold() -> &'static str {
-    match locale() {
-        Locale::En => "Hold",
-        Locale::De => "Zeitblock",
-        Locale::Fr => "Créneau réservé",
-        Locale::Pt => "Reserva",
-    }
-}
-pub fn cal_legend_hold_note() -> &'static str {
-    match locale() {
-        Locale::En => "busy, no details",
-        Locale::De => "belegt, ohne Details",
-        Locale::Fr => "occupé, sans détails",
-        Locale::Pt => "ocupado, sem detalhes",
-    }
-}
-pub fn cal_legend_show_midnight() -> &'static str {
-    match locale() {
-        Locale::En => "Show from midnight",
-        Locale::De => "Ab Mitternacht anzeigen",
-        Locale::Fr => "Afficher à partir de minuit",
-        Locale::Pt => "Mostrar a partir da meia-noite",
-    }
-}
-pub fn cal_legend_task() -> &'static str {
-    match locale() {
-        Locale::En => "Task",
-        Locale::De => "Aufgabe",
-        Locale::Fr => "Tâche",
-        Locale::Pt => "Tarefa",
-    }
-}
-pub fn cal_legend_task_note() -> &'static str {
-    match locale() {
-        Locale::En => "deadline · owner · estimate",
-        Locale::De => "Frist · Verantwortliche · Aufwand",
-        Locale::Fr => "échéance · responsable · estimation",
-        Locale::Pt => "prazo · responsável · estimativa",
-    }
-}
-pub fn cal_mailc_add_n(count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => fill("Add {count} to the calendar", args),
-        Locale::De => fill("{count} zum Kalender hinzufügen", args),
-        Locale::Fr => fill("Ajouter {count} éléments au calendrier", args),
-        Locale::Pt => fill("Adicionar {count} ao calendário", args),
-    }
-}
-pub fn cal_mailc_edit_each() -> &'static str {
-    match locale() {
-        Locale::En => "Edit each first",
-        Locale::De => "Zuerst einzeln bearbeiten",
-        Locale::Fr => "Modifier chaque élément d’abord",
-        Locale::Pt => "Editar cada um primeiro",
-    }
-}
-pub fn cal_mailc_encrypted() -> &'static str {
-    match locale() {
-        Locale::En => "Encrypted for the four members of meudon.fr.",
-        Locale::De => "Für die vier Mitglieder von meudon.fr verschlüsselt.",
-        Locale::Fr => "Chiffré pour les quatre membres de meudon.fr.",
-        Locale::Pt => "Cifrado para os quatro membros de meudon.fr.",
-    }
-}
-pub fn cal_mailc_how_mono() -> &'static str {
-    match locale() {
-        Locale::En => "no cloud call · no model · nothing logged",
-        Locale::De => "kein Cloud-Aufruf · kein Modell · keine Protokollierung",
-        Locale::Fr => "aucun appel au cloud · aucun modèle · aucune journalisation",
-        Locale::Pt => "sem chamadas à nuvem · sem modelos · sem registos",
-    }
-}
-pub fn cal_mailc_how_parsed() -> &'static str {
-    match locale() {
-        Locale::En => "Deterministic date, deadline and amount parsing ran locally.",
-        Locale::De => "Datum, Frist und Betrag wurden anhand fester Regeln lokal erkannt.",
-        Locale::Fr => {
-            "Les dates, échéances et montants ont été analysés localement de manière déterministe."
-        }
-        Locale::Pt => {
-            "A análise determinística de datas, prazos e valores foi executada localmente."
-        }
-    }
-}
-pub fn cal_mailc_how_read() -> &'static str {
-    match locale() {
-        Locale::En => "How this was read",
-        Locale::De => "So wurde dies interpretiert",
-        Locale::Fr => "Méthode d’analyse",
-        Locale::Pt => "Como foi interpretado",
-    }
-}
-pub fn cal_mailc_if_confirm() -> &'static str {
-    match locale() {
-        Locale::En => "If you confirm",
-        Locale::De => "Wenn Sie bestätigen",
-        Locale::Fr => "Si vous confirmez",
-        Locale::Pt => "Se confirmar",
-    }
-}
-pub fn cal_mailc_kind_calendar(
-    kind: impl std::fmt::Display,
-    calendar: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("kind", &kind), ("calendar", &calendar)];
-    match locale() {
-        Locale::En => fill("{kind} · {calendar}", args),
-        Locale::De => fill("{kind} · {calendar}", args),
-        Locale::Fr => fill("{kind} · {calendar}", args),
-        Locale::Pt => fill("{kind} · {calendar}", args),
-    }
-}
-pub fn cal_mailc_no_invitation() -> &'static str {
-    match locale() {
-        Locale::En => "No invitation is sent. The school is not told anything.",
-        Locale::De => "Es wird keine Einladung gesendet. Die Schule erfährt nichts.",
-        Locale::Fr => "Aucune invitation n’est envoyée. L’école n’est informée de rien.",
-        Locale::Pt => "Não é enviado nenhum convite. A escola não é informada de nada.",
-    }
-}
-pub fn cal_mailc_not_now() -> &'static str {
-    match locale() {
-        Locale::En => "Not now",
-        Locale::De => "Nicht jetzt",
-        Locale::Fr => "Pas maintenant",
-        Locale::Pt => "Agora não",
-    }
-}
-pub fn cal_mailc_nothing_changed() -> &'static str {
-    match locale() {
-        Locale::En => "Nothing has changed yet.",
-        Locale::De => "Es wurde noch nichts geändert.",
-        Locale::Fr => "Rien n’a encore changé.",
-        Locale::Pt => "Ainda nada mudou.",
-    }
-}
-pub fn cal_mailc_nothing_selected() -> &'static str {
-    match locale() {
-        Locale::En => "Nothing selected",
-        Locale::De => "Nichts ausgewählt",
-        Locale::Fr => "Aucune sélection",
-        Locale::Pt => "Nada selecionado",
-    }
-}
-pub fn cal_mailc_nothing_written() -> &'static str {
-    match locale() {
-        Locale::En => "Nothing is written to a calendar until you confirm below.",
-        Locale::De => "Nichts wird in einen Kalender eingetragen, bevor Sie unten bestätigen.",
-        Locale::Fr => "Rien n’est ajouté au calendrier avant votre confirmation ci-dessous.",
-        Locale::Pt => "Nada é escrito num calendário até confirmar abaixo.",
-    }
-}
-pub fn cal_mailc_owner_required() -> &'static str {
-    match locale() {
-        Locale::En => "A task on a shared address needs one named owner.",
-        Locale::De => {
-            "Eine Aufgabe auf einer gemeinsamen Adresse benötigt eine benannte verantwortliche Person."
-        }
-        Locale::Fr => "Une tâche sur une adresse partagée doit avoir un responsable désigné.",
-        Locale::Pt => "Uma tarefa num endereço partilhado precisa de um responsável identificado.",
-    }
-}
-pub fn cal_mailc_parsed_here() -> &'static str {
-    match locale() {
-        Locale::En => "Parsed on this device",
-        Locale::De => "Auf diesem Gerät ausgewertet",
-        Locale::Fr => "Analysé sur cet appareil",
-        Locale::Pt => "Analisado neste dispositivo",
-    }
-}
-pub fn cal_mailc_proposed(count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => fill("Proposed · {count} selected", args),
-        Locale::De => fill("Vorgeschlagen · {count} ausgewählt", args),
-        Locale::Fr => fill("Propositions · {count} sélectionnées", args),
-        Locale::Pt => fill("Propostos · {count} selecionados", args),
-    }
-}
-pub fn cal_mailc_reversible() -> &'static str {
-    match locale() {
-        Locale::En => "Reversible in one step for 30 days, with the original message attached.",
-        Locale::De => {
-            "30 Tage lang mit einem Schritt rückgängig zu machen, mit angehängter Originalnachricht."
-        }
-        Locale::Fr => {
-            "Annulable en une seule étape pendant 30 jours, avec le message d’origine joint."
-        }
-        Locale::Pt => "Reversível num passo durante 30 dias, com a mensagem original anexada.",
-    }
-}
-pub fn cal_mailc_source() -> &'static str {
-    match locale() {
-        Locale::En => "Source message",
-        Locale::De => "Ursprüngliche Nachricht",
-        Locale::Fr => "Message d’origine",
-        Locale::Pt => "Mensagem de origem",
-    }
-}
-pub fn cal_mailc_title() -> &'static str {
-    match locale() {
-        Locale::En => "Commitments found in this message",
-        Locale::De => "In dieser Nachricht gefundene Verpflichtungen",
-        Locale::Fr => "Engagements repérés dans ce message",
-        Locale::Pt => "Compromissos encontrados nesta mensagem",
-    }
-}
-pub fn cal_mailc_why(why: impl std::fmt::Display) -> Rich {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("why", &why)];
-    match locale() {
-        Locale::En => Rich::template("<b>Why:</b> {why}", args),
-        Locale::De => Rich::template("<b>Warum:</b> {why}", args),
-        Locale::Fr => Rich::template("<b>Pourquoi :</b> {why}", args),
-        Locale::Pt => Rich::template("<b>Motivo:</b> {why}", args),
-    }
-}
-pub fn cal_menu_delete() -> &'static str {
-    match locale() {
-        Locale::En => "Delete calendar",
-        Locale::De => "Kalender löschen",
-        Locale::Fr => "Supprimer le calendrier",
-        Locale::Pt => "Eliminar calendário",
-    }
-}
-pub fn cal_menu_hide() -> &'static str {
-    match locale() {
-        Locale::En => "Hide from views",
-        Locale::De => "In Ansichten ausblenden",
-        Locale::Fr => "Masquer dans les vues",
-        Locale::Pt => "Ocultar nas vistas",
-    }
-}
-pub fn cal_menu_members() -> &'static str {
-    match locale() {
-        Locale::En => "Members and key",
-        Locale::De => "Mitglieder und Schlüssel",
-        Locale::Fr => "Membres et clé",
-        Locale::Pt => "Membros e chave",
-    }
-}
-pub fn cal_menu_options_aria(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("{name} options", args),
-        Locale::De => fill("Optionen für {name}", args),
-        Locale::Fr => fill("Options de {name}", args),
-        Locale::Pt => fill("Opções de {name}", args),
-    }
-}
-pub fn cal_menu_rename() -> &'static str {
-    match locale() {
-        Locale::En => "Rename or recolour",
-        Locale::De => "Umbenennen oder Farbe ändern",
-        Locale::Fr => "Renommer ou changer la couleur",
-        Locale::Pt => "Mudar nome ou cor",
-    }
-}
-pub fn cal_mini_next_month() -> &'static str {
-    match locale() {
-        Locale::En => "Next month",
-        Locale::De => "Nächster Monat",
-        Locale::Fr => "Mois suivant",
-        Locale::Pt => "Mês seguinte",
-    }
-}
-pub fn cal_mini_prev_month() -> &'static str {
-    match locale() {
-        Locale::En => "Previous month",
-        Locale::De => "Vorheriger Monat",
-        Locale::Fr => "Mois précédent",
-        Locale::Pt => "Mês anterior",
-    }
-}
-pub fn cal_mirrors_busy_leave() -> &'static str {
-    match locale() {
-        Locale::En => "busy windows leave Thelemail",
-        Locale::De => "belegte Zeitfenster verlassen Thelemail",
-        Locale::Fr => "les plages occupées quittent Thelemail",
-        Locale::Pt => "os períodos ocupados saem do Thelemail",
-    }
-}
-pub fn cal_mirrors_busy_no_titles() -> &'static str {
-    match locale() {
-        Locale::En => "busy windows · no titles",
-        Locale::De => "belegte Zeitfenster · keine Titel",
-        Locale::Fr => "plages occupées · sans titres",
-        Locale::Pt => "períodos ocupados · sem títulos",
-    }
-}
-pub fn cal_mirrors_encrypted_members() -> &'static str {
-    match locale() {
-        Locale::En => "encrypted for members",
-        Locale::De => "für Mitglieder verschlüsselt",
-        Locale::Fr => "chiffré pour les membres",
-        Locale::Pt => "cifrado para os membros",
-    }
-}
-pub fn cal_mirrors_from() -> &'static str {
-    match locale() {
-        Locale::En => "From",
-        Locale::De => "Von",
-        Locale::Fr => "De",
-        Locale::Pt => "Origem",
-    }
-}
-pub fn cal_mirrors_full_details() -> &'static str {
-    match locale() {
-        Locale::En => "full details · both are yours",
-        Locale::De => "alle Details · beide gehören Ihnen",
-        Locale::Fr => "tous les détails · les deux vous appartiennent",
-        Locale::Pt => "todos os detalhes · ambos são seus",
-    }
-}
-pub fn cal_mirrors_readable_google() -> &'static str {
-    match locale() {
-        Locale::En => "this external calendar is readable by Google",
-        Locale::De => "Dieser externe Kalender ist für Google lesbar",
-        Locale::Fr => "ce calendrier externe est lisible par Google",
-        Locale::Pt => "este calendário externo é legível pela Google",
-    }
-}
-pub fn cal_mirrors_reads() -> &'static str {
-    match locale() {
-        Locale::En => "What the other side reads",
-        Locale::De => "Was die andere Seite lesen kann",
-        Locale::Fr => "Ce que l’autre côté peut lire",
-        Locale::Pt => "O que o outro lado lê",
-    }
-}
-pub fn cal_mirrors_to() -> &'static str {
-    match locale() {
-        Locale::En => "To",
-        Locale::De => "Nach",
-        Locale::Fr => "Vers",
-        Locale::Pt => "Destino",
-    }
-}
-pub fn cal_mirrors_toggle_aria(from: impl std::fmt::Display, to: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("from", &from), ("to", &to)];
-    match locale() {
-        Locale::En => fill("Mirror {from} to {to}", args),
-        Locale::De => fill("{from} nach {to} spiegeln", args),
-        Locale::Fr => fill("Répliquer {from} vers {to}", args),
-        Locale::Pt => fill("Espelhar {from} em {to}", args),
-    }
-}
-pub fn cal_month_more(count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => fill("+{count} more", args),
-        Locale::De => fill("+{count} weitere", args),
-        Locale::Fr => fill("+{count} de plus", args),
-        Locale::Pt => fill("+{count} mais", args),
-    }
-}
-pub fn cal_month_open_week_aria(date: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("date", &date)];
-    match locale() {
-        Locale::En => fill("Open {date} in the week view", args),
-        Locale::De => fill("{date} in der Wochenansicht öffnen", args),
-        Locale::Fr => fill("Ouvrir le {date} dans la vue hebdomadaire", args),
-        Locale::Pt => fill("Abrir {date} na vista semanal", args),
-    }
-}
-pub fn cal_nav_agenda() -> &'static str {
-    match locale() {
-        Locale::En => "Family & team agenda",
-        Locale::De => "Familien- und Teamagenda",
-        Locale::Fr => "Agenda familial et d’équipe",
-        Locale::Pt => "Agenda da família e da equipa",
-    }
-}
-pub fn cal_nav_availability() -> &'static str {
-    match locale() {
-        Locale::En => "Availability",
-        Locale::De => "Verfügbarkeit",
-        Locale::Fr => "Disponibilités",
-        Locale::Pt => "Disponibilidade",
-    }
-}
-pub fn cal_nav_booking() -> &'static str {
-    match locale() {
-        Locale::En => "Booking pages",
-        Locale::De => "Buchungsseiten",
-        Locale::Fr => "Pages de réservation",
-        Locale::Pt => "Páginas de marcação",
-    }
-}
-pub fn cal_offer_answers() -> &'static str {
-    match locale() {
-        Locale::En => "Once answers come back",
-        Locale::De => "Sobald Antworten eingehen",
-        Locale::Fr => "À réception des réponses",
-        Locale::Pt => "Quando chegarem as respostas",
-    }
-}
-pub fn cal_offer_candidates() -> &'static str {
-    match locale() {
-        Locale::En => "Candidate times",
-        Locale::De => "Mögliche Zeiten",
-        Locale::Fr => "Créneaux proposés",
-        Locale::Pt => "Horários propostos",
-    }
-}
-pub fn cal_offer_disclosure_account() -> &'static str {
-    match locale() {
-        Locale::En => "No Thelemail account required to answer. One click, no login.",
-        Locale::De => "Für die Antwort ist kein Thelemail-Konto nötig. Ein Klick, keine Anmeldung.",
-        Locale::Fr => "Aucun compte Thelemail requis pour répondre. Un clic, sans connexion.",
-        Locale::Pt => {
-            "Não precisa de conta Thelemail para responder. Um clique, sem início de sessão."
-        }
-    }
-}
-pub fn cal_offer_disclosure_events() -> &'static str {
-    match locale() {
-        Locale::En => "Not your other events, their titles, guests, or how full the day is.",
-        Locale::De => {
-            "Nicht Ihre übrigen Termine, deren Titel, Gäste oder die Auslastung des Tages."
-        }
-        Locale::Fr => {
-            "Ni vos autres événements, ni leurs titres, leurs invités ou le niveau d’occupation de la journée."
-        }
-        Locale::Pt => {
-            "Sem revelar os outros eventos, os seus títulos, convidados ou quão preenchido está o dia."
-        }
-    }
-}
-pub fn cal_offer_disclosure_from(email: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
-    match locale() {
-        Locale::En => fill("from: {email} (alias-aware organiser)", args),
-        Locale::De => fill("von: {email} (Organisator berücksichtigt Aliasse)", args),
-        Locale::Fr => fill("de : {email} (organisateur tenant compte des alias)", args),
-        Locale::Pt => fill("de: {email} (organizador com suporte de aliases)", args),
-    }
-}
-pub fn cal_offer_disclosure_heading() -> &'static str {
-    match locale() {
-        Locale::En => "Disclosure boundary",
-        Locale::De => "Grenzen der Datenweitergabe",
-        Locale::Fr => "Limites du partage",
-        Locale::Pt => "Limite de divulgação",
-    }
-}
-pub fn cal_offer_drop_aria(when: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("when", &when)];
-    match locale() {
-        Locale::En => fill("Drop {when}", args),
-        Locale::De => fill("{when} entfernen", args),
-        Locale::Fr => fill("Retirer {when}", args),
-        Locale::Pt => fill("Remover {when}", args),
-    }
-}
-pub fn cal_offer_external() -> &'static str {
-    match locale() {
-        Locale::En => "external",
-        Locale::De => "extern",
-        Locale::Fr => "externe",
-        Locale::Pt => "externo",
-    }
-}
-pub fn cal_offer_hold_all() -> &'static str {
-    match locale() {
-        Locale::En => "Hold all three for me",
-        Locale::De => "Alle drei Zeiten für mich blockieren",
-        Locale::Fr => "Réserver les trois pour moi",
-        Locale::Pt => "Reservar os três horários para mim",
-    }
-}
-pub fn cal_offer_insert() -> &'static str {
-    match locale() {
-        Locale::En => "Insert into reply",
-        Locale::De => "In Antwort einfügen",
-        Locale::Fr => "Insérer dans la réponse",
-        Locale::Pt => "Inserir na resposta",
-    }
-}
-pub fn cal_offer_invitee() -> &'static str {
-    match locale() {
-        Locale::En => "Invitee",
-        Locale::De => "Eingeladene Person",
-        Locale::Fr => "Invité",
-        Locale::Pt => "Pessoa convidada",
-    }
-}
-pub fn cal_offer_leaves() -> &'static str {
-    match locale() {
-        Locale::En => "Leaves Thelemail",
-        Locale::De => "Verlässt Thelemail",
-        Locale::Fr => "Quitte Thelemail",
-        Locale::Pt => "Sai do Thelemail",
-    }
-}
-pub fn cal_offer_receives(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("What {name} receives", args),
-        Locale::De => fill("Was {name} erhält", args),
-        Locale::Fr => fill("Ce que {name} reçoit", args),
-        Locale::Pt => fill("O que {name} recebe", args),
-    }
-}
-pub fn cal_offer_suggest_more() -> &'static str {
-    match locale() {
-        Locale::En => "Suggest another from free time",
-        Locale::De => "Weitere freie Zeit vorschlagen",
-        Locale::Fr => "Proposer un autre créneau libre",
-        Locale::Pt => "Sugerir outro horário livre",
-    }
-}
-pub fn cal_offer_title(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("Offer times in reply to {name}", args),
-        Locale::De => fill("Zeiten anbieten als Antwort an {name}", args),
-        Locale::Fr => fill("Proposer des créneaux en réponse à {name}", args),
-        Locale::Pt => fill("Propor horários em resposta a {name}", args),
-    }
-}
-pub fn cal_offer_why_holds() -> &'static str {
-    match locale() {
-        Locale::En => "Holds and family events were treated as busy but never read for content.",
-        Locale::De => {
-            "Zeitblöcke und Familientermine wurden als belegt behandelt, ihre Inhalte jedoch nie gelesen."
-        }
-        Locale::Fr => {
-            "Les créneaux réservés et événements familiaux ont été considérés comme occupés, sans jamais lire leur contenu."
-        }
-        Locale::Pt => {
-            "As reservas e os eventos familiares foram tratados como ocupados, mas o conteúdo nunca foi lido."
-        }
-    }
-}
-pub fn cal_offer_why_hours() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Inside your working hours on Thélème Co, after a 15-minute turnaround buffer."
-        }
-        Locale::De => {
-            "Innerhalb Ihrer Arbeitszeiten bei Thélème Co, nach einem Übergangspuffer von 15 Minuten."
-        }
-        Locale::Fr => {
-            "Pendant vos horaires de travail sur Thélème Co, après une marge de transition de 15 minutes."
-        }
-        Locale::Pt => {
-            "Dentro do seu horário de trabalho na Thélème Co, após uma margem de transição de 15 minutos."
-        }
-    }
-}
-pub fn cal_offer_why_tight() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Friday 13:30 sits 90 minutes after the DNS migration window. Kept, flagged tight."
-        }
-        Locale::De => {
-            "Freitag 13:30 liegt 90 Minuten nach dem DNS-Migrationsfenster. Beibehalten, als knapp markiert."
-        }
-        Locale::Fr => {
-            "Vendredi à 13 h 30 se situe 90 minutes après le créneau de migration DNS. Conservé, mais signalé comme serré."
-        }
-        Locale::Pt => {
-            "Sexta-feira às 13:30 fica 90 minutos após a janela de migração de DNS. Mantido, assinalado como apertado."
-        }
-    }
-}
-pub fn cal_op_ack_cleared() -> &'static str {
-    match locale() {
-        Locale::En => "Cleared acknowledgement",
-        Locale::De => "Bestätigung aufgehoben",
-        Locale::Fr => "Confirmation retirée",
-        Locale::Pt => "Confirmação removida",
-    }
-}
-pub fn cal_op_ack_marked() -> &'static str {
-    match locale() {
-        Locale::En => "Marked as seen",
-        Locale::De => "Als gesehen markiert",
-        Locale::Fr => "Marqué comme vu",
-        Locale::Pt => "Marcado como visto",
-    }
-}
-pub fn cal_op_added_from_mail(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill("Added “{title}” from mail", args),
-        Locale::De => fill("„{title}“ aus E-Mail hinzugefügt", args),
-        Locale::Fr => fill("« {title} » ajouté depuis un e-mail", args),
-        Locale::Pt => fill("«{title}» adicionado a partir do email", args),
-    }
-}
-pub fn cal_op_cancellation(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill("Cancellation · {title}", args),
-        Locale::De => fill("Absage · {title}", args),
-        Locale::Fr => fill("Annulation · {title}", args),
-        Locale::Pt => fill("Cancelamento · {title}", args),
-    }
-}
-pub fn cal_op_completed(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill("Completed “{title}”", args),
-        Locale::De => fill("„{title}“ abgeschlossen", args),
-        Locale::Fr => fill("« {title} » terminé", args),
-        Locale::Pt => fill("«{title}» concluído", args),
-    }
-}
-pub fn cal_op_created(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill("Created “{title}”", args),
-        Locale::De => fill("„{title}“ erstellt", args),
-        Locale::Fr => fill("« {title} » créé", args),
-        Locale::Pt => fill("«{title}» criado", args),
-    }
-}
-pub fn cal_op_created_hold() -> &'static str {
-    match locale() {
-        Locale::En => "Created a private hold",
-        Locale::De => "Privaten Zeitblock erstellt",
-        Locale::Fr => "Créneau réservé privé créé",
-        Locale::Pt => "Reserva privada criada",
-    }
-}
-pub fn cal_op_deleted(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill("Deleted “{title}”", args),
-        Locale::De => fill("„{title}“ gelöscht", args),
-        Locale::Fr => fill("« {title} » supprimé", args),
-        Locale::Pt => fill("«{title}» eliminado", args),
-    }
-}
-pub fn cal_op_deleted_calendar(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("Deleted “{name}”", args),
-        Locale::De => fill("„{name}“ gelöscht", args),
-        Locale::Fr => fill("« {name} » supprimé", args),
-        Locale::Pt => fill("«{name}» eliminado", args),
-    }
-}
-pub fn cal_op_deleted_hold() -> &'static str {
-    match locale() {
-        Locale::En => "Deleted a private hold",
-        Locale::De => "Privaten Zeitblock gelöscht",
-        Locale::Fr => "Créneau réservé privé supprimé",
-        Locale::Pt => "Reserva privada eliminada",
-    }
-}
-pub fn cal_op_edited(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill("Edited “{title}”", args),
-        Locale::De => fill("„{title}“ bearbeitet", args),
-        Locale::Fr => fill("« {title} » modifié", args),
-        Locale::Pt => fill("«{title}» editado", args),
-    }
-}
-pub fn cal_op_edited_hold() -> &'static str {
-    match locale() {
-        Locale::En => "Edited a private hold",
-        Locale::De => "Privaten Zeitblock bearbeitet",
-        Locale::Fr => "Créneau réservé privé modifié",
-        Locale::Pt => "Reserva privada editada",
-    }
-}
-pub fn cal_op_invitation(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill("Invitation · {title}", args),
-        Locale::De => fill("Einladung · {title}", args),
-        Locale::Fr => fill("Invitation · {title}", args),
-        Locale::Pt => fill("Convite · {title}", args),
-    }
-}
-pub fn cal_op_invitation_updated(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill("Updated invitation · {title}", args),
-        Locale::De => fill("Aktualisierte Einladung · {title}", args),
-        Locale::Fr => fill("Invitation mise à jour · {title}", args),
-        Locale::Pt => fill("Convite atualizado · {title}", args),
-    }
-}
-pub fn cal_op_member_replied(
-    partstat: impl std::fmt::Display,
-    name: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("partstat", &partstat), ("name", &name)];
-    match locale() {
-        Locale::En => match partstat.to_string().as_str() {
-            "accepted" => fill("{name} replied accepted", args),
-            "declined" => fill("{name} replied declined", args),
-            "needs-action" => fill("{name} replied needs-action", args),
-            "tentative" => fill("{name} replied tentative", args),
-            _ => fill("{name} replied {partstat}", args),
-        },
-        Locale::De => match partstat.to_string().as_str() {
-            "accepted" => fill("{name} hat zugesagt", args),
-            "declined" => fill("{name} hat abgesagt", args),
-            "needs-action" => fill("{name} hat mit „Aktion erforderlich“ geantwortet", args),
-            "tentative" => fill("{name} hat vorläufig zugesagt", args),
-            _ => fill("{name} hat mit {partstat} geantwortet", args),
-        },
-        Locale::Fr => match partstat.to_string().as_str() {
-            "accepted" => fill("{name} a accepté", args),
-            "declined" => fill("{name} a décliné", args),
-            "needs-action" => fill("{name} a indiqué qu’une action est requise", args),
-            "tentative" => fill("{name} a répondu peut-être", args),
-            _ => fill("{name} a répondu {partstat}", args),
-        },
-        Locale::Pt => match partstat.to_string().as_str() {
-            "accepted" => fill("{name} aceitou", args),
-            "declined" => fill("{name} recusou", args),
-            "needs-action" => fill("{name} respondeu que requer ação", args),
-            "tentative" => fill("{name} respondeu talvez", args),
-            _ => fill("{name} respondeu {partstat}", args),
-        },
-    }
-}
-pub fn cal_op_organiser_cancelled_occurrence(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill("Organiser cancelled one occurrence of “{title}”", args),
-        Locale::De => fill("Organisator hat ein Vorkommen von „{title}“ abgesagt", args),
-        Locale::Fr => fill(
-            "L’organisateur a annulé une occurrence de « {title} »",
-            args,
-        ),
-        Locale::Pt => fill("O organizador cancelou uma ocorrência de «{title}»", args),
-    }
-}
-pub fn cal_op_organiser_updated(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill("Organiser updated “{title}”", args),
-        Locale::De => fill("Organisator hat „{title}“ aktualisiert", args),
-        Locale::Fr => fill("L’organisateur a mis à jour « {title} »", args),
-        Locale::Pt => fill("O organizador atualizou «{title}»", args),
-    }
-}
-pub fn cal_op_renamed_calendar(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("Renamed “{name}”", args),
-        Locale::De => fill("„{name}“ umbenannt", args),
-        Locale::Fr => fill("« {name} » renommé", args),
-        Locale::Pt => fill("«{name}» renomeado", args),
-    }
-}
-pub fn cal_op_reopened(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill("Reopened “{title}”", args),
-        Locale::De => fill("„{title}“ wieder geöffnet", args),
-        Locale::Fr => fill("« {title} » rouvert", args),
-        Locale::Pt => fill("«{title}» reaberto", args),
     }
 }
 pub fn cal_op_replied(partstat: impl std::fmt::Display) -> String {
@@ -8607,1112 +3895,12 @@ pub fn cal_op_replied(partstat: impl std::fmt::Display) -> String {
         },
     }
 }
-pub fn cal_op_replied_to(
-    partstat: impl std::fmt::Display,
-    title: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("partstat", &partstat), ("title", &title)];
-    match locale() {
-        Locale::En => match partstat.to_string().as_str() {
-            "accepted" => fill("Replied accepted to “{title}”", args),
-            "declined" => fill("Replied declined to “{title}”", args),
-            "needs-action" => fill("Replied needs-action to “{title}”", args),
-            "tentative" => fill("Replied tentative to “{title}”", args),
-            _ => fill("Replied {partstat} to “{title}”", args),
-        },
-        Locale::De => match partstat.to_string().as_str() {
-            "accepted" => fill("„{title}“ zugesagt", args),
-            "declined" => fill("„{title}“ abgesagt", args),
-            "needs-action" => fill("Auf „{title}“ mit „Aktion erforderlich“ geantwortet", args),
-            "tentative" => fill("„{title}“ vorläufig zugesagt", args),
-            _ => fill("Auf „{title}“ mit {partstat} geantwortet", args),
-        },
-        Locale::Fr => match partstat.to_string().as_str() {
-            "accepted" => fill("Participation acceptée à « {title} »", args),
-            "declined" => fill("Participation déclinée à « {title} »", args),
-            "needs-action" => fill("Réponse en attente d’action pour « {title} »", args),
-            "tentative" => fill("Participation provisoire à « {title} »", args),
-            _ => fill("Réponse {partstat} à « {title} »", args),
-        },
-        Locale::Pt => match partstat.to_string().as_str() {
-            "accepted" => fill("Aceitou «{title}»", args),
-            "declined" => fill("Recusou «{title}»", args),
-            "needs-action" => fill("Respondeu que requer ação a «{title}»", args),
-            "tentative" => fill("Respondeu talvez a «{title}»", args),
-            _ => fill("Respondeu {partstat} a «{title}»", args),
-        },
-    }
-}
-pub fn cal_op_resealed(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill("Re-sealed “{title}”", args),
-        Locale::De => fill("„{title}“ neu verschlüsselt", args),
-        Locale::Fr => fill("« {title} » chiffré à nouveau", args),
-        Locale::Pt => fill("«{title}» novamente cifrado", args),
-    }
-}
-pub fn cal_op_rsvp(partstat: impl std::fmt::Display, title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("partstat", &partstat), ("title", &title)];
-    match locale() {
-        Locale::En => match partstat.to_string().as_str() {
-            "accepted" => fill("RSVP accepted · {title}", args),
-            "declined" => fill("RSVP declined · {title}", args),
-            "needs-action" => fill("RSVP needs-action · {title}", args),
-            "tentative" => fill("RSVP tentative · {title}", args),
-            _ => fill("RSVP {partstat} · {title}", args),
-        },
-        Locale::De => match partstat.to_string().as_str() {
-            "accepted" => fill("Teilnahme: zugesagt · {title}", args),
-            "declined" => fill("Teilnahme: abgesagt · {title}", args),
-            "needs-action" => fill("Teilnahme: Aktion erforderlich · {title}", args),
-            "tentative" => fill("Teilnahme: vorläufig zugesagt · {title}", args),
-            _ => fill("Teilnahme: {partstat} · {title}", args),
-        },
-        Locale::Fr => match partstat.to_string().as_str() {
-            "accepted" => fill("Participation acceptée · {title}", args),
-            "declined" => fill("Participation déclinée · {title}", args),
-            "needs-action" => fill("Réponse en attente d’action · {title}", args),
-            "tentative" => fill("Participation provisoire · {title}", args),
-            _ => fill("Réponse {partstat} · {title}", args),
-        },
-        Locale::Pt => match partstat.to_string().as_str() {
-            "accepted" => fill("Resposta: aceite · {title}", args),
-            "declined" => fill("Resposta: recusado · {title}", args),
-            "needs-action" => fill("Resposta: ação necessária · {title}", args),
-            "tentative" => fill("Resposta: talvez · {title}", args),
-            _ => fill("Resposta: {partstat} · {title}", args),
-        },
-    }
-}
-pub fn cal_op_untitled() -> &'static str {
-    match locale() {
-        Locale::En => "untitled",
-        Locale::De => "ohne Titel",
-        Locale::Fr => "sans titre",
-        Locale::Pt => "sem título",
-    }
-}
-pub fn cal_page_title() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Calendar",
-        Locale::De => "Thelemail · Kalender",
-        Locale::Fr => "Thelemail · Calendrier",
-        Locale::Pt => "Thelemail · Calendário",
-    }
-}
-pub fn cal_partstat_accepted() -> &'static str {
-    match locale() {
-        Locale::En => "going",
-        Locale::De => "zugesagt",
-        Locale::Fr => "participe",
-        Locale::Pt => "vai participar",
-    }
-}
-pub fn cal_partstat_declined() -> &'static str {
-    match locale() {
-        Locale::En => "not going",
-        Locale::De => "abgesagt",
-        Locale::Fr => "ne participe pas",
-        Locale::Pt => "não vai participar",
-    }
-}
-pub fn cal_partstat_needs_action() -> &'static str {
-    match locale() {
-        Locale::En => "no reply yet",
-        Locale::De => "noch keine Antwort",
-        Locale::Fr => "sans réponse",
-        Locale::Pt => "ainda sem resposta",
-    }
-}
-pub fn cal_partstat_tentative() -> &'static str {
-    match locale() {
-        Locale::En => "maybe",
-        Locale::De => "vielleicht",
-        Locale::Fr => "peut-être",
-        Locale::Pt => "talvez",
-    }
-}
-pub fn cal_pop_deleted(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill("Deleted “{title}”", args),
-        Locale::De => fill("„{title}“ gelöscht", args),
-        Locale::Fr => fill("« {title} » supprimé", args),
-        Locale::Pt => fill("«{title}» eliminado", args),
-    }
-}
-pub fn cal_pop_duplicate_aria() -> &'static str {
-    match locale() {
-        Locale::En => "Duplicate",
-        Locale::De => "Duplizieren",
-        Locale::Fr => "Dupliquer",
-        Locale::Pt => "Duplicar",
-    }
-}
-pub fn cal_pop_history() -> &'static str {
-    match locale() {
-        Locale::En => "History",
-        Locale::De => "Verlauf",
-        Locale::Fr => "Historique",
-        Locale::Pt => "Histórico",
-    }
-}
-pub fn cal_pop_thread_note() -> &'static str {
-    match locale() {
-        Locale::En => "Source thread stays attached and encrypted.",
-        Locale::De => "Die ursprüngliche Unterhaltung bleibt verknüpft und verschlüsselt.",
-        Locale::Fr => "La conversation d’origine reste jointe et chiffrée.",
-        Locale::Pt => "A conversa de origem mantém-se associada e cifrada.",
-    }
-}
-pub fn cal_preview_added(count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => fill(
-            "{count} commitments added · Marie owns the consent form",
-            args,
-        ),
-        Locale::De => fill(
-            "{count} Verpflichtungen hinzugefügt · Marie ist für die Einverständniserklärung verantwortlich",
-            args,
-        ),
-        Locale::Fr => fill(
-            "{count} engagements ajoutés · Marie est responsable du formulaire d’autorisation",
-            args,
-        ),
-        Locale::Pt => fill(
-            "{count} compromissos adicionados · Marie é responsável pelo formulário de consentimento",
-            args,
-        ),
-    }
-}
-pub fn cal_preview_book_direct() -> &'static str {
-    match locale() {
-        Locale::En => "Visitors book directly again",
-        Locale::De => "Besucher buchen wieder direkt",
-        Locale::Fr => "Les visiteurs réservent à nouveau directement",
-        Locale::Pt => "Os visitantes voltam a marcar diretamente",
-    }
-}
-pub fn cal_preview_book_request() -> &'static str {
-    match locale() {
-        Locale::En => "Visitors now request · each becomes a Proposal",
-        Locale::De => "Besucher stellen jetzt Anfragen · jede wird zu einem Vorschlag",
-        Locale::Fr => "Les visiteurs font désormais une demande · chacune devient une proposition",
-        Locale::Pt => "Os visitantes fazem agora pedidos · cada um torna-se uma Proposta",
-    }
-}
-pub fn cal_preview_booked(email: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
-    match locale() {
-        Locale::En => fill("Booked · invitation sent as {email}", args),
-        Locale::De => fill("Gebucht · Einladung als {email} gesendet", args),
-        Locale::Fr => fill("Réservé · invitation envoyée au nom de {email}", args),
-        Locale::Pt => fill("Marcado · convite enviado como {email}", args),
-    }
-}
-pub fn cal_preview_choose_owner() -> &'static str {
-    match locale() {
-        Locale::En => "Choose who owns the consent form first",
-        Locale::De => "Wählen Sie zuerst, wer für die Einverständniserklärung verantwortlich ist",
-        Locale::Fr => "Choisissez d’abord le responsable du formulaire d’autorisation",
-        Locale::Pt => "Escolha primeiro o responsável pelo formulário de consentimento",
-    }
-}
-pub fn cal_preview_confirm_slot(slot: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("slot", &slot)];
-    match locale() {
-        Locale::En => fill("Confirm {slot}", args),
-        Locale::De => fill("{slot} bestätigen", args),
-        Locale::Fr => fill("Confirmer {slot}", args),
-        Locale::Pt => fill("Confirmar {slot}", args),
-    }
-}
-pub fn cal_preview_mirror_off() -> &'static str {
-    match locale() {
-        Locale::En => "Mirror off · Google keeps nothing new",
-        Locale::De => "Spiegelung deaktiviert · Google erhält keine neuen Daten",
-        Locale::Fr => "Réplication désactivée · Google ne conserve rien de nouveau",
-        Locale::Pt => "Espelhamento desativado · a Google não guarda nada de novo",
-    }
-}
-pub fn cal_preview_mirror_on() -> &'static str {
-    match locale() {
-        Locale::En => "Busy windows will leave Thelemail for Google",
-        Locale::De => "Belegte Zeitfenster werden von Thelemail an Google übermittelt",
-        Locale::Fr => "Les plages occupées seront transmises de Thelemail à Google",
-        Locale::Pt => "Os períodos ocupados serão enviados do Thelemail para a Google",
-    }
-}
-pub fn cal_preview_no_slots() -> &'static str {
-    match locale() {
-        Locale::En => "No further free slots this week",
-        Locale::De => "Keine weiteren freien Zeiten diese Woche",
-        Locale::Fr => "Plus aucun créneau libre cette semaine",
-        Locale::Pt => "Não há mais horários livres esta semana",
-    }
-}
-pub fn cal_preview_pick_time() -> &'static str {
-    match locale() {
-        Locale::En => "Pick a time",
-        Locale::De => "Zeit auswählen",
-        Locale::Fr => "Choisir un horaire",
-        Locale::Pt => "Escolha um horário",
-    }
-}
-pub fn cal_preview_pick_time_first() -> &'static str {
-    match locale() {
-        Locale::En => "Pick a time first",
-        Locale::De => "Wählen Sie zuerst eine Zeit",
-        Locale::Fr => "Choisissez d’abord un horaire",
-        Locale::Pt => "Escolha primeiro um horário",
-    }
-}
-pub fn cal_preview_poll_many(count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => fill(
-            "{count} of the offered times work for both. Thelemail won’t book it for you, only offer it.",
-            args,
-        ),
-        Locale::De => fill(
-            "{count} der angebotenen Zeiten passen beiden. Thelemail bietet Ihnen die Buchung an und nimmt sie nicht selbst vor.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "{count} créneaux proposés conviennent aux deux personnes. Thelemail vous proposera d’en réserver un sans le faire à votre place.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "{count} dos horários propostos servem a ambos. O Thelemail proporá a marcação, sem a efetuar por si.",
-            args,
-        ),
-    }
-}
-pub fn cal_preview_poll_none() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "No offered time works for both. Thelemail will suggest more rather than pick one."
-        }
-        Locale::De => {
-            "Keine angebotene Zeit passt beiden. Thelemail schlägt weitere vor, statt eine auszuwählen."
-        }
-        Locale::Fr => {
-            "Aucun créneau proposé ne convient aux deux personnes. Thelemail en suggérera d’autres plutôt que d’en choisir un."
-        }
-        Locale::Pt => {
-            "Nenhum horário proposto serve a ambos. O Thelemail sugerirá mais, em vez de escolher um."
-        }
-    }
-}
-pub fn cal_preview_poll_only(label: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("label", &label)];
-    match locale() {
-        Locale::En => fill(
-            "{label} is the only time both can make. Thelemail won’t book it for you, only offer it.",
-            args,
-        ),
-        Locale::De => fill(
-            "{label} ist die einzige Zeit, die beiden passt. Thelemail bietet Ihnen die Buchung an und nimmt sie nicht selbst vor.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "{label} est le seul créneau qui convient aux deux personnes. Thelemail vous proposera de le réserver sans le faire à votre place.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "{label} é o único horário possível para ambos. O Thelemail proporá a marcação, sem a efetuar por si.",
-            args,
-        ),
-    }
-}
-pub fn cal_preview_request_sent(email: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
-    match locale() {
-        Locale::En => fill("Request sent · a Proposal is waiting on {email}", args),
-        Locale::De => fill("Anfrage gesendet · ein Vorschlag wartet bei {email}", args),
-        Locale::Fr => fill("Demande envoyée · une proposition attend {email}", args),
-        Locale::Pt => fill("Pedido enviado · uma Proposta aguarda em {email}", args),
-    }
-}
-pub fn cal_preview_request_slot(slot: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("slot", &slot)];
-    match locale() {
-        Locale::En => fill("Request {slot}", args),
-        Locale::De => fill("{slot} anfragen", args),
-        Locale::Fr => fill("Demander {slot}", args),
-        Locale::Pt => fill("Pedir {slot}", args),
-    }
-}
-pub fn cal_preview_slot_disclosure(n: u64, count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("n", &n), ("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, n) {
-            Category::One => fill(
-                "{count} candidate time, your name, and the sending identity.",
-                args,
-            ),
-            _ => fill(
-                "{count} candidate times, your name, and the sending identity.",
-                args,
-            ),
-        },
-        Locale::De => match cardinal(Locale::De, n) {
-            Category::One => fill(
-                "{count} mögliche Zeit, Ihr Name und die Absenderidentität.",
-                args,
-            ),
-            _ => fill(
-                "{count} mögliche Zeiten, Ihr Name und die Absenderidentität.",
-                args,
-            ),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, n) {
-            Category::One => fill(
-                "{count} créneau proposé, votre nom et l’identité d’expédition.",
-                args,
-            ),
-            _ => fill(
-                "{count} créneaux proposés, votre nom et l’identité d’expédition.",
-                args,
-            ),
-        },
-        Locale::Pt => match n {
-            1 => fill(
-                "{count} horário proposto, o seu nome e a identidade de envio.",
-                args,
-            ),
-            _ => fill(
-                "{count} horários propostos, o seu nome e a identidade de envio.",
-                args,
-            ),
-        },
-    }
-}
-pub fn cal_preview_times_inserted() -> &'static str {
-    match locale() {
-        Locale::En => "Times inserted · a Proposal is holding them for you",
-        Locale::De => "Zeiten eingefügt · ein Vorschlag hält sie für Sie frei",
-        Locale::Fr => "Créneaux insérés · une proposition les réserve pour vous",
-        Locale::Pt => "Horários inseridos · uma Proposta está a reservá-los para si",
-    }
-}
-pub fn cal_preview_unbuilt() -> &'static str {
-    match locale() {
-        Locale::En => "Not built in this preview",
-        Locale::De => "In dieser Vorschau nicht implementiert",
-        Locale::Fr => "Non implémenté dans cet aperçu",
-        Locale::Pt => "Ainda não implementado nesta pré-visualização",
-    }
-}
-pub fn cal_preview_why_heading(n: u64, count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("n", &n), ("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, n) {
-            Category::One => fill("Why {count} time", args),
-            _ => fill("Why {count} times", args),
-        },
-        Locale::De => match cardinal(Locale::De, n) {
-            Category::One => fill("Warum {count} Zeit", args),
-            _ => fill("Warum {count} Zeiten", args),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, n) {
-            Category::One => fill("Pourquoi ce créneau ({count})", args),
-            _ => fill("Pourquoi ces créneaux ({count})", args),
-        },
-        Locale::Pt => match n {
-            1 => fill("Porquê {count} horário", args),
-            _ => fill("Porquê {count} horários", args),
-        },
-    }
-}
-pub fn cal_privacy_busy() -> &'static str {
-    match locale() {
-        Locale::En => "Busy-only",
-        Locale::De => "Nur Belegtzeiten",
-        Locale::Fr => "Occupation uniquement",
-        Locale::Pt => "Apenas ocupado",
-    }
-}
-pub fn cal_privacy_busy_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Details stay encrypted. Members of your workspace see the busy window so they can find a free slot, and nothing else."
-        }
-        Locale::De => {
-            "Details bleiben verschlüsselt. Mitglieder Ihres Arbeitsbereichs sehen ausschließlich das belegte Zeitfenster, um eine freie Zeit zu finden."
-        }
-        Locale::Fr => {
-            "Les détails restent chiffrés. Les membres de votre espace de travail ne voient que la plage occupée, afin de trouver un créneau libre."
-        }
-        Locale::Pt => {
-            "Os detalhes permanecem cifrados. Os membros do espaço de trabalho veem apenas o período ocupado, para encontrarem um horário livre."
-        }
-    }
-}
-pub fn cal_privacy_busy_fact_server() -> &'static str {
-    match locale() {
-        Locale::En => "server reads: start, end",
-        Locale::De => "Server liest: Beginn, Ende",
-        Locale::Fr => "le serveur lit : début, fin",
-        Locale::Pt => "o servidor lê: início, fim",
-    }
-}
-pub fn cal_privacy_busy_fact_shared() -> &'static str {
-    match locale() {
-        Locale::En => "shared: busy window only",
-        Locale::De => "geteilt: nur belegtes Zeitfenster",
-        Locale::Fr => "partage : plage occupée uniquement",
-        Locale::Pt => "partilhado: apenas o período ocupado",
-    }
-}
-pub fn cal_privacy_note_busy() -> &'static str {
-    match locale() {
-        Locale::En => "New commitments default to Busy-only",
-        Locale::De => "Neue Verpflichtungen zeigen standardmäßig nur Belegtzeiten",
-        Locale::Fr => "Les nouveaux engagements affichent uniquement l’occupation par défaut",
-        Locale::Pt => "Os novos compromissos mostram Apenas ocupado por predefinição",
-    }
-}
-pub fn cal_privacy_note_private() -> &'static str {
-    match locale() {
-        Locale::En => "New commitments default to Private",
-        Locale::De => "Neue Verpflichtungen sind standardmäßig privat",
-        Locale::Fr => "Les nouveaux engagements sont privés par défaut",
-        Locale::Pt => "Os novos compromissos são Privados por predefinição",
-    }
-}
-pub fn cal_privacy_note_shared() -> &'static str {
-    match locale() {
-        Locale::En => "New commitments default to Shared. Fields are named before sending",
-        Locale::De => {
-            "Neue Verpflichtungen sind standardmäßig geteilt. Die Felder werden vor dem Senden genannt"
-        }
-        Locale::Fr => {
-            "Les nouveaux engagements sont partagés par défaut. Les champs sont indiqués avant l’envoi"
-        }
-        Locale::Pt => {
-            "Os novos compromissos são Partilhados por predefinição. Os campos são indicados antes do envio"
-        }
-    }
-}
-pub fn cal_privacy_private() -> &'static str {
-    match locale() {
-        Locale::En => "Private",
-        Locale::De => "Privat",
-        Locale::Fr => "Privé",
-        Locale::Pt => "Privado",
-    }
-}
-pub fn cal_privacy_private_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Details and timing are encrypted. Reminders fire on your devices. No availability is published to anyone."
-        }
-        Locale::De => {
-            "Details und Zeiten sind verschlüsselt. Erinnerungen werden auf Ihren Geräten ausgelöst. Ihre Verfügbarkeit wird niemandem veröffentlicht."
-        }
-        Locale::Fr => {
-            "Les détails et les horaires sont chiffrés. Les rappels se déclenchent sur vos appareils. Aucune disponibilité n’est publiée."
-        }
-        Locale::Pt => {
-            "Os detalhes e os horários são cifrados. Os lembretes são emitidos nos seus dispositivos. A disponibilidade não é publicada para ninguém."
-        }
-    }
-}
-pub fn cal_privacy_private_fact_reminders() -> &'static str {
-    match locale() {
-        Locale::En => "reminders: local only",
-        Locale::De => "Erinnerungen: nur lokal",
-        Locale::Fr => "rappels : sur vos appareils uniquement",
-        Locale::Pt => "lembretes: apenas locais",
-    }
-}
-pub fn cal_privacy_private_fact_server() -> &'static str {
-    match locale() {
-        Locale::En => "server reads: nothing",
-        Locale::De => "Server liest: nichts",
-        Locale::Fr => "le serveur ne lit rien",
-        Locale::Pt => "o servidor lê: nada",
-    }
-}
-pub fn cal_privacy_save_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not save the default",
-        Locale::De => "Standardeinstellung konnte nicht gespeichert werden",
-        Locale::Fr => "Impossible d’enregistrer le réglage par défaut",
-        Locale::Pt => "Não foi possível guardar a predefinição",
-    }
-}
-pub fn cal_privacy_shared() -> &'static str {
-    match locale() {
-        Locale::En => "Shared",
-        Locale::De => "Geteilt",
-        Locale::Fr => "Partagé",
-        Locale::Pt => "Partilhado",
-    }
-}
-pub fn cal_privacy_shared_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "You disclose chosen fields on purpose, to members or to invitees. Each field is listed before it is sent."
-        }
-        Locale::De => {
-            "Sie geben ausgewählte Felder bewusst an Mitglieder oder Eingeladene weiter. Jedes Feld wird vor dem Senden aufgelistet."
-        }
-        Locale::Fr => {
-            "Vous divulguez volontairement certains champs aux membres ou aux invités. Chaque champ est indiqué avant l’envoi."
-        }
-        Locale::Pt => {
-            "Divulga intencionalmente os campos escolhidos, a membros ou convidados. Cada campo é listado antes do envio."
-        }
-    }
-}
-pub fn cal_privacy_shared_fact_server() -> &'static str {
-    match locale() {
-        Locale::En => "server reads: start, end",
-        Locale::De => "Server liest: Beginn, Ende",
-        Locale::Fr => "le serveur lit : début, fin",
-        Locale::Pt => "o servidor lê: início, fim",
-    }
-}
-pub fn cal_privacy_shared_fact_shared() -> &'static str {
-    match locale() {
-        Locale::En => "shared: fields you name",
-        Locale::De => "geteilt: von Ihnen benannte Felder",
-        Locale::Fr => "partage : les champs que vous choisissez",
-        Locale::Pt => "partilhado: os campos que indicar",
-    }
-}
-pub fn cal_queue_changed_elsewhere() -> &'static str {
-    match locale() {
-        Locale::En => "changed elsewhere first",
-        Locale::De => "zuvor andernorts geändert",
-        Locale::Fr => "modifié ailleurs auparavant",
-        Locale::Pt => "alterado primeiro noutro local",
-    }
-}
-pub fn cal_queue_col_calendar() -> &'static str {
-    match locale() {
-        Locale::En => "Calendar",
-        Locale::De => "Kalender",
-        Locale::Fr => "Calendrier",
-        Locale::Pt => "Calendário",
-    }
-}
-pub fn cal_queue_col_owner() -> &'static str {
-    match locale() {
-        Locale::En => "Owner of record",
-        Locale::De => "Eingetragener Inhaber",
-        Locale::Fr => "Propriétaire enregistré",
-        Locale::Pt => "Proprietário registado",
-    }
-}
-pub fn cal_queue_col_synced() -> &'static str {
-    match locale() {
-        Locale::En => "Last synced",
-        Locale::De => "Zuletzt synchronisiert",
-        Locale::Fr => "Dernière synchronisation",
-        Locale::Pt => "Última sincronização",
-    }
-}
-pub fn cal_queue_discard() -> &'static str {
-    match locale() {
-        Locale::En => "Discard",
-        Locale::De => "Verwerfen",
-        Locale::Fr => "Abandonner",
-        Locale::Pt => "Descartar",
-    }
-}
-pub fn cal_queue_empty() -> &'static str {
-    match locale() {
-        Locale::En => "Nothing waiting",
-        Locale::De => "Nichts ausstehend",
-        Locale::Fr => "Aucun élément en attente",
-        Locale::Pt => "Nada pendente",
-    }
-}
-pub fn cal_queue_empty_desc() -> &'static str {
-    match locale() {
-        Locale::En => "Every change on this device has reached Thelemail.",
-        Locale::De => "Alle Änderungen auf diesem Gerät haben Thelemail erreicht.",
-        Locale::Fr => "Toutes les modifications de cet appareil sont parvenues à Thelemail.",
-        Locale::Pt => "Todas as alterações deste dispositivo chegaram ao Thelemail.",
-    }
-}
-pub fn cal_queue_keep_mine() -> &'static str {
-    match locale() {
-        Locale::En => "Keep mine",
-        Locale::De => "Meine Version behalten",
-        Locale::Fr => "Conserver ma version",
-        Locale::Pt => "Manter a minha versão",
-    }
-}
-pub fn cal_queue_not_synced() -> &'static str {
-    match locale() {
-        Locale::En => "not yet",
-        Locale::De => "noch nicht",
-        Locale::Fr => "pas encore",
-        Locale::Pt => "ainda não",
-    }
-}
-pub fn cal_queue_note() -> &'static str {
-    match locale() {
-        Locale::En => "Every queued change can be discarded before it leaves.",
-        Locale::De => "Jede ausstehende Änderung kann vor dem Senden verworfen werden.",
-        Locale::Fr => "Chaque modification en attente peut être abandonnée avant l’envoi.",
-        Locale::Pt => "Qualquer alteração em fila pode ser descartada antes de ser enviada.",
-    }
-}
-pub fn cal_queue_owner_personal() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · zero-access",
-        Locale::De => "Thelemail · Zero-Access",
-        Locale::Fr => "Thelemail · accès nul",
-        Locale::Pt => "Thelemail · sem acesso pelo fornecedor",
-    }
-}
-pub fn cal_queue_owner_role() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · role calendar",
-        Locale::De => "Thelemail · Rollenkalender",
-        Locale::Fr => "Thelemail · calendrier de rôle",
-        Locale::Pt => "Thelemail · calendário funcional",
-    }
-}
-pub fn cal_queue_owner_shared(count: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, count) {
-            Category::One => fill("Thelemail · {count} member", args),
-            _ => fill("Thelemail · {count} members", args),
-        },
-        Locale::De => match cardinal(Locale::De, count) {
-            Category::One => fill("Thelemail · {count} Mitglied", args),
-            _ => fill("Thelemail · {count} Mitglieder", args),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, count) {
-            Category::One => fill("Thelemail · {count} membre", args),
-            _ => fill("Thelemail · {count} membres", args),
-        },
-        Locale::Pt => match count {
-            1 => fill("Thelemail · {count} membro", args),
-            _ => fill("Thelemail · {count} membros", args),
-        },
-    }
-}
-pub fn cal_queue_send_now() -> &'static str {
-    match locale() {
-        Locale::En => "Send now",
-        Locale::De => "Jetzt senden",
-        Locale::Fr => "Envoyer maintenant",
-        Locale::Pt => "Enviar agora",
-    }
-}
-pub fn cal_queue_state_queued() -> &'static str {
-    match locale() {
-        Locale::En => "queued",
-        Locale::De => "in der Warteschlange",
-        Locale::Fr => "en attente",
-        Locale::Pt => "em fila",
-    }
-}
-pub fn cal_queue_state_retrying(attempts: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("attempts", &attempts)];
-    match locale() {
-        Locale::En => fill("retrying ({attempts})", args),
-        Locale::De => fill("erneuter Versuch ({attempts})", args),
-        Locale::Fr => fill("nouvelle tentative ({attempts})", args),
-        Locale::Pt => fill("a tentar novamente ({attempts})", args),
-    }
-}
-pub fn cal_queue_state_review() -> &'static str {
-    match locale() {
-        Locale::En => "needs review",
-        Locale::De => "Prüfung erforderlich",
-        Locale::Fr => "à examiner",
-        Locale::Pt => "requer revisão",
-    }
-}
-pub fn cal_queue_state_sending() -> &'static str {
-    match locale() {
-        Locale::En => "sending",
-        Locale::De => "wird gesendet",
-        Locale::Fr => "envoi",
-        Locale::Pt => "a enviar",
-    }
-}
-pub fn cal_queue_sub_blocked(
-    when: impl std::fmt::Display,
-    error: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("when", &when), ("error", &error)];
-    match locale() {
-        Locale::En => fill("{when} · {error}", args),
-        Locale::De => fill("{when} · {error}", args),
-        Locale::Fr => fill("{when} · {error}", args),
-        Locale::Pt => fill("{when} · {error}", args),
-    }
-}
-pub fn cal_queue_sub_invite(
-    method: impl std::fmt::Display,
-    recipients: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] =
-        &[("method", &method), ("recipients", &recipients)];
-    match locale() {
-        Locale::En => fill("{method} to {recipients} · sends on reconnect", args),
-        Locale::De => fill(
-            "{method} an {recipients} · wird bei erneuter Verbindung gesendet",
-            args,
-        ),
-        Locale::Fr => fill("{method} à {recipients} · envoi à la reconnexion", args),
-        Locale::Pt => fill(
-            "{method} para {recipients} · envia ao restabelecer a ligação",
-            args,
-        ),
-    }
-}
-pub fn cal_queue_sub_local(when: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("when", &when)];
-    match locale() {
-        Locale::En => fill("local · {when}", args),
-        Locale::De => fill("lokal · {when}", args),
-        Locale::Fr => fill("local · {when}", args),
-        Locale::Pt => fill("local · {when}", args),
-    }
-}
-pub fn cal_queue_sub_put(when: impl std::fmt::Display, rev: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("when", &when), ("rev", &rev)];
-    match locale() {
-        Locale::En => fill("local · {when} · based on rev {rev}", args),
-        Locale::De => fill("lokal · {when} · basiert auf Version {rev}", args),
-        Locale::Fr => fill("local · {when} · d’après la version {rev}", args),
-        Locale::Pt => fill("local · {when} · baseado na revisão {rev}", args),
-    }
-}
-pub fn cal_queue_take_theirs() -> &'static str {
-    match locale() {
-        Locale::En => "Take theirs",
-        Locale::De => "Andere Version übernehmen",
-        Locale::Fr => "Utiliser l’autre version",
-        Locale::Pt => "Usar a outra versão",
-    }
-}
-pub fn cal_queue_title() -> &'static str {
-    match locale() {
-        Locale::En => "Queue & provenance",
-        Locale::De => "Warteschlange & Herkunft",
-        Locale::Fr => "File d’attente et provenance",
-        Locale::Pt => "Fila e proveniência",
-    }
-}
-pub fn cal_queue_where() -> &'static str {
-    match locale() {
-        Locale::En => "Where each calendar actually lives",
-        Locale::De => "Wo jeder Kalender tatsächlich gespeichert ist",
-        Locale::Fr => "Où se trouve réellement chaque calendrier",
-        Locale::Pt => "Onde cada calendário está realmente guardado",
-    }
-}
-pub fn cal_rail_my_calendars() -> &'static str {
-    match locale() {
-        Locale::En => "My calendars",
-        Locale::De => "Meine Kalender",
-        Locale::Fr => "Mes calendriers",
-        Locale::Pt => "Os meus calendários",
-    }
-}
-pub fn cal_rail_role_calendars() -> &'static str {
-    match locale() {
-        Locale::En => "Role calendars",
-        Locale::De => "Rollenkalender",
-        Locale::Fr => "Calendriers de rôle",
-        Locale::Pt => "Calendários funcionais",
-    }
-}
-pub fn cal_rail_role_empty() -> &'static str {
-    match locale() {
-        Locale::En => "None yet. Bind one to a shared address",
-        Locale::De => "Noch keine. Verknüpfen Sie einen mit einer gemeinsamen Adresse",
-        Locale::Fr => "Aucun pour le moment. Associez-en un à une adresse partagée",
-        Locale::Pt => "Ainda não existem. Associe um a um endereço partilhado",
-    }
-}
-pub fn cal_rail_subtitle() -> &'static str {
-    match locale() {
-        Locale::En => "Calendar",
-        Locale::De => "Kalender",
-        Locale::Fr => "Calendrier",
-        Locale::Pt => "Calendário",
-    }
-}
-pub fn cal_rec_daily() -> &'static str {
-    match locale() {
-        Locale::En => "Daily",
-        Locale::De => "Täglich",
-        Locale::Fr => "Chaque jour",
-        Locale::Pt => "Diariamente",
-    }
-}
-pub fn cal_rec_ends() -> &'static str {
-    match locale() {
-        Locale::En => "Ends",
-        Locale::De => "Endet",
-        Locale::Fr => "Fin",
-        Locale::Pt => "Termina",
-    }
-}
-pub fn cal_rec_ends_after() -> &'static str {
-    match locale() {
-        Locale::En => "after",
-        Locale::De => "nach",
-        Locale::Fr => "après",
-        Locale::Pt => "após",
-    }
-}
-pub fn cal_rec_ends_never() -> &'static str {
-    match locale() {
-        Locale::En => "never",
-        Locale::De => "nie",
-        Locale::Fr => "jamais",
-        Locale::Pt => "nunca",
-    }
-}
-pub fn cal_rec_ends_on() -> &'static str {
-    match locale() {
-        Locale::En => "on a date",
-        Locale::De => "an einem Datum",
-        Locale::Fr => "à une date",
-        Locale::Pt => "numa data",
-    }
-}
-pub fn cal_rec_every() -> &'static str {
-    match locale() {
-        Locale::En => "Every",
-        Locale::De => "Alle",
-        Locale::Fr => "Intervalle",
-        Locale::Pt => "A cada",
-    }
-}
-pub fn cal_rec_fewer() -> &'static str {
-    match locale() {
-        Locale::En => "Fewer options",
-        Locale::De => "Weniger Optionen",
-        Locale::Fr => "Moins d’options",
-        Locale::Pt => "Menos opções",
-    }
-}
-pub fn cal_rec_monthly() -> &'static str {
-    match locale() {
-        Locale::En => "Monthly",
-        Locale::De => "Monatlich",
-        Locale::Fr => "Chaque mois",
-        Locale::Pt => "Mensalmente",
-    }
-}
-pub fn cal_rec_more() -> &'static str {
-    match locale() {
-        Locale::En => "More options",
-        Locale::De => "Mehr Optionen",
-        Locale::Fr => "Plus d’options",
-        Locale::Pt => "Mais opções",
-    }
-}
-pub fn cal_rec_once() -> &'static str {
-    match locale() {
-        Locale::En => "Once",
-        Locale::De => "Einmal",
-        Locale::Fr => "Une fois",
-        Locale::Pt => "Uma vez",
-    }
-}
-pub fn cal_rec_times() -> &'static str {
-    match locale() {
-        Locale::En => "times",
-        Locale::De => "Wiederholungen",
-        Locale::Fr => "fois",
-        Locale::Pt => "vezes",
-    }
-}
-pub fn cal_rec_unit_days() -> &'static str {
-    match locale() {
-        Locale::En => "days",
-        Locale::De => "Tage",
-        Locale::Fr => "jours",
-        Locale::Pt => "dias",
-    }
-}
-pub fn cal_rec_unit_months() -> &'static str {
-    match locale() {
-        Locale::En => "months",
-        Locale::De => "Monate",
-        Locale::Fr => "mois",
-        Locale::Pt => "meses",
-    }
-}
-pub fn cal_rec_unit_weeks() -> &'static str {
-    match locale() {
-        Locale::En => "weeks",
-        Locale::De => "Wochen",
-        Locale::Fr => "semaines",
-        Locale::Pt => "semanas",
-    }
-}
-pub fn cal_rec_unit_years() -> &'static str {
-    match locale() {
-        Locale::En => "years",
-        Locale::De => "Jahre",
-        Locale::Fr => "ans",
-        Locale::Pt => "anos",
-    }
-}
-pub fn cal_rec_weekly() -> &'static str {
-    match locale() {
-        Locale::En => "Weekly",
-        Locale::De => "Wöchentlich",
-        Locale::Fr => "Chaque semaine",
-        Locale::Pt => "Semanalmente",
-    }
-}
-pub fn cal_rec_yearly() -> &'static str {
-    match locale() {
-        Locale::En => "Yearly",
-        Locale::De => "Jährlich",
-        Locale::Fr => "Chaque année",
-        Locale::Pt => "Anualmente",
-    }
-}
-pub fn cal_reminder_at_time() -> &'static str {
-    match locale() {
-        Locale::En => "At the time",
-        Locale::De => "Zum Terminbeginn",
-        Locale::Fr => "À l’heure prévue",
-        Locale::Pt => "À hora marcada",
-    }
-}
-pub fn cal_reminder_body(when: impl std::fmt::Display, location: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("when", &when), ("location", &location)];
-    match locale() {
-        Locale::En => fill("{when} · {location}", args),
-        Locale::De => fill("{when} · {location}", args),
-        Locale::Fr => fill("{when} · {location}", args),
-        Locale::Pt => fill("{when} · {location}", args),
-    }
-}
-pub fn cal_reminder_days_before(count: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, count) {
-            Category::One => fill("{count} day before", args),
-            _ => fill("{count} days before", args),
-        },
-        Locale::De => match cardinal(Locale::De, count) {
-            Category::One => fill("{count} Tag vorher", args),
-            _ => fill("{count} Tage vorher", args),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, count) {
-            Category::One => fill("{count} jour avant", args),
-            _ => fill("{count} jours avant", args),
-        },
-        Locale::Pt => match count {
-            1 => fill("{count} dia antes", args),
-            _ => fill("{count} dias antes", args),
-        },
-    }
-}
-pub fn cal_reminder_hours_before(count: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, count) {
-            Category::One => fill("{count} hour before", args),
-            _ => fill("{count} hours before", args),
-        },
-        Locale::De => match cardinal(Locale::De, count) {
-            Category::One => fill("{count} Stunde vorher", args),
-            _ => fill("{count} Stunden vorher", args),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, count) {
-            Category::One => fill("{count} heure avant", args),
-            _ => fill("{count} heures avant", args),
-        },
-        Locale::Pt => match count {
-            1 => fill("{count} hora antes", args),
-            _ => fill("{count} horas antes", args),
-        },
-    }
-}
-pub fn cal_reminder_minutes_before(count: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, count) {
-            Category::One => fill("{count} minutes before", args),
-            _ => fill("{count} minutes before", args),
-        },
-        Locale::De => match cardinal(Locale::De, count) {
-            Category::One => fill("{count} Minute vorher", args),
-            _ => fill("{count} Minuten vorher", args),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, count) {
-            Category::One => fill("{count} minute avant", args),
-            _ => fill("{count} minutes avant", args),
-        },
-        Locale::Pt => match count {
-            1 => fill("{count} minuto antes", args),
-            _ => fill("{count} minutos antes", args),
-        },
-    }
-}
-pub fn cal_reminder_toast(title: impl std::fmt::Display, body: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title), ("body", &body)];
-    match locale() {
-        Locale::En => fill("{title} · {body}", args),
-        Locale::De => fill("{title} · {body}", args),
-        Locale::Fr => fill("{title} · {body}", args),
-        Locale::Pt => fill("{title} · {body}", args),
-    }
-}
-pub fn cal_role_editor() -> &'static str {
-    match locale() {
-        Locale::En => "Editor",
-        Locale::De => "Bearbeiter",
-        Locale::Fr => "Éditeur",
-        Locale::Pt => "Editor",
-    }
-}
-pub fn cal_role_owner() -> &'static str {
-    match locale() {
-        Locale::En => "Owner",
-        Locale::De => "Inhaber",
-        Locale::Fr => "Propriétaire",
-        Locale::Pt => "Proprietário",
-    }
-}
-pub fn cal_role_viewer() -> &'static str {
-    match locale() {
-        Locale::En => "Viewer",
-        Locale::De => "Betrachter",
-        Locale::Fr => "Lecteur",
-        Locale::Pt => "Leitor",
-    }
-}
 pub fn cal_rsvp_maybe() -> &'static str {
     match locale() {
         Locale::En => "Maybe",
         Locale::De => "Vielleicht",
         Locale::Fr => "Peut-être",
         Locale::Pt => "Talvez",
-    }
-}
-pub fn cal_rsvp_missing_uid() -> &'static str {
-    match locale() {
-        Locale::En => "Calendar event is missing UID. Cannot persist RSVP.",
-        Locale::De => {
-            "Dem Kalendertermin fehlt die UID. Teilnahmeantwort kann nicht gespeichert werden."
-        }
-        Locale::Fr => "L’événement n’a pas d’UID : impossible d’enregistrer la réponse.",
-        Locale::Pt => "O evento não tem UID. Não é possível guardar a resposta ao convite.",
     }
 }
 pub fn cal_rsvp_no() -> &'static str {
@@ -9723,744 +3911,12 @@ pub fn cal_rsvp_no() -> &'static str {
         Locale::Pt => "Não",
     }
 }
-pub fn cal_rsvp_replying_accepted(email: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
-    match locale() {
-        Locale::En => fill("Replying accepted · reply goes to {email}", args),
-        Locale::De => fill("Zusage wird gesendet · Antwort geht an {email}", args),
-        Locale::Fr => fill("Réponse positive · envoyée à {email}", args),
-        Locale::Pt => fill("A aceitar · a resposta vai para {email}", args),
-    }
-}
-pub fn cal_rsvp_replying_declined(email: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
-    match locale() {
-        Locale::En => fill("Replying declined · reply goes to {email}", args),
-        Locale::De => fill("Absage wird gesendet · Antwort geht an {email}", args),
-        Locale::Fr => fill("Réponse négative · envoyée à {email}", args),
-        Locale::Pt => fill("A recusar · a resposta vai para {email}", args),
-    }
-}
-pub fn cal_rsvp_replying_needs_action(email: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
-    match locale() {
-        Locale::En => fill("Replying needs-action · reply goes to {email}", args),
-        Locale::De => fill(
-            "Antwort „Aktion erforderlich“ wird gesendet · Antwort geht an {email}",
-            args,
-        ),
-        Locale::Fr => fill("Réponse en attente d’action · envoyée à {email}", args),
-        Locale::Pt => fill(
-            "A responder ação necessária · a resposta vai para {email}",
-            args,
-        ),
-    }
-}
-pub fn cal_rsvp_replying_tentative(email: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
-    match locale() {
-        Locale::En => fill("Replying tentative · reply goes to {email}", args),
-        Locale::De => fill(
-            "Vorläufige Zusage wird gesendet · Antwort geht an {email}",
-            args,
-        ),
-        Locale::Fr => fill("Réponse provisoire · envoyée à {email}", args),
-        Locale::Pt => fill("A responder talvez · a resposta vai para {email}", args),
-    }
-}
-pub fn cal_rsvp_save_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not save your reply",
-        Locale::De => "Ihre Antwort konnte nicht gespeichert werden",
-        Locale::Fr => "Impossible d’enregistrer votre réponse",
-        Locale::Pt => "Não foi possível guardar a sua resposta",
-    }
-}
-pub fn cal_rsvp_saved_offline() -> &'static str {
-    match locale() {
-        Locale::En => "RSVP saved · queued until you reconnect",
-        Locale::De => "Teilnahmeantwort gespeichert · wird bei erneuter Verbindung gesendet",
-        Locale::Fr => "Réponse enregistrée · en attente de votre reconnexion",
-        Locale::Pt => "Resposta guardada · em fila até restabelecer a ligação",
-    }
-}
-pub fn cal_rsvp_signed_out() -> &'static str {
-    match locale() {
-        Locale::En => "Cannot send RSVP reply: signed-out account.",
-        Locale::De => "Teilnahmeantwort kann nicht gesendet werden: Konto abgemeldet.",
-        Locale::Fr => "Impossible d’envoyer la réponse : compte déconnecté.",
-        Locale::Pt => {
-            "Não é possível enviar a resposta ao convite: a conta não tem sessão iniciada."
-        }
-    }
-}
-pub fn cal_rsvp_the_organiser() -> &'static str {
-    match locale() {
-        Locale::En => "the organiser",
-        Locale::De => "den Organisator",
-        Locale::Fr => "l’organisateur",
-        Locale::Pt => "o organizador",
-    }
-}
 pub fn cal_rsvp_yes() -> &'static str {
     match locale() {
         Locale::En => "Yes",
         Locale::De => "Ja",
         Locale::Fr => "Oui",
         Locale::Pt => "Sim",
-    }
-}
-pub fn cal_rules_buffer() -> &'static str {
-    match locale() {
-        Locale::En => "Travel and turnaround buffer",
-        Locale::De => "Puffer für Anfahrt und Übergänge",
-        Locale::Fr => "Temps de trajet et de transition",
-        Locale::Pt => "Margem para deslocações e transições",
-    }
-}
-pub fn cal_rules_buffer_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Added before and after anything with a physical location, and before in-person to remote transitions."
-        }
-        Locale::De => {
-            "Wird vor und nach Terminen mit einem physischen Ort sowie beim Wechsel von Präsenz- zu Onlineterminen eingefügt."
-        }
-        Locale::Fr => {
-            "Ajouté avant et après tout rendez-vous dans un lieu physique, ainsi qu’avant le passage d’une réunion en présentiel à une réunion à distance."
-        }
-        Locale::Pt => {
-            "Adicionada antes e depois de compromissos com localização física e antes de transições de presencial para remoto."
-        }
-    }
-}
-pub fn cal_rules_buffer_value() -> &'static str {
-    match locale() {
-        Locale::En => "15 min",
-        Locale::De => "15 Min.",
-        Locale::Fr => "15 min",
-        Locale::Pt => "15 min",
-    }
-}
-pub fn cal_rules_explain() -> &'static str {
-    match locale() {
-        Locale::En => "Explain every suggestion",
-        Locale::De => "Jeden Vorschlag erklären",
-        Locale::Fr => "Expliquer chaque suggestion",
-        Locale::Pt => "Explicar cada sugestão",
-    }
-}
-pub fn cal_rules_explain_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Each offered time carries the reason it was chosen and the conflict it avoided. Turning this off does not make suggestions faster; it makes them unaccountable."
-        }
-        Locale::De => {
-            "Jede angebotene Zeit zeigt, warum sie gewählt wurde und welchen Konflikt sie vermeidet. Ohne diese Funktion werden Vorschläge nicht schneller, sondern weniger nachvollziehbar."
-        }
-        Locale::Fr => {
-            "Chaque horaire proposé est accompagné de sa raison et du conflit évité. Désactiver cette option ne rend pas les suggestions plus rapides ; cela les rend moins transparentes."
-        }
-        Locale::Pt => {
-            "Cada horário proposto inclui o motivo da escolha e o conflito evitado. Desativar esta opção não acelera as sugestões; torna-as menos transparentes."
-        }
-    }
-}
-pub fn cal_rules_holds_busy() -> &'static str {
-    match locale() {
-        Locale::En => "Treat Holds as busy",
-        Locale::De => "Zeitblöcke als belegt behandeln",
-        Locale::Fr => "Considérer les créneaux réservés comme occupés",
-        Locale::Pt => "Tratar reservas como ocupado",
-    }
-}
-pub fn cal_rules_holds_busy_body() -> &'static str {
-    match locale() {
-        Locale::En => "A private hold blocks a slot. It has no title, so there is nothing to read.",
-        Locale::De => {
-            "Ein privater Zeitblock sperrt ein Zeitfenster. Ein Titel wird dafür nie ausgewertet. Es gibt keinen."
-        }
-        Locale::Fr => {
-            "Un créneau réservé privé bloque une plage horaire. Son titre n’est jamais lu pour prendre cette décision : il n’en a pas."
-        }
-        Locale::Pt => {
-            "Uma reserva privada bloqueia um horário. O título nunca é lido para decidir. Não existe título."
-        }
-    }
-}
-pub fn cal_rules_move_auto() -> &'static str {
-    match locale() {
-        Locale::En => "Move commitments automatically",
-        Locale::De => "Verpflichtungen automatisch verschieben",
-        Locale::Fr => "Déplacer les engagements automatiquement",
-        Locale::Pt => "Mover compromissos automaticamente",
-    }
-}
-pub fn cal_rules_move_auto_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Off, and off by default. Thelemail proposes a plan and shows what would move; you approve it."
-        }
-        Locale::De => {
-            "Standardmäßig deaktiviert. Thelemail schlägt einen Plan vor und zeigt, was verschoben würde. Sie stimmen zu."
-        }
-        Locale::Fr => {
-            "Désactivé, et ce par défaut. Thelemail propose un planning et montre ce qui serait déplacé ; vous l’approuvez."
-        }
-        Locale::Pt => {
-            "Desativado, também por predefinição. O Thelemail propõe um plano e mostra o que mudaria; a aprovação é sua."
-        }
-    }
-}
-pub fn cal_rules_working_hours() -> &'static str {
-    match locale() {
-        Locale::En => "Working hours",
-        Locale::De => "Arbeitszeiten",
-        Locale::Fr => "Horaires de travail",
-        Locale::Pt => "Horário de trabalho",
-    }
-}
-pub fn cal_rules_working_hours_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Shaded on the week grid. Outside these hours a slot is never offered automatically."
-        }
-        Locale::De => {
-            "Im Wochenraster hinterlegt. Außerhalb dieser Zeiten werden Zeitfenster nie automatisch angeboten."
-        }
-        Locale::Fr => {
-            "Ils sont indiqués sur la grille hebdomadaire. Aucun créneau en dehors de ces horaires n’est proposé automatiquement."
-        }
-        Locale::Pt => {
-            "Assinalado na grelha semanal. Fora deste horário, nunca é sugerido um horário automaticamente."
-        }
-    }
-}
-pub fn cal_scope_all() -> &'static str {
-    match locale() {
-        Locale::En => "All occurrences",
-        Locale::De => "Alle Vorkommen",
-        Locale::Fr => "Toutes les occurrences",
-        Locale::Pt => "Todas as ocorrências",
-    }
-}
-pub fn cal_scope_deleted_all(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill("Deleted every occurrence of “{title}”", args),
-        Locale::De => fill("Alle Vorkommen von „{title}“ gelöscht", args),
-        Locale::Fr => fill(
-            "Toutes les occurrences de « {title} » ont été supprimées",
-            args,
-        ),
-        Locale::Pt => fill("Todas as ocorrências de «{title}» foram eliminadas", args),
-    }
-}
-pub fn cal_scope_ended_series() -> &'static str {
-    match locale() {
-        Locale::En => "Ended the series before this occurrence",
-        Locale::De => "Serie vor diesem Vorkommen beendet",
-        Locale::Fr => "La série a été arrêtée avant cette occurrence",
-        Locale::Pt => "A série terminou antes desta ocorrência",
-    }
-}
-pub fn cal_scope_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not change the series",
-        Locale::De => "Serie konnte nicht geändert werden",
-        Locale::Fr => "Impossible de modifier la série",
-        Locale::Pt => "Não foi possível alterar a série",
-    }
-}
-pub fn cal_scope_following() -> &'static str {
-    match locale() {
-        Locale::En => "This and every later one",
-        Locale::De => "Dieses und alle späteren",
-        Locale::Fr => "Cette occurrence et toutes les suivantes",
-        Locale::Pt => "Esta e todas as seguintes",
-    }
-}
-pub fn cal_scope_guests_note() -> &'static str {
-    match locale() {
-        Locale::En => "Guests are told about the change by mail once it is saved.",
-        Locale::De => "Gäste werden nach dem Speichern per E-Mail über die Änderung informiert.",
-        Locale::Fr => {
-            "Les invités sont informés de la modification par e-mail une fois celle-ci enregistrée."
-        }
-        Locale::Pt => "Os convidados são informados da alteração por email após guardar.",
-    }
-}
-pub fn cal_scope_lead_delete(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill(
-            "“{title}” repeats. Which occurrences should this delete touch?",
-            args,
-        ),
-        Locale::De => fill(
-            "„{title}“ wiederholt sich. Welche Vorkommen möchten Sie löschen?",
-            args,
-        ),
-        Locale::Fr => fill(
-            "« {title} » se répète. Quelles occurrences souhaitez-vous supprimer ?",
-            args,
-        ),
-        Locale::Pt => fill(
-            "«{title}» repete-se. Que ocorrências pretende eliminar?",
-            args,
-        ),
-    }
-}
-pub fn cal_scope_lead_edit(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill(
-            "“{title}” repeats. Which occurrences should this edit touch?",
-            args,
-        ),
-        Locale::De => fill(
-            "„{title}“ wiederholt sich. Welche Vorkommen möchten Sie bearbeiten?",
-            args,
-        ),
-        Locale::Fr => fill(
-            "« {title} » se répète. Quelles occurrences souhaitez-vous modifier ?",
-            args,
-        ),
-        Locale::Pt => fill(
-            "«{title}» repete-se. Que ocorrências pretende editar?",
-            args,
-        ),
-    }
-}
-pub fn cal_scope_only_this() -> &'static str {
-    match locale() {
-        Locale::En => "Only this occurrence",
-        Locale::De => "Nur dieses Vorkommen",
-        Locale::Fr => "Cette occurrence uniquement",
-        Locale::Pt => "Apenas esta ocorrência",
-    }
-}
-pub fn cal_scope_removed_one() -> &'static str {
-    match locale() {
-        Locale::En => "Removed this occurrence",
-        Locale::De => "Dieses Vorkommen entfernt",
-        Locale::Fr => "Cette occurrence a été supprimée",
-        Locale::Pt => "Esta ocorrência foi removida",
-    }
-}
-pub fn cal_scope_title_delete(kind: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("kind", &kind)];
-    match locale() {
-        Locale::En => fill("Delete a repeating {kind}", args),
-        Locale::De => fill("Wiederkehrenden Eintrag löschen: {kind}", args),
-        Locale::Fr => fill("Supprimer un élément récurrent : {kind}", args),
-        Locale::Pt => fill("Eliminar item recorrente: {kind}", args),
-    }
-}
-pub fn cal_scope_title_edit(kind: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("kind", &kind)];
-    match locale() {
-        Locale::En => fill("Edit a repeating {kind}", args),
-        Locale::De => fill("Wiederkehrenden Eintrag bearbeiten: {kind}", args),
-        Locale::Fr => fill("Modifier un élément récurrent : {kind}", args),
-        Locale::Pt => fill("Editar item recorrente: {kind}", args),
-    }
-}
-pub fn cal_seal_alias_key_missing() -> &'static str {
-    match locale() {
-        Locale::En => "The shared address key is not loaded.",
-        Locale::De => "Der Schlüssel der gemeinsamen Adresse ist nicht geladen.",
-        Locale::Fr => "La clé de l’adresse partagée n’est pas chargée.",
-        Locale::Pt => "A chave do endereço partilhado não está carregada.",
-    }
-}
-pub fn cal_seal_key_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not create the calendar key",
-        Locale::De => "Kalenderschlüssel konnte nicht erstellt werden",
-        Locale::Fr => "Impossible de créer la clé du calendrier",
-        Locale::Pt => "Não foi possível criar a chave do calendário",
-    }
-}
-pub fn cal_seal_members_without_calendar(emails: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("emails", &emails)];
-    match locale() {
-        Locale::En => fill(
-            "These people haven't opened Calendar yet: {emails}. Ask them to open it once, then try again.",
-            args,
-        ),
-        Locale::De => fill(
-            "Diese Personen haben Kalender noch nicht geöffnet: {emails}. Bitten Sie sie, ihn einmal zu öffnen, und versuchen Sie es dann erneut.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "Ces personnes n'ont pas encore ouvert Calendrier : {emails}. Demandez-leur de l'ouvrir une fois, puis réessayez.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "Estas pessoas ainda não abriram o Calendário: {emails}. Peça que o abram uma vez e tente de novo.",
-            args,
-        ),
-    }
-}
-pub fn cal_seal_no_key() -> &'static str {
-    match locale() {
-        Locale::En => "You do not hold the key for this calendar yet.",
-        Locale::De => "Sie besitzen noch keinen Schlüssel für diesen Kalender.",
-        Locale::Fr => "Vous ne possédez pas encore la clé de ce calendrier.",
-        Locale::Pt => "Ainda não possui a chave deste calendário.",
-    }
-}
-pub fn cal_seal_role_no_address() -> &'static str {
-    match locale() {
-        Locale::En => "This role calendar has no address.",
-        Locale::De => "Dieser Rollenkalender hat keine Adresse.",
-        Locale::Fr => "Ce calendrier de rôle n’a pas d’adresse.",
-        Locale::Pt => "Este calendário funcional não tem endereço.",
-    }
-}
-pub fn cal_store_calendar() -> &'static str {
-    match locale() {
-        Locale::En => "Calendar",
-        Locale::De => "Kalender",
-        Locale::Fr => "Calendrier",
-        Locale::Pt => "Calendário",
-    }
-}
-pub fn cal_store_load_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not load the calendar",
-        Locale::De => "Kalender konnte nicht geladen werden",
-        Locale::Fr => "Impossible de charger le calendrier",
-        Locale::Pt => "Não foi possível carregar o calendário",
-    }
-}
-pub fn cal_store_no_account() -> &'static str {
-    match locale() {
-        Locale::En => "No account",
-        Locale::De => "Kein Konto",
-        Locale::Fr => "Aucun compte",
-        Locale::Pt => "Sem conta",
-    }
-}
-pub fn cal_store_revision_unrestorable() -> &'static str {
-    match locale() {
-        Locale::En => "That revision cannot be restored",
-        Locale::De => "Diese Version kann nicht wiederhergestellt werden",
-        Locale::Fr => "Cette version ne peut pas être restaurée",
-        Locale::Pt => "Não é possível restaurar essa revisão",
-    }
-}
-pub fn cal_store_role_calendar() -> &'static str {
-    match locale() {
-        Locale::En => "Role calendar",
-        Locale::De => "Rollenkalender",
-        Locale::Fr => "Calendrier de rôle",
-        Locale::Pt => "Calendário funcional",
-    }
-}
-pub fn cal_store_unknown_calendar() -> &'static str {
-    match locale() {
-        Locale::En => "Unknown calendar",
-        Locale::De => "Unbekannter Kalender",
-        Locale::Fr => "Calendrier inconnu",
-        Locale::Pt => "Calendário desconhecido",
-    }
-}
-pub fn cal_store_unreadable_item() -> &'static str {
-    match locale() {
-        Locale::En => "Cannot open this item on this device",
-        Locale::De => "Dieser Eintrag kann auf diesem Gerät nicht geöffnet werden",
-        Locale::Fr => "Impossible d’ouvrir cet élément sur cet appareil",
-        Locale::Pt => "Não é possível abrir este item neste dispositivo",
-    }
-}
-pub fn cal_sys_blocked(count: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, count) {
-            Category::One => fill(
-                "{count} change needs your review before it can be sent.",
-                args,
-            ),
-            _ => fill(
-                "{count} changes need your review before they can be sent.",
-                args,
-            ),
-        },
-        Locale::De => match cardinal(Locale::De, count) {
-            Category::One => fill(
-                "{count} Änderung muss vor dem Senden von Ihnen geprüft werden.",
-                args,
-            ),
-            _ => fill(
-                "{count} Änderungen müssen vor dem Senden von Ihnen geprüft werden.",
-                args,
-            ),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, count) {
-            Category::One => fill(
-                "{count} modification doit être examinée avant de pouvoir être envoyée.",
-                args,
-            ),
-            _ => fill(
-                "{count} modifications doivent être examinées avant de pouvoir être envoyées.",
-                args,
-            ),
-        },
-        Locale::Pt => match count {
-            1 => fill(
-                "{count} alteração precisa de revisão antes de ser enviada.",
-                args,
-            ),
-            _ => fill(
-                "{count} alterações precisam de revisão antes de serem enviadas.",
-                args,
-            ),
-        },
-    }
-}
-pub fn cal_sys_connected_clear() -> &'static str {
-    match locale() {
-        Locale::En => "Connected. Every change on this device has reached Thelemail.",
-        Locale::De => "Verbunden. Alle Änderungen auf diesem Gerät haben Thelemail erreicht.",
-        Locale::Fr => {
-            "Connecté. Toutes les modifications de cet appareil sont parvenues à Thelemail."
-        }
-        Locale::Pt => "Com ligação. Todas as alterações deste dispositivo chegaram ao Thelemail.",
-    }
-}
-pub fn cal_sys_connected_pending(count: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, count) {
-            Category::One => fill(
-                "Connected. {count} change is still waiting its turn to send.",
-                args,
-            ),
-            _ => fill(
-                "Connected. {count} changes are still waiting their turn to send.",
-                args,
-            ),
-        },
-        Locale::De => match cardinal(Locale::De, count) {
-            Category::One => fill(
-                "Verbunden. {count} Änderung wartet noch auf den Versand.",
-                args,
-            ),
-            _ => fill(
-                "Verbunden. {count} Änderungen warten noch auf den Versand.",
-                args,
-            ),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, count) {
-            Category::One => fill(
-                "Connecté. {count} modification attend encore son tour pour être envoyée.",
-                args,
-            ),
-            _ => fill(
-                "Connecté. {count} modifications attendent encore leur tour pour être envoyées.",
-                args,
-            ),
-        },
-        Locale::Pt => match count {
-            1 => fill(
-                "Com ligação. {count} alteração ainda aguarda a sua vez para ser enviada.",
-                args,
-            ),
-            _ => fill(
-                "Com ligação. {count} alterações ainda aguardam a sua vez para serem enviadas.",
-                args,
-            ),
-        },
-    }
-}
-pub fn cal_sys_moment_ago() -> &'static str {
-    match locale() {
-        Locale::En => "a moment ago",
-        Locale::De => "vor einem Moment",
-        Locale::Fr => "il y a un instant",
-        Locale::Pt => "há instantes",
-    }
-}
-pub fn cal_sys_offline_empty(since: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("since", &since)];
-    match locale() {
-        Locale::En => fill(
-            "Offline since {since}. Changes keep working and send when you reconnect.",
-            args,
-        ),
-        Locale::De => fill(
-            "Seit {since} offline. Änderungen sind weiterhin möglich und werden bei erneuter Verbindung gesendet.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "Hors ligne depuis {since}. Les modifications restent possibles et seront envoyées à la reconnexion.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "Sem ligação desde {since}. Pode continuar a fazer alterações, que serão enviadas quando restabelecer a ligação.",
-            args,
-        ),
-    }
-}
-pub fn cal_sys_offline_pending(since: impl std::fmt::Display, count: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("since", &since), ("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, count) {
-            Category::One => fill(
-                "Offline since {since}. {count} local change is waiting; nothing has been lost.",
-                args,
-            ),
-            _ => fill(
-                "Offline since {since}. {count} local changes are waiting; nothing has been lost.",
-                args,
-            ),
-        },
-        Locale::De => match cardinal(Locale::De, count) {
-            Category::One => fill(
-                "Seit {since} offline. {count} lokale Änderung wartet; nichts ist verloren gegangen.",
-                args,
-            ),
-            _ => fill(
-                "Seit {since} offline. {count} lokale Änderungen warten; nichts ist verloren gegangen.",
-                args,
-            ),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, count) {
-            Category::One => fill(
-                "Hors ligne depuis {since}. {count} modification locale est en attente ; rien n’a été perdu.",
-                args,
-            ),
-            _ => fill(
-                "Hors ligne depuis {since}. {count} modifications locales sont en attente ; rien n’a été perdu.",
-                args,
-            ),
-        },
-        Locale::Pt => match count {
-            1 => fill(
-                "Sem ligação desde {since}. {count} alteração local está em espera; nada se perdeu.",
-                args,
-            ),
-            _ => fill(
-                "Sem ligação desde {since}. {count} alterações locais estão em espera; nada se perdeu.",
-                args,
-            ),
-        },
-    }
-}
-pub fn cal_sysbar_attention() -> &'static str {
-    match locale() {
-        Locale::En => "Needs attention.",
-        Locale::De => "Handlungsbedarf.",
-        Locale::Fr => "Intervention requise.",
-        Locale::Pt => "Requer atenção.",
-    }
-}
-pub fn cal_sysbar_offline() -> &'static str {
-    match locale() {
-        Locale::En => "Offline.",
-        Locale::De => "Offline.",
-        Locale::Fr => "Hors ligne.",
-        Locale::Pt => "Sem ligação.",
-    }
-}
-pub fn cal_sysbar_queued(count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => fill("{count} queued", args),
-        Locale::De => fill("{count} ausstehend", args),
-        Locale::Fr => fill("{count} en attente", args),
-        Locale::Pt => fill("{count} em fila", args),
-    }
-}
-pub fn cal_sysbar_retry_now() -> &'static str {
-    match locale() {
-        Locale::En => "Retry now",
-        Locale::De => "Jetzt erneut versuchen",
-        Locale::Fr => "Réessayer maintenant",
-        Locale::Pt => "Tentar agora",
-    }
-}
-pub fn cal_sysbar_review_queue() -> &'static str {
-    match locale() {
-        Locale::En => "Review queue",
-        Locale::De => "Warteschlange prüfen",
-        Locale::Fr => "Examiner la file d’attente",
-        Locale::Pt => "Rever fila",
-    }
-}
-pub fn cal_sysbar_syncing() -> &'static str {
-    match locale() {
-        Locale::En => "Syncing.",
-        Locale::De => "Synchronisierung läuft.",
-        Locale::Fr => "Synchronisation.",
-        Locale::Pt => "A sincronizar.",
-    }
-}
-pub fn cal_task_complete_aria(title: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("title", &title)];
-    match locale() {
-        Locale::En => fill("Complete {title}", args),
-        Locale::De => fill("{title} abschließen", args),
-        Locale::Fr => fill("Terminer {title}", args),
-        Locale::Pt => fill("Concluir {title}", args),
-    }
-}
-pub fn cal_task_from_mail() -> &'static str {
-    match locale() {
-        Locale::En => "from mail",
-        Locale::De => "aus E-Mail",
-        Locale::Fr => "depuis un e-mail",
-        Locale::Pt => "a partir do email",
-    }
-}
-pub fn cal_task_group_later() -> &'static str {
-    match locale() {
-        Locale::En => "Later",
-        Locale::De => "Später",
-        Locale::Fr => "Plus tard",
-        Locale::Pt => "Mais tarde",
-    }
-}
-pub fn cal_task_group_no_date() -> &'static str {
-    match locale() {
-        Locale::En => "No date",
-        Locale::De => "Kein Datum",
-        Locale::Fr => "Sans date",
-        Locale::Pt => "Sem data",
-    }
-}
-pub fn cal_task_group_overdue() -> &'static str {
-    match locale() {
-        Locale::En => "Overdue",
-        Locale::De => "Überfällig",
-        Locale::Fr => "En retard",
-        Locale::Pt => "Em atraso",
-    }
-}
-pub fn cal_task_group_this_week() -> &'static str {
-    match locale() {
-        Locale::En => "This week",
-        Locale::De => "Diese Woche",
-        Locale::Fr => "Cette semaine",
-        Locale::Pt => "Esta semana",
-    }
-}
-pub fn cal_task_group_today() -> &'static str {
-    match locale() {
-        Locale::En => "Today",
-        Locale::De => "Heute",
-        Locale::Fr => "Aujourd’hui",
-        Locale::Pt => "Hoje",
-    }
-}
-pub fn cal_task_no_date() -> &'static str {
-    match locale() {
-        Locale::En => "No date",
-        Locale::De => "Kein Datum",
-        Locale::Fr => "Sans date",
-        Locale::Pt => "Sem data",
     }
 }
 pub fn cal_task_rollover(count: u64) -> String {
@@ -10490,200 +3946,6 @@ pub fn cal_task_rollover(count: u64) -> String {
             Category::Two => fill("{count}.º adiamento", args),
             _ => fill("{count}.º adiamento", args),
         },
-    }
-}
-pub fn cal_task_update_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not update the task",
-        Locale::De => "Aufgabe konnte nicht aktualisiert werden",
-        Locale::Fr => "Impossible de mettre à jour la tâche",
-        Locale::Pt => "Não foi possível atualizar a tarefa",
-    }
-}
-pub fn cal_tasks_close_aria() -> &'static str {
-    match locale() {
-        Locale::En => "Close tasks",
-        Locale::De => "Aufgaben schließen",
-        Locale::Fr => "Fermer les tâches",
-        Locale::Pt => "Fechar tarefas",
-    }
-}
-pub fn cal_tasks_empty() -> &'static str {
-    match locale() {
-        Locale::En => "No open tasks",
-        Locale::De => "Keine offenen Aufgaben",
-        Locale::Fr => "Aucune tâche en cours",
-        Locale::Pt => "Sem tarefas pendentes",
-    }
-}
-pub fn cal_tasks_new_aria() -> &'static str {
-    match locale() {
-        Locale::En => "New task",
-        Locale::De => "Neue Aufgabe",
-        Locale::Fr => "Nouvelle tâche",
-        Locale::Pt => "Nova tarefa",
-    }
-}
-pub fn cal_tasks_open_count(count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => fill("{count} open", args),
-        Locale::De => fill("{count} frei", args),
-        Locale::Fr => fill("Tâches en cours : {count}", args),
-        Locale::Pt => fill("Por concluir: {count}", args),
-    }
-}
-pub fn cal_tasks_title() -> &'static str {
-    match locale() {
-        Locale::En => "Tasks",
-        Locale::De => "Aufgaben",
-        Locale::Fr => "Tâches",
-        Locale::Pt => "Tarefas",
-    }
-}
-pub fn cal_title_this_week() -> &'static str {
-    match locale() {
-        Locale::En => "This week",
-        Locale::De => "Diese Woche",
-        Locale::Fr => "Cette semaine",
-        Locale::Pt => "Esta semana",
-    }
-}
-pub fn cal_topbar_mail_commitments() -> &'static str {
-    match locale() {
-        Locale::En => "Commitments found in mail",
-        Locale::De => "In E-Mails gefundene Verpflichtungen",
-        Locale::Fr => "Engagements repérés dans les e-mails",
-        Locale::Pt => "Compromissos encontrados nas mensagens",
-    }
-}
-pub fn cal_topbar_menu_aria() -> &'static str {
-    match locale() {
-        Locale::En => "Open calendar menu",
-        Locale::De => "Kalendermenü öffnen",
-        Locale::Fr => "Ouvrir le menu du calendrier",
-        Locale::Pt => "Abrir menu do calendário",
-    }
-}
-pub fn cal_topbar_next_aria() -> &'static str {
-    match locale() {
-        Locale::En => "Next period",
-        Locale::De => "Nächster Zeitraum",
-        Locale::Fr => "Période suivante",
-        Locale::Pt => "Período seguinte",
-    }
-}
-pub fn cal_topbar_prev_aria() -> &'static str {
-    match locale() {
-        Locale::En => "Previous period",
-        Locale::De => "Vorheriger Zeitraum",
-        Locale::Fr => "Période précédente",
-        Locale::Pt => "Período anterior",
-    }
-}
-pub fn cal_topbar_search_aria() -> &'static str {
-    match locale() {
-        Locale::En => "Search the calendar",
-        Locale::De => "Kalender durchsuchen",
-        Locale::Fr => "Rechercher dans le calendrier",
-        Locale::Pt => "Pesquisar no calendário",
-    }
-}
-pub fn cal_topbar_search_placeholder() -> &'static str {
-    match locale() {
-        Locale::En => "Search (runs on this device)",
-        Locale::De => "Suche (läuft auf diesem Gerät)",
-        Locale::Fr => "Rechercher (sur cet appareil)",
-        Locale::Pt => "Pesquisar (executado neste dispositivo)",
-    }
-}
-pub fn cal_topbar_settings() -> &'static str {
-    match locale() {
-        Locale::En => "Settings",
-        Locale::De => "Einstellungen",
-        Locale::Fr => "Paramètres",
-        Locale::Pt => "Definições",
-    }
-}
-pub fn cal_topbar_sync() -> &'static str {
-    match locale() {
-        Locale::En => "Sync & provenance",
-        Locale::De => "Synchronisierung & Herkunft",
-        Locale::Fr => "Synchronisation et provenance",
-        Locale::Pt => "Sincronização e proveniência",
-    }
-}
-pub fn cal_topbar_tasks() -> &'static str {
-    match locale() {
-        Locale::En => "Tasks",
-        Locale::De => "Aufgaben",
-        Locale::Fr => "Tâches",
-        Locale::Pt => "Tarefas",
-    }
-}
-pub fn cal_topbar_today() -> &'static str {
-    match locale() {
-        Locale::En => "Today",
-        Locale::De => "Heute",
-        Locale::Fr => "Aujourd’hui",
-        Locale::Pt => "Hoje",
-    }
-}
-pub fn cal_untitled() -> &'static str {
-    match locale() {
-        Locale::En => "(untitled)",
-        Locale::De => "(ohne Titel)",
-        Locale::Fr => "(sans titre)",
-        Locale::Pt => "(sem título)",
-    }
-}
-pub fn cal_view_agenda() -> &'static str {
-    match locale() {
-        Locale::En => "Agenda",
-        Locale::De => "Agenda",
-        Locale::Fr => "Agenda",
-        Locale::Pt => "Agenda",
-    }
-}
-pub fn cal_view_aria(view: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("view", &view)];
-    match locale() {
-        Locale::En => fill("{view} view", args),
-        Locale::De => fill("Ansicht: {view}", args),
-        Locale::Fr => fill("Vue {view}", args),
-        Locale::Pt => fill("Vista {view}", args),
-    }
-}
-pub fn cal_view_fallback() -> &'static str {
-    match locale() {
-        Locale::En => "View",
-        Locale::De => "Ansicht",
-        Locale::Fr => "Vue",
-        Locale::Pt => "Vista",
-    }
-}
-pub fn cal_view_month() -> &'static str {
-    match locale() {
-        Locale::En => "Month",
-        Locale::De => "Monat",
-        Locale::Fr => "Mois",
-        Locale::Pt => "Mês",
-    }
-}
-pub fn cal_view_week() -> &'static str {
-    match locale() {
-        Locale::En => "Week",
-        Locale::De => "Woche",
-        Locale::Fr => "Semaine",
-        Locale::Pt => "Semana",
-    }
-}
-pub fn common_add() -> &'static str {
-    match locale() {
-        Locale::En => "Add",
-        Locale::De => "Hinzufügen",
-        Locale::Fr => "Ajouter",
-        Locale::Pt => "Adicionar",
     }
 }
 pub fn common_back() -> &'static str {
@@ -10734,14 +3996,6 @@ pub fn common_copy() -> &'static str {
         Locale::Pt => "Copiar",
     }
 }
-pub fn common_copy_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Couldn’t copy",
-        Locale::De => "Kopieren fehlgeschlagen",
-        Locale::Fr => "Copie impossible",
-        Locale::Pt => "Não foi possível copiar",
-    }
-}
 pub fn common_delete() -> &'static str {
     match locale() {
         Locale::En => "Delete",
@@ -10756,14 +4010,6 @@ pub fn common_done() -> &'static str {
         Locale::De => "Fertig",
         Locale::Fr => "Terminé",
         Locale::Pt => "Concluído",
-    }
-}
-pub fn common_edit() -> &'static str {
-    match locale() {
-        Locale::En => "Edit",
-        Locale::De => "Bearbeiten",
-        Locale::Fr => "Modifier",
-        Locale::Pt => "Editar",
     }
 }
 pub fn common_email_address() -> &'static str {
@@ -12397,104 +5643,12 @@ pub fn desktop_webauthn_unavailable() -> &'static str {
         }
     }
 }
-pub fn handoff_auth_expected_sentence() -> Rich {
-    match locale() {
-        Locale::En => Rich::parse(
-            "This page was opened for <account></account>. Sign in to that account, or use a different one.",
-        ),
-        Locale::De => Rich::parse(
-            "Diese Seite wurde für <account></account> geöffnet. Melden Sie sich bei diesem Konto an oder verwenden Sie ein anderes.",
-        ),
-        Locale::Fr => Rich::parse(
-            "Cette page a été ouverte pour <account></account>. Connectez-vous à ce compte ou utilisez-en un autre.",
-        ),
-        Locale::Pt => Rich::parse(
-            "Esta página foi aberta para <account></account>. Inicie sessão nessa conta ou use outra.",
-        ),
-    }
-}
-pub fn handoff_auth_invalid() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This sign-in request has expired or was already used. Go back and try again."
-        }
-        Locale::De => {
-            "Diese Anmeldeanfrage ist abgelaufen oder wurde bereits verwendet. Geh zurück und versuch es erneut."
-        }
-        Locale::Fr => {
-            "Cette demande de connexion a expiré ou a déjà été utilisée. Revenez en arrière et réessayez."
-        }
-        Locale::Pt => {
-            "Este pedido de início de sessão expirou ou já foi usado. Volte atrás e tente novamente."
-        }
-    }
-}
-pub fn handoff_auth_other_account() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This request is for a different account. Sign in to that account to continue."
-        }
-        Locale::De => {
-            "Diese Anfrage gilt für ein anderes Konto. Melden Sie sich bei diesem Konto an, um fortzufahren."
-        }
-        Locale::Fr => {
-            "Cette demande concerne un autre compte. Connectez-vous à ce compte pour continuer."
-        }
-        Locale::Pt => "Este pedido é para outra conta. Inicie sessão nessa conta para continuar.",
-    }
-}
-pub fn handoff_auth_sign_in_expected() -> &'static str {
-    match locale() {
-        Locale::En => "Sign in to this account",
-        Locale::De => "Bei diesem Konto anmelden",
-        Locale::Fr => "Se connecter à ce compte",
-        Locale::Pt => "Iniciar sessão nesta conta",
-    }
-}
-pub fn handoff_auth_unavailable() -> &'static str {
-    match locale() {
-        Locale::En => "This account can't be opened there yet. Go back and try again later.",
-        Locale::De => {
-            "Dieses Konto kann dort noch nicht geöffnet werden. Geh zurück und versuch es später erneut."
-        }
-        Locale::Fr => {
-            "Ce compte ne peut pas encore être ouvert ici. Revenez en arrière et réessayez plus tard."
-        }
-        Locale::Pt => {
-            "Esta conta ainda não pode ser aberta aí. Volte atrás e tente novamente mais tarde."
-        }
-    }
-}
-pub fn handoff_auth_use_other() -> &'static str {
-    match locale() {
-        Locale::En => "Use a different account",
-        Locale::De => "Anderes Konto verwenden",
-        Locale::Fr => "Utiliser un autre compte",
-        Locale::Pt => "Usar outra conta",
-    }
-}
 pub fn handoff_checkout_host() -> &'static str {
     match locale() {
         Locale::En => "Secure checkout",
         Locale::De => "Sichere Bezahlung",
         Locale::Fr => "Paiement sécurisé",
         Locale::Pt => "Pagamento seguro",
-    }
-}
-pub fn handoff_checkout_lede() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "You’ll pay on our payment provider’s secure page, then come back here to your mailbox."
-        }
-        Locale::De => {
-            "Sie bezahlen auf der sicheren Seite unseres Zahlungsanbieters und kommen danach zu Ihrem Postfach zurück."
-        }
-        Locale::Fr => {
-            "Vous paierez sur la page sécurisée de notre prestataire de paiement, puis reviendrez à votre boîte."
-        }
-        Locale::Pt => {
-            "Vai pagar na página segura do nosso fornecedor de pagamentos e depois volta à sua caixa de correio."
-        }
     }
 }
 pub fn handoff_checkout_title() -> &'static str {
@@ -12505,78 +5659,12 @@ pub fn handoff_checkout_title() -> &'static str {
         Locale::Pt => "A seguir para o pagamento",
     }
 }
-pub fn handoff_failed() -> &'static str {
-    match locale() {
-        Locale::En => "We couldn't finish signing you in. Start again from the app.",
-        Locale::De => {
-            "Die Anmeldung konnte nicht abgeschlossen werden. Starte sie in der App erneut."
-        }
-        Locale::Fr => {
-            "Nous n’avons pas pu terminer votre connexion. Recommencez depuis l’application."
-        }
-        Locale::Pt => {
-            "Não foi possível concluir o início de sessão. Recomece a partir da aplicação."
-        }
-    }
-}
-pub fn handoff_finish_lede() -> &'static str {
-    match locale() {
-        Locale::En => "Unlocking your mailbox in this tab. It only takes a moment.",
-        Locale::De => "Ihr Postfach wird in diesem Tab entsperrt. Das dauert nur einen Moment.",
-        Locale::Fr => "Déverrouillage de votre boîte dans cet onglet. Cela ne prend qu’un instant.",
-        Locale::Pt => "A desbloquear a caixa de correio neste separador. Demora só um momento.",
-    }
-}
-pub fn handoff_finish_title() -> &'static str {
-    match locale() {
-        Locale::En => "Finishing sign-in",
-        Locale::De => "Anmeldung wird abgeschlossen",
-        Locale::Fr => "Finalisation de la connexion",
-        Locale::Pt => "A concluir o início de sessão",
-    }
-}
-pub fn handoff_open_mail_lede(host: impl std::fmt::Display) -> Rich {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("host", &host)];
-    match locale() {
-        Locale::En => Rich::template("You’re signed in. Taking you to <b>{host}</b>.", args),
-        Locale::De => Rich::template(
-            "Sie sind angemeldet. Es geht weiter zu <b>{host}</b>.",
-            args,
-        ),
-        Locale::Fr => Rich::template("Vous êtes connecté. Direction <b>{host}</b>.", args),
-        Locale::Pt => Rich::template("Sessão iniciada. A levá-lo para <b>{host}</b>.", args),
-    }
-}
-pub fn handoff_open_mail_title() -> &'static str {
-    match locale() {
-        Locale::En => "Opening your mailbox",
-        Locale::De => "Ihr Postfach wird geöffnet",
-        Locale::Fr => "Ouverture de votre boîte",
-        Locale::Pt => "A abrir a caixa de correio",
-    }
-}
-pub fn handoff_opening() -> &'static str {
-    match locale() {
-        Locale::En => "Signing you in",
-        Locale::De => "Du wirst angemeldet",
-        Locale::Fr => "Connexion en cours",
-        Locale::Pt => "A iniciar sessão",
-    }
-}
 pub fn handoff_redirecting() -> &'static str {
     match locale() {
         Locale::En => "Redirecting…",
         Locale::De => "Sie werden weitergeleitet…",
         Locale::Fr => "Redirection…",
         Locale::Pt => "A redirecionar…",
-    }
-}
-pub fn handoff_restart() -> &'static str {
-    match locale() {
-        Locale::En => "Start again",
-        Locale::De => "Erneut starten",
-        Locale::Fr => "Recommencer",
-        Locale::Pt => "Recomeçar",
     }
 }
 pub fn handoff_retry() -> &'static str {
@@ -12587,198 +5675,12 @@ pub fn handoff_retry() -> &'static str {
         Locale::Pt => "Tentar novamente",
     }
 }
-pub fn handoff_return_lede(host: impl std::fmt::Display) -> Rich {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("host", &host)];
-    match locale() {
-        Locale::En => Rich::template("You’re signed in. Taking you back to <b>{host}</b>.", args),
-        Locale::De => Rich::template(
-            "Sie sind angemeldet. Es geht zurück zu <b>{host}</b>.",
-            args,
-        ),
-        Locale::Fr => Rich::template("Vous êtes connecté. Retour vers <b>{host}</b>.", args),
-        Locale::Pt => Rich::template(
-            "Sessão iniciada. A levá-lo de volta para <b>{host}</b>.",
-            args,
-        ),
-    }
-}
-pub fn handoff_return_title() -> &'static str {
-    match locale() {
-        Locale::En => "Returning you to Thelemail",
-        Locale::De => "Zurück zu Thelemail",
-        Locale::Fr => "Retour vers Thelemail",
-        Locale::Pt => "A voltar ao Thelemail",
-    }
-}
 pub fn handoff_slow() -> &'static str {
     match locale() {
         Locale::En => "Taking longer than usual?",
         Locale::De => "Dauert es länger als sonst?",
         Locale::Fr => "Cela prend plus de temps que d’habitude ?",
         Locale::Pt => "Está a demorar mais do que o normal?",
-    }
-}
-pub fn handoff_start_lede(host: impl std::fmt::Display) -> Rich {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("host", &host)];
-    match locale() {
-        Locale::En => Rich::template(
-            "Checking for your account on this device. If you need to sign in, you’ll go to <b>{host}</b> and come straight back.",
-            args,
-        ),
-        Locale::De => Rich::template(
-            "Wir suchen Ihr Konto auf diesem Gerät. Falls Sie sich anmelden müssen, geht es kurz zu <b>{host}</b> und direkt zurück.",
-            args,
-        ),
-        Locale::Fr => Rich::template(
-            "Recherche de votre compte sur cet appareil. S’il faut vous connecter, vous passerez par <b>{host}</b> puis reviendrez ici.",
-            args,
-        ),
-        Locale::Pt => Rich::template(
-            "A procurar a sua conta neste dispositivo. Se precisar de iniciar sessão, passa por <b>{host}</b> e volta logo.",
-            args,
-        ),
-    }
-}
-pub fn handoff_start_title() -> &'static str {
-    match locale() {
-        Locale::En => "Signing you in",
-        Locale::De => "Sie werden angemeldet",
-        Locale::Fr => "Connexion en cours",
-        Locale::Pt => "A iniciar sessão",
-    }
-}
-pub fn handoff_tab_ask_new() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "To add an account, open the sign-in tab. Your other accounts stay open here."
-        }
-        Locale::De => {
-            "Um ein Konto hinzuzufügen, öffnen Sie den Anmelde-Tab. Ihre anderen Konten bleiben hier geöffnet."
-        }
-        Locale::Fr => {
-            "Pour ajouter un compte, ouvrez l’onglet de connexion. Vos autres comptes restent ouverts ici."
-        }
-        Locale::Pt => {
-            "Para adicionar uma conta, abra o separador de início de sessão. As suas outras contas continuam abertas aqui."
-        }
-    }
-}
-pub fn handoff_tab_ask_sentence() -> Rich {
-    match locale() {
-        Locale::En => Rich::parse(
-            "To unlock <account></account>, open the sign-in tab. Your other accounts stay open here.",
-        ),
-        Locale::De => Rich::parse(
-            "Um <account></account> zu entsperren, öffnen Sie den Anmelde-Tab. Ihre anderen Konten bleiben hier geöffnet.",
-        ),
-        Locale::Fr => Rich::parse(
-            "Pour déverrouiller <account></account>, ouvrez l’onglet de connexion. Vos autres comptes restent ouverts ici.",
-        ),
-        Locale::Pt => Rich::parse(
-            "Para desbloquear <account></account>, abra o separador de início de sessão. As suas outras contas continuam abertas aqui.",
-        ),
-    }
-}
-pub fn handoff_tab_ask_title() -> &'static str {
-    match locale() {
-        Locale::En => "Sign in in a new tab",
-        Locale::De => "In einem neuen Tab anmelden",
-        Locale::Fr => "Connectez-vous dans un nouvel onglet",
-        Locale::Pt => "Inicie sessão num novo separador",
-    }
-}
-pub fn handoff_tab_back() -> &'static str {
-    match locale() {
-        Locale::En => "Back to mail",
-        Locale::De => "Zurück zu den E-Mails",
-        Locale::Fr => "Retour aux e-mails",
-        Locale::Pt => "Voltar ao correio",
-    }
-}
-pub fn handoff_tab_close() -> &'static str {
-    match locale() {
-        Locale::En => "Close this tab",
-        Locale::De => "Diesen Tab schließen",
-        Locale::Fr => "Fermer cet onglet",
-        Locale::Pt => "Fechar este separador",
-    }
-}
-pub fn handoff_tab_closes() -> &'static str {
-    match locale() {
-        Locale::En => "This tab closes by itself.",
-        Locale::De => "Dieser Tab schließt sich von selbst.",
-        Locale::Fr => "Cet onglet se fermera tout seul.",
-        Locale::Pt => "Este separador fecha-se sozinho.",
-    }
-}
-pub fn handoff_tab_done_plain() -> Rich {
-    match locale() {
-        Locale::En => Rich::parse("You’re signed in. Back to your mail in <count></count> s."),
-        Locale::De => {
-            Rich::parse("Sie sind angemeldet. Zurück zu Ihren E-Mails in <count></count> s.")
-        }
-        Locale::Fr => {
-            Rich::parse("Vous êtes connecté. Retour à vos e-mails dans <count></count> s.")
-        }
-        Locale::Pt => {
-            Rich::parse("Tem sessão iniciada. Regresso ao seu correio dentro de <count></count> s.")
-        }
-    }
-}
-pub fn handoff_tab_done_sentence() -> Rich {
-    match locale() {
-        Locale::En => {
-            Rich::parse("<account></account> is unlocked. Back to your mail in <count></count> s.")
-        }
-        Locale::De => Rich::parse(
-            "<account></account> ist entsperrt. Zurück zu Ihren E-Mails in <count></count> s.",
-        ),
-        Locale::Fr => Rich::parse(
-            "<account></account> est déverrouillé. Retour à vos e-mails dans <count></count> s.",
-        ),
-        Locale::Pt => Rich::parse(
-            "A conta <account></account> está desbloqueada. Regresso ao seu correio dentro de <count></count> s.",
-        ),
-    }
-}
-pub fn handoff_tab_done_title() -> &'static str {
-    match locale() {
-        Locale::En => "You’re signed in",
-        Locale::De => "Sie sind angemeldet",
-        Locale::Fr => "Vous êtes connecté",
-        Locale::Pt => "Sessão iniciada",
-    }
-}
-pub fn handoff_tab_go_now() -> &'static str {
-    match locale() {
-        Locale::En => "Go now",
-        Locale::De => "Jetzt wechseln",
-        Locale::Fr => "Y aller maintenant",
-        Locale::Pt => "Ir agora",
-    }
-}
-pub fn handoff_tab_here() -> &'static str {
-    match locale() {
-        Locale::En => "Sign in in this tab instead",
-        Locale::De => "Stattdessen in diesem Tab anmelden",
-        Locale::Fr => "Se connecter plutôt dans cet onglet",
-        Locale::Pt => "Iniciar sessão neste separador",
-    }
-}
-pub fn handoff_tab_open() -> &'static str {
-    match locale() {
-        Locale::En => "Open sign-in tab",
-        Locale::De => "Anmelde-Tab öffnen",
-        Locale::Fr => "Ouvrir l'onglet de connexion",
-        Locale::Pt => "Abrir separador de início de sessão",
-    }
-}
-pub fn handoff_tab_reopen() -> &'static str {
-    match locale() {
-        Locale::En => "Open the sign-in tab again",
-        Locale::De => "Anmelde-Tab erneut öffnen",
-        Locale::Fr => "Rouvrir l'onglet de connexion",
-        Locale::Pt => "Abrir novamente o separador",
     }
 }
 pub fn handoff_tab_signed_in(email: impl std::fmt::Display) -> String {
@@ -12788,259 +5690,6 @@ pub fn handoff_tab_signed_in(email: impl std::fmt::Display) -> String {
         Locale::De => fill("Angemeldet als {email}", args),
         Locale::Fr => fill("Connecté en tant que {email}", args),
         Locale::Pt => fill("Sessão iniciada como {email}", args),
-    }
-}
-pub fn handoff_tab_stay() -> &'static str {
-    match locale() {
-        Locale::En => "Stay here",
-        Locale::De => "Hier bleiben",
-        Locale::Fr => "Rester ici",
-        Locale::Pt => "Ficar aqui",
-    }
-}
-pub fn handoff_tab_stayed_plain() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "You’re signed in, and your mail tab has the account open. You can close this tab."
-        }
-        Locale::De => {
-            "Sie sind angemeldet, und Ihr E-Mail-Tab hat das Konto geöffnet. Sie können diesen Tab schließen."
-        }
-        Locale::Fr => {
-            "Vous êtes connecté et votre onglet de messagerie a ouvert le compte. Vous pouvez fermer cet onglet."
-        }
-        Locale::Pt => {
-            "Tem sessão iniciada e o separador do correio já abriu a conta. Pode fechar este separador."
-        }
-    }
-}
-pub fn handoff_tab_stayed_sentence() -> Rich {
-    match locale() {
-        Locale::En => Rich::parse(
-            "You’re signed in, and your mail tab has <account></account> open. You can close this tab.",
-        ),
-        Locale::De => Rich::parse(
-            "Sie sind angemeldet, und Ihr E-Mail-Tab hat <account></account> geöffnet. Sie können diesen Tab schließen.",
-        ),
-        Locale::Fr => Rich::parse(
-            "Vous êtes connecté et votre onglet de messagerie a ouvert <account></account>. Vous pouvez fermer cet onglet.",
-        ),
-        Locale::Pt => Rich::parse(
-            "Tem sessão iniciada e o separador do correio já abriu <account></account>. Pode fechar este separador.",
-        ),
-    }
-}
-pub fn handoff_tab_waiting_line() -> &'static str {
-    match locale() {
-        Locale::En => "Waiting for you to sign in…",
-        Locale::De => "Warten auf Ihre Anmeldung…",
-        Locale::Fr => "En attente de votre connexion…",
-        Locale::Pt => "À espera de que inicie sessão…",
-    }
-}
-pub fn handoff_tab_waiting_new() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Sign in to the other account in the sign-in tab. This page continues by itself."
-        }
-        Locale::De => {
-            "Melden Sie sich im Anmelde-Tab beim anderen Konto an. Diese Seite macht danach von selbst weiter."
-        }
-        Locale::Fr => {
-            "Connectez-vous à l’autre compte dans l’onglet de connexion. Cette page continuera d’elle-même."
-        }
-        Locale::Pt => {
-            "Inicie sessão na outra conta no separador de início de sessão. Esta página continua sozinha."
-        }
-    }
-}
-pub fn handoff_tab_waiting_sentence() -> Rich {
-    match locale() {
-        Locale::En => Rich::parse(
-            "<account></account> is waiting for you in the sign-in tab. This page continues by itself.",
-        ),
-        Locale::De => Rich::parse(
-            "<account></account> wartet im Anmelde-Tab auf Sie. Diese Seite macht danach von selbst weiter.",
-        ),
-        Locale::Fr => Rich::parse(
-            "<account></account> vous attend dans l’onglet de connexion. Cette page continuera d’elle-même.",
-        ),
-        Locale::Pt => Rich::parse(
-            "<account></account> está à sua espera no separador de início de sessão. Esta página continua sozinha.",
-        ),
-    }
-}
-pub fn handoff_tab_waiting_title() -> &'static str {
-    match locale() {
-        Locale::En => "Finish in the sign-in tab",
-        Locale::De => "Im Anmelde-Tab abschließen",
-        Locale::Fr => "Terminez dans l’onglet de connexion",
-        Locale::Pt => "Conclua no separador de início de sessão",
-    }
-}
-pub fn handoff_title() -> &'static str {
-    match locale() {
-        Locale::En => "Sign-in didn't finish",
-        Locale::De => "Anmeldung nicht abgeschlossen",
-        Locale::Fr => "La connexion n’a pas abouti",
-        Locale::Pt => "A sessão não foi iniciada",
-    }
-}
-pub fn handoff_to_auth_lede(host: impl std::fmt::Display) -> Rich {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("host", &host)];
-    match locale() {
-        Locale::En => Rich::template(
-            "You sign in on <b>{host}</b>, where your password and keys are handled. You’ll come straight back here afterwards.",
-            args,
-        ),
-        Locale::De => Rich::template(
-            "Sie melden sich auf <b>{host}</b> an, wo Passwort und Schlüssel verarbeitet werden. Danach kommen Sie direkt hierher zurück.",
-            args,
-        ),
-        Locale::Fr => Rich::template(
-            "Vous vous connectez sur <b>{host}</b>, où sont traités votre mot de passe et vos clés. Vous reviendrez ici juste après.",
-            args,
-        ),
-        Locale::Pt => Rich::template(
-            "Inicia sessão em <b>{host}</b>, onde a palavra-passe e as chaves são tratadas. Depois volta logo para aqui.",
-            args,
-        ),
-    }
-}
-pub fn handoff_to_auth_recover_lede(host: impl std::fmt::Display) -> Rich {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("host", &host)];
-    match locale() {
-        Locale::En => Rich::template(
-            "Recovery happens on <b>{host}</b>, where your keys are handled. Have your recovery phrase ready.",
-            args,
-        ),
-        Locale::De => Rich::template(
-            "Die Wiederherstellung erfolgt auf <b>{host}</b>, wo Ihre Schlüssel verarbeitet werden. Halten Sie Ihre Wiederherstellungsphrase bereit.",
-            args,
-        ),
-        Locale::Fr => Rich::template(
-            "La récupération se fait sur <b>{host}</b>, où sont traitées vos clés. Gardez votre phrase de récupération à portée de main.",
-            args,
-        ),
-        Locale::Pt => Rich::template(
-            "A recuperação acontece em <b>{host}</b>, onde as suas chaves são tratadas. Tenha a frase de recuperação à mão.",
-            args,
-        ),
-    }
-}
-pub fn handoff_to_auth_recover_title() -> &'static str {
-    match locale() {
-        Locale::En => "Continuing to account recovery",
-        Locale::De => "Weiter zur Kontowiederherstellung",
-        Locale::Fr => "Vers la récupération du compte",
-        Locale::Pt => "A seguir para a recuperação da conta",
-    }
-}
-pub fn handoff_to_auth_register_lede(host: impl std::fmt::Display) -> Rich {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("host", &host)];
-    match locale() {
-        Locale::En => Rich::template(
-            "Accounts are created on <b>{host}</b>, where your encryption keys are made. You’ll come straight back here afterwards.",
-            args,
-        ),
-        Locale::De => Rich::template(
-            "Konten werden auf <b>{host}</b> erstellt, wo auch Ihre Schlüssel erzeugt werden. Danach kommen Sie direkt hierher zurück.",
-            args,
-        ),
-        Locale::Fr => Rich::template(
-            "Les comptes sont créés sur <b>{host}</b>, où sont générées vos clés de chiffrement. Vous reviendrez ici juste après.",
-            args,
-        ),
-        Locale::Pt => Rich::template(
-            "As contas são criadas em <b>{host}</b>, onde são geradas as suas chaves de encriptação. Depois volta logo para aqui.",
-            args,
-        ),
-    }
-}
-pub fn handoff_to_auth_register_title() -> &'static str {
-    match locale() {
-        Locale::En => "Continuing to create your account",
-        Locale::De => "Weiter zur Kontoerstellung",
-        Locale::Fr => "Vers la création de votre compte",
-        Locale::Pt => "A seguir para a criação da conta",
-    }
-}
-pub fn handoff_to_auth_title() -> &'static str {
-    match locale() {
-        Locale::En => "Continuing to secure sign-in",
-        Locale::De => "Weiter zur sicheren Anmeldung",
-        Locale::Fr => "Vers la connexion sécurisée",
-        Locale::Pt => "A seguir para o início de sessão seguro",
-    }
-}
-pub fn handoff_wrong_account() -> &'static str {
-    match locale() {
-        Locale::En => "You signed in to a different account than this page asked for.",
-        Locale::De => {
-            "Du hast dich mit einem anderen Konto angemeldet, als diese Seite erwartet hat."
-        }
-        Locale::Fr => "Vous vous êtes connecté à un autre compte que celui demandé par cette page.",
-        Locale::Pt => "Iniciou sessão numa conta diferente da que esta página pediu.",
-    }
-}
-pub fn head_publication_account_delayed() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Recording your account’s new keys is taking longer than usual. You don’t need to do anything."
-        }
-        Locale::De => {
-            "Das Eintragen der neuen Schlüssel Ihres Kontos dauert länger als sonst. Sie müssen nichts tun."
-        }
-        Locale::Fr => {
-            "L’inscription des nouvelles clés de votre compte prend plus de temps que d’habitude. Vous n’avez rien à faire."
-        }
-        Locale::Pt => {
-            "O registo das novas chaves da sua conta está a demorar mais do que o normal. Não precisa de fazer nada."
-        }
-    }
-}
-pub fn head_publication_account_waiting() -> &'static str {
-    match locale() {
-        Locale::En => "Recording your account’s new keys in the public log.",
-        Locale::De => {
-            "Die neuen Schlüssel Ihres Kontos werden im öffentlichen Protokoll eingetragen."
-        }
-        Locale::Fr => {
-            "Les nouvelles clés de votre compte sont en cours d’inscription dans le journal public."
-        }
-        Locale::Pt => "A registar as novas chaves da sua conta no registo público.",
-    }
-}
-pub fn head_publication_delayed() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Recording your keys is taking longer than usual. You can leave this page open or come back later."
-        }
-        Locale::De => {
-            "Das Eintragen Ihrer Schlüssel dauert länger als sonst. Lassen Sie diese Seite geöffnet oder kommen Sie später wieder."
-        }
-        Locale::Fr => {
-            "L’inscription de vos clés prend plus de temps que d’habitude. Laissez cette page ouverte ou revenez plus tard."
-        }
-        Locale::Pt => {
-            "O registo das suas chaves está a demorar mais do que o normal. Pode deixar esta página aberta ou voltar mais tarde."
-        }
-    }
-}
-pub fn head_publication_waiting() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Recording your new keys in the public log. This usually takes a few seconds."
-        }
-        Locale::De => {
-            "Ihre neuen Schlüssel werden im öffentlichen Protokoll eingetragen. Das dauert meist nur wenige Sekunden."
-        }
-        Locale::Fr => {
-            "Vos nouvelles clés sont en cours d’inscription dans le journal public. Cela prend en général quelques secondes."
-        }
-        Locale::Pt => {
-            "A registar as suas novas chaves no registo público. Normalmente demora alguns segundos."
-        }
     }
 }
 pub fn import_error_file_unavailable() -> &'static str {
@@ -13399,14 +6048,6 @@ pub fn lc_cancel_done_title() -> &'static str {
         Locale::De => "Ihr Tarif ist gekündigt.",
         Locale::Fr => "Votre offre est résiliée.",
         Locale::Pt => "O seu plano foi cancelado.",
-    }
-}
-pub fn lc_cancel_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Cancel plan",
-        Locale::De => "Tarif kündigen",
-        Locale::Fr => "Résilier l’offre",
-        Locale::Pt => "Cancelar plano",
     }
 }
 pub fn lc_cancel_failed() -> &'static str {
@@ -13828,14 +6469,6 @@ pub fn lc_downgrade_effective_period_end() -> &'static str {
         Locale::Pt => "Entra em vigor no fim do período",
     }
 }
-pub fn lc_downgrade_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Change plan",
-        Locale::De => "Tarif ändern",
-        Locale::Fr => "Changer d’offre",
-        Locale::Pt => "Alterar plano",
-    }
-}
 pub fn lc_downgrade_from_to(from: impl std::fmt::Display, to: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("from", &from), ("to", &to)];
     match locale() {
@@ -14004,14 +6637,6 @@ pub fn lc_downgrade_loading_title() -> &'static str {
         Locale::De => "Änderungen werden ermittelt",
         Locale::Fr => "Calcul des changements",
         Locale::Pt => "A determinar o que muda",
-    }
-}
-pub fn lc_downgrade_plan_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Plan",
-        Locale::De => "Tarif",
-        Locale::Fr => "Offre",
-        Locale::Pt => "Plano",
     }
 }
 pub fn lc_downgrade_plan_for(workspace: impl std::fmt::Display) -> String {
@@ -14203,43 +6828,6 @@ pub fn lc_error_read_only() -> &'static str {
         Locale::Pt => "O envio e a edição estão suspensos. Reative o plano para continuar.",
     }
 }
-pub fn lc_error_suspended() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This account is suspended. Restore your plan to send and receive mail again."
-        }
-        Locale::De => {
-            "Dieses Konto ist gesperrt. Reaktivieren Sie Ihren Tarif, um wieder E-Mails zu senden und zu empfangen."
-        }
-        Locale::Fr => {
-            "Ce compte est suspendu. Réactivez votre offre pour envoyer et recevoir à nouveau des e-mails."
-        }
-        Locale::Pt => {
-            "Esta conta está suspensa. Reative o plano para voltar a enviar e receber mensagens."
-        }
-    }
-}
-pub fn lc_error_upgrade_required(feature: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("feature", &feature)];
-    match locale() {
-        Locale::En => fill(
-            "{feature} is not included in the Free plan. Upgrade to unlock it.",
-            args,
-        ),
-        Locale::De => fill(
-            "{feature} ist im Free-Tarif nicht enthalten. Wechseln Sie zu einem höheren Tarif, um die Funktion freizuschalten.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "{feature} n’est pas inclus dans l’offre Free. Passez à une offre supérieure pour y accéder.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "{feature} não está incluído no plano Free. Mude para um plano superior para ter acesso.",
-            args,
-        ),
-    }
-}
 pub fn lc_expiry_changed_forwarding() -> &'static str {
     match locale() {
         Locale::En => "Auto-forwarding and auto-replies are off.",
@@ -14300,14 +6888,6 @@ pub fn lc_expiry_continue_read_only() -> &'static str {
         Locale::De => "Schreibgeschützt fortfahren",
         Locale::Fr => "Continuer en lecture seule",
         Locale::Pt => "Continuar no modo só de leitura",
-    }
-}
-pub fn lc_expiry_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Subscription ended",
-        Locale::De => "Abonnement beendet",
-        Locale::Fr => "Abonnement terminé",
-        Locale::Pt => "Subscrição terminada",
     }
 }
 pub fn lc_expiry_failed() -> &'static str {
@@ -14387,14 +6967,6 @@ pub fn lc_expiry_title() -> &'static str {
         Locale::De => "Ihr Abonnement ist beendet. Ihre E-Mails sind sicher.",
         Locale::Fr => "Votre abonnement est terminé. Vos e-mails sont conservés.",
         Locale::Pt => "A sua subscrição terminou. As suas mensagens estão seguras.",
-    }
-}
-pub fn lc_export_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Export your data",
-        Locale::De => "Ihre Daten exportieren",
-        Locale::Fr => "Exporter vos données",
-        Locale::Pt => "Exportar os seus dados",
     }
 }
 pub fn lc_export_get_heading() -> &'static str {
@@ -14648,14 +7220,6 @@ pub fn lc_impact_group_stops() -> &'static str {
         Locale::Pt => "Deixa de funcionar",
     }
 }
-pub fn lc_impact_group_unaffected() -> &'static str {
-    match locale() {
-        Locale::En => "Stays the same",
-        Locale::De => "Bleibt unverändert",
-        Locale::Fr => "Reste identique",
-        Locale::Pt => "Mantém-se igual",
-    }
-}
 pub fn lc_impact_group_unaffected_count(count: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
     match locale() {
@@ -14683,18 +7247,6 @@ pub fn lc_impact_mailbox_over(
         Locale::De => fill("{email} · {over} über dem Limit", args),
         Locale::Fr => fill("{email} · dépassement de {over}", args),
         Locale::Pt => fill("{email} · {over} acima do limite", args),
-    }
-}
-pub fn lc_impact_meter_label(
-    used: impl std::fmt::Display,
-    quota: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("used", &used), ("quota", &quota)];
-    match locale() {
-        Locale::En => fill("{used} of {quota} used", args),
-        Locale::De => fill("{used} von {quota} belegt", args),
-        Locale::Fr => fill("{used} utilisés sur {quota}", args),
-        Locale::Pt => fill("{used} de {quota} utilizados", args),
     }
 }
 pub fn lc_impact_severity_blocker() -> &'static str {
@@ -14727,54 +7279,6 @@ pub fn lc_impact_severity_warn() -> &'static str {
         Locale::De => "Änderungen",
         Locale::Fr => "Changements",
         Locale::Pt => "Alterações",
-    }
-}
-pub fn lc_page_title_deletion() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Deletion scheduled",
-        Locale::De => "Thelemail · Löschung geplant",
-        Locale::Fr => "Thelemail · Suppression programmée",
-        Locale::Pt => "Thelemail · Eliminação agendada",
-    }
-}
-pub fn lc_page_title_downgrade() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Move to the free plan",
-        Locale::De => "Thelemail · Zum kostenlosen Tarif wechseln",
-        Locale::Fr => "Thelemail · Passer à l’offre gratuite",
-        Locale::Pt => "Thelemail · Mudar para o plano gratuito",
-    }
-}
-pub fn lc_page_title_expired() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Subscription ended",
-        Locale::De => "Thelemail · Abonnement beendet",
-        Locale::Fr => "Thelemail · Abonnement terminé",
-        Locale::Pt => "Thelemail · Subscrição terminada",
-    }
-}
-pub fn lc_page_title_export() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Export your data",
-        Locale::De => "Thelemail · Ihre Daten exportieren",
-        Locale::Fr => "Thelemail · Exporter vos données",
-        Locale::Pt => "Thelemail · Exportar os seus dados",
-    }
-}
-pub fn lc_page_title_restore() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Restore your account",
-        Locale::De => "Thelemail · Ihr Konto reaktivieren",
-        Locale::Fr => "Thelemail · Réactiver votre compte",
-        Locale::Pt => "Thelemail · Reativar a sua conta",
-    }
-}
-pub fn lc_page_title_suspended() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Mailbox suspended",
-        Locale::De => "Thelemail · Postfach gesperrt",
-        Locale::Fr => "Thelemail · Boîte mail suspendue",
-        Locale::Pt => "Thelemail · Caixa de correio suspensa",
     }
 }
 pub fn lc_plan_free_family_name() -> &'static str {
@@ -14936,14 +7440,6 @@ pub fn lc_restore_continue(
         Locale::Pt => fill("Continuar · {plan} · {price}/{period}", args),
     }
 }
-pub fn lc_restore_enter_mailbox() -> &'static str {
-    match locale() {
-        Locale::En => "Enter your mailbox",
-        Locale::De => "Postfach öffnen",
-        Locale::Fr => "Accéder à votre boîte mail",
-        Locale::Pt => "Entrar na caixa de correio",
-    }
-}
 pub fn lc_restore_error_generic() -> &'static str {
     match locale() {
         Locale::En => "Could not restore just now. Please try again.",
@@ -14972,14 +7468,6 @@ pub fn lc_restore_error_no_payment_method() -> &'static str {
             "Aucun moyen de paiement enregistré. Contactez l’assistance pour réactiver le compte."
         }
         Locale::Pt => "Sem método de pagamento registado. Contacte o apoio para reativar.",
-    }
-}
-pub fn lc_restore_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Restore your account",
-        Locale::De => "Ihr Konto reaktivieren",
-        Locale::Fr => "Réactiver votre compte",
-        Locale::Pt => "Reativar a sua conta",
     }
 }
 pub fn lc_restore_framing_business() -> &'static str {
@@ -15030,15 +7518,6 @@ pub fn lc_restore_gb_each(gb: impl std::fmt::Display) -> String {
         Locale::De => fill("Je {gb} GB", args),
         Locale::Fr => fill("{gb} Go par personne", args),
         Locale::Pt => fill("{gb} GB por pessoa", args),
-    }
-}
-pub fn lc_restore_gb_pooled(gb: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("gb", &gb)];
-    match locale() {
-        Locale::En => fill("{gb} GB pooled", args),
-        Locale::De => fill("{gb} GB gemeinsam", args),
-        Locale::Fr => fill("{gb} Go partagés", args),
-        Locale::Pt => fill("{gb} GB partilhados", args),
     }
 }
 pub fn lc_restore_instant() -> &'static str {
@@ -15258,75 +7737,6 @@ pub fn lc_restore_stored(gb: impl std::fmt::Display) -> Rich {
         ),
     }
 }
-pub fn lc_restore_truth_arrived() -> Rich {
-    match locale() {
-        Locale::En => Rich::parse(
-            "<b>34 messages arrived while you were read-only</b>. They're waiting in your inbox.",
-        ),
-        Locale::De => Rich::parse(
-            "<b>Während des Schreibschutzes sind 34 Nachrichten eingegangen</b>. Sie warten in Ihrem Posteingang.",
-        ),
-        Locale::Fr => Rich::parse(
-            "<b>34 messages sont arrivés pendant la période de lecture seule</b> : ils vous attendent dans votre boîte de réception.",
-        ),
-        Locale::Pt => Rich::parse(
-            "<b>Chegaram 34 mensagens enquanto estava no modo só de leitura</b>. Estão à sua espera na caixa de entrada.",
-        ),
-    }
-}
-pub fn lc_restore_truth_newsletters() -> Rich {
-    match locale() {
-        Locale::En => Rich::parse(
-            "Some newsletters may have <b>unsubscribed you</b> after seeing bounces. It's worth a quick check.",
-        ),
-        Locale::De => Rich::parse(
-            "Einige Newsletter könnten Sie nach Unzustellbarkeitsmeldungen <b>abgemeldet haben</b>. Prüfen Sie das kurz.",
-        ),
-        Locale::Fr => Rich::parse(
-            "Certaines newsletters vous ont peut-être <b>désabonné</b> après des rejets : pensez à vérifier.",
-        ),
-        Locale::Pt => Rich::parse(
-            "Algumas newsletters poderão ter <b>cancelado a sua inscrição</b> após receberem devoluções. Vale a pena verificar.",
-        ),
-    }
-}
-pub fn lc_restore_truth_returned(date: impl std::fmt::Display) -> Rich {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("date", &date)];
-    match locale() {
-        Locale::En => Rich::template(
-            "Mail sent between <b>{date}</b> and today was <b>returned to senders</b>. They saw a note that the mailbox was unavailable.",
-            args,
-        ),
-        Locale::De => Rich::template(
-            "Zwischen <b>{date}</b> und heute gesendete E-Mails wurden <b>an die Absender zurückgeschickt</b>. Sie erhielten einen Hinweis, dass das Postfach nicht verfügbar war.",
-            args,
-        ),
-        Locale::Fr => Rich::template(
-            "Les e-mails envoyés entre le <b>{date}</b> et aujourd’hui ont été <b>renvoyés aux expéditeurs</b>, qui ont reçu un avis indiquant que la boîte mail était indisponible.",
-            args,
-        ),
-        Locale::Pt => Rich::template(
-            "As mensagens enviadas entre <b>{date}</b> e hoje foram <b>devolvidas aos remetentes</b>. Receberam um aviso de que a caixa de correio estava indisponível.",
-            args,
-        ),
-    }
-}
-pub fn lc_restore_truth_scheduled() -> Rich {
-    match locale() {
-        Locale::En => Rich::parse(
-            "Your <b>scheduled sends are in Drafts</b>; auto-forwarding and auto-replies are <b>off</b> until you re-enable them.",
-        ),
-        Locale::De => Rich::parse(
-            "Ihre <b>geplanten Sendungen liegen in „Entwürfe“</b>. Automatische Weiterleitung und Antworten sind <b>deaktiviert</b>, bis Sie sie wieder einschalten.",
-        ),
-        Locale::Fr => Rich::parse(
-            "Vos <b>envois programmés sont dans les brouillons</b> ; le transfert et les réponses automatiques sont <b>désactivés</b> jusqu’à leur réactivation par vos soins.",
-        ),
-        Locale::Pt => Rich::parse(
-            "Os seus <b>envios agendados estão em Rascunhos</b>; o reencaminhamento e as respostas automáticas estão <b>desativados</b> até os voltar a ativar.",
-        ),
-    }
-}
 pub fn lc_restore_up_to(count: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
     match locale() {
@@ -15334,28 +7744,6 @@ pub fn lc_restore_up_to(count: impl std::fmt::Display) -> String {
         Locale::De => fill("Bis zu {count}", args),
         Locale::Fr => fill("Jusqu’à {count}", args),
         Locale::Pt => fill("Até {count}", args),
-    }
-}
-pub fn lc_restore_welcome_intro() -> &'static str {
-    match locale() {
-        Locale::En => "Your mailbox is active again. Everything is exactly where you left it.",
-        Locale::De => {
-            "Ihr Postfach ist wieder aktiv. Alles ist genau dort, wo Sie es verlassen haben."
-        }
-        Locale::Fr => {
-            "Votre boîte mail est de nouveau active. Tout est exactement là où vous l’avez laissé."
-        }
-        Locale::Pt => {
-            "A sua caixa de correio está ativa novamente. Está tudo exatamente onde o deixou."
-        }
-    }
-}
-pub fn lc_restore_welcome_title() -> &'static str {
-    match locale() {
-        Locale::En => "Welcome back.",
-        Locale::De => "Willkommen zurück.",
-        Locale::Fr => "Bon retour parmi nous.",
-        Locale::Pt => "Bem-vindo de volta.",
     }
 }
 pub fn lc_shell_back_to_mailbox() -> &'static str {
@@ -15718,14 +8106,6 @@ pub fn mail_acct_current() -> &'static str {
         Locale::De => "Aktuell",
         Locale::Fr => "Actuel",
         Locale::Pt => "Atual",
-    }
-}
-pub fn mail_acct_go_calendar() -> &'static str {
-    match locale() {
-        Locale::En => "Go to Calendar",
-        Locale::De => "Zum Kalender",
-        Locale::Fr => "Accéder au calendrier",
-        Locale::Pt => "Ir para o Calendário",
     }
 }
 pub fn mail_acct_manage() -> &'static str {
@@ -16201,22 +8581,6 @@ pub fn mail_alerts_storage_upgrade() -> &'static str {
         Locale::Pt => "Mudar para um plano superior",
     }
 }
-pub fn mail_alerts_update_detail() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This version of Thelemail can no longer send mail. Reload the tab to get the current version."
-        }
-        Locale::De => {
-            "Diese Version von Thelemail kann keine E-Mails mehr senden. Laden Sie den Tab neu, um die aktuelle Version zu erhalten."
-        }
-        Locale::Fr => {
-            "Cette version de Thelemail ne peut plus envoyer de messages. Rechargez l’onglet pour obtenir la version actuelle."
-        }
-        Locale::Pt => {
-            "Esta versão do Thelemail já não consegue enviar mensagens. Recarregue o separador para obter a versão atual."
-        }
-    }
-}
 pub fn mail_alerts_update_detail_desktop() -> &'static str {
     match locale() {
         Locale::En => {
@@ -16231,14 +8595,6 @@ pub fn mail_alerts_update_detail_desktop() -> &'static str {
         Locale::Pt => {
             "Esta versão do Thelemail já não consegue enviar mensagens. Instale a atualização mais recente."
         }
-    }
-}
-pub fn mail_alerts_update_reload() -> &'static str {
-    match locale() {
-        Locale::En => "Reload",
-        Locale::De => "Neu laden",
-        Locale::Fr => "Recharger",
-        Locale::Pt => "Recarregar",
     }
 }
 pub fn mail_alerts_update_title() -> &'static str {
@@ -16340,14 +8696,6 @@ pub fn mail_attach_err_refused() -> &'static str {
         Locale::De => "Der Server hat diese Datei abgelehnt",
         Locale::Fr => "Le serveur a refusé ce fichier",
         Locale::Pt => "O servidor recusou este ficheiro",
-    }
-}
-pub fn mail_attach_ext_fallback() -> &'static str {
-    match locale() {
-        Locale::En => "file",
-        Locale::De => "Datei",
-        Locale::Fr => "fichier",
-        Locale::Pt => "ficheiro",
     }
 }
 pub fn mail_attach_ready() -> &'static str {
@@ -16464,22 +8812,6 @@ pub fn mail_block_move_existing(count: u64) -> String {
         },
     }
 }
-pub fn mail_block_move_existing_detail() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Applies to the messages from this sender your browser has already decrypted. Older mail stays where it is until you open the folder that holds it."
-        }
-        Locale::De => {
-            "Gilt für Nachrichten dieses Absenders, die Ihr Browser bereits entschlüsselt hat. Ältere E-Mails bleiben an ihrem bisherigen Ort, bis Sie den entsprechenden Ordner öffnen."
-        }
-        Locale::Fr => {
-            "S’applique aux messages de cet expéditeur que votre navigateur a déjà déchiffrés. Les anciens e-mails restent à leur place jusqu’à ce que vous ouvriez le dossier qui les contient."
-        }
-        Locale::Pt => {
-            "Aplica-se às mensagens deste remetente que o navegador já decifrou. As mensagens mais antigas ficam onde estão até abrir a pasta que as contém."
-        }
-    }
-}
 pub fn mail_block_title() -> &'static str {
     match locale() {
         Locale::En => "Block this sender",
@@ -16502,14 +8834,6 @@ pub fn mail_block_unlock_required() -> &'static str {
         Locale::De => "Entsperren Sie dieses Konto, um einen Absender zu blockieren.",
         Locale::Fr => "Déverrouillez ce compte pour bloquer un expéditeur.",
         Locale::Pt => "Desbloqueie esta conta para bloquear um remetente.",
-    }
-}
-pub fn mail_body_frame_title() -> &'static str {
-    match locale() {
-        Locale::En => "Message",
-        Locale::De => "Nachricht",
-        Locale::Fr => "Message",
-        Locale::Pt => "Mensagem",
     }
 }
 pub fn mail_bulk_archive_failed() -> &'static str {
@@ -16749,14 +9073,6 @@ pub fn mail_bulk_trashed_partial(
         Locale::Pt => fill("{ok} movidos para o Lixo, {failed} falharam", args),
     }
 }
-pub fn mail_close_menu() -> &'static str {
-    match locale() {
-        Locale::En => "Close menu",
-        Locale::De => "Menü schließen",
-        Locale::Fr => "Fermer le menu",
-        Locale::Pt => "Fechar menu",
-    }
-}
 pub fn mail_collection_changed_elsewhere() -> &'static str {
     match locale() {
         Locale::En => "This changed on another device. Check it and try again.",
@@ -16821,14 +9137,6 @@ pub fn mail_collection_color_red() -> &'static str {
         Locale::De => "Rot",
         Locale::Fr => "Rouge",
         Locale::Pt => "Vermelho",
-    }
-}
-pub fn mail_collection_create_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not create it",
-        Locale::De => "Erstellen nicht möglich",
-        Locale::Fr => "Création impossible",
-        Locale::Pt => "Não foi possível criar",
     }
 }
 pub fn mail_collection_create_folder() -> &'static str {
@@ -17252,14 +9560,6 @@ pub fn mail_collection_limit() -> &'static str {
         Locale::Pt => "Atingiu o limite de 1000.",
     }
 }
-pub fn mail_collection_load_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not load folders and labels",
-        Locale::De => "Ordner und Labels konnten nicht geladen werden",
-        Locale::Fr => "Impossible de charger les dossiers et libellés",
-        Locale::Pt => "Não foi possível carregar as pastas e etiquetas",
-    }
-}
 pub fn mail_collection_locked_name() -> &'static str {
     match locale() {
         Locale::En => "Locked",
@@ -17483,28 +9783,12 @@ pub fn mail_collection_new_label() -> &'static str {
         Locale::Pt => "Nova etiqueta",
     }
 }
-pub fn mail_collection_no_account() -> &'static str {
-    match locale() {
-        Locale::En => "No account is signed in",
-        Locale::De => "Kein Konto angemeldet",
-        Locale::Fr => "Aucun compte connecté",
-        Locale::Pt => "Nenhuma conta com sessão iniciada",
-    }
-}
 pub fn mail_collection_no_color() -> &'static str {
     match locale() {
         Locale::En => "No color",
         Locale::De => "Keine Farbe",
         Locale::Fr => "Sans couleur",
         Locale::Pt => "Sem cor",
-    }
-}
-pub fn mail_collection_no_labels() -> &'static str {
-    match locale() {
-        Locale::En => "No labels yet. Add one from a message.",
-        Locale::De => "Noch keine Labels. Fügen Sie eines über eine Nachricht hinzu.",
-        Locale::Fr => "Aucun libellé pour l’instant. Ajoutez-en un depuis un message.",
-        Locale::Pt => "Ainda sem etiquetas. Adicione uma a partir de uma mensagem.",
     }
 }
 pub fn mail_collection_no_parent() -> &'static str {
@@ -17694,14 +9978,6 @@ pub fn mail_compose_collapse() -> &'static str {
         Locale::De => "Verkleinern",
         Locale::Fr => "Réduire la taille",
         Locale::Pt => "Reduzir",
-    }
-}
-pub fn mail_compose_discard() -> &'static str {
-    match locale() {
-        Locale::En => "Discard",
-        Locale::De => "Verwerfen",
-        Locale::Fr => "Abandonner",
-        Locale::Pt => "Descartar",
     }
 }
 pub fn mail_compose_discard_body() -> &'static str {
@@ -17970,36 +10246,12 @@ pub fn mail_compose_link_failed() -> &'static str {
         }
     }
 }
-pub fn mail_compose_manage_addresses() -> &'static str {
-    match locale() {
-        Locale::En => "Manage addresses",
-        Locale::De => "Adressen verwalten",
-        Locale::Fr => "Gérer les adresses",
-        Locale::Pt => "Gerir endereços",
-    }
-}
 pub fn mail_compose_minimize() -> &'static str {
     match locale() {
         Locale::En => "Minimize",
         Locale::De => "Minimieren",
         Locale::Fr => "Réduire",
         Locale::Pt => "Minimizar",
-    }
-}
-pub fn mail_compose_need_body() -> &'static str {
-    match locale() {
-        Locale::En => "Write a message first.",
-        Locale::De => "Verfassen Sie zuerst eine Nachricht.",
-        Locale::Fr => "Rédigez d’abord un message.",
-        Locale::Pt => "Escreva primeiro uma mensagem.",
-    }
-}
-pub fn mail_compose_need_recipient() -> &'static str {
-    match locale() {
-        Locale::En => "Add at least one recipient.",
-        Locale::De => "Fügen Sie mindestens einen Empfänger hinzu.",
-        Locale::Fr => "Ajoutez au moins un destinataire.",
-        Locale::Pt => "Adicione pelo menos um destinatário.",
     }
 }
 pub fn mail_compose_need_recipient_and_body() -> &'static str {
@@ -18167,38 +10419,6 @@ pub fn mail_compose_save_failed() -> &'static str {
             "Impossible d’enregistrer ce brouillon. Tout ce que vous avez écrit est toujours là."
         }
         Locale::Pt => "Não foi possível guardar este rascunho. Tudo o que escreveu continua aqui.",
-    }
-}
-pub fn mail_compose_save_failed_device() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This device couldn’t encrypt the draft, so it isn’t saved yet. Everything you wrote is still here. Reloading the tab usually fixes it."
-        }
-        Locale::De => {
-            "Dieses Gerät konnte den Entwurf nicht verschlüsseln, daher ist er noch nicht gespeichert. Alles, was du geschrieben hast, ist noch da. Ein Neuladen des Tabs behebt das meist."
-        }
-        Locale::Fr => {
-            "Cet appareil n’a pas pu chiffrer le brouillon, il n’est donc pas encore enregistré. Tout ce que vous avez écrit est toujours là. Recharger l’onglet règle généralement le problème."
-        }
-        Locale::Pt => {
-            "Este dispositivo não conseguiu criptografar o rascunho, então ele ainda não foi salvo. Tudo o que você escreveu continua aqui. Recarregar a aba costuma resolver."
-        }
-    }
-}
-pub fn mail_compose_save_failed_network() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Couldn’t reach the server, so this draft isn’t saved yet. Everything you wrote is still here."
-        }
-        Locale::De => {
-            "Der Server war nicht erreichbar, daher ist dieser Entwurf noch nicht gespeichert. Alles, was du geschrieben hast, ist noch da."
-        }
-        Locale::Fr => {
-            "Impossible de joindre le serveur, ce brouillon n’est donc pas encore enregistré. Tout ce que vous avez écrit est toujours là."
-        }
-        Locale::Pt => {
-            "Não foi possível acessar o servidor, então este rascunho ainda não foi salvo. Tudo o que você escreveu continua aqui."
-        }
     }
 }
 pub fn mail_compose_saving() -> &'static str {
@@ -18457,14 +10677,6 @@ pub fn mail_dirfail_back_to_draft() -> &'static str {
         Locale::Pt => "Voltar ao rascunho",
     }
 }
-pub fn mail_dirfail_different_address() -> &'static str {
-    match locale() {
-        Locale::En => "a different address",
-        Locale::De => "eine andere Adresse",
-        Locale::Fr => "une autre adresse",
-        Locale::Pt => "um endereço diferente",
-    }
-}
 pub fn mail_dirfail_directory_signed() -> &'static str {
     match locale() {
         Locale::En => "Directory signed",
@@ -18638,22 +10850,6 @@ pub fn mail_dirfail_plain_fingerprint_mismatch() -> &'static str {
         }
     }
 }
-pub fn mail_dirfail_plain_key_material_mismatch() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "The key the server handed back has the right fingerprint, but its subkeys or signatures differ from the key this recipient's account signed for. That is what a key-substitution attack looks like."
-        }
-        Locale::De => {
-            "Der vom Server gelieferte Schlüssel hat den richtigen Fingerabdruck, aber seine Unterschlüssel oder Signaturen weichen von dem Schlüssel ab, den das Konto dieses Empfängers signiert hat. Dies deutet auf einen Schlüsselaustauschangriff hin."
-        }
-        Locale::Fr => {
-            "La clé renvoyée par le serveur a la bonne empreinte, mais ses sous-clés ou ses signatures diffèrent de la clé signée par le compte de ce destinataire. C’est un signe d’attaque par substitution de clé."
-        }
-        Locale::Pt => {
-            "A chave devolvida pelo servidor tem a impressão digital correta, mas as subchaves ou assinaturas diferem da chave que a conta deste destinatário assinou. É um sinal de ataque por substituição de chave."
-        }
-    }
-}
 pub fn mail_dirfail_plain_key_transition_invalid() -> &'static str {
     match locale() {
         Locale::En => {
@@ -18667,38 +10863,6 @@ pub fn mail_dirfail_plain_key_transition_invalid() -> &'static str {
         }
         Locale::Pt => {
             "Segundo o diretório, a chave deste destinatário foi substituída e assinada pela chave anterior, mas essa assinatura não é válida. Um diretório a funcionar corretamente nunca publica isto."
-        }
-    }
-}
-pub fn mail_dirfail_plain_mail_identity_invalid() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This recipient's account-signed record of its mail key didn't check out, so your client can't confirm the key belongs to them."
-        }
-        Locale::De => {
-            "Der vom Konto dieses Empfängers signierte Eintrag für seinen E-Mail-Schlüssel ließ sich nicht prüfen. Ihr Client kann daher nicht bestätigen, dass der Schlüssel zu diesem Empfänger gehört."
-        }
-        Locale::Fr => {
-            "L’entrée de clé de messagerie signée par le compte de ce destinataire n’a pas pu être validée. Votre client ne peut donc pas confirmer que la clé lui appartient."
-        }
-        Locale::Pt => {
-            "O registo da chave de correio assinado pela conta deste destinatário não foi validado, por isso o seu cliente não consegue confirmar que a chave lhe pertence."
-        }
-    }
-}
-pub fn mail_dirfail_plain_mail_identity_rolled_back() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "The server left out this recipient's account-signed key record, or offered an older one than this device has already verified. That can mean a replay or rollback."
-        }
-        Locale::De => {
-            "Der Server hat den vom Konto signierten Schlüsseleintrag dieses Empfängers weggelassen oder einen älteren angeboten als den bereits auf diesem Gerät verifizierten. Das kann auf einen Replay-Angriff oder ein Zurücksetzen hinweisen."
-        }
-        Locale::Fr => {
-            "Le serveur a omis l’entrée de clé signée par le compte de ce destinataire, ou en propose une plus ancienne que celle déjà vérifiée par cet appareil. Cela peut indiquer une attaque par rejeu ou un retour en arrière."
-        }
-        Locale::Pt => {
-            "O servidor omitiu o registo de chave assinado pela conta deste destinatário, ou forneceu um mais antigo do que um que este dispositivo já verificou. Pode indicar repetição ou reversão de registo."
         }
     }
 }
@@ -18958,14 +11122,6 @@ pub fn mail_drafts_empty_detail() -> &'static str {
         Locale::Pt => "As mensagens que começa a escrever mas não envia ficam guardadas aqui.",
     }
 }
-pub fn mail_drafts_heading() -> &'static str {
-    match locale() {
-        Locale::En => "Drafts",
-        Locale::De => "Entwürfe",
-        Locale::Fr => "Brouillons",
-        Locale::Pt => "Rascunhos",
-    }
-}
 pub fn mail_drafts_load_failed() -> &'static str {
     match locale() {
         Locale::En => "Could not load drafts",
@@ -18988,14 +11144,6 @@ pub fn mail_drafts_no_matches() -> &'static str {
         Locale::De => "Keine Entwürfe entsprechen Ihrer Suche.",
         Locale::Fr => "Aucun brouillon ne correspond à votre recherche.",
         Locale::Pt => "Nenhum rascunho corresponde à pesquisa.",
-    }
-}
-pub fn mail_drafts_page_title() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Drafts",
-        Locale::De => "Thelemail · Entwürfe",
-        Locale::Fr => "Thelemail · Brouillons",
-        Locale::Pt => "Thelemail · Rascunhos",
     }
 }
 pub fn mail_drafts_side() -> &'static str {
@@ -19022,36 +11170,12 @@ pub fn mail_editor_aria() -> &'static str {
         Locale::Pt => "Corpo da mensagem",
     }
 }
-pub fn mail_editor_load_failed() -> &'static str {
-    match locale() {
-        Locale::En => "The editor didn’t load.",
-        Locale::De => "Der Editor wurde nicht geladen.",
-        Locale::Fr => "L’éditeur ne s’est pas chargé.",
-        Locale::Pt => "Não foi possível carregar o editor.",
-    }
-}
 pub fn mail_editor_placeholder() -> &'static str {
     match locale() {
         Locale::En => "Write your message…",
         Locale::De => "Schreiben Sie Ihre Nachricht…",
         Locale::Fr => "Rédigez votre message…",
         Locale::Pt => "Escreva a sua mensagem…",
-    }
-}
-pub fn mail_entry_labels() -> &'static str {
-    match locale() {
-        Locale::En => "Label this message",
-        Locale::De => "Labels für diese Nachricht",
-        Locale::Fr => "Libellés de ce message",
-        Locale::Pt => "Etiquetar esta mensagem",
-    }
-}
-pub fn mail_entry_move() -> &'static str {
-    match locale() {
-        Locale::En => "Move this message",
-        Locale::De => "Diese Nachricht verschieben",
-        Locale::Fr => "Déplacer ce message",
-        Locale::Pt => "Mover esta mensagem",
     }
 }
 pub fn mail_err_archive() -> &'static str {
@@ -19158,14 +11282,6 @@ pub fn mail_err_too_many_labels() -> &'static str {
         Locale::Pt => "Algumas mensagens já têm o número máximo de etiquetas",
     }
 }
-pub fn mail_err_trash_message() -> &'static str {
-    match locale() {
-        Locale::En => "Could not trash message",
-        Locale::De => "Nachricht konnte nicht in den Papierkorb verschoben werden",
-        Locale::Fr => "Impossible de mettre le message à la corbeille",
-        Locale::Pt => "Não foi possível mover a mensagem para o lixo",
-    }
-}
 pub fn mail_err_undo() -> &'static str {
     match locale() {
         Locale::En => "Could not undo",
@@ -19228,25 +11344,6 @@ pub fn mail_folder_trash() -> &'static str {
         Locale::De => "Papierkorb",
         Locale::Fr => "Corbeille",
         Locale::Pt => "Lixo",
-    }
-}
-pub fn mail_folder_unavailable(folder: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("folder", &folder)];
-    match locale() {
-        Locale::En => fill("{folder} isn't available yet.", args),
-        Locale::De => fill("{folder} ist noch nicht verfügbar.", args),
-        Locale::Fr => fill("{folder} n’est pas encore disponible.", args),
-        Locale::Pt => fill("{folder} ainda não está disponível.", args),
-    }
-}
-pub fn mail_folder_unavailable_detail() -> &'static str {
-    match locale() {
-        Locale::En => "This folder will light up once backend support lands.",
-        Locale::De => "Dieser Ordner wird verfügbar, sobald das Backend ihn unterstützt.",
-        Locale::Fr => {
-            "Ce dossier sera activé lorsque sa prise en charge côté serveur sera disponible."
-        }
-        Locale::Pt => "Esta pasta ficará disponível quando o servidor a suportar.",
     }
 }
 pub fn mail_forwarded_chip() -> &'static str {
@@ -19349,15 +11446,6 @@ pub fn mail_label_chip_partial(label: impl std::fmt::Display) -> String {
         Locale::Pt => fill("{label}, em algumas mensagens", args),
     }
 }
-pub fn mail_label_chip_remove(label: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("label", &label)];
-    match locale() {
-        Locale::En => fill("Remove label {label}", args),
-        Locale::De => fill("Label {label} entfernen", args),
-        Locale::Fr => fill("Retirer le libellé {label}", args),
-        Locale::Pt => fill("Remover etiqueta {label}", args),
-    }
-}
 pub fn mail_link_address() -> &'static str {
     match locale() {
         Locale::En => "Link address",
@@ -19420,14 +11508,6 @@ pub fn mail_list_clear_filters() -> &'static str {
         Locale::De => "Filter zurücksetzen",
         Locale::Fr => "Effacer les filtres",
         Locale::Pt => "Limpar filtros",
-    }
-}
-pub fn mail_list_clear_search() -> &'static str {
-    match locale() {
-        Locale::En => "Clear search",
-        Locale::De => "Suche löschen",
-        Locale::Fr => "Effacer la recherche",
-        Locale::Pt => "Limpar pesquisa",
     }
 }
 pub fn mail_list_clear_selection() -> &'static str {
@@ -19639,22 +11719,6 @@ pub fn mail_list_refresh_failed() -> &'static str {
         }
     }
 }
-pub fn mail_list_reset_sort() -> &'static str {
-    match locale() {
-        Locale::En => "Reset sort",
-        Locale::De => "Sortierung zurücksetzen",
-        Locale::Fr => "Réinitialiser le tri",
-        Locale::Pt => "Repor ordenação",
-    }
-}
-pub fn mail_list_search_all() -> &'static str {
-    match locale() {
-        Locale::En => "All mail",
-        Locale::De => "Alle E-Mails",
-        Locale::Fr => "Tous les e-mails",
-        Locale::Pt => "Todas as mensagens",
-    }
-}
 pub fn mail_list_search_none() -> &'static str {
     match locale() {
         Locale::En => "Nothing in your mail matches that.",
@@ -19669,14 +11733,6 @@ pub fn mail_list_searching() -> &'static str {
         Locale::De => "Suche läuft",
         Locale::Fr => "Recherche en cours",
         Locale::Pt => "A pesquisar",
-    }
-}
-pub fn mail_list_searching_detail() -> &'static str {
-    match locale() {
-        Locale::En => "Looking through your mail.",
-        Locale::De => "Ihre E-Mails werden durchsucht.",
-        Locale::Fr => "Recherche dans vos e-mails.",
-        Locale::Pt => "A procurar nas suas mensagens.",
     }
 }
 pub fn mail_list_select_all() -> &'static str {
@@ -19774,24 +11830,6 @@ pub fn mail_list_sort_by() -> &'static str {
         Locale::De => "Sortieren nach",
         Locale::Fr => "Trier par",
         Locale::Pt => "Ordenar por",
-    }
-}
-pub fn mail_list_sorted_by(sort: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("sort", &sort)];
-    match locale() {
-        Locale::En => fill("Sorted by {sort}", args),
-        Locale::De => fill("Sortiert nach {sort}", args),
-        Locale::Fr => fill("Tri par {sort}", args),
-        Locale::Pt => fill("Ordenado por {sort}", args),
-    }
-}
-pub fn mail_list_unread_count(count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => fill("{count} unread", args),
-        Locale::De => fill("{count} ungelesen", args),
-        Locale::Fr => fill("{count} non lus", args),
-        Locale::Pt => fill("{count} não lidas", args),
     }
 }
 pub fn mail_load_more() -> &'static str {
@@ -19899,27 +11937,6 @@ pub fn mail_not_found_detail() -> &'static str {
         Locale::Pt => "Pode ter sido eliminada ou poderá não ter acesso.",
     }
 }
-pub fn mail_page_title(folder: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("folder", &folder)];
-    match locale() {
-        Locale::En => fill("Thelemail · {folder}", args),
-        Locale::De => fill("Thelemail · {folder}", args),
-        Locale::Fr => fill("Thelemail · {folder}", args),
-        Locale::Pt => fill("Thelemail · {folder}", args),
-    }
-}
-pub fn mail_page_title_unread(
-    count: impl std::fmt::Display,
-    folder: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count), ("folder", &folder)];
-    match locale() {
-        Locale::En => fill("({count}) Thelemail · {folder}", args),
-        Locale::De => fill("({count}) Thelemail · {folder}", args),
-        Locale::Fr => fill("({count}) Thelemail · {folder}", args),
-        Locale::Pt => fill("({count}) Thelemail · {folder}", args),
-    }
-}
 pub fn mail_pane_resize() -> &'static str {
     match locale() {
         Locale::En => "Resize message list",
@@ -19942,56 +11959,6 @@ pub fn mail_picker_apply() -> &'static str {
         Locale::De => "Anwenden",
         Locale::Fr => "Appliquer",
         Locale::Pt => "Aplicar",
-    }
-}
-pub fn mail_picker_back() -> &'static str {
-    match locale() {
-        Locale::En => "Back",
-        Locale::De => "Zurück",
-        Locale::Fr => "Retour",
-        Locale::Pt => "Voltar",
-    }
-}
-pub fn mail_picker_create_folder(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("Create folder “{name}”", args),
-        Locale::De => fill("Ordner „{name}“ erstellen", args),
-        Locale::Fr => fill("Créer le dossier « {name} »", args),
-        Locale::Pt => fill("Criar pasta “{name}”", args),
-    }
-}
-pub fn mail_picker_create_folder_in(
-    name: impl std::fmt::Display,
-    parent: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name), ("parent", &parent)];
-    match locale() {
-        Locale::En => fill("Create folder “{name}” in {parent}", args),
-        Locale::De => fill("Ordner „{name}“ in {parent} erstellen", args),
-        Locale::Fr => fill("Créer le dossier « {name} » dans {parent}", args),
-        Locale::Pt => fill("Criar pasta “{name}” em {parent}", args),
-    }
-}
-pub fn mail_picker_create_label(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("Create label “{name}”", args),
-        Locale::De => fill("Label „{name}“ erstellen", args),
-        Locale::Fr => fill("Créer le libellé « {name} »", args),
-        Locale::Pt => fill("Criar etiqueta “{name}”", args),
-    }
-}
-pub fn mail_picker_create_label_in(
-    name: impl std::fmt::Display,
-    parent: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name), ("parent", &parent)];
-    match locale() {
-        Locale::En => fill("Create label “{name}” in {parent}", args),
-        Locale::De => fill("Label „{name}“ in {parent} erstellen", args),
-        Locale::Fr => fill("Créer le libellé « {name} » dans {parent}", args),
-        Locale::Pt => fill("Criar etiqueta “{name}” em {parent}", args),
     }
 }
 pub fn mail_picker_recent() -> &'static str {
@@ -20160,22 +12127,6 @@ pub fn mail_reader_checking_sender() -> &'static str {
         Locale::Pt => "A verificar remetente…",
     }
 }
-pub fn mail_reader_create_event() -> &'static str {
-    match locale() {
-        Locale::En => "Create event from message",
-        Locale::De => "Termin aus Nachricht erstellen",
-        Locale::Fr => "Créer un événement à partir du message",
-        Locale::Pt => "Criar evento a partir da mensagem",
-    }
-}
-pub fn mail_reader_create_task() -> &'static str {
-    match locale() {
-        Locale::En => "Create task from message",
-        Locale::De => "Aufgabe aus Nachricht erstellen",
-        Locale::Fr => "Créer une tâche à partir du message",
-        Locale::Pt => "Criar tarefa a partir da mensagem",
-    }
-}
 pub fn mail_reader_decrypting() -> &'static str {
     match locale() {
         Locale::En => "Decrypting…",
@@ -20272,14 +12223,6 @@ pub fn mail_reader_load_failed() -> &'static str {
         Locale::Pt => "Não foi possível carregar esta mensagem. Verifique a sua ligação.",
     }
 }
-pub fn mail_reader_loading_message() -> &'static str {
-    match locale() {
-        Locale::En => "Opening message",
-        Locale::De => "Nachricht wird geöffnet",
-        Locale::Fr => "Ouverture du message",
-        Locale::Pt => "A abrir a mensagem",
-    }
-}
 pub fn mail_reader_more() -> &'static str {
     match locale() {
         Locale::En => "More",
@@ -20302,14 +12245,6 @@ pub fn mail_reader_move_to() -> &'static str {
         Locale::De => "Verschieben nach",
         Locale::Fr => "Déplacer vers",
         Locale::Pt => "Mover para",
-    }
-}
-pub fn mail_reader_mute() -> &'static str {
-    match locale() {
-        Locale::En => "Mute conversation",
-        Locale::De => "Unterhaltung stummschalten",
-        Locale::Fr => "Ignorer la conversation",
-        Locale::Pt => "Silenciar conversa",
     }
 }
 pub fn mail_reader_next() -> &'static str {
@@ -20515,27 +12450,6 @@ pub fn mail_refresh() -> &'static str {
         Locale::Pt => "Atualizar",
     }
 }
-pub fn mail_remove_account_body(email: impl std::fmt::Display) -> Rich {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
-    match locale() {
-        Locale::En => Rich::template(
-            "This signs <mono>{email}</mono> out here and forgets its keys on this device. The account itself is not changed, and you can sign in to it again at any time.",
-            args,
-        ),
-        Locale::De => Rich::template(
-            "Dadurch wird <mono>{email}</mono> hier abgemeldet und seine Schlüssel werden von diesem Gerät entfernt. Das Konto selbst bleibt unverändert und Sie können sich jederzeit wieder anmelden.",
-            args,
-        ),
-        Locale::Fr => Rich::template(
-            "Cette opération déconnecte <mono>{email}</mono> ici et supprime ses clés de cet appareil. Le compte lui-même reste inchangé et vous pouvez vous y reconnecter à tout moment.",
-            args,
-        ),
-        Locale::Pt => Rich::template(
-            "Esta ação termina a sessão de <mono>{email}</mono> aqui e apaga as suas chaves deste dispositivo. A conta em si não é alterada e pode voltar a iniciar sessão a qualquer momento.",
-            args,
-        ),
-    }
-}
 pub fn mail_remove_account_body_mirrored(email: impl std::fmt::Display) -> Rich {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
     match locale() {
@@ -20647,43 +12561,6 @@ pub fn mail_report_include_headers() -> &'static str {
         Locale::Pt => "Incluir os cabeçalhos da mensagem",
     }
 }
-pub fn mail_report_include_headers_detail() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Attaches the decrypted header block to the report so we can trace how the message was routed and train the spam filter. Nothing leaves your browser unless this is ticked."
-        }
-        Locale::De => {
-            "Fügt die entschlüsselten Kopfzeilen der Meldung bei, damit wir den Übertragungsweg nachvollziehen und den Spamfilter trainieren können. Ohne dieses Häkchen verlässt nichts Ihren Browser."
-        }
-        Locale::Fr => {
-            "Joint les en-têtes déchiffrés au signalement afin de retracer le parcours du message et d’améliorer le filtre antispam. Rien ne quitte votre navigateur si cette case n’est pas cochée."
-        }
-        Locale::Pt => {
-            "Anexa à denúncia o bloco de cabeçalhos decifrado, para podermos rastrear o percurso da mensagem e treinar o filtro de spam. Nada sai do navegador sem assinalar esta opção."
-        }
-    }
-}
-pub fn mail_report_include_headers_detail_sender(sender: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("sender", &sender)];
-    match locale() {
-        Locale::En => fill(
-            "Attaches the decrypted header block and {sender} to the report so we can trace how the message was routed and train the spam filter. Nothing leaves your browser unless this is ticked.",
-            args,
-        ),
-        Locale::De => fill(
-            "Fügt die entschlüsselten Kopfzeilen und {sender} der Meldung bei, damit wir den Übertragungsweg nachvollziehen und den Spamfilter trainieren können. Ohne dieses Häkchen verlässt nichts Ihren Browser.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "Joint les en-têtes déchiffrés et {sender} au signalement afin de retracer le parcours du message et d’améliorer le filtre antispam. Rien ne quitte votre navigateur si cette case n’est pas cochée.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "Anexa à denúncia o bloco de cabeçalhos decifrado e {sender}, para podermos rastrear o percurso da mensagem e treinar o filtro de spam. Nada sai do navegador sem assinalar esta opção.",
-            args,
-        ),
-    }
-}
 pub fn mail_report_kind_phishing() -> &'static str {
     match locale() {
         Locale::En => "Phishing",
@@ -20774,14 +12651,6 @@ pub fn mail_row_comes_back(when: impl std::fmt::Display) -> String {
         Locale::Pt => fill("Volta {when}", args),
     }
 }
-pub fn mail_row_invitation() -> &'static str {
-    match locale() {
-        Locale::En => "Invitation",
-        Locale::De => "Einladung",
-        Locale::Fr => "Invitation",
-        Locale::Pt => "Convite",
-    }
-}
 pub fn mail_row_labels_more_named(labels: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("labels", &labels)];
     match locale() {
@@ -20842,86 +12711,6 @@ pub fn mail_row_unread() -> &'static str {
         Locale::De => "Ungelesen",
         Locale::Fr => "Non lu",
         Locale::Pt => "Não lida",
-    }
-}
-pub fn mail_scan_languages() -> &'static str {
-    match locale() {
-        Locale::En => "Scan languages",
-        Locale::De => "Sprachen des Scans",
-        Locale::Fr => "Langues du scan",
-        Locale::Pt => "Idiomas da digitalização",
-    }
-}
-pub fn mail_scan_languages_action() -> &'static str {
-    match locale() {
-        Locale::En => "Read again",
-        Locale::De => "Erneut lesen",
-        Locale::Fr => "Relire",
-        Locale::Pt => "Ler novamente",
-    }
-}
-pub fn mail_scan_languages_busy() -> &'static str {
-    match locale() {
-        Locale::En => "Starting",
-        Locale::De => "Wird gestartet",
-        Locale::Fr => "Démarrage",
-        Locale::Pt => "A iniciar",
-    }
-}
-pub fn mail_scan_languages_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Read the text again using only the languages you pick. This happens on this device."
-        }
-        Locale::De => {
-            "Liest den Text erneut, nur mit den gewählten Sprachen. Das geschieht auf diesem Gerät."
-        }
-        Locale::Fr => {
-            "Relire le texte avec seulement les langues choisies. Cela se fait sur cet appareil."
-        }
-        Locale::Pt => {
-            "Volte a ler o texto apenas com os idiomas escolhidos. Isto acontece neste dispositivo."
-        }
-    }
-}
-pub fn mail_scan_languages_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not start. Try again.",
-        Locale::De => "Konnte nicht gestartet werden. Versuchen Sie es erneut.",
-        Locale::Fr => "Impossible de démarrer. Réessayez.",
-        Locale::Pt => "Não foi possível iniciar. Tente novamente.",
-    }
-}
-pub fn mail_scan_languages_gone() -> &'static str {
-    match locale() {
-        Locale::En => "This attachment is not in search on this device yet.",
-        Locale::De => "Dieser Anhang ist auf diesem Gerät noch nicht in der Suche.",
-        Locale::Fr => "Cette pièce jointe n'est pas encore dans la recherche sur cet appareil.",
-        Locale::Pt => "Este anexo ainda não está na pesquisa neste dispositivo.",
-    }
-}
-pub fn mail_scan_languages_pick() -> &'static str {
-    match locale() {
-        Locale::En => "Pick at least one language.",
-        Locale::De => "Wählen Sie mindestens eine Sprache.",
-        Locale::Fr => "Choisissez au moins une langue.",
-        Locale::Pt => "Escolha pelo menos um idioma.",
-    }
-}
-pub fn mail_scan_languages_started() -> &'static str {
-    match locale() {
-        Locale::En => "Reading again. Search updates when it finishes.",
-        Locale::De => "Wird erneut gelesen. Die Suche wird danach aktualisiert.",
-        Locale::Fr => "Relecture en cours. La recherche sera mise à jour ensuite.",
-        Locale::Pt => "A ler novamente. A pesquisa é atualizada quando terminar.",
-    }
-}
-pub fn mail_scan_languages_title() -> &'static str {
-    match locale() {
-        Locale::En => "Languages in this scan",
-        Locale::De => "Sprachen in diesem Scan",
-        Locale::Fr => "Langues de ce scan",
-        Locale::Pt => "Idiomas nesta digitalização",
     }
 }
 pub fn mail_schedule_body() -> &'static str {
@@ -21065,14 +12854,6 @@ pub fn mail_scheduled_empty_detail() -> &'static str {
         }
     }
 }
-pub fn mail_scheduled_heading() -> &'static str {
-    match locale() {
-        Locale::En => "Scheduled",
-        Locale::De => "Geplant",
-        Locale::Fr => "Envois programmés",
-        Locale::Pt => "Agendadas",
-    }
-}
 pub fn mail_scheduled_load_failed() -> &'static str {
     match locale() {
         Locale::En => "Could not load scheduled sends",
@@ -21095,40 +12876,6 @@ pub fn mail_scheduled_no_preview() -> &'static str {
         Locale::De => "Keine Vorschau",
         Locale::Fr => "Aucun aperçu",
         Locale::Pt => "Sem pré-visualização",
-    }
-}
-pub fn mail_scheduled_not_sent() -> &'static str {
-    match locale() {
-        Locale::En => "Not sent",
-        Locale::De => "Nicht gesendet",
-        Locale::Fr => "Non envoyé",
-        Locale::Pt => "Não enviado",
-    }
-}
-pub fn mail_scheduled_not_sent_detail() -> &'static str {
-    match locale() {
-        Locale::En => "This message was not sent. Remove it and write it again.",
-        Locale::De => {
-            "Diese Nachricht wurde nicht gesendet. Entfernen Sie sie und schreiben Sie sie neu."
-        }
-        Locale::Fr => "Ce message n’a pas été envoyé. Supprimez-le et rédigez-le à nouveau.",
-        Locale::Pt => "Esta mensagem não foi enviada. Remova-a e escreva-a de novo.",
-    }
-}
-pub fn mail_scheduled_page_title() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Scheduled",
-        Locale::De => "Thelemail · Geplant",
-        Locale::Fr => "Thelemail · Envois programmés",
-        Locale::Pt => "Thelemail · Agendadas",
-    }
-}
-pub fn mail_scheduled_removed() -> &'static str {
-    match locale() {
-        Locale::En => "Removed from Scheduled",
-        Locale::De => "Aus „Geplant“ entfernt",
-        Locale::Fr => "Retiré des envois programmés",
-        Locale::Pt => "Removido de Agendados",
     }
 }
 pub fn mail_scheduled_side() -> &'static str {
@@ -21176,45 +12923,12 @@ pub fn mail_scope_bulk(count: impl std::fmt::Display, messages: impl std::fmt::D
         ),
     }
 }
-pub fn mail_scope_conversation(count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => fill("All {count} messages", args),
-        Locale::De => fill("Alle {count} Nachrichten", args),
-        Locale::Fr => fill("Les {count} messages", args),
-        Locale::Pt => fill("Todas as {count} mensagens", args),
-    }
-}
 pub fn mail_scope_future() -> &'static str {
     match locale() {
         Locale::En => "Replies that arrive later won't get these labels.",
         Locale::De => "Spätere Antworten erhalten diese Labels nicht.",
         Locale::Fr => "Les réponses à venir ne recevront pas ces libellés.",
         Locale::Pt => "As respostas que chegarem depois não recebem estas etiquetas.",
-    }
-}
-pub fn mail_scope_label() -> &'static str {
-    match locale() {
-        Locale::En => "Apply to",
-        Locale::De => "Anwenden auf",
-        Locale::Fr => "Appliquer à",
-        Locale::Pt => "Aplicar a",
-    }
-}
-pub fn mail_scope_latest() -> &'static str {
-    match locale() {
-        Locale::En => "Latest message",
-        Locale::De => "Neueste Nachricht",
-        Locale::Fr => "Dernier message",
-        Locale::Pt => "Mensagem mais recente",
-    }
-}
-pub fn mail_scope_message() -> &'static str {
-    match locale() {
-        Locale::En => "Applies to this message only.",
-        Locale::De => "Gilt nur für diese Nachricht.",
-        Locale::Fr => "S'applique à ce message uniquement.",
-        Locale::Pt => "Aplica-se só a esta mensagem.",
     }
 }
 pub fn mail_scope_query(count: impl std::fmt::Display, view: impl std::fmt::Display) -> String {
@@ -21288,15 +13002,6 @@ pub fn mail_search_count(count: u64, shown: impl std::fmt::Display) -> String {
         },
     }
 }
-pub fn mail_search_counting(shown: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("shown", &shown)];
-    match locale() {
-        Locale::En => fill("Searching, {shown} found so far", args),
-        Locale::De => fill("Suche läuft, bisher {shown} gefunden", args),
-        Locale::Fr => fill("Recherche en cours, {shown} trouvés pour l’instant", args),
-        Locale::Pt => fill("A pesquisar, {shown} encontradas até agora", args),
-    }
-}
 pub fn mail_search_coverage(
     what: impl std::fmt::Display,
     done: impl std::fmt::Display,
@@ -21367,14 +13072,6 @@ pub fn mail_search_dim_metadata() -> &'static str {
         Locale::Pt => "Assuntos e remetentes",
     }
 }
-pub fn mail_search_dim_ocr() -> &'static str {
-    match locale() {
-        Locale::En => "Text in images and scans",
-        Locale::De => "Text in Bildern und Scans",
-        Locale::Fr => "Texte des images et des scans",
-        Locale::Pt => "Texto em imagens e digitalizações",
-    }
-}
 pub fn mail_search_drafts() -> &'static str {
     match locale() {
         Locale::En => "Search drafts",
@@ -21383,28 +13080,12 @@ pub fn mail_search_drafts() -> &'static str {
         Locale::Pt => "Pesquisar rascunhos",
     }
 }
-pub fn mail_search_exact_folder() -> &'static str {
-    match locale() {
-        Locale::En => "Only this folder",
-        Locale::De => "Nur dieser Ordner",
-        Locale::Fr => "Ce dossier uniquement",
-        Locale::Pt => "Só esta pasta",
-    }
-}
 pub fn mail_search_failed() -> &'static str {
     match locale() {
         Locale::En => "Search did not finish.",
         Locale::De => "Die Suche wurde nicht abgeschlossen.",
         Locale::Fr => "La recherche n'a pas abouti.",
         Locale::Pt => "A pesquisa não terminou.",
-    }
-}
-pub fn mail_search_failed_detail() -> &'static str {
-    match locale() {
-        Locale::En => "Something went wrong while searching. Try again.",
-        Locale::De => "Bei der Suche ist etwas schiefgelaufen. Versuche es noch einmal.",
-        Locale::Fr => "Un problème est survenu pendant la recherche. Réessayez.",
-        Locale::Pt => "Algo correu mal durante a pesquisa. Tente novamente.",
     }
 }
 pub fn mail_search_gap_failed(count: impl std::fmt::Display) -> String {
@@ -21521,60 +13202,6 @@ pub fn mail_search_in_attachment(name: impl std::fmt::Display) -> String {
         Locale::Pt => fill("Em {name}", args),
     }
 }
-pub fn mail_search_in_attachment_page(
-    name: impl std::fmt::Display,
-    page: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name), ("page", &page)];
-    match locale() {
-        Locale::En => fill("In {name}, page {page}", args),
-        Locale::De => fill("In {name}, Seite {page}", args),
-        Locale::Fr => fill("Dans {name}, page {page}", args),
-        Locale::Pt => fill("Em {name}, página {page}", args),
-    }
-}
-pub fn mail_search_in_attachment_sheet(
-    name: impl std::fmt::Display,
-    sheet: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name), ("sheet", &sheet)];
-    match locale() {
-        Locale::En => fill("In {name}, sheet {sheet}", args),
-        Locale::De => fill("In {name}, Tabelle {sheet}", args),
-        Locale::Fr => fill("Dans {name}, feuille {sheet}", args),
-        Locale::Pt => fill("Em {name}, folha {sheet}", args),
-    }
-}
-pub fn mail_search_in_attachment_slide(
-    name: impl std::fmt::Display,
-    slide: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name), ("slide", &slide)];
-    match locale() {
-        Locale::En => fill("In {name}, slide {slide}", args),
-        Locale::De => fill("In {name}, Folie {slide}", args),
-        Locale::Fr => fill("Dans {name}, diapositive {slide}", args),
-        Locale::Pt => fill("Em {name}, diapositivo {slide}", args),
-    }
-}
-pub fn mail_search_in_image(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("Read from {name}", args),
-        Locale::De => fill("Gelesen aus {name}", args),
-        Locale::Fr => fill("Lu dans {name}", args),
-        Locale::Pt => fill("Lido em {name}", args),
-    }
-}
-pub fn mail_search_in_image_unsure(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("Read from {name}, may be inaccurate", args),
-        Locale::De => fill("Gelesen aus {name}, möglicherweise ungenau", args),
-        Locale::Fr => fill("Lu dans {name}, peut être inexact", args),
-        Locale::Pt => fill("Lido em {name}, pode ser impreciso", args),
-    }
-}
 pub fn mail_search_in_quoted() -> &'static str {
     match locale() {
         Locale::En => "In quoted text",
@@ -21583,55 +13210,12 @@ pub fn mail_search_in_quoted() -> &'static str {
         Locale::Pt => "No texto citado",
     }
 }
-pub fn mail_search_in_scan_page(
-    name: impl std::fmt::Display,
-    page: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name), ("page", &page)];
-    match locale() {
-        Locale::En => fill("Read from {name}, page {page}", args),
-        Locale::De => fill("Gelesen aus {name}, Seite {page}", args),
-        Locale::Fr => fill("Lu dans {name}, page {page}", args),
-        Locale::Pt => fill("Lido em {name}, página {page}", args),
-    }
-}
-pub fn mail_search_in_scan_page_unsure(
-    name: impl std::fmt::Display,
-    page: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name), ("page", &page)];
-    match locale() {
-        Locale::En => fill("Read from {name}, page {page}, may be inaccurate", args),
-        Locale::De => fill(
-            "Gelesen aus {name}, Seite {page}, möglicherweise ungenau",
-            args,
-        ),
-        Locale::Fr => fill("Lu dans {name}, page {page}, peut être inexact", args),
-        Locale::Pt => fill("Lido em {name}, página {page}, pode ser impreciso", args),
-    }
-}
 pub fn mail_search_inventory() -> &'static str {
     match locale() {
         Locale::En => "Still listing your mail",
         Locale::De => "Ihre E-Mails werden noch erfasst",
         Locale::Fr => "Inventaire de vos e-mails en cours",
         Locale::Pt => "Ainda a listar as suas mensagens",
-    }
-}
-pub fn mail_search_kind_draft() -> &'static str {
-    match locale() {
-        Locale::En => "Draft",
-        Locale::De => "Entwurf",
-        Locale::Fr => "Brouillon",
-        Locale::Pt => "Rascunho",
-    }
-}
-pub fn mail_search_kind_scheduled() -> &'static str {
-    match locale() {
-        Locale::En => "Scheduled",
-        Locale::De => "Geplant",
-        Locale::Fr => "Programmé",
-        Locale::Pt => "Agendada",
     }
 }
 pub fn mail_search_label_many(count: u64, shown: impl std::fmt::Display) -> String {
@@ -21655,36 +13239,12 @@ pub fn mail_search_label_many(count: u64, shown: impl std::fmt::Display) -> Stri
         },
     }
 }
-pub fn mail_search_locked() -> &'static str {
-    match locale() {
-        Locale::En => "Search is locked",
-        Locale::De => "Die Suche ist gesperrt",
-        Locale::Fr => "La recherche est verrouillée",
-        Locale::Pt => "A pesquisa está bloqueada",
-    }
-}
-pub fn mail_search_locked_detail() -> &'static str {
-    match locale() {
-        Locale::En => "Unlock your mail to search it.",
-        Locale::De => "Entsperren Sie Ihre E-Mails, um sie zu durchsuchen.",
-        Locale::Fr => "Déverrouillez vos e-mails pour y effectuer une recherche.",
-        Locale::Pt => "Desbloqueie as suas mensagens para as pesquisar.",
-    }
-}
 pub fn mail_search_looking() -> &'static str {
     match locale() {
         Locale::En => "Looking…",
         Locale::De => "Suche läuft…",
         Locale::Fr => "Recherche…",
         Locale::Pt => "A procurar…",
-    }
-}
-pub fn mail_search_new_mail() -> &'static str {
-    match locale() {
-        Locale::En => "New mail arrived. Update results",
-        Locale::De => "Neue E-Mails sind da. Ergebnisse aktualisieren",
-        Locale::Fr => "Nouveaux e-mails reçus. Actualiser les résultats",
-        Locale::Pt => "Chegaram mensagens novas. Atualizar resultados",
     }
 }
 pub fn mail_search_no_preview() -> &'static str {
@@ -21723,76 +13283,12 @@ pub fn mail_search_none_indexed_detail() -> &'static str {
         }
     }
 }
-pub fn mail_search_offer_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Your mail is indexed on your devices and the index is kept encrypted. Each message is indexed once and shared, encrypted, with your other devices."
-        }
-        Locale::De => {
-            "Ihre E-Mails werden auf Ihren Geräten indexiert und der Index bleibt verschlüsselt. Jede Nachricht wird nur einmal indexiert und verschlüsselt mit Ihren anderen Geräten geteilt."
-        }
-        Locale::Fr => {
-            "Vos e-mails sont indexés sur vos appareils et l'index reste chiffré. Chaque message est indexé une seule fois et partagé, chiffré, avec vos autres appareils."
-        }
-        Locale::Pt => {
-            "O seu correio é indexado nos seus dispositivos e o índice fica cifrado. Cada mensagem é indexada uma única vez e partilhada, cifrada, com os seus outros dispositivos."
-        }
-    }
-}
-pub fn mail_search_offer_dismiss() -> &'static str {
-    match locale() {
-        Locale::En => "Not now",
-        Locale::De => "Nicht jetzt",
-        Locale::Fr => "Pas maintenant",
-        Locale::Pt => "Agora não",
-    }
-}
-pub fn mail_search_offer_enable() -> &'static str {
-    match locale() {
-        Locale::En => "Turn on",
-        Locale::De => "Einschalten",
-        Locale::Fr => "Activer",
-        Locale::Pt => "Ativar",
-    }
-}
-pub fn mail_search_offer_title() -> &'static str {
-    match locale() {
-        Locale::En => "Search the text of all your mail",
-        Locale::De => "Den Text aller E-Mails durchsuchen",
-        Locale::Fr => "Rechercher dans le texte de tous vos e-mails",
-        Locale::Pt => "Pesquisar o texto de todo o seu correio",
-    }
-}
-pub fn mail_search_open_settings() -> &'static str {
-    match locale() {
-        Locale::En => "Search settings",
-        Locale::De => "Sucheinstellungen",
-        Locale::Fr => "Paramètres de recherche",
-        Locale::Pt => "Definições de pesquisa",
-    }
-}
-pub fn mail_search_paused() -> &'static str {
-    match locale() {
-        Locale::En => "Indexing is paused",
-        Locale::De => "Indexierung pausiert",
-        Locale::Fr => "Indexation en pause",
-        Locale::Pt => "Indexação em pausa",
-    }
-}
 pub fn mail_search_placeholder() -> &'static str {
     match locale() {
         Locale::En => "Search mail",
         Locale::De => "E-Mails durchsuchen",
         Locale::Fr => "Rechercher des e-mails",
         Locale::Pt => "Pesquisar mensagens",
-    }
-}
-pub fn mail_search_preview_only() -> &'static str {
-    match locale() {
-        Locale::En => "Searching subjects, senders and previews only",
-        Locale::De => "Nur Betreff, Absender und Vorschau werden durchsucht",
-        Locale::Fr => "Recherche limitée aux objets, expéditeurs et aperçus",
-        Locale::Pt => "Só são pesquisados assuntos, remetentes e pré-visualizações",
     }
 }
 pub fn mail_search_progress_attention(
@@ -21815,30 +13311,6 @@ pub fn mail_search_progress_attention(
         ),
         Locale::Pt => fill(
             "Algumas mensagens ainda não podem ser lidas. A pesquisa abrange {done} de {total} mensagens.",
-            args,
-        ),
-    }
-}
-pub fn mail_search_progress_listing(
-    done: impl std::fmt::Display,
-    total: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("done", &done), ("total", &total)];
-    match locale() {
-        Locale::En => fill(
-            "Search is listing your mail. {done} of {total} so far.",
-            args,
-        ),
-        Locale::De => fill(
-            "Die Suche erfasst Ihre E-Mails. Bisher {done} von {total}.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "La recherche fait l’inventaire de vos e-mails. {done} sur {total} pour l’instant.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "A pesquisa está a listar as suas mensagens. {done} de {total} até agora.",
             args,
         ),
     }
@@ -21881,30 +13353,6 @@ pub fn mail_search_progress_model(
         ),
         Locale::Pt => fill(
             "A transferir o modelo de pesquisa. {done} de {total} MB.",
-            args,
-        ),
-    }
-}
-pub fn mail_search_progress_paused(
-    done: impl std::fmt::Display,
-    total: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("done", &done), ("total", &total)];
-    match locale() {
-        Locale::En => fill(
-            "Indexing is paused. Search covers {done} of {total} messages.",
-            args,
-        ),
-        Locale::De => fill(
-            "Die Indexierung ist pausiert. Die Suche umfasst {done} von {total} Nachrichten.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "L’indexation est en pause. La recherche couvre {done} messages sur {total}.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "A indexação está em pausa. A pesquisa abrange {done} de {total} mensagens.",
             args,
         ),
     }
@@ -21973,26 +13421,6 @@ pub fn mail_search_query_invalid() -> &'static str {
         Locale::Pt => "Não é possível fazer esta pesquisa",
     }
 }
-pub fn mail_search_quota() -> &'static str {
-    match locale() {
-        Locale::En => "Local storage is full. Search covers what was indexed before that.",
-        Locale::De => {
-            "Der lokale Speicher ist voll. Die Suche umfasst nur, was bis dahin indexiert wurde."
-        }
-        Locale::Fr => "Le stockage local est plein. La recherche couvre ce qui a été indexé avant.",
-        Locale::Pt => {
-            "O armazenamento local está cheio. A pesquisa abrange o que foi indexado até então."
-        }
-    }
-}
-pub fn mail_search_related_busy() -> &'static str {
-    match locale() {
-        Locale::En => "Similar results are in use in another tab.",
-        Locale::De => "Ähnliche Ergebnisse werden gerade in einem anderen Tab verwendet.",
-        Locale::Fr => "Les résultats proches sont utilisés dans un autre onglet.",
-        Locale::Pt => "Os resultados semelhantes estão a ser usados noutro separador.",
-    }
-}
 pub fn mail_search_related_capped() -> &'static str {
     match locale() {
         Locale::En => "Similar results cover your most recent mail.",
@@ -22027,14 +13455,6 @@ pub fn mail_search_related_incomplete() -> &'static str {
         Locale::Pt => {
             "Algumas mensagens antigas ainda não estão prontas para resultados semelhantes."
         }
-    }
-}
-pub fn mail_search_related_loading() -> &'static str {
-    match locale() {
-        Locale::En => "Looking for similar mail…",
-        Locale::De => "Ähnliche E-Mails werden gesucht…",
-        Locale::Fr => "Recherche de messages proches…",
-        Locale::Pt => "A procurar mensagens semelhantes…",
     }
 }
 pub fn mail_search_related_no_exact() -> &'static str {
@@ -22134,20 +13554,6 @@ pub fn mail_search_scheduled() -> &'static str {
         Locale::Pt => "Pesquisar agendadas",
     }
 }
-pub fn mail_search_session() -> &'static str {
-    match locale() {
-        Locale::En => "This browser can’t keep a saved index, so search starts over on each visit.",
-        Locale::De => {
-            "Dieser Browser kann keinen Index speichern, daher beginnt die Suche bei jedem Besuch neu."
-        }
-        Locale::Fr => {
-            "Ce navigateur ne peut pas conserver d’index, la recherche repart donc de zéro à chaque visite."
-        }
-        Locale::Pt => {
-            "Este navegador não consegue guardar um índice, por isso a pesquisa recomeça em cada visita."
-        }
-    }
-}
 pub fn mail_search_show_all(query: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("query", &query)];
     match locale() {
@@ -22187,97 +13593,6 @@ pub fn mail_search_sort_relevance() -> &'static str {
         Locale::De => "Beste Treffer",
         Locale::Fr => "Pertinence",
         Locale::Pt => "Relevância",
-    }
-}
-pub fn mail_search_starting() -> &'static str {
-    match locale() {
-        Locale::En => "Opening search on this device",
-        Locale::De => "Suche wird auf diesem Gerät geöffnet",
-        Locale::Fr => "Ouverture de la recherche sur cet appareil",
-        Locale::Pt => "A abrir a pesquisa neste dispositivo",
-    }
-}
-pub fn mail_search_suggestions() -> &'static str {
-    match locale() {
-        Locale::En => "Search suggestions",
-        Locale::De => "Suchvorschläge",
-        Locale::Fr => "Suggestions de recherche",
-        Locale::Pt => "Sugestões de pesquisa",
-    }
-}
-pub fn mail_search_synced_through(when: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("when", &when)];
-    match locale() {
-        Locale::En => fill("Search covers mail synced up to {when}", args),
-        Locale::De => fill("Die Suche umfasst E-Mails bis zum Abgleich am {when}", args),
-        Locale::Fr => fill(
-            "La recherche couvre les e-mails synchronisés jusqu’au {when}",
-            args,
-        ),
-        Locale::Pt => fill(
-            "A pesquisa abrange as mensagens sincronizadas até {when}",
-            args,
-        ),
-    }
-}
-pub fn mail_search_turn_on() -> &'static str {
-    match locale() {
-        Locale::En => "Turn on full search",
-        Locale::De => "Volle Suche einschalten",
-        Locale::Fr => "Activer la recherche complète",
-        Locale::Pt => "Ativar pesquisa completa",
-    }
-}
-pub fn mail_search_unavailable() -> &'static str {
-    match locale() {
-        Locale::En => "Search isn’t working on this device right now",
-        Locale::De => "Die Suche funktioniert auf diesem Gerät gerade nicht",
-        Locale::Fr => "La recherche ne fonctionne pas sur cet appareil pour le moment",
-        Locale::Pt => "A pesquisa não está a funcionar neste dispositivo de momento",
-    }
-}
-pub fn mail_search_unavailable_detail() -> &'static str {
-    match locale() {
-        Locale::En => "Try again. If it keeps failing, rebuild the index in search settings.",
-        Locale::De => {
-            "Versuchen Sie es erneut. Wenn es weiter fehlschlägt, bauen Sie den Index in den Sucheinstellungen neu auf."
-        }
-        Locale::Fr => {
-            "Réessayez. Si le problème persiste, reconstruisez l’index dans les paramètres de recherche."
-        }
-        Locale::Pt => {
-            "Tente novamente. Se continuar a falhar, reconstrua o índice nas definições de pesquisa."
-        }
-    }
-}
-pub fn mail_search_unconverted() -> &'static str {
-    match locale() {
-        Locale::En => "Search needs one more step",
-        Locale::De => "Die Suche braucht noch einen Schritt",
-        Locale::Fr => "La recherche demande encore une étape",
-        Locale::Pt => "A pesquisa precisa de mais um passo",
-    }
-}
-pub fn mail_search_unconverted_action() -> &'static str {
-    match locale() {
-        Locale::En => "Confirm password",
-        Locale::De => "Passwort bestätigen",
-        Locale::Fr => "Confirmer le mot de passe",
-        Locale::Pt => "Confirmar palavra-passe",
-    }
-}
-pub fn mail_search_unconverted_detail() -> &'static str {
-    match locale() {
-        Locale::En => "Confirm your password once to finish setting up search on this device.",
-        Locale::De => {
-            "Bestätigen Sie einmal Ihr Passwort, um die Suche auf diesem Gerät fertig einzurichten."
-        }
-        Locale::Fr => {
-            "Confirmez votre mot de passe une fois pour terminer la configuration de la recherche sur cet appareil."
-        }
-        Locale::Pt => {
-            "Confirme a sua palavra-passe uma vez para concluir a configuração da pesquisa neste dispositivo."
-        }
     }
 }
 pub fn mail_selection_all_matching(
@@ -22357,36 +13672,6 @@ pub fn mail_selection_retry() -> &'static str {
         Locale::De => "Erneut versuchen",
         Locale::Fr => "Réessayer",
         Locale::Pt => "Tentar de novo",
-    }
-}
-pub fn mail_selection_search_loaded(count: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, count) {
-            Category::One => fill("Only the result shown is selected.", args),
-            _ => fill("Only the {count} results shown are selected.", args),
-        },
-        Locale::De => match cardinal(Locale::De, count) {
-            Category::One => fill("Nur das angezeigte Ergebnis ist ausgewählt.", args),
-            _ => fill(
-                "Nur die {count} angezeigten Ergebnisse sind ausgewählt.",
-                args,
-            ),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, count) {
-            Category::One => fill("Seul le résultat affiché est sélectionné.", args),
-            _ => fill(
-                "Seuls les {count} résultats affichés sont sélectionnés.",
-                args,
-            ),
-        },
-        Locale::Pt => match cardinal(Locale::Pt, count) {
-            Category::One => fill("Só o resultado visível está selecionado.", args),
-            _ => fill(
-                "Só os {count} resultados visíveis estão selecionados.",
-                args,
-            ),
-        },
     }
 }
 pub fn mail_selection_select_matching(
@@ -22535,14 +13820,6 @@ pub fn mail_send_err_got_it() -> &'static str {
         Locale::Pt => "Entendido",
     }
 }
-pub fn mail_send_err_key_changed_title() -> &'static str {
-    match locale() {
-        Locale::En => "Your key changed",
-        Locale::De => "Dein Schlüssel hat sich geändert",
-        Locale::Fr => "Votre clé a changé",
-        Locale::Pt => "Sua chave mudou",
-    }
-}
 pub fn mail_send_err_key_invalid_text() -> &'static str {
     match locale() {
         Locale::En => {
@@ -22565,22 +13842,6 @@ pub fn mail_send_err_key_invalid_title() -> &'static str {
         Locale::De => "Empfängerschlüssel konnte nicht gelesen werden",
         Locale::Fr => "Impossible de lire la clé du destinataire",
         Locale::Pt => "Não foi possível ler a chave do destinatário",
-    }
-}
-pub fn mail_send_err_key_paused_title() -> &'static str {
-    match locale() {
-        Locale::En => "Sending is paused on this device",
-        Locale::De => "Senden ist auf diesem Gerät pausiert",
-        Locale::Fr => "L'envoi est suspendu sur cet appareil",
-        Locale::Pt => "O envio está pausado neste dispositivo",
-    }
-}
-pub fn mail_send_err_key_unchecked_title() -> &'static str {
-    match locale() {
-        Locale::En => "Couldn't confirm your key",
-        Locale::De => "Dein Schlüssel konnte nicht bestätigt werden",
-        Locale::Fr => "Impossible de confirmer votre clé",
-        Locale::Pt => "Não foi possível confirmar sua chave",
     }
 }
 pub fn mail_send_err_locked_text() -> &'static str {
@@ -22868,46 +14129,6 @@ pub fn mail_send_err_unsupported_title() -> &'static str {
         Locale::Pt => "A chave deste destinatário é demasiado antiga",
     }
 }
-pub fn mail_send_err_update_text() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This version of Thelemail can no longer send mail. Reload the tab to get the current version, then send again."
-        }
-        Locale::De => {
-            "Diese Version von Thelemail kann keine E-Mails mehr senden. Laden Sie den Tab neu, um die aktuelle Version zu erhalten, und senden Sie dann erneut."
-        }
-        Locale::Fr => {
-            "Cette version de Thelemail ne peut plus envoyer de messages. Rechargez l’onglet pour obtenir la version actuelle, puis renvoyez."
-        }
-        Locale::Pt => {
-            "Esta versão do Thelemail já não consegue enviar mensagens. Recarregue o separador para obter a versão atual e envie novamente."
-        }
-    }
-}
-pub fn mail_send_err_update_text_desktop() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This version of Thelemail can no longer send mail. Install the latest update, then send again."
-        }
-        Locale::De => {
-            "Diese Version von Thelemail kann keine E-Mails mehr senden. Installieren Sie das neueste Update und senden Sie dann erneut."
-        }
-        Locale::Fr => {
-            "Cette version de Thelemail ne peut plus envoyer de messages. Installez la dernière mise à jour, puis renvoyez."
-        }
-        Locale::Pt => {
-            "Esta versão do Thelemail já não consegue enviar mensagens. Instale a atualização mais recente e envie novamente."
-        }
-    }
-}
-pub fn mail_send_err_update_title() -> &'static str {
-    match locale() {
-        Locale::En => "Update to keep sending",
-        Locale::De => "Aktualisieren, um weiter zu senden",
-        Locale::Fr => "Mettez à jour pour continuer à envoyer",
-        Locale::Pt => "Atualize para continuar a enviar",
-    }
-}
 pub fn mail_send_err_wait_hours(count: u64) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
     match locale() {
@@ -23007,22 +14228,6 @@ pub fn mail_sent_by(name: impl std::fmt::Display) -> String {
         Locale::Pt => fill("Enviado por {name}", args),
     }
 }
-pub fn mail_sent_by_former_member() -> &'static str {
-    match locale() {
-        Locale::En => "Sent by a former member",
-        Locale::De => "Von einem früheren Mitglied gesendet",
-        Locale::Fr => "Envoyé par un ancien membre",
-        Locale::Pt => "Enviado por um ex-membro",
-    }
-}
-pub fn mail_sent_by_you() -> &'static str {
-    match locale() {
-        Locale::En => "Sent by you",
-        Locale::De => "Von Ihnen gesendet",
-        Locale::Fr => "Envoyé par vous",
-        Locale::Pt => "Enviado por você",
-    }
-}
 pub fn mail_sidebar_actions(name: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
     match locale() {
@@ -23063,22 +14268,6 @@ pub fn mail_sidebar_collections_failed() -> &'static str {
         Locale::De => "Ordner und Labels konnten nicht geladen werden.",
         Locale::Fr => "Impossible de charger les dossiers et les libellés.",
         Locale::Pt => "Não foi possível carregar as pastas e etiquetas.",
-    }
-}
-pub fn mail_sidebar_compose() -> &'static str {
-    match locale() {
-        Locale::En => "Compose",
-        Locale::De => "Verfassen",
-        Locale::Fr => "Nouveau message",
-        Locale::Pt => "Escrever",
-    }
-}
-pub fn mail_sidebar_drag_hint() -> &'static str {
-    match locale() {
-        Locale::En => "Drag to reorder",
-        Locale::De => "Zum Sortieren ziehen",
-        Locale::Fr => "Faire glisser pour réordonner",
-        Locale::Pt => "Arraste para reordenar",
     }
 }
 pub fn mail_sidebar_expand_all() -> &'static str {
@@ -23244,15 +14433,6 @@ pub fn mail_size_bytes(size: impl std::fmt::Display) -> String {
         Locale::Pt => fill("{size} B", args),
     }
 }
-pub fn mail_size_gb(size: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("size", &size)];
-    match locale() {
-        Locale::En => fill("{size} GB", args),
-        Locale::De => fill("{size} GB", args),
-        Locale::Fr => fill("{size} Go", args),
-        Locale::Pt => fill("{size} GB", args),
-    }
-}
 pub fn mail_size_kb(size: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("size", &size)];
     match locale() {
@@ -23269,14 +14449,6 @@ pub fn mail_size_mb(size: impl std::fmt::Display) -> String {
         Locale::De => fill("{size} MB", args),
         Locale::Fr => fill("{size} Mo", args),
         Locale::Pt => fill("{size} MB", args),
-    }
-}
-pub fn mail_skeleton_back() -> &'static str {
-    match locale() {
-        Locale::En => "Back to list",
-        Locale::De => "Zurück zur Liste",
-        Locale::Fr => "Retour à la liste",
-        Locale::Pt => "Voltar à lista",
     }
 }
 pub fn mail_snooze_comes_back(when: impl std::fmt::Display) -> String {
@@ -23637,15 +14809,6 @@ pub fn mail_toast_deleted_forever() -> &'static str {
         Locale::Pt => "Eliminado permanentemente",
     }
 }
-pub fn mail_toast_error(error: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("error", &error)];
-    match locale() {
-        Locale::En => fill("Error: {error}", args),
-        Locale::De => fill("Fehler: {error}", args),
-        Locale::Fr => fill("Erreur : {error}", args),
-        Locale::Pt => fill("Erro: {error}", args),
-    }
-}
 pub fn mail_toast_headers_unreadable(head: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("head", &head)];
     match locale() {
@@ -23653,15 +14816,6 @@ pub fn mail_toast_headers_unreadable(head: impl std::fmt::Display) -> String {
         Locale::De => fill("{head} (Kopfzeilen konnten nicht gelesen werden)", args),
         Locale::Fr => fill("{head} (les en-têtes n’ont pas pu être lus)", args),
         Locale::Pt => fill("{head} (não foi possível ler os cabeçalhos)", args),
-    }
-}
-pub fn mail_toast_label_removed(label: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("label", &label)];
-    match locale() {
-        Locale::En => fill("Removed {label}", args),
-        Locale::De => fill("{label} entfernt", args),
-        Locale::Fr => fill("{label} retiré", args),
-        Locale::Pt => fill("{label} removida", args),
     }
 }
 pub fn mail_toast_labels_updated() -> &'static str {
@@ -23705,14 +14859,6 @@ pub fn mail_toast_moved_inbox() -> &'static str {
         Locale::Pt => "Movido para a Caixa de entrada",
     }
 }
-pub fn mail_toast_moved_spam() -> &'static str {
-    match locale() {
-        Locale::En => "Moved to Spam",
-        Locale::De => "In den Spamordner verschoben",
-        Locale::Fr => "Déplacé vers les indésirables",
-        Locale::Pt => "Movido para o Spam",
-    }
-}
 pub fn mail_toast_moved_to_folder(folder: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("folder", &folder)];
     match locale() {
@@ -23720,15 +14866,6 @@ pub fn mail_toast_moved_to_folder(folder: impl std::fmt::Display) -> String {
         Locale::De => fill("Nach {folder} verschoben", args),
         Locale::Fr => fill("Déplacé vers {folder}", args),
         Locale::Pt => fill("Movido para {folder}", args),
-    }
-}
-pub fn mail_toast_moved_to_label(label: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("label", &label)];
-    match locale() {
-        Locale::En => fill("Moved to {label}", args),
-        Locale::De => fill("Nach {label} verschoben", args),
-        Locale::Fr => fill("Déplacé vers {label}", args),
-        Locale::Pt => fill("Movido para {label}", args),
     }
 }
 pub fn mail_toast_moved_trash() -> &'static str {
@@ -23828,15 +14965,6 @@ pub fn mail_toast_snoozed_until(when: impl std::fmt::Display) -> String {
         Locale::De => fill("Zurückgestellt bis {when}", args),
         Locale::Fr => fill("Reporté jusqu’au {when}", args),
         Locale::Pt => fill("Adiado até {when}", args),
-    }
-}
-pub fn mail_toast_unsub_sent(name: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
-    match locale() {
-        Locale::En => fill("Unsubscribe email sent to {name}", args),
-        Locale::De => fill("Abmelde-E-Mail an {name} gesendet", args),
-        Locale::Fr => fill("E-mail de désabonnement envoyé à {name}", args),
-        Locale::Pt => fill("E-mail de cancelamento enviado para {name}", args),
     }
 }
 pub fn mail_toast_unsubscribed(name: impl std::fmt::Display) -> String {
@@ -24085,27 +15213,6 @@ pub fn mail_unsub_action() -> &'static str {
         Locale::Pt => "Cancelar inscrição",
     }
 }
-pub fn mail_unsub_body_mailto(from: impl std::fmt::Display, to: impl std::fmt::Display) -> Rich {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("from", &from), ("to", &to)];
-    match locale() {
-        Locale::En => Rich::template(
-            "Thelemail will send an unsubscribe email from <mono>{from}</mono> to <mono>{to}</mono>.",
-            args,
-        ),
-        Locale::De => Rich::template(
-            "Thelemail sendet eine Abmelde-E-Mail von <mono>{from}</mono> an <mono>{to}</mono>.",
-            args,
-        ),
-        Locale::Fr => Rich::template(
-            "Thelemail enverra un e-mail de désabonnement de <mono>{from}</mono> à <mono>{to}</mono>.",
-            args,
-        ),
-        Locale::Pt => Rich::template(
-            "O Thelemail vai enviar um e-mail de cancelamento de <mono>{from}</mono> para <mono>{to}</mono>.",
-            args,
-        ),
-    }
-}
 pub fn mail_unsub_body_one_click(domain: impl std::fmt::Display) -> Rich {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("domain", &domain)];
     match locale() {
@@ -24123,27 +15230,6 @@ pub fn mail_unsub_body_one_click(domain: impl std::fmt::Display) -> Rich {
         ),
         Locale::Pt => Rich::template(
             "O Thelemail vai pedir a <mono>{domain}</mono> que remova você desta lista. O pedido sai dos nossos servidores, então o remetente não vê o seu endereço IP.",
-            args,
-        ),
-    }
-}
-pub fn mail_unsub_body_page(host: impl std::fmt::Display) -> Rich {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("host", &host)];
-    match locale() {
-        Locale::En => Rich::template(
-            "The sender's unsubscribe page on <mono>{host}</mono> opens in a new tab. Finish unsubscribing there.",
-            args,
-        ),
-        Locale::De => Rich::template(
-            "Die Abmeldeseite des Absenders auf <mono>{host}</mono> öffnet sich in einem neuen Tab. Schließe die Abmeldung dort ab.",
-            args,
-        ),
-        Locale::Fr => Rich::template(
-            "La page de désabonnement de l’expéditeur sur <mono>{host}</mono> s’ouvre dans un nouvel onglet. Terminez le désabonnement là-bas.",
-            args,
-        ),
-        Locale::Pt => Rich::template(
-            "A página de cancelamento do remetente em <mono>{host}</mono> abre em uma nova aba. Conclua o cancelamento lá.",
             args,
         ),
     }
@@ -24230,14 +15316,6 @@ pub fn mail_unsub_unreachable(name: impl std::fmt::Display) -> String {
         ),
     }
 }
-pub fn mail_update_aria() -> &'static str {
-    match locale() {
-        Locale::En => "App update",
-        Locale::De => "App-Update",
-        Locale::Fr => "Mise à jour de l’application",
-        Locale::Pt => "Atualização da aplicação",
-    }
-}
 pub fn mail_update_available(version: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("version", &version)];
     match locale() {
@@ -24245,21 +15323,6 @@ pub fn mail_update_available(version: impl std::fmt::Display) -> String {
         Locale::De => fill("Thelemail {version} ist verfügbar.", args),
         Locale::Fr => fill("Thelemail {version} est disponible.", args),
         Locale::Pt => fill("O Thelemail {version} está disponível.", args),
-    }
-}
-pub fn mail_update_blocked(blockers: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("blockers", &blockers)];
-    match locale() {
-        Locale::En => fill("{blockers} Finish it, then install.", args),
-        Locale::De => fill(
-            "{blockers} Schließen Sie den Vorgang ab und installieren Sie dann.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "{blockers} Terminez cette opération, puis installez la mise à jour.",
-            args,
-        ),
-        Locale::Pt => fill("{blockers} Conclua a operação e depois instale.", args),
     }
 }
 pub fn mail_update_check() -> &'static str {
@@ -24345,14 +15408,6 @@ pub fn mail_update_release_notes() -> &'static str {
         Locale::De => "Versionshinweise",
         Locale::Fr => "Notes de version",
         Locale::Pt => "Notas da versão",
-    }
-}
-pub fn mail_view_collection_gone() -> &'static str {
-    match locale() {
-        Locale::En => "This folder or label was deleted",
-        Locale::De => "Dieser Ordner oder dieses Label wurde gelöscht",
-        Locale::Fr => "Ce dossier ou ce libellé a été supprimé",
-        Locale::Pt => "Esta pasta ou etiqueta foi eliminada",
     }
 }
 pub fn mail_view_only_folder() -> &'static str {
@@ -24531,68 +15586,12 @@ pub fn mailbox_folder_trash() -> &'static str {
         Locale::Pt => "Lixo",
     }
 }
-pub fn mailbox_ical_canceled() -> &'static str {
-    match locale() {
-        Locale::En => "Canceled",
-        Locale::De => "Abgesagt",
-        Locale::Fr => "Annulé",
-        Locale::Pt => "Cancelado",
-    }
-}
-pub fn mailbox_ical_counter() -> &'static str {
-    match locale() {
-        Locale::En => "Counter",
-        Locale::De => "Gegenvorschlag",
-        Locale::Fr => "Contre-proposition",
-        Locale::Pt => "Contraproposta",
-    }
-}
-pub fn mailbox_ical_event() -> &'static str {
-    match locale() {
-        Locale::En => "Event",
-        Locale::De => "Termin",
-        Locale::Fr => "Événement",
-        Locale::Pt => "Evento",
-    }
-}
-pub fn mailbox_ical_invitation() -> &'static str {
-    match locale() {
-        Locale::En => "Invitation",
-        Locale::De => "Einladung",
-        Locale::Fr => "Invitation",
-        Locale::Pt => "Convite",
-    }
-}
-pub fn mailbox_ical_reply() -> &'static str {
-    match locale() {
-        Locale::En => "Reply",
-        Locale::De => "Antworten",
-        Locale::Fr => "Réponse",
-        Locale::Pt => "Responder",
-    }
-}
-pub fn mailbox_load_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Failed to load messages.",
-        Locale::De => "Nachrichten konnten nicht geladen werden.",
-        Locale::Fr => "Impossible de charger les messages.",
-        Locale::Pt => "Não foi possível carregar as mensagens.",
-    }
-}
 pub fn mailbox_offline_not_saved() -> &'static str {
     match locale() {
         Locale::En => "This message has not been saved for offline reading yet.",
         Locale::De => "Diese Nachricht wurde noch nicht zum Offline-Lesen gespeichert.",
         Locale::Fr => "Ce message n’a pas encore été enregistré pour la lecture hors ligne.",
         Locale::Pt => "Esta mensagem ainda não foi guardada para leitura sem ligação.",
-    }
-}
-pub fn mailbox_parse_mime_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Failed to parse MIME body",
-        Locale::De => "MIME-Inhalt konnte nicht verarbeitet werden",
-        Locale::Fr => "Impossible d’analyser le corps MIME",
-        Locale::Pt => "Falha ao interpretar o corpo MIME",
     }
 }
 pub fn mailbox_preset_later_today() -> &'static str {
@@ -24651,43 +15650,6 @@ pub fn mailbox_preset_tomorrow_morning() -> &'static str {
         Locale::Pt => "Amanhã de manhã",
     }
 }
-pub fn mailbox_sender_you() -> &'static str {
-    match locale() {
-        Locale::En => "You",
-        Locale::De => "Sie",
-        Locale::Fr => "Vous",
-        Locale::Pt => "Eu",
-    }
-}
-pub fn mailbox_sigimg_bad_type() -> &'static str {
-    match locale() {
-        Locale::En => "Use a JPG, PNG, GIF, or WebP image.",
-        Locale::De => "Verwenden Sie ein Bild im Format JPG, PNG, GIF oder WebP.",
-        Locale::Fr => "Utilisez une image JPG, PNG, GIF ou WebP.",
-        Locale::Pt => "Use uma imagem JPG, PNG, GIF ou WebP.",
-    }
-}
-pub fn mailbox_sigimg_max_size(size: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("size", &size)];
-    match locale() {
-        Locale::En => fill("Maximum size is {size} MB.", args),
-        Locale::De => fill("Die maximale Größe beträgt {size} MB.", args),
-        Locale::Fr => fill("La taille maximale est de {size} Mo.", args),
-        Locale::Pt => fill("O tamanho máximo é de {size} MB.", args),
-    }
-}
-pub fn mailbox_sigimg_too_large_encrypted() -> &'static str {
-    match locale() {
-        Locale::En => "That image is too large once encrypted. Try a smaller one.",
-        Locale::De => {
-            "Dieses Bild ist nach der Verschlüsselung zu groß. Versuchen Sie ein kleineres."
-        }
-        Locale::Fr => {
-            "Cette image est trop volumineuse une fois chiffrée. Essayez une image plus petite."
-        }
-        Locale::Pt => "Essa imagem é demasiado grande depois de cifrada. Tente uma mais pequena.",
-    }
-}
 pub fn mailbox_sort_newest() -> &'static str {
     match locale() {
         Locale::En => "Date, newest first",
@@ -24728,76 +15690,6 @@ pub fn mailbox_when_today_at(clock: impl std::fmt::Display) -> String {
         Locale::De => fill("Heute um {clock}", args),
         Locale::Fr => fill("Aujourd’hui à {clock}", args),
         Locale::Pt => fill("Hoje às {clock}", args),
-    }
-}
-pub fn platform_upload_network_error() -> &'static str {
-    match locale() {
-        Locale::En => "network error during upload",
-        Locale::De => "Netzwerkfehler beim Hochladen",
-        Locale::Fr => "erreur réseau pendant l’importation",
-        Locale::Pt => "erro de rede durante o carregamento",
-    }
-}
-pub fn product_fork_link_incomplete() -> &'static str {
-    match locale() {
-        Locale::En => "This link is incomplete.",
-        Locale::De => "Dieser Link ist unvollständig.",
-        Locale::Fr => "Ce lien est incomplet.",
-        Locale::Pt => "Esta ligação está incompleta.",
-    }
-}
-pub fn product_fork_no_keys() -> &'static str {
-    match locale() {
-        Locale::En => "There are no keys to hand over yet.",
-        Locale::De => "Es gibt noch keine Schlüssel zu übergeben.",
-        Locale::Fr => "Aucune clé à transmettre pour le moment.",
-        Locale::Pt => "Ainda não há chaves para entregar.",
-    }
-}
-pub fn product_fork_no_session() -> &'static str {
-    match locale() {
-        Locale::En => "Sign in to that account first, then open Calendar from your mailbox.",
-        Locale::De => {
-            "Melden Sie sich zuerst bei diesem Konto an und öffnen Sie dann den Kalender aus Ihrem Postfach."
-        }
-        Locale::Fr => {
-            "Connectez-vous d’abord à ce compte, puis ouvrez Calendrier depuis votre boîte mail."
-        }
-        Locale::Pt => {
-            "Inicie primeiro sessão nessa conta e depois abra o Calendário a partir da caixa de correio."
-        }
-    }
-}
-pub fn product_fork_not_configured() -> &'static str {
-    match locale() {
-        Locale::En => "That product is not configured.",
-        Locale::De => "Dieses Produkt ist nicht konfiguriert.",
-        Locale::Fr => "Ce produit n’est pas configuré.",
-        Locale::Pt => "Esse produto não está configurado.",
-    }
-}
-pub fn product_fork_open_failed() -> &'static str {
-    match locale() {
-        Locale::En => "This link could not be opened.",
-        Locale::De => "Dieser Link konnte nicht geöffnet werden.",
-        Locale::Fr => "Ce lien n’a pas pu être ouvert.",
-        Locale::Pt => "Não foi possível abrir esta ligação.",
-    }
-}
-pub fn product_fork_vault_locked() -> &'static str {
-    match locale() {
-        Locale::En => "Vault is locked; sign in again.",
-        Locale::De => "Tresor gesperrt; melden Sie sich erneut an.",
-        Locale::Fr => "Le coffre-fort est verrouillé ; reconnectez-vous.",
-        Locale::Pt => "O cofre está bloqueado; volte a iniciar sessão.",
-    }
-}
-pub fn product_fork_wrong_product() -> &'static str {
-    match locale() {
-        Locale::En => "This link was issued for a different product.",
-        Locale::De => "Dieser Link wurde für ein anderes Produkt erstellt.",
-        Locale::Fr => "Ce lien a été émis pour un autre produit.",
-        Locale::Pt => "Esta ligação foi emitida para outro produto.",
     }
 }
 pub fn reauth_continue() -> &'static str {
@@ -25050,22 +15942,6 @@ pub fn recovery_start_open_mailbox() -> &'static str {
         Locale::De => "Mein Postfach öffnen",
         Locale::Fr => "Ouvrir ma boîte mail",
         Locale::Pt => "Abrir a minha caixa de correio",
-    }
-}
-pub fn recovery_start_page_title() -> &'static str {
-    match locale() {
-        Locale::En => "Thelemail · Save your recovery phrase",
-        Locale::De => "Thelemail · Wiederherstellungsphrase sichern",
-        Locale::Fr => "Thelemail · Enregistrez votre phrase de récupération",
-        Locale::Pt => "Thelemail · Guarde a sua frase de recuperação",
-    }
-}
-pub fn recovery_start_phrase_label() -> &'static str {
-    match locale() {
-        Locale::En => "Recovery phrase",
-        Locale::De => "Wiederherstellungsphrase",
-        Locale::Fr => "Phrase de récupération",
-        Locale::Pt => "Frase de recuperação",
     }
 }
 pub fn recovery_start_phrase_meta() -> &'static str {
@@ -25657,48 +16533,6 @@ pub fn send_enc_unknown() -> &'static str {
         Locale::Pt => "Chaves não verificadas",
     }
 }
-pub fn send_error_account_key_changed() -> &'static str {
-    match locale() {
-        Locale::En => "Your key changed on another device. Try sending again.",
-        Locale::De => {
-            "Ihr Schlüssel wurde auf einem anderen Gerät geändert. Senden Sie die Nachricht erneut."
-        }
-        Locale::Fr => "Votre clé a changé sur un autre appareil. Réessayez l’envoi.",
-        Locale::Pt => "A sua chave foi alterada noutro dispositivo. Tente enviar novamente.",
-    }
-}
-pub fn send_error_account_key_unchecked() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Your account key could not be confirmed with the key directory, so sending is paused. Check your connection and try again."
-        }
-        Locale::De => {
-            "Ihr Kontoschlüssel konnte nicht mit dem Schlüsselverzeichnis abgeglichen werden. Das Senden ist deshalb pausiert. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
-        }
-        Locale::Fr => {
-            "Votre clé de compte n’a pas pu être confirmée auprès de l’annuaire des clés. L’envoi est donc suspendu. Vérifiez votre connexion et réessayez."
-        }
-        Locale::Pt => {
-            "Não foi possível confirmar a chave da sua conta junto do diretório de chaves, por isso o envio está em pausa. Verifique a sua ligação e tente novamente."
-        }
-    }
-}
-pub fn send_error_account_key_unverified() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "The key on this device does not match the one the directory publishes for your account, so sending is paused. Check it in Settings under Security."
-        }
-        Locale::De => {
-            "Der Schlüssel auf diesem Gerät stimmt nicht mit dem überein, den das Verzeichnis für Ihr Konto veröffentlicht. Das Senden ist deshalb pausiert. Prüfen Sie ihn in den Einstellungen unter Sicherheit."
-        }
-        Locale::Fr => {
-            "La clé de cet appareil ne correspond pas à celle que l’annuaire publie pour votre compte. L’envoi est donc suspendu. Vérifiez-la dans Paramètres, section Sécurité."
-        }
-        Locale::Pt => {
-            "A chave deste dispositivo não corresponde à que o diretório publica para a sua conta, por isso o envio está em pausa. Verifique-a em Definições, na secção Segurança."
-        }
-    }
-}
 pub fn send_error_alias_key_changed() -> &'static str {
     match locale() {
         Locale::En => "This address just changed its key. Reload to pick up the new one.",
@@ -25711,24 +16545,6 @@ pub fn send_error_alias_key_changed() -> &'static str {
         Locale::Pt => "Este endereço acabou de mudar de chave. Recarregue para obter a nova.",
     }
 }
-pub fn send_error_attachments_uploading() -> &'static str {
-    match locale() {
-        Locale::En => "Some attachments are still uploading.",
-        Locale::De => "Einige Anhänge werden noch hochgeladen.",
-        Locale::Fr => "Certaines pièces jointes sont encore en cours d’importation.",
-        Locale::Pt => "Alguns anexos ainda estão a ser carregados.",
-    }
-}
-pub fn send_error_attachments_uploading_recipient() -> &'static str {
-    match locale() {
-        Locale::En => "Some attachments are still uploading for this recipient.",
-        Locale::De => "Einige Anhänge für diesen Empfänger werden noch hochgeladen.",
-        Locale::Fr => {
-            "Certaines pièces jointes sont encore en cours d’importation pour ce destinataire."
-        }
-        Locale::Pt => "Alguns anexos ainda estão a ser carregados para este destinatário.",
-    }
-}
 pub fn send_error_bad_send_time() -> &'static str {
     match locale() {
         Locale::En => "That send time could not be read. Pick a time again.",
@@ -25737,44 +16553,20 @@ pub fn send_error_bad_send_time() -> &'static str {
         Locale::Pt => "Não foi possível interpretar essa hora de envio. Escolha novamente.",
     }
 }
-pub fn send_error_build_body() -> &'static str {
+pub fn send_error_clock_behind() -> &'static str {
     match locale() {
-        Locale::En => "Could not build the message body.",
-        Locale::De => "Nachrichteninhalt konnte nicht erstellt werden.",
-        Locale::Fr => "Impossible de créer le corps du message.",
-        Locale::Pt => "Não foi possível construir o corpo da mensagem.",
-    }
-}
-pub fn send_error_classify_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Could not look up the recipient",
-        Locale::De => "Empfänger konnte nicht nachgeschlagen werden",
-        Locale::Fr => "Impossible de rechercher le destinataire",
-        Locale::Pt => "Não foi possível procurar o destinatário",
-    }
-}
-pub fn send_error_directory_failed(
-    address: impl std::fmt::Display,
-    code: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("address", &address), ("code", &code)];
-    match locale() {
-        Locale::En => fill(
-            "Directory signature failed for {address}. Cannot send safely. Reason: {code}",
-            args,
-        ),
-        Locale::De => fill(
-            "Verzeichnissignatur für {address} fehlgeschlagen. Sicheres Senden nicht möglich. Grund: {code}",
-            args,
-        ),
-        Locale::Fr => fill(
-            "Échec de la signature de l’annuaire pour {address} : envoi sécurisé impossible. Motif : {code}",
-            args,
-        ),
-        Locale::Pt => fill(
-            "A assinatura do diretório falhou para {address}. Não é possível enviar em segurança. Motivo: {code}",
-            args,
-        ),
+        Locale::En => {
+            "This device’s clock is behind, so keys can’t be checked. Set the correct time and try again."
+        }
+        Locale::De => {
+            "Die Uhr dieses Geräts geht nach, daher können Schlüssel nicht geprüft werden. Stellen Sie die richtige Zeit ein und versuchen Sie es erneut."
+        }
+        Locale::Fr => {
+            "L’horloge de cet appareil est en retard, les clés ne peuvent donc pas être vérifiées. Réglez l’heure correcte et réessayez."
+        }
+        Locale::Pt => {
+            "O relógio deste dispositivo está atrasado, por isso não é possível verificar as chaves. Acerte a hora e tente novamente."
+        }
     }
 }
 pub fn send_error_domain_paused() -> &'static str {
@@ -25783,95 +16575,6 @@ pub fn send_error_domain_paused() -> &'static str {
         Locale::De => "Diese Adresse kann nicht senden, solange ihre Domain pausiert ist.",
         Locale::Fr => "Cette adresse ne peut pas envoyer tant que son domaine est en pause.",
         Locale::Pt => "Este endereço não pode enviar enquanto o seu domínio estiver em pausa.",
-    }
-}
-pub fn send_error_encryption_downgrade(address: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("address", &address)];
-    match locale() {
-        Locale::En => fill(
-            "Encryption for {address} changed since it was checked. Nothing was sent.",
-            args,
-        ),
-        Locale::De => fill(
-            "Die Verschlüsselung für {address} hat sich seit der Prüfung geändert. Es wurde nichts gesendet.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "Le chiffrement pour {address} a changé depuis la vérification. Rien n’a été envoyé.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "A cifragem para {address} mudou desde a verificação. Nada foi enviado.",
-            args,
-        ),
-    }
-}
-pub fn send_error_encryption_unsupported(address: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("address", &address)];
-    match locale() {
-        Locale::En => fill(
-            "{address} uses an older encryption key that Thelemail doesn't send to yet. Nothing was sent.",
-            args,
-        ),
-        Locale::De => fill(
-            "{address} verwendet einen älteren Verschlüsselungsschlüssel, an den Thelemail noch nicht sendet. Es wurde nichts gesendet.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "{address} utilise une clé de chiffrement plus ancienne vers laquelle Thelemail n’envoie pas encore. Rien n’a été envoyé.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "{address} usa uma chave de cifragem mais antiga para a qual o Thelemail ainda não envia. Nada foi enviado.",
-            args,
-        ),
-    }
-}
-pub fn send_error_external_failed() -> &'static str {
-    match locale() {
-        Locale::En => "External send failed",
-        Locale::De => "Externer Versand fehlgeschlagen",
-        Locale::Fr => "Échec de l’envoi externe",
-        Locale::Pt => "O envio externo falhou",
-    }
-}
-pub fn send_error_external_key_changed(address: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("address", &address)];
-    match locale() {
-        Locale::En => fill("The encryption key for {address} has changed.", args),
-        Locale::De => fill(
-            "Der Verschlüsselungsschlüssel für {address} hat sich geändert.",
-            args,
-        ),
-        Locale::Fr => fill("La clé de chiffrement de {address} a changé.", args),
-        Locale::Pt => fill("A chave de cifragem de {address} mudou.", args),
-    }
-}
-pub fn send_error_http(reason: impl std::fmt::Display, status: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("reason", &reason), ("status", &status)];
-    match locale() {
-        Locale::En => fill("{reason} (HTTP {status})", args),
-        Locale::De => fill("{reason} (HTTP {status})", args),
-        Locale::Fr => fill("{reason} (HTTP {status})", args),
-        Locale::Pt => fill("{reason} (HTTP {status})", args),
-    }
-}
-pub fn send_error_key_generation_changed() -> &'static str {
-    match locale() {
-        Locale::En => "A key changed while this was being sent. Try sending again.",
-        Locale::De => {
-            "Während des Sendens hat sich ein Schlüssel geändert. Senden Sie die Nachricht noch einmal."
-        }
-        Locale::Fr => "Une clé a changé pendant l’envoi. Réessayez l’envoi.",
-        Locale::Pt => "Uma chave mudou durante o envio. Tente enviar novamente.",
-    }
-}
-pub fn send_error_key_lookup_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Key lookup failed",
-        Locale::De => "Schlüsselsuche fehlgeschlagen",
-        Locale::Fr => "Échec de la recherche de clé",
-        Locale::Pt => "A pesquisa da chave falhou",
     }
 }
 pub fn send_error_message_refused() -> &'static str {
@@ -25912,74 +16615,25 @@ pub fn send_error_mixed_schedule() -> &'static str {
         }
     }
 }
-pub fn send_error_no_account_at(address: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("address", &address)];
-    match locale() {
-        Locale::En => fill("No Thelemail account at {address}", args),
-        Locale::De => fill("Kein Thelemail-Konto unter {address}", args),
-        Locale::Fr => fill("Aucun compte Thelemail à l’adresse {address}", args),
-        Locale::Pt => fill("Sem conta Thelemail em {address}", args),
-    }
-}
-pub fn send_error_no_recipients() -> &'static str {
-    match locale() {
-        Locale::En => "At least one recipient is required.",
-        Locale::De => "Mindestens ein Empfänger ist erforderlich.",
-        Locale::Fr => "Au moins un destinataire est requis.",
-        Locale::Pt => "É necessário pelo menos um destinatário.",
-    }
-}
-pub fn send_error_not_signed_in() -> &'static str {
-    match locale() {
-        Locale::En => "Not signed in.",
-        Locale::De => "Nicht angemeldet.",
-        Locale::Fr => "Non connecté.",
-        Locale::Pt => "Sem sessão iniciada.",
-    }
-}
-pub fn send_error_rate_limited() -> &'static str {
-    match locale() {
-        Locale::En => "You've reached your sending limit. Try again later.",
-        Locale::De => "Sie haben Ihr Sendelimit erreicht. Versuchen Sie es später erneut.",
-        Locale::Fr => "Vous avez atteint votre limite d’envoi. Réessayez plus tard.",
-        Locale::Pt => "Atingiu o limite de envio. Tente novamente mais tarde.",
-    }
-}
-pub fn send_error_recipient_key_changed() -> &'static str {
-    match locale() {
-        Locale::En => "Recipient key has changed since you last verified them.",
-        Locale::De => "Der Empfängerschlüssel hat sich seit Ihrer letzten Verifizierung geändert.",
-        Locale::Fr => "La clé du destinataire a changé depuis votre dernière vérification.",
-        Locale::Pt => "A chave do destinatário mudou desde a última verificação.",
-    }
-}
-pub fn send_error_recipient_key_pending(address: impl std::fmt::Display) -> String {
+pub fn send_error_newest_key_unconfirmed(address: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("address", &address)];
     match locale() {
         Locale::En => fill(
-            "{address} changed their key a moment ago. Try again in a minute.",
+            "The newest key for {address} could not be confirmed. Your message was not sent.",
             args,
         ),
         Locale::De => fill(
-            "{address} hat den Schlüssel gerade erst geändert. Versuchen Sie es in einer Minute erneut.",
+            "Der neueste Schlüssel für {address} konnte nicht bestätigt werden. Ihre Nachricht wurde nicht gesendet.",
             args,
         ),
         Locale::Fr => fill(
-            "{address} vient de changer de clé. Réessayez dans une minute.",
+            "La clé la plus récente de {address} n’a pas pu être confirmée. Votre message n’a pas été envoyé.",
             args,
         ),
         Locale::Pt => fill(
-            "{address} alterou a chave há instantes. Tente novamente dentro de um minuto.",
+            "Não foi possível confirmar a chave mais recente de {address}. A sua mensagem não foi enviada.",
             args,
         ),
-    }
-}
-pub fn send_error_recipient_lookup_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Recipient lookup failed",
-        Locale::De => "Empfängersuche fehlgeschlagen",
-        Locale::Fr => "Échec de la recherche du destinataire",
-        Locale::Pt => "A pesquisa do destinatário falhou",
     }
 }
 pub fn send_error_scanner_unavailable() -> &'static str {
@@ -26010,14 +16664,6 @@ pub fn send_error_sender_suspended() -> &'static str {
         Locale::Pt => "Este endereço não pode enviar até o seu domínio voltar a ser verificado.",
     }
 }
-pub fn send_error_sending_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Sending failed",
-        Locale::De => "Senden fehlgeschlagen",
-        Locale::Fr => "Échec de l’envoi",
-        Locale::Pt => "O envio falhou",
-    }
-}
 pub fn send_error_sending_not_verified() -> &'static str {
     match locale() {
         Locale::En => {
@@ -26034,22 +16680,6 @@ pub fn send_error_sending_not_verified() -> &'static str {
         }
     }
 }
-pub fn send_error_update_required() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This version of Thelemail can no longer send mail. Update it, then send again."
-        }
-        Locale::De => {
-            "Diese Version von Thelemail kann keine E-Mails mehr senden. Aktualisieren Sie sie und senden Sie dann erneut."
-        }
-        Locale::Fr => {
-            "Cette version de Thelemail ne peut plus envoyer de messages. Mettez-la à jour, puis renvoyez."
-        }
-        Locale::Pt => {
-            "Esta versão do Thelemail já não consegue enviar mensagens. Atualize-a e envie novamente."
-        }
-    }
-}
 pub fn send_error_upload_expired() -> &'static str {
     match locale() {
         Locale::En => "Sending took too long and was stopped. Try again.",
@@ -26058,14 +16688,6 @@ pub fn send_error_upload_expired() -> &'static str {
         }
         Locale::Fr => "L’envoi a pris trop de temps et a été interrompu. Réessayez.",
         Locale::Pt => "O envio demorou demasiado e foi interrompido. Tente novamente.",
-    }
-}
-pub fn send_error_vault_locked() -> &'static str {
-    match locale() {
-        Locale::En => "Vault is locked; sign in to send.",
-        Locale::De => "Tresor gesperrt; melden Sie sich zum Senden an.",
-        Locale::Fr => "Le coffre-fort est verrouillé ; connectez-vous pour envoyer.",
-        Locale::Pt => "O cofre está bloqueado; inicie sessão para enviar.",
     }
 }
 pub fn send_guard_confirm_subject() -> &'static str {
@@ -26166,21 +16788,6 @@ pub fn settings_about_available_later(version: impl std::fmt::Display) -> String
             "A versão {version} está disponível. Optou por receber um lembrete mais tarde.",
             args,
         ),
-    }
-}
-pub fn settings_about_blockers(blockers: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("blockers", &blockers)];
-    match locale() {
-        Locale::En => fill("{blockers} Finish it, then install.", args),
-        Locale::De => fill(
-            "{blockers} Schließen Sie den Vorgang ab und installieren Sie dann.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "{blockers} Terminez cette opération, puis installez la mise à jour.",
-            args,
-        ),
-        Locale::Pt => fill("{blockers} Conclua a operação e depois instale.", args),
     }
 }
 pub fn settings_about_check() -> &'static str {
@@ -26320,30 +16927,6 @@ pub fn settings_about_version() -> &'static str {
         Locale::Pt => "Versão",
     }
 }
-pub fn settings_about_web_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This page always loads the current version of Thelemail. Updates for the desktop app are managed here in the desktop app."
-        }
-        Locale::De => {
-            "Diese Seite lädt immer die aktuelle Version von Thelemail. Updates für die Desktop-App werden hier in der Desktop-App verwaltet."
-        }
-        Locale::Fr => {
-            "Cette page charge toujours la version actuelle de Thelemail. Les mises à jour de l’application de bureau se gèrent ici, dans l’application de bureau."
-        }
-        Locale::Pt => {
-            "Esta página carrega sempre a versão atual do Thelemail. As atualizações da aplicação de computador são geridas aqui, nessa aplicação."
-        }
-    }
-}
-pub fn settings_about_web_title() -> &'static str {
-    match locale() {
-        Locale::En => "Web app",
-        Locale::De => "Web-App",
-        Locale::Fr => "Application web",
-        Locale::Pt => "Aplicação web",
-    }
-}
 pub fn settings_account_business_desc() -> &'static str {
     match locale() {
         Locale::En => "Members and seats with admin controls.",
@@ -26382,14 +16965,6 @@ pub fn settings_account_current_plan() -> &'static str {
         Locale::De => "Aktueller Tarif",
         Locale::Fr => "Offre actuelle",
         Locale::Pt => "Plano atual",
-    }
-}
-pub fn settings_account_delete_at_account() -> &'static str {
-    match locale() {
-        Locale::En => "You delete the account from your account settings.",
-        Locale::De => "Das Konto löschen Sie in Ihren Kontoeinstellungen.",
-        Locale::Fr => "La suppression du compte se fait dans les paramètres de votre compte.",
-        Locale::Pt => "A conta elimina-se nas definições da sua conta.",
     }
 }
 pub fn settings_account_delete_button() -> &'static str {
@@ -26840,14 +17415,6 @@ pub fn settings_address_belongs_to(name: impl std::fmt::Display) -> String {
             "Este endereço pertence a {name}. O nome, a assinatura e o reencaminhamento são geridos nas definições dessa pessoa.",
             args,
         ),
-    }
-}
-pub fn settings_address_breadcrumb() -> &'static str {
-    match locale() {
-        Locale::En => "Addresses",
-        Locale::De => "Adressen",
-        Locale::Fr => "Adresses",
-        Locale::Pt => "Endereços",
     }
 }
 pub fn settings_address_change_people() -> &'static str {
@@ -28253,38 +18820,6 @@ pub fn settings_ceremony_alias_display_name_placeholder() -> &'static str {
         Locale::Pt => "por ex., Apoio",
     }
 }
-pub fn settings_ceremony_alias_domain_lapsing() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Addresses can be added again once the ownership record for this domain is restored."
-        }
-        Locale::De => {
-            "Adressen können wieder hinzugefügt werden, sobald der Eintrag für die Inhaberschaft dieser Domain wiederhergestellt ist."
-        }
-        Locale::Fr => {
-            "Vous pourrez de nouveau ajouter des adresses une fois l’enregistrement de propriété de ce domaine rétabli."
-        }
-        Locale::Pt => {
-            "Os endereços podem voltar a ser adicionados assim que o registo de propriedade deste domínio for reposto."
-        }
-    }
-}
-pub fn settings_ceremony_alias_domain_unverified() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Addresses can be added once the sending records of this domain are verified."
-        }
-        Locale::De => {
-            "Adressen können hinzugefügt werden, sobald die Sendeeinträge dieser Domain verifiziert sind."
-        }
-        Locale::Fr => {
-            "Vous pourrez ajouter des adresses une fois les enregistrements d’envoi de ce domaine vérifiés."
-        }
-        Locale::Pt => {
-            "Os endereços podem ser adicionados assim que os registos de envio deste domínio forem verificados."
-        }
-    }
-}
 pub fn settings_ceremony_alias_done_classic() -> &'static str {
     match locale() {
         Locale::En => {
@@ -28886,20 +19421,6 @@ pub fn settings_ceremony_delete_err_already_scheduled() -> &'static str {
         Locale::Pt => "Já está agendada uma eliminação para esta conta.",
     }
 }
-pub fn settings_ceremony_delete_err_locked() -> &'static str {
-    match locale() {
-        Locale::En => "Your mailbox is locked on this device. Sign in again, then retry.",
-        Locale::De => {
-            "Ihr Postfach ist auf diesem Gerät gesperrt. Melden Sie sich erneut an und versuchen Sie es noch einmal."
-        }
-        Locale::Fr => {
-            "Votre boîte mail est verrouillée sur cet appareil. Reconnectez-vous, puis réessayez."
-        }
-        Locale::Pt => {
-            "A caixa de correio está bloqueada neste dispositivo. Volte a iniciar sessão e tente novamente."
-        }
-    }
-}
 pub fn settings_ceremony_delete_err_network() -> &'static str {
     match locale() {
         Locale::En => "Could not reach the server. Check your connection and try again.",
@@ -28940,14 +19461,6 @@ pub fn settings_ceremony_delete_err_rate_limited() -> &'static str {
         Locale::De => "Zu viele Versuche. Warten Sie einige Minuten und versuchen Sie es erneut.",
         Locale::Fr => "Trop de tentatives. Patientez quelques minutes et réessayez.",
         Locale::Pt => "Demasiadas tentativas. Aguarde alguns minutos e tente novamente.",
-    }
-}
-pub fn settings_ceremony_delete_err_server_proof() -> &'static str {
-    match locale() {
-        Locale::En => "Could not verify the server. Please try again.",
-        Locale::De => "Der Server konnte nicht verifiziert werden. Bitte versuchen Sie es erneut.",
-        Locale::Fr => "Impossible de vérifier le serveur. Réessayez.",
-        Locale::Pt => "Não foi possível verificar o servidor. Tente novamente.",
     }
 }
 pub fn settings_ceremony_delete_export_archive() -> &'static str {
@@ -30478,28 +20991,12 @@ pub fn settings_ceremony_password_err_rejected() -> &'static str {
         Locale::Pt => "A chave novamente cifrada foi rejeitada. Recomece e tente novamente.",
     }
 }
-pub fn settings_ceremony_password_err_server_proof() -> &'static str {
-    match locale() {
-        Locale::En => "Could not verify the server. Please try again.",
-        Locale::De => "Der Server konnte nicht verifiziert werden. Bitte versuchen Sie es erneut.",
-        Locale::Fr => "Impossible de vérifier le serveur. Réessayez.",
-        Locale::Pt => "Não foi possível verificar o servidor. Tente novamente.",
-    }
-}
 pub fn settings_ceremony_password_err_twofa_failed() -> &'static str {
     match locale() {
         Locale::En => "That didn’t verify. Try again.",
         Locale::De => "Die Verifizierung ist fehlgeschlagen. Versuchen Sie es erneut.",
         Locale::Fr => "La vérification a échoué. Réessayez.",
         Locale::Pt => "A verificação falhou. Tente novamente.",
-    }
-}
-pub fn settings_ceremony_password_err_unexpected() -> &'static str {
-    match locale() {
-        Locale::En => "Unexpected server response. Please try again.",
-        Locale::De => "Unerwartete Serverantwort. Bitte versuchen Sie es erneut.",
-        Locale::Fr => "Réponse inattendue du serveur. Réessayez.",
-        Locale::Pt => "Resposta inesperada do servidor. Tente novamente.",
     }
 }
 pub fn settings_ceremony_password_err_unexpected_restart() -> &'static str {
@@ -31105,30 +21602,6 @@ pub fn settings_ceremony_recovery_written_down() -> &'static str {
         Locale::Pt => "Já anotei",
     }
 }
-pub fn settings_ceremony_twofa_add_device() -> &'static str {
-    match locale() {
-        Locale::En => "Add this device",
-        Locale::De => "Dieses Gerät hinzufügen",
-        Locale::Fr => "Ajouter cet appareil",
-        Locale::Pt => "Adicionar este dispositivo",
-    }
-}
-pub fn settings_ceremony_twofa_add_key() -> &'static str {
-    match locale() {
-        Locale::En => "Add security key",
-        Locale::De => "Sicherheitsschlüssel hinzufügen",
-        Locale::Fr => "Ajouter une clé de sécurité",
-        Locale::Pt => "Adicionar chave de segurança",
-    }
-}
-pub fn settings_ceremony_twofa_add_totp() -> &'static str {
-    match locale() {
-        Locale::En => "Add authenticator app",
-        Locale::De => "Authentifizierungs-App hinzufügen",
-        Locale::Fr => "Ajouter une application d’authentification",
-        Locale::Pt => "Adicionar aplicação de autenticação",
-    }
-}
 pub fn settings_ceremony_twofa_authenticator_code() -> &'static str {
     match locale() {
         Locale::En => "Authenticator code",
@@ -31349,14 +21822,6 @@ pub fn settings_ceremony_twofa_done_desc_totp() -> &'static str {
             "Vous confirmerez votre identité avec un code de votre application d’authentification à la connexion."
         }
         Locale::Pt => "Ao iniciar sessão, confirmará com um código da aplicação de autenticação.",
-    }
-}
-pub fn settings_ceremony_twofa_download() -> &'static str {
-    match locale() {
-        Locale::En => "Download",
-        Locale::De => "Herunterladen",
-        Locale::Fr => "Télécharger",
-        Locale::Pt => "Transferir",
     }
 }
 pub fn settings_ceremony_twofa_err_key_not_verified() -> &'static str {
@@ -31633,14 +22098,6 @@ pub fn settings_ceremony_twofa_note_active() -> &'static str {
         Locale::Pt => "Já ativo nesta conta.",
     }
 }
-pub fn settings_ceremony_twofa_note_no_platform() -> &'static str {
-    match locale() {
-        Locale::En => "This device has no built-in passkey support.",
-        Locale::De => "Dieses Gerät unterstützt keine integrierten Passkeys.",
-        Locale::Fr => "Cet appareil ne prend pas en charge les clés d’accès intégrées.",
-        Locale::Pt => "Este dispositivo não suporta chaves de acesso integradas.",
-    }
-}
 pub fn settings_ceremony_twofa_note_unsupported() -> &'static str {
     match locale() {
         Locale::En => "Not supported by this browser.",
@@ -31697,28 +22154,12 @@ pub fn settings_ceremony_twofa_preparing() -> &'static str {
         Locale::Pt => "A preparar…",
     }
 }
-pub fn settings_ceremony_twofa_qr_alt() -> &'static str {
-    match locale() {
-        Locale::En => "Authenticator QR code",
-        Locale::De => "QR-Code für Authentifizierungs-App",
-        Locale::Fr => "Code QR d’authentification",
-        Locale::Pt => "Código QR de autenticação",
-    }
-}
 pub fn settings_ceremony_twofa_recommended() -> &'static str {
     match locale() {
         Locale::En => "Recommended",
         Locale::De => "Empfohlen",
         Locale::Fr => "Recommandé",
         Locale::Pt => "Recomendado",
-    }
-}
-pub fn settings_ceremony_twofa_saved() -> &'static str {
-    match locale() {
-        Locale::En => "Saved",
-        Locale::De => "Gespeichert",
-        Locale::Fr => "Enregistré",
-        Locale::Pt => "Guardado",
     }
 }
 pub fn settings_ceremony_twofa_saved_them() -> &'static str {
@@ -31991,14 +22432,6 @@ pub fn settings_collections_no_labels() -> &'static str {
             "Aucune étiquette pour l’instant. Les étiquettes marquent les messages sans les déplacer."
         }
         Locale::Pt => "Ainda não há etiquetas. As etiquetas marcam mensagens sem as mover.",
-    }
-}
-pub fn settings_copy_to_clipboard() -> &'static str {
-    match locale() {
-        Locale::En => "Copy to clipboard",
-        Locale::De => "In die Zwischenablage kopieren",
-        Locale::Fr => "Copier dans le presse-papiers",
-        Locale::Pt => "Copiar para a área de transferência",
     }
 }
 pub fn settings_delegation_active_count(count: u64) -> String {
@@ -33017,16 +23450,6 @@ pub fn settings_domains_new_title() -> &'static str {
         Locale::Pt => "Qual é o domínio?",
     }
 }
-pub fn settings_domains_no_workspace() -> &'static str {
-    match locale() {
-        Locale::En => "No workspace loaded. Refresh the page and try again.",
-        Locale::De => {
-            "Kein Arbeitsbereich geladen. Laden Sie die Seite neu und versuchen Sie es erneut."
-        }
-        Locale::Fr => "Aucun espace de travail chargé. Actualisez la page et réessayez.",
-        Locale::Pt => "Nenhum espaço de trabalho carregado. Atualize a página e tente novamente.",
-    }
-}
 pub fn settings_domains_not_found() -> &'static str {
     match locale() {
         Locale::En => "This domain is no longer in your workspace.",
@@ -33089,14 +23512,6 @@ pub fn settings_domains_paused_note_member() -> &'static str {
         Locale::Pt => {
             "Este domínio está em pausa enquanto o espaço de trabalho estiver no plano gratuito. A configuração continua quando um proprietário ou administrador atualizar o espaço de trabalho."
         }
-    }
-}
-pub fn settings_domains_progress_aria() -> &'static str {
-    match locale() {
-        Locale::En => "Setup progress",
-        Locale::De => "Einrichtungsfortschritt",
-        Locale::Fr => "Progression de la configuration",
-        Locale::Pt => "Progresso da configuração",
     }
 }
 pub fn settings_domains_purpose_dkim() -> &'static str {
@@ -33193,14 +23608,6 @@ pub fn settings_domains_purpose_wkd() -> &'static str {
         Locale::Pt => {
             "Publica as chaves públicas num endereço padrão, para que pessoas no Proton e noutros clientes OpenPGP possam cifrar mensagens para si sem pedir uma chave primeiro. Se ignorar, o correio continua a funcionar, mas perde a cifragem automática a partir de fora do Thelemail."
         }
-    }
-}
-pub fn settings_domains_rail_aria() -> &'static str {
-    match locale() {
-        Locale::En => "Domain setup progress",
-        Locale::De => "Fortschritt der Domaineinrichtung",
-        Locale::Fr => "Progression de la configuration du domaine",
-        Locale::Pt => "Progresso da configuração do domínio",
     }
 }
 pub fn settings_domains_reason_claimed_elsewhere() -> &'static str {
@@ -33401,14 +23808,6 @@ pub fn settings_domains_remove_ack() -> &'static str {
         Locale::Pt => "Compreendo que as mensagens para este domínio deixarão de ser aceites.",
     }
 }
-pub fn settings_domains_remove_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Domains",
-        Locale::De => "Domains",
-        Locale::Fr => "Domaines",
-        Locale::Pt => "Domínios",
-    }
-}
 pub fn settings_domains_remove_failed() -> &'static str {
     match locale() {
         Locale::En => "Could not remove this domain",
@@ -33602,14 +24001,6 @@ pub fn settings_domains_setup_desc() -> &'static str {
         Locale::Pt => {
             "Comprove a propriedade, configure o envio, crie os endereços que receberão mensagens e só no fim aponte o MX para aqui."
         }
-    }
-}
-pub fn settings_domains_setup_title() -> &'static str {
-    match locale() {
-        Locale::En => "Domain setup",
-        Locale::De => "Domaineinrichtung",
-        Locale::Fr => "Configuration du domaine",
-        Locale::Pt => "Configuração do domínio",
     }
 }
 pub fn settings_domains_status_active() -> &'static str {
@@ -35479,14 +25870,6 @@ pub fn settings_forwarding_setup_failed() -> &'static str {
         Locale::Pt => "Não foi possível configurar o reencaminhamento.",
     }
 }
-pub fn settings_forwarding_sign_in_again() -> &'static str {
-    match locale() {
-        Locale::En => "Sign in again and retry.",
-        Locale::De => "Melden Sie sich erneut an und versuchen Sie es noch einmal.",
-        Locale::Fr => "Reconnectez-vous et réessayez.",
-        Locale::Pt => "Volte a iniciar sessão e tente novamente.",
-    }
-}
 pub fn settings_forwarding_status_delivered() -> &'static str {
     match locale() {
         Locale::En => "Delivered",
@@ -36141,29 +26524,6 @@ pub fn settings_key_name_device(
         Locale::Pt => fill("{device} · {date}", args),
     }
 }
-pub fn settings_key_name_device_browser(
-    device: impl std::fmt::Display,
-    browser: impl std::fmt::Display,
-    date: impl std::fmt::Display,
-) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] =
-        &[("device", &device), ("browser", &browser), ("date", &date)];
-    match locale() {
-        Locale::En => fill("{device}, {browser} · {date}", args),
-        Locale::De => fill("{device}, {browser} · {date}", args),
-        Locale::Fr => fill("{device}, {browser} · {date}", args),
-        Locale::Pt => fill("{device}, {browser} · {date}", args),
-    }
-}
-pub fn settings_key_name_passkey(date: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("date", &date)];
-    match locale() {
-        Locale::En => fill("Passkey · {date}", args),
-        Locale::De => fill("Passkey · {date}", args),
-        Locale::Fr => fill("Clé d’accès · {date}", args),
-        Locale::Pt => fill("Chave de acesso · {date}", args),
-    }
-}
 pub fn settings_key_name_security_key(date: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("date", &date)];
     match locale() {
@@ -36576,20 +26936,6 @@ pub fn settings_member_resend() -> &'static str {
         Locale::Pt => "Enviar uma nova ligação de convite",
     }
 }
-pub fn settings_member_resend_copy_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Invitation sent again, but the new link couldn’t be copied. Copy it here:",
-        Locale::De => {
-            "Einladung erneut gesendet, aber der neue Link konnte nicht kopiert werden. Kopieren Sie ihn hier:"
-        }
-        Locale::Fr => {
-            "Invitation renvoyée, mais le nouveau lien n’a pas pu être copié. Copiez-le ici :"
-        }
-        Locale::Pt => {
-            "Convite reenviado, mas não foi possível copiar a nova ligação. Copie-a aqui:"
-        }
-    }
-}
 pub fn settings_member_revoke() -> &'static str {
     match locale() {
         Locale::En => "Revoke",
@@ -36637,27 +26983,6 @@ pub fn settings_member_role_owner() -> &'static str {
         Locale::De => "Inhaber",
         Locale::Fr => "Propriétaire",
         Locale::Pt => "Proprietário",
-    }
-}
-pub fn settings_member_seat_meter(used: impl std::fmt::Display, total: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("used", &used), ("total", &total)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, total) {
-            Category::One => fill("{used} of {total} seats used", args),
-            _ => fill("{used} of {total} seats used", args),
-        },
-        Locale::De => match cardinal(Locale::De, total) {
-            Category::One => fill("Belegte Plätze: {used} von {total}", args),
-            _ => fill("Belegte Plätze: {used} von {total}", args),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, total) {
-            Category::One => fill("Places utilisées : {used} sur {total}", args),
-            _ => fill("Places utilisées : {used} sur {total}", args),
-        },
-        Locale::Pt => match cardinal(Locale::Pt, total) {
-            Category::One => fill("Lugares ocupados: {used} de {total}", args),
-            _ => fill("Lugares ocupados: {used} de {total}", args),
-        },
     }
 }
 pub fn settings_member_seats_available(left: impl std::fmt::Display, total: u64) -> String {
@@ -36920,14 +27245,6 @@ pub fn settings_member_title_personal() -> &'static str {
         Locale::Pt => "Esta conta",
     }
 }
-pub fn settings_menu_open() -> &'static str {
-    match locale() {
-        Locale::En => "Browse categories",
-        Locale::De => "Kategorien anzeigen",
-        Locale::Fr => "Parcourir les catégories",
-        Locale::Pt => "Ver categorias",
-    }
-}
 pub fn settings_nav_about() -> &'static str {
     match locale() {
         Locale::En => "About & updates",
@@ -37088,14 +27405,6 @@ pub fn settings_nav_search() -> &'static str {
         Locale::Pt => "Pesquisa no correio",
     }
 }
-pub fn settings_nav_security() -> &'static str {
-    match locale() {
-        Locale::En => "Security & privacy",
-        Locale::De => "Sicherheit & Datenschutz",
-        Locale::Fr => "Sécurité et confidentialité",
-        Locale::Pt => "Segurança e privacidade",
-    }
-}
 pub fn settings_nav_sending() -> &'static str {
     match locale() {
         Locale::En => "Writing & sending",
@@ -37176,22 +27485,6 @@ pub fn settings_notify_desc() -> &'static str {
         Locale::Pt => "O que recebe enquanto a aplicação está em segundo plano.",
     }
 }
-pub fn settings_notify_desktop_only() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "New mail alerts come from the Thelemail desktop app, which watches for mail while it runs in the background."
-        }
-        Locale::De => {
-            "Benachrichtigungen über neue E-Mails kommen von der Thelemail-Desktop-App, die im Hintergrund nach neuen E-Mails sucht."
-        }
-        Locale::Fr => {
-            "Les alertes de nouveaux e-mails viennent de l’application de bureau Thelemail, qui surveille l’arrivée de messages lorsqu’elle fonctionne en arrière-plan."
-        }
-        Locale::Pt => {
-            "Os alertas de novas mensagens vêm da aplicação Thelemail para computador, que verifica se há mensagens enquanto funciona em segundo plano."
-        }
-    }
-}
 pub fn settings_notify_macos() -> &'static str {
     match locale() {
         Locale::En => "macOS notifications",
@@ -37238,199 +27531,6 @@ pub fn settings_notify_open_windows_settings() -> &'static str {
         Locale::De => "Windows-Einstellungen öffnen",
         Locale::Fr => "Ouvrir les Paramètres Windows",
         Locale::Pt => "Abrir Definições do Windows",
-    }
-}
-pub fn settings_notify_reminder_at_time() -> &'static str {
-    match locale() {
-        Locale::En => "At the time",
-        Locale::De => "Zum Terminbeginn",
-        Locale::Fr => "À l’heure prévue",
-        Locale::Pt => "À hora marcada",
-    }
-}
-pub fn settings_notify_reminder_days(count: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, count) {
-            Category::One => fill("{count} day before", args),
-            _ => fill("{count} days before", args),
-        },
-        Locale::De => match cardinal(Locale::De, count) {
-            Category::One => fill("{count} Tag vorher", args),
-            _ => fill("{count} Tage vorher", args),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, count) {
-            Category::One => fill("{count} jour avant", args),
-            _ => fill("{count} jours avant", args),
-        },
-        Locale::Pt => match count {
-            1 => fill("{count} dia antes", args),
-            _ => fill("{count} dias antes", args),
-        },
-    }
-}
-pub fn settings_notify_reminder_default() -> &'static str {
-    match locale() {
-        Locale::En => "Remind me by default",
-        Locale::De => "Standardmäßig erinnern",
-        Locale::Fr => "Rappel par défaut",
-        Locale::Pt => "Lembrar-me por predefinição",
-    }
-}
-pub fn settings_notify_reminder_default_aria() -> &'static str {
-    match locale() {
-        Locale::En => "Default reminder",
-        Locale::De => "Standarderinnerung",
-        Locale::Fr => "Rappel par défaut",
-        Locale::Pt => "Lembrete predefinido",
-    }
-}
-pub fn settings_notify_reminder_default_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Applied to new events and to invitations that arrive without a reminder of their own."
-        }
-        Locale::De => "Gilt für neue Termine und Einladungen ohne eigene Erinnerung.",
-        Locale::Fr => "Appliqué aux nouveaux événements et aux invitations reçues sans rappel.",
-        Locale::Pt => "Aplicado a novos eventos e a convites que cheguem sem lembrete próprio.",
-    }
-}
-pub fn settings_notify_reminder_hours(count: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, count) {
-            Category::One => fill("{count} hour before", args),
-            _ => fill("{count} hours before", args),
-        },
-        Locale::De => match cardinal(Locale::De, count) {
-            Category::One => fill("{count} Stunde vorher", args),
-            _ => fill("{count} Stunden vorher", args),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, count) {
-            Category::One => fill("{count} heure avant", args),
-            _ => fill("{count} heures avant", args),
-        },
-        Locale::Pt => match count {
-            1 => fill("{count} hora antes", args),
-            _ => fill("{count} horas antes", args),
-        },
-    }
-}
-pub fn settings_notify_reminder_minutes(count: u64) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => match cardinal(Locale::En, count) {
-            Category::One => fill("{count} minute before", args),
-            _ => fill("{count} minutes before", args),
-        },
-        Locale::De => match cardinal(Locale::De, count) {
-            Category::One => fill("{count} Minute vorher", args),
-            _ => fill("{count} Minuten vorher", args),
-        },
-        Locale::Fr => match cardinal(Locale::Fr, count) {
-            Category::One => fill("{count} minute avant", args),
-            _ => fill("{count} minutes avant", args),
-        },
-        Locale::Pt => match count {
-            1 => fill("{count} minuto antes", args),
-            _ => fill("{count} minutos antes", args),
-        },
-    }
-}
-pub fn settings_notify_reminder_none() -> &'static str {
-    match locale() {
-        Locale::En => "No reminder",
-        Locale::De => "Keine Erinnerung",
-        Locale::Fr => "Aucun rappel",
-        Locale::Pt => "Sem lembrete",
-    }
-}
-pub fn settings_notify_reminders_allow() -> &'static str {
-    match locale() {
-        Locale::En => "Allow reminders",
-        Locale::De => "Erinnerungen erlauben",
-        Locale::Fr => "Autoriser les rappels",
-        Locale::Pt => "Permitir lembretes",
-    }
-}
-pub fn settings_notify_reminders_browser() -> &'static str {
-    match locale() {
-        Locale::En => "Reminders in this browser",
-        Locale::De => "Erinnerungen in diesem Browser",
-        Locale::Fr => "Rappels dans ce navigateur",
-        Locale::Pt => "Lembretes neste navegador",
-    }
-}
-pub fn settings_notify_reminders_default() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Not asked yet. Reminders show inside the calendar until you allow browser notifications."
-        }
-        Locale::De => {
-            "Noch nicht gefragt. Erinnerungen erscheinen im Kalender, bis Sie Browserbenachrichtigungen erlauben."
-        }
-        Locale::Fr => {
-            "Autorisation pas encore demandée. Les rappels s’affichent dans le calendrier tant que vous n’autorisez pas les notifications du navigateur."
-        }
-        Locale::Pt => {
-            "Ainda não foram pedidas. Os lembretes aparecem no calendário até permitir as notificações do navegador."
-        }
-    }
-}
-pub fn settings_notify_reminders_denied() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Blocked for this site in the browser. Reminders still show inside the calendar while it is open."
-        }
-        Locale::De => {
-            "Für diese Website im Browser blockiert. Erinnerungen erscheinen weiterhin im geöffneten Kalender."
-        }
-        Locale::Fr => {
-            "Bloqués pour ce site dans le navigateur. Les rappels s’affichent toujours dans le calendrier lorsqu’il est ouvert."
-        }
-        Locale::Pt => {
-            "Bloqueadas para este site no navegador. Os lembretes continuam a aparecer no calendário enquanto estiver aberto."
-        }
-    }
-}
-pub fn settings_notify_reminders_granted() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Allowed. Reminders you set on events fire as browser notifications while a Thelemail tab is open, and as an in-app notice otherwise."
-        }
-        Locale::De => {
-            "Erlaubt. Terminerinnerungen erscheinen als Browserbenachrichtigung, wenn ein Thelemail-Tab geöffnet ist, andernfalls als Hinweis in der App."
-        }
-        Locale::Fr => {
-            "Autorisés. Les rappels de vos événements s’affichent comme notifications du navigateur lorsqu’un onglet Thelemail est ouvert, et comme avis dans l’application sinon."
-        }
-        Locale::Pt => {
-            "Permitidas. Os lembretes definidos nos eventos aparecem como notificações do navegador enquanto um separador do Thelemail estiver aberto; caso contrário, aparecem na aplicação."
-        }
-    }
-}
-pub fn settings_notify_reminders_title() -> &'static str {
-    match locale() {
-        Locale::En => "Calendar reminders",
-        Locale::De => "Kalendererinnerungen",
-        Locale::Fr => "Rappels du calendrier",
-        Locale::Pt => "Lembretes do calendário",
-    }
-}
-pub fn settings_notify_reminders_unsupported() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This browser does not offer notifications. Reminders show inside the calendar while it is open."
-        }
-        Locale::De => {
-            "Dieser Browser unterstützt keine Benachrichtigungen. Erinnerungen erscheinen im geöffneten Kalender."
-        }
-        Locale::Fr => {
-            "Ce navigateur ne propose pas de notifications. Les rappels s’affichent dans le calendrier lorsqu’il est ouvert."
-        }
-        Locale::Pt => {
-            "Este navegador não disponibiliza notificações. Os lembretes aparecem no calendário enquanto estiver aberto."
-        }
     }
 }
 pub fn settings_notify_status_failed() -> &'static str {
@@ -37503,23 +27603,6 @@ pub fn settings_off() -> &'static str {
         Locale::De => "Aus",
         Locale::Fr => "Désactivé",
         Locale::Pt => "Desativado",
-    }
-}
-pub fn settings_page_address() -> &'static str {
-    match locale() {
-        Locale::En => "Address",
-        Locale::De => "Adresse",
-        Locale::Fr => "Adresse",
-        Locale::Pt => "Endereço",
-    }
-}
-pub fn settings_page_title(page: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("page", &page)];
-    match locale() {
-        Locale::En => fill("Thelemail · {page}", args),
-        Locale::De => fill("Thelemail · {page}", args),
-        Locale::Fr => fill("Thelemail · {page}", args),
-        Locale::Pt => fill("Thelemail · {page}", args),
     }
 }
 pub fn settings_plan_business() -> &'static str {
@@ -37900,14 +27983,6 @@ pub fn settings_profile_signature_identity() -> &'static str {
         Locale::Pt => "Identidade da assinatura",
     }
 }
-pub fn settings_profile_signature_locked_save() -> &'static str {
-    match locale() {
-        Locale::En => "Unlock your vault before saving a signature.",
-        Locale::De => "Entsperren Sie Ihren Tresor, bevor Sie eine Signatur speichern.",
-        Locale::Fr => "Déverrouillez votre coffre-fort avant d’enregistrer une signature.",
-        Locale::Pt => "Desbloqueie o cofre antes de guardar uma assinatura.",
-    }
-}
 pub fn settings_profile_signature_replies() -> &'static str {
     match locale() {
         Locale::En => "Append on replies and forwards",
@@ -38102,278 +28177,6 @@ pub fn settings_save_failed() -> &'static str {
         Locale::Pt => "Não foi possível guardar as suas alterações. A tentar novamente.",
     }
 }
-pub fn settings_search_action_failed() -> &'static str {
-    match locale() {
-        Locale::En => "That didn’t work. Try again.",
-        Locale::De => "Das hat nicht geklappt. Versuchen Sie es erneut.",
-        Locale::Fr => "Cela n’a pas fonctionné. Réessayez.",
-        Locale::Pt => "Não funcionou. Tente novamente.",
-    }
-}
-pub fn settings_search_clear() -> &'static str {
-    match locale() {
-        Locale::En => "Clear this device’s index",
-        Locale::De => "Index dieses Geräts löschen",
-        Locale::Fr => "Effacer l’index de cet appareil",
-        Locale::Pt => "Limpar o índice deste dispositivo",
-    }
-}
-pub fn settings_search_clear_action() -> &'static str {
-    match locale() {
-        Locale::En => "Clear index",
-        Locale::De => "Index löschen",
-        Locale::Fr => "Effacer l’index",
-        Locale::Pt => "Limpar índice",
-    }
-}
-pub fn settings_search_clear_confirm_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Your mail stays where it is. Search goes back to subjects, senders and previews until you turn full search on again."
-        }
-        Locale::De => {
-            "Ihre E-Mails bleiben, wo sie sind. Die Suche sieht wieder nur Betreff, Absender und Vorschau, bis Sie die volle Suche erneut einschalten."
-        }
-        Locale::Fr => {
-            "Vos e-mails restent en place. La recherche revient aux objets, expéditeurs et aperçus jusqu’à ce que vous réactiviez la recherche complète."
-        }
-        Locale::Pt => {
-            "As suas mensagens ficam onde estão. A pesquisa volta a ver só assuntos, remetentes e pré-visualizações até voltar a ativar a pesquisa completa."
-        }
-    }
-}
-pub fn settings_search_clear_confirm_title() -> &'static str {
-    match locale() {
-        Locale::En => "Clear the search index on this device?",
-        Locale::De => "Suchindex auf diesem Gerät löschen?",
-        Locale::Fr => "Effacer l’index de recherche de cet appareil ?",
-        Locale::Pt => "Limpar o índice de pesquisa deste dispositivo?",
-    }
-}
-pub fn settings_search_clear_desc() -> &'static str {
-    match locale() {
-        Locale::En => "Removes the index and turns full search off here. Your mail is not touched.",
-        Locale::De => {
-            "Entfernt den Index und schaltet die volle Suche hier aus. Ihre E-Mails bleiben unverändert."
-        }
-        Locale::Fr => {
-            "Supprime l’index et désactive la recherche complète ici. Vos e-mails ne sont pas modifiés."
-        }
-        Locale::Pt => {
-            "Remove o índice e desativa aqui a pesquisa completa. As suas mensagens não são alteradas."
-        }
-    }
-}
-pub fn settings_search_cloud_checking() -> &'static str {
-    match locale() {
-        Locale::En => "Checking sync…",
-        Locale::De => "Synchronisierung wird geprüft…",
-        Locale::Fr => "Vérification de la synchronisation…",
-        Locale::Pt => "A verificar a sincronização…",
-    }
-}
-pub fn settings_search_cloud_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Each indexed message is encrypted on the device that indexed it and stored with your account, so your other browsers and apps download it instead of your mail. We can't read it."
-        }
-        Locale::De => {
-            "Jede indexierte Nachricht wird auf dem Gerät verschlüsselt, das sie indexiert hat, und mit Ihrem Konto gespeichert. Ihre anderen Browser und Apps laden dann diese statt Ihrer E-Mails. Wir können sie nicht lesen."
-        }
-        Locale::Fr => {
-            "Chaque message indexé est chiffré sur l'appareil qui l'a indexé et stocké avec votre compte. Vos autres navigateurs et applications le téléchargent au lieu de vos e-mails. Nous ne pouvons pas le lire."
-        }
-        Locale::Pt => {
-            "Cada mensagem indexada é cifrada no dispositivo que a indexou e guardada com a sua conta. Os seus outros navegadores e aplicações descarregam-na em vez do seu correio. Não a conseguimos ler."
-        }
-    }
-}
-pub fn settings_search_cloud_due(count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => fill("Waiting to upload: {count}", args),
-        Locale::De => fill("Warten auf Upload: {count}", args),
-        Locale::Fr => fill("En attente d’envoi : {count}", args),
-        Locale::Pt => fill("À espera de envio: {count}", args),
-    }
-}
-pub fn settings_search_cloud_error() -> &'static str {
-    match locale() {
-        Locale::En => "Can't reach the server. Trying again shortly.",
-        Locale::De => "Server nicht erreichbar. Neuer Versuch in Kürze.",
-        Locale::Fr => "Impossible de joindre le serveur. Nouvel essai sous peu.",
-        Locale::Pt => "Não foi possível contactar o servidor. A tentar de novo em breve.",
-    }
-}
-pub fn settings_search_cloud_full() -> &'static str {
-    match locale() {
-        Locale::En => "The synced index is full. New mail is indexed in this browser only.",
-        Locale::De => {
-            "Der synchronisierte Index ist voll. Neue E-Mails werden nur in diesem Browser indexiert."
-        }
-        Locale::Fr => {
-            "L’index synchronisé est plein. Les nouveaux e-mails sont indexés uniquement dans ce navigateur."
-        }
-        Locale::Pt => {
-            "O índice sincronizado está cheio. As mensagens novas só são indexadas neste navegador."
-        }
-    }
-}
-pub fn settings_search_cloud_hydrated(count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => fill("From the synced index: {count}", args),
-        Locale::De => fill("Aus dem synchronisierten Index: {count}", args),
-        Locale::Fr => fill("Depuis l’index synchronisé : {count}", args),
-        Locale::Pt => fill("Do índice sincronizado: {count}", args),
-    }
-}
-pub fn settings_search_cloud_listing() -> &'static str {
-    match locale() {
-        Locale::En => "Fetching the synced index…",
-        Locale::De => "Synchronisierter Index wird abgerufen…",
-        Locale::Fr => "Récupération de l’index synchronisé…",
-        Locale::Pt => "A obter o índice sincronizado…",
-    }
-}
-pub fn settings_search_cloud_local(count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => fill("Too large to sync, kept in this browser: {count}", args),
-        Locale::De => fill(
-            "Zu groß zum Synchronisieren, nur in diesem Browser: {count}",
-            args,
-        ),
-        Locale::Fr => fill(
-            "Trop volumineux pour la synchronisation, conservé dans ce navigateur : {count}",
-            args,
-        ),
-        Locale::Pt => fill(
-            "Demasiado grande para sincronizar, fica neste navegador: {count}",
-            args,
-        ),
-    }
-}
-pub fn settings_search_cloud_locked() -> &'static str {
-    match locale() {
-        Locale::En => "Unlock your mail to sync the index.",
-        Locale::De => "Entsperren Sie Ihre E-Mails, um den Index zu synchronisieren.",
-        Locale::Fr => "Déverrouillez vos e-mails pour synchroniser l’index.",
-        Locale::Pt => "Desbloqueie as suas mensagens para sincronizar o índice.",
-    }
-}
-pub fn settings_search_cloud_ready() -> &'static str {
-    match locale() {
-        Locale::En => "Synced",
-        Locale::De => "Synchronisiert",
-        Locale::Fr => "Synchronisé",
-        Locale::Pt => "Sincronizado",
-    }
-}
-pub fn settings_search_cloud_reset() -> &'static str {
-    match locale() {
-        Locale::En => "Delete synced data",
-        Locale::De => "Synchronisierte Daten löschen",
-        Locale::Fr => "Supprimer les données synchronisées",
-        Locale::Pt => "Apagar dados sincronizados",
-    }
-}
-pub fn settings_search_cloud_reset_action() -> &'static str {
-    match locale() {
-        Locale::En => "Delete synced data",
-        Locale::De => "Synchronisierte Daten löschen",
-        Locale::Fr => "Supprimer les données synchronisées",
-        Locale::Pt => "Apagar dados sincronizados",
-    }
-}
-pub fn settings_search_cloud_reset_confirm_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "The shared copy of your search index is deleted from your account and a new one is built from what your devices already have. Search keeps working on every device."
-        }
-        Locale::De => {
-            "Die geteilte Kopie Ihres Suchindex wird aus Ihrem Konto gelöscht und aus dem, was Ihre Geräte bereits haben, neu aufgebaut. Die Suche funktioniert auf allen Geräten weiter."
-        }
-        Locale::Fr => {
-            "La copie partagée de votre index de recherche est supprimée de votre compte, puis reconstruite à partir de ce que vos appareils ont déjà. La recherche continue de fonctionner sur chaque appareil."
-        }
-        Locale::Pt => {
-            "A cópia partilhada do seu índice de pesquisa é apagada da sua conta e reconstruída a partir do que os seus dispositivos já têm. A pesquisa continua a funcionar em todos os dispositivos."
-        }
-    }
-}
-pub fn settings_search_cloud_reset_confirm_title() -> &'static str {
-    match locale() {
-        Locale::En => "Delete synced data?",
-        Locale::De => "Synchronisierte Daten löschen?",
-        Locale::Fr => "Supprimer les données synchronisées ?",
-        Locale::Pt => "Apagar dados sincronizados?",
-    }
-}
-pub fn settings_search_cloud_reset_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Removes the shared copy from your account. Your devices keep their own index and upload it again."
-        }
-        Locale::De => {
-            "Entfernt die geteilte Kopie aus Ihrem Konto. Ihre Geräte behalten ihren eigenen Index und laden ihn erneut hoch."
-        }
-        Locale::Fr => {
-            "Retire la copie partagée de votre compte. Vos appareils gardent leur propre index et l'envoient à nouveau."
-        }
-        Locale::Pt => {
-            "Remove a cópia partilhada da sua conta. Os seus dispositivos mantêm o próprio índice e voltam a enviá-lo."
-        }
-    }
-}
-pub fn settings_search_cloud_stale() -> &'static str {
-    match locale() {
-        Locale::En => "Waiting for this browser to get your latest keys.",
-        Locale::De => "Dieser Browser wartet noch auf Ihre neuesten Schlüssel.",
-        Locale::Fr => "Ce navigateur attend vos dernières clés.",
-        Locale::Pt => "Este navegador está à espera das suas chaves mais recentes.",
-    }
-}
-pub fn settings_search_cloud_title() -> &'static str {
-    match locale() {
-        Locale::En => "Shared with your devices",
-        Locale::De => "Mit Ihren Geräten geteilt",
-        Locale::Fr => "Partagé avec vos appareils",
-        Locale::Pt => "Partilhado com os seus dispositivos",
-    }
-}
-pub fn settings_search_cloud_unavailable() -> &'static str {
-    match locale() {
-        Locale::En => "This app can't sync the search index.",
-        Locale::De => "Diese App kann den Suchindex nicht synchronisieren.",
-        Locale::Fr => "Cette application ne peut pas synchroniser l’index de recherche.",
-        Locale::Pt => "Esta app não consegue sincronizar o índice de pesquisa.",
-    }
-}
-pub fn settings_search_complete() -> &'static str {
-    match locale() {
-        Locale::En => "All of your mail is indexed.",
-        Locale::De => "Alle Ihre E-Mails sind indexiert.",
-        Locale::Fr => "Tous vos e-mails sont indexés.",
-        Locale::Pt => "Todas as suas mensagens estão indexadas.",
-    }
-}
-pub fn settings_search_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Search runs in this browser. What you search for is never sent to Thelemail."
-        }
-        Locale::De => {
-            "Die Suche läuft in diesem Browser. Ihre Suchanfragen werden nie an Thelemail gesendet."
-        }
-        Locale::Fr => {
-            "La recherche s’exécute dans ce navigateur. Vos recherches ne sont jamais envoyées à Thelemail."
-        }
-        Locale::Pt => {
-            "A pesquisa é feita neste navegador. O que pesquisa nunca é enviado para a Thelemail."
-        }
-    }
-}
 pub fn settings_search_device_title() -> &'static str {
     match locale() {
         Locale::En => "This device",
@@ -38414,99 +28217,12 @@ pub fn settings_search_history_title() -> &'static str {
         Locale::Pt => "Pesquisas recentes",
     }
 }
-pub fn settings_search_index() -> &'static str {
-    match locale() {
-        Locale::En => "Full search",
-        Locale::De => "Volle Suche",
-        Locale::Fr => "Recherche complète",
-        Locale::Pt => "Pesquisa completa",
-    }
-}
-pub fn settings_search_index_off_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Only subjects, senders and previews are searched. Turning this on downloads your mail to this device once."
-        }
-        Locale::De => {
-            "Nur Betreff, Absender und Vorschau werden durchsucht. Beim Einschalten werden Ihre E-Mails einmal auf dieses Gerät geladen."
-        }
-        Locale::Fr => {
-            "Seuls les objets, expéditeurs et aperçus sont recherchés. L’activer télécharge une fois vos e-mails sur cet appareil."
-        }
-        Locale::Pt => {
-            "Só são pesquisados assuntos, remetentes e pré-visualizações. Ao ativar, as suas mensagens são transferidas uma vez para este dispositivo."
-        }
-    }
-}
-pub fn settings_search_index_on_desc() -> &'static str {
-    match locale() {
-        Locale::En => "Your mail is indexed on this device and the index is kept encrypted.",
-        Locale::De => {
-            "Ihre E-Mails werden auf diesem Gerät indexiert und der Index bleibt verschlüsselt."
-        }
-        Locale::Fr => "Vos e-mails sont indexés sur cet appareil et l’index reste chiffré.",
-        Locale::Pt => "As suas mensagens são indexadas neste dispositivo e o índice fica cifrado.",
-    }
-}
-pub fn settings_search_index_unavailable_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Full search becomes available once this account’s keys move to the new format. Until then, search covers subjects, senders and previews."
-        }
-        Locale::De => {
-            "Die volle Suche steht zur Verfügung, sobald die Schlüssel dieses Kontos auf das neue Format umgestellt sind. Bis dahin durchsucht sie Betreff, Absender und Vorschau."
-        }
-        Locale::Fr => {
-            "La recherche complète sera disponible dès que les clés de ce compte seront passées au nouveau format. D’ici là, elle couvre les objets, les expéditeurs et les aperçus."
-        }
-        Locale::Pt => {
-            "A pesquisa completa fica disponível quando as chaves desta conta passarem para o novo formato. Até lá, pesquisa assuntos, remetentes e pré-visualizações."
-        }
-    }
-}
 pub fn settings_search_meaning() -> &'static str {
     match locale() {
         Locale::En => "Search by meaning",
         Locale::De => "Suche nach Bedeutung",
         Locale::Fr => "Recherche par le sens",
         Locale::Pt => "Pesquisa por significado",
-    }
-}
-pub fn settings_search_meaning_confirm_action() -> &'static str {
-    match locale() {
-        Locale::En => "Download and turn on",
-        Locale::De => "Herunterladen und einschalten",
-        Locale::Fr => "Télécharger et activer",
-        Locale::Pt => "Transferir e ativar",
-    }
-}
-pub fn settings_search_meaning_confirm_body(size: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("size", &size)];
-    match locale() {
-        Locale::En => fill(
-            "Search by meaning needs a one-time download of {size} MB, kept in this browser. The model only runs on this device. Your mail and searches are never sent anywhere.",
-            args,
-        ),
-        Locale::De => fill(
-            "Die Suche nach Bedeutung braucht einen einmaligen Download von {size} MB, der in diesem Browser bleibt. Das Modell läuft nur auf diesem Gerät. Ihre E-Mails und Suchen werden nirgendwohin gesendet.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "La recherche par le sens demande un téléchargement unique de {size} Mo, conservé dans ce navigateur. Le modèle tourne uniquement sur cet appareil. Vos e-mails et vos recherches ne sont jamais envoyés.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "A pesquisa por significado precisa de uma transferência única de {size} MB, guardada neste navegador. O modelo só corre neste dispositivo. Os seus e-mails e pesquisas nunca são enviados.",
-            args,
-        ),
-    }
-}
-pub fn settings_search_meaning_confirm_title() -> &'static str {
-    match locale() {
-        Locale::En => "Download the search model?",
-        Locale::De => "Suchmodell herunterladen?",
-        Locale::Fr => "Télécharger le modèle de recherche ?",
-        Locale::Pt => "Transferir o modelo de pesquisa?",
     }
 }
 pub fn settings_search_meaning_download_failed() -> &'static str {
@@ -38595,234 +28311,12 @@ pub fn settings_search_meaning_on_desc() -> &'static str {
         }
     }
 }
-pub fn settings_search_meaning_unsupported() -> &'static str {
-    match locale() {
-        Locale::En => "This browser cannot run search by meaning. Word search still works.",
-        Locale::De => {
-            "Dieser Browser kann die Suche nach Bedeutung nicht ausführen. Die Wortsuche funktioniert weiter."
-        }
-        Locale::Fr => {
-            "Ce navigateur ne peut pas faire la recherche par le sens. La recherche par mots fonctionne toujours."
-        }
-        Locale::Pt => {
-            "Este navegador não consegue fazer a pesquisa por significado. A pesquisa por palavras continua a funcionar."
-        }
-    }
-}
-pub fn settings_search_meaning_waiting() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Another account in this browser is using the search model. This one carries on when it is done."
-        }
-        Locale::De => {
-            "Ein anderes Konto in diesem Browser nutzt gerade das Suchmodell. Dieses macht weiter, sobald es fertig ist."
-        }
-        Locale::Fr => {
-            "Un autre compte de ce navigateur utilise le modèle de recherche. Celui-ci reprendra ensuite."
-        }
-        Locale::Pt => {
-            "Outra conta neste navegador está a usar o modelo de pesquisa. Esta continua quando terminar."
-        }
-    }
-}
-pub fn settings_search_ocr() -> &'static str {
-    match locale() {
-        Locale::En => "Read text in images and scans",
-        Locale::De => "Text in Bildern und Scans lesen",
-        Locale::Fr => "Lire le texte des images et des scans",
-        Locale::Pt => "Ler texto em imagens e digitalizações",
-    }
-}
-pub fn settings_search_ocr_continue() -> &'static str {
-    match locale() {
-        Locale::En => "Continue indexing",
-        Locale::De => "Indexierung fortsetzen",
-        Locale::Fr => "Poursuivre l'indexation",
-        Locale::Pt => "Continuar a indexação",
-    }
-}
-pub fn settings_search_ocr_continue_action() -> &'static str {
-    match locale() {
-        Locale::En => "Continue",
-        Locale::De => "Fortsetzen",
-        Locale::Fr => "Poursuivre",
-        Locale::Pt => "Continuar",
-    }
-}
-pub fn settings_search_ocr_continue_desc(count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => fill(
-            "{count} long scans stopped at the automatic limit of 50 pages or one minute.",
-            args,
-        ),
-        Locale::De => fill(
-            "{count} lange Scans wurden an der automatischen Grenze von 50 Seiten oder einer Minute angehalten.",
-            args,
-        ),
-        Locale::Fr => fill(
-            "{count} longs scans se sont arrêtés à la limite automatique de 50 pages ou d'une minute.",
-            args,
-        ),
-        Locale::Pt => fill(
-            "{count} digitalizações longas pararam no limite automático de 50 páginas ou um minuto.",
-            args,
-        ),
-    }
-}
-pub fn settings_search_ocr_continue_started() -> &'static str {
-    match locale() {
-        Locale::En => "Reading the remaining pages.",
-        Locale::De => "Die restlichen Seiten werden gelesen.",
-        Locale::Fr => "Lecture des pages restantes.",
-        Locale::Pt => "A ler as páginas restantes.",
-    }
-}
-pub fn settings_search_ocr_off_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Also find words in scanned PDFs and photos of documents. Reading happens on this device, one scan at a time."
-        }
-        Locale::De => {
-            "Findet auch Wörter in gescannten PDFs und Fotos von Dokumenten. Gelesen wird auf diesem Gerät, ein Scan nach dem anderen."
-        }
-        Locale::Fr => {
-            "Retrouvez aussi les mots des PDF scannés et des photos de documents. La lecture se fait sur cet appareil, un scan à la fois."
-        }
-        Locale::Pt => {
-            "Encontre também palavras em PDF digitalizados e fotografias de documentos. A leitura é feita neste dispositivo, uma digitalização de cada vez."
-        }
-    }
-}
-pub fn settings_search_ocr_on_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Scans and photos are read on this device. Your other devices get the text without reading them again."
-        }
-        Locale::De => {
-            "Scans und Fotos werden auf diesem Gerät gelesen. Ihre anderen Geräte erhalten den Text, ohne sie erneut zu lesen."
-        }
-        Locale::Fr => {
-            "Les scans et les photos sont lus sur cet appareil. Vos autres appareils reçoivent le texte sans les relire."
-        }
-        Locale::Pt => {
-            "As digitalizações e fotografias são lidas neste dispositivo. Os seus outros dispositivos recebem o texto sem as voltar a ler."
-        }
-    }
-}
-pub fn settings_search_off_status() -> &'static str {
-    match locale() {
-        Locale::En => "Full search is off on this device.",
-        Locale::De => "Die volle Suche ist auf diesem Gerät aus.",
-        Locale::Fr => "La recherche complète est désactivée sur cet appareil.",
-        Locale::Pt => "A pesquisa completa está desativada neste dispositivo.",
-    }
-}
-pub fn settings_search_pause() -> &'static str {
-    match locale() {
-        Locale::En => "Pause indexing",
-        Locale::De => "Indexierung pausieren",
-        Locale::Fr => "Mettre l’indexation en pause",
-        Locale::Pt => "Pausar a indexação",
-    }
-}
-pub fn settings_search_pause_desc() -> &'static str {
-    match locale() {
-        Locale::En => "Search keeps working with what is already indexed.",
-        Locale::De => "Die Suche funktioniert weiter mit dem, was bereits indexiert ist.",
-        Locale::Fr => "La recherche continue avec ce qui est déjà indexé.",
-        Locale::Pt => "A pesquisa continua a funcionar com o que já está indexado.",
-    }
-}
-pub fn settings_search_rebuild() -> &'static str {
-    match locale() {
-        Locale::En => "Rebuild the index",
-        Locale::De => "Index neu aufbauen",
-        Locale::Fr => "Reconstruire l’index",
-        Locale::Pt => "Reconstruir o índice",
-    }
-}
-pub fn settings_search_rebuild_action() -> &'static str {
-    match locale() {
-        Locale::En => "Rebuild",
-        Locale::De => "Neu aufbauen",
-        Locale::Fr => "Reconstruire",
-        Locale::Pt => "Reconstruir",
-    }
-}
-pub fn settings_search_rebuild_confirm_body() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "The index on this device is deleted and built again from your mail. Results are incomplete until it finishes."
-        }
-        Locale::De => {
-            "Der Index auf diesem Gerät wird gelöscht und aus Ihren E-Mails neu aufgebaut. Bis dahin sind die Ergebnisse unvollständig."
-        }
-        Locale::Fr => {
-            "L’index de cet appareil est supprimé puis reconstruit à partir de vos e-mails. Les résultats restent incomplets jusqu’à la fin."
-        }
-        Locale::Pt => {
-            "O índice deste dispositivo é apagado e criado de novo a partir das suas mensagens. Os resultados ficam incompletos até terminar."
-        }
-    }
-}
-pub fn settings_search_rebuild_confirm_title() -> &'static str {
-    match locale() {
-        Locale::En => "Rebuild the search index?",
-        Locale::De => "Suchindex neu aufbauen?",
-        Locale::Fr => "Reconstruire l’index de recherche ?",
-        Locale::Pt => "Reconstruir o índice de pesquisa?",
-    }
-}
-pub fn settings_search_rebuild_desc() -> &'static str {
-    match locale() {
-        Locale::En => "Deletes the index on this device and builds it again from your mail.",
-        Locale::De => "Löscht den Index auf diesem Gerät und baut ihn aus Ihren E-Mails neu auf.",
-        Locale::Fr => "Supprime l’index de cet appareil et le reconstruit à partir de vos e-mails.",
-        Locale::Pt => {
-            "Apaga o índice deste dispositivo e volta a criá-lo a partir das suas mensagens."
-        }
-    }
-}
-pub fn settings_search_retry() -> &'static str {
-    match locale() {
-        Locale::En => "Messages that could not be indexed",
-        Locale::De => "Nicht indexierte Nachrichten",
-        Locale::Fr => "Messages non indexés",
-        Locale::Pt => "Mensagens que não foi possível indexar",
-    }
-}
 pub fn settings_search_retry_action() -> &'static str {
     match locale() {
         Locale::En => "Retry",
         Locale::De => "Erneut versuchen",
         Locale::Fr => "Réessayer",
         Locale::Pt => "Tentar de novo",
-    }
-}
-pub fn settings_search_retry_desc(count: impl std::fmt::Display) -> String {
-    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
-    match locale() {
-        Locale::En => fill("{count} to try again.", args),
-        Locale::De => fill("{count} für einen neuen Versuch.", args),
-        Locale::Fr => fill("{count} à réessayer.", args),
-        Locale::Pt => fill("{count} para tentar de novo.", args),
-    }
-}
-pub fn settings_search_retry_started() -> &'static str {
-    match locale() {
-        Locale::En => "Trying them again now.",
-        Locale::De => "Wird gerade erneut versucht.",
-        Locale::Fr => "Nouvelle tentative en cours.",
-        Locale::Pt => "A tentar de novo.",
-    }
-}
-pub fn settings_search_working() -> &'static str {
-    match locale() {
-        Locale::En => "Indexing your mail.",
-        Locale::De => "Ihre E-Mails werden indexiert.",
-        Locale::Fr => "Indexation de vos e-mails en cours.",
-        Locale::Pt => "A indexar as suas mensagens.",
     }
 }
 pub fn settings_secret_copy_failed() -> &'static str {
@@ -39001,38 +28495,6 @@ pub fn settings_security_2fa_unknown() -> &'static str {
         Locale::De => "Status unbekannt",
         Locale::Fr => "État inconnu",
         Locale::Pt => "Estado desconhecido",
-    }
-}
-pub fn settings_security_account_origin_cta() -> &'static str {
-    match locale() {
-        Locale::En => "Open account settings",
-        Locale::De => "Kontoeinstellungen öffnen",
-        Locale::Fr => "Ouvrir les paramètres du compte",
-        Locale::Pt => "Abrir definições da conta",
-    }
-}
-pub fn settings_security_account_origin_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Password, two-factor sign-in, recovery, signed-in devices and the security log are in your account settings."
-        }
-        Locale::De => {
-            "Passwort, Zwei-Faktor-Authentifizierung, Wiederherstellung, angemeldete Geräte und das Sicherheitsprotokoll finden Sie in Ihren Kontoeinstellungen."
-        }
-        Locale::Fr => {
-            "Le mot de passe, l’authentification à deux facteurs, la récupération, les appareils connectés et le journal de sécurité se trouvent dans les paramètres de votre compte."
-        }
-        Locale::Pt => {
-            "A palavra-passe, a autenticação de dois fatores, a recuperação, os dispositivos com sessão iniciada e o registo de segurança estão nas definições da sua conta."
-        }
-    }
-}
-pub fn settings_security_account_origin_title() -> &'static str {
-    match locale() {
-        Locale::En => "Sign-in and recovery",
-        Locale::De => "Anmeldung und Wiederherstellung",
-        Locale::Fr => "Connexion et récupération",
-        Locale::Pt => "Início de sessão e recuperação",
     }
 }
 pub fn settings_security_advanced() -> &'static str {
@@ -39270,20 +28732,6 @@ pub fn settings_security_contact_keys_title() -> &'static str {
         Locale::Pt => "Chaves de contactos",
     }
 }
-pub fn settings_security_desc() -> &'static str {
-    match locale() {
-        Locale::En => "Sign-in methods, account recovery, encryption keys and the security log.",
-        Locale::De => {
-            "Anmeldemethoden, Kontowiederherstellung, Verschlüsselungsschlüssel und Sicherheitsprotokoll."
-        }
-        Locale::Fr => {
-            "Méthodes de connexion, récupération du compte, clés de chiffrement et journal de sécurité."
-        }
-        Locale::Pt => {
-            "Métodos de início de sessão, recuperação da conta, chaves de cifragem e registo de segurança."
-        }
-    }
-}
 pub fn settings_security_earlier_keys() -> &'static str {
     match locale() {
         Locale::En => "Earlier keys:",
@@ -39358,22 +28806,6 @@ pub fn settings_security_fingerprint_locked() -> &'static str {
         Locale::De => "Entsperren Sie Ihren Tresor, um Ihren Fingerabdruck zu sehen.",
         Locale::Fr => "Déverrouillez votre coffre pour voir votre empreinte.",
         Locale::Pt => "Desbloqueie o seu cofre para ver a sua impressão digital.",
-    }
-}
-pub fn settings_security_group_access() -> &'static str {
-    match locale() {
-        Locale::En => "Access",
-        Locale::De => "Zugang",
-        Locale::Fr => "Accès",
-        Locale::Pt => "Acesso",
-    }
-}
-pub fn settings_security_group_encryption() -> &'static str {
-    match locale() {
-        Locale::En => "Encryption",
-        Locale::De => "Verschlüsselung",
-        Locale::Fr => "Chiffrement",
-        Locale::Pt => "Cifragem",
     }
 }
 pub fn settings_security_key() -> &'static str {
@@ -40014,14 +29446,6 @@ pub fn settings_security_pq_turn_on() -> &'static str {
         Locale::De => "Einschalten",
         Locale::Fr => "Activer",
         Locale::Pt => "Ativar",
-    }
-}
-pub fn settings_security_pq_turn_on_elsewhere() -> &'static str {
-    match locale() {
-        Locale::En => "You can turn it on in your account settings.",
-        Locale::De => "Sie können ihn in Ihren Kontoeinstellungen einschalten.",
-        Locale::Fr => "Vous pouvez l’activer dans les paramètres de votre compte.",
-        Locale::Pt => "Pode ativá-la nas definições da sua conta.",
     }
 }
 pub fn settings_security_pq_turning_on() -> &'static str {
@@ -40672,14 +30096,6 @@ pub fn settings_signature_body_label() -> &'static str {
         Locale::Pt => "Corpo da assinatura",
     }
 }
-pub fn settings_signature_bold() -> &'static str {
-    match locale() {
-        Locale::En => "Bold",
-        Locale::De => "Fett",
-        Locale::Fr => "Gras",
-        Locale::Pt => "Negrito",
-    }
-}
 pub fn settings_signature_image_failed() -> &'static str {
     match locale() {
         Locale::En => "Could not insert image",
@@ -40747,36 +30163,12 @@ pub fn settings_signature_images_failed(count: u64) -> String {
         },
     }
 }
-pub fn settings_signature_inline_code() -> &'static str {
-    match locale() {
-        Locale::En => "Inline code",
-        Locale::De => "Inline-Code",
-        Locale::Fr => "Code en ligne",
-        Locale::Pt => "Código em linha",
-    }
-}
 pub fn settings_signature_insert_image() -> &'static str {
     match locale() {
         Locale::En => "Insert image",
         Locale::De => "Bild einfügen",
         Locale::Fr => "Insérer une image",
         Locale::Pt => "Inserir imagem",
-    }
-}
-pub fn settings_signature_italic() -> &'static str {
-    match locale() {
-        Locale::En => "Italic",
-        Locale::De => "Kursiv",
-        Locale::Fr => "Italique",
-        Locale::Pt => "Itálico",
-    }
-}
-pub fn settings_signature_link() -> &'static str {
-    match locale() {
-        Locale::En => "Link",
-        Locale::De => "Link",
-        Locale::Fr => "Lien",
-        Locale::Pt => "Ligação",
     }
 }
 pub fn settings_signature_locked() -> &'static str {
@@ -40997,22 +30389,6 @@ pub fn settings_words_catchall() -> &'static str {
         Locale::Pt => "genérico qualquer endereço",
     }
 }
-pub fn settings_words_clear() -> &'static str {
-    match locale() {
-        Locale::En => "delete remove erase",
-        Locale::De => "löschen entfernen",
-        Locale::Fr => "supprimer effacer",
-        Locale::Pt => "eliminar apagar",
-    }
-}
-pub fn settings_words_cloud() -> &'static str {
-    match locale() {
-        Locale::En => "sync devices cloud reset",
-        Locale::De => "synchronisieren geräte cloud zurücksetzen",
-        Locale::Fr => "synchroniser appareils cloud réinitialiser",
-        Locale::Pt => "sincronizar dispositivos nuvem repor",
-    }
-}
 pub fn settings_words_contact_keys() -> &'static str {
     match locale() {
         Locale::En => "import pgp trust contacts",
@@ -41115,14 +30491,6 @@ pub fn settings_words_import() -> &'static str {
         Locale::De => "hochladen umziehen dateien gmail outlook",
         Locale::Fr => "téléverser migrer fichiers gmail outlook",
         Locale::Pt => "carregar migrar ficheiros gmail outlook",
-    }
-}
-pub fn settings_words_index() -> &'static str {
-    match locale() {
-        Locale::En => "full text offline local device encrypted",
-        Locale::De => "volltext offline lokal gerät verschlüsselt",
-        Locale::Fr => "texte intégral hors ligne local appareil chiffré",
-        Locale::Pt => "texto integral offline local dispositivo cifrado",
     }
 }
 pub fn settings_words_keys() -> &'static str {
@@ -41239,28 +30607,12 @@ pub fn settings_words_plan() -> &'static str {
         Locale::Pt => "preço atualizar cancelar subscrição fatura pagamento cartão de crédito",
     }
 }
-pub fn settings_words_rebuild() -> &'static str {
-    match locale() {
-        Locale::En => "reindex repair refresh",
-        Locale::De => "neu indexieren reparieren aktualisieren",
-        Locale::Fr => "réindexer réparer actualiser",
-        Locale::Pt => "reindexar reparar atualizar",
-    }
-}
 pub fn settings_words_recovery() -> &'static str {
     match locale() {
         Locale::En => "forgot reset backup lost access words",
         Locale::De => "vergessen zurücksetzen sicherung zugang verloren wörter",
         Locale::Fr => "oublié réinitialiser sauvegarde accès perdu mots",
         Locale::Pt => "esqueci repor cópia acesso perdido palavras",
-    }
-}
-pub fn settings_words_reminders() -> &'static str {
-    match locale() {
-        Locale::En => "calendar event alert browser",
-        Locale::De => "kalender termin hinweis browser",
-        Locale::Fr => "calendrier événement alerte navigateur",
-        Locale::Pt => "calendário evento alerta navegador",
     }
 }
 pub fn settings_words_reply_button() -> &'static str {
@@ -41359,28 +30711,12 @@ pub fn settings_words_updates() -> &'static str {
         Locale::Pt => "versão nova atualizar instalar",
     }
 }
-pub fn store_addresses_load_failed() -> &'static str {
-    match locale() {
-        Locale::En => "failed to load addresses",
-        Locale::De => "Adressen konnten nicht geladen werden",
-        Locale::Fr => "Impossible de charger les adresses",
-        Locale::Pt => "não foi possível carregar os endereços",
-    }
-}
 pub fn store_ceremony_done_alias() -> &'static str {
     match locale() {
         Locale::En => "Address saved",
         Locale::De => "Adresse gespeichert",
         Locale::Fr => "Adresse enregistrée",
         Locale::Pt => "Endereço guardado",
-    }
-}
-pub fn store_ceremony_done_delete() -> &'static str {
-    match locale() {
-        Locale::En => "Account scheduled for deletion",
-        Locale::De => "Kontolöschung geplant",
-        Locale::Fr => "Suppression du compte programmée",
-        Locale::Pt => "Eliminação da conta agendada",
     }
 }
 pub fn store_ceremony_done_family() -> &'static str {
@@ -41447,28 +30783,12 @@ pub fn store_delegations_load_failed() -> &'static str {
         Locale::Pt => "não foi possível carregar as delegações",
     }
 }
-pub fn store_domains_load_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Your domains could not be loaded.",
-        Locale::De => "Deine Domains konnten nicht geladen werden.",
-        Locale::Fr => "Impossible de charger vos domaines.",
-        Locale::Pt => "Não foi possível carregar os seus domínios.",
-    }
-}
 pub fn store_drafts_fallback_subject() -> &'static str {
     match locale() {
         Locale::En => "Could not decrypt draft",
         Locale::De => "Entwurf konnte nicht entschlüsselt werden",
         Locale::Fr => "Impossible de déchiffrer le brouillon",
         Locale::Pt => "Não foi possível decifrar o rascunho",
-    }
-}
-pub fn store_drafts_load_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Failed to load drafts.",
-        Locale::De => "Entwürfe konnten nicht geladen werden.",
-        Locale::Fr => "Impossible de charger les brouillons.",
-        Locale::Pt => "Não foi possível carregar os rascunhos.",
     }
 }
 pub fn store_forwarding_load_failed() -> &'static str {
@@ -41487,14 +30807,6 @@ pub fn store_preview_fallback_snippet() -> &'static str {
         Locale::Pt => "Não foi possível abrir a pré-visualização com a chave deste dispositivo.",
     }
 }
-pub fn store_restart_still_saving() -> &'static str {
-    match locale() {
-        Locale::En => "Something is still saving.",
-        Locale::De => "Ein Speichervorgang läuft noch.",
-        Locale::Fr => "Un enregistrement est encore en cours.",
-        Locale::Pt => "Ainda há uma operação a guardar dados.",
-    }
-}
 pub fn store_scheduled_fallback_subject() -> &'static str {
     match locale() {
         Locale::En => "Could not decrypt message",
@@ -41503,28 +30815,12 @@ pub fn store_scheduled_fallback_subject() -> &'static str {
         Locale::Pt => "Não foi possível decifrar a mensagem",
     }
 }
-pub fn store_scheduled_load_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Failed to load scheduled sends.",
-        Locale::De => "Geplante Sendungen konnten nicht geladen werden.",
-        Locale::Fr => "Impossible de charger les envois programmés.",
-        Locale::Pt => "Não foi possível carregar os envios agendados.",
-    }
-}
 pub fn store_update_problem_busy() -> &'static str {
     match locale() {
         Locale::En => "An update is already installing.",
         Locale::De => "Ein Update wird bereits installiert.",
         Locale::Fr => "Une mise à jour est déjà en cours d’installation.",
         Locale::Pt => "Já está a ser instalada uma atualização.",
-    }
-}
-pub fn store_update_problem_check() -> &'static str {
-    match locale() {
-        Locale::En => "Could not reach the update server.",
-        Locale::De => "Update-Server nicht erreichbar.",
-        Locale::Fr => "Impossible de joindre le serveur de mises à jour.",
-        Locale::Pt => "Não foi possível contactar o servidor de atualizações.",
     }
 }
 pub fn store_update_problem_download() -> &'static str {
@@ -41629,22 +30925,6 @@ pub fn store_update_problem_verify() -> &'static str {
         Locale::Pt => {
             "A transferência não passou nas verificações de assinatura, pelo que nada foi instalado."
         }
-    }
-}
-pub fn store_workspace_addresses_load_failed() -> &'static str {
-    match locale() {
-        Locale::En => "failed to load workspace addresses",
-        Locale::De => "Adressen des Arbeitsbereichs konnten nicht geladen werden",
-        Locale::Fr => "Impossible de charger les adresses de l’espace de travail",
-        Locale::Pt => "não foi possível carregar os endereços do espaço de trabalho",
-    }
-}
-pub fn store_workspace_load_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Your workspace could not be loaded.",
-        Locale::De => "Dein Arbeitsbereich konnte nicht geladen werden.",
-        Locale::Fr => "Impossible de charger votre espace de travail.",
-        Locale::Pt => "Não foi possível carregar o seu espaço de trabalho.",
     }
 }
 pub fn trust_authentication_failed() -> &'static str {
@@ -42134,22 +31414,6 @@ pub fn trust_explain_sender_matches_delivery() -> &'static str {
             "Thelemail a confirmé à la distribution que le message venait de l’adresse affichée."
         }
         Locale::Pt => "A Thelemail confirmou na entrega que a mensagem veio do endereço mostrado.",
-    }
-}
-pub fn trust_explain_signature_pq_missing() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This sender signs new mail with a classical and a post-quantum key. This message carries only the classical signature, so it may have been changed on the way."
-        }
-        Locale::De => {
-            "Dieser Absender signiert neue Nachrichten mit einem klassischen und einem Post-Quanten-Schlüssel. Diese Nachricht trägt nur die klassische Signatur und wurde möglicherweise unterwegs verändert."
-        }
-        Locale::Fr => {
-            "Cet expéditeur signe ses nouveaux messages avec une clé classique et une clé post-quantique. Ce message ne porte que la signature classique : il a peut-être été modifié en chemin."
-        }
-        Locale::Pt => {
-            "Este remetente assina as mensagens novas com uma chave clássica e uma chave pós-quântica. Esta mensagem traz apenas a assinatura clássica, por isso pode ter sido alterada pelo caminho."
-        }
     }
 }
 pub fn trust_explain_signed_with_their_previous_key() -> &'static str {
@@ -42776,54 +32040,6 @@ pub fn trust_failure_key_transition_invalid() -> &'static str {
         Locale::Pt => "A alteração de chave deste remetente não está assinada corretamente.",
     }
 }
-pub fn trust_failure_pq_key_changed() -> &'static str {
-    match locale() {
-        Locale::En => "The sender’s post-quantum key changed without their approval",
-        Locale::De => {
-            "Der Post-Quanten-Schlüssel des Absenders hat sich ohne seine Bestätigung geändert"
-        }
-        Locale::Fr => "La clé post-quantique de l’expéditeur a changé sans son accord",
-        Locale::Pt => "A chave pós-quântica do remetente mudou sem a sua aprovação",
-    }
-}
-pub fn trust_failure_pq_key_removed() -> &'static str {
-    match locale() {
-        Locale::En => "The sender’s post-quantum key is missing from the directory",
-        Locale::De => "Der Post-Quanten-Schlüssel des Absenders fehlt im Verzeichnis",
-        Locale::Fr => "La clé post-quantique de l’expéditeur a disparu de l’annuaire",
-        Locale::Pt => "A chave pós-quântica do remetente desapareceu do diretório",
-    }
-}
-pub fn trust_failure_pq_key_unbound() -> &'static str {
-    match locale() {
-        Locale::En => "The sender’s post-quantum key is not confirmed by their account key",
-        Locale::De => {
-            "Der Post-Quanten-Schlüssel des Absenders ist nicht durch seinen Kontoschlüssel bestätigt"
-        }
-        Locale::Fr => {
-            "La clé post-quantique de l’expéditeur n’est pas confirmée par sa clé de compte"
-        }
-        Locale::Pt => "A chave pós-quântica do remetente não está confirmada pela chave da conta",
-    }
-}
-pub fn trust_failure_scope_mismatch() -> &'static str {
-    match locale() {
-        Locale::En => "The directory served different keys than its signed record lists",
-        Locale::De => {
-            "Das Verzeichnis hat andere Schlüssel geliefert, als sein signierter Eintrag nennt"
-        }
-        Locale::Fr => "L’annuaire a fourni d’autres clés que celles de son enregistrement signé",
-        Locale::Pt => "O diretório forneceu chaves diferentes das do seu registo assinado",
-    }
-}
-pub fn trust_failure_scope_profile() -> &'static str {
-    match locale() {
-        Locale::En => "The directory listed a key of the wrong type for this sender",
-        Locale::De => "Das Verzeichnis nennt für diesen Absender einen Schlüssel des falschen Typs",
-        Locale::Fr => "L’annuaire indique une clé du mauvais type pour cet expéditeur",
-        Locale::Pt => "O diretório indica uma chave do tipo errado para este remetente",
-    }
-}
 pub fn trust_failure_signature_invalid() -> &'static str {
     match locale() {
         Locale::En => "Sender identity could not be verified",
@@ -42846,6 +32062,14 @@ pub fn trust_failure_statement_malformed() -> &'static str {
         Locale::De => "Der Verzeichniseintrag konnte nicht gelesen werden",
         Locale::Fr => "L’entrée de l’annuaire n’a pas pu être lue",
         Locale::Pt => "Não foi possível ler o registo do diretório",
+    }
+}
+pub fn trust_failure_tlog_checkpoint_behind() -> &'static str {
+    match locale() {
+        Locale::En => "The transparency log has not caught up yet",
+        Locale::De => "Das Transparenzprotokoll ist noch nicht auf dem neuesten Stand",
+        Locale::Fr => "Le journal de transparence n’est pas encore à jour",
+        Locale::Pt => "O registo de transparência ainda não está atualizado",
     }
 }
 pub fn trust_failure_tlog_checkpoint_conflict() -> &'static str {
@@ -42878,6 +32102,14 @@ pub fn trust_failure_tlog_checkpoint_unverified() -> &'static str {
         Locale::Pt => "O ponto de controlo do registo de transparência não é de confiança",
     }
 }
+pub fn trust_failure_tlog_clock_behind() -> &'static str {
+    match locale() {
+        Locale::En => "This device’s clock is behind",
+        Locale::De => "Die Uhr dieses Geräts geht nach",
+        Locale::Fr => "L’horloge de cet appareil est en retard",
+        Locale::Pt => "O relógio deste dispositivo está atrasado",
+    }
+}
 pub fn trust_failure_tlog_consistency_invalid() -> &'static str {
     match locale() {
         Locale::En => "The transparency log rewrote history this device already saw",
@@ -42898,12 +32130,30 @@ pub fn trust_failure_tlog_consistency_unavailable() -> &'static str {
         Locale::Pt => "Não foi possível verificar o histórico do registo de transparência",
     }
 }
-pub fn trust_failure_tlog_inclusion_invalid() -> &'static str {
+pub fn trust_failure_tlog_equivocation() -> &'static str {
     match locale() {
-        Locale::En => "The key is not included in the transparency log",
-        Locale::De => "Der Schlüssel ist nicht im Transparenzprotokoll enthalten",
-        Locale::Fr => "La clé ne figure pas dans le journal de transparence",
-        Locale::Pt => "A chave não consta do registo de transparência",
+        Locale::En => "The transparency log holds two different versions of this record",
+        Locale::De => "Im Transparenzprotokoll stehen zwei verschiedene Versionen dieses Eintrags",
+        Locale::Fr => {
+            "Le journal de transparence contient deux versions différentes de cette entrée"
+        }
+        Locale::Pt => "O registo de transparência contém duas versões diferentes desta entrada",
+    }
+}
+pub fn trust_failure_tlog_index_unavailable() -> &'static str {
+    match locale() {
+        Locale::En => "The transparency log could not be reached",
+        Locale::De => "Das Transparenzprotokoll war nicht erreichbar",
+        Locale::Fr => "Le journal de transparence est injoignable",
+        Locale::Pt => "Não foi possível contactar o registo de transparência",
+    }
+}
+pub fn trust_failure_tlog_not_current() -> &'static str {
+    match locale() {
+        Locale::En => "The transparency log has a newer key than the one served",
+        Locale::De => "Im Transparenzprotokoll steht ein neuerer Schlüssel als der gelieferte",
+        Locale::Fr => "Le journal de transparence contient une clé plus récente que celle fournie",
+        Locale::Pt => "O registo de transparência tem uma chave mais recente do que a fornecida",
     }
 }
 pub fn trust_failure_tlog_pending() -> &'static str {
@@ -42940,6 +32190,28 @@ pub fn trust_failure_tlog_proof_missing() -> &'static str {
         Locale::De => "Kein Nachweis aus dem Transparenzprotokoll vorhanden",
         Locale::Fr => "Aucune preuve du journal de transparence n’a été fournie",
         Locale::Pt => "Não foi fornecida uma prova do registo de transparência",
+    }
+}
+pub fn trust_failure_tlog_record_unknown() -> &'static str {
+    match locale() {
+        Locale::En => "This address’s key history contains a record that could not be verified",
+        Locale::De => {
+            "Der Schlüsselverlauf dieser Adresse enthält einen Eintrag, der nicht geprüft werden konnte"
+        }
+        Locale::Fr => {
+            "L’historique des clés de cette adresse contient une entrée qui n’a pas pu être vérifiée"
+        }
+        Locale::Pt => {
+            "O histórico de chaves deste endereço contém uma entrada que não foi possível verificar"
+        }
+    }
+}
+pub fn trust_failure_tlog_records_incomplete() -> &'static str {
+    match locale() {
+        Locale::En => "The server left out part of this address’s key history",
+        Locale::De => "Der Server hat einen Teil des Schlüsselverlaufs dieser Adresse ausgelassen",
+        Locale::Fr => "Le serveur a omis une partie de l’historique des clés de cette adresse",
+        Locale::Pt => "O servidor omitiu parte do histórico de chaves deste endereço",
     }
 }
 pub fn trust_failure_tlog_tree_rolled_back() -> &'static str {
@@ -43264,14 +32536,6 @@ pub fn trust_official() -> &'static str {
         Locale::Pt => "Oficial",
     }
 }
-pub fn trust_pq_signature_missing_headline() -> &'static str {
-    match locale() {
-        Locale::En => "This message is missing the sender’s post-quantum signature",
-        Locale::De => "Dieser Nachricht fehlt die Post-Quanten-Signatur des Absenders",
-        Locale::Fr => "Il manque à ce message la signature post-quantique de l’expéditeur",
-        Locale::Pt => "Falta a esta mensagem a assinatura pós-quântica do remetente",
-    }
-}
 pub fn trust_protected_in_transit_where_supported() -> &'static str {
     match locale() {
         Locale::En => "Protected in transit where supported",
@@ -43440,14 +32704,6 @@ pub fn trust_row_service() -> &'static str {
         Locale::Pt => "Serviço",
     }
 }
-pub fn trust_row_signature_kind() -> &'static str {
-    match locale() {
-        Locale::En => "Signature kind",
-        Locale::De => "Signaturart",
-        Locale::Fr => "Type de signature",
-        Locale::Pt => "Tipo de assinatura",
-    }
-}
 pub fn trust_row_signed_at() -> &'static str {
     match locale() {
         Locale::En => "Signed at",
@@ -43598,30 +32854,6 @@ pub fn trust_signature_is_valid() -> &'static str {
         Locale::De => "Signatur ist gültig",
         Locale::Fr => "La signature est valide",
         Locale::Pt => "A assinatura é válida",
-    }
-}
-pub fn trust_signature_kind_classical() -> &'static str {
-    match locale() {
-        Locale::En => "Classical only",
-        Locale::De => "Nur klassisch",
-        Locale::Fr => "Classique uniquement",
-        Locale::Pt => "Apenas clássica",
-    }
-}
-pub fn trust_signature_kind_dual() -> &'static str {
-    match locale() {
-        Locale::En => "Classical and post-quantum",
-        Locale::De => "Klassisch und Post-Quanten",
-        Locale::Fr => "Classique et post-quantique",
-        Locale::Pt => "Clássica e pós-quântica",
-    }
-}
-pub fn trust_signature_pq_missing() -> &'static str {
-    match locale() {
-        Locale::En => "Post-quantum signature is missing",
-        Locale::De => "Post-Quanten-Signatur fehlt",
-        Locale::Fr => "Signature post-quantique manquante",
-        Locale::Pt => "Falta a assinatura pós-quântica",
     }
 }
 pub fn trust_signature_was_not_checked() -> &'static str {

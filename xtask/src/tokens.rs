@@ -4,16 +4,16 @@ use std::fmt::Write as _;
 use crate::color::{self, Rgba};
 use crate::css::{self, Rule, split_top};
 
-pub const TOKENS_CSS: &str = "packages/core/src/styles/tokens.css";
-pub const SHAPES_CSS: &str = "packages/core/src/styles/shapes.css";
-pub const TYPE_CSS: &str = "packages/core/src/styles/type.css";
-pub const FONTS_CSS: &str = "packages/core/src/styles/fonts.css";
+pub const STYLES_DIR: &str = "crates/thelemail-ui/styles";
+pub const TOKENS_CSS: &str = "tokens.css";
+pub const SHAPES_CSS: &str = "shapes.css";
+pub const TYPE_CSS: &str = "type.css";
+pub const FONTS_CSS: &str = "fonts.css";
 
 const ROOT: &str = ":root";
 const DARK: &str = "[data-theme='dark']";
 
 pub struct Sources {
-    pub tag: String,
     pub tokens: String,
     pub shapes: String,
     pub type_scale: String,
@@ -318,7 +318,6 @@ pub fn generate(src: &Sources) -> Result<String, String> {
 
     let mut out = String::new();
     writeln!(out, "use std::time::Duration;").unwrap();
-    writeln!(out, "pub const SOURCE_TAG: &str = {};", quote(&src.tag)).unwrap();
 
     emit_colors(&mut out, &color_vars, &light, &dark)?;
     emit_shadows(&mut out, &color_vars, &light, &dark)?;
@@ -827,7 +826,6 @@ mod tests {
 
     fn sources(tokens: &str, shapes: &str, type_scale: &str) -> Sources {
         Sources {
-            tag: "v0".into(),
             tokens: tokens.into(),
             shapes: shapes.into(),
             type_scale: type_scale.into(),

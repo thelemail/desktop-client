@@ -22,10 +22,9 @@ pub fn render(theme: &Theme) -> AnyElement {
         .gap(px(28.0))
         .child(caption(
             format!(
-                "{} · {} keys from web-client {}",
+                "{} · {} keys",
                 thelemail_i18n::locale().name(),
-                m::KEY_COUNT,
-                m::SOURCE_TAG
+                m::KEY_COUNT
             ),
             theme,
         ))
