@@ -198,12 +198,18 @@ const DIRECTORY_CODES = [
 	'tlog_witness_policy_unmet',
 	'tlog_policy_invalid',
 	'tlog_checkpoint_stale',
-	'tlog_inclusion_invalid',
 	'tlog_vrf_invalid',
 	'tlog_tree_rolled_back',
 	'tlog_checkpoint_conflict',
 	'tlog_consistency_unavailable',
-	'tlog_consistency_invalid'
+	'tlog_consistency_invalid',
+	'tlog_checkpoint_behind',
+	'tlog_not_current',
+	'tlog_records_incomplete',
+	'tlog_equivocation',
+	'tlog_record_unknown',
+	'tlog_index_unavailable',
+	'tlog_clock_behind'
 ];
 const TLOG_CODES = DIRECTORY_CODES.filter((c) => c.startsWith('tlog_') && c !== 'tlog_pending');
 

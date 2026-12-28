@@ -7,6 +7,8 @@ const SIGNER = '6e2f3c81a0b4d7e95c13f02a8b7d4e6f9a0c1b2d';
 globalThis.__send = { lookup: null, failure: null };
 
 const stubs = {
+	'$app/env/public': `export const PUBLIC_TLOG_POLICY = '';
+export const PUBLIC_OFFICIAL_SENDER_POLICY = '';`,
 	'$core/stores/auth.svelte': 'export const auth = {};',
 	'$core/keystore/keystore-client': 'export const keystore = {};',
 	'$core/stores/accountKeys.svelte': 'export const accountKeys = {};',
@@ -61,7 +63,7 @@ const CODES = [
 	'tlog_pending',
 	'statement_malformed',
 	'tlog_proof_missing',
-	'tlog_inclusion_invalid',
+	'tlog_not_current',
 	'tlog_checkpoint_conflict'
 ];
 
