@@ -764,10 +764,9 @@ pub fn settle_own(
             code: DirectoryCode::PqKeyRemoved,
         });
     }
-    if let Some(code) = tlog
-        .failed_code()
-        .filter(|c| PENDING_TLOG_CODES.contains(c))
-    {
+    if let Some(code) = tlog.failed_code().filter(|c| {
+        PENDING_TLOG_CODES.contains(c) || (tlog.enforced.is_some() && c.log_unreachable())
+    }) {
         return Ok(OwnStatement::Pending {
             statement: stmt,
             code,

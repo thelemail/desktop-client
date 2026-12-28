@@ -131,7 +131,6 @@ async fn resolve(core: &Core, account_id: &str, email: &str) -> EncStatus {
         core.api(),
         account_id,
         &canonical(email),
-        None,
         Default::default(),
     )
     .await

@@ -80,6 +80,7 @@ use crate::avatars::Avatars;
 use crate::collections::Collections;
 use crate::compose::contacts::Contacts;
 use crate::counts::Counts;
+use crate::directory::tlog::Log;
 use crate::domains::store::Domains;
 use crate::drafts::Drafts;
 use crate::keystore::PersistentHalves;
@@ -194,6 +195,7 @@ pub struct Core {
     search: search::Search,
     imports: import::Imports,
     uploads: Semaphore,
+    log: Log,
     events: broadcast::Sender<CoreEvent>,
 }
 
@@ -229,6 +231,7 @@ impl Core {
             search: search::Search::default(),
             imports: import::Imports::default(),
             uploads: Semaphore::new(thelemail_api::MAX_OPEN_UPLOADS),
+            log: open_log(),
             events,
         }
     }
@@ -263,6 +266,10 @@ impl Core {
 
     pub fn keystore(&self) -> &Keystore {
         &self.keystore
+    }
+
+    pub fn log(&self) -> &Log {
+        &self.log
     }
 
     pub fn mirror(&self) -> &Mirror {
@@ -454,6 +461,20 @@ fn accounts_path() -> std::path::PathBuf {
     paths::data_root().join("accounts.json")
 }
 
+#[cfg(not(test))]
+fn open_log() -> Log {
+    Log::new(
+        directory::tlog::policy(),
+        paths::data_root().join("tlog").join("index"),
+    )
+}
+
+#[cfg(test)]
+fn open_log() -> Log {
+    let dir = std::env::temp_dir().join(format!("thelemail-log-{}", uuid::Uuid::new_v4()));
+    Log::new(None, dir.join("index"))
+}
+
 #[cfg(test)]
 fn accounts_path() -> std::path::PathBuf {
     std::env::temp_dir()
@@ -472,6 +493,7 @@ mod tests {
             api_base: "https://api.thelemail.test/".parse().unwrap(),
             submission_base: "https://submit.thelemail.test/".parse().unwrap(),
             web_origin: "https://app.thelemail.test".to_owned(),
+            log_base: "http://127.0.0.1:9/".parse().unwrap(),
         })
         .unwrap()
     }

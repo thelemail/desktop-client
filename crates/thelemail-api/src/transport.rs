@@ -12,6 +12,8 @@ use crate::config::ApiConfig;
 use crate::upload::{UploadBegin, Uploads};
 
 const MAX_BLOB_BYTES: usize = 128 * 1024 * 1024;
+const MAX_LOG_BYTES: u64 = 1024 * 1024;
+const LOG_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Audience {
@@ -140,6 +142,22 @@ impl Net {
     pub async fn fetch_blob(&self, req: ApiRequest) -> Result<ApiResponse, TransportError> {
         self.send(req, Audience::Api, &self.blob, Some(MAX_BLOB_BYTES))
             .await
+    }
+
+    pub async fn fetch_log(&self, path: &str) -> Result<Option<Vec<u8>>, TransportError> {
+        let base = self.config.log_base.as_str().trim_end_matches('/');
+        let resp = self
+            .blob
+            .get(format!("{base}/{path}"))
+            .timeout(LOG_TIMEOUT)
+            .send()
+            .await
+            .map_err(|_| TransportError::Network)?;
+        match resp.status().as_u16() {
+            200 => read_capped(resp, MAX_LOG_BYTES).await.map(Some),
+            404 => Ok(None),
+            _ => Err(TransportError::Network),
+        }
     }
 
     async fn send(
@@ -393,6 +411,7 @@ mod tests {
             api_base: "https://api.thelemail.test/".parse().unwrap(),
             submission_base: "https://submit.thelemail.test/".parse().unwrap(),
             web_origin: "https://app.thelemail.test".to_owned(),
+            log_base: "http://127.0.0.1:9/".parse().unwrap(),
         })
         .unwrap()
     }

@@ -407,6 +407,7 @@ mod tests {
             api_base: base.parse().unwrap(),
             submission_base: "http://127.0.0.1:9/".parse().unwrap(),
             web_origin: "http://127.0.0.1".to_owned(),
+            log_base: "http://127.0.0.1:9/".parse().unwrap(),
         })
         .unwrap();
         core.auth()

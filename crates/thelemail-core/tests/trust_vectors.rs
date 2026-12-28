@@ -49,7 +49,7 @@ fn cases() -> Vec<Case> {
 fn every_tier_matches_the_web() {
     let _locale = LOCALE.lock().unwrap_or_else(|e| e.into_inner());
     let cases = cases();
-    assert_eq!(cases.len(), 416);
+    assert_eq!(cases.len(), 464);
     let mut tiers = BTreeSet::new();
     for case in &cases {
         let locale = Locale::parse(&case.locale).expect("locale");

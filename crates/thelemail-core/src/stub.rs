@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use thelemail_api::ApiConfig;
@@ -42,9 +43,13 @@ pub type Reply = std::pin::Pin<Box<dyn std::future::Future<Output = String> + Se
 
 pub type Route = dyn Fn(&Seen, usize) -> Reply + Send + Sync;
 
+type Files = Arc<Mutex<HashMap<String, Vec<u8>>>>;
+
 pub struct Stub {
     pub base: String,
     pub seen: Arc<Mutex<Vec<Seen>>>,
+    files: Files,
+    read: Arc<Mutex<Vec<String>>>,
 }
 
 impl Stub {
@@ -64,6 +69,8 @@ impl Stub {
         let seen: Arc<Mutex<Vec<Seen>>> = Arc::default();
         let route: Arc<Route> = Arc::new(route);
         let log = seen.clone();
+        let (files, read) = (Files::default(), Arc::<Mutex<Vec<String>>>::default());
+        let (held, reading) = (files.clone(), read.clone());
         tokio::spawn(async move {
             loop {
                 let Ok((mut socket, _)) = listener.accept().await else {
@@ -71,10 +78,23 @@ impl Stub {
                 };
                 let route = route.clone();
                 let log = log.clone();
+                let (held, reading) = (held.clone(), reading.clone());
                 tokio::spawn(async move {
                     let Some(request) = read_request(&mut socket).await else {
                         return;
                     };
+                    let file = held.lock().expect("stub files").get(&request.path).cloned();
+                    if let Some(bytes) = file {
+                        reading.lock().expect("stub reads").push(request.path);
+                        let head = format!(
+                            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                            bytes.len()
+                        );
+                        let _ = socket.write_all(head.as_bytes()).await;
+                        let _ = socket.write_all(&bytes).await;
+                        let _ = socket.shutdown().await;
+                        return;
+                    }
                     let hits = {
                         let mut log = log.lock().expect("stub log");
                         log.push(request.clone());
@@ -86,7 +106,12 @@ impl Stub {
                 });
             }
         });
-        Self { base, seen }
+        Self {
+            base,
+            seen,
+            files,
+            read,
+        }
     }
 
     pub fn config(&self) -> ApiConfig {
@@ -94,7 +119,17 @@ impl Stub {
             api_base: self.base.parse().expect("base"),
             submission_base: self.base.parse().expect("base"),
             web_origin: "http://127.0.0.1".to_owned(),
+            log_base: self.base.parse().expect("base"),
         }
+    }
+
+    pub fn serve(&self, files: HashMap<String, Vec<u8>>) {
+        *self.files.lock().expect("stub files") = files;
+    }
+
+    pub fn reads(&self, path: &str) -> usize {
+        let read = self.read.lock().expect("stub reads");
+        read.iter().filter(|p| *p == path).count()
     }
 
     pub fn requests(&self) -> Vec<Seen> {

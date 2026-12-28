@@ -23,6 +23,7 @@ fn core() -> Arc<Core> {
         api_base: url::Url::parse(&api).expect("url"),
         submission_base: url::Url::parse("http://localhost:8181").expect("url"),
         web_origin: "http://localhost:5175".to_owned(),
+        log_base: "http://127.0.0.1:9/".parse().unwrap(),
     })
     .expect("core");
     core.start();
@@ -248,7 +249,7 @@ async fn the_directory_verifies_and_pins_against_the_local_stack() {
     };
     assert_eq!(
         Some(origin.as_str()),
-        directory::tlog::policy().map(|p| p.origin.as_str())
+        desktop.log().policy().map(|p| p.origin.as_str())
     );
     let Outcome::Verified(from) = directory::sender(&desktop, &me.account_id, &peer, None).await
     else {

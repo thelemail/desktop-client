@@ -183,7 +183,12 @@ async fn resolve_all(
                 }
             }
             Err(SendError::RecipientUnknown { .. }) => {}
-            Err(SendError::Tofu(_) | SendError::DirectoryVerificationFailed { .. }) if !strict => {}
+            Err(
+                SendError::Tofu(_)
+                | SendError::DirectoryVerificationFailed { .. }
+                | SendError::NewestKeyUnconfirmed { .. }
+                | SendError::ClockBehind,
+            ) if !strict => {}
             Err(err) => return Err(err),
         }
     }

@@ -22,16 +22,22 @@ globalThis.__directory.setSigner = (armored, fingerprint) => { a = armored; f = 
 export { a as DIRECTORY_SIGNING_PUBLIC_KEY_ARMORED, f as DIRECTORY_SIGNING_KEY_FINGERPRINT_HEX };`,
 	'./seen-idb': `const d = globalThis.__directory;
 export async function getSeen(address) { const r = d.seen.get(address); return r ? { ...r } : null; }
+export async function ownPostQuantumSeen(accountId) {
+	return [...d.seen].some(([key, r]) => key.startsWith('own:' + accountId + ':') && r.pqKeyFingerprint);
+}
 export async function upsertSeen(record) { d.seen.set(record.address, { ...record }); }`,
 	'./tlog/policy': `let p = null;
 globalThis.__directory.setPolicy = (v) => { p = v; };
 export { p as TLOG_POLICY };`,
-	'./tlog/state-idb': `export const tlogStateStore = { get: async () => undefined };`,
-	'./tlog/verify-tlog': `import { DirectoryVerificationError } from ${JSON.stringify(core + 'directory/errors.ts')};
-export async function verifyTlogProof() {
-	const t = globalThis.__directory.tlog;
-	if (t.failed) throw new DirectoryVerificationError(t.failed.code, 'tlog', t.failed.details);
-	return { ...t.verified };
+	'./tlog/log-client': `import { DirectoryVerificationError } from ${JSON.stringify(core + 'directory/errors.ts')};
+export function logClient() {
+	return {
+		check: async () => {
+			const t = globalThis.__directory.tlog;
+			if (t.failed) throw new DirectoryVerificationError(t.failed.code, 'tlog', t.failed.details);
+			return { ...t.verified };
+		}
+	};
 }`,
 	'$core/api/accounts': `export async function lookupAccount() { throw new Error('offline'); }`,
 	'$app/env/public': `export const PUBLIC_OFFICIAL_SENDER_POLICY = globalThis.__directory.official;`
@@ -222,16 +228,16 @@ const scenarios = [
 	{ name: 'own-contact-pin-rolled-back', mode: 'none', seen: [pin(CURRENT, rotated.version + 1, ACCOUNT)], own },
 	{ name: 'monitor-transition-moves-the-pin', mode: 'monitor', seen: [pin(V6_B, 6, ACCOUNT)], previousKey: prev(V6_B) },
 	{ name: 'monitor-transition-from-v4', mode: 'monitor', seen: [pin(V4, 1)], previousKey: prev(V4) },
-	{ name: 'monitor-first-sight-log-failed', mode: 'monitor', seen: [], tlog: failedLog('tlog_inclusion_invalid') },
+	{ name: 'monitor-first-sight-log-failed', mode: 'monitor', seen: [], tlog: failedLog('tlog_not_current') },
 	{ name: 'monitor-transition-log-pending', mode: 'monitor', seen: [pin(V6_B, 1)], previousKey: prev(V6_B), tlog: failedLog('tlog_proof_missing') },
 	{ name: 'monitor-transition-log-failed', mode: 'monitor', seen: [pin(V6_B, 1)], previousKey: prev(V6_B), tlog: failedLog('tlog_vrf_invalid') },
 	{ name: 'monitor-own-pending', mode: 'monitor', seen: [], own, tlog: failedLog('tlog_proof_missing') },
 	{ name: 'monitor-own-log-failed', mode: 'monitor', seen: [], own, tlog: failedLog('tlog_checkpoint_stale') },
 	{ name: 'enforce-first-sight-logged', mode: 'enforce', seen: [] },
-	{ name: 'enforce-first-sight-log-failed', mode: 'enforce', seen: [], tlog: failedLog('tlog_inclusion_invalid') },
+	{ name: 'enforce-first-sight-log-failed', mode: 'enforce', seen: [], tlog: failedLog('tlog_not_current') },
 	{ name: 'enforce-change-log-failed', mode: 'enforce', seen: [pin(UNRELATED, 1)], tlog: failedLog('tlog_tree_rolled_back') },
 	{ name: 'enforce-accept-log-failed', mode: 'enforce', seen: [pin(UNRELATED, 1)], accept: CURRENT.fingerprint, tlog: failedLog('tlog_checkpoint_conflict') },
-	{ name: 'enforce-rollback-before-log', mode: 'enforce', seen: [pin(CURRENT, rotated.version + 1)], tlog: failedLog('tlog_inclusion_invalid') },
+	{ name: 'enforce-rollback-before-log', mode: 'enforce', seen: [pin(CURRENT, rotated.version + 1)], tlog: failedLog('tlog_not_current') },
 	{ name: 'enforce-own-log-failed', mode: 'enforce', seen: [], own, tlog: failedLog('tlog_vrf_invalid') },
 	{ name: 'enforce-own-pending', mode: 'enforce', seen: [], own, tlog: failedLog('tlog_proof_missing') }
 ];

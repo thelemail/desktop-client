@@ -134,7 +134,6 @@ fn a_desktop_signing_delegation_is_published_verified_and_revoked() {
             owner.core.api(),
             &owner.id,
             &address.email,
-            None,
             Previous::default(),
         ))
         .expect("lookup");

@@ -12,7 +12,7 @@ use thelemail_trust::Family;
 
 use super::codes::{DirectoryCode, TlogOutcome};
 use super::roots::{Root, TEST_ROOT};
-use super::tlog::{Policy, TEST_POLICY};
+use super::tlog::{Access, LoggedHead, Policy};
 use super::{Outcome, Unreachable, own, recipient, sender};
 use crate::Core;
 use crate::api::ApiError;
@@ -55,9 +55,31 @@ const ORIGIN: &str = "log.thelemail.test/keys";
 const NOW_SKEW: i64 = 60;
 
 pub(crate) struct Log {
-    pub(crate) bundles: Vec<String>,
-    consistency: Vec<Value>,
+    policy: Policy,
+    pub(crate) proof: String,
+    checkpoint: String,
+    tiles: std::collections::HashMap<String, String>,
     states: Vec<Value>,
+}
+
+impl Log {
+    pub(crate) fn serve(&self, stub: &Stub, core: &Core) {
+        core.log().follow(self.policy.clone());
+        let mut files: std::collections::HashMap<String, Vec<u8>> = self
+            .tiles
+            .iter()
+            .map(|(path, data)| (format!("/{path}"), STANDARD.decode(data).unwrap()))
+            .collect();
+        files.insert("/checkpoint".to_owned(), self.checkpoint.clone().into());
+        stub.serve(files);
+    }
+
+    fn label_proof(&self) -> &str {
+        self.proof
+            .lines()
+            .find_map(|l| l.strip_prefix("extra "))
+            .unwrap()
+    }
 }
 
 fn now_unix() -> i64 {
@@ -74,50 +96,53 @@ fn statement_text(lookup: &Value) -> String {
     String::from_utf8(raw).unwrap()
 }
 
-pub(crate) fn log(
-    lookup: &Value,
-    address: &str,
-    fork: bool,
-    bundles: Value,
-    consistency: Value,
-    states: Value,
-) -> Log {
-    let third = if fork { "forked" } else { "ada" };
+pub(crate) fn log(lookup: &Value, address: &str) -> Log {
+    log_of(&entries(lookup, address, "ada"), 4, &[])
+}
+
+fn entries(lookup: &Value, address: &str, third: &str) -> Vec<(String, String)> {
+    [
+        ("zoe@thelemail.test", "zoe"),
+        (address, &statement_text(lookup)),
+        ("ada@thelemail.test", third),
+        ("zoe@thelemail.test", "zoe again"),
+    ]
+    .map(|(label, record)| (label.to_owned(), record.to_owned()))
+    .to_vec()
+}
+
+fn log_of(entries: &[(String, String)], size: u64, states: &[u64]) -> Log {
+    let cosigned = json!({"size": size, "cosignedAt": now_unix() - NOW_SKEW, "witnesses": 3});
+    let mut bundle = cosigned.clone();
+    bundle["index"] = json!(1);
     let out = trust(
         Family::Testkit,
         json!({"op": "tlogLog", "tlog": {
             "seed": "desktop-rig",
-            "entries": [
-                {"label": "zoe@thelemail.test", "record": "zoe"},
-                {"label": address, "record": statement_text(lookup)},
-                {"label": "ada@thelemail.test", "record": third},
-                {"label": "zoe@thelemail.test", "record": "zoe again"},
-            ],
-            "bundles": bundles,
-            "consistency": consistency,
+            "entries": entries
+                .iter()
+                .map(|(label, record)| json!({"label": label, "record": record}))
+                .collect::<Vec<_>>(),
+            "bundles": [bundle],
+            "checkpoints": [cosigned],
+            "tiles": [size],
             "states": states,
         }}),
     );
     let mut policy = out["policy"].clone();
     policy["mode"] = json!("enforce");
-    let _ = TEST_POLICY.set(Policy::parse(&policy.to_string()).expect("policy"));
     Log {
-        bundles: serde_json::from_value(out["bundles"].clone()).unwrap(),
-        consistency: serde_json::from_value(out["consistency"].clone()).unwrap(),
+        policy: Policy::parse(&policy.to_string()).expect("policy"),
+        proof: out["bundles"][0].as_str().unwrap().to_owned(),
+        checkpoint: out["checkpoints"][0].as_str().unwrap().to_owned(),
+        tiles: serde_json::from_value(out["tiles"][0].clone()).unwrap(),
         states: serde_json::from_value(out["states"].clone()).unwrap(),
     }
 }
 
-pub(crate) fn bundle(size: u64) -> Value {
-    json!({"index": 1, "size": size, "cosignedAt": now_unix() - NOW_SKEW, "witnesses": 2})
-}
-
-pub(crate) fn with_proof(lookup: &Value, proof: &str, consistency: Option<&Value>) -> Value {
+pub(crate) fn with_proof(lookup: &Value, log: &Log) -> Value {
     let mut l = lookup.clone();
-    l["tlogProof"] = json!(proof);
-    if let Some(c) = consistency {
-        l["tlogConsistency"] = c.clone();
-    }
+    l["tlogProof"] = json!(log.proof);
     l
 }
 
@@ -231,16 +256,10 @@ async fn a_locked_account_is_unreachable_without_asking_the_server() {
 #[tokio::test]
 async fn a_first_sight_pins_in_the_mirror_and_the_next_lookup_keeps_the_pin_to_itself() {
     let (lookup, address) = first_sight();
-    let logged = log(
-        &lookup,
-        &address,
-        false,
-        json!([bundle(4)]),
-        json!([]),
-        json!([]),
-    );
-    let body = with_proof(&lookup, &logged.bundles[0], None).to_string();
+    let logged = log(&lookup, &address);
+    let body = with_proof(&lookup, &logged).to_string();
     let (stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
+    logged.serve(&stub, &core);
     unlock(&core, &account);
 
     let Outcome::Verified(first) = recipient(&core, &account, &address, None).await else {
@@ -253,8 +272,7 @@ async fn a_first_sight_pins_in_the_mirror_and_the_next_lookup_keeps_the_pin_to_i
         TlogOutcome::Verified {
             tree_size: 4,
             leaf_index: 1,
-            valid_witness_count: 2,
-            witness_threshold: 2,
+            valid_witness_count: 3,
             ..
         }
     ));
@@ -283,7 +301,8 @@ async fn a_first_sight_pins_in_the_mirror_and_the_next_lookup_keeps_the_pin_to_i
         .map(|s| serde_json::from_str(&s.body).unwrap())
         .collect();
     assert_eq!(bodies[0], json!({"email": address}));
-    assert_eq!(bodies[1], json!({"email": address, "tlogSince": 4}));
+    assert_eq!(bodies[1], json!({"email": address}));
+    assert_eq!(stub.reads("/checkpoint"), 1);
 }
 
 async fn pinned_then(
@@ -296,16 +315,10 @@ async fn pinned_then(
     thelemail_store::directory::SeenRecord,
 ) {
     let (lookup, address) = first_sight();
-    let logged = log(
-        &lookup,
-        &address,
-        false,
-        json!([bundle(4)]),
-        json!([]),
-        json!([]),
-    );
-    let body = with_proof(&lookup, &logged.bundles[0], None).to_string();
+    let logged = log(&lookup, &address);
+    let body = with_proof(&lookup, &logged).to_string();
     let (stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
+    logged.serve(&stub, &core);
     unlock(&core, &account);
     let Outcome::Verified(_) = recipient(&core, &account, &address, None).await else {
         panic!("first lookup did not verify")
@@ -410,9 +423,10 @@ async fn a_pin_that_no_longer_matches_is_named_only_in_a_second_lookup() {
 #[tokio::test]
 async fn a_lookup_without_a_proof_is_refused_and_pins_nothing() {
     let (lookup, address) = first_sight();
-    log(&lookup, &address, false, json!([]), json!([]), json!([]));
+    let logged = log(&lookup, &address);
     let body = lookup.to_string();
-    let (_stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
+    let (stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
+    logged.serve(&stub, &core);
     unlock(&core, &account);
     let Outcome::Refused(r) = recipient(&core, &account, &address, None).await else {
         panic!("an unlogged statement was not refused")
@@ -427,22 +441,16 @@ async fn a_lookup_without_a_proof_is_refused_and_pins_nothing() {
         })
     ));
     assert!(!pinned(&core, &account, &address));
-    assert_eq!(stored(&core, &account), None);
+    assert_eq!(stored(&core, &account).map(|s| s.tree_size), Some(4));
 }
 
 #[tokio::test]
-async fn growth_with_an_inline_proof_advances_the_stored_tree() {
+async fn growth_from_the_accepted_tree_advances_the_stored_tree() {
     let (lookup, address) = first_sight();
-    let logged = log(
-        &lookup,
-        &address,
-        false,
-        json!([bundle(4)]),
-        json!([{"from": 2, "to": 4}]),
-        json!([2]),
-    );
-    let body = with_proof(&lookup, &logged.bundles[0], Some(&logged.consistency[0])).to_string();
+    let logged = log_of(&entries(&lookup, &address, "ada"), 4, &[2]);
+    let body = with_proof(&lookup, &logged).to_string();
     let (stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
+    logged.serve(&stub, &core);
     unlock(&core, &account);
     store_state(&core, &account, &logged.states[0]);
     assert!(matches!(
@@ -450,121 +458,89 @@ async fn growth_with_an_inline_proof_advances_the_stored_tree() {
         Outcome::Verified(_)
     ));
     assert_eq!(stored(&core, &account).map(|s| s.tree_size), Some(4));
-    let first: Value = serde_json::from_str(&stub.requests()[0].body).unwrap();
-    assert_eq!(first["tlogSince"], json!(2));
     assert_eq!(stub.hits(LOOKUP), 1);
 }
 
 #[tokio::test]
-async fn a_missing_consistency_proof_is_fetched_once_from_the_accepted_size() {
+async fn a_log_that_cannot_be_read_is_unreachable_not_refused() {
     let (lookup, address) = first_sight();
-    let logged = log(
-        &lookup,
-        &address,
-        false,
-        json!([bundle(4)]),
-        json!([{"from": 3, "to": 4}]),
-        json!([3]),
-    );
-    let plain = with_proof(&lookup, &logged.bundles[0], None).to_string();
-    let refetched =
-        with_proof(&lookup, &logged.bundles[0], Some(&logged.consistency[0])).to_string();
-    let (stub, core, account) = rig(move |_, n| match n {
-        1 => reply("200 OK", &plain),
-        _ => reply("200 OK", &refetched),
+    let logged = log(&lookup, &address);
+    let body = with_proof(&lookup, &logged).to_string();
+    let (stub, core, account) = rig(move |seen, _| match seen.path.as_str() {
+        LOOKUP => reply("200 OK", &body),
+        _ => reply("503 Service Unavailable", "{}"),
     })
     .await;
+    logged.serve(&stub, &core);
+    stub.serve(Default::default());
     unlock(&core, &account);
-    store_state(&core, &account, &logged.states[0]);
+    assert_eq!(
+        recipient(&core, &account, &address, None).await,
+        Outcome::Unreachable(Unreachable::Log(DirectoryCode::TlogIndexUnavailable))
+    );
+    assert!(!pinned(&core, &account, &address));
+    assert_eq!(stored(&core, &account), None);
+
+    logged.serve(&stub, &core);
     assert!(matches!(
         recipient(&core, &account, &address, None).await,
         Outcome::Verified(_)
     ));
-    assert_eq!(stored(&core, &account).map(|s| s.tree_size), Some(4));
-    let bodies: Vec<Value> = stub
-        .requests()
-        .iter()
-        .map(|s| serde_json::from_str(&s.body).unwrap())
-        .collect();
-    assert_eq!(bodies.len(), 2);
-    assert_eq!(bodies[1], json!({"email": address, "tlogSince": 3}));
 }
 
 #[tokio::test]
-async fn growth_with_no_proof_even_after_asking_again_is_refused() {
+async fn a_newer_entry_the_server_does_not_show_is_refused() {
     let (lookup, address) = first_sight();
-    let logged = log(
-        &lookup,
-        &address,
-        false,
-        json!([bundle(4)]),
-        json!([]),
-        json!([3]),
-    );
-    let body = with_proof(&lookup, &logged.bundles[0], None).to_string();
-    let (stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
-    unlock(&core, &account);
-    store_state(&core, &account, &logged.states[0]);
-    let Outcome::Refused(r) = recipient(&core, &account, &address, None).await else {
-        panic!("growth without a consistency proof was accepted")
-    };
-    assert_eq!(r.code, DirectoryCode::TlogConsistencyUnavailable);
-    assert_eq!(r.details.tree_size, Some(4));
-    assert_eq!(r.details.previous_tree_size, Some(3));
-    assert_eq!(stub.hits(LOOKUP), 2);
-    assert_eq!(stored(&core, &account).map(|s| s.tree_size), Some(3));
-    assert!(!pinned(&core, &account, &address));
-}
-
-#[tokio::test]
-async fn a_failed_refetch_is_unreachable_not_refused() {
-    let (lookup, address) = first_sight();
-    let logged = log(
-        &lookup,
-        &address,
-        false,
-        json!([bundle(4)]),
-        json!([]),
-        json!([3]),
-    );
-    let body = with_proof(&lookup, &logged.bundles[0], None).to_string();
-    let (stub, core, account) = rig(move |_, n| match n {
-        1 => reply("200 OK", &body),
-        _ => reply("503 Service Unavailable", "{}"),
+    let mut newer = entries(&lookup, &address, "ada");
+    newer.push((address.clone(), "a later record".to_owned()));
+    let logged = log_of(&newer, 5, &[]);
+    let body = with_proof(&lookup, &logged).to_string();
+    let raw = lookup["directoryStatementRaw"].clone();
+    let signature = lookup["directorySignature"].clone();
+    let shown = json!({"records": [{"index": 1, "record": raw, "signature": signature}]});
+    let (stub, core, account) = rig(move |seen, _| match seen.path.as_str() {
+        LOOKUP => reply("200 OK", &body),
+        _ => reply("200 OK", &shown.to_string()),
     })
     .await;
+    logged.serve(&stub, &core);
     unlock(&core, &account);
-    store_state(&core, &account, &logged.states[0]);
-    assert!(matches!(
-        recipient(&core, &account, &address, None).await,
-        Outcome::Unreachable(Unreachable::Api(ApiError::Server { status: 503, .. }))
-    ));
-    assert_eq!(stub.hits(LOOKUP), 2);
-    assert_eq!(stored(&core, &account).map(|s| s.tree_size), Some(3));
+    let Outcome::Refused(r) = recipient(&core, &account, &address, None).await else {
+        panic!("a hidden newer record was accepted")
+    };
+    assert_eq!(r.code, DirectoryCode::TlogRecordsIncomplete);
+    let asked = stub
+        .requests()
+        .into_iter()
+        .find(|s| s.path == "/v1/accounts/lookup/records")
+        .expect("records were asked for");
+    assert_eq!(
+        serde_json::from_str::<Value>(&asked.body).unwrap(),
+        json!({"email": address})
+    );
     assert!(!pinned(&core, &account, &address));
 }
 
 #[tokio::test]
 async fn a_rollback_fails_closed_and_keeps_the_accepted_tree() {
     let (lookup, address) = first_sight();
-    let honest = log(&lookup, &address, false, json!([]), json!([]), json!([4]));
-    let forked = log(
-        &lookup,
-        &address,
-        true,
-        json!([bundle(3)]),
-        json!([{"from": 3, "to": 4}]),
-        json!([]),
-    );
-    let body = with_proof(&lookup, &forked.bundles[0], Some(&forked.consistency[0])).to_string();
-    let (_stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
+    let honest = log_of(&entries(&lookup, &address, "ada"), 4, &[4]);
+    let forked = log_of(&entries(&lookup, &address, "forked"), 3, &[]);
+    let body = with_proof(&lookup, &honest).to_string();
+    let (stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
+    honest.serve(&stub, &core);
     unlock(&core, &account);
-    store_state(&core, &account, &honest.states[0]);
+    let at = Access::of(&core, &account);
+    core.log().sync(at, Duration::ZERO).await.expect("sync");
+    forked.serve(&stub, &core);
+    core.log()
+        .sync(at, Duration::ZERO)
+        .await
+        .expect_err("a forked tree was accepted");
     let Outcome::Refused(r) = recipient(&core, &account, &address, None).await else {
         panic!("a rolled-back tree was accepted")
     };
     assert_eq!(r.code, DirectoryCode::TlogTreeRolledBack);
-    assert_eq!(r.details.tree_size, Some(3));
     assert_eq!(r.details.previous_tree_size, Some(4));
     let kept = stored(&core, &account).unwrap();
     assert_eq!(kept.tree_size, 4);
@@ -578,72 +554,70 @@ async fn a_rollback_fails_closed_and_keeps_the_accepted_tree() {
 }
 
 #[tokio::test]
-async fn a_fork_at_the_accepted_size_fails_closed() {
+async fn a_fork_of_the_accepted_tree_fails_closed_on_a_new_index() {
     let (lookup, address) = first_sight();
-    let honest = log(&lookup, &address, false, json!([]), json!([]), json!([3]));
-    let forked = log(
-        &lookup,
-        &address,
-        true,
-        json!([bundle(3)]),
-        json!([]),
-        json!([]),
-    );
-    let body = with_proof(&lookup, &forked.bundles[0], None).to_string();
-    let (_stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
+    let honest = log_of(&entries(&lookup, &address, "ada"), 4, &[3]);
+    let forked = log_of(&entries(&lookup, &address, "forked"), 4, &[]);
+    let body = with_proof(&lookup, &forked).to_string();
+    let (stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
+    forked.serve(&stub, &core);
     unlock(&core, &account);
     store_state(&core, &account, &honest.states[0]);
     let Outcome::Refused(r) = recipient(&core, &account, &address, None).await else {
-        panic!("a forked checkpoint was accepted")
+        panic!("a forked log was accepted")
     };
-    assert_eq!(r.code, DirectoryCode::TlogCheckpointConflict);
+    assert_eq!(r.code, DirectoryCode::TlogConsistencyInvalid);
     assert_eq!(r.details.previous_tree_size, Some(3));
-    assert_eq!(
-        stored(&core, &account).unwrap().root_hash,
-        STANDARD
-            .decode(honest.states[0]["rootHash"].as_str().unwrap())
-            .unwrap()
-    );
+    assert_eq!(stored(&core, &account).map(|s| s.tree_size), Some(3));
     assert!(!pinned(&core, &account, &address));
 }
 
 #[tokio::test]
-async fn an_older_consistent_checkpoint_verifies_without_moving_back() {
+async fn an_account_head_is_checked_against_the_log() {
     let (lookup, address) = first_sight();
-    let logged = log(
-        &lookup,
-        &address,
-        false,
-        json!([bundle(2)]),
-        json!([{"from": 2, "to": 4}]),
-        json!([4]),
-    );
-    let body = with_proof(&lookup, &logged.bundles[0], Some(&logged.consistency[0])).to_string();
-    let (_stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
-    unlock(&core, &account);
-    store_state(&core, &account, &logged.states[0]);
-    let Outcome::Verified(found) = recipient(&core, &account, &address, None).await else {
-        panic!("an older consistent checkpoint was refused")
+    let account = uuid::Uuid::new_v4().to_string();
+    let mut others = entries(&lookup, &address, "ada");
+    let absent = log_of(&others, 4, &[]);
+    others[1] = (format!("account-state/{account}"), "head".to_owned());
+    let present = log_of(&others, 4, &[]);
+    let proof = present.label_proof().to_owned();
+    let (stub, core, account) =
+        rig_as(|_, _| reply("503 Service Unavailable", "{}"), account).await;
+    let at = Access::of(&core, &account);
+    let none = |label_proof: Option<String>| LoggedHead {
+        label_proof,
+        ..LoggedHead::default()
     };
-    assert!(matches!(
-        found.verification.tlog,
-        TlogOutcome::Verified {
-            tree_size: 2,
-            leaf_index: 1,
-            ..
-        }
-    ));
-    assert_eq!(stored(&core, &account).map(|s| s.tree_size), Some(4));
+    present.serve(&stub, &core);
+    assert_eq!(
+        core.log().check_head(at, none(None)).await,
+        Err(DirectoryCode::TlogProofMissing)
+    );
+    assert_eq!(
+        core.log().check_head(at, none(Some(proof.clone()))).await,
+        Err(DirectoryCode::TlogNotCurrent)
+    );
+
+    let (stub, core, account) =
+        rig_as(|_, _| reply("503 Service Unavailable", "{}"), account).await;
+    absent.serve(&stub, &core);
+    assert_eq!(
+        core.log()
+            .check_head(Access::of(&core, &account), none(Some(proof)))
+            .await,
+        Ok(())
+    );
 }
 
 #[tokio::test]
 async fn the_own_statement_is_checked_against_the_log() {
     let (lookup, address) = first_sight();
-    log(&lookup, &address, false, json!([]), json!([]), json!([]));
+    let logged = log(&lookup, &address);
     let statement: Value = serde_json::from_str(&statement_text(&lookup)).unwrap();
     let body = lookup.to_string();
     let owner = statement["accountId"].as_str().unwrap().to_owned();
-    let (_stub, core, account) = rig_as(move |_, _| reply("200 OK", &body), owner).await;
+    let (stub, core, account) = rig_as(move |_, _| reply("200 OK", &body), owner).await;
+    logged.serve(&stub, &core);
     unlock(&core, &account);
     let out = own(
         &core,
@@ -668,16 +642,10 @@ async fn the_own_statement_is_checked_against_the_log() {
 #[tokio::test]
 async fn a_refusal_fails_closed_and_pins_nothing() {
     let (lookup, address) = first_sight();
-    let logged = log(
-        &lookup,
-        &address,
-        false,
-        json!([bundle(4)]),
-        json!([]),
-        json!([]),
-    );
-    let body = with_proof(&lookup, &logged.bundles[0], None).to_string();
-    let (_stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
+    let logged = log(&lookup, &address);
+    let body = with_proof(&lookup, &logged).to_string();
+    let (stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
+    logged.serve(&stub, &core);
     unlock(&core, &account);
     let Outcome::Refused(r) = recipient(&core, &account, "zoe@thelemail.test", None).await else {
         panic!("a statement for another address was not refused")
@@ -727,16 +695,10 @@ async fn an_unreachable_server_is_unreachable() {
 #[tokio::test]
 async fn a_closed_mirror_is_unreachable_not_verified() {
     let (lookup, address) = first_sight();
-    let logged = log(
-        &lookup,
-        &address,
-        false,
-        json!([bundle(4)]),
-        json!([]),
-        json!([]),
-    );
-    let body = with_proof(&lookup, &logged.bundles[0], None).to_string();
-    let (_stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
+    let logged = log(&lookup, &address);
+    let body = with_proof(&lookup, &logged).to_string();
+    let (stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
+    logged.serve(&stub, &core);
     unlock(&core, &account);
     core.mirror().take_connection(&account);
     assert_eq!(
@@ -748,15 +710,9 @@ async fn a_closed_mirror_is_unreachable_not_verified() {
 #[tokio::test]
 async fn read_delegates_outside_the_log_are_dropped() {
     let (lookup, address) = first_sight();
-    let logged = log(
-        &lookup,
-        &address,
-        false,
-        json!([bundle(4)]),
-        json!([]),
-        json!([]),
-    );
-    let (_stub, core, account) = rig(|_, _| reply("503 Service Unavailable", "{}")).await;
+    let logged = log(&lookup, &address);
+    let (stub, core, account) = rig(|_, _| reply("503 Service Unavailable", "{}")).await;
+    logged.serve(&stub, &core);
     let delegate = |id: &str| super::VerifiedReadDelegate {
         id: id.to_owned(),
         public_key_armored: format!("key {id}"),
@@ -770,13 +726,13 @@ async fn read_delegates_outside_the_log_are_dropped() {
             (
                 delegate("logged"),
                 canonical.clone(),
-                Some(logged.bundles[0].clone()),
+                Some(logged.proof.clone()),
             ),
             (delegate("unlogged"), canonical.clone(), None),
             (
                 delegate("other-bytes"),
                 b"{}".to_vec(),
-                Some(logged.bundles[0].clone()),
+                Some(logged.proof.clone()),
             ),
         ],
     )
@@ -786,35 +742,19 @@ async fn read_delegates_outside_the_log_are_dropped() {
 }
 
 #[tokio::test]
-async fn concurrent_lookups_never_move_the_accepted_tree_back() {
+async fn concurrent_lookups_share_one_synchronization() {
     let (lookup, address) = first_sight();
-    let logged = log(
-        &lookup,
-        &address,
-        false,
-        json!([bundle(3), bundle(4)]),
-        json!([{"from": 2, "to": 3}, {"from": 2, "to": 4}, {"from": 3, "to": 4}]),
-        json!([2]),
-    );
-    let at3 = with_proof(&lookup, &logged.bundles[0], Some(&logged.consistency[0])).to_string();
-    let at4 = with_proof(&lookup, &logged.bundles[1], Some(&logged.consistency[1])).to_string();
-    let bridge = with_proof(&lookup, &logged.bundles[1], Some(&logged.consistency[2])).to_string();
-    let (_stub, core, account) = rig(move |seen, n| {
-        let since = serde_json::from_str::<Value>(&seen.body).unwrap()["tlogSince"].as_u64();
-        match (since, n) {
-            (Some(2), 1) => reply("200 OK", &at3),
-            (Some(2), _) => reply("200 OK", &at4),
-            _ => reply("200 OK", &bridge),
-        }
-    })
-    .await;
+    let logged = log(&lookup, &address);
+    let body = with_proof(&lookup, &logged).to_string();
+    let (stub, core, account) = rig(move |_, _| reply("200 OK", &body)).await;
+    logged.serve(&stub, &core);
     unlock(&core, &account);
-    store_state(&core, &account, &logged.states[0]);
     let (a, b) = tokio::join!(
         recipient(&core, &account, &address, None),
         recipient(&core, &account, &address, None)
     );
     assert!(matches!(a, Outcome::Verified(_)), "{a:?}");
     assert!(matches!(b, Outcome::Verified(_)), "{b:?}");
+    assert_eq!(stub.reads("/checkpoint"), 1);
     assert_eq!(stored(&core, &account).map(|s| s.tree_size), Some(4));
 }

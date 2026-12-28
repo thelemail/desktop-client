@@ -353,7 +353,7 @@ mod tests {
         assert_eq!(unknown.code(), "unknown");
         assert_eq!(unknown.plain(), m::mail_dirfail_plain_unknown());
         let RecipientBlock::Directory(log) = RecipientBlock::refused(
-            &refusal(DirectoryCode::TlogInclusionInvalid, Details::default()),
+            &refusal(DirectoryCode::TlogNotCurrent, Details::default()),
             "ada@thelemail.test",
             "ab",
         ) else {

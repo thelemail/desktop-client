@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use super::*;
 use crate::addresses::model::AddressHealth;
 use crate::api::billing::WorkspaceType;
-use crate::directory::tests::{bundle, first_sight, log, rig, rig_as, unlock, with_proof};
+use crate::directory::tests::{Log, first_sight, log, rig, rig_as, unlock, with_proof};
 use crate::stub::{Seen, error, json as reply, no_content};
 
 const WS: &str = "ws-1";
@@ -194,25 +194,15 @@ async fn members_see_their_own_addresses_and_only_managers_load_the_workspace_li
     }
 }
 
-fn lookup_body() -> (String, String) {
+fn lookup_body() -> (String, String, Log) {
     let (lookup, address) = first_sight();
-    let logged = log(
-        &lookup,
-        &address,
-        false,
-        json!([bundle(4)]),
-        json!([]),
-        json!([]),
-    );
-    (
-        with_proof(&lookup, &logged.bundles[0], None).to_string(),
-        address,
-    )
+    let logged = log(&lookup, &address);
+    (with_proof(&lookup, &logged).to_string(), address, logged)
 }
 
 #[tokio::test]
 async fn a_shared_alias_is_keyed_to_verified_members_only() {
-    let (body, address) = lookup_body();
+    let (body, address, logged) = lookup_body();
     let posted = std::sync::Arc::new(StdMutex::new(None::<Value>));
     let seen_post = posted.clone();
     let (stub, core, account) = rig(move |seen, _| match (seen.method.as_str(), seen.path.as_str()) {
@@ -227,6 +217,7 @@ async fn a_shared_alias_is_keyed_to_verified_members_only() {
         _ => error("500 Internal Server Error", "internal"),
     })
     .await;
+    logged.serve(&stub, &core);
     unlock(&core, &account);
     seed(&core, &account, MemberRole::Owner);
     let Outcome::Verified(found) = directory::recipient(&core, &account, &address, None).await

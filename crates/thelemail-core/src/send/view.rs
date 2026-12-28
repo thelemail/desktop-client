@@ -270,6 +270,20 @@ pub fn send_error_view(err: &SendError, attempts: u32, recipient_email: &str) ->
             plain(m::mail_send_err_server_text(server())),
             InlineAction::Retry,
         ),
+        SendError::NewestKeyUnconfirmed { address } => inline(
+            InlineKind::Server,
+            Tone::Warn,
+            m::mail_send_err_server_title(),
+            plain(m::send_error_newest_key_unconfirmed(address)),
+            InlineAction::Retry,
+        ),
+        SendError::ClockBehind => inline(
+            InlineKind::Server,
+            Tone::Warn,
+            m::mail_send_err_server_title(),
+            plain(m::send_error_clock_behind()),
+            InlineAction::Retry,
+        ),
         SendError::UpdateRequired => inline(
             InlineKind::UpdateRequired,
             Tone::Warn,

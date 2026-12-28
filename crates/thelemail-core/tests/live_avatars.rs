@@ -83,6 +83,7 @@ fn a_real_avatar_is_resolved_scaled_and_cached() {
         api_base: url::Url::parse(&api()).expect("url"),
         submission_base: url::Url::parse("http://localhost:8181").expect("url"),
         web_origin: "http://localhost:5175".to_owned(),
+        log_base: "http://127.0.0.1:9/".parse().unwrap(),
     })
     .expect("core");
     core.start();

@@ -11,6 +11,7 @@ pub struct ApiConfig {
     pub api_base: Url,
     pub submission_base: Url,
     pub web_origin: String,
+    pub log_base: Url,
 }
 
 impl ApiConfig {
@@ -27,6 +28,7 @@ impl ApiConfig {
             api_base,
             submission_base,
             web_origin,
+            log_base: parse("THELEMAIL_DESKTOP_LOG_BASE_URL", default_log_base())?,
         })
     }
 
@@ -71,6 +73,13 @@ const fn default_submission_base() -> &'static str {
     match option_env!("THELEMAIL_SUBMISSION_BASE_URL") {
         Some(v) => v,
         None => "https://submission.thelemail.com",
+    }
+}
+
+const fn default_log_base() -> &'static str {
+    match option_env!("THELEMAIL_LOG_BASE_URL") {
+        Some(v) => v,
+        None => "https://tlog.thelemail.com",
     }
 }
 

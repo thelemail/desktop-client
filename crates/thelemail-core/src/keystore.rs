@@ -981,7 +981,8 @@ pub(crate) async fn confirm_own_key(core: &Arc<Core>, account_id: &str) -> Resul
             tracing::warn!("own key: unverified: {code:?}");
             Err(OwnKeyBlock::Unverified)
         }
-        directory::Outcome::Verified(_) => {
+        directory::Outcome::Verified(OwnStatement::Pending { .. }) => Ok(()),
+        directory::Outcome::Verified(OwnStatement::Verified { .. }) => {
             remember_own_key(account_id, &confirmed);
             Ok(())
         }
@@ -998,6 +999,7 @@ pub(crate) async fn confirm_own_key(core: &Arc<Core>, account_id: &str) -> Resul
                     directory::Unreachable::Locked => "locked",
                     directory::Unreachable::Store => "store",
                     directory::Unreachable::Verifier => "verifier",
+                    directory::Unreachable::Log(code) => code.as_str(),
                 }
             );
             Err(OwnKeyBlock::Unreachable)

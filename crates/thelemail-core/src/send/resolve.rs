@@ -5,6 +5,7 @@ use super::error::SendError;
 use super::keys::{KeyMaterial, armored_fingerprint, signer_hex, unreachable};
 use crate::Core;
 use crate::directory::codes::DirectoryCode;
+use crate::directory::tlog::{Access, SEND_LOG_AGE};
 use crate::directory::{self, Outcome, VerifiedReadDelegate};
 use crate::recipient::canonical;
 use crate::trust::RecipientBlock;
@@ -27,6 +28,10 @@ pub async fn resolve_recipient(
 ) -> Result<ResolvedRecipient, SendError> {
     let normalised = canonical(email);
     let accept = accepted.get(&normalised).map(String::as_str);
+    let _ = core
+        .log()
+        .sync(Access::of(core, account_id), SEND_LOG_AGE)
+        .await;
     match directory::recipient(core, account_id, &normalised, accept).await {
         Outcome::Verified(found) => {
             let armored = found

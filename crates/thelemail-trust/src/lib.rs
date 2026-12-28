@@ -64,14 +64,6 @@ pub fn call<T: DeserializeOwned>(
     }
 }
 
-pub fn call_bare<T: DeserializeOwned>(
-    family: Family,
-    request: &impl Serialize,
-) -> Result<T, TrustError> {
-    let response = exchange(family, request)?;
-    serde_json::from_slice(&response).map_err(|_| TrustError::Response)
-}
-
 fn exchange(family: Family, request: &impl Serialize) -> Result<Zeroizing<Vec<u8>>, TrustError> {
     let encoded = Zeroizing::new(serde_json::to_vec(request).map_err(|_| TrustError::Request)?);
     let request = match CString::new(encoded.to_vec()) {
@@ -99,7 +91,7 @@ fn raw(family: Family, request: &CStr) -> Result<Zeroizing<Vec<u8>>, TrustError>
         Family::Trust => sys::ThelemailTrust,
         Family::Proof => sys::ThelemailProof,
         Family::Search => sys::ThelemailSearch,
-        Family::Tlog => sys::ThelemailVerifyTlogProof,
+        Family::Tlog => sys::ThelemailTlogIndex,
         #[cfg(feature = "testkit")]
         Family::Testkit => sys::ThelemailTestkit,
     };
@@ -133,11 +125,5 @@ mod tests {
         let err = call::<Empty>(Family::Session, &serde_json::json!({"op": "nope"}))
             .expect_err("unknown op");
         assert!(err.message().contains("unknown operation"), "{err}");
-    }
-
-    #[test]
-    fn tlog_answers_without_an_envelope() {
-        let out: serde_json::Value = call_bare(Family::Tlog, &serde_json::json!({})).expect("tlog");
-        assert!(out["code"].is_string(), "{out}");
     }
 }

@@ -1,18 +1,38 @@
 use std::collections::HashMap;
-use std::future::Future;
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};
+use std::time::{Duration, Instant};
 
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
 use serde::Deserialize;
 use serde_json::Value;
+use thelemail_api::Net;
 use thelemail_store::tlog::{LogState, put_state, state};
-use thelemail_trust::tlog::{self as ffi, Consistency, Request, Response, State};
+use thelemail_trust::tlog::{self as ffi, Op, Request, Response, State, Tile};
 
 use super::Unreachable;
 use super::codes::{Details, DirectoryCode, Refusal, TlogCheck, TlogOutcome};
-use super::roots::tlog_policy;
+use super::roots::{directory_root, tlog_policy};
 use crate::Core;
-use crate::api::ApiError;
-use crate::api::directory::ConsistencyProof;
+use crate::api::directory::log_records;
+use crate::api::keys::head_publications;
+use crate::api::{Api, Auth};
+use crate::mirror::Mirror;
+
+pub const SYNC_EVERY: Duration = Duration::from_secs(300);
+pub const SEND_LOG_AGE: Duration = Duration::from_secs(30);
+const TILES_AT_ONCE: usize = 8;
+const LOG_MISBEHAVED: [&str; 3] = [
+    "tlog_checkpoint_conflict",
+    "tlog_consistency_invalid",
+    "tlog_tree_rolled_back",
+];
+const NEEDS_SYNC: [&str; 3] = [
+    ffi::INDEX_UNAVAILABLE,
+    "tlog_checkpoint_stale",
+    "tlog_checkpoint_behind",
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
@@ -70,54 +90,386 @@ impl Policy {
     }
 }
 
-#[cfg(test)]
-pub(crate) static TEST_POLICY: OnceLock<Policy> = OnceLock::new();
+pub fn policy() -> Option<Policy> {
+    Policy::parse(tlog_policy())
+}
 
-pub fn policy() -> Option<&'static Policy> {
-    #[cfg(test)]
-    if let Some(policy) = TEST_POLICY.get() {
-        return Some(policy);
+#[derive(Clone, Copy)]
+pub struct Access<'a> {
+    pub net: &'a Net,
+    pub auth: &'a Auth,
+    pub mirror: &'a Mirror,
+    pub account_id: &'a str,
+}
+
+impl<'a> Access<'a> {
+    pub fn of(core: &'a Core, account_id: &'a str) -> Self {
+        Self {
+            net: core.net(),
+            auth: core.auth(),
+            mirror: core.mirror(),
+            account_id,
+        }
     }
-    static POLICY: OnceLock<Option<Policy>> = OnceLock::new();
-    POLICY.get_or_init(|| Policy::parse(tlog_policy())).as_ref()
+
+    pub fn api(&self) -> Api<'a> {
+        Api::new(self.net, self.auth)
+    }
+
+    fn accepted(&self, origin: &str) -> Result<Option<LogState>, Trouble> {
+        self.mirror
+            .with_conn(self.account_id, |conn| {
+                state(conn, origin).map_err(|e| e.to_string())
+            })
+            .map(|s| s.filter(|s| s.root_hash.len() == 32 && s.tree_size >= 1))
+            .map_err(|_| Trouble::Store)
+    }
+
+    fn accept(&self, next: &LogState) -> Result<(), Trouble> {
+        self.mirror
+            .with_conn(self.account_id, |conn| {
+                put_state(conn, next).map_err(|e| e.to_string())
+            })
+            .map_err(|_| Trouble::Store)
+    }
 }
 
-pub struct Input<'a> {
-    pub label: &'a str,
-    pub statement: &'a [u8],
-    pub proof: Option<&'a str>,
+#[derive(Debug, Clone)]
+pub enum Trouble {
+    Log(Box<Response>),
+    Store,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Attempt {
-    Done {
-        check: Box<TlogCheck>,
-        save: Option<LogState>,
-    },
-    Refetch {
-        since: u64,
-    },
+impl Trouble {
+    fn unavailable(detail: impl std::fmt::Display) -> Self {
+        Self::Log(Box::new(Response::unavailable(detail)))
+    }
+
+    fn code(&self) -> &str {
+        match self {
+            Self::Log(r) => &r.code,
+            Self::Store => "",
+        }
+    }
 }
 
-fn usable(stored: Option<&LogState>) -> Option<&LogState> {
-    stored.filter(|s| s.root_hash.len() == 32 && s.tree_size >= 1)
+pub struct Logged {
+    pub label: String,
+    pub statement: String,
+    pub proof: Option<String>,
 }
 
-fn b64(bytes: &[u8]) -> String {
-    use base64::Engine;
-    base64::engine::general_purpose::STANDARD.encode(bytes)
+#[derive(Debug, Clone, Default)]
+pub struct LoggedHead {
+    pub head: Option<String>,
+    pub record: Option<String>,
+    pub signature: Option<String>,
+    pub proof: Option<String>,
+    pub label_proof: Option<String>,
 }
 
-fn unb64(text: &str) -> Option<Vec<u8>> {
-    use base64::Engine;
-    base64::engine::general_purpose::STANDARD.decode(text).ok()
+type Synced = Arc<tokio::sync::Mutex<Option<(Instant, Result<(), Trouble>)>>>;
+
+pub struct Log {
+    policy: OnceLock<Policy>,
+    path: PathBuf,
+    opened: tokio::sync::OnceCell<()>,
+    writing: tokio::sync::Mutex<()>,
+    synced: Mutex<HashMap<String, Synced>>,
 }
 
-fn as_ffi(c: &ConsistencyProof) -> Consistency {
-    Consistency {
-        from_size: c.from_size,
-        to_size: c.to_size,
-        hashes: c.hashes.clone(),
+fn now_unix() -> i64 {
+    super::now_millis() / 1_000
+}
+
+async fn call(request: Request) -> Result<Response, Trouble> {
+    tokio::task::spawn_blocking(move || ffi::run(&request))
+        .await
+        .map_err(Trouble::unavailable)?
+        .map_err(Trouble::unavailable)
+}
+
+async fn done(request: Request) -> Result<Response, Trouble> {
+    let out = call(request).await?;
+    if out.ok() {
+        Ok(out)
+    } else {
+        Err(Trouble::Log(Box::new(out)))
+    }
+}
+
+async fn tile(net: &Net, tile: &Tile) -> Result<String, Trouble> {
+    let mut served = net
+        .fetch_log(&tile.path)
+        .await
+        .map_err(Trouble::unavailable)?;
+    if let (None, Some(full)) = (&served, &tile.full_path) {
+        served = net.fetch_log(full).await.map_err(Trouble::unavailable)?;
+    }
+    served
+        .map(|bytes| STANDARD.encode(bytes))
+        .ok_or_else(|| Trouble::unavailable("log tile is missing"))
+}
+
+impl Log {
+    pub fn new(policy: Option<Policy>, path: PathBuf) -> Self {
+        let log = Self {
+            policy: OnceLock::new(),
+            path,
+            opened: tokio::sync::OnceCell::new(),
+            writing: tokio::sync::Mutex::new(()),
+            synced: Mutex::default(),
+        };
+        if let Some(policy) = policy {
+            let _ = log.policy.set(policy);
+        }
+        log
+    }
+
+    pub fn policy(&self) -> Option<&Policy> {
+        self.policy.get()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn follow(&self, policy: Policy) {
+        let _ = self.policy.set(policy);
+    }
+
+    fn request(&self, op: Op, policy: &Policy) -> Request {
+        Request {
+            op,
+            path: self.path.to_string_lossy().into_owned(),
+            now_unix: now_unix(),
+            policy: Some(policy.log.clone()),
+            ..Request::default()
+        }
+    }
+
+    async fn open(&self, policy: &Policy) -> Result<(), Trouble> {
+        self.opened
+            .get_or_try_init(|| async {
+                if let Some(dir) = self.path.parent() {
+                    std::fs::create_dir_all(dir).map_err(Trouble::unavailable)?;
+                }
+                done(self.request(Op::Open, policy)).await.map(|_| ())
+            })
+            .await
+            .copied()
+    }
+
+    pub async fn sync(&self, at: Access<'_>, max_age: Duration) -> Result<(), Trouble> {
+        let Some(policy) = self.policy() else {
+            return Ok(());
+        };
+        let asked = Instant::now();
+        let slot = self
+            .synced
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .entry(at.account_id.to_owned())
+            .or_default()
+            .clone();
+        let mut last = slot.lock().await;
+        match last.as_ref() {
+            Some((when, result)) if *when >= asked => return result.clone(),
+            Some((when, Ok(()))) if when.elapsed() < max_age => return Ok(()),
+            _ => {}
+        }
+        let _writing = self.writing.lock().await;
+        let mut result = self.update(policy, at).await;
+        if result
+            .as_ref()
+            .is_err_and(|t| t.code() == ffi::INDEX_UNAVAILABLE)
+        {
+            result = self.update(policy, at).await;
+        }
+        *last = Some((Instant::now(), result.clone()));
+        result
+    }
+
+    async fn update(&self, policy: &Policy, at: Access<'_>) -> Result<(), Trouble> {
+        self.open(policy).await?;
+        let accepted = at.accepted(&policy.origin)?;
+        let signed = at
+            .net
+            .fetch_log("checkpoint")
+            .await
+            .map_err(Trouble::unavailable)?
+            .and_then(|raw| String::from_utf8(raw).ok())
+            .ok_or_else(|| Trouble::unavailable("log checkpoint is missing"))?;
+        let plan = done(Request {
+            checkpoint: Some(signed),
+            previous: accepted.map(|s| State {
+                tree_size: s.tree_size,
+                root_hash: STANDARD.encode(&s.root_hash),
+            }),
+            ..self.request(Op::Plan, policy)
+        })
+        .await?;
+        let mut applied = None;
+        if plan.tiles.is_empty() {
+            applied = Some(done(self.request(Op::Apply, policy)).await?);
+        }
+        for batch in plan.tiles.chunks(TILES_AT_ONCE) {
+            let bundles =
+                futures_util::future::try_join_all(batch.iter().map(|t| tile(at.net, t))).await?;
+            applied = Some(
+                done(Request {
+                    bundles,
+                    ..self.request(Op::Apply, policy)
+                })
+                .await?,
+            );
+        }
+        let next = applied
+            .and_then(|a| a.state)
+            .and_then(|s| {
+                Some(LogState {
+                    origin: policy.origin.clone(),
+                    tree_size: s.tree_size,
+                    root_hash: STANDARD.decode(&s.root_hash).ok()?,
+                    updated_at: super::now_millis(),
+                })
+            })
+            .ok_or_else(|| Trouble::unavailable("the log index returned no state"))?;
+        at.accept(&next)
+    }
+
+    async fn fresh(
+        &self,
+        policy: &Policy,
+        at: Access<'_>,
+        request: &Request,
+    ) -> Result<Response, Trouble> {
+        let synced = self.sync(at, SYNC_EVERY).await;
+        match &synced {
+            Err(Trouble::Store) => return Err(Trouble::Store),
+            Err(t) if LOG_MISBEHAVED.contains(&t.code()) => return Err(t.clone()),
+            _ => {}
+        }
+        self.open(policy).await?;
+        let out = call(request.clone()).await?;
+        if out.code == DirectoryCode::TlogProofMissing.as_str() {
+            synced?;
+        }
+        if !NEEDS_SYNC.contains(&out.code.as_str()) {
+            return Ok(out);
+        }
+        self.sync(at, Duration::ZERO).await?;
+        call(Request {
+            now_unix: now_unix(),
+            ..request.clone()
+        })
+        .await
+    }
+
+    async fn run<F>(
+        &self,
+        policy: &Policy,
+        at: Access<'_>,
+        mut request: Request,
+        records: F,
+    ) -> Result<Response, Unreachable>
+    where
+        F: Future<Output = Result<Vec<Value>, crate::api::ApiError>>,
+    {
+        request.signing_key = directory_root().map(|r| r.armored.clone());
+        let steps = async {
+            let out = self.fresh(policy, at, &request).await?;
+            if !out.records_needed {
+                return Ok(out);
+            }
+            request.records = records.await.map_err(Trouble::unavailable)?;
+            let out = self.fresh(policy, at, &request).await?;
+            if out.records_needed {
+                return Err(Trouble::unavailable("log records were not loaded"));
+            }
+            Ok(out)
+        };
+        match steps.await {
+            Ok(out) => Ok(out),
+            Err(Trouble::Log(out)) => Ok(*out),
+            Err(Trouble::Store) => Err(Unreachable::Store),
+        }
+    }
+
+    pub async fn check(&self, at: Access<'_>, input: Logged) -> Result<TlogCheck, Unreachable> {
+        let Some(policy) = self.policy() else {
+            return Ok(TlogCheck::not_configured());
+        };
+        let label = input.label.clone();
+        let request = Request {
+            label: Some(input.label),
+            statement: Some(input.statement),
+            tlog_proof: input.proof,
+            ..self.request(Op::Check, policy)
+        };
+        let records = log_records(at.api(), at.account_id, &label);
+        let out = self.run(policy, at, request, records).await?;
+        if out.ok()
+            && let Some(outcome) = verified(policy, &out)
+        {
+            return Ok(TlogCheck {
+                outcome,
+                enforced: None,
+            });
+        }
+        let code = DirectoryCode::from_log(&out.code);
+        let accepted = at
+            .accepted(&policy.origin)
+            .ok()
+            .flatten()
+            .map(|s| s.tree_size);
+        Ok(failed(
+            policy,
+            code,
+            details(code, &out, policy, &label, accepted),
+        ))
+    }
+
+    pub async fn check_head(&self, at: Access<'_>, input: LoggedHead) -> Result<(), DirectoryCode> {
+        let Some(policy) = self.policy() else {
+            return Ok(());
+        };
+        let request = Request {
+            account_id: Some(at.account_id.to_owned()),
+            head: input.head,
+            statement: input.record,
+            signature: input.signature,
+            tlog_proof: input.proof,
+            vrf_proof: input.label_proof,
+            ..self.request(Op::Head, policy)
+        };
+        let records = head_publications(at.api(), at.account_id);
+        let out = self
+            .run(policy, at, request, records)
+            .await
+            .map_err(|_| DirectoryCode::TlogIndexUnavailable)?;
+        if out.ok() {
+            return Ok(());
+        }
+        let code = DirectoryCode::from_log(&out.code);
+        tracing::warn!(code = code.as_str(), detail = ?out.detail, "account head was not confirmed by the log");
+        match policy.mode {
+            Mode::Enforce => Err(code),
+            Mode::Monitor => Ok(()),
+        }
+    }
+}
+
+pub async fn keep_synced(core: Arc<Core>, account_id: String) {
+    loop {
+        if let Err(t) = core
+            .log()
+            .sync(
+                Access::of(&core, &account_id),
+                SYNC_EVERY - Duration::from_secs(1),
+            )
+            .await
+        {
+            tracing::warn!("key log: sync for {account_id} failed: {t:?}");
+        }
+        tokio::time::sleep(SYNC_EVERY).await;
     }
 }
 
@@ -126,7 +478,7 @@ fn details(
     out: &Response,
     policy: &Policy,
     label: &str,
-    stored: Option<&LogState>,
+    accepted: Option<u64>,
 ) -> Details {
     let origin = Some(policy.origin.clone());
     let witnesses = |d: Details| Details {
@@ -155,7 +507,7 @@ fn details(
             ..base
         },
         DirectoryCode::TlogWitnessPolicyUnmet => witnesses(base),
-        DirectoryCode::TlogCheckpointStale => Details {
+        DirectoryCode::TlogCheckpointStale | DirectoryCode::TlogClockBehind => Details {
             cosignature_timestamp: out.cosignature_timestamp,
             ..witnesses(base)
         },
@@ -163,7 +515,10 @@ fn details(
             requested_address: Some(label.to_owned()),
             ..base
         },
-        DirectoryCode::TlogInclusionInvalid => Details {
+        DirectoryCode::TlogNotCurrent
+        | DirectoryCode::TlogRecordsIncomplete
+        | DirectoryCode::TlogEquivocation
+        | DirectoryCode::TlogRecordUnknown => Details {
             tree_size: out.tree_size,
             leaf_index: out.leaf_index,
             ..base
@@ -173,7 +528,7 @@ fn details(
         | DirectoryCode::TlogConsistencyInvalid
         | DirectoryCode::TlogTreeRolledBack => Details {
             tree_size: out.tree_size,
-            previous_tree_size: stored.map(|s| s.tree_size),
+            previous_tree_size: accepted,
             ..base
         },
         _ => base,
@@ -190,17 +545,6 @@ fn failed(policy: &Policy, code: DirectoryCode, details: Details) -> TlogCheck {
     }
 }
 
-fn malformed(policy: &Policy) -> TlogCheck {
-    failed(
-        policy,
-        DirectoryCode::TlogProofMalformed,
-        Details {
-            log_origin: Some(policy.origin.clone()),
-            ..Details::default()
-        },
-    )
-}
-
 fn verified(policy: &Policy, out: &Response) -> Option<TlogOutcome> {
     Some(TlogOutcome::Verified {
         origin: policy.origin.clone(),
@@ -210,164 +554,6 @@ fn verified(policy: &Policy, out: &Response) -> Option<TlogOutcome> {
         witness_threshold: out.witness_threshold,
         cosignature_timestamp: out.cosignature_timestamp.filter(|t| *t > 0),
     })
-}
-
-pub fn attempt(
-    policy: &Policy,
-    input: &Input<'_>,
-    stored: Option<&LogState>,
-    consistency: Option<&ConsistencyProof>,
-    may_refetch: bool,
-    now_millis: i64,
-    clock: Option<i64>,
-) -> Attempt {
-    let done = |check| Attempt::Done {
-        check: Box::new(check),
-        save: None,
-    };
-    let stored = usable(stored);
-    let Ok(statement) = std::str::from_utf8(input.statement) else {
-        return done(malformed(policy));
-    };
-    let previous = stored.map(|s| State {
-        tree_size: s.tree_size,
-        root_hash: b64(&s.root_hash),
-    });
-    let consistency = consistency.map(as_ffi);
-    let request = Request {
-        address: input.label,
-        statement,
-        tlog_proof: input.proof.unwrap_or_default(),
-        previous: previous.as_ref(),
-        consistency: consistency.as_ref(),
-        policy: Some(&policy.log),
-        now_unix: clock,
-    };
-    let Ok(out) = ffi::verify(&request) else {
-        return done(malformed(policy));
-    };
-    if out.ok() || out.code == ffi::CHECKPOINT_BEHIND {
-        let Some(outcome) = verified(policy, &out) else {
-            return done(malformed(policy));
-        };
-        let save = if out.ok() && out.state_advance {
-            let Some(root) = out.root_hash.as_deref().and_then(unb64) else {
-                return done(malformed(policy));
-            };
-            Some(LogState {
-                origin: policy.origin.clone(),
-                tree_size: out.tree_size.unwrap_or_default(),
-                root_hash: root,
-                updated_at: now_millis,
-            })
-        } else {
-            None
-        };
-        return Attempt::Done {
-            check: Box::new(TlogCheck {
-                outcome,
-                enforced: None,
-            }),
-            save,
-        };
-    }
-    let code = DirectoryCode::parse(&out.code)
-        .filter(|c| c.as_str().starts_with("tlog_") && *c != DirectoryCode::TlogPending)
-        .unwrap_or(DirectoryCode::TlogProofMalformed);
-    if let Some(s) =
-        stored.filter(|_| may_refetch && code == DirectoryCode::TlogConsistencyUnavailable)
-    {
-        return Attempt::Refetch { since: s.tree_size };
-    }
-    let details = details(code, &out, policy, input.label, stored);
-    done(failed(policy, code, details))
-}
-
-fn lock(account_id: &str) -> Arc<tokio::sync::Mutex<()>> {
-    static LOCKS: OnceLock<Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>> = OnceLock::new();
-    let mut locks = LOCKS
-        .get_or_init(Default::default)
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
-    locks.entry(account_id.to_owned()).or_default().clone()
-}
-
-pub struct Owned {
-    pub label: String,
-    pub statement: Vec<u8>,
-    pub proof: Option<String>,
-    pub consistency: Option<ConsistencyProof>,
-}
-
-async fn blocking<T: Send + 'static>(
-    f: impl FnOnce() -> T + Send + 'static,
-) -> Result<T, Unreachable> {
-    tokio::task::spawn_blocking(f)
-        .await
-        .map_err(|_| Unreachable::Verifier)
-}
-
-pub async fn check<F, Fut>(
-    core: &Arc<Core>,
-    account_id: &str,
-    input: Owned,
-    refetch: F,
-) -> Result<TlogCheck, Unreachable>
-where
-    F: FnOnce(u64) -> Fut,
-    Fut: Future<Output = Result<Option<ConsistencyProof>, ApiError>>,
-{
-    let Some(policy) = policy() else {
-        return Ok(TlogCheck::not_configured());
-    };
-    let guard = lock(account_id);
-    let _held = guard.lock().await;
-    let (c, id, origin) = (core.clone(), account_id.to_owned(), policy.origin.clone());
-    let stored = blocking(move || {
-        c.mirror()
-            .with_conn(&id, |conn| state(conn, &origin).map_err(|e| e.to_string()))
-    })
-    .await?
-    .map_err(|_| Unreachable::Store)?;
-    let input = Arc::new(input);
-    let run = |consistency: Option<ConsistencyProof>, may_refetch: bool| {
-        let (input, stored) = (input.clone(), stored.clone());
-        blocking(move || {
-            let borrowed = Input {
-                label: &input.label,
-                statement: &input.statement,
-                proof: input.proof.as_deref(),
-            };
-            attempt(
-                policy,
-                &borrowed,
-                stored.as_ref(),
-                consistency.as_ref().or(input.consistency.as_ref()),
-                may_refetch,
-                super::now_millis(),
-                None,
-            )
-        })
-    };
-    let mut step = run(None, true).await?;
-    if let Attempt::Refetch { since } = step {
-        let fresh = refetch(since).await.map_err(Unreachable::Api)?;
-        step = run(fresh, false).await?;
-    }
-    let Attempt::Done { check, save } = step else {
-        return Err(Unreachable::Verifier);
-    };
-    if let Some(next) = save {
-        let (c, id) = (core.clone(), account_id.to_owned());
-        blocking(move || {
-            c.mirror().with_conn(&id, |conn| {
-                put_state(conn, &next).map_err(|e| e.to_string())
-            })
-        })
-        .await?
-        .map_err(|_| Unreachable::Store)?;
-    }
-    Ok(*check)
 }
 
 #[cfg(test)]
@@ -415,44 +601,5 @@ mod tests {
         );
         v["maxCosignatureAgeSeconds"] = 0.into();
         assert_eq!(Policy::parse(&v.to_string()), None);
-    }
-
-    #[test]
-    fn an_unreadable_stored_root_counts_as_no_state() {
-        let bad = LogState {
-            origin: "thelemail.com/keys".into(),
-            tree_size: 4,
-            root_hash: vec![1; 31],
-            updated_at: 0,
-        };
-        assert_eq!(usable(Some(&bad)), None);
-        let empty = LogState {
-            tree_size: 0,
-            root_hash: vec![1; 32],
-            ..bad.clone()
-        };
-        assert_eq!(usable(Some(&empty)), None);
-        let good = LogState {
-            root_hash: vec![1; 32],
-            ..bad
-        };
-        assert_eq!(usable(Some(&good)), Some(&good));
-    }
-
-    #[test]
-    fn a_statement_that_is_not_utf8_fails_closed() {
-        let policy = Policy::parse(TLOG_POLICY).expect("policy");
-        let input = Input {
-            label: "nora@thelemail.test",
-            statement: &[0xff, 0xfe],
-            proof: Some("c2sp.org/tlog-proof@v1\n"),
-        };
-        let Attempt::Done { check, save } = attempt(&policy, &input, None, None, true, 0, None)
-        else {
-            panic!("refetch");
-        };
-        assert_eq!(save, None);
-        assert_eq!(check.failed_code(), Some(DirectoryCode::TlogProofMalformed));
-        assert!(check.enforced.is_some());
     }
 }

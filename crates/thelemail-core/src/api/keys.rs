@@ -67,3 +67,40 @@ pub async fn update(
     api.empty(account_id, Call::put("/v1/me/keys").json(&body))
         .await
 }
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Publication {
+    state_revision: i64,
+    log_index: i64,
+    record: String,
+    signature: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Publications {
+    publications: Vec<Publication>,
+    #[serde(default)]
+    has_more: bool,
+}
+
+pub async fn head_publications(
+    api: Api<'_>,
+    account_id: &str,
+) -> Result<Vec<serde_json::Value>, ApiError> {
+    let mut all = Vec::new();
+    let mut after = 0;
+    loop {
+        let path = format!("/v1/me/crypto-state/publications?limit=100&afterRevision={after}");
+        let page: Publications = api.json(account_id, Call::get(path)).await?;
+        let last = page.publications.last().map(|p| p.state_revision);
+        all.extend(page.publications.into_iter().map(|p| {
+            serde_json::json!({"index": p.log_index, "record": p.record, "signature": p.signature})
+        }));
+        match last {
+            Some(revision) if page.has_more && revision > after => after = revision,
+            _ => return Ok(all),
+        }
+    }
+}
