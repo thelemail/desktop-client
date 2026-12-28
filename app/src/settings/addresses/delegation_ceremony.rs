@@ -43,6 +43,7 @@ impl EventEmitter<CeremonyEvent> for DelegationCeremony {}
 pub(super) fn error_text(err: &DelegateError, fallback: &'static str) -> SharedString {
     match err {
         DelegateError::Locked => m::settings_forwarding_err_unlock().into(),
+        DelegateError::Paused => m::desktop_policy_keys_paused().into(),
         DelegateError::Sign => m::settings_forwarding_err_sign().into(),
         DelegateError::Unconfirmed(OwnKeyBlock::Unverified) => m::account_key_unverified().into(),
         DelegateError::Unconfirmed(OwnKeyBlock::Unreachable) => m::account_key_unchecked().into(),

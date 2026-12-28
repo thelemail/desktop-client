@@ -118,6 +118,8 @@ pub enum RegisterError {
     ProofFailed,
     #[error("keys failed")]
     KeysFailed,
+    #[error("key changes are paused")]
+    Paused,
     #[error("network")]
     Network,
     #[error("refused: {0}")]
@@ -388,6 +390,9 @@ pub async fn create(
 ) -> Result<Created, RegisterError> {
     stage(Stage::Keys);
     check(&cancel)?;
+    crate::policy::allow_key_change(core)
+        .await
+        .map_err(|_| RegisterError::Paused)?;
     let start = core
         .keystore()
         .opaque_start_registration(OpaqueStartRegistrationArgs {

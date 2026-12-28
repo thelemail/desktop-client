@@ -173,7 +173,7 @@ type Synced = Arc<tokio::sync::Mutex<Option<(Instant, Result<(), Trouble>)>>>;
 pub struct Log {
     policy: OnceLock<Policy>,
     path: PathBuf,
-    opened: tokio::sync::OnceCell<()>,
+    opened: tokio::sync::Mutex<bool>,
     writing: tokio::sync::Mutex<()>,
     synced: Mutex<HashMap<String, Synced>>,
 }
@@ -216,7 +216,7 @@ impl Log {
         let log = Self {
             policy: OnceLock::new(),
             path,
-            opened: tokio::sync::OnceCell::new(),
+            opened: tokio::sync::Mutex::new(false),
             writing: tokio::sync::Mutex::new(()),
             synced: Mutex::default(),
         };
@@ -246,15 +246,21 @@ impl Log {
     }
 
     async fn open(&self, policy: &Policy) -> Result<(), Trouble> {
-        self.opened
-            .get_or_try_init(|| async {
-                if let Some(dir) = self.path.parent() {
-                    std::fs::create_dir_all(dir).map_err(Trouble::unavailable)?;
-                }
-                done(self.request(Op::Open, policy)).await.map(|_| ())
-            })
-            .await
-            .copied()
+        let mut opened = self.opened.lock().await;
+        if *opened {
+            return Ok(());
+        }
+        if let Some(dir) = self.path.parent() {
+            std::fs::create_dir_all(dir).map_err(Trouble::unavailable)?;
+        }
+        done(self.request(Op::Open, policy)).await?;
+        *opened = true;
+        Ok(())
+    }
+
+    pub async fn reopen(&self) {
+        let _writing = self.writing.lock().await;
+        *self.opened.lock().await = false;
     }
 
     pub async fn sync(&self, at: Access<'_>, max_age: Duration) -> Result<(), Trouble> {

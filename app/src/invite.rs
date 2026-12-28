@@ -494,6 +494,7 @@ impl InvitePage {
                 self.set_fields_disabled(false, cx);
                 self.error = Some(match err {
                     RegisterError::InviteUnavailable => m::auth_invite_unavailable_body().into(),
+                    RegisterError::Paused => m::desktop_policy_keys_paused().into(),
                     RegisterError::KeysFailed => m::auth_register_keys_failed().into(),
                     RegisterError::Busy => m::auth_register_busy_error().into(),
                     RegisterError::Refused(message) if !message.is_empty() => message.into(),

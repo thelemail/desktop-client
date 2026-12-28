@@ -480,6 +480,13 @@ async fn reset_refusals_map_to_the_web_messages() {
 }
 
 #[tokio::test]
+async fn a_paused_policy_still_lets_recovery_be_set_up() {
+    let f = fixture(|_, _| None).await;
+    f.owner.policy().hold(crate::policy::Standing::NeedsReset);
+    f.enrolled().await;
+}
+
+#[tokio::test]
 async fn committing_lifts_the_gate_before_any_refetch() {
     let f = fixture(|_, _| None).await;
     f.owner.accounts().add(&f.account, EMAIL);

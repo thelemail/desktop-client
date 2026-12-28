@@ -36,6 +36,7 @@ pub mod ocr_text;
 pub(crate) mod opaque_server;
 pub mod password;
 pub mod paths;
+pub mod policy;
 pub mod postquantum;
 pub mod presence;
 pub mod productkeys;
@@ -168,6 +169,7 @@ pub enum CoreEvent {
         account_id: String,
     },
     ClientUpdateRequired,
+    PolicyChanged,
 }
 
 pub struct Core {
@@ -195,6 +197,7 @@ pub struct Core {
     search: search::Search,
     imports: import::Imports,
     uploads: Semaphore,
+    policy: policy::Policy,
     log: Log,
     events: broadcast::Sender<CoreEvent>,
 }
@@ -231,6 +234,7 @@ impl Core {
             search: search::Search::default(),
             imports: import::Imports::default(),
             uploads: Semaphore::new(thelemail_api::MAX_OPEN_UPLOADS),
+            policy: open_policy(),
             log: open_log(),
             events,
         }
@@ -266,6 +270,10 @@ impl Core {
 
     pub fn keystore(&self) -> &Keystore {
         &self.keystore
+    }
+
+    pub fn policy(&self) -> &policy::Policy {
+        &self.policy
     }
 
     pub fn log(&self) -> &Log {
@@ -356,6 +364,7 @@ impl Core {
 
     pub fn start(self: &Arc<Self>) {
         avatars::start(self);
+        tokio::spawn(policy::keep_refreshed(self.clone()));
         if let Some(mut lifecycle) = self.auth.take_lifecycle() {
             let core = self.clone();
             tokio::spawn(async move {
@@ -459,6 +468,21 @@ impl Core {
 #[cfg(not(test))]
 fn accounts_path() -> std::path::PathBuf {
     paths::data_root().join("accounts.json")
+}
+
+#[cfg(not(test))]
+fn open_policy() -> policy::Policy {
+    policy::Policy::new(
+        paths::data_root().join("policy.json"),
+        directory::roots::policy_anchor(),
+        Box::new(policy::Keychain),
+        0,
+    )
+}
+
+#[cfg(test)]
+fn open_policy() -> policy::Policy {
+    policy::Policy::off()
 }
 
 #[cfg(not(test))]

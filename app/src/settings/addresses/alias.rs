@@ -93,6 +93,7 @@ fn error_text(err: &AliasError, shared: bool) -> String {
     match err {
         AliasError::Verification(code) => m::settings_ceremony_alias_err_verify_key(code),
         AliasError::Locked => m::settings_ceremony_alias_err_unlock().to_owned(),
+        AliasError::Paused => m::desktop_policy_keys_paused().to_owned(),
         AliasError::Key => m::settings_ceremony_alias_err_create_key().to_owned(),
         AliasError::Taken => m::settings_ceremony_alias_err_taken().to_owned(),
         AliasError::NoPeople if shared => m::settings_ceremony_alias_err_pick_one().to_owned(),

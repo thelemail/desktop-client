@@ -407,6 +407,14 @@ async fn an_invite_registers_through_the_invite_and_signs_in() {
 }
 
 #[tokio::test]
+async fn a_paused_policy_stops_registration_before_any_request() {
+    let f = fixture(|_, _| None).await;
+    f.core.policy().hold(crate::policy::Standing::NeedsReset);
+    assert_eq!(invited(&f).await, Err(RegisterError::Paused));
+    assert_eq!(f.stub.hits("/v1/workspace-invites/register-and-accept"), 0);
+}
+
+#[tokio::test]
 async fn an_invite_that_can_no_longer_be_used_is_reported_as_such() {
     let f = fixture(|seen, _| {
         (seen.path == "/v1/workspace-invites/register-and-accept")

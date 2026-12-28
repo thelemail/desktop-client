@@ -391,6 +391,8 @@ pub enum AliasError {
     Verification(String),
     #[error("vault locked")]
     Locked,
+    #[error("key changes are paused")]
+    Paused,
     #[error("key not created")]
     Key,
     #[error(transparent)]
@@ -458,6 +460,9 @@ async fn alias_key(
     recipients: Vec<CreateAliasKeyRecipient>,
     progress: &(dyn Fn(AliasStep) + Send + Sync),
 ) -> Result<Keyed, AliasError> {
+    crate::policy::allow_key_change(core)
+        .await
+        .map_err(|_| AliasError::Paused)?;
     progress(AliasStep::CreatingKey);
     let args = CreateAliasKeyArgs {
         account_id: account_id.to_owned(),

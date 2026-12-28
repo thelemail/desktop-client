@@ -101,6 +101,7 @@ error_codes! {
     SearchArtifactMismatch => "search_artifact_mismatch",
     ClientNotAllowed => "client_not_allowed",
     CryptoGenerationStale => "crypto_generation_stale",
+    CryptoProfileStopped => "crypto_profile_stopped",
     ClientUpdateRequired => "client_update_required",
 }
 

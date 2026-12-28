@@ -1,7 +1,7 @@
 use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
-pub const KEY_COUNT: usize = 3134;
+pub const KEY_COUNT: usize = 3141;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -5092,6 +5092,94 @@ pub fn desktop_open_link_title() -> &'static str {
         Locale::De => "Link aus einer E-Mail öffnen",
         Locale::Fr => "Ouvrir un lien reçu par e-mail",
         Locale::Pt => "Abrir uma ligação de um e-mail",
+    }
+}
+pub fn desktop_policy_keys_paused() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Key changes are paused until Thelemail can check its security settings. Check your connection and try again."
+        }
+        Locale::De => {
+            "Schlüsseländerungen sind pausiert, bis Thelemail seine Sicherheitseinstellungen prüfen kann. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+        }
+        Locale::Fr => {
+            "Les changements de clés sont en pause tant que Thelemail ne peut pas vérifier ses paramètres de sécurité. Vérifiez votre connexion et réessayez."
+        }
+        Locale::Pt => {
+            "As alterações de chaves estão em pausa até o Thelemail conseguir verificar as definições de segurança. Verifique a sua ligação e tente novamente."
+        }
+    }
+}
+pub fn desktop_policy_profile_stopped() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This version of Thelemail can no longer send this kind of message. Update Thelemail and try again."
+        }
+        Locale::De => {
+            "Diese Version von Thelemail kann diese Art von Nachricht nicht mehr senden. Aktualisieren Sie Thelemail und versuchen Sie es erneut."
+        }
+        Locale::Fr => {
+            "Cette version de Thelemail ne peut plus envoyer ce type de message. Mettez Thelemail à jour et réessayez."
+        }
+        Locale::Pt => {
+            "Esta versão do Thelemail já não consegue enviar este tipo de mensagem. Atualize o Thelemail e tente novamente."
+        }
+    }
+}
+pub fn desktop_policy_reset_action() -> &'static str {
+    match locale() {
+        Locale::En => "Continue",
+        Locale::De => "Fortfahren",
+        Locale::Fr => "Continuer",
+        Locale::Pt => "Continuar",
+    }
+}
+pub fn desktop_policy_reset_text() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This version of Thelemail trusts a new security root. Continue only if you updated Thelemail from an official source."
+        }
+        Locale::De => {
+            "Diese Version von Thelemail vertraut einem neuen Sicherheitsanker. Fahren Sie nur fort, wenn Sie Thelemail aus einer offiziellen Quelle aktualisiert haben."
+        }
+        Locale::Fr => {
+            "Cette version de Thelemail fait confiance à une nouvelle racine de sécurité. Continuez uniquement si vous avez mis Thelemail à jour depuis une source officielle."
+        }
+        Locale::Pt => {
+            "Esta versão do Thelemail confia numa nova raiz de segurança. Continue apenas se atualizou o Thelemail a partir de uma fonte oficial."
+        }
+    }
+}
+pub fn desktop_policy_reset_title() -> &'static str {
+    match locale() {
+        Locale::En => "Confirm the new security root",
+        Locale::De => "Neuen Sicherheitsanker bestätigen",
+        Locale::Fr => "Confirmez la nouvelle racine de sécurité",
+        Locale::Pt => "Confirme a nova raiz de segurança",
+    }
+}
+pub fn desktop_policy_sends_paused_text() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Thelemail could not check its security settings. Check your connection and try again. You can still read your mail."
+        }
+        Locale::De => {
+            "Thelemail konnte seine Sicherheitseinstellungen nicht prüfen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Sie können Ihre E-Mails weiterhin lesen."
+        }
+        Locale::Fr => {
+            "Thelemail n’a pas pu vérifier ses paramètres de sécurité. Vérifiez votre connexion et réessayez. Vous pouvez toujours lire vos messages."
+        }
+        Locale::Pt => {
+            "O Thelemail não conseguiu verificar as definições de segurança. Verifique a sua ligação e tente novamente. Pode continuar a ler o seu correio."
+        }
+    }
+}
+pub fn desktop_policy_sends_paused_title() -> &'static str {
+    match locale() {
+        Locale::En => "Sending is paused",
+        Locale::De => "Senden ist pausiert",
+        Locale::Fr => "L’envoi est en pause",
+        Locale::Pt => "O envio está em pausa",
     }
 }
 pub fn desktop_print_date() -> &'static str {

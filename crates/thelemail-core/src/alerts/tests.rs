@@ -199,6 +199,7 @@ fn alerts_keep_the_web_order() {
         d
     }];
     let keys: Vec<String> = system_alerts(Inputs {
+        policy: None,
         update_required: true,
         subscription: Some(&s),
         domains: &domains,

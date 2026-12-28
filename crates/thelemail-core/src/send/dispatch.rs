@@ -305,6 +305,9 @@ pub async fn dispatch_send(
     input: &ComposeInput,
     opts: &DispatchOptions,
 ) -> Result<Sent, SendError> {
+    crate::policy::allow_send(core)
+        .await
+        .map_err(|_| SendError::PolicyPaused)?;
     let sent = match dispatch_once(core, account, input, opts).await {
         Err(SendError::AliasKeyStale) if input.from_alias_id.is_some() => {
             load_alias_keys(core, &account.account_id).await?;

@@ -170,6 +170,7 @@ fn system(account_id: &str, slot: u8, cx: &App) -> Vec<Banner> {
         .unwrap_or_default();
     let found = alerts::system_alerts(Inputs {
         update_required: core.auth().update_required(),
+        policy: Some(core.policy().standing()),
         subscription: subscription.as_ref(),
         domains: &domains,
     });
@@ -204,6 +205,14 @@ fn go(id: &'static str, label: &'static str, open: impl Fn(&mut App) + 'static) 
         .on_click(move |_, _, cx| open(cx))
 }
 
+fn policy_work<F>(work: impl FnOnce(std::sync::Arc<thelemail_core::Core>) -> F, cx: &App)
+where
+    F: Future<Output = ()> + Send + 'static,
+{
+    let services = cx.global::<Services>();
+    services.runtime().spawn(work(services.core().clone()));
+}
+
 fn settings(slot: u8, section: SettingsSection, cx: &mut App) {
     navigator(cx).update(cx, |nav, cx| {
         nav.push(
@@ -232,6 +241,34 @@ fn render(alert: &SystemAlert, slot: u8, manage: bool, deadline: &str) -> Alert 
                 .label(m::mail_update_check())
                 .trailing(IconName::Sync)
                 .on_click(|_, _, cx| crate::updater::check_now(cx)),
+        ),
+        SystemAlert::PolicyReset => Alert::new(
+            "mail-alert-policy-reset",
+            AlertTone::Danger,
+            IconName::Sync,
+            m::desktop_policy_reset_title(),
+        )
+        .detail(m::desktop_policy_reset_text())
+        .action(
+            Button::new("mail-alert-policy-reset-go")
+                .variant(Variant::Neutral)
+                .size(Size::Sm)
+                .label(m::desktop_policy_reset_action())
+                .on_click(|_, _, cx| policy_work(thelemail_core::policy::accept_reset, cx)),
+        ),
+        SystemAlert::SendsPaused => Alert::new(
+            "mail-alert-policy-paused",
+            AlertTone::Warning,
+            IconName::Sync,
+            m::desktop_policy_sends_paused_title(),
+        )
+        .detail(m::desktop_policy_sends_paused_text())
+        .action(
+            Button::new("mail-alert-policy-paused-retry")
+                .variant(Variant::Neutral)
+                .size(Size::Sm)
+                .label(m::common_retry())
+                .on_click(|_, _, cx| policy_work(thelemail_core::policy::retry, cx)),
         ),
         SystemAlert::PaymentOverdue => Alert::new(
             "mail-alert-payment",

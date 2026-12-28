@@ -368,6 +368,7 @@ pub fn canonical_authorization(a: &Authorization<'_>) -> Vec<u8> {
 pub enum DelegateError {
     Locked,
     Unconfirmed(OwnKeyBlock),
+    Paused,
     Key,
     Sign,
     Api(ApiError),
@@ -392,6 +393,9 @@ pub async fn create_signing(
     label: &str,
     valid_for_days: u32,
 ) -> Result<CreatedSigning, DelegateError> {
+    crate::policy::allow_key_change(core)
+        .await
+        .map_err(|_| DelegateError::Paused)?;
     let generated = crate::keystore::create_signing_delegation_key(
         core,
         CreateSigningDelegationKeyArgs {
@@ -450,6 +454,9 @@ async fn prepare(
     destination: &str,
     mode: ForwardingMode,
 ) -> Result<Prepared, DelegateError> {
+    crate::policy::allow_key_change(core)
+        .await
+        .map_err(|_| DelegateError::Paused)?;
     crate::keystore::confirm_own_key(core, account_id)
         .await
         .map_err(DelegateError::Unconfirmed)?;

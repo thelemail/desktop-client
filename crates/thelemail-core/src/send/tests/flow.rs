@@ -37,6 +37,30 @@ pub(crate) fn confirm(core: &crate::Core, account: &str) {
 }
 
 #[tokio::test]
+async fn a_paused_policy_stops_the_send_before_any_request() {
+    let (stub, core, account) =
+        rig(|_, _| error("500 Internal Server Error", "internal_error")).await;
+    unlock(&core, &account);
+    core.policy().hold(crate::policy::Standing::NeedsReset);
+    let sending = SendingAccount {
+        account_id: account.clone(),
+        email: "ada@thelemail.test".into(),
+        full_name: None,
+    };
+    let input = ComposeInput {
+        to: vec![Party::new("", "nora@thelemail.test")],
+        subject: "x".into(),
+        ..ComposeInput::default()
+    };
+    assert_eq!(
+        dispatch_send(&core, &sending, &input, &DispatchOptions::default()).await,
+        Err(SendError::PolicyPaused)
+    );
+    assert_eq!(stub.hits("/v1/accounts/lookup"), 0);
+    assert_eq!(stub.hits("/v1/messages"), 0);
+}
+
+#[tokio::test]
 async fn an_unconfirmed_own_key_stops_the_send_before_anything_is_sealed() {
     let (lookup, _) = first_sight();
     let body = lookup.to_string();

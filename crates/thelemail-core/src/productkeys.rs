@@ -37,6 +37,8 @@ pub enum Blocked {
     Refused,
     #[error("account head not checked")]
     Held,
+    #[error("key changes are paused")]
+    Paused,
 }
 
 #[derive(Deserialize)]
@@ -262,6 +264,13 @@ async fn check(at: Access<'_>, ks: &Keystore, log: &Log) -> Result<Outcome, Refu
 }
 
 pub async fn require(core: &Arc<Core>, account_id: &str) -> Result<(), Blocked> {
+    crate::policy::allow_key_change(core)
+        .await
+        .map_err(|_| Blocked::Paused)?;
+    require_confirmed(core, account_id).await
+}
+
+pub async fn require_confirmed(core: &Arc<Core>, account_id: &str) -> Result<(), Blocked> {
     if matches!(
         core.keystore().get_public_key(account_id),
         GetPublicKeyResponse::Err { code: "locked", .. }

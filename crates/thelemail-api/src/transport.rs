@@ -160,6 +160,26 @@ impl Net {
         }
     }
 
+    pub async fn fetch_policy(
+        &self,
+        path: &str,
+        limit: u64,
+    ) -> Result<Option<Vec<u8>>, TransportError> {
+        let base = self.config.api_base.as_str().trim_end_matches('/');
+        let resp = self
+            .blob
+            .get(format!("{base}/v1/crypto/policy/files/{path}"))
+            .timeout(LOG_TIMEOUT)
+            .send()
+            .await
+            .map_err(|_| TransportError::Network)?;
+        match resp.status().as_u16() {
+            200 => read_capped(resp, limit).await.map(Some),
+            404 => Ok(None),
+            _ => Err(TransportError::Network),
+        }
+    }
+
     async fn send(
         &self,
         req: ApiRequest,

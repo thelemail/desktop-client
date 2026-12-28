@@ -447,7 +447,7 @@ impl std::fmt::Debug for Setup {
 }
 
 pub async fn setup_start(core: &Arc<Core>, account_id: &str) -> Result<Setup, SetupError> {
-    productkeys::require(core, account_id).await?;
+    productkeys::require_confirmed(core, account_id).await?;
     let started = core
         .keystore()
         .opaque_recovery_setup_start(OpaqueRecoverySetupStartArgs {

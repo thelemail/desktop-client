@@ -10,6 +10,7 @@ pub fn blocked_message(blocked: Blocked) -> &'static str {
     match blocked {
         Blocked::Refused => m::desktop_account_head_refused(),
         Blocked::Held => m::desktop_account_head_held(),
+        Blocked::Paused => m::desktop_policy_keys_paused(),
     }
 }
 
