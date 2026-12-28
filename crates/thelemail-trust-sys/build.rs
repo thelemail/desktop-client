@@ -12,8 +12,8 @@ const EXPORTS: [&str; 9] = [
     "ThelemailProof",
     "ThelemailSearch",
     "ThelemailSession",
+    "ThelemailTlogIndex",
     "ThelemailTrust",
-    "ThelemailVerifyTlogProof",
 ];
 
 fn main() {

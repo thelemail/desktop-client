@@ -15,7 +15,7 @@ unsafe extern "C" {
     pub fn ThelemailTrust(request: *const c_char) -> *mut c_char;
     pub fn ThelemailProof(request: *const c_char) -> *mut c_char;
     pub fn ThelemailSearch(request: *const c_char) -> *mut c_char;
-    pub fn ThelemailVerifyTlogProof(request: *const c_char) -> *mut c_char;
+    pub fn ThelemailTlogIndex(request: *const c_char) -> *mut c_char;
     pub fn ThelemailFreeCString(response: *mut c_char);
     #[cfg(feature = "testkit")]
     pub fn ThelemailTestkit(request: *const c_char) -> *mut c_char;
