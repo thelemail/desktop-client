@@ -12,6 +12,7 @@ use super::error::{EncryptStage, SendError};
 use crate::Core;
 use crate::api::aliases::{self, AliasKeyGrant};
 use crate::api::send::{AttachmentDescriptor, SendEnvelope};
+use crate::directory::codes::DirectoryCode;
 use crate::directory::{self, Unreachable};
 use crate::keystore::{OwnKeyBlock, confirm_own_key};
 use crate::trust::RecipientBlock;
@@ -39,6 +40,10 @@ pub(crate) fn unreachable(u: Unreachable, requested: &str) -> SendError {
     match u {
         Unreachable::Api(err) => SendError::from_api(&err),
         Unreachable::Locked => SendError::Locked { alias: false },
+        Unreachable::Log(DirectoryCode::TlogClockBehind) => SendError::ClockBehind,
+        Unreachable::Log(_) => SendError::NewestKeyUnconfirmed {
+            address: requested.to_owned(),
+        },
         Unreachable::Store | Unreachable::Verifier => SendError::DirectoryVerificationFailed {
             address: requested.to_owned(),
             inner: None,

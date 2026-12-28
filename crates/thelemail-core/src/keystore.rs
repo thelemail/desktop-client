@@ -998,6 +998,7 @@ pub(crate) async fn confirm_own_key(core: &Arc<Core>, account_id: &str) -> Resul
                     directory::Unreachable::Locked => "locked",
                     directory::Unreachable::Store => "store",
                     directory::Unreachable::Verifier => "verifier",
+                    directory::Unreachable::Log(code) => code.as_str(),
                 }
             );
             Err(OwnKeyBlock::Unreachable)

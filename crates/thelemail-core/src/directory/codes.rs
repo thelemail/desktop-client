@@ -43,12 +43,18 @@ codes!(DirectoryCode {
     TlogWitnessPolicyUnmet => "tlog_witness_policy_unmet",
     TlogPolicyInvalid => "tlog_policy_invalid",
     TlogCheckpointStale => "tlog_checkpoint_stale",
-    TlogInclusionInvalid => "tlog_inclusion_invalid",
+    TlogCheckpointBehind => "tlog_checkpoint_behind",
     TlogVrfInvalid => "tlog_vrf_invalid",
     TlogTreeRolledBack => "tlog_tree_rolled_back",
     TlogCheckpointConflict => "tlog_checkpoint_conflict",
     TlogConsistencyUnavailable => "tlog_consistency_unavailable",
     TlogConsistencyInvalid => "tlog_consistency_invalid",
+    TlogNotCurrent => "tlog_not_current",
+    TlogRecordsIncomplete => "tlog_records_incomplete",
+    TlogEquivocation => "tlog_equivocation",
+    TlogRecordUnknown => "tlog_record_unknown",
+    TlogIndexUnavailable => "tlog_index_unavailable",
+    TlogClockBehind => "tlog_clock_behind",
     ScopeMismatch => "scope_mismatch",
     ScopeProfile => "scope_profile",
     PqKeyUnbound => "pq_key_unbound",
@@ -79,9 +85,28 @@ codes!(DelegationCode {
     NotYetValid => "not_yet_valid",
     PermissionMismatch => "permission_mismatch",
     NotEncryptionOnly => "not_encryption_only",
+    NotCurrent => "not_current",
 });
 
 impl DirectoryCode {
+    pub fn from_log(code: &str) -> Self {
+        Self::parse(code)
+            .filter(|c| c.as_str().starts_with("tlog_") && *c != Self::TlogPending)
+            .unwrap_or(Self::TlogProofMalformed)
+    }
+
+    pub fn log_unreachable(self) -> bool {
+        matches!(
+            self,
+            Self::TlogIndexUnavailable
+                | Self::TlogCheckpointStale
+                | Self::TlogCheckpointBehind
+                | Self::TlogWitnessPolicyUnmet
+                | Self::TlogConsistencyUnavailable
+                | Self::TlogClockBehind
+        )
+    }
+
     pub fn from_trust(code: &str) -> Option<Self> {
         Some(match code {
             "statementMalformed" => Self::StatementMalformed,

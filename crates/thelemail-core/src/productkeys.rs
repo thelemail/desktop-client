@@ -10,6 +10,8 @@ use thelemail_keystore::{
 use thelemail_store::head_mark;
 
 use crate::api::{Api, Call};
+use crate::directory::codes::DirectoryCode;
+use crate::directory::tlog::{Access, Log, LoggedHead};
 use crate::keystore::clear_account;
 use crate::mirror::Mirror;
 use crate::{Core, CoreEvent};
@@ -105,27 +107,75 @@ fn keep(mirror: &Mirror, account_id: &str, read: &ProductKeysRead) -> Result<(),
     })
 }
 
-pub async fn verify(
-    api: Api<'_>,
-    ks: &Keystore,
-    mirror: &Mirror,
-    account_id: &str,
-) -> Result<Outcome, Refused> {
-    match check(api, ks, mirror, account_id).await {
+pub async fn verify(at: Access<'_>, ks: &Keystore, log: &Log) -> Result<Outcome, Refused> {
+    match check(at, ks, log).await {
         Err(Refused { reason, .. }) => {
-            tracing::info!("productkeys: {account_id} refused, reading again: {reason}");
-            check(api, ks, mirror, account_id).await
+            tracing::info!(
+                "productkeys: {} refused, reading again: {reason}",
+                at.account_id
+            );
+            check(at, ks, log).await
         }
         outcome => outcome,
     }
 }
 
-async fn check(
-    api: Api<'_>,
-    ks: &Keystore,
-    mirror: &Mirror,
-    account_id: &str,
-) -> Result<Outcome, Refused> {
+fn text(value: Option<&Value>) -> Option<String> {
+    value.and_then(Value::as_str).map(str::to_owned)
+}
+
+async fn check_logged(
+    at: Access<'_>,
+    log: &Log,
+    product_keys: &Value,
+) -> Result<Option<Outcome>, Refused> {
+    if log.policy().is_none() {
+        return Ok(None);
+    }
+    let state = match get(
+        at.api(),
+        at.account_id,
+        "v1/me/crypto-state?limit=1&keyScope=external",
+    )
+    .await
+    {
+        Fetched::Body(v) => v,
+        Fetched::Refused(status) => {
+            return Ok(Some(Outcome::Unreachable(format!(
+                "crypto state returned {status}"
+            ))));
+        }
+        Fetched::Unreachable(err) => return Ok(Some(Outcome::Unreachable(err))),
+    };
+    let signed = product_keys
+        .pointer("/head/version")
+        .and_then(Value::as_i64)
+        == Some(2);
+    let input = LoggedHead {
+        head: text(product_keys.pointer("/head/head")).filter(|_| signed),
+        record: text(state.pointer("/publicationEvidence/record")),
+        signature: text(state.pointer("/publicationEvidence/signature")),
+        proof: text(state.pointer("/publicationEvidence/inclusionProof")),
+        label_proof: text(state.get("logLabelProof")),
+    };
+    let Err(code) = log.check_head(at, input).await else {
+        return Ok(None);
+    };
+    let replacing = state.get("pendingHead").is_some_and(Value::is_object);
+    if code.log_unreachable()
+        || code == DirectoryCode::TlogProofMissing
+        || (code == DirectoryCode::TlogNotCurrent && replacing)
+    {
+        return Ok(Some(Outcome::Unreachable(code.as_str().to_owned())));
+    }
+    Err(Refused {
+        reason: code.as_str().to_owned(),
+        enforce: true,
+    })
+}
+
+async fn check(at: Access<'_>, ks: &Keystore, log: &Log) -> Result<Outcome, Refused> {
+    let (api, mirror, account_id) = (at.api(), at.mirror, at.account_id);
     let mark = match accepted(mirror, account_id) {
         Ok(mark) => mark,
         Err(err) => return Ok(Outcome::Unreachable(format!("head mark not read: {err}"))),
@@ -139,6 +189,9 @@ async fn check(
         }
         Fetched::Unreachable(err) => return Ok(Outcome::Unreachable(err)),
     };
+    if let Some(held) = check_logged(at, log, &product_keys).await? {
+        return Ok(held);
+    }
     if product_keys
         .pointer("/head/version")
         .and_then(Value::as_i64)
@@ -225,7 +278,7 @@ pub async fn require(core: &Arc<Core>, account_id: &str) -> Result<(), Blocked> 
         tracing::warn!("productkeys: {account_id} has no store for the head: {opened:?}");
         return Err(Blocked::Held);
     }
-    match verify(core.api(), core.keystore(), core.mirror(), account_id).await {
+    match verify(Access::of(core, account_id), core.keystore(), core.log()).await {
         Ok(Outcome::Unreachable(err)) => {
             tracing::warn!("productkeys: key change for {account_id} held: {err}");
             Err(Blocked::Held)
@@ -242,7 +295,7 @@ pub async fn require(core: &Arc<Core>, account_id: &str) -> Result<(), Blocked> 
 }
 
 pub async fn verify_or_clear(core: &Core, account_id: &str) -> bool {
-    match verify(core.api(), core.keystore(), core.mirror(), account_id).await {
+    match verify(Access::of(core, account_id), core.keystore(), core.log()).await {
         Ok(Outcome::Unreachable(err)) => {
             tracing::warn!("productkeys: could not check {account_id}: {err}");
             true
@@ -320,6 +373,7 @@ mod tests {
             api_base: Url::parse(api).expect("url"),
             submission_base: Url::parse("http://127.0.0.1:9").expect("url"),
             web_origin: "http://localhost:5175".to_owned(),
+            log_base: "http://127.0.0.1:9/".parse().unwrap(),
         })
         .expect("net")
     }
@@ -438,10 +492,14 @@ mod tests {
         tokio::runtime::Runtime::new()
             .expect("runtime")
             .block_on(verify(
-                Api::new(&net, &auth),
+                Access {
+                    net: &net,
+                    auth: &auth,
+                    mirror: &f.mirror,
+                    account_id: &f.account_id,
+                },
                 &f.ks,
-                &f.mirror,
-                &f.account_id,
+                &Log::new(None, "unused".into()),
             ))
     }
 

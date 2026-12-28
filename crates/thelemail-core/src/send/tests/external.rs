@@ -6,7 +6,7 @@ use thelemail_mime::Party;
 use thelemail_trust::Family;
 
 use super::flow::{confirm, decode, header};
-use crate::directory::tests::{bundle, first_sight, log, rig, unlock, with_proof};
+use crate::directory::tests::{Log, first_sight, log, rig, unlock, with_proof};
 use crate::send::dispatch::{DispatchOptions, dispatch_send};
 use crate::send::external::{KeyedRecipient, encryption_groups, recipient_party};
 use crate::send::internal::{ComposeInput, SendingAccount};
@@ -480,25 +480,15 @@ async fn an_attachment_still_uploading_stops_an_external_send() {
     assert_eq!(stub.hits("/v1/messages"), 0);
 }
 
-fn internal_rig_lookup() -> (String, String) {
+fn internal_rig_lookup() -> (String, String, Log) {
     let (lookup, address) = first_sight();
-    let logged = log(
-        &lookup,
-        &address,
-        false,
-        json!([bundle(4)]),
-        json!([]),
-        json!([]),
-    );
-    (
-        with_proof(&lookup, &logged.bundles[0], None).to_string(),
-        address,
-    )
+    let logged = log(&lookup, &address);
+    (with_proof(&lookup, &logged).to_string(), address, logged)
 }
 
 #[tokio::test]
 async fn a_mixed_send_delivers_inside_first_and_links_the_outside_copy_to_it() {
-    let (lookup_body, nora) = internal_rig_lookup();
+    let (lookup_body, nora, logged) = internal_rig_lookup();
     let internal = nora.clone();
     let v6 = key("v6.asc");
     let (stub, core, account) = rig(move |seen, _| match seen.path.as_str() {
@@ -518,6 +508,7 @@ async fn a_mixed_send_delivers_inside_first_and_links_the_outside_copy_to_it() {
         _ => error("404 Not Found", "not_found"),
     })
     .await;
+    logged.serve(&stub, &core);
     unlock(&core, &account);
     confirm(&core, &account);
 
@@ -591,7 +582,7 @@ async fn a_mixed_send_delivers_inside_first_and_links_the_outside_copy_to_it() {
 
 #[tokio::test]
 async fn retrying_a_mixed_send_after_the_outside_leg_failed_delivers_inside_once() {
-    let (lookup_body, nora) = internal_rig_lookup();
+    let (lookup_body, nora, logged) = internal_rig_lookup();
     let internal = nora.clone();
     let v6 = key("v6.asc");
     let outside_failed = Arc::new(Mutex::new(false));
@@ -616,6 +607,7 @@ async fn retrying_a_mixed_send_after_the_outside_leg_failed_delivers_inside_once
         _ => error("404 Not Found", "not_found"),
     })
     .await;
+    logged.serve(&stub, &core);
     unlock(&core, &account);
     confirm(&core, &account);
 
@@ -667,7 +659,7 @@ async fn retrying_a_mixed_send_after_the_outside_leg_failed_delivers_inside_once
 
 #[tokio::test]
 async fn a_mixed_send_is_not_scheduled_and_a_downgrade_stops_it_before_the_inside_leg() {
-    let (lookup_body, nora) = internal_rig_lookup();
+    let (lookup_body, nora, logged) = internal_rig_lookup();
     let internal = nora.clone();
     let (stub, core, account) = rig(move |seen, _| match seen.path.as_str() {
         "/v1/accounts/lookup" if seen.body.contains(&internal) => reply("200 OK", &lookup_body),
@@ -677,6 +669,7 @@ async fn a_mixed_send_is_not_scheduled_and_a_downgrade_stops_it_before_the_insid
         _ => accepted("m-1"),
     })
     .await;
+    logged.serve(&stub, &core);
     unlock(&core, &account);
     confirm(&core, &account);
     let mut input = ComposeInput {

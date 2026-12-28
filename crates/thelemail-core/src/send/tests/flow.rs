@@ -9,7 +9,7 @@ use thelemail_mime::Party;
 use thelemail_trust::Family;
 
 use crate::CoreEvent;
-use crate::directory::tests::{bundle, first_sight, log, rig, unlock, with_proof};
+use crate::directory::tests::{first_sight, log, rig, unlock, with_proof};
 use crate::send::dispatch::{DispatchOptions, dispatch_send};
 use crate::send::internal::{ComposeInput, SendingAccount};
 use crate::send::keys::armored_fingerprint;
@@ -102,15 +102,8 @@ async fn an_announced_post_quantum_key_the_device_cannot_load_stops_the_send() {
 #[tokio::test]
 async fn an_internal_send_seals_every_copy_and_posts_one_request() {
     let (lookup, address) = first_sight();
-    let logged = log(
-        &lookup,
-        &address,
-        false,
-        json!([bundle(4)]),
-        json!([]),
-        json!([]),
-    );
-    let lookup_body = with_proof(&lookup, &logged.bundles[0], None).to_string();
+    let logged = log(&lookup, &address);
+    let lookup_body = with_proof(&lookup, &logged).to_string();
     let recipient_key = lookup["publicKeyArmored"].as_str().unwrap().to_owned();
     let (stub, core, account) = rig(move |seen, _| match seen.path.as_str() {
         "/v1/accounts/lookup" => reply("200 OK", &lookup_body),
@@ -122,6 +115,7 @@ async fn an_internal_send_seals_every_copy_and_posts_one_request() {
         _ => error("404 Not Found", "not_found"),
     })
     .await;
+    logged.serve(&stub, &core);
     unlock(&core, &account);
     confirm(&core, &account);
     let mut events = core.subscribe();
@@ -262,15 +256,8 @@ async fn an_internal_send_seals_every_copy_and_posts_one_request() {
 #[tokio::test]
 async fn a_stale_generation_reloads_keys_and_seals_the_send_again() {
     let (lookup, address) = first_sight();
-    let logged = log(
-        &lookup,
-        &address,
-        false,
-        json!([bundle(4)]),
-        json!([]),
-        json!([]),
-    );
-    let lookup_body = with_proof(&lookup, &logged.bundles[0], None).to_string();
+    let logged = log(&lookup, &address);
+    let lookup_body = with_proof(&lookup, &logged).to_string();
     let keys_body = std::sync::Arc::new(std::sync::Mutex::new(String::new()));
     let served = keys_body.clone();
     let (stub, core, account) = rig(move |seen, hits| match seen.path.as_str() {
@@ -285,6 +272,7 @@ async fn a_stale_generation_reloads_keys_and_seals_the_send_again() {
         _ => error("404 Not Found", "not_found"),
     })
     .await;
+    logged.serve(&stub, &core);
     let key = unlock(&core, &account);
     confirm(&core, &account);
     *keys_body.lock().unwrap() = json!({

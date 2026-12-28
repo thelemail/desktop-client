@@ -38,6 +38,10 @@ pub enum SendError {
         inner: Option<DirectoryCode>,
         block: Box<RecipientBlock>,
     },
+    #[error("newest key for {address} could not be confirmed")]
+    NewestKeyUnconfirmed { address: String },
+    #[error("device clock is behind")]
+    ClockBehind,
     #[error("recipient key changed")]
     Tofu(Box<RecipientBlock>),
     #[error("external key changed")]
@@ -91,6 +95,8 @@ impl SendError {
             Self::RecipientUnknown { .. } => "recipient_unknown",
             Self::RecipientKeyInvalid => "recipient_key_invalid",
             Self::DirectoryVerificationFailed { .. } => "directory_verification_failed",
+            Self::NewestKeyUnconfirmed { .. } => "newest_key_unconfirmed",
+            Self::ClockBehind => "clock_behind",
             Self::Tofu(_) => "tofu",
             Self::ExternalKeyChange(_) => "external_key_change",
             Self::EncryptionDowngrade { .. } => "encryption_downgrade",

@@ -338,7 +338,10 @@ fn tlog_attack(dir: Option<&DirectoryTrust>) -> bool {
             TlogTreeRolledBack
                 | TlogCheckpointConflict
                 | TlogConsistencyInvalid
-                | TlogInclusionInvalid
+                | TlogNotCurrent
+                | TlogRecordsIncomplete
+                | TlogEquivocation
+                | TlogRecordUnknown
                 | TlogVrfInvalid
                 | TlogCheckpointUnverified
         )
@@ -354,7 +357,10 @@ fn blocking_directory(code: DirectoryCode) -> bool {
             | TlogTreeRolledBack
             | TlogCheckpointConflict
             | TlogConsistencyInvalid
-            | TlogInclusionInvalid
+            | TlogNotCurrent
+            | TlogRecordsIncomplete
+            | TlogEquivocation
+            | TlogRecordUnknown
             | TlogCheckpointUnverified
             | TlogVrfInvalid
             | PqKeyUnbound
@@ -382,13 +388,18 @@ fn failure_headline(code: DirectoryCode) -> String {
         TlogCheckpointUnverified => m::trust_failure_tlog_checkpoint_unverified(),
         TlogWitnessPolicyUnmet => m::trust_failure_tlog_witness_policy_unmet(),
         TlogPolicyInvalid => m::trust_failure_tlog_policy_invalid(),
-        TlogCheckpointStale => m::trust_failure_tlog_checkpoint_stale(),
-        TlogInclusionInvalid => m::trust_failure_tlog_inclusion_invalid(),
+        TlogCheckpointStale | TlogCheckpointBehind => m::trust_failure_tlog_checkpoint_stale(),
         TlogVrfInvalid => m::trust_failure_tlog_vrf_invalid(),
         TlogTreeRolledBack => m::trust_failure_tlog_tree_rolled_back(),
         TlogCheckpointConflict => m::trust_failure_tlog_checkpoint_conflict(),
         TlogConsistencyInvalid => m::trust_failure_tlog_consistency_invalid(),
         TlogConsistencyUnavailable => m::trust_failure_tlog_consistency_unavailable(),
+        TlogNotCurrent => m::trust_failure_tlog_not_current(),
+        TlogRecordsIncomplete => m::trust_failure_tlog_records_incomplete(),
+        TlogEquivocation => m::trust_failure_tlog_equivocation(),
+        TlogRecordUnknown => m::trust_failure_tlog_record_unknown(),
+        TlogIndexUnavailable => m::trust_failure_tlog_index_unavailable(),
+        TlogClockBehind => m::trust_failure_tlog_clock_behind(),
         SignatureInvalid | FingerprintChanged | PqKeyRemoved | PqKeyChanged
         | MailIdentityInvalid => m::trust_failure_signature_invalid(),
         ScopeMismatch | ScopeProfile | PqKeyUnbound | KeyMaterialMismatch => {

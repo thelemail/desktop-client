@@ -65,7 +65,6 @@ fn served_emails(rt: &tokio::runtime::Runtime, asker: &Signed, email: &str) -> V
             asker.core.api(),
             &asker.id,
             email,
-            None,
             Previous::default(),
         ))
         .expect("lookup");

@@ -9,7 +9,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::*;
 use crate::api::ApiError;
-use crate::directory::tests::{bundle, first_sight, log, rig, unlock, with_proof};
+use crate::directory::tests::{Log, first_sight, log, rig, unlock, with_proof};
 use crate::send::keys::{armored_fingerprint, sha256_b64};
 use crate::send::tests::flow::confirm;
 use crate::stub::{Seen, Stub, error, json as reply};
@@ -18,21 +18,15 @@ const RECIPIENT_ACCOUNT: &str = "4b1f2c3d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
 const SLOTS: &str = "/v1/attachments/upload-urls";
 const LOOKUP: &str = "/v1/accounts/lookup";
 
-fn recipient() -> (String, String, String) {
+fn recipient() -> (String, String, String, Log) {
     let (lookup, address) = first_sight();
-    let logged = log(
-        &lookup,
-        &address,
-        false,
-        json!([bundle(4)]),
-        json!([]),
-        json!([]),
-    );
+    let logged = log(&lookup, &address);
     let key = lookup["publicKeyArmored"].as_str().unwrap().to_owned();
     (
-        with_proof(&lookup, &logged.bundles[0], None).to_string(),
+        with_proof(&lookup, &logged).to_string(),
         address,
         key,
+        logged,
     )
 }
 
@@ -65,7 +59,7 @@ fn looked_up(seen: &Seen) -> String {
 async fn ready_rig(
     blob: impl Fn(usize) -> String + Send + Sync + 'static,
 ) -> (Stub, Arc<Core>, String, String, String) {
-    let (lookup, address, key) = recipient();
+    let (lookup, address, key, logged) = recipient();
     let known = address.clone();
     let (stub, core, account) = rig(move |seen, hits| match seen.path.as_str() {
         LOOKUP if looked_up(seen) == known => reply("200 OK", &lookup),
@@ -75,6 +69,7 @@ async fn ready_rig(
         _ => error("404 Not Found", "not_found"),
     })
     .await;
+    logged.serve(&stub, &core);
     unlock(&core, &account);
     confirm(&core, &account);
     (stub, core, account, address, key)
@@ -254,7 +249,7 @@ async fn a_dropped_upload_is_retried_once_with_fresh_slots_then_fails() {
 
 #[tokio::test]
 async fn a_stale_generation_reloads_keys_and_seals_the_file_again() {
-    let (lookup, address, _) = recipient();
+    let (lookup, address, _, logged) = recipient();
     let keys_body = Arc::new(Mutex::new(String::new()));
     let served = keys_body.clone();
     let (stub, core, account) = rig(move |seen, hits| match seen.path.as_str() {
@@ -266,6 +261,7 @@ async fn a_stale_generation_reloads_keys_and_seals_the_file_again() {
         _ => error("404 Not Found", "not_found"),
     })
     .await;
+    logged.serve(&stub, &core);
     let key = unlock(&core, &account);
     confirm(&core, &account);
     *keys_body.lock().unwrap() = json!({

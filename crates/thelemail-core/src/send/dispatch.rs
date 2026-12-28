@@ -98,7 +98,6 @@ pub async fn classify_address(
         core.api(),
         account_id,
         &canonical(&email),
-        None,
         Default::default(),
     )
     .await

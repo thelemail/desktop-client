@@ -106,6 +106,7 @@ fn core(api: &str) -> Arc<Core> {
         api_base: Url::parse(api).expect("url"),
         submission_base: Url::parse("http://127.0.0.1:9").expect("url"),
         web_origin: "http://localhost:5175".to_owned(),
+        log_base: "http://127.0.0.1:9/".parse().unwrap(),
     })
     .expect("core")
 }

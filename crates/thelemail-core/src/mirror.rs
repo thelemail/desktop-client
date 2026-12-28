@@ -1241,6 +1241,10 @@ pub async fn watch_inbox(core: Arc<Core>, account_id: String) {
         return;
     }
 
+    let log = tokio::spawn(crate::directory::tlog::keep_synced(
+        core.clone(),
+        account_id.clone(),
+    ));
     let mut failures: u32 = 0;
 
     loop {
@@ -1287,6 +1291,7 @@ pub async fn watch_inbox(core: Arc<Core>, account_id: String) {
             failures = 0;
         }
     }
+    log.abort();
 }
 
 #[cfg(test)]

@@ -11,14 +11,6 @@ pub struct PreviousKey {
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ConsistencyProof {
-    pub from_size: u64,
-    pub to_size: u64,
-    pub hashes: Vec<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub struct SigningDelegation {
     pub id: String,
     #[serde(default)]
@@ -98,8 +90,6 @@ pub struct AccountLookup {
     #[serde(default)]
     pub tlog_proof: Option<String>,
     #[serde(default)]
-    pub tlog_consistency: Option<ConsistencyProof>,
-    #[serde(default)]
     pub delegations: Vec<SigningDelegation>,
     #[serde(default)]
     pub read_delegates: Vec<ReadDelegate>,
@@ -109,8 +99,6 @@ pub struct AccountLookup {
 #[serde(rename_all = "camelCase")]
 struct LookupBody<'a> {
     email: &'a str,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    tlog_since: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     previous_key_fingerprint: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -131,17 +119,40 @@ pub async fn lookup(
     api: Api<'_>,
     account_id: &str,
     email: &str,
-    tlog_since: Option<u64>,
     previous: Previous<'_>,
 ) -> Result<AccountLookup, ApiError> {
     let body = LookupBody {
         email,
-        tlog_since: tlog_since.filter(|s| *s > 0),
         previous_key_fingerprint: fingerprint(previous.key),
         previous_pq_key_fingerprint: fingerprint(previous.pq_key),
     };
     api.json(account_id, Call::post("/v1/accounts/lookup").json(&body))
         .await
+}
+
+#[derive(Deserialize)]
+struct LogRecords {
+    records: Vec<serde_json::Value>,
+}
+
+pub async fn log_records(
+    api: Api<'_>,
+    account_id: &str,
+    label: &str,
+) -> Result<Vec<serde_json::Value>, ApiError> {
+    let product = label
+        .strip_prefix("product:")
+        .and_then(|rest| rest.split_once(':'));
+    let body = match product {
+        Some((product, owner)) => serde_json::json!({"accountId": owner, "product": product}),
+        None => serde_json::json!({"email": label}),
+    };
+    api.json::<LogRecords>(
+        account_id,
+        Call::post("/v1/accounts/lookup/records").json(&body),
+    )
+    .await
+    .map(|page| page.records)
 }
 
 #[cfg(test)]
