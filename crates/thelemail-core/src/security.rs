@@ -329,7 +329,7 @@ pub async fn change_password(
     if token.expired() {
         return Err(ChangeError::Expired);
     }
-    productkeys::require(core, account_id).await?;
+    productkeys::require_confirmed(core, account_id).await?;
     let started = core
         .keystore()
         .opaque_password_change_start(OpaquePasswordChangeStartArgs {
