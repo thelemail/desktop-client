@@ -83,6 +83,7 @@ error_codes! {
     StepUpRequired => "step_up_required",
     ReauthenticationRequired => "reauthentication_required",
     UnsubscribeTagInvalid => "unsubscribe_tag_invalid",
+    UnsubscribeTagExpired => "unsubscribe_tag_expired",
     UnsubscribeRejected => "unsubscribe_rejected",
     UnsubscribeUnreachable => "unsubscribe_unreachable",
     AuthOriginUnavailable => "auth_origin_unavailable",
