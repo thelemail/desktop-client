@@ -5161,16 +5161,16 @@ pub fn desktop_policy_reset_title() -> &'static str {
 pub fn desktop_policy_sends_paused_text() -> &'static str {
     match locale() {
         Locale::En => {
-            "Thelemail could not check its security settings for 7 days. Check your connection and try again. You can still read your mail."
+            "Thelemail could not check its security settings. Check your connection and try again. You can still read your mail."
         }
         Locale::De => {
-            "Thelemail konnte seine Sicherheitseinstellungen seit 7 Tagen nicht prüfen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Sie können Ihre E-Mails weiterhin lesen."
+            "Thelemail konnte seine Sicherheitseinstellungen nicht prüfen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Sie können Ihre E-Mails weiterhin lesen."
         }
         Locale::Fr => {
-            "Thelemail n’a pas pu vérifier ses paramètres de sécurité depuis 7 jours. Vérifiez votre connexion et réessayez. Vous pouvez toujours lire vos messages."
+            "Thelemail n’a pas pu vérifier ses paramètres de sécurité. Vérifiez votre connexion et réessayez. Vous pouvez toujours lire vos messages."
         }
         Locale::Pt => {
-            "O Thelemail não conseguiu verificar as definições de segurança durante 7 dias. Verifique a sua ligação e tente novamente. Pode continuar a ler o seu correio."
+            "O Thelemail não conseguiu verificar as definições de segurança. Verifique a sua ligação e tente novamente. Pode continuar a ler o seu correio."
         }
     }
 }

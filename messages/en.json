@@ -220,7 +220,7 @@
 	"desktop_account_head_refused_body": "The key record our server sent is older than the one this computer last accepted, or doesn’t match it. You’ve been signed out of this account here. Sign in to try again, and contact support if this keeps happening.",
 	"desktop_account_head_refused": "The key record our server sent is older than the one this computer last accepted, or doesn’t match it. Nothing was changed.",
 	"desktop_policy_sends_paused_title": "Sending is paused",
-	"desktop_policy_sends_paused_text": "Thelemail could not check its security settings for 7 days. Check your connection and try again. You can still read your mail.",
+	"desktop_policy_sends_paused_text": "Thelemail could not check its security settings. Check your connection and try again. You can still read your mail.",
 	"desktop_policy_keys_paused": "Key changes are paused until Thelemail can check its security settings. Check your connection and try again.",
 	"desktop_policy_profile_stopped": "This version of Thelemail can no longer send this kind of message. Update Thelemail and try again.",
 	"desktop_policy_reset_title": "Confirm the new security root",

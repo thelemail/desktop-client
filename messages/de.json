@@ -220,7 +220,7 @@
 	"desktop_account_head_refused_body": "Der Schlüsselnachweis von unserem Server ist älter als der zuletzt auf diesem Computer akzeptierte oder stimmt nicht damit überein. Sie wurden hier von diesem Konto abgemeldet. Melden Sie sich erneut an und wenden Sie sich an den Support, falls das wieder passiert.",
 	"desktop_account_head_refused": "Der Schlüsselnachweis von unserem Server ist älter als der zuletzt auf diesem Computer akzeptierte oder stimmt nicht damit überein. Es wurde nichts geändert.",
 	"desktop_policy_sends_paused_title": "Senden ist pausiert",
-	"desktop_policy_sends_paused_text": "Thelemail konnte seine Sicherheitseinstellungen seit 7 Tagen nicht prüfen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Sie können Ihre E-Mails weiterhin lesen.",
+	"desktop_policy_sends_paused_text": "Thelemail konnte seine Sicherheitseinstellungen nicht prüfen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Sie können Ihre E-Mails weiterhin lesen.",
 	"desktop_policy_keys_paused": "Schlüsseländerungen sind pausiert, bis Thelemail seine Sicherheitseinstellungen prüfen kann. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
 	"desktop_policy_profile_stopped": "Diese Version von Thelemail kann diese Art von Nachricht nicht mehr senden. Aktualisieren Sie Thelemail und versuchen Sie es erneut.",
 	"desktop_policy_reset_title": "Neuen Sicherheitsanker bestätigen",

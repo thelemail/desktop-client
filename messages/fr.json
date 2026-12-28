@@ -220,7 +220,7 @@
   "desktop_account_head_refused_body": "L’état des clés envoyé par notre serveur est plus ancien que le dernier accepté par cet ordinateur, ou ne lui correspond pas. Vous avez été déconnecté de ce compte ici. Reconnectez-vous pour réessayer, et contactez l’assistance si cela se reproduit.",
   "desktop_account_head_refused": "L’état des clés envoyé par notre serveur est plus ancien que le dernier accepté par cet ordinateur, ou ne lui correspond pas. Rien n’a été modifié.",
   "desktop_policy_sends_paused_title": "L’envoi est en pause",
-  "desktop_policy_sends_paused_text": "Thelemail n’a pas pu vérifier ses paramètres de sécurité depuis 7 jours. Vérifiez votre connexion et réessayez. Vous pouvez toujours lire vos messages.",
+  "desktop_policy_sends_paused_text": "Thelemail n’a pas pu vérifier ses paramètres de sécurité. Vérifiez votre connexion et réessayez. Vous pouvez toujours lire vos messages.",
   "desktop_policy_keys_paused": "Les changements de clés sont en pause tant que Thelemail ne peut pas vérifier ses paramètres de sécurité. Vérifiez votre connexion et réessayez.",
   "desktop_policy_profile_stopped": "Cette version de Thelemail ne peut plus envoyer ce type de message. Mettez Thelemail à jour et réessayez.",
   "desktop_policy_reset_title": "Confirmez la nouvelle racine de sécurité",
