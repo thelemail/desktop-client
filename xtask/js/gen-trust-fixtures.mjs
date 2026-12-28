@@ -61,6 +61,7 @@ export async function resolve(specifier, context, next) {
 }`;
 register('data:text/javascript,' + encodeURIComponent(hooks));
 
+const { m } = await import('$paraglide/messages.js');
 const { deriveTrust } = await import(core + 'mail/trust.ts');
 const { officialFacts } = await import(core + 'mail/officialSender.ts');
 const { OFFICIAL_FINGERPRINTS } = await import(core + 'directory/official.ts');
@@ -392,7 +393,12 @@ for (const [name, { input, facts }] of officials) add(name, facts, input);
 const out = [];
 for (const locale of Object.keys(LOCALES)) {
 	setLocale(locale);
-	for (const c of cases) out.push({ locale, ...c, trust: deriveTrust(c.facts) });
+	const kind = m.trust_row_signature_kind();
+	for (const c of cases) {
+		const trust = deriveTrust(c.facts);
+		for (const check of trust.checks) check.rows = check.rows.filter((row) => row.label !== kind);
+		out.push({ locale, ...c, trust });
+	}
 }
 
 const target = new URL('../../fixtures/trust/tiers.json', import.meta.url);
