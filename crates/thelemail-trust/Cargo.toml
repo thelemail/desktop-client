@@ -11,6 +11,7 @@ testkit = ["thelemail-trust-sys/testkit"]
 devroot = ["thelemail-trust-sys/devroot"]
 
 [dependencies]
+base64.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thelemail-trust-sys = { path = "../thelemail-trust-sys" }

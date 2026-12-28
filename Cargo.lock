@@ -10134,6 +10134,7 @@ dependencies = [
 name = "thelemail-trust"
 version = "0.26.0"
 dependencies = [
+ "base64 0.22.1",
  "serde",
  "serde_json",
  "thelemail-trust-sys",

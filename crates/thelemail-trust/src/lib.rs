@@ -1,3 +1,4 @@
+pub mod policy;
 pub mod tlog;
 pub mod verify;
 
@@ -14,6 +15,7 @@ pub enum Family {
     Mail,
     Keys,
     Trust,
+    Policy,
     Proof,
     Search,
     Tlog,
@@ -89,6 +91,7 @@ fn raw(family: Family, request: &CStr) -> Result<Zeroizing<Vec<u8>>, TrustError>
         Family::Mail => sys::ThelemailMail,
         Family::Keys => sys::ThelemailKeys,
         Family::Trust => sys::ThelemailTrust,
+        Family::Policy => sys::ThelemailPolicy,
         Family::Proof => sys::ThelemailProof,
         Family::Search => sys::ThelemailSearch,
         Family::Tlog => sys::ThelemailTlogIndex,
