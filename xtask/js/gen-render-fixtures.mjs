@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire, register } from 'node:module';
+import { core, corePackage } from './web-client.mjs';
 
 const hooks = `
 export async function resolve(specifier, context, next) {
@@ -16,7 +17,7 @@ export async function resolve(specifier, context, next) {
 }`;
 register('data:text/javascript,' + encodeURIComponent(hooks));
 
-const require = createRequire(new URL('../../web-client/packages/core/package.json', import.meta.url));
+const require = createRequire(corePackage);
 const { JSDOM } = require('jsdom');
 const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>');
 globalThis.window = dom.window;
@@ -31,7 +32,7 @@ Intl.DateTimeFormat = function (locale, options) {
 	return new NativeDateTimeFormat(locale === 'default' ? 'en-US' : locale, { ...options, timeZone: 'UTC' });
 };
 
-const render = '../../web-client/packages/core/src/mail/render/';
+const render = core + 'mail/render/';
 const { sanitizeHtml, scrubCss } = await import(render + 'sanitizeHtml.ts');
 const { sanitizeSignatureHtml } = await import(render + 'sanitizeSignature.ts');
 const { stripTrackingParams } = await import(render + 'trackingStrip.ts');

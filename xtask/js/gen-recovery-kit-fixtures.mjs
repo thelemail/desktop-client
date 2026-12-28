@@ -1,9 +1,11 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { buildRecoveryKitPdf } from '../../web-client/packages/core/src/recovery/kit-pdf.ts';
+import { core, messagesUrl } from './web-client.mjs';
+
+const { buildRecoveryKitPdf } = await import(core + 'recovery/kit-pdf.ts');
 
 const messages = (locale) =>
 	JSON.parse(
-		readFileSync(new URL(`../../web-client/packages/core/messages/${locale}.json`, import.meta.url), 'utf8')
+		readFileSync(messagesUrl(locale), 'utf8')
 	);
 
 const TAGS = { en: 'en', de: 'de', fr: 'fr', pt: 'pt-PT' };

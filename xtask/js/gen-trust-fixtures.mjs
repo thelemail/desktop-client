@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { register } from 'node:module';
 import { core, setLocale } from './core-loader.mjs';
+import { web } from './web-client.mjs';
 
-const webRoot = new URL('../../web-client/', import.meta.url);
-const official = readFileSync(new URL('trust-roots/official-sender.json', webRoot), 'utf8').trim();
+const official = readFileSync(new URL('trust-roots/official-sender.json', web), 'utf8').trim();
 const LOCALES = { en: 'en', de: 'de', fr: 'fr', pt: 'pt-PT' };
 
 globalThis.__trust = {
@@ -11,7 +11,7 @@ globalThis.__trust = {
 	messages: Object.fromEntries(
 		Object.keys(LOCALES).map((l) => [
 			l,
-			JSON.parse(readFileSync(new URL(`packages/core/messages/${l}.json`, webRoot), 'utf8'))
+			JSON.parse(readFileSync(new URL(`packages/core/messages/${l}.json`, web), 'utf8'))
 		])
 	),
 	tags: LOCALES

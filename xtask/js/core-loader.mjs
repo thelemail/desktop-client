@@ -1,9 +1,8 @@
 import { register } from 'node:module';
-
-const src = new URL('../../web-client/packages/core/src/', import.meta.url).href;
+import { core } from './web-client.mjs';
 
 const hooks = `
-const src = ${JSON.stringify(src)};
+const src = ${JSON.stringify(core)};
 const mod = (code) => ({ url: 'data:text/javascript,' + encodeURIComponent(code), shortCircuit: true });
 export async function resolve(specifier, context, next) {
 	if (specifier === '$paraglide/messages.js') {
@@ -44,4 +43,4 @@ export function setMailLocale(dateFormat, timeFormat, timeZone) {
 	process.env.TZ = timeZone;
 }
 
-export const core = src;
+export { core };

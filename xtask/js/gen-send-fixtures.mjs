@@ -45,9 +45,9 @@ register('data:text/javascript,' + encodeURIComponent(hooks));
 setLocale('en');
 
 const { sendErrorFromApi, buildPreview, releaseDate, SendError } = await import(
-	'../../web-client/packages/core/src/mail/send.ts'
+	core + 'mail/send.ts'
 );
-const { ApiCallError } = await import('../../web-client/packages/core/src/api/types.ts');
+const { ApiCallError } = await import(core + 'api/types.ts');
 
 const envelope = (code, extra = {}) => ({ error: { code, message: `server says ${code}`, ...extra } });
 const errorCases = [

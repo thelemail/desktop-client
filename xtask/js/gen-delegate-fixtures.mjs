@@ -1,14 +1,15 @@
 import './core-loader.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { core, messagesUrl } from './web-client.mjs';
 
 const messages = JSON.parse(
-	readFileSync(new URL('../../web-client/packages/core/messages/en.json', import.meta.url), 'utf8')
+	readFileSync(messagesUrl('en'), 'utf8')
 );
 globalThis.__m = new Proxy({}, { get: (_, key) => () => messages[key] });
 
-const forwardingKey = await import('../../web-client/packages/core/src/keys/forwardingKey.ts');
-const delivery = await import('../../web-client/packages/core/src/settings/forwarding/deliveryStatus.ts');
-const { delegationStatus } = await import('../../web-client/packages/core/src/settings/delegations/status.ts');
+const forwardingKey = await import(core + 'keys/forwardingKey.ts');
+const delivery = await import(core + 'settings/forwarding/deliveryStatus.ts');
+const { delegationStatus } = await import(core + 'settings/delegations/status.ts');
 
 const decoder = new TextDecoder();
 

@@ -1,8 +1,9 @@
 import './core-loader.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { core, messagesUrl } from './web-client.mjs';
 
 const messages = JSON.parse(
-	readFileSync(new URL('../../web-client/packages/core/messages/en.json', import.meta.url), 'utf8')
+	readFileSync(messagesUrl('en'), 'utf8')
 );
 const plural = new Intl.PluralRules('en');
 const fill = (text, args) => text.replace(/\{(\w+)\}/g, (_, k) => String(args?.[k] ?? ''));
@@ -24,9 +25,9 @@ globalThis.__m = new Proxy(
 	}
 );
 
-const model = await import('../../web-client/packages/core/src/settings/addressModel.ts');
-const steps = await import('../../web-client/packages/core/src/settings/domains/steps.ts');
-const { isValidLocalPart } = await import('../../web-client/packages/core/src/settings/localPart.ts');
+const model = await import(core + 'settings/addressModel.ts');
+const steps = await import(core + 'settings/domains/steps.ts');
+const { isValidLocalPart } = await import(core + 'settings/localPart.ts');
 
 const ME = 'acct-me';
 const OTHER = 'acct-other';

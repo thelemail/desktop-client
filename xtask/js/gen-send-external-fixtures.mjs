@@ -52,11 +52,11 @@ register('data:text/javascript,' + encodeURIComponent(hooks));
 setLocale('en');
 
 const { resolveExternalKeys, encryptionGroups } = await import(
-	'../../web-client/packages/core/src/mail/sendExternal.ts'
+	core + 'mail/sendExternal.ts'
 );
-const { pendingSendGuards } = await import('../../web-client/packages/core/src/mail/sendGuards.ts');
+const { pendingSendGuards } = await import(core + 'mail/sendGuards.ts');
 const { sendBlock, attachmentStatusText, dockAttention, hasFailedAttachment } = await import(
-	'../../web-client/packages/core/src/mail/sendBlock.ts'
+	core + 'mail/sendBlock.ts'
 );
 
 const p = (display, address) => ({ display, address });

@@ -1,5 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { isPgpEncryptedMime, extractPgpArmor } from '../../web-client/packages/core/src/mail/pgpMime.ts';
+import { core } from './web-client.mjs';
+
+const { isPgpEncryptedMime, extractPgpArmor } = await import(core + 'mail/pgpMime.ts');
 
 const dir = new URL('../../fixtures/mime/', import.meta.url);
 mkdirSync(dir, { recursive: true });

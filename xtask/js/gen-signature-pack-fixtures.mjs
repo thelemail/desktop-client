@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { createRequire, register } from 'node:module';
 import { core } from './core-loader.mjs';
+import { corePackage } from './web-client.mjs';
 
 const stub = `export async function resolve(specifier, context, next) {
 	if (specifier === '$core/stores/signatures.svelte') {
@@ -10,7 +11,7 @@ const stub = `export async function resolve(specifier, context, next) {
 }`;
 register('data:text/javascript,' + encodeURIComponent(stub));
 
-const require = createRequire(new URL('../../web-client/packages/core/package.json', import.meta.url));
+const require = createRequire(corePackage);
 const { JSDOM } = require('jsdom');
 const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>');
 globalThis.window = dom.window;

@@ -1,6 +1,7 @@
 import './core-loader.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { register } from 'node:module';
+import { core } from './web-client.mjs';
 
 const stub = `
 export async function resolve(specifier, context, next) {
@@ -11,8 +12,8 @@ export async function resolve(specifier, context, next) {
 }`;
 register('data:text/javascript,' + encodeURIComponent(stub));
 
-const { deriveStage } = await import('../../web-client/packages/core/src/lifecycle/context.ts');
-const { recoveryGateTarget } = await import('../../web-client/packages/core/src/recovery/gate.ts');
+const { deriveStage } = await import(core + 'lifecycle/context.ts');
+const { recoveryGateTarget } = await import(core + 'recovery/gate.ts');
 
 const dir = new URL('../../fixtures/guard/', import.meta.url);
 mkdirSync(dir, { recursive: true });

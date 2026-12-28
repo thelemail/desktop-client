@@ -1,16 +1,18 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import {
+import { core } from './web-client.mjs';
+
+const {
 	buildBodyEntity,
 	buildMIME,
 	composeMime
-} from '../../web-client/packages/core/src/mail/mime.ts';
-import {
+} = await import(core + 'mail/mime.ts');
+const {
 	insideMailbox,
 	parseAddressList,
 	parseMailbox,
 	sanitizeDisplayName,
 	splitAddressList
-} from '../../web-client/packages/core/src/mail/address.ts';
+} = await import(core + 'mail/address.ts');
 
 const dir = new URL('../../fixtures/mime-build/', import.meta.url);
 rmSync(dir, { recursive: true, force: true });
