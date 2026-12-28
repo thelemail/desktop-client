@@ -3,12 +3,16 @@ use crate::api::billing::{Subscription, SubscriptionStatus};
 use crate::api::domains::{CustomDomain, DomainStatus};
 use crate::domains::{DomainStep, is_dormant, ownership_lapsing, resume_step};
 use crate::lifecycle::parse_ms;
+use crate::policy::Standing;
+use thelemail_trust::policy::Level;
 
 pub const STORAGE_WARN_RATIO: f64 = 0.9;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SystemAlert {
     UpdateRequired,
+    PolicyReset,
+    SendsPaused,
     PaymentOverdue,
     DomainLapse {
         id: String,
@@ -32,6 +36,8 @@ impl SystemAlert {
     pub fn key(&self) -> String {
         match self {
             Self::UpdateRequired => "update".to_owned(),
+            Self::PolicyReset => "policy-reset".to_owned(),
+            Self::SendsPaused => "policy-paused".to_owned(),
             Self::PaymentOverdue => "payment".to_owned(),
             Self::DomainLapse { id, .. } => format!("lapse-{id}"),
             Self::DnsFailing { .. } => "dns".to_owned(),
@@ -43,6 +49,7 @@ impl SystemAlert {
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Inputs<'a> {
     pub update_required: bool,
+    pub policy: Option<Standing>,
     pub subscription: Option<&'a Subscription>,
     pub domains: &'a [CustomDomain],
 }
@@ -51,6 +58,13 @@ pub fn system_alerts(input: Inputs<'_>) -> Vec<SystemAlert> {
     let mut out = Vec::new();
     if input.update_required {
         out.push(SystemAlert::UpdateRequired);
+    }
+    match input.policy {
+        Some(Standing::NeedsReset) => out.push(SystemAlert::PolicyReset),
+        Some(Standing::Closed | Standing::At(Level::SendsPaused)) => {
+            out.push(SystemAlert::SendsPaused)
+        }
+        _ => {}
     }
     let sub = input.subscription;
     if sub.is_some_and(|s| s.status == SubscriptionStatus::PastDue) {

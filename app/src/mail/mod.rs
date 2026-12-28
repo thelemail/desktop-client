@@ -129,7 +129,10 @@ impl MailShell {
             let HubEvent::Core(event) = event else {
                 return;
             };
-            if matches!(event, CoreEvent::ClientUpdateRequired) {
+            if matches!(
+                event,
+                CoreEvent::ClientUpdateRequired | CoreEvent::PolicyChanged
+            ) {
                 cx.notify();
                 return;
             }
