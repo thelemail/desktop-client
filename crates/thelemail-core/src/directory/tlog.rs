@@ -341,13 +341,17 @@ impl Log {
         at: Access<'_>,
         request: &Request,
     ) -> Result<Response, Trouble> {
-        match self.sync(at, SYNC_EVERY).await {
+        let synced = self.sync(at, SYNC_EVERY).await;
+        match &synced {
             Err(Trouble::Store) => return Err(Trouble::Store),
-            Err(t) if LOG_MISBEHAVED.contains(&t.code()) => return Err(t),
+            Err(t) if LOG_MISBEHAVED.contains(&t.code()) => return Err(t.clone()),
             _ => {}
         }
         self.open(policy).await?;
         let out = call(request.clone()).await?;
+        if out.code == DirectoryCode::TlogProofMissing.as_str() {
+            synced?;
+        }
         if !NEEDS_SYNC.contains(&out.code.as_str()) {
             return Ok(out);
         }
