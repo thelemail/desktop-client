@@ -128,7 +128,7 @@ async fn check_logged(
     at: Access<'_>,
     log: &Log,
     product_keys: &Value,
-) -> Result<Option<Outcome>, Refused> {
+) -> Result<Option<String>, Refused> {
     if log.policy().is_none() {
         return Ok(None);
     }
@@ -141,11 +141,9 @@ async fn check_logged(
     {
         Fetched::Body(v) => v,
         Fetched::Refused(status) => {
-            return Ok(Some(Outcome::Unreachable(format!(
-                "crypto state returned {status}"
-            ))));
+            return Ok(Some(format!("crypto state returned {status}")));
         }
-        Fetched::Unreachable(err) => return Ok(Some(Outcome::Unreachable(err))),
+        Fetched::Unreachable(err) => return Ok(Some(err)),
     };
     let signed = product_keys
         .pointer("/head/version")
@@ -166,7 +164,7 @@ async fn check_logged(
         || code == DirectoryCode::TlogProofMissing
         || (code == DirectoryCode::TlogNotCurrent && replacing)
     {
-        return Ok(Some(Outcome::Unreachable(code.as_str().to_owned())));
+        return Ok(Some(code.as_str().to_owned()));
     }
     Err(Refused {
         reason: code.as_str().to_owned(),
@@ -189,16 +187,14 @@ async fn check(at: Access<'_>, ks: &Keystore, log: &Log) -> Result<Outcome, Refu
         }
         Fetched::Unreachable(err) => return Ok(Outcome::Unreachable(err)),
     };
-    if let Some(held) = check_logged(at, log, &product_keys).await? {
-        return Ok(held);
-    }
+    let unconfirmed = check_logged(at, log, &product_keys).await?;
     if product_keys
         .pointer("/head/version")
         .and_then(Value::as_i64)
         != Some(2)
     {
         return match mark {
-            None => Ok(Outcome::NoHead),
+            None => Ok(unconfirmed.map_or(Outcome::NoHead, Outcome::Unreachable)),
             Some(_) => Err(Refused {
                 reason: "an accepted account head is gone".to_owned(),
                 enforce: true,
@@ -257,7 +253,7 @@ async fn check(at: Access<'_>, ks: &Keystore, log: &Log) -> Result<Outcome, Refu
         Ok(read) => match &read.refused {
             Some(reason) => Err(refuse(reason.clone())),
             None => match keep(mirror, account_id, &read) {
-                Ok(()) => Ok(Outcome::Verified),
+                Ok(()) => Ok(unconfirmed.map_or(Outcome::Verified, Outcome::Unreachable)),
                 Err(err) => Ok(Outcome::Unreachable(format!("head mark not kept: {err}"))),
             },
         },
@@ -480,6 +476,10 @@ mod tests {
     }
 
     fn run(f: &Fixture) -> Result<Outcome, Refused> {
+        run_with(f, &Log::new(None, "unused".into()))
+    }
+
+    fn run_with(f: &Fixture, log: &Log) -> Result<Outcome, Refused> {
         let net = net(&serve(f.routes.clone()));
         let (events, _) = tokio::sync::broadcast::channel(4);
         let auth = crate::api::Auth::new(events);
@@ -499,7 +499,7 @@ mod tests {
                     account_id: &f.account_id,
                 },
                 &f.ks,
-                &Log::new(None, "unused".into()),
+                log,
             ))
     }
 
@@ -527,6 +527,22 @@ mod tests {
         assert!(matches!(run(&f), Err(Refused { enforce: true, .. })));
         f.routes = routes(&newer);
         assert_eq!(run(&f), Ok(Outcome::Verified));
+    }
+
+    #[test]
+    fn an_older_head_is_refused_while_the_log_cannot_be_read() {
+        let dir = tempfile::tempdir().expect("dir");
+        let policy = crate::directory::tlog::policy();
+        assert!(policy.is_some());
+        let log = Log::new(policy, dir.path().join("index"));
+        let mut f = fixture();
+        f.routes = routes(&advance(&f));
+        assert!(matches!(run_with(&f, &log), Ok(Outcome::Unreachable(_))));
+        f.routes = routes(&f.account);
+        assert!(matches!(
+            run_with(&f, &log),
+            Err(Refused { enforce: true, .. })
+        ));
     }
 
     #[test]
