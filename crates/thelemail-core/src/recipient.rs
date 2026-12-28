@@ -108,7 +108,7 @@ mod tests {
     fn tags_are_stripped_like_the_platform() {
         let raw = std::fs::read(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../web-client/packages/core/src/mail/fixtures/recipient_address_vectors.json"
+            "/../../fixtures/recipient/recipient_address_vectors.json"
         ))
         .expect("vectors");
         let vectors: Vec<Vector> = serde_json::from_slice(&raw).expect("json");
