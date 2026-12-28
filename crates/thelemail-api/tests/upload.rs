@@ -74,6 +74,7 @@ fn net(submission: &str) -> Net {
         api_base: Url::parse("http://127.0.0.1:1").expect("url"),
         submission_base: Url::parse(submission).expect("url"),
         web_origin: "http://localhost:5175".to_owned(),
+        log_base: "http://127.0.0.1:9/".parse().unwrap(),
     })
     .expect("net")
 }
@@ -222,6 +223,7 @@ async fn api_uploads_carry_auth_and_origin() {
         api_base: Url::parse(&base).expect("url"),
         submission_base: Url::parse("http://127.0.0.1:9").expect("url"),
         web_origin: "http://localhost:5175".to_owned(),
+        log_base: "http://127.0.0.1:9/".parse().unwrap(),
     })
     .expect("net");
     let payload = b"sealed-bytes".to_vec();
