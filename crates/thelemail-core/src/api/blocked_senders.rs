@@ -11,6 +11,8 @@ pub struct BlockedSender {
     pub created_at: String,
     #[serde(default)]
     pub sealed_label: Option<String>,
+    #[serde(default)]
+    pub needs_reindex: bool,
 }
 
 #[derive(Deserialize)]
@@ -49,6 +51,22 @@ pub async fn list(api: Api<'_>, account_id: &str) -> Result<Vec<BlockedSender>, 
         .json(account_id, Call::get("/v1/blocked-senders"))
         .await?;
     Ok(body.blocked_senders)
+}
+
+#[derive(Serialize)]
+struct ReindexBody<'a> {
+    address: &'a str,
+}
+
+pub async fn reindex(
+    api: Api<'_>,
+    account_id: &str,
+    id: &str,
+    address: &str,
+) -> Result<(), ApiError> {
+    let path = format!("/v1/blocked-senders/{}/address", segment(id));
+    api.empty(account_id, Call::put(path).json(&ReindexBody { address }))
+        .await
 }
 
 pub async fn remove(api: Api<'_>, account_id: &str, id: &str) -> Result<(), ApiError> {

@@ -788,6 +788,10 @@ pub fn start_sync(core: &Arc<Core>, account_id: &str) -> Result<(), String> {
             Ok(Err(err)) => tracing::warn!("mirror: search index not open: {err:?}"),
             Err(err) => tracing::warn!("mirror: opening the search index failed: {err}"),
         }
+        tokio::spawn(crate::mailbox::block::reindex_blocked(
+            core.clone(),
+            account_id.clone(),
+        ));
         tokio::spawn(backfill(core.clone(), account_id.clone()));
         tokio::spawn(watch_inbox(core, account_id));
     });
