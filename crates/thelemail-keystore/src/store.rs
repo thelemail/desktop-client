@@ -12,6 +12,13 @@ use zeroize::Zeroizing;
 
 use crate::protocol::*;
 
+mod credential;
+
+pub use credential::{
+    CredentialCheck, CredentialError, CredentialProof, CredentialTarget, HeadInputs,
+    StagedCredential, StagedTarget,
+};
+
 const KEY_ROTATION_TTL: Duration = Duration::from_secs(10 * 60);
 const MAX_ENDORSING_KEYS: i64 = 16;
 const KEY_ALGORITHM: &str = "openpgp-curve25519-v6";
@@ -397,7 +404,6 @@ pub struct PersistedSession {
 enum RegKind {
     Register,
     RecoverySetup,
-    PasswordChange,
 }
 
 struct PendingReg {
@@ -884,35 +890,6 @@ impl Keystore {
         OpaqueCompleteLoginUnlockResponse::ok(args.account_id, email)
     }
 
-    pub fn migration_finalized(
-        &self,
-        account_id: &str,
-        stored: Vec<StoredAccountKey>,
-    ) -> PlainOkResponse {
-        let mut accounts = self.accounts.lock().expect("keystore accounts");
-        let Some(account) = accounts.get_mut(account_id) else {
-            return PlainOkResponse::err("locked");
-        };
-        if account.auth_scheme != AuthScheme::SrpV1 {
-            return PlainOkResponse::err("not_staged");
-        }
-        account.auth_scheme = AuthScheme::OpaqueV1;
-        let email = account.email.clone();
-        drop(accounts);
-
-        if let Some(state) = external_keys(account_id) {
-            let keys = login_keys(&state.current.encrypted_private_key, &stored);
-            let seeded = keys.promoted.unwrap_or(keys.opened);
-            reopen(account_id, &seeded);
-        }
-
-        self.emit(Broadcast::VaultChanged {
-            account_id: account_id.to_owned(),
-            email,
-        });
-        PlainOkResponse::ok()
-    }
-
     pub fn try_restore_from_persistent(&self, account_id: &str) -> RestoreResponse {
         match self.email_of(account_id) {
             Some(email) => RestoreResponse {
@@ -1367,108 +1344,6 @@ impl Keystore {
         }
     }
 
-    pub async fn opaque_password_change_start(
-        &self,
-        args: OpaquePasswordChangeStartArgs,
-    ) -> OperationStartResponse {
-        let locked = OperationStartResponse::Err {
-            ok: false,
-            code: "locked",
-        };
-        if !self.unlocked(&args.account_id) {
-            return locked;
-        }
-        let new_password = Zeroizing::new(args.new_password);
-        let Ok(start) = start_registration(&new_password) else {
-            return locked;
-        };
-        self.pending_reg
-            .lock()
-            .expect("keystore pending registration")
-            .insert(
-                start.operation_id.clone(),
-                PendingReg {
-                    kind: RegKind::PasswordChange,
-                    email: String::new(),
-                    account_id: Some(args.account_id),
-                    finished: false,
-                },
-            );
-        OperationStartResponse::Ok {
-            ok: true,
-            operation_id: start.operation_id,
-            registration_request: start.message,
-        }
-    }
-
-    pub async fn opaque_password_change_finish(
-        &self,
-        args: OpaquePasswordChangeFinishArgs,
-    ) -> RewrapResponse {
-        if !self.unlocked(&args.account_id) {
-            return RewrapResponse::err("locked");
-        }
-        let Some(mut op) = self.take_reg(&args.operation_id, RegKind::PasswordChange) else {
-            return RewrapResponse::err("no_pending_operation");
-        };
-        if op.finished || op.account_id.as_deref() != Some(args.account_id.as_str()) {
-            opaque_abandon(&args.operation_id);
-            return RewrapResponse::err("no_pending_operation");
-        }
-
-        let operation_id = args.operation_id.clone();
-        let account_id = args.account_id.clone();
-        let _permit = self.ksf_permit.acquire().await.expect("ksf permit");
-        let finished = blocking(move || {
-            finish_registration(
-                &operation_id,
-                &account_id,
-                &args.registration_response,
-                false,
-                true,
-            )
-        })
-        .await;
-        drop(_permit);
-
-        let Some(Ok(registered)) = finished else {
-            return RewrapResponse::err("no_pending_operation");
-        };
-        op.finished = true;
-        self.pending_reg
-            .lock()
-            .expect("keystore pending registration")
-            .insert(args.operation_id, op);
-        rewrap_response(registered)
-    }
-
-    pub fn opaque_password_change_commit(
-        &self,
-        args: OpaquePasswordChangeCommitArgs,
-    ) -> OpaquePasswordChangeCommitResponse {
-        let op = self.take_reg(&args.operation_id, RegKind::PasswordChange);
-        if !op.is_some_and(|op| op.finished) {
-            return OpaquePasswordChangeCommitResponse::Err {
-                ok: false,
-                code: "no_pending_operation",
-            };
-        }
-        let Some(email) = self.email_of(&args.account_id) else {
-            return OpaquePasswordChangeCommitResponse::Err {
-                ok: false,
-                code: "locked",
-            };
-        };
-        self.emit(Broadcast::VaultChanged {
-            account_id: args.account_id,
-            email,
-        });
-        OpaquePasswordChangeCommitResponse::Ok {
-            ok: true,
-            persisted: false,
-        }
-    }
-
     pub fn create_alias_key(
         &self,
         args: CreateAliasKeyArgs,
@@ -1707,10 +1582,6 @@ impl Keystore {
         for id in ids {
             opaque_abandon(&id);
         }
-    }
-
-    pub fn abandon_password_change(&self) {
-        self.drop_regs(RegKind::PasswordChange);
     }
 
     pub fn lock(&self, account_id: &str) {

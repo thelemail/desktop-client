@@ -599,13 +599,6 @@ pub struct OpaqueFinishCredentialResetArgs {
     pub registration_response: String,
 }
 
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct OpaquePasswordChangeStartArgs {
-    pub account_id: String,
-    pub new_password: String,
-}
-
 #[derive(Debug, Serialize)]
 #[serde(untagged)]
 pub enum OperationStartResponse {
@@ -620,28 +613,6 @@ pub enum OperationStartResponse {
         ok: bool,
         code: &'static str,
     },
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct OpaquePasswordChangeFinishArgs {
-    pub account_id: String,
-    pub operation_id: String,
-    pub registration_response: String,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct OpaquePasswordChangeCommitArgs {
-    pub account_id: String,
-    pub operation_id: String,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(untagged)]
-pub enum OpaquePasswordChangeCommitResponse {
-    Ok { ok: bool, persisted: bool },
-    Err { ok: bool, code: &'static str },
 }
 
 #[derive(Debug, Deserialize)]
