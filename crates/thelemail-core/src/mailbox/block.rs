@@ -142,6 +142,32 @@ pub async fn blocked(core: &Arc<Core>, account_id: &str) -> Result<Vec<BlockedEn
     .map_err(|e| ApiError::Decode(e.to_string()))
 }
 
+pub async fn reindex_blocked(core: Arc<Core>, account_id: String) {
+    let senders = match blocked_senders::list(core.api(), &account_id).await {
+        Ok(senders) => senders,
+        Err(err) => {
+            tracing::debug!("blocked senders: list failed: {err}");
+            return;
+        }
+    };
+    for sender in senders.into_iter().filter(|s| s.needs_reindex) {
+        let Some(sealed) = sender.sealed_label else {
+            continue;
+        };
+        let (worker, account) = (core.clone(), account_id.clone());
+        let opened =
+            tokio::task::spawn_blocking(move || unseal_address(&worker, &account, &sealed)).await;
+        let Ok(Some(address)) = opened else {
+            continue;
+        };
+        if let Err(err) =
+            blocked_senders::reindex(core.api(), &account_id, &sender.id, &address).await
+        {
+            tracing::debug!("blocked senders: reindex failed: {err}");
+        }
+    }
+}
+
 pub async fn unblock(core: &Arc<Core>, account_id: &str, id: &str) -> Result<(), ApiError> {
     blocked_senders::remove(core.api(), account_id, id).await
 }

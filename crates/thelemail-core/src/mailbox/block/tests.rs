@@ -102,3 +102,36 @@ async fn unblocking_deletes_the_entry_by_id() {
         .expect("delete sent");
     assert_eq!(seen.path, "/v1/blocked-senders/b%2F1");
 }
+
+#[tokio::test]
+async fn only_entries_under_an_old_key_are_sent_back() {
+    let label: std::sync::Arc<Mutex<String>> = Default::default();
+    let answer = label.clone();
+    let f = fixture(move |seen, _, _| {
+        if seen.method == "PUT" && seen.path.starts_with("/v1/blocked-senders/") {
+            return Some(no_content());
+        }
+        (seen.path == "/v1/blocked-senders" && seen.method == "GET").then(|| {
+            let sealed = answer.lock().unwrap().clone();
+            let body = json!({"blockedSenders": [
+                {"id": "old", "createdAt": "", "sealedLabel": sealed, "needsReindex": true},
+                {"id": "current", "createdAt": "", "sealedLabel": sealed, "needsReindex": false},
+                {"id": "unreadable", "createdAt": "", "sealedLabel": "bm90IGEgbWVzc2FnZQ==", "needsReindex": true},
+                {"id": "bare", "createdAt": "", "needsReindex": true}
+            ]});
+            reply("200 OK", &body.to_string())
+        })
+    })
+    .await;
+    signed_in(&f).await;
+    *label.lock().unwrap() = sealed(&f.core, "spam@example.com");
+    reindex_blocked(f.core.clone(), ACCOUNT.to_owned()).await;
+    let sent: Vec<_> = f
+        .stub
+        .requests()
+        .into_iter()
+        .filter(|s| s.method == "PUT" && s.path.starts_with("/v1/blocked-senders/"))
+        .collect();
+    assert_eq!(sent.len(), 1);
+    assert_eq!(sent[0].path, "/v1/blocked-senders/old/address");
+}

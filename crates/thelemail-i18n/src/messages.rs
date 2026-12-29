@@ -1,7 +1,7 @@
 use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
-pub const KEY_COUNT: usize = 3141;
+pub const KEY_COUNT: usize = 3142;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -15299,6 +15299,27 @@ pub fn mail_unsub_action() -> &'static str {
         Locale::De => "Abbestellen",
         Locale::Fr => "Se désabonner",
         Locale::Pt => "Cancelar inscrição",
+    }
+}
+pub fn mail_unsub_body_expired(host: impl std::fmt::Display) -> Rich {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("host", &host)];
+    match locale() {
+        Locale::En => Rich::template(
+            "This message is too old for one-click unsubscribe. Open the sender's page on <mono>{host}</mono> to finish there.",
+            args,
+        ),
+        Locale::De => Rich::template(
+            "Diese Nachricht ist zu alt für die Abmeldung mit einem Klick. Die Abmeldung ist noch auf der Seite des Absenders auf <mono>{host}</mono> möglich.",
+            args,
+        ),
+        Locale::Fr => Rich::template(
+            "Ce message est trop ancien pour le désabonnement en un clic. Ouvrez la page de l’expéditeur sur <mono>{host}</mono> pour terminer.",
+            args,
+        ),
+        Locale::Pt => Rich::template(
+            "Esta mensagem é antiga demais para o cancelamento com um clique. Abra a página do remetente em <mono>{host}</mono> para concluir.",
+            args,
+        ),
     }
 }
 pub fn mail_unsub_body_one_click(domain: impl std::fmt::Display) -> Rich {

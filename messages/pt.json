@@ -656,6 +656,7 @@
 	"mail_unsub_title": "Cancelar inscrição em {name}?",
 	"mail_unsub_confirm": "Cancelar inscrição",
 	"mail_unsub_open_page": "Abrir página",
+	"mail_unsub_body_expired": "Esta mensagem é antiga demais para o cancelamento com um clique. Abra a página do remetente em <mono>{host}</mono> para concluir.",
 	"mail_unsub_body_one_click": "O Thelemail vai pedir a <mono>{domain}</mono> que remova você desta lista. O pedido sai dos nossos servidores, então o remetente não vê o seu endereço IP.",
 	"mail_unsub_rejected": "{name} não aceitou o pedido. Tente novamente mais tarde.",
 	"mail_unsub_unreachable": "Não foi possível contatar {name}. Tente novamente mais tarde.",

@@ -656,6 +656,7 @@
 	"mail_unsub_title": "Unsubscribe from {name}?",
 	"mail_unsub_confirm": "Unsubscribe",
 	"mail_unsub_open_page": "Open page",
+	"mail_unsub_body_expired": "This message is too old for one-click unsubscribe. Open the sender's page on <mono>{host}</mono> to finish there.",
 	"mail_unsub_body_one_click": "Thelemail will ask <mono>{domain}</mono> to take you off this list. The request is sent from our servers, so the sender doesn't see your IP address.",
 	"mail_unsub_rejected": "{name} didn't accept the request. Try again later.",
 	"mail_unsub_unreachable": "{name} couldn't be reached. Try again later.",

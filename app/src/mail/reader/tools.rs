@@ -73,6 +73,7 @@ pub(super) struct Unsub {
     address: String,
     method: UnsubscribeMethod,
     from: Option<String>,
+    expired: bool,
     busy: bool,
     error: Option<SharedString>,
 }
@@ -483,6 +484,7 @@ impl Reader {
             address: row.from_addr.trim().to_owned(),
             method,
             from,
+            expired: false,
             busy: false,
             error: None,
         }));
@@ -521,7 +523,10 @@ impl Reader {
                 self.request(
                     window,
                     cx,
-                    async move { unsubscribe::one_click(&core, &account, &id, &url, &tag).await },
+                    {
+                        let url = url.clone();
+                        async move { unsubscribe::one_click(&core, &account, &id, &url, &tag).await }
+                    },
                     move |this, result, window, cx| {
                         let Some(Tool::Unsub(u)) = &mut this.tool else {
                             return;
@@ -534,6 +539,11 @@ impl Reader {
                                     cx,
                                     Toast::success(m::mail_toast_unsubscribed(&name)),
                                 );
+                            }
+                            Err(err) if err.code() == Some(&ErrorCode::UnsubscribeTagExpired) => {
+                                u.busy = false;
+                                u.expired = true;
+                                u.method = UnsubscribeMethod::Page { url: url.clone() };
                             }
                             Err(err) => {
                                 u.busy = false;
@@ -827,6 +837,10 @@ fn unsub_dialog(
         UnsubscribeMethod::Mailto(target) => (
             m::desktop_unsub_body_mailto(u.from.as_deref().unwrap_or_default(), &target.to),
             m::desktop_unsub_write(),
+        ),
+        UnsubscribeMethod::Page { url } if u.expired => (
+            m::mail_unsub_body_expired(unsubscribe::host_of(url)),
+            m::mail_unsub_open_page(),
         ),
         UnsubscribeMethod::Page { url } => (
             m::desktop_unsub_body_page(unsubscribe::host_of(url)),
