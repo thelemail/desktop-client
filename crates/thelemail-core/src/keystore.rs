@@ -27,7 +27,6 @@ pub fn status(core: &Core) -> StatusResponse {
                 email,
                 unlocked: false,
                 has_persistent: true,
-                auth_scheme: AuthScheme::OpaqueV1,
             }),
         }
     }
@@ -930,11 +929,18 @@ async fn post_quantum_announced(core: &Arc<Core>, account_id: &str) -> bool {
         .is_ok_and(|me| me.pq_key_fingerprint.is_some_and(|fp| !fp.is_empty()))
 }
 
+pub(crate) fn holds(core: &Core, account_id: &str) -> bool {
+    status(core)
+        .accounts
+        .iter()
+        .any(|a| a.account_id == account_id)
+}
+
 pub(crate) async fn confirm_own_key(core: &Arc<Core>, account_id: &str) -> Result<(), OwnKeyBlock> {
     let Some(email) = status(core)
         .accounts
         .into_iter()
-        .find(|a| a.account_id == account_id && a.unlocked && a.auth_scheme == AuthScheme::OpaqueV1)
+        .find(|a| a.account_id == account_id && a.unlocked)
         .map(|a| a.email)
     else {
         return Ok(());

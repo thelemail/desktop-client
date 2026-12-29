@@ -114,7 +114,6 @@ pub fn sign_in_as(
             wrapped_master_key: grant["wrappedMasterKey"].as_str().expect("wmk").to_owned(),
             master_key_id: grant["masterKeyId"].as_str().expect("mkid").to_owned(),
             opaque_params_version: grant["opaqueParamsVersion"].as_i64().unwrap_or(1),
-            server_auth_scheme: AuthScheme::OpaqueV1,
         },
         Vec::new(),
     );

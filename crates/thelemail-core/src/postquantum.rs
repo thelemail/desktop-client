@@ -64,7 +64,7 @@ pub async fn activate(core: &Arc<Core>, account_id: &str) -> Activation {
     let prepared = match prepared {
         Ok(Ok(prepared)) => prepared,
         Ok(Err("pq_key_exists")) => return Activation::Switched,
-        Ok(Err("locked" | "not_opaque")) => return Activation::Unavailable,
+        Ok(Err("locked")) => return Activation::Unavailable,
         _ => return Activation::Failed,
     };
     let body = AddKey {

@@ -435,17 +435,15 @@ struct PendingRotation {
 
 struct Account {
     email: String,
-    auth_scheme: AuthScheme,
     aliases: HashMap<String, LoadedAlias>,
     unopened: Vec<AliasKeyGrantInput>,
     rotation: Option<PendingRotation>,
 }
 
 impl Account {
-    fn new(email: String, auth_scheme: AuthScheme) -> Self {
+    fn new(email: String) -> Self {
         Self {
             email,
-            auth_scheme,
             aliases: HashMap::new(),
             unopened: Vec::new(),
             rotation: None,
@@ -742,11 +740,11 @@ impl Keystore {
             .map(|a| a.email.clone())
     }
 
-    fn adopt(&self, account_id: &str, email: String, auth_scheme: AuthScheme) {
-        self.accounts.lock().expect("keystore accounts").insert(
-            account_id.to_owned(),
-            Account::new(email.clone(), auth_scheme),
-        );
+    fn adopt(&self, account_id: &str, email: String) {
+        self.accounts
+            .lock()
+            .expect("keystore accounts")
+            .insert(account_id.to_owned(), Account::new(email.clone()));
         self.emit(Broadcast::VaultChanged {
             account_id: account_id.to_owned(),
             email,
@@ -763,7 +761,6 @@ impl Keystore {
                     email: a.email.clone(),
                     unlocked: true,
                     has_persistent: false,
-                    auth_scheme: a.auth_scheme,
                 })
                 .collect(),
         }
@@ -854,11 +851,7 @@ impl Keystore {
             return OpaqueCompleteLoginUnlockResponse::err("no_pending_operation");
         }
 
-        let keys = if args.server_auth_scheme == AuthScheme::OpaqueV1 {
-            login_keys(&args.encrypted_private_key, &stored)
-        } else {
-            login_keys(&args.encrypted_private_key, &[])
-        };
+        let keys = login_keys(&args.encrypted_private_key, &stored);
         let unlocked = trust::<Empty>(
             Family::Opaque,
             &with_key_set(
@@ -886,7 +879,7 @@ impl Keystore {
             reopen(&args.account_id, promoted);
         }
         let email = op.email.unwrap_or_default();
-        self.adopt(&args.account_id, email.clone(), args.server_auth_scheme);
+        self.adopt(&args.account_id, email.clone());
         OpaqueCompleteLoginUnlockResponse::ok(args.account_id, email)
     }
 
@@ -902,14 +895,15 @@ impl Keystore {
         }
     }
 
-    pub fn stored_account_keys(&self, account_id: &str) -> Option<Vec<StoredAccountKey>> {
-        let opaque = self
-            .accounts
+    fn adopted(&self, account_id: &str) -> bool {
+        self.accounts
             .lock()
             .expect("keystore accounts")
-            .get(account_id)
-            .is_some_and(|a| a.auth_scheme == AuthScheme::OpaqueV1);
-        if !opaque {
+            .contains_key(account_id)
+    }
+
+    pub fn stored_account_keys(&self, account_id: &str) -> Option<Vec<StoredAccountKey>> {
+        if !self.adopted(account_id) {
             return None;
         }
         let state = external_keys(account_id)?;
@@ -992,7 +986,7 @@ impl Keystore {
         if restored.is_err() {
             return false;
         }
-        self.adopt(account_id, email, AuthScheme::OpaqueV1);
+        self.adopt(account_id, email);
         true
     }
 
@@ -1014,7 +1008,7 @@ impl Keystore {
             }),
         )
         .ok()?;
-        self.adopt(account_id, imported.email.clone(), AuthScheme::OpaqueV1);
+        self.adopt(account_id, imported.email.clone());
         Some(imported.email)
     }
 
@@ -1157,7 +1151,7 @@ impl Keystore {
                 code: "no_pending_operation",
             };
         }
-        self.adopt(&args.account_id, op.email.clone(), AuthScheme::OpaqueV1);
+        self.adopt(&args.account_id, op.email.clone());
         OpaqueFinalizeRegisterResponse::Ok {
             ok: true,
             account_id: args.account_id,
@@ -2014,17 +2008,8 @@ impl Keystore {
     }
 
     pub fn load_account_keys(&self, args: LoadAccountKeysArgs) -> LoadAccountKeysResponse {
-        match self
-            .accounts
-            .lock()
-            .expect("keystore accounts")
-            .get(&args.account_id)
-        {
-            None => return LoadAccountKeysResponse::err("locked"),
-            Some(a) if a.auth_scheme != AuthScheme::OpaqueV1 => {
-                return LoadAccountKeysResponse::err("not_opaque");
-            }
-            Some(_) => {}
+        if !self.adopted(&args.account_id) {
+            return LoadAccountKeysResponse::err("locked");
         }
         let Some(before) = account_keys(&args.account_id) else {
             return LoadAccountKeysResponse::err("locked");
@@ -2128,17 +2113,8 @@ impl Keystore {
         args: PrepareKeyRotationArgs,
         clock_offset_ms: i64,
     ) -> PrepareKeyRotationResponse {
-        match self
-            .accounts
-            .lock()
-            .expect("keystore accounts")
-            .get(&args.account_id)
-        {
-            None => return PrepareKeyRotationResponse::err("locked"),
-            Some(a) if a.auth_scheme != AuthScheme::OpaqueV1 => {
-                return PrepareKeyRotationResponse::err("not_opaque");
-            }
-            Some(_) => {}
+        if !self.adopted(&args.account_id) {
+            return PrepareKeyRotationResponse::err("locked");
         }
         let Some(state) = external_keys(&args.account_id) else {
             return PrepareKeyRotationResponse::err("locked");
@@ -2309,15 +2285,8 @@ impl Keystore {
         emails: &[String],
         clock_offset_ms: i64,
     ) -> Result<PreparedPostQuantumKey, &'static str> {
-        match self
-            .accounts
-            .lock()
-            .expect("keystore accounts")
-            .get(account_id)
-        {
-            None => return Err("locked"),
-            Some(a) if a.auth_scheme != AuthScheme::OpaqueV1 => return Err("not_opaque"),
-            Some(_) => {}
+        if !self.adopted(account_id) {
+            return Err("locked");
         }
         if emails.iter().all(|e| e.trim().is_empty()) {
             return Err("no_emails");

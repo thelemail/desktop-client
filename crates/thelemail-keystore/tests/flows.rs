@@ -89,7 +89,6 @@ fn a_registered_account_signs_in_again_and_reads_its_mail() {
         "not the password",
         &account.encrypted_private_key,
         Vec::new(),
-        AuthScheme::OpaqueV1,
     );
     assert_eq!(wrong["code"], "invalid_credentials", "{wrong}");
 
@@ -250,7 +249,6 @@ fn a_proved_password_keeps_the_master_key_and_signs_in() {
         NEW_PASSWORD,
         &account.encrypted_private_key,
         Vec::new(),
-        AuthScheme::OpaqueV1,
     );
     assert_eq!(unlocked["ok"], true, "{unlocked}");
     ks.clear(&account_id);
@@ -401,7 +399,6 @@ fn a_recovery_phrase_resets_the_password_without_a_new_master_key() {
         new_password,
         &account.encrypted_private_key,
         Vec::new(),
-        AuthScheme::OpaqueV1,
     );
     assert_eq!(unlocked["ok"], true, "{unlocked}");
     ks.clear(&account_id);

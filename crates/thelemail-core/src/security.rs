@@ -1,9 +1,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use thelemail_keystore::{
-    AuthScheme, OpaqueFinishAuthArgs, OpaqueFinishAuthResponse, OpaqueStartAuthArgs,
-};
+use thelemail_keystore::{OpaqueFinishAuthArgs, OpaqueFinishAuthResponse, OpaqueStartAuthArgs};
 use zeroize::Zeroizing;
 
 use crate::Core;
@@ -38,13 +36,6 @@ pub fn adopt(core: &Core, account_id: &str, rotated: &Rotated) -> bool {
     true
 }
 
-fn is_opaque(core: &Core, account_id: &str) -> bool {
-    crate::keystore::status(core)
-        .accounts
-        .iter()
-        .any(|a| a.account_id == account_id && a.auth_scheme == AuthScheme::OpaqueV1)
-}
-
 fn step_up_error(err: &ApiError, with_code: bool) -> StepUpError {
     match err {
         ApiError::Conflict(_) => StepUpError::Upgrade,
@@ -62,7 +53,7 @@ pub async fn enroll_grant(
     action: EnrollAction,
     proof: Option<Proof>,
 ) -> Result<Zeroizing<String>, StepUpError> {
-    if !is_opaque(core, account_id) {
+    if !crate::keystore::holds(core, account_id) {
         return Err(StepUpError::Upgrade);
     }
     let start = core

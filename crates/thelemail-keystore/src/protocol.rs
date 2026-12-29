@@ -2,13 +2,6 @@ use base64::Engine as _;
 use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum AuthScheme {
-    SrpV1,
-    OpaqueV1,
-}
-
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountStatus {
@@ -16,7 +9,6 @@ pub struct AccountStatus {
     pub email: String,
     pub unlocked: bool,
     pub has_persistent: bool,
-    pub auth_scheme: AuthScheme,
 }
 
 #[derive(Debug, Serialize)]
@@ -86,7 +78,6 @@ pub struct OpaqueCompleteLoginUnlockArgs {
     pub wrapped_master_key: String,
     pub master_key_id: String,
     pub opaque_params_version: i64,
-    pub server_auth_scheme: AuthScheme,
 }
 
 #[derive(Debug, Serialize)]
@@ -746,23 +737,6 @@ pub struct StoredAccountKey {
     pub encrypted_private_key_armored: Option<String>,
     #[serde(default)]
     pub fixed: bool,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PersistedVault {
-    pub email: String,
-    pub auth_scheme: AuthScheme,
-    pub secret_key_armored: String,
-    pub amk: String,
-    #[serde(default)]
-    pub key_version: i64,
-    #[serde(default)]
-    pub history: Vec<PersistedAccountKey>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub encrypted_private_key_armored: Option<String>,
-    #[serde(default)]
-    pub key_fixed: bool,
 }
 
 #[derive(Debug, Deserialize)]

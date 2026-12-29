@@ -233,7 +233,6 @@ pub fn sign_in_as(
     password: &str,
     encrypted_private_key: &str,
     stored: Vec<StoredAccountKey>,
-    scheme: AuthScheme,
 ) -> Value {
     let rt = runtime();
     let started = rt
@@ -262,7 +261,6 @@ pub fn sign_in_as(
             wrapped_master_key: account.wrapped_master_key.clone(),
             master_key_id: account.master_key_id.clone(),
             opaque_params_version: 1,
-            server_auth_scheme: scheme,
         },
         stored,
     ))
@@ -276,15 +274,7 @@ pub fn sign_in(
     encrypted_private_key: &str,
     stored: Vec<StoredAccountKey>,
 ) -> Value {
-    sign_in_as(
-        ks,
-        server,
-        account,
-        PASSWORD,
-        encrypted_private_key,
-        stored,
-        AuthScheme::OpaqueV1,
-    )
+    sign_in_as(ks, server, account, PASSWORD, encrypted_private_key, stored)
 }
 
 pub fn open_product_keys_account(ks: &Keystore) -> (String, Value) {

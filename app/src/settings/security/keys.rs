@@ -66,10 +66,7 @@ pub fn app_name(app: &str) -> &'static str {
     }
 }
 
-pub fn rotation_blocker(overview: Option<&Overview>, me: Option<&Me>) -> Option<&'static str> {
-    if overview.is_some_and(|o| o.legacy_sign_in) {
-        return Some(m::settings_security_rotate_blocked_sign_in());
-    }
+pub fn rotation_blocker(me: Option<&Me>) -> Option<&'static str> {
     match me.and_then(|me| me.key_rotation_blocker.as_ref()) {
         Some(KeyRotationBlocker::RecoveryUpgradeRequired) => {
             Some(m::settings_security_rotate_blocked_recovery())
@@ -699,27 +696,25 @@ impl Render for Keys {
             .icon(IconName::Sync)
             .title(m::settings_security_rotate_title())
             .theme(theme);
-        card = card.child(
-            match rotation_blocker(self.overview.as_ref(), me.as_ref()) {
-                Some(reason) => rotate.description(reason),
-                None => {
-                    let ctx = self.ctx.clone();
-                    rotate
-                        .description(m::settings_security_rotate_desc())
-                        .control(
-                            Button::new("keys-rotate-go")
-                                .variant(Variant::Neutral)
-                                .size(Size::Sm)
-                                .label(m::settings_security_rotate_cta())
-                                .trailing(IconName::Right)
-                                .theme(theme)
-                                .on_click(move |_, window, cx| {
-                                    ctx.launch(Launch::Keys, window, cx);
-                                }),
-                        )
-                }
-            },
-        );
+        card = card.child(match rotation_blocker(me.as_ref()) {
+            Some(reason) => rotate.description(reason),
+            None => {
+                let ctx = self.ctx.clone();
+                rotate
+                    .description(m::settings_security_rotate_desc())
+                    .control(
+                        Button::new("keys-rotate-go")
+                            .variant(Variant::Neutral)
+                            .size(Size::Sm)
+                            .label(m::settings_security_rotate_cta())
+                            .trailing(IconName::Right)
+                            .theme(theme)
+                            .on_click(move |_, window, cx| {
+                                ctx.launch(Launch::Keys, window, cx);
+                            }),
+                    )
+            }
+        });
         let has_key = self.overview.as_ref().is_some_and(|o| o.current.is_some());
         let export = cx.weak_entity();
         card = card.child(

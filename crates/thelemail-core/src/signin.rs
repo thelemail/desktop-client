@@ -2,9 +2,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use thelemail_keystore::{
-    AuthScheme, EnrollPersistentArgs, OpaqueCompleteLoginUnlockArgs,
-    OpaqueCompleteLoginUnlockResponse, OpaqueFinishAuthArgs, OpaqueFinishAuthResponse,
-    OpaqueStartAuthArgs,
+    EnrollPersistentArgs, OpaqueCompleteLoginUnlockArgs, OpaqueCompleteLoginUnlockResponse,
+    OpaqueFinishAuthArgs, OpaqueFinishAuthResponse, OpaqueStartAuthArgs,
 };
 use tokio::sync::watch;
 use zeroize::Zeroizing;
@@ -631,7 +630,6 @@ async fn unlock(
             wrapped_master_key: grant.wrapped_master_key.clone(),
             master_key_id: grant.master_key_id.clone(),
             opaque_params_version: grant.opaque_params_version.unwrap_or(1),
-            server_auth_scheme: AuthScheme::OpaqueV1,
         },
     )
     .await;
@@ -759,11 +757,7 @@ where
     C: FnOnce(String, Zeroizing<String>) -> CFut,
     CFut: Future<Output = Result<T, ApiError>>,
 {
-    let opaque = crate::keystore::status(core)
-        .accounts
-        .iter()
-        .any(|a| a.account_id == account_id && a.auth_scheme == AuthScheme::OpaqueV1);
-    if !opaque {
+    if !crate::keystore::holds(core, account_id) {
         return Err(Reauth::Upgrade);
     }
     let start = core

@@ -876,24 +876,6 @@ fn a_key_adopted_after_a_lost_commit_clears_the_pending_rotation() {
     assert_eq!(commit(&a.ks, &fp)["code"], "no_pending_rotation");
 }
 
-#[test]
-fn an_srp_vault_cannot_rotate() {
-    let r = registered();
-    let device = Keystore::new();
-    let unlocked = sign_in_as(
-        &device,
-        &r.server,
-        &r.account,
-        PASSWORD,
-        &r.account.encrypted_private_key,
-        Vec::new(),
-        AuthScheme::SrpV1,
-    );
-    assert_eq!(unlocked["ok"], true, "{unlocked}");
-    assert_eq!(load(&device, vec![])["code"], "not_opaque");
-    assert_eq!(prepare(&device)["code"], "not_opaque");
-}
-
 fn copy(transitions: &[AccountKeyTransitionInput]) -> Vec<AccountKeyTransitionInput> {
     transitions
         .iter()
@@ -1302,28 +1284,17 @@ impl Registry {
     }
 }
 
-fn signed_in_as(
-    r: &Registry,
-    key: &Key,
-    stored: Vec<StoredAccountKey>,
-    scheme: AuthScheme,
-) -> Keystore {
+fn signed_in(r: &Registry, key: &Key, stored: Vec<StoredAccountKey>) -> Keystore {
     let device = Keystore::new();
-    let unlocked = sign_in_as(
+    let unlocked = sign_in(
         &device,
         &r.server,
         &r.account,
-        PASSWORD,
         &key.encrypted_private_key_armored,
         stored,
-        scheme,
     );
     assert_eq!(unlocked["ok"], true, "sign-in unlocks: {unlocked}");
     device
-}
-
-fn signed_in(r: &Registry, key: &Key, stored: Vec<StoredAccountKey>) -> Keystore {
-    signed_in_as(r, key, stored, AuthScheme::OpaqueV1)
 }
 
 fn stored_versions(ks: &Keystore) -> Vec<(i64, String, bool)> {

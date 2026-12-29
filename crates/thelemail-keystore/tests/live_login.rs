@@ -92,7 +92,6 @@ fn signs_in_against_the_live_backend_and_unlocks_the_vault() {
                 .expect("masterKeyId")
                 .to_owned(),
             opaque_params_version: grant["opaqueParamsVersion"].as_i64().unwrap_or(1),
-            server_auth_scheme: AuthScheme::OpaqueV1,
         },
         Vec::new(),
     );
