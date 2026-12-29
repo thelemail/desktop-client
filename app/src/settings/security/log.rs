@@ -61,6 +61,22 @@ pub fn action(action: &str) -> (IconName, SharedString) {
             IconName::Sync,
             m::settings_security_log_backup_codes_regenerated(),
         ),
+        "credential_migration_started" => (
+            IconName::Passkey,
+            m::settings_security_log_credential_migration_started(),
+        ),
+        "credential_migration_proved" => (
+            IconName::Passkey,
+            m::settings_security_log_credential_migration_proved(),
+        ),
+        "credential_migration_activated" => (
+            IconName::Passkey,
+            m::settings_security_log_credential_migration_activated(),
+        ),
+        "credential_migration_abandoned" => (
+            IconName::Passkey,
+            m::settings_security_log_credential_migration_abandoned(),
+        ),
         "account_deletion_requested" => (
             IconName::Warning,
             m::settings_security_log_account_deletion_requested(),
