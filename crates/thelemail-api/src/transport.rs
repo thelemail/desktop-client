@@ -364,19 +364,23 @@ pub fn user_agent() -> String {
     format!("Thelemail/{} (macOS)", env!("CARGO_PKG_VERSION"))
 }
 
-const NATIVE_CUSTODY_PATHS: [&str; 7] = [
+const NATIVE_CUSTODY_PATHS: [&str; 10] = [
     "/v1/auth/refresh",
-    "/v1/auth/password/complete",
-    "/v1/auth/password/complete-opaque",
+    "/v1/auth/2fa/totp/verify",
+    "/v1/auth/2fa/backup-code/verify",
+    "/v1/auth/2fa/webauthn/init",
+    "/v1/auth/2fa/webauthn/verify",
     "/v1/auth/recovery/setup",
     "/v1/auth/recovery/setup-opaque",
     "/v1/me/keys/rotations",
     "/v1/me/crypto-state/heads",
+    "/v1/auth/migrations",
 ];
 
 pub(crate) fn is_native_custody(method: &Method, path: &str) -> bool {
     NATIVE_CUSTODY_PATHS.contains(&path)
         || path.starts_with("/v1/me/crypto-state/bundles/")
+        || path.starts_with("/v1/auth/migrations/")
         || (*method == Method::PUT && path.starts_with("/v1/me/product-keys/"))
 }
 
@@ -405,6 +409,13 @@ mod tests {
             "/v1/me/keys/rotations",
             "/v1/me/crypto-state/heads",
             "/v1/me/crypto-state/bundles/b-1/revisions/2",
+            "/v1/auth/migrations",
+            "/v1/auth/migrations/from-login",
+            "/v1/auth/migrations/m-1/activate",
+            "/v1/auth/2fa/totp/verify",
+            "/v1/auth/2fa/backup-code/verify",
+            "/v1/auth/2fa/webauthn/init",
+            "/v1/auth/2fa/webauthn/verify",
         ] {
             assert!(is_native_custody(&Method::POST, path), "{path}");
         }
@@ -421,6 +432,8 @@ mod tests {
             "/v1/auth/session/persistent-half",
             "/v1/me",
             "/v1/auth/refresh/extra",
+            "/v1/auth/migration/finalize",
+            "/v1/auth/password/complete-opaque",
         ] {
             assert!(!is_native_custody(&Method::POST, path), "{path}");
         }
