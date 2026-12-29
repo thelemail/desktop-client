@@ -32,7 +32,7 @@ require (
 	github.com/sigstore/sigstore v1.11.3 // indirect
 	github.com/thelemail/go-crypto v0.3.0 // indirect
 	github.com/thelemail/sqlite3mc-go v0.0.0-20261212224249-f9c28bda52ce // indirect
-	github.com/thelemail/trust v0.32.0 // indirect
+	github.com/thelemail/trust v0.33.0 // indirect
 	github.com/theupdateframework/go-tuf/v2 v2.6.0 // indirect
 	github.com/youmark/pkcs8 v0.0.0-20240726163527-a2c0da244d78 // indirect
 	golang.org/x/crypto v0.61.0 // indirect
