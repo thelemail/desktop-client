@@ -1,0 +1,491 @@
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use base64::Engine as _;
+use serde_json::{Value, json};
+use sha2::{Digest as _, Sha256};
+use thelemail_trust::Family;
+
+use crate::Core;
+use crate::opaque_server::Server;
+use crate::stub::{Seen, Stub, error, json as reply, no_content};
+
+const PINNED_CONFIG: &str = "0372dabb860974b2e2eefa80fcb2305f709feefe1b66280ad9280cbed9de6f32";
+const KEY_NAMESPACE: uuid::Uuid = uuid::uuid!("7d0f1c56-3b0e-5a8e-9b57-2f6b4a0c1e11");
+const PRODUCT_KEYS: &str = "/v1/me/product-keys/app";
+
+pub(crate) const GOOD_CODE: &str = "123456";
+
+#[derive(Default)]
+pub(crate) struct Behaviour {
+    pub(crate) two_factor: bool,
+    pub(crate) corrupt: Option<&'static str>,
+    pub(crate) lost_activations: usize,
+    pub(crate) pending_polls: usize,
+    pub(crate) refuse: Option<(&'static str, &'static str, &'static str)>,
+}
+
+#[derive(Default)]
+struct State {
+    product_keys: Value,
+    crypto: Value,
+    keys: Value,
+    root: Value,
+    secrets: HashMap<String, Value>,
+    bundles: HashMap<String, Value>,
+    uploads: HashMap<String, Value>,
+    migration: Value,
+    staged: Value,
+    behaviour: Behaviour,
+}
+
+pub(crate) struct MigrationServer {
+    account_id: String,
+    opaque: Server,
+    state: Mutex<State>,
+}
+
+fn b64(raw: impl AsRef<[u8]>) -> String {
+    base64::engine::general_purpose::STANDARD.encode(raw)
+}
+
+fn unb64(value: &Value) -> Vec<u8> {
+    base64::engine::general_purpose::STANDARD
+        .decode(value.as_str().expect("base64 text"))
+        .expect("base64")
+}
+
+fn sha(raw: impl AsRef<[u8]>) -> String {
+    b64(Sha256::digest(raw))
+}
+
+fn record(value: &Value) -> Value {
+    serde_json::from_slice(&unb64(value)).expect("record")
+}
+
+fn dearmored(armored: &str) -> Vec<u8> {
+    let body: String = armored
+        .lines()
+        .skip_while(|l| !l.is_empty())
+        .take_while(|l| !l.starts_with('=') && !l.starts_with("-----END"))
+        .collect();
+    base64::engine::general_purpose::STANDARD
+        .decode(body)
+        .expect("armor")
+}
+
+fn at(id: &Value, revision: &Value) -> String {
+    format!("{}/revisions/{revision}", id.as_str().expect("bundle id"))
+}
+
+fn kind_of(migration_kind: &str) -> bool {
+    migration_kind == "password_change"
+}
+
+impl MigrationServer {
+    fn build(account_id: &str, state: State) -> Arc<Self> {
+        Arc::new(Self {
+            account_id: account_id.to_owned(),
+            opaque: Server::start(),
+            state: Mutex::new(state),
+        })
+    }
+
+    pub(crate) fn without_head(account_id: &str, behaviour: Behaviour) -> Arc<Self> {
+        let state = State {
+            product_keys: json!({"product": "app", "head": null}),
+            crypto: json!({
+                "scope": {"authEpoch": 1}, "sessionEpoch": 1, "head": null, "pendingHead": null,
+                "credentials": [{"state": "active", "recordHash": sha("credential")}],
+                "slots": [{"state": "active", "wrapperHash": sha("slot")}],
+                "features": {"productKeys": false}
+            }),
+            behaviour,
+            ..State::default()
+        };
+        Self::build(account_id, state)
+    }
+
+    pub(crate) fn with_head(account_id: &str, account: &Value, behaviour: Behaviour) -> Arc<Self> {
+        let scope = uuid::Uuid::parse_str(account_id).expect("account id");
+        let listed = account["accountKeys"]["keys"].as_array().expect("keys");
+        let mut events = Vec::new();
+        let mut held = Vec::new();
+        for key in listed {
+            let public = dearmored(key["publicKeyArmored"].as_str().expect("public key"));
+            let mut name = scope.as_bytes().to_vec();
+            name.extend(hex::decode(key["keyFingerprint"].as_str().expect("fp")).expect("hex"));
+            let id = uuid::Uuid::new_v5(&KEY_NAMESPACE, &name).to_string();
+            let event = json!({
+                "eventType": "introduced", "keyId": id, "keyEpoch": key["keyVersion"],
+                "profileId": "mail-classic-v1", "publicKeyHash": sha(&public),
+                "eventPayload": {"publicKeyBytes": b64(&public)},
+            });
+            events.push(b64(event.to_string()));
+            held.push(json!({"keyId": id, "privateState": "available"}));
+        }
+        let mut state = State {
+            product_keys: account["productKeys"].clone(),
+            keys: account["accountKeys"].clone(),
+            root: account["rootDescriptor"].clone(),
+            behaviour,
+            ..State::default()
+        };
+        for secret in [&account["rootDescriptor"], &account["authority"]] {
+            state.secrets.insert(
+                at(&secret["bundleId"], &secret["bundleRevision"]),
+                secret.clone(),
+            );
+        }
+        for bundle in account["productBundles"].as_array().expect("bundles") {
+            state.bundles.insert(
+                at(&bundle["bundleId"], &bundle["bundleRevision"]),
+                bundle.clone(),
+            );
+        }
+        state.crypto = json!({
+            "scope": {
+                "stateRevision": 1, "activeKeyEpoch": listed.len(), "activeGeneration": 0,
+                "authEpoch": 1, "recoveryEpoch": 0, "amkEpoch": 0, "minimumWriteProfile": null,
+                "historyEventCount": listed.len(), "keyHistoryRoot": sha("history"),
+            },
+            "sessionEpoch": 1,
+            "head": state.product_keys["head"], "pendingHead": null,
+            "credentials": [
+                {"state": "active", "recordHash": sha("credential")},
+                {"state": "retired", "recordHash": sha("older")},
+            ],
+            "slots": [{"state": "active", "wrapperHash": sha("slot")}],
+            "keys": held,
+            "history": {"events": events, "nextCursor": null},
+            "features": {"productKeys": true},
+        });
+        Self::build(account_id, state)
+    }
+
+    pub(crate) fn state_revision(&self) -> i64 {
+        let state = self.state.lock().unwrap();
+        state.crypto["scope"]["stateRevision"].as_i64().unwrap_or(0)
+    }
+
+    pub(crate) fn migration_state(&self) -> String {
+        let state = self.state.lock().unwrap();
+        state.migration["state"].as_str().unwrap_or("").to_owned()
+    }
+
+    pub(crate) fn head(&self) -> Value {
+        record(&self.state.lock().unwrap().crypto["head"]["head"])
+    }
+
+    pub(crate) fn hold_head(&self, polls: usize) {
+        self.state.lock().unwrap().behaviour.pending_polls = polls;
+    }
+
+    pub(crate) fn staged_record(&self) -> Value {
+        self.state.lock().unwrap().staged["opaqueRecord"].clone()
+    }
+
+    pub(crate) fn sign_in(&self, record: &Value, ke1: &Value) -> String {
+        self.opaque.ask(json!({
+            "op": "login", "accountId": self.account_id, "message": ke1,
+            "record": record, "recovery": false
+        }))
+    }
+
+    pub(crate) fn answer(&self, seen: &Seen) -> Option<String> {
+        let mut state = self.state.lock().unwrap();
+        let path = seen.path.split('?').next().unwrap_or_default().to_owned();
+        let body: Value = serde_json::from_str(&seen.body).unwrap_or(Value::Null);
+        if let Some((suffix, status, code)) = state.behaviour.refuse
+            && path.ends_with(suffix)
+        {
+            return Some(error(status, code));
+        }
+        self.migrations(&mut state, seen, &path, &body)
+            .or_else(|| Self::records(&mut state, seen, &path, &body))
+    }
+
+    fn migrations(
+        &self,
+        state: &mut State,
+        seen: &Seen,
+        path: &str,
+        body: &Value,
+    ) -> Option<String> {
+        let target = || {
+            json!({
+                "migrationId": state.migration["migrationId"], "grant": "target-grant",
+                "ttlSeconds": 120, "challenge": b64([7u8; 32]),
+            })
+        };
+        let ok = |value: &Value| Some(reply("200 OK", &value.to_string()));
+        if path == "/v1/auth/2fa/totp/verify" && body["pendingToken"] == "target-pending" {
+            if body["code"] != GOOD_CODE {
+                return Some(error("401 Unauthorized", "invalid_credentials"));
+            }
+            return ok(&json!({
+                "scope": "migration_target", "accountId": self.account_id, "targetProof": target(),
+            }));
+        }
+        let step = path.strip_prefix("/v1/auth/migrations")?;
+        match step {
+            "" | "/from-login" => {
+                let kind = if step.is_empty() {
+                    "password_change"
+                } else {
+                    "opaque_reregister"
+                };
+                state.migration = json!({
+                    "migrationId": uuid::Uuid::new_v4().to_string(),
+                    "operationId": body["operationId"], "kind": kind, "state": "open",
+                    "sourceAuthEpoch": state.crypto["scope"]["authEpoch"],
+                    "sourceCredentialGeneration": 1,
+                    "sourceSessionEpoch": state.crypto["sessionEpoch"],
+                    "targetProfileId": "opaque-current",
+                    "targetConfigDigest": b64(hex::decode(PINNED_CONFIG).unwrap()),
+                    "targetServerKeyEpoch": 1,
+                });
+                return ok(&json!({
+                    "migration": state.migration,
+                    "sourceRecordHash": state.crypto["credentials"][0]["recordHash"],
+                    "sourceWrapperHash": state.crypto["slots"][0]["wrapperHash"],
+                    "headRequired": state.crypto["head"].is_object(),
+                    "migrationGrant": "migration-grant", "migrationGrantTtlSeconds": 600,
+                }));
+            }
+            "/target/init" => {
+                let ke2 = self.sign_in(&state.staged["opaqueRecord"], &body["ke1"]);
+                return ok(&json!({"challengeId": "t1", "ke2": ke2, "challengeTtlSeconds": 120}));
+            }
+            "/target/complete" if state.behaviour.two_factor => {
+                return ok(&json!({"twoFactor": {
+                    "pendingToken": "target-pending", "expiresInSeconds": 300,
+                    "methods": ["totp", "backupCode"],
+                }}));
+            }
+            "/target/complete" => return ok(&json!({"targetProof": target()})),
+            _ => {}
+        }
+        match step.rsplit('/').next()? {
+            "registration" => {
+                let response = self.opaque.ask(json!({
+                    "op": "register", "accountId": self.account_id,
+                    "message": body["registrationRequest"], "recovery": false
+                }));
+                return ok(&json!({"registrationResponse": response}));
+            }
+            "stage" => {
+                state.staged = body["staged"].clone();
+                state.migration["state"] = json!("staged");
+            }
+            "staged-state" => {
+                assert_eq!(seen.header("X-Migration-Grant"), Some("target-grant"));
+                let mut staged = state.staged.clone();
+                if let Some(field) = state.behaviour.corrupt {
+                    let mut raw = unb64(&staged[field]);
+                    *raw.last_mut().expect("bytes") ^= 1;
+                    staged[field] = json!(b64(raw));
+                }
+                return ok(&json!({"migration": state.migration, "staged": staged}));
+            }
+            "prove" => state.migration["state"] = json!("proven"),
+            "activate" => {
+                Self::activate(state);
+                if state.behaviour.lost_activations > 0 {
+                    state.behaviour.lost_activations -= 1;
+                    return Some(error("502 Bad Gateway", "bad_gateway"));
+                }
+            }
+            "cancel" if state.migration["state"] != "active" => {
+                state.migration["state"] = json!("abandoned");
+                state.migration["closeReason"] = json!("cancelled");
+            }
+            _ => {}
+        }
+        ok(&state.migration)
+    }
+
+    fn activate(state: &mut State) {
+        if state.migration["state"] == "active" {
+            return;
+        }
+        assert_eq!(state.migration["state"], "proven");
+        state.migration["state"] = json!("active");
+        let staged = state.staged.clone();
+        if staged["head"].is_string() {
+            Self::switch_head(state, &staged["head"], &staged["headMac"], &staged);
+        }
+        let epoch = state.crypto["scope"]["authEpoch"].as_i64().expect("epoch");
+        if !staged["head"].is_string() {
+            state.crypto["scope"]["authEpoch"] = json!(epoch + 1);
+            if kind_of(state.migration["kind"].as_str().expect("kind")) {
+                state.crypto["sessionEpoch"] = json!(2);
+            }
+        }
+    }
+
+    fn switch_head(state: &mut State, raw: &Value, mac: &Value, sent: &Value) {
+        let head = record(raw);
+        let previous = state.crypto["scope"]["stateRevision"].as_i64();
+        assert_eq!(head["stateRevision"].as_i64(), previous.map(|r| r + 1));
+        for (field, from) in [
+            ("stateRevision", "stateRevision"),
+            ("authEpoch", "authEpoch"),
+            ("activeKeyEpoch", "keyEpoch"),
+        ] {
+            state.crypto["scope"][field] = head[from].clone();
+        }
+        state.crypto["sessionEpoch"] = head["observedSessionEpoch"].clone();
+        state.crypto["credentials"][0]["recordHash"] =
+            head["credentialDescriptorHashes"][0].clone();
+        state.crypto["slots"][0]["wrapperHash"] = head["slotDescriptorHashes"][0].clone();
+        let active = json!({
+            "version": 2, "stateRevision": head["stateRevision"], "head": raw, "mac": mac,
+            "previousHeadHash": head["previousHeadHash"],
+            "authoritySignature": sent["authoritySignature"],
+            "legacySignature": null, "transitionSignature": null,
+        });
+        state.crypto["head"] = active.clone();
+        state.product_keys["head"] = active;
+        if let Some(manifest) = state.uploads.remove("identity") {
+            state.product_keys["identityManifest"] = manifest;
+        }
+        if let Some(delegation) = sent["delegations"].as_array().and_then(|d| d.first()) {
+            state.product_keys["delegation"] = delegation.clone();
+        }
+        let root = head["productDescriptors"][0]["rootBundleId"].clone();
+        let revision = head["productDescriptors"][0]["rootBundleRevision"].clone();
+        state.root = state.secrets[&at(&root, &revision)].clone();
+    }
+
+    fn records(state: &mut State, seen: &Seen, path: &str, body: &Value) -> Option<String> {
+        let ok = |value: &Value| Some(reply("200 OK", &value.to_string()));
+        if seen.method == "PUT" {
+            let parts: Vec<&str> = path.split('/').collect();
+            if let Some(key) = path.strip_prefix("/v1/me/crypto-state/bundles/") {
+                state.secrets.insert(
+                    key.to_owned(),
+                    json!({"bundleId": parts[5], "bundleRevision": parts[7].parse::<i64>().unwrap(), "kind": body["kind"], "bundle": body["bundle"]}),
+                );
+            } else if let Some(key) = path.strip_prefix(&format!("{PRODUCT_KEYS}/bundles/")) {
+                state.bundles.insert(
+                    key.to_owned(),
+                    json!({"product": "app", "bundleId": parts[6], "bundleRevision": parts[8].parse::<i64>().unwrap(), "bundle": body["bundle"]}),
+                );
+            } else if path.contains("/manifests/identity/") {
+                state.uploads.insert("identity".to_owned(), body.clone());
+            } else {
+                state.product_keys["dataManifest"] = json!([body]);
+            }
+            return Some(no_content());
+        }
+        if let Some(key) = path.strip_prefix("/v1/me/crypto-state/bundles/") {
+            return ok(state.secrets.get(key)?);
+        }
+        if let Some(key) = path.strip_prefix(&format!("{PRODUCT_KEYS}/bundles/")) {
+            return ok(state.bundles.get(key)?);
+        }
+        match path {
+            "/v1/me/crypto-state" if seen.path.contains("internal-pq") => Some(error(
+                "422 Unprocessable Entity",
+                "key_rotation_unavailable",
+            )),
+            "/v1/me/crypto-state" => {
+                let mut crypto = state.crypto.clone();
+                crypto["bundles"] = state
+                    .secrets
+                    .values()
+                    .map(|b| {
+                        json!({
+                            "bundleId": b["bundleId"], "bundleRevision": b["bundleRevision"],
+                            "bytesHash": sha(unb64(&b["bundle"])),
+                        })
+                    })
+                    .collect();
+                if state.behaviour.pending_polls > 0 {
+                    state.behaviour.pending_polls -= 1;
+                    crypto["pendingHead"] = json!({"delayed": false});
+                }
+                ok(&crypto)
+            }
+            "/v1/me/crypto-state/heads" => {
+                Self::switch_head(state, &body["head"], &body["mac"], body);
+                if state.behaviour.pending_polls > 0 {
+                    return Some(error("409 Conflict", "crypto_head_pending"));
+                }
+                ok(&state.crypto["head"])
+            }
+            PRODUCT_KEYS => ok(&state.product_keys),
+            "/v1/me/product-keys/app/root-descriptor" => ok(&state.root),
+            "/v1/me/keys" if state.keys.is_object() => ok(&state.keys),
+            "/v1/me/alias-keys" => ok(&json!({"keys": []})),
+            _ => None,
+        }
+    }
+}
+
+pub(crate) fn adopt_store(core: &Core, account_id: &str) {
+    let conn = rusqlite::Connection::open_in_memory().expect("db");
+    thelemail_store::migrations::migrate(&conn).expect("migrate");
+    core.mirror()
+        .adopt_connection(account_id, conn)
+        .expect("adopt");
+}
+
+pub(crate) struct Opened {
+    pub(crate) core: Arc<Core>,
+    pub(crate) stub: Stub,
+    pub(crate) server: Arc<MigrationServer>,
+    pub(crate) account_id: String,
+}
+
+pub(crate) async fn opened(behaviour: Behaviour) -> Opened {
+    let account_id = uuid::Uuid::new_v4().to_string();
+    let account: Value = thelemail_trust::call(
+        Family::Testkit,
+        &json!({"op": "productKeysAccount", "accountId": account_id, "email": "nora@thelemail.test"}),
+    )
+    .expect("testkit");
+    let half = [0x55u8; 32];
+    let persisted: Value = thelemail_trust::call(
+        Family::Session,
+        &json!({"op": "persist", "accountId": account_id, "serverHalf": b64(half)}),
+    )
+    .expect("persist");
+    let server = MigrationServer::with_head(&account_id, &account, behaviour);
+    let answering = server.clone();
+    let stub = Stub::start(move |seen, _| {
+        answering
+            .answer(seen)
+            .unwrap_or_else(|| error("404 Not Found", "not_found"))
+    })
+    .await;
+    let core = Arc::new(Core::with_net(
+        thelemail_api::Net::new(stub.config()).expect("net"),
+    ));
+    let current = &account["accountKeys"]["keys"][1]["encryptedPrivateKey"];
+    assert!(core.keystore().restore(
+        &account_id,
+        "nora@thelemail.test".to_owned(),
+        &thelemail_keystore::SavedKeys {
+            encrypted_private_key: current.as_str().unwrap().to_owned(),
+            key_version: 2,
+            key_anchored: false,
+            history_keys: Vec::new(),
+            internal_pq: None,
+        },
+        &serde_json::from_value(persisted["wrapped"].clone()).unwrap(),
+        persisted["wrapVersion"].as_i64().unwrap(),
+        &half,
+    ));
+    adopt_store(&core, &account_id);
+    core.auth()
+        .adopt(&account_id, "access", Duration::from_secs(900), None);
+    Opened {
+        core,
+        stub,
+        server,
+        account_id,
+    }
+}

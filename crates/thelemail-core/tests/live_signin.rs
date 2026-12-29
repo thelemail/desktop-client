@@ -84,12 +84,16 @@ async fn a_dev_account_with_an_authenticator_signs_in() {
         panic!("the dev account must ask for a second factor");
     };
     assert_eq!(
-        signin::verify_two_factor(&mut pending, CodeKind::Totp, "000000").await,
-        Err(SignInError::CodeRejected)
+        signin::verify_two_factor(&mut pending, CodeKind::Totp, "000000")
+            .await
+            .err(),
+        Some(SignInError::CodeRejected)
     );
     let code = env("THELEMAIL_TEST_TOTP");
-    let signed = signin::verify_two_factor(&mut pending, CodeKind::Totp, &code)
-        .await
-        .expect("the code must sign in");
+    let Ok(Outcome::SignedIn(signed)) =
+        signin::verify_two_factor(&mut pending, CodeKind::Totp, &code).await
+    else {
+        panic!("the code must sign in");
+    };
     assert!(unlocked(&core, &signed.account_id));
 }
