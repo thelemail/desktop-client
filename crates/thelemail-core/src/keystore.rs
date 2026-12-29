@@ -47,20 +47,6 @@ pub async fn opaque_complete_login_unlock(
     .map_err(|_| KeystoreError::Protocol)
 }
 
-pub async fn migration_finalized(
-    core: &Arc<Core>,
-    args: AccountScopedArgs,
-) -> Result<PlainOkResponse, KeystoreError> {
-    let core = core.clone();
-    tokio::task::spawn_blocking(move || {
-        let stored = read_key_history(&args.account_id);
-        core.keystore()
-            .migration_finalized(&args.account_id, stored)
-    })
-    .await
-    .map_err(|_| KeystoreError::Protocol)
-}
-
 pub async fn opaque_finish_registration(
     core: &Core,
     args: OpaqueFinishRegistrationArgs,

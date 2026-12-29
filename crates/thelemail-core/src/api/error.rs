@@ -104,6 +104,14 @@ error_codes! {
     CryptoGenerationStale => "crypto_generation_stale",
     CryptoProfileStopped => "crypto_profile_stopped",
     ClientUpdateRequired => "client_update_required",
+    CryptoHeadPending => "crypto_head_pending",
+    OperationConflict => "operation_conflict",
+    CredentialMigrationClosed => "credential_migration_closed",
+    CredentialMigrationStale => "credential_migration_stale",
+    CredentialMigrationUnproved => "credential_migration_unproved",
+    CredentialMigrationUnneeded => "credential_migration_unneeded",
+    CredentialProofInvalid => "credential_proof_invalid",
+    HeadTransitionUnauthorized => "head_transition_unauthorized",
 }
 
 impl<'de> Deserialize<'de> for ErrorCode {
