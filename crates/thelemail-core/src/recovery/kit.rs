@@ -322,7 +322,7 @@ fn draw_page(input: &KitInput<'_>) -> Zeroizing<String> {
     c.text(MARGIN, y, &text.phrase_heading, Font::Bold, 11.0, INK);
     y -= 16.0;
 
-    let cols = 3usize;
+    let cols = if input.words.len() > 12 { 4usize } else { 3 };
     let gap = 8.0;
     let cell_w = (CONTENT_W - gap * (cols as f64 - 1.0)) / cols as f64;
     let cell_h = 34.0;
