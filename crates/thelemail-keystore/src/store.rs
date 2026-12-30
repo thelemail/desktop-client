@@ -96,11 +96,18 @@ struct GeneratedDelegateKey {
     not_after: Option<String>,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Copy, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct PasswordRequest<'a> {
+pub enum OpaqueSecret<'a> {
+    Password(&'a str),
+    Phrase(&'a str),
+}
+
+#[derive(Serialize)]
+struct OpaqueRequest<'a> {
     op: &'static str,
-    password: &'a str,
+    #[serde(flatten)]
+    secret: OpaqueSecret<'a>,
 }
 
 #[derive(Deserialize)]
@@ -211,6 +218,14 @@ impl KeysState {
             .any(|k| k.fingerprint == fingerprint_hex)
     }
 
+    fn holds_the_newest(&self) -> bool {
+        self.rejected.is_empty()
+            && self
+                .unverified
+                .iter()
+                .all(|version| *version < self.current.key_version)
+    }
+
     fn history_is_complete(&self) -> bool {
         let current = self.current.key_version;
         if current < 1 {
@@ -259,11 +274,6 @@ struct PublicKey {
     public_key: String,
     fingerprint: String,
     key_version: i64,
-}
-
-#[derive(Deserialize)]
-struct Phrase {
-    phrase: String,
 }
 
 #[derive(Deserialize)]
@@ -404,14 +414,7 @@ pub struct PersistedSession {
     pub email: String,
 }
 
-#[derive(Clone, Copy, PartialEq)]
-enum RegKind {
-    Register,
-    RecoverySetup,
-}
-
 struct PendingReg {
-    kind: RegKind,
     email: String,
     account_id: Option<String>,
     finished: bool,
@@ -422,7 +425,6 @@ struct PendingLogin {
     recovery: bool,
     account_id: Option<String>,
     recovered: bool,
-    reset_operation: Option<String>,
 }
 
 struct LoadedAlias {
@@ -495,12 +497,12 @@ fn lock_session(account_id: &str) {
     );
 }
 
-fn start_registration(password: &str) -> Result<Started, TrustError> {
+fn start_registration(secret: OpaqueSecret<'_>) -> Result<Started, TrustError> {
     trust(
         Family::Opaque,
-        &PasswordRequest {
+        &OpaqueRequest {
             op: "startRegistration",
-            password,
+            secret,
         },
     )
 }
@@ -509,8 +511,6 @@ fn finish_registration(
     operation_id: &str,
     account_id: &str,
     registration_response: &str,
-    recovery: bool,
-    reuse: bool,
 ) -> Result<Registered, TrustError> {
     trust(
         Family::Opaque,
@@ -519,8 +519,6 @@ fn finish_registration(
             "operationId": operation_id,
             "accountId": account_id,
             "message": registration_response,
-            "recovery": recovery,
-            "reuseAccountId": if reuse { account_id } else { "" },
         }),
     )
 }
@@ -533,6 +531,42 @@ fn account_keys(account_id: &str) -> Option<AccountScopes> {
     .ok()?
     .try_into()
     .ok()
+}
+
+fn open_account_keys(args: &LoadAccountKeysArgs) -> Result<AccountScopes, &'static str> {
+    let inputs: Vec<_> = args
+        .keys
+        .iter()
+        .map(|k| {
+            json!({
+                "scope": k.scope,
+                "keyVersion": k.key_version,
+                "keyFingerprint": k.fingerprint_hex.to_lowercase(),
+                "publicKeyArmored": k.public_key_armored,
+                "encryptedPrivateKey": k.encrypted_private_key_armored,
+                "privateState": k.private_state,
+                "isCurrent": k.is_current,
+                "currentVersion": args.current_version_of(&k.scope),
+                "transitions": k.transitions.iter().map(|t| json!({
+                    "previousKeyFingerprint": t.previous_key_fingerprint_hex.to_lowercase(),
+                    "signature": b64().encode(&t.signature),
+                })).collect::<Vec<_>>(),
+            })
+        })
+        .collect();
+    trust::<ScopedStates>(
+        Family::Session,
+        &json!({"op": "loadAccountKeys", "accountId": args.account_id, "accountKeys": inputs}),
+    )
+    .map_err(|err| {
+        if err.message().contains(KEY_LIST_INVALID) {
+            "key_list_invalid"
+        } else {
+            "unknown"
+        }
+    })?
+    .try_into()
+    .map_err(|()| "key_list_invalid")
 }
 
 fn external_keys(account_id: &str) -> Option<KeysState> {
@@ -574,31 +608,24 @@ fn hex_decode(value: &str) -> Vec<u8> {
     hex::decode(value).unwrap_or_default()
 }
 
-fn rewrap_response(registered: Registered) -> RewrapResponse {
-    RewrapResponse::Ok {
-        ok: true,
-        opaque_record: registered.opaque_record,
-        wrapped_master_key: registered.wrapped_master_key,
-        master_key_id: registered.master_key_id,
-        opaque_params_version: u32::try_from(registered.opaque_params_version).unwrap_or(1),
-    }
-}
-
 struct LoginKeys {
     opened: SavedKeys,
     promoted: Option<SavedKeys>,
 }
 
-fn login_keys(login_encrypted: &str, stored: &[StoredAccountKey]) -> LoginKeys {
-    let login_only = SavedKeys {
-        encrypted_private_key: login_encrypted.to_owned(),
+fn login_only(encrypted_private_key: &str) -> SavedKeys {
+    SavedKeys {
+        encrypted_private_key: encrypted_private_key.to_owned(),
         key_version: 0,
         key_anchored: false,
         history_keys: Vec::new(),
         internal_pq: None,
-    };
+    }
+}
+
+fn login_keys(login_encrypted: &str, stored: &[StoredAccountKey]) -> LoginKeys {
     let unseeded = || LoginKeys {
-        opened: login_only.clone(),
+        opened: login_only(login_encrypted),
         promoted: None,
     };
     let Some(login_fp) = fingerprint_of(login_encrypted) else {
@@ -775,11 +802,16 @@ impl Keystore {
         args: OpaqueStartAuthArgs,
     ) -> Result<OpaqueStartAuthResponse, KeystoreError> {
         let password = Zeroizing::new(args.password);
+        let secret = if args.recovery {
+            OpaqueSecret::Phrase(&password)
+        } else {
+            OpaqueSecret::Password(&password)
+        };
         let start: Started = trust(
             Family::Opaque,
-            &PasswordRequest {
+            &OpaqueRequest {
                 op: "startLogin",
-                password: &password,
+                secret,
             },
         )
         .map_err(|_| KeystoreError::Protocol)?;
@@ -790,7 +822,6 @@ impl Keystore {
                 recovery: args.recovery,
                 account_id: None,
                 recovered: false,
-                reset_operation: None,
             },
         );
         Ok(OpaqueStartAuthResponse {
@@ -931,7 +962,7 @@ impl Keystore {
     }
 
     pub fn saved_keys(&self, account_id: &str) -> Option<SavedKeys> {
-        if !self.unlocked(account_id) {
+        if !self.opened(account_id) {
             return None;
         }
         let scopes = account_keys(account_id)?;
@@ -1032,14 +1063,14 @@ impl Keystore {
         args: OpaqueStartRegistrationArgs,
     ) -> Result<OpaqueStartRegistrationResponse, KeystoreError> {
         let password = Zeroizing::new(args.password);
-        let start = start_registration(&password).map_err(|_| KeystoreError::Protocol)?;
+        let start = start_registration(OpaqueSecret::Password(&password))
+            .map_err(|_| KeystoreError::Protocol)?;
         self.pending_reg
             .lock()
             .expect("keystore pending registration")
             .insert(
                 start.operation_id.clone(),
                 PendingReg {
-                    kind: RegKind::Register,
                     email: args.email,
                     account_id: None,
                     finished: false,
@@ -1051,16 +1082,11 @@ impl Keystore {
         })
     }
 
-    fn take_reg(&self, operation_id: &str, kind: RegKind) -> Option<PendingReg> {
-        let mut pending = self
-            .pending_reg
+    fn take_reg(&self, operation_id: &str) -> Option<PendingReg> {
+        self.pending_reg
             .lock()
-            .expect("keystore pending registration");
-        if pending.get(operation_id).is_some_and(|op| op.kind == kind) {
-            pending.remove(operation_id)
-        } else {
-            None
-        }
+            .expect("keystore pending registration")
+            .remove(operation_id)
     }
 
     pub async fn opaque_finish_registration(
@@ -1072,7 +1098,7 @@ impl Keystore {
             ok: false,
             code: "no_pending_operation",
         };
-        let Some(mut op) = self.take_reg(&args.operation_id, RegKind::Register) else {
+        let Some(mut op) = self.take_reg(&args.operation_id) else {
             return failed;
         };
         if op.finished {
@@ -1083,13 +1109,8 @@ impl Keystore {
         let email = op.email.clone();
         let _permit = self.ksf_permit.acquire().await.expect("ksf permit");
         let finished = blocking(move || {
-            let registered = finish_registration(
-                &operation_id,
-                &account_id,
-                &args.registration_response,
-                false,
-                false,
-            )?;
+            let registered =
+                finish_registration(&operation_id, &account_id, &args.registration_response)?;
             let generated = trust::<GeneratedKey>(
                 Family::Session,
                 &json!({
@@ -1134,7 +1155,7 @@ impl Keystore {
         &self,
         args: OpaqueFinalizeRegisterArgs,
     ) -> OpaqueFinalizeRegisterResponse {
-        let Some(op) = self.take_reg(&args.operation_id, RegKind::Register) else {
+        let Some(op) = self.take_reg(&args.operation_id) else {
             return OpaqueFinalizeRegisterResponse::Err {
                 ok: false,
                 code: "no_pending_operation",
@@ -1160,78 +1181,6 @@ impl Keystore {
             ok: true,
             account_id: args.account_id,
             email: op.email,
-        }
-    }
-
-    pub async fn opaque_recovery_setup_start(
-        &self,
-        args: OpaqueRecoverySetupStartArgs,
-    ) -> OpaqueRecoverySetupStartResponse {
-        let locked = OpaqueRecoverySetupStartResponse::Err {
-            ok: false,
-            code: "locked",
-        };
-        if !self.unlocked(&args.account_id) {
-            return locked;
-        }
-        let Ok(phrase) = trust::<Phrase>(Family::Session, &json!({"op": "recoveryPhrase"})) else {
-            return locked;
-        };
-        let phrase = Zeroizing::new(phrase.phrase);
-        let Ok(start) = start_registration(&phrase) else {
-            return locked;
-        };
-        self.pending_reg
-            .lock()
-            .expect("keystore pending registration")
-            .insert(
-                start.operation_id.clone(),
-                PendingReg {
-                    kind: RegKind::RecoverySetup,
-                    email: String::new(),
-                    account_id: Some(args.account_id),
-                    finished: false,
-                },
-            );
-        OpaqueRecoverySetupStartResponse::Ok {
-            ok: true,
-            operation_id: start.operation_id,
-            phrase: phrase.to_string(),
-            registration_request: start.message,
-        }
-    }
-
-    pub async fn opaque_recovery_setup_finish(
-        &self,
-        args: OpaqueRecoverySetupFinishArgs,
-    ) -> RewrapResponse {
-        if !self.unlocked(&args.account_id) {
-            return RewrapResponse::err("locked");
-        }
-        let Some(op) = self.take_reg(&args.operation_id, RegKind::RecoverySetup) else {
-            return RewrapResponse::err("no_pending_operation");
-        };
-        if op.account_id.as_deref() != Some(args.account_id.as_str()) {
-            opaque_abandon(&args.operation_id);
-            return RewrapResponse::err("no_pending_operation");
-        }
-
-        let _permit = self.ksf_permit.acquire().await.expect("ksf permit");
-        let finished = blocking(move || {
-            finish_registration(
-                &args.operation_id,
-                &args.account_id,
-                &args.registration_response,
-                true,
-                true,
-            )
-        })
-        .await;
-        drop(_permit);
-
-        match finished {
-            Some(Ok(registered)) => rewrap_response(registered),
-            _ => RewrapResponse::err("no_pending_operation"),
         }
     }
 
@@ -1263,83 +1212,32 @@ impl Keystore {
             return PlainOkResponse::err("invalid_credentials");
         }
         op.recovered = true;
+        drop(pending);
+        if !self.unlocked(&account_id)
+            && !reopen(&account_id, &login_only(&args.encrypted_private_key))
+        {
+            self.abandon(&args.operation_id);
+            return PlainOkResponse::err("invalid_credentials");
+        }
         PlainOkResponse::ok()
     }
 
-    pub async fn opaque_prepare_credential_reset(
-        &self,
-        args: OpaquePrepareCredentialResetArgs,
-    ) -> RegistrationRequestResponse {
-        let failed = RegistrationRequestResponse::Err {
-            ok: false,
-            code: "no_pending_reset",
-        };
-        let ready = self
-            .pending
-            .lock()
-            .expect("keystore pending")
-            .get(&args.operation_id)
-            .is_some_and(|op| op.recovered);
-        if !ready {
-            return failed;
-        }
-        let new_password = Zeroizing::new(args.new_password);
-        let Ok(start) = start_registration(&new_password) else {
-            return failed;
-        };
-        let mut pending = self.pending.lock().expect("keystore pending");
-        let Some(op) = pending.get_mut(&args.operation_id) else {
-            opaque_abandon(&start.operation_id);
-            return failed;
-        };
-        if let Some(previous) = op.reset_operation.replace(start.operation_id) {
-            opaque_abandon(&previous);
-        }
-        RegistrationRequestResponse::Ok {
-            ok: true,
-            registration_request: start.message,
-        }
+    fn opened(&self, account_id: &str) -> bool {
+        self.unlocked(account_id)
+            || self
+                .pending
+                .lock()
+                .expect("keystore pending")
+                .values()
+                .any(|op| op.recovered && op.account_id.as_deref() == Some(account_id))
     }
 
-    pub async fn opaque_finish_credential_reset(
-        &self,
-        args: OpaqueFinishCredentialResetArgs,
-    ) -> RewrapResponse {
-        let op = self
-            .pending
-            .lock()
-            .expect("keystore pending")
-            .remove(&args.operation_id);
-        let Some(op) = op else {
-            return RewrapResponse::err("no_pending_reset");
-        };
-        let (Some(reset_operation), Some(account_id), true) =
-            (op.reset_operation, op.account_id, op.recovered)
-        else {
-            return RewrapResponse::err("no_pending_reset");
-        };
-
-        let account = account_id.clone();
-        let _permit = self.ksf_permit.acquire().await.expect("ksf permit");
-        let finished = blocking(move || {
-            finish_registration(
-                &reset_operation,
-                &account,
-                &args.registration_response,
-                false,
-                true,
-            )
-        })
-        .await;
-        drop(_permit);
-
-        if !self.unlocked(&account_id) {
-            lock_session(&account_id);
-        }
-        match finished {
-            Some(Ok(registered)) => rewrap_response(registered),
-            _ => RewrapResponse::err("no_pending_reset"),
-        }
+    pub fn recovered_keys_open(&self, args: &LoadAccountKeysArgs) -> bool {
+        self.opened(&args.account_id)
+            && open_account_keys(args).is_ok_and(|state| {
+                (args.current_pq_version.is_none_or(|v| v == 0) || state.pq.is_some())
+                    && state.all().all(KeysState::holds_the_newest)
+            })
     }
 
     pub fn create_alias_key(
@@ -1512,7 +1410,6 @@ impl Keystore {
             .expect("keystore pending registration")
             .remove(operation_id);
         if let Some(reg) = reg
-            && reg.kind == RegKind::Register
             && reg.finished
             && let Some(account_id) = reg.account_id
             && !self.unlocked(&account_id)
@@ -1531,54 +1428,11 @@ impl Keystore {
     }
 
     fn drop_login(&self, login: PendingLogin) {
-        if let Some(reset) = login.reset_operation {
-            opaque_abandon(&reset);
-        }
         if login.recovered
             && let Some(account_id) = login.account_id
             && !self.unlocked(&account_id)
         {
             lock_session(&account_id);
-        }
-    }
-
-    pub fn discard_recovery(&self) {
-        let dropped: Vec<(String, PendingLogin)> = {
-            let mut pending = self.pending.lock().expect("keystore pending");
-            let ids: Vec<String> = pending
-                .iter()
-                .filter(|(_, op)| op.recovery)
-                .map(|(id, _)| id.clone())
-                .collect();
-            ids.into_iter()
-                .filter_map(|id| pending.remove(&id).map(|op| (id, op)))
-                .collect()
-        };
-        for (id, login) in dropped {
-            opaque_abandon(&id);
-            self.drop_login(login);
-        }
-        self.drop_regs(RegKind::RecoverySetup);
-    }
-
-    fn drop_regs(&self, kind: RegKind) {
-        let ids: Vec<String> = {
-            let mut pending = self
-                .pending_reg
-                .lock()
-                .expect("keystore pending registration");
-            let ids: Vec<String> = pending
-                .iter()
-                .filter(|(_, op)| op.kind == kind)
-                .map(|(id, _)| id.clone())
-                .collect();
-            for id in &ids {
-                pending.remove(id);
-            }
-            ids
-        };
-        for id in ids {
-            opaque_abandon(&id);
         }
     }
 
@@ -2019,40 +1873,12 @@ impl Keystore {
             return LoadAccountKeysResponse::err("locked");
         };
 
-        let inputs: Vec<_> = args
-            .keys
-            .iter()
-            .map(|k| {
-                json!({
-                    "scope": k.scope,
-                    "keyVersion": k.key_version,
-                    "keyFingerprint": k.fingerprint_hex.to_lowercase(),
-                    "publicKeyArmored": k.public_key_armored,
-                    "encryptedPrivateKey": k.encrypted_private_key_armored,
-                    "privateState": k.private_state,
-                    "isCurrent": k.is_current,
-                    "currentVersion": args.current_version_of(&k.scope),
-                    "transitions": k.transitions.iter().map(|t| json!({
-                        "previousKeyFingerprint": t.previous_key_fingerprint_hex.to_lowercase(),
-                        "signature": b64().encode(&t.signature),
-                    })).collect::<Vec<_>>(),
-                })
-            })
-            .collect();
-        let loaded = trust::<ScopedStates>(
-            Family::Session,
-            &json!({"op": "loadAccountKeys", "accountId": args.account_id, "accountKeys": inputs}),
-        );
-        let state = match loaded.map(AccountScopes::try_from) {
-            Ok(Ok(state)) => state,
-            Err(err) if err.message().contains(KEY_LIST_INVALID) => {
-                return LoadAccountKeysResponse::err("key_list_invalid");
-            }
-            _ if !self.unlocked(&args.account_id) => {
+        let state = match open_account_keys(&args) {
+            Ok(state) => state,
+            Err("unknown") if !self.unlocked(&args.account_id) => {
                 return LoadAccountKeysResponse::err("locked");
             }
-            Ok(Err(())) => return LoadAccountKeysResponse::err("key_list_invalid"),
-            Err(_) => return LoadAccountKeysResponse::err("unknown"),
+            Err(code) => return LoadAccountKeysResponse::err(code),
         };
 
         let added = state

@@ -1,11 +1,10 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use thelemail_trust::{Empty, Family, TrustError};
-use zeroize::Zeroizing;
 
 use crate::protocol::Broadcast;
 
-use super::{Keystore, blocking, start_registration, trust, with_key_set};
+use super::{Keystore, OpaqueSecret, blocking, start_registration, trust, with_key_set};
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum CredentialError {
@@ -100,12 +99,12 @@ impl Keystore {
     pub fn credential_target_start(
         &self,
         account_id: &str,
-        password: &Zeroizing<String>,
+        secret: OpaqueSecret<'_>,
     ) -> Result<CredentialTarget, CredentialError> {
-        if !self.unlocked(account_id) {
+        if !self.opened(account_id) {
             return Err(CredentialError::Locked);
         }
-        let start = start_registration(password)?;
+        let start = start_registration(secret)?;
         Ok(CredentialTarget {
             operation_id: start.operation_id,
             registration_request: start.message,
@@ -175,17 +174,19 @@ impl Keystore {
         account_id: &str,
         migration: &Value,
     ) -> Result<(), CredentialError> {
-        let Some(email) = self.email_of(account_id) else {
+        if !self.opened(account_id) {
             return Err(CredentialError::Locked);
-        };
+        }
         trust::<Empty>(
             Family::Session,
             &json!({"op": "migrationCommit", "accountId": account_id, "migration": migration}),
         )?;
-        self.emit(Broadcast::VaultChanged {
-            account_id: account_id.to_owned(),
-            email,
-        });
+        if let Some(email) = self.email_of(account_id) {
+            self.emit(Broadcast::VaultChanged {
+                account_id: account_id.to_owned(),
+                email,
+            });
+        }
         Ok(())
     }
 
