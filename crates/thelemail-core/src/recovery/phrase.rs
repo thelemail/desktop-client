@@ -42,20 +42,21 @@ pub fn inserted<'a>(before: &str, after: &'a str) -> &'a str {
     &after[prefix..after.len() - suffix]
 }
 
-pub fn spread(words: &mut [Zeroizing<String>; WORDS], at: usize, pasted: &str) -> Option<usize> {
+pub fn spread(words: &mut [Zeroizing<String>], at: usize, pasted: &str) -> Option<usize> {
+    let last = words.len().checked_sub(1)?;
     let tokens = tokens(pasted);
     if tokens.len() < 2 {
         return None;
     }
-    let start = if tokens.len() == WORDS {
+    let start = if tokens.len() == words.len() {
         0
     } else {
-        at.min(WORDS - 1)
+        at.min(last)
     };
     for (slot, token) in words[start..].iter_mut().zip(tokens.iter()) {
         slot.clone_from(token);
     }
-    Some((start + tokens.len() - 1).min(WORDS - 1))
+    Some((start + tokens.len() - 1).min(last))
 }
 
 pub fn is_bad_word(word: &str) -> bool {
@@ -75,12 +76,12 @@ pub fn join(words: &[Zeroizing<String>]) -> Zeroizing<String> {
     out
 }
 
-pub fn is_valid(phrase: &str) -> bool {
+pub fn is_valid(phrase: &str, count: usize) -> bool {
     let words: Vec<&str> = phrase.split(' ').collect();
-    if words.len() != WORDS {
+    if words.len() != count || !matches!(count, 12 | 24) {
         return false;
     }
-    let mut bits = Zeroizing::new([0u8; 17]);
+    let mut bits = Zeroizing::new([0u8; 33]);
     for (i, word) in words.iter().enumerate() {
         let Some(index) = Language::English.find_word(word) else {
             return false;
@@ -92,13 +93,15 @@ pub fn is_valid(phrase: &str) -> bool {
             }
         }
     }
-    bits[16] >> 4 == Sha256::digest(&bits[..16])[0] >> 4
+    let entropy = count * 4 / 3;
+    let spare = 8 - count / 3;
+    bits[entropy] >> spare == Sha256::digest(&bits[..entropy])[0] >> spare
 }
 
 pub const QUIZ: usize = 3;
 
-pub fn quiz() -> Vec<usize> {
-    let mut picked = rand::seq::index::sample(&mut rand::rngs::OsRng, WORDS, QUIZ).into_vec();
+pub fn quiz(words: usize) -> Vec<usize> {
+    let mut picked = rand::seq::index::sample(&mut rand::rngs::OsRng, words, QUIZ).into_vec();
     picked.sort_unstable();
     picked
 }
@@ -112,7 +115,7 @@ mod tests {
     #[test]
     fn a_quiz_asks_three_distinct_words_in_order() {
         for _ in 0..50 {
-            let picked = quiz();
+            let picked = quiz(WORDS);
             assert_eq!(picked.len(), QUIZ);
             assert!(picked.windows(2).all(|w| w[0] < w[1]));
             assert!(picked.iter().all(|&i| i < WORDS));
@@ -141,11 +144,22 @@ mod tests {
 
     #[test]
     fn known_vectors_pass_and_a_bad_checksum_fails() {
-        assert!(is_valid(VALID));
-        assert!(is_valid(SECOND));
-        assert!(!is_valid(&VALID.replace("about", "abandon")));
-        assert!(!is_valid(&VALID.replace("about", "zzzz")));
-        assert!(!is_valid("abandon about"));
+        assert!(is_valid(VALID, WORDS));
+        assert!(is_valid(SECOND, WORDS));
+        assert!(!is_valid(&VALID.replace("about", "abandon"), WORDS));
+        assert!(!is_valid(&VALID.replace("about", "zzzz"), WORDS));
+        assert!(!is_valid("abandon about", WORDS));
+    }
+
+    #[test]
+    fn a_long_phrase_needs_its_own_checksum() {
+        let zeros = format!("{}art", "abandon ".repeat(23));
+        let ones = format!("{}vote", "zoo ".repeat(23));
+        assert!(is_valid(&zeros, 24));
+        assert!(is_valid(&ones, 24));
+        assert!(!is_valid(&zeros.replace("art", "about"), 24));
+        assert!(!is_valid(&zeros, WORDS));
+        assert!(!is_valid(VALID, 24));
     }
 
     #[test]
@@ -198,6 +212,6 @@ mod tests {
             "winner", "thank", "yellow",
         ]);
         assert_eq!(join(&words).as_str(), SECOND);
-        assert!(is_valid(&join(&words)));
+        assert!(is_valid(&join(&words), WORDS));
     }
 }

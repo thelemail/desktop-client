@@ -7,16 +7,13 @@ use gpui_kit::{
 use thelemail_core::api::ApiError;
 use thelemail_core::api::me::Me;
 use thelemail_core::recovery::kit;
-use thelemail_core::recovery::phrase::{self, answered};
+use thelemail_core::recovery::phrase;
 use thelemail_core::recovery::{self, Setup, SetupError};
 use thelemail_i18n::m;
-use thelemail_ui::auth::{PhraseWord, phrase_grid};
 use thelemail_ui::badge::{Badge, BadgeTone};
 use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::choice::Checkbox;
-use thelemail_ui::face::{Face, FaceExt as _};
 use thelemail_ui::feedback::{Status as StatusLine, Tone};
-use thelemail_ui::field::TextField;
 use thelemail_ui::icons::{Icon, IconName};
 use thelemail_ui::load_state::LoadState;
 use thelemail_ui::rich::Spans;
@@ -28,6 +25,7 @@ use thelemail_ui::tokens::ColorToken;
 use thelemail_ui::zoom::px;
 
 use super::codes::leave_confirm;
+use super::phrase::{quiz_passed, quiz_rows, words_panel};
 use crate::recovery_page::{kit_bytes, setup_message};
 use crate::secure::{self, CaptureGuard};
 use crate::services::Services;
@@ -261,7 +259,7 @@ impl RecoveryCeremony {
                 match result {
                     Ok(setup) => {
                         this.setup = Some(setup);
-                        this.quiz = phrase::quiz();
+                        this.quiz = phrase::quiz(phrase::WORDS);
                         this.revealed = false;
                         this.saved = false;
                         this.save_error = None;
@@ -351,16 +349,12 @@ impl RecoveryCeremony {
     }
 
     fn all_correct(&self, cx: &Context<Self>) -> bool {
-        let Some(setup) = &self.setup else {
-            return false;
-        };
-        !self.quiz.is_empty()
-            && self.quiz.iter().zip(&self.answers).all(|(&i, state)| {
-                setup
-                    .words()
-                    .get(i)
-                    .is_some_and(|word| answered(word, &state.read(cx).value()))
-            })
+        quiz_passed(
+            &self.quiz,
+            &self.answers,
+            self.setup.as_ref().map(Setup::words),
+            cx,
+        )
     }
 
     fn commit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -526,31 +520,13 @@ impl RecoveryCeremony {
 
     fn phrase(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let this = cx.weak_entity();
-        let words: Vec<SharedString> = match &self.setup {
-            Some(setup) if self.revealed => setup
-                .words()
-                .iter()
-                .map(|w| SharedString::from(w.to_string()))
-                .collect(),
-            _ => vec![SharedString::default(); phrase::WORDS],
-        };
-        let grid = phrase_grid().children(words.into_iter().enumerate().map(|(i, word)| {
-            PhraseWord::new(("rc-word", i), i + 1, word)
-                .shown(self.revealed)
-                .theme(theme)
-        }));
-        let veil = theme.color(ColorToken::BgRaised);
         let reveal = this.clone();
         let cover = (!self.revealed).then(|| {
             div()
-                .absolute()
-                .inset_0()
                 .flex()
                 .flex_col()
                 .items_center()
-                .justify_center()
                 .gap(px(6.0))
-                .face(Face::new(veil.alpha(veil.a * 0.55)))
                 .child(
                     Button::new("rc-reveal")
                         .tonal()
@@ -569,6 +545,7 @@ impl RecoveryCeremony {
                             m::settings_ceremony_recovery_reveal_sub().into(),
                         )),
                 )
+                .into_any_element()
         });
         let copy = this.clone();
         let download = this.clone();
@@ -577,7 +554,13 @@ impl RecoveryCeremony {
                 Spans::new(&m::settings_ceremony_recovery_instruct_write())
                     .text("rc-instruct-write", &theme),
             )
-            .child(div().relative().child(grid).children(cover))
+            .child(words_panel(
+                "rc-word",
+                phrase::WORDS,
+                self.setup.as_ref().map(Setup::words),
+                cover,
+                theme,
+            ))
             .child(
                 div()
                     .flex()
@@ -625,59 +608,20 @@ impl RecoveryCeremony {
 
     fn confirm(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let this = cx.weak_entity();
-        let words = self.setup.as_ref().map(Setup::words);
-        let rows = self
-            .quiz
-            .iter()
-            .zip(&self.answers)
-            .enumerate()
-            .map(|(j, (&i, state))| {
-                let value = state.read(cx).value();
-                let ok = words
-                    .and_then(|w| w.get(i))
-                    .is_some_and(|word| answered(word, &value));
-                let bad = !value.is_empty() && !ok;
-                let label = m::settings_ceremony_recovery_word_n(i + 1);
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(px(12.0))
-                    .child(
-                        div()
-                            .w(px(84.0))
-                            .flex_none()
-                            .figures(12.0)
-                            .text_color(theme.color(ColorToken::FgMuted))
-                            .child(label.clone()),
-                    )
-                    .child(
-                        div().flex_1().min_w_0().child(
-                            TextField::new(("rc-quiz", j), state)
-                                .mono()
-                                .label(label)
-                                .invalid(bad)
-                                .disabled(self.submitting)
-                                .theme(theme),
-                        ),
-                    )
-                    .child(div().w(px(16.0)).flex_none().when(ok || bad, |el| {
-                        el.child(
-                            Icon::hidden(if ok { IconName::Check } else { IconName::Close })
-                                .size(16.0)
-                                .color(theme.color(if ok {
-                                    ColorToken::Success700
-                                } else {
-                                    ColorToken::Danger700
-                                })),
-                        )
-                    }))
-            });
         pane()
             .child(div().child(Text::new(
                 "rc-instruct-confirm".into(),
                 m::settings_ceremony_recovery_instruct_confirm().into(),
             )))
-            .child(div().flex().flex_col().gap(px(10.0)).children(rows))
+            .child(quiz_rows(
+                "rc-quiz",
+                &self.quiz,
+                &self.answers,
+                self.setup.as_ref().map(Setup::words),
+                self.submitting,
+                theme,
+                cx,
+            ))
             .child(
                 div().child(
                     Button::new("rc-show-again")

@@ -464,14 +464,14 @@ impl RenderOnce for CeremonySteps {
                 .flex()
                 .items_center()
                 .gap(px(8.0))
-                .when(!last, |el| el.flex_1().min_w_0())
+                .when(!last, |el| el.flex_auto().min_w_0())
                 .when(last, |el| el.flex_none())
                 .child(dot)
                 .when(!self.compact, |el| {
                     el.child(
                         div()
-                            .flex_none()
-                            .whitespace_nowrap()
+                            .min_w_0()
+                            .truncate()
                             .font_family(FONT_SANS.name)
                             .text_size(sized(STEP_FONT))
                             .font_weight(if on {

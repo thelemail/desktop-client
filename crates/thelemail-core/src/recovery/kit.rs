@@ -2,7 +2,7 @@ use icu_normalizer::ComposingNormalizerBorrowed;
 use thelemail_i18n::messages as m;
 use zeroize::Zeroizing;
 
-pub const FILENAME: &str = "thelemail-recovery-kit.pdf";
+pub const FILENAME: &str = "thelemail-recovery-phrase.pdf";
 
 const PAGE_W: f64 = 595.28;
 const PAGE_H: f64 = 841.89;

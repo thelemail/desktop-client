@@ -13,10 +13,14 @@ use zeroize::Zeroizing;
 use crate::protocol::*;
 
 mod credential;
+mod recovery_kit;
 
 pub use credential::{
     CredentialCheck, CredentialError, CredentialProof, CredentialTarget, HeadInputs,
     StagedCredential, StagedTarget,
+};
+pub use recovery_kit::{
+    RecoveryKitContents, RecoveryKitError, RecoveryKitKey, export_recovery_kit, open_recovery_kit,
 };
 
 const KEY_ROTATION_TTL: Duration = Duration::from_secs(10 * 60);

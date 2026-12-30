@@ -42,7 +42,7 @@ pub fn switch(page: &AuthPage) -> Option<Switch> {
             label: m::auth_switch_sign_in(),
             route: Route::login(carried(entry)),
         }),
-        AuthPage::Recover { .. } => Some(Switch {
+        AuthPage::Recover { .. } | AuthPage::OpenKit => Some(Switch {
             lead: m::auth_switch_remembered_lead(),
             label: m::auth_switch_sign_in(),
             route: Route::login(Entry::default()),
@@ -112,7 +112,7 @@ pub fn account_switch(page: &AuthPage, theme: Theme) -> Option<impl IntoElement 
 fn switches_above(page: &AuthPage) -> bool {
     match page {
         AuthPage::Login(entry) => entry.add_account,
-        AuthPage::Recover { .. } => true,
+        AuthPage::Recover { .. } | AuthPage::OpenKit => true,
         _ => false,
     }
 }

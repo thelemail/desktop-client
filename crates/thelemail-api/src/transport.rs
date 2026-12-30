@@ -381,6 +381,8 @@ pub(crate) fn is_native_custody(method: &Method, path: &str) -> bool {
     NATIVE_CUSTODY_PATHS.contains(&path)
         || path.starts_with("/v1/me/crypto-state/bundles/")
         || path.starts_with("/v1/auth/migrations/")
+        || path == "/v1/me/recovery-kits"
+        || path.starts_with("/v1/me/recovery-kits/")
         || (*method == Method::PUT && path.starts_with("/v1/me/product-keys/"))
 }
 
@@ -416,6 +418,9 @@ mod tests {
             "/v1/auth/2fa/backup-code/verify",
             "/v1/auth/2fa/webauthn/init",
             "/v1/auth/2fa/webauthn/verify",
+            "/v1/me/recovery-kits",
+            "/v1/me/recovery-kits/sources",
+            "/v1/me/recovery-kits/k-1/packages/1",
         ] {
             assert!(is_native_custody(&Method::POST, path), "{path}");
         }
@@ -431,6 +436,7 @@ mod tests {
             "/v1/auth/recovery/opaque/registration-init",
             "/v1/auth/session/persistent-half",
             "/v1/me",
+            "/v1/me/recovery-kits-other",
             "/v1/auth/refresh/extra",
             "/v1/auth/migration/finalize",
             "/v1/auth/password/complete-opaque",

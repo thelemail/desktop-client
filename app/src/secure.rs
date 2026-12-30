@@ -318,7 +318,14 @@ pub fn write_private(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()
     }
     let mut file = options.open(path)?;
     file.write_all(bytes)?;
-    file.sync_all()
+    file.sync_all()?;
+    #[cfg(unix)]
+    if let Some(folder) = path.parent()
+        && let Err(err) = std::fs::File::open(folder).and_then(|f| f.sync_all())
+    {
+        tracing::warn!("secure: the folder could not be synced: {err}");
+    }
+    Ok(())
 }
 
 #[cfg(test)]

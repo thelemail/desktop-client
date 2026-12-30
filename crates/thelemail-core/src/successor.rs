@@ -314,26 +314,27 @@ impl Heads<'_> {
         Ok(())
     }
 
-    async fn ensure_current(&self) -> Result<(), HeadError> {
+    async fn ensure_current(&self) -> Result<bool, HeadError> {
         let state = self.settled().await?;
         let enabled = state
             .pointer("/features/productKeys")
             .and_then(Value::as_bool)
             == Some(true);
         if !enabled || !has_head(&state) {
-            return Ok(());
+            return Ok(false);
         }
         let loaded = self.load(state).await?;
         let keystore = self.core.keystore();
         if !keystore.head_drift(self.account_id, &loaded.product_keys, &loaded.successor)? {
-            return Ok(());
+            return Ok(false);
         }
         let inputs = self.inputs(loaded).await?;
         let out = keystore.build_successor(self.account_id, inputs).await?;
         if out.get("unchanged").and_then(Value::as_bool) == Some(true) {
-            return Ok(());
+            return Ok(false);
         }
-        self.publish(&out).await
+        self.publish(&out).await?;
+        Ok(true)
     }
 }
 
@@ -346,7 +347,7 @@ pub(crate) fn remember(core: &Core, account_id: &str, mark: Option<&Value>) {
     }
 }
 
-pub(crate) async fn ensure_current(core: &Arc<Core>, account_id: &str) -> Result<(), HeadError> {
+pub(crate) async fn ensure_current(core: &Arc<Core>, account_id: &str) -> Result<bool, HeadError> {
     Heads { core, account_id }.ensure_current().await
 }
 

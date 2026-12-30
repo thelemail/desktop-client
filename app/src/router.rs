@@ -271,6 +271,7 @@ pub enum AuthPage {
     Login(Entry),
     Register(Entry),
     Recover { email: Option<String> },
+    OpenKit,
     Invite(String),
     OpenLink,
     ForwardingConfirm { token: Option<String> },
@@ -529,6 +530,7 @@ impl Route {
                             .collect()
                     )
                 ),
+                AuthPage::OpenKit => "/offline-kit".into(),
                 AuthPage::Invite(token) => format!("/invite/{token}"),
                 AuthPage::OpenLink => "/open-link".into(),
                 AuthPage::ForwardingConfirm { token } => {
@@ -604,6 +606,7 @@ impl Route {
             ["recover"] => Some(Self::Auth(AuthPage::Recover {
                 email: query.get("email").map(str::to_string),
             })),
+            ["offline-kit"] => Some(Self::Auth(AuthPage::OpenKit)),
             ["invite", token] => Some(Self::Auth(AuthPage::Invite((*token).to_string()))),
             ["open-link"] => Some(Self::Auth(AuthPage::OpenLink)),
             ["forwarding", "confirm"] => Some(Self::Auth(AuthPage::ForwardingConfirm {

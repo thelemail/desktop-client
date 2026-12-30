@@ -22,6 +22,7 @@ pub mod me;
 pub mod messages;
 pub mod read_delegations;
 pub mod recovery;
+pub mod recovery_kits;
 pub mod register;
 pub mod scheduled;
 pub mod search_sync;
