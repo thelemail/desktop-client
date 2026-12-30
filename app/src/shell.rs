@@ -40,6 +40,7 @@ use crate::mirror_scope::ScopePrompt;
 #[cfg(debug_assertions)]
 use crate::motion_gallery::MotionGallery;
 use crate::nav::{Navigator, navigator};
+use crate::open_kit::{self, OpenKit};
 use crate::open_link::{self, OpenLink};
 #[cfg(debug_assertions)]
 use crate::overlay_gallery::OverlayGallery;
@@ -67,6 +68,7 @@ pub struct Shell {
     chooser: Option<Entity<Chooser>>,
     login: Option<Entity<Login>>,
     recover: Option<Entity<Recover>>,
+    open_kit: Option<Entity<OpenKit>>,
     recovery: Option<Entity<RecoveryPage>>,
     register: Option<Entity<Register>>,
     invite: Option<Entity<InvitePage>>,
@@ -141,6 +143,7 @@ impl Shell {
             chooser: None,
             login: None,
             recover: None,
+            open_kit: None,
             recovery: None,
             register: None,
             invite: None,
@@ -340,6 +343,9 @@ impl Render for Shell {
         if !matches!(&route, Route::Auth(AuthPage::Recover { .. })) || phase != Phase::Open {
             self.recover = None;
         }
+        if !matches!(&route, Route::Auth(AuthPage::OpenKit)) || phase != Phase::Open {
+            self.open_kit = None;
+        }
         let on_recovery = matches!(
             &route,
             Route::Account {
@@ -480,6 +486,13 @@ impl Render for Shell {
             let page = self
                 .open_link
                 .get_or_insert_with(|| open_link::new(window, cx))
+                .clone();
+            page.into_any_element()
+        } else if let Route::Auth(AuthPage::OpenKit) = &route {
+            self.chooser = None;
+            let page = self
+                .open_kit
+                .get_or_insert_with(|| open_kit::new(window, cx))
                 .clone();
             page.into_any_element()
         } else if let Some((kind, token)) = confirming {

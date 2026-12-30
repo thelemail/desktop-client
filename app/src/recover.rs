@@ -3,9 +3,8 @@ use thelemail_ui::zoom::px;
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Entity, InteractiveElement, IntoElement,
-    KeyDownEvent, ParentElement, Render, SharedString, Styled, Subscription, Task, Text, Window,
-    div,
+    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement, Render,
+    SharedString, Styled, Subscription, Task, Text, Window, div,
 };
 use thelemail_core::api::session::{CodeKind, TwoFactorMethod};
 use thelemail_core::password::{self, Confirmation, Requirements, Strength};
@@ -13,7 +12,7 @@ use thelemail_core::recovery::{self, Outcome, Pending, Ready, RecoveryError, phr
 use thelemail_i18n::m;
 use thelemail_ui::auth::{
     AuthOption, AuthStep, CODE_LENGTH, CodeCells, CodeEvent, CodeState, Gate, PasswordChecks,
-    StepPills, WordCell, WorkSteps, link_row, phrase_grid,
+    StepPills, WorkSteps, link_row,
 };
 use thelemail_ui::button::{Button, Size};
 use thelemail_ui::feedback::{Link, Note, Status, Tone};
@@ -27,6 +26,7 @@ use zeroize::Zeroizing;
 
 use crate::language;
 use crate::nav::navigator;
+use crate::phrase_input::{PhraseEvent, PhraseInput};
 use crate::router::{AuthPage, Entry, Route};
 use crate::secure::CaptureGuard;
 use crate::services::Services;
@@ -132,8 +132,7 @@ pub struct Recover {
     step: Step,
     with_two_factor: bool,
     email: Entity<InputState>,
-    words: Vec<Entity<InputState>>,
-    settled: Vec<Zeroizing<String>>,
+    words: Entity<PhraseInput>,
     checking: bool,
     phrase_error: Option<SharedString>,
     challenge: Option<Challenge>,
@@ -154,9 +153,7 @@ pub struct Recover {
 impl Recover {
     pub fn new(email: Option<String>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let address = cx.new(|cx| InputState::new(window, cx).placeholder("you@yourdomain.com"));
-        let words: Vec<Entity<InputState>> = (0..phrase::WORDS)
-            .map(|_| cx.new(|cx| InputState::new(window, cx)))
-            .collect();
+        let words = cx.new(|cx| PhraseInput::new("recover-word", phrase::WORDS, window, cx));
         let code = cx.new(|cx| CodeState::new(window, cx));
         let backup = cx.new(|cx| InputState::new(window, cx).placeholder(BACKUP_PLACEHOLDER));
         let password = cx.new(|cx| {
@@ -222,23 +219,17 @@ impl Recover {
                 },
             ));
         }
-        for (index, word) in words.iter().enumerate() {
-            subscriptions.push(cx.subscribe_in(
-                word,
-                window,
-                move |this, state, event: &InputEvent, window, cx| match event {
-                    InputEvent::Change => this.word_changed(index, state, window, cx),
-                    InputEvent::PressEnter { .. } => {
-                        if index + 1 < phrase::WORDS {
-                            this.focus_word(index + 1, window, cx);
-                        } else {
-                            this.verify_phrase(window, cx);
-                        }
-                    }
-                    _ => {}
-                },
-            ));
-        }
+        subscriptions.push(cx.subscribe_in(
+            &words,
+            window,
+            |this, _, event: &PhraseEvent, window, cx| match event {
+                PhraseEvent::Changed => {
+                    this.phrase_edited(cx);
+                    cx.notify();
+                }
+                PhraseEvent::Submitted => this.verify_phrase(window, cx),
+            },
+        ));
         let prefilled = email.filter(|e| looks_like_email(e));
         if let Some(value) = &prefilled {
             address.update(cx, |s, cx| s.set_value(value.trim().to_owned(), window, cx));
@@ -248,7 +239,6 @@ impl Recover {
             with_two_factor: false,
             email: address,
             words,
-            settled: vec![Zeroizing::new(String::new()); phrase::WORDS],
             checking: false,
             phrase_error: None,
             challenge: None,
@@ -283,88 +273,13 @@ impl Recover {
         self.email.read(cx).value().trim().to_owned()
     }
 
-    fn word_values(&self, cx: &App) -> [Zeroizing<String>; phrase::WORDS] {
-        std::array::from_fn(|i| Zeroizing::new(self.words[i].read(cx).value().to_string()))
-    }
-
-    fn all_filled(&self, cx: &App) -> bool {
-        self.words
-            .iter()
-            .all(|w| !w.read(cx).value().trim().is_empty())
-    }
-
     fn focus_word(&self, index: usize, window: &mut Window, cx: &mut App) {
-        if let Some(word) = self.words.get(index) {
-            word.update(cx, |s, cx| s.focus(window, cx));
-        }
+        self.words.update(cx, |w, cx| w.focus(index, window, cx));
     }
 
     fn phrase_edited(&mut self, cx: &mut Context<Self>) {
         if self.phrase_error.take().is_some() {
             cx.notify();
-        }
-    }
-
-    fn word_changed(
-        &mut self,
-        index: usize,
-        state: &Entity<InputState>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let raw = Zeroizing::new(state.read(cx).value().to_string());
-        let mut words = self.word_values(cx);
-        words[index].clone_from(&self.settled[index]);
-        let pasted = phrase::inserted(&self.settled[index], &raw);
-        if let Some(last) = phrase::spread(&mut words, index, pasted) {
-            for (input, value) in self.words.iter().zip(words.iter()) {
-                if input.read(cx).value().as_ref() != value.as_str() {
-                    let value = value.to_string();
-                    input.update(cx, |s, cx| s.set_value(value, window, cx));
-                }
-            }
-            self.focus_word(last, window, cx);
-        } else {
-            let clean = phrase::clean_word(&raw);
-            let advance = !clean.is_empty()
-                && raw.trim_start().chars().any(char::is_whitespace)
-                && index + 1 < phrase::WORDS;
-            if clean != raw.as_str() {
-                state.update(cx, |s, cx| s.set_value(clean, window, cx));
-            }
-            if advance {
-                self.focus_word(index + 1, window, cx);
-            }
-        }
-        for (settled, input) in self.settled.iter_mut().zip(&self.words) {
-            let value = input.read(cx).value();
-            if settled.as_str() != value.as_ref() {
-                *settled = Zeroizing::new(value.to_string());
-            }
-        }
-        self.phrase_edited(cx);
-        cx.notify();
-    }
-
-    fn word_key(
-        &mut self,
-        index: usize,
-        event: &KeyDownEvent,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        if event.keystroke.key == "backspace"
-            && index > 0
-            && self.words[index].read(cx).value().is_empty()
-        {
-            self.focus_word(index - 1, window, cx);
-            cx.stop_propagation();
-        }
-    }
-
-    fn clear_words(&self, window: &mut Window, cx: &mut Context<Self>) {
-        for word in &self.words {
-            word.update(cx, |s, cx| s.set_value("", window, cx));
         }
     }
 
@@ -380,11 +295,10 @@ impl Recover {
             return;
         }
         let email = self.address(cx);
-        if !looks_like_email(&email) || !self.all_filled(cx) {
+        if !looks_like_email(&email) || !self.words.read(cx).filled(cx) {
             return;
         }
-        let words = self.word_values(cx);
-        let joined = phrase::join(&words);
+        let joined = self.words.read(cx).phrase(cx);
         if !phrase::is_valid(&joined, phrase::WORDS) {
             self.phrase_error = Some(m::auth_s_recover_phrase_invalid().into());
             cx.notify();
@@ -835,7 +749,7 @@ impl Recover {
     }
 
     fn start_over(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.clear_words(window, cx);
+        self.words.update(cx, |w, cx| w.clear(window, cx));
         self.work_at = 0;
         self.work_error = None;
         self.with_two_factor = false;
@@ -903,38 +817,13 @@ impl Recover {
         let theme = *theme;
         let this = cx.entity().downgrade();
         let bad = self.phrase_error.is_some();
-        let cells: Vec<AnyElement> = self
-            .words
-            .iter()
-            .enumerate()
-            .map(|(i, word)| {
-                let wrong = bad && phrase::is_bad_word(&word.read(cx).value());
-                let keys = this.clone();
-                div()
-                    .min_w_0()
-                    .on_key_down(move |event, window, cx| {
-                        keys.update(cx, |this, cx| this.word_key(i, event, window, cx))
-                            .ok();
-                    })
-                    .child(
-                        WordCell::new(
-                            ("recover-word", i),
-                            i + 1,
-                            word,
-                            m::auth_s_word_label(i + 1, phrase::WORDS),
-                        )
-                        .invalid(wrong)
-                        .disabled(self.checking)
-                        .theme(theme),
-                    )
-                    .into_any_element()
-            })
-            .collect();
+        self.words
+            .update(cx, |w, cx| w.set_state(bad, self.checking, cx));
         let (tone, text): (Tone, SharedString) = match &self.phrase_error {
             Some(error) => (Tone::Bad, error.clone()),
             None => (Tone::Hint, m::auth_recover_phrase_tip().into()),
         };
-        let ready = looks_like_email(&self.address(cx)) && self.all_filled(cx);
+        let ready = looks_like_email(&self.address(cx)) && self.words.read(cx).filled(cx);
         let submit = this.clone();
         let none = this.clone();
         let login = this.clone();
@@ -963,7 +852,7 @@ impl Recover {
                     .child(
                         FieldLabel::new(m::auth_recover_phrase_label())
                             .theme(theme)
-                            .control(phrase_grid().children(cells)),
+                            .control(self.words.clone()),
                     )
                     .child(
                         Status::new("recover-phrase-status")
@@ -1008,6 +897,18 @@ impl Recover {
                             login.update(cx, |this, cx| this.sign_in(cx)).ok();
                         },
                     )),
+            )
+            .child(
+                link_row(&theme).child(
+                    Link::new("recover-open-kit", m::offline_kit_open_title())
+                        .muted()
+                        .disabled(self.checking)
+                        .theme(theme)
+                        .on_click(|_, _, cx| {
+                            navigator(cx)
+                                .update(cx, |nav, cx| nav.push(Route::Auth(AuthPage::OpenKit), cx));
+                        }),
+                ),
             )
             .into_any_element()
     }
