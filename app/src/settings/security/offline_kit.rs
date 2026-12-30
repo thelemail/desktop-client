@@ -334,9 +334,9 @@ enum Step {
 impl Step {
     fn label(self) -> &'static str {
         match self {
-            Self::Why => m::settings_ceremony_recovery_step_why(),
+            Self::Why => m::offline_kit_step_why(),
             Self::Words => m::offline_kit_step_words(),
-            Self::Confirm => m::settings_ceremony_recovery_step_confirm(),
+            Self::Confirm => m::offline_kit_step_confirm(),
             Self::File => m::offline_kit_step_file(),
             Self::Done => m::settings_ceremony_recovery_step_done(),
         }

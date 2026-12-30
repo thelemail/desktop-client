@@ -1,7 +1,7 @@
 use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
-pub const KEY_COUNT: usize = 3230;
+pub const KEY_COUNT: usize = 3232;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -16553,20 +16553,36 @@ pub fn offline_kit_status_unchecked() -> &'static str {
         Locale::Pt => "Criado, por verificar",
     }
 }
+pub fn offline_kit_step_confirm() -> &'static str {
+    match locale() {
+        Locale::En => "Confirm",
+        Locale::De => "Prüfen",
+        Locale::Fr => "Vérifier",
+        Locale::Pt => "Confirmar",
+    }
+}
 pub fn offline_kit_step_file() -> &'static str {
     match locale() {
-        Locale::En => "Key file",
-        Locale::De => "Schlüsseldatei",
-        Locale::Fr => "Fichier de clés",
+        Locale::En => "File",
+        Locale::De => "Datei",
+        Locale::Fr => "Fichier",
         Locale::Pt => "Ficheiro",
+    }
+}
+pub fn offline_kit_step_why() -> &'static str {
+    match locale() {
+        Locale::En => "Why",
+        Locale::De => "Warum",
+        Locale::Fr => "Pourquoi",
+        Locale::Pt => "Porquê",
     }
 }
 pub fn offline_kit_step_words() -> &'static str {
     match locale() {
-        Locale::En => "Your words",
-        Locale::De => "Ihre Wörter",
-        Locale::Fr => "Vos mots",
-        Locale::Pt => "As palavras",
+        Locale::En => "Words",
+        Locale::De => "Wörter",
+        Locale::Fr => "Mots",
+        Locale::Pt => "Palavras",
     }
 }
 pub fn offline_kit_store_failed() -> &'static str {
