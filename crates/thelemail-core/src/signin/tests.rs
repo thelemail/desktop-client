@@ -6,6 +6,7 @@ use thelemail_keystore::{
 };
 
 use super::*;
+use crate::migration_server::{Behaviour, GOOD_CODE, MigrationServer, adopt_store};
 use crate::opaque_server::Server;
 use crate::stub::{ACCOUNT, Seen, Stub, error, json as reply};
 
@@ -209,6 +210,11 @@ async fn a_password_signs_in_and_opens_the_vault() {
     );
     let complete = last(&f.stub, "/v1/auth/login/complete");
     assert_eq!(body(&complete)["enrollPersistentSession"], false);
+    assert_eq!(body(&complete)["credentialMigrations"], true);
+    assert_eq!(
+        body(&last(&f.stub, "/v1/auth/login/init"))["credentialMigrations"],
+        true
+    );
     assert!(body(&complete).get("proof").is_none());
     assert_eq!(complete.header("X-Client"), Some("desktop"));
 }
@@ -481,6 +487,14 @@ fn two_factor(seen: &Seen) -> Option<String> {
     })
 }
 
+fn entered(outcome: Result<Outcome, SignInError>) -> SignedIn {
+    match outcome {
+        Ok(Outcome::SignedIn(signed)) => signed,
+        Ok(Outcome::TwoFactor(_)) => panic!("expected a signed-in outcome, got a challenge"),
+        Err(err) => panic!("expected a signed-in outcome, got {err:?}"),
+    }
+}
+
 async fn pending(f: &Fixture) -> Pending {
     match run(&f.core, PASSWORD, None).await {
         Ok(Outcome::TwoFactor(pending)) => pending,
@@ -510,12 +524,12 @@ async fn an_authenticator_code_finishes_after_a_rejection() {
     );
     assert!(!f.core.auth().has_token(ACCOUNT));
     assert_eq!(
-        verify_two_factor(&mut pending, CodeKind::Totp, "000000").await,
-        Err(SignInError::CodeRejected)
+        verify_two_factor(&mut pending, CodeKind::Totp, "000000")
+            .await
+            .err(),
+        Some(SignInError::CodeRejected)
     );
-    let signed = verify_two_factor(&mut pending, CodeKind::Totp, "123456")
-        .await
-        .expect("signed in");
+    let signed = entered(verify_two_factor(&mut pending, CodeKind::Totp, "123456").await);
     assert_eq!(signed.account_id, ACCOUNT);
     assert!(unlocked(&f.core));
     assert_eq!(
@@ -540,9 +554,7 @@ async fn a_backup_code_finishes_the_sign_in() {
     })
     .await;
     let mut pending = pending(&f).await;
-    let signed = verify_two_factor(&mut pending, CodeKind::Backup, "ABCD-EFGH-IJKL")
-        .await
-        .expect("signed in");
+    let signed = entered(verify_two_factor(&mut pending, CodeKind::Backup, "ABCD-EFGH-IJKL").await);
     assert_eq!(signed.account_id, ACCOUNT);
     assert!(unlocked(&f.core));
     assert_eq!(f.stub.hits("/v1/auth/2fa/totp/verify"), 0);
@@ -558,12 +570,16 @@ async fn an_expired_challenge_is_spent() {
     .await;
     let mut pending = pending(&f).await;
     assert_eq!(
-        verify_two_factor(&mut pending, CodeKind::Totp, "123456").await,
-        Err(SignInError::ChallengeExpired)
+        verify_two_factor(&mut pending, CodeKind::Totp, "123456")
+            .await
+            .err(),
+        Some(SignInError::ChallengeExpired)
     );
     assert_eq!(
-        verify_two_factor(&mut pending, CodeKind::Totp, "123456").await,
-        Err(SignInError::ChallengeExpired)
+        verify_two_factor(&mut pending, CodeKind::Totp, "123456")
+            .await
+            .err(),
+        Some(SignInError::ChallengeExpired)
     );
     assert_eq!(f.stub.hits("/v1/auth/2fa/totp/verify"), 1);
     assert!(!unlocked(&f.core));
@@ -579,8 +595,10 @@ async fn a_dropped_challenge_releases_the_keystore_operation() {
     let mut first = pending(&f).await;
     first.spend();
     assert_eq!(
-        verify_two_factor(&mut first, CodeKind::Totp, "123456").await,
-        Err(SignInError::ChallengeExpired)
+        verify_two_factor(&mut first, CodeKind::Totp, "123456")
+            .await
+            .err(),
+        Some(SignInError::ChallengeExpired)
     );
     assert!(!unlocked(&f.core));
 }
@@ -667,4 +685,95 @@ async fn a_step_up_needs_an_opaque_account() {
         Err(StepUpError::Upgrade)
     );
     assert!(f.stub.requests().is_empty());
+}
+
+async fn offered(behaviour: Behaviour) -> (Fixture, Arc<MigrationServer>) {
+    let server = MigrationServer::without_head(ACCOUNT, behaviour);
+    let answering = server.clone();
+    let f = fixture(move |seen, _, granted| {
+        if seen.path == "/v1/auth/login/complete" {
+            let mut grant: Value = serde_json::from_str(granted).unwrap();
+            grant["credentialMigration"] =
+                json!({"kind": "opaque_reregister", "grant": "login-grant", "ttlSeconds": 600});
+            return Some(reply("200 OK", &grant.to_string()));
+        }
+        answering.answer(seen)
+    })
+    .await;
+    adopt_store(&f.core, ACCOUNT);
+    (f, server)
+}
+
+fn asked(f: &Fixture, end: &str) -> bool {
+    f.stub.requests().iter().any(|s| s.path.ends_with(end))
+}
+
+#[tokio::test]
+async fn an_offered_upgrade_finishes_before_the_sign_in() {
+    let (f, server) = offered(Behaviour::default()).await;
+    entered(run(&f.core, PASSWORD, None).await);
+    assert_eq!(server.migration_state(), "active");
+    let start = last(&f.stub, "/v1/auth/migrations/from-login");
+    assert_eq!(body(&start)["grantToken"], "login-grant");
+    assert!(start.header("Origin").is_none());
+    assert!(unlocked(&f.core));
+}
+
+#[tokio::test]
+async fn a_failed_upgrade_never_blocks_the_sign_in() {
+    for behaviour in [
+        Behaviour {
+            corrupt: Some("wrappedMasterKey"),
+            ..Behaviour::default()
+        },
+        Behaviour {
+            refuse: Some(("/from-login", "503 Service Unavailable", "server_busy")),
+            ..Behaviour::default()
+        },
+    ] {
+        let (f, _server) = offered(behaviour).await;
+        entered(run(&f.core, PASSWORD, None).await);
+        assert!(unlocked(&f.core));
+        assert!(!asked(&f, "/activate"));
+    }
+}
+
+#[tokio::test]
+async fn an_upgrade_that_asks_for_a_code_can_be_finished_or_skipped() {
+    let two_factor = || Behaviour {
+        two_factor: true,
+        ..Behaviour::default()
+    };
+    let (f, server) = offered(two_factor()).await;
+    let mut waiting = pending(&f).await;
+    assert!(waiting.is_upgrade());
+    assert!(f.core.accounts().by_id(ACCOUNT).is_none());
+    assert_eq!(
+        verify_two_factor(&mut waiting, CodeKind::Totp, "000000")
+            .await
+            .err(),
+        Some(SignInError::CodeRejected)
+    );
+    entered(verify_two_factor(&mut waiting, CodeKind::Totp, GOOD_CODE).await);
+    assert_eq!(server.migration_state(), "active");
+
+    let (f, server) = offered(two_factor()).await;
+    let waiting = pending(&f).await;
+    skip_upgrade(waiting).await.expect("signed in");
+    assert_eq!(server.migration_state(), "abandoned");
+    assert!(unlocked(&f.core));
+    assert!(f.core.accounts().by_id(ACCOUNT).is_some());
+}
+
+#[tokio::test]
+async fn a_dropped_upgrade_leaves_no_session() {
+    let (f, _server) = offered(Behaviour {
+        two_factor: true,
+        ..Behaviour::default()
+    })
+    .await;
+    drop(pending(&f).await);
+    assert!(!unlocked(&f.core));
+    assert!(!f.core.auth().has_token(ACCOUNT));
+    assert!(!f.core.auth().dpop().holds(ACCOUNT));
 }

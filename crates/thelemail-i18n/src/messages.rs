@@ -1,7 +1,7 @@
 use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
-pub const KEY_COUNT: usize = 3142;
+pub const KEY_COUNT: usize = 3144;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -993,19 +993,19 @@ pub fn auth_login_2fa_again_lede(email: impl std::fmt::Display) -> Rich {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("email", &email)];
     match locale() {
         Locale::En => Rich::template(
-            "Your sign-in for <addr>{email}</addr> was just upgraded. Enter one more code to finish.",
+            "Your sign-in for <addr>{email}</addr> is being upgraded. Enter a new code to finish: the last one can’t be used again.",
             args,
         ),
         Locale::De => Rich::template(
-            "Die Anmeldung für <addr>{email}</addr> wurde soeben aktualisiert. Bitte geben Sie zum Abschluss noch einen Code ein.",
+            "Die Anmeldung für <addr>{email}</addr> wird aktualisiert. Geben Sie zum Abschluss einen neuen Code ein, der letzte gilt nicht mehr.",
             args,
         ),
         Locale::Fr => Rich::template(
-            "La connexion de <addr>{email}</addr> vient d’être mise à niveau. Saisissez un dernier code pour terminer.",
+            "La connexion de <addr>{email}</addr> est en cours de mise à niveau. Saisissez un nouveau code pour terminer : le précédent ne peut plus servir.",
             args,
         ),
         Locale::Pt => Rich::template(
-            "O início de sessão de <addr>{email}</addr> acabou de ser atualizado. Introduza mais um código para concluir.",
+            "O início de sessão de <addr>{email}</addr> está a ser atualizado. Introduza um novo código para concluir: o anterior já não pode ser usado.",
             args,
         ),
     }
@@ -21025,29 +21025,33 @@ pub fn settings_ceremony_password_done_title() -> &'static str {
 pub fn settings_ceremony_password_err_dropped() -> &'static str {
     match locale() {
         Locale::En => {
-            "The connection dropped before we could confirm. If the new password doesn’t work next time, sign in with your old one."
+            "The connection dropped before we could confirm. Reopen this window to see whether the password changed."
         }
         Locale::De => {
-            "Die Verbindung wurde vor der Bestätigung unterbrochen. Falls das neue Passwort bei der nächsten Anmeldung nicht funktioniert, verwenden Sie das alte."
+            "Die Verbindung wurde vor der Bestätigung unterbrochen. Öffnen Sie dieses Fenster erneut, um zu sehen, ob das Passwort geändert wurde."
         }
         Locale::Fr => {
-            "La connexion a été interrompue avant la confirmation. Si le nouveau mot de passe ne fonctionne pas la prochaine fois, connectez-vous avec l’ancien."
+            "La connexion a été interrompue avant la confirmation. Rouvrez cette fenêtre pour savoir si le mot de passe a changé."
         }
         Locale::Pt => {
-            "A ligação caiu antes de podermos confirmar. Se a nova palavra-passe não funcionar da próxima vez, inicie sessão com a anterior."
+            "A ligação caiu antes de podermos confirmar. Volte a abrir esta janela para ver se a palavra-passe foi alterada."
         }
     }
 }
 pub fn settings_ceremony_password_err_expired() -> &'static str {
     match locale() {
-        Locale::En => "This change request expired. Start over to verify again.",
+        Locale::En => {
+            "Your sign-in details changed or this request expired. Start over to verify again."
+        }
         Locale::De => {
-            "Diese Änderungsanfrage ist abgelaufen. Beginnen Sie von vorn, um erneut zu verifizieren."
+            "Ihre Anmeldedaten haben sich geändert oder diese Anfrage ist abgelaufen. Beginnen Sie von vorn, um erneut zu verifizieren."
         }
         Locale::Fr => {
-            "Cette demande de modification a expiré. Recommencez pour effectuer une nouvelle vérification."
+            "Vos informations de connexion ont changé ou cette demande a expiré. Recommencez pour effectuer une nouvelle vérification."
         }
-        Locale::Pt => "Este pedido de alteração expirou. Recomece para verificar novamente.",
+        Locale::Pt => {
+            "Os seus dados de início de sessão mudaram ou este pedido expirou. Recomece para verificar novamente."
+        }
     }
 }
 pub fn settings_ceremony_password_err_incorrect() -> &'static str {
@@ -21092,12 +21096,18 @@ pub fn settings_ceremony_password_err_rate_limited_then() -> &'static str {
 }
 pub fn settings_ceremony_password_err_rejected() -> &'static str {
     match locale() {
-        Locale::En => "The re-encrypted key was rejected. Start over and try again.",
-        Locale::De => {
-            "Der neu verschlüsselte Schlüssel wurde abgewiesen. Beginnen Sie von vorn und versuchen Sie es erneut."
+        Locale::En => {
+            "The new password did not pass the check, so your current one stays in place. Start over and try again."
         }
-        Locale::Fr => "La clé chiffrée à nouveau a été rejetée. Recommencez.",
-        Locale::Pt => "A chave novamente cifrada foi rejeitada. Recomece e tente novamente.",
+        Locale::De => {
+            "Das neue Passwort hat die Prüfung nicht bestanden. Ihr aktuelles Passwort bleibt gültig. Beginnen Sie von vorn und versuchen Sie es erneut."
+        }
+        Locale::Fr => {
+            "Le nouveau mot de passe n’a pas passé la vérification. Votre mot de passe actuel reste valable. Recommencez."
+        }
+        Locale::Pt => {
+            "A nova palavra-passe não passou na verificação, por isso a atual mantém-se. Recomece e tente novamente."
+        }
     }
 }
 pub fn settings_ceremony_password_err_twofa_failed() -> &'static str {
@@ -21106,16 +21116,6 @@ pub fn settings_ceremony_password_err_twofa_failed() -> &'static str {
         Locale::De => "Die Verifizierung ist fehlgeschlagen. Versuchen Sie es erneut.",
         Locale::Fr => "La vérification a échoué. Réessayez.",
         Locale::Pt => "A verificação falhou. Tente novamente.",
-    }
-}
-pub fn settings_ceremony_password_err_unexpected_restart() -> &'static str {
-    match locale() {
-        Locale::En => "Unexpected server response. Start over and try again.",
-        Locale::De => {
-            "Unerwartete Serverantwort. Beginnen Sie von vorn und versuchen Sie es erneut."
-        }
-        Locale::Fr => "Réponse inattendue du serveur. Recommencez.",
-        Locale::Pt => "Resposta inesperada do servidor. Recomece e tente novamente.",
     }
 }
 pub fn settings_ceremony_password_err_update_server() -> &'static str {
@@ -21150,36 +21150,28 @@ pub fn settings_ceremony_password_eyebrow() -> &'static str {
         Locale::Pt => "Segurança · procedimento",
     }
 }
+pub fn settings_ceremony_password_line_check() -> &'static str {
+    match locale() {
+        Locale::En => "Checking that the new password opens your key",
+        Locale::De => "Es wird geprüft, ob das neue Passwort Ihren Schlüssel öffnet",
+        Locale::Fr => "Vérification que le nouveau mot de passe ouvre votre clé",
+        Locale::Pt => "A verificar se a nova palavra-passe abre a sua chave",
+    }
+}
 pub fn settings_ceremony_password_line_derive() -> &'static str {
     match locale() {
-        Locale::En => "Deriving new key from password",
-        Locale::De => "Neuer Schlüssel wird aus dem Passwort abgeleitet",
-        Locale::Fr => "Dérivation de la nouvelle clé à partir du mot de passe",
-        Locale::Pt => "A derivar uma nova chave da palavra-passe",
-    }
-}
-pub fn settings_ceremony_password_line_finalize() -> &'static str {
-    match locale() {
-        Locale::En => "Finalizing this device",
-        Locale::De => "Einrichtung auf diesem Gerät wird abgeschlossen",
-        Locale::Fr => "Finalisation sur cet appareil",
-        Locale::Pt => "A concluir neste dispositivo",
-    }
-}
-pub fn settings_ceremony_password_line_reencrypt() -> &'static str {
-    match locale() {
-        Locale::En => "Re-encrypting private key",
-        Locale::De => "Privater Schlüssel wird neu verschlüsselt",
-        Locale::Fr => "Nouveau chiffrement de la clé privée",
-        Locale::Pt => "A voltar a cifrar a chave privada",
+        Locale::En => "Protecting your key with the new password",
+        Locale::De => "Ihr Schlüssel wird mit dem neuen Passwort geschützt",
+        Locale::Fr => "Protection de votre clé avec le nouveau mot de passe",
+        Locale::Pt => "A proteger a sua chave com a nova palavra-passe",
     }
 }
 pub fn settings_ceremony_password_line_server() -> &'static str {
     match locale() {
-        Locale::En => "Updating the server",
-        Locale::De => "Server wird aktualisiert",
-        Locale::Fr => "Mise à jour du serveur",
-        Locale::Pt => "A atualizar o servidor",
+        Locale::En => "Switching to the new password",
+        Locale::De => "Wechsel zum neuen Passwort",
+        Locale::Fr => "Passage au nouveau mot de passe",
+        Locale::Pt => "A mudar para a nova palavra-passe",
     }
 }
 pub fn settings_ceremony_password_mismatch() -> &'static str {
@@ -21305,16 +21297,16 @@ pub fn settings_ceremony_password_title() -> &'static str {
 pub fn settings_ceremony_password_twofa_lede() -> &'static str {
     match locale() {
         Locale::En => {
-            "Password confirmed. This account also asks for a second factor before the key is re-wrapped."
+            "Your new password works. Confirm with a second factor to switch to it. An authenticator code can only be used once, so wait for a new one."
         }
         Locale::De => {
-            "Passwort bestätigt. Dieses Konto verlangt außerdem einen zweiten Faktor, bevor der Schlüssel neu verschlüsselt wird."
+            "Ihr neues Passwort funktioniert. Bestätigen Sie den Wechsel mit einem zweiten Faktor. Jeder Authentifizierungscode gilt nur einmal, warten Sie daher auf einen neuen."
         }
         Locale::Fr => {
-            "Mot de passe confirmé. Ce compte demande aussi un second facteur avant de chiffrer à nouveau la clé."
+            "Votre nouveau mot de passe fonctionne. Confirmez le changement avec un second facteur. Un code d’authentification ne sert qu’une fois : attendez le suivant."
         }
         Locale::Pt => {
-            "Palavra-passe confirmada. Esta conta também requer um segundo fator antes de voltar a proteger a chave."
+            "A sua nova palavra-passe funciona. Confirme a mudança com um segundo fator. Cada código de autenticação só pode ser usado uma vez, por isso aguarde por um novo."
         }
     }
 }
@@ -29166,6 +29158,38 @@ pub fn settings_security_log_backup_codes_regenerated() -> &'static str {
         Locale::De => "Ersatzcodes neu erstellt",
         Locale::Fr => "Codes de secours régénérés",
         Locale::Pt => "Novos códigos de recuperação gerados",
+    }
+}
+pub fn settings_security_log_credential_migration_abandoned() -> &'static str {
+    match locale() {
+        Locale::En => "Sign-in change cancelled",
+        Locale::De => "Änderung der Anmeldedaten abgebrochen",
+        Locale::Fr => "Changement des informations de connexion annulé",
+        Locale::Pt => "Alteração dos dados de início de sessão cancelada",
+    }
+}
+pub fn settings_security_log_credential_migration_activated() -> &'static str {
+    match locale() {
+        Locale::En => "New sign-in details in use",
+        Locale::De => "Neue Anmeldedaten aktiv",
+        Locale::Fr => "Nouvelles informations de connexion utilisées",
+        Locale::Pt => "Novos dados de início de sessão em uso",
+    }
+}
+pub fn settings_security_log_credential_migration_proved() -> &'static str {
+    match locale() {
+        Locale::En => "New sign-in details checked",
+        Locale::De => "Neue Anmeldedaten geprüft",
+        Locale::Fr => "Nouvelles informations de connexion vérifiées",
+        Locale::Pt => "Novos dados de início de sessão verificados",
+    }
+}
+pub fn settings_security_log_credential_migration_started() -> &'static str {
+    match locale() {
+        Locale::En => "Sign-in change started",
+        Locale::De => "Änderung der Anmeldedaten begonnen",
+        Locale::Fr => "Changement des informations de connexion commencé",
+        Locale::Pt => "Alteração dos dados de início de sessão iniciada",
     }
 }
 pub fn settings_security_log_empty() -> &'static str {

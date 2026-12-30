@@ -114,7 +114,7 @@ struct Challenge {
     methods: Vec<Method>,
     method: Method,
     choosing: bool,
-    again: bool,
+    upgrade: bool,
     failures: u32,
     error: Option<SharedString>,
     rejected: bool,
@@ -431,7 +431,7 @@ impl Login {
             Ok(Outcome::TwoFactor(pending)) => {
                 self.busy = false;
                 self.clear_password(window, cx);
-                self.open_challenge(pending, false, window, cx);
+                self.open_challenge(pending, window, cx);
             }
             Err(SignInError::Cancelled) => {
                 self.busy = false;
@@ -451,19 +451,14 @@ impl Login {
         cx.notify();
     }
 
-    fn open_challenge(
-        &mut self,
-        pending: Pending,
-        again: bool,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn open_challenge(&mut self, pending: Pending, window: &mut Window, cx: &mut Context<Self>) {
         let methods = available(pending.methods(), webauthn::supported());
         let method = methods[0];
         let wait = pending
             .expires_at()
             .saturating_duration_since(Instant::now());
         let email = pending.email().to_owned();
+        let upgrade = pending.is_upgrade();
         let expiry = cx.spawn_in(window, async move |this, cx| {
             cx.background_executor().timer(wait).await;
             loop {
@@ -481,7 +476,7 @@ impl Login {
             }
             let _ = this.update_in(cx, |this, window, cx| {
                 if this.challenge.is_some() {
-                    this.back_to_password(Some(m::auth_login_2fa_expired().into()), window, cx);
+                    this.challenge_over(m::auth_login_2fa_expired(), window, cx);
                 }
             });
         });
@@ -493,7 +488,7 @@ impl Login {
             methods,
             method,
             choosing: false,
-            again,
+            upgrade,
             failures: 0,
             error: None,
             rejected: false,
@@ -505,6 +500,68 @@ impl Login {
         self.focus(window, cx);
         if method == Method::Key {
             self.verify_key(window, cx);
+        }
+    }
+
+    fn challenge_over(
+        &mut self,
+        message: &'static str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let pending = self
+            .challenge
+            .as_mut()
+            .filter(|c| c.upgrade)
+            .and_then(|c| c.pending.take());
+        match pending {
+            Some(pending) => self.skip_upgrade(pending, window, cx),
+            None => self.back_to_password(Some(message.into()), window, cx),
+        }
+    }
+
+    fn skip_upgrade(&mut self, pending: Pending, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(challenge) = &mut self.challenge {
+            challenge.busy = true;
+            challenge.choosing = false;
+            challenge.error = None;
+            challenge.key_notice = None;
+        }
+        cx.notify();
+        let token = self.attempt.begin();
+        let runtime = cx.global::<Services>().runtime().clone();
+        let (done_tx, done_rx) = async_channel::bounded(1);
+        runtime.spawn(async move {
+            let _ = done_tx.send(signin::skip_upgrade(pending).await).await;
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok(result) = done_rx.recv().await else {
+                return;
+            };
+            let _ = this.update_in(cx, |this, window, cx| {
+                if !this.attempt.is_current(token) {
+                    return;
+                }
+                match result {
+                    Ok(signed) => this.finish(signed, cx),
+                    Err(err) => {
+                        tracing::warn!("login: sign-in without the upgrade failed: {err}");
+                        this.back_to_password(Some(message(err).into()), window, cx);
+                    }
+                }
+            });
+        })
+        .detach();
+    }
+
+    fn leave_challenge(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        match &mut self.challenge {
+            Some(challenge) if challenge.upgrade => {
+                if let Some(pending) = challenge.pending.take() {
+                    self.skip_upgrade(pending, window, cx);
+                }
+            }
+            _ => self.back_to_password(None, window, cx),
         }
     }
 
@@ -567,7 +624,7 @@ impl Login {
         let Some(mut pending) = challenge.pending.take() else {
             return;
         };
-        if pending.is_expired() {
+        if pending.is_expired() && !challenge.upgrade {
             drop(pending);
             self.back_to_password(Some(m::auth_login_2fa_expired().into()), window, cx);
             return;
@@ -621,7 +678,7 @@ impl Login {
         let Some(mut pending) = challenge.pending.take() else {
             return;
         };
-        if pending.is_expired() {
+        if pending.is_expired() && !challenge.upgrade {
             drop(pending);
             self.back_to_password(Some(m::auth_login_2fa_expired().into()), window, cx);
             return;
@@ -678,7 +735,7 @@ impl Login {
     fn verified(
         &mut self,
         pending: Pending,
-        result: Result<SignedIn, SignInError>,
+        result: Result<Outcome, SignInError>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -687,18 +744,22 @@ impl Login {
         };
         challenge.busy = false;
         match result {
-            Ok(signed) => {
+            Ok(Outcome::SignedIn(signed)) => {
                 drop(pending);
                 self.finish(signed, cx);
             }
+            Ok(Outcome::TwoFactor(next)) => {
+                drop(pending);
+                self.open_challenge(next, window, cx);
+            }
             Err(SignInError::CodeRejected) => {
                 challenge.failures += 1;
-                if challenge.failures >= MAX_CODE_FAILURES || pending.is_expired() {
-                    drop(pending);
-                    self.back_to_password(Some(m::auth_login_2fa_expired().into()), window, cx);
+                let over = challenge.failures >= MAX_CODE_FAILURES || pending.is_expired();
+                challenge.pending = Some(pending);
+                if over {
+                    self.challenge_over(m::auth_login_2fa_expired(), window, cx);
                     return;
                 }
-                challenge.pending = Some(pending);
                 challenge.rejected = true;
                 challenge.edited = false;
                 challenge.error = Some(match challenge.method {
@@ -997,7 +1058,7 @@ impl Login {
             .gate(Gate::Half)
             .lede_content(lede)
             .theme(theme);
-        if challenge.again {
+        if challenge.upgrade {
             let note = Note::new("login-2fa-again").theme(theme).child(
                 Spans::new(&m::auth_login_2fa_again_lede(&challenge.email)).text("text", &theme),
             );
@@ -1145,14 +1206,21 @@ impl Login {
         }
         let back = this.clone();
         links = links.child(
-            Link::new("login-2fa-back", m::auth_2fa_back_to_sign_in())
-                .muted()
-                .disabled(challenge.busy || self.sealed)
-                .theme(theme)
-                .on_click(move |_, window, cx| {
-                    back.update(cx, |this, cx| this.back_to_password(None, window, cx))
-                        .ok();
-                }),
+            Link::new(
+                "login-2fa-back",
+                if challenge.upgrade {
+                    m::auth_family_invite_not_now()
+                } else {
+                    m::auth_2fa_back_to_sign_in()
+                },
+            )
+            .muted()
+            .disabled(challenge.busy || self.sealed)
+            .theme(theme)
+            .on_click(move |_, window, cx| {
+                back.update(cx, |this, cx| this.leave_challenge(window, cx))
+                    .ok();
+            }),
         );
         links
     }

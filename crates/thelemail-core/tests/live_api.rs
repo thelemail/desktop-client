@@ -9,7 +9,7 @@ use thelemail_core::directory::codes::{DirectoryCode, TlogOutcome};
 use thelemail_core::directory::{self, Outcome};
 use thelemail_core::{Core, CoreEvent, account, keystore, realtime};
 use thelemail_keystore::{
-    AuthScheme, OpaqueCompleteLoginUnlockArgs, OpaqueFinishAuthArgs, OpaqueFinishAuthResponse,
+    OpaqueCompleteLoginUnlockArgs, OpaqueFinishAuthArgs, OpaqueFinishAuthResponse,
     OpaqueStartAuthArgs,
 };
 use thelemail_store::db::{generate_db_key, open_account_db};
@@ -212,7 +212,6 @@ async fn the_directory_verifies_and_pins_against_the_local_stack() {
             wrapped_master_key: g["wrappedMasterKey"].as_str().unwrap().to_owned(),
             master_key_id: g["masterKeyId"].as_str().unwrap().to_owned(),
             opaque_params_version: g["opaqueParamsVersion"].as_i64().unwrap_or(1),
-            server_auth_scheme: AuthScheme::OpaqueV1,
         },
     )
     .await

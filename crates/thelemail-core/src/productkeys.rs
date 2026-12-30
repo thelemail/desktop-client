@@ -16,7 +16,7 @@ use crate::keystore::clear_account;
 use crate::mirror::Mirror;
 use crate::{Core, CoreEvent};
 
-const PRODUCT: &str = "app";
+pub(crate) const PRODUCT: &str = "app";
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Outcome {
@@ -43,9 +43,9 @@ pub enum Blocked {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct BundleRef {
-    bundle_id: String,
-    revision: i64,
+pub(crate) struct BundleRef {
+    pub(crate) bundle_id: String,
+    pub(crate) revision: i64,
 }
 
 #[derive(Deserialize)]
@@ -78,7 +78,7 @@ async fn get(api: Api<'_>, account_id: &str, path: &str) -> Fetched {
     }
 }
 
-fn bundle_refs(product_keys: &Value) -> Result<Vec<BundleRef>, String> {
+pub(crate) fn bundle_refs(product_keys: &Value) -> Result<Vec<BundleRef>, String> {
     let record = product_keys
         .pointer("/identityManifest/record")
         .and_then(Value::as_str)
@@ -91,7 +91,7 @@ fn bundle_refs(product_keys: &Value) -> Result<Vec<BundleRef>, String> {
     Ok(manifest.bundles)
 }
 
-fn accepted(mirror: &Mirror, account_id: &str) -> Result<Option<Value>, String> {
+pub(crate) fn accepted(mirror: &Mirror, account_id: &str) -> Result<Option<Value>, String> {
     let raw = mirror.with_conn(account_id, |conn| {
         head_mark::mark(conn, account_id).map_err(|e| e.to_string())
     })?;
@@ -100,6 +100,10 @@ fn accepted(mirror: &Mirror, account_id: &str) -> Result<Option<Value>, String> 
 
 fn keep(mirror: &Mirror, account_id: &str, read: &ProductKeysRead) -> Result<(), String> {
     let mark = read.head_mark.as_ref().ok_or("no head mark returned")?;
+    keep_mark(mirror, account_id, mark)
+}
+
+pub(crate) fn keep_mark(mirror: &Mirror, account_id: &str, mark: &Value) -> Result<(), String> {
     let revision = mark
         .get("stateRevision")
         .and_then(Value::as_i64)

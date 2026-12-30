@@ -26,7 +26,6 @@ pub fn rotate_message(err: RotateError) -> Option<&'static str> {
     Some(match err {
         RotateError::Cancelled => return None,
         RotateError::Head(blocked) => blocked_message(blocked),
-        RotateError::SignIn => m::settings_security_rotate_blocked_sign_in(),
         RotateError::History => m::settings_ceremony_keys_err_history(),
         RotateError::Locked => m::settings_ceremony_keys_err_locked(),
         RotateError::Unavailable => m::settings_ceremony_keys_err_unavailable(),
@@ -96,7 +95,7 @@ impl KeysCeremony {
     }
 
     fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let blocked = rotation_blocker(self.overview.as_ref(), self.profile(cx).as_ref());
+        let blocked = rotation_blocker(self.profile(cx).as_ref());
         if self.busy || blocked.is_some() {
             return;
         }
@@ -323,7 +322,7 @@ impl KeysCeremony {
 impl Render for KeysCeremony {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.tokens();
-        let blocked = rotation_blocker(self.overview.as_ref(), self.profile(cx).as_ref());
+        let blocked = rotation_blocker(self.profile(cx).as_ref());
         let body = match self.step {
             Step::Intro => self.intro(blocked, theme),
             Step::Run => pane()

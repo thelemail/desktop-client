@@ -7,7 +7,7 @@ use thelemail_core::api::Call;
 use thelemail_core::mailbox::{self, MailFolder, SystemFolder, Verb, ViewQuery};
 use thelemail_core::{Core, keystore, productkeys};
 use thelemail_keystore::{
-    AuthScheme, OpaqueCompleteLoginUnlockArgs, OpaqueFinishAuthArgs, OpaqueFinishAuthResponse,
+    OpaqueCompleteLoginUnlockArgs, OpaqueFinishAuthArgs, OpaqueFinishAuthResponse,
     OpaqueStartAuthArgs,
 };
 use thelemail_store::db::{generate_db_key, open_account_db};
@@ -83,7 +83,6 @@ async fn unlocked(core: &Arc<Core>) -> String {
             wrapped_master_key: g["wrappedMasterKey"].as_str().unwrap().to_owned(),
             master_key_id: g["masterKeyId"].as_str().unwrap().to_owned(),
             opaque_params_version: g["opaqueParamsVersion"].as_i64().unwrap_or(1),
-            server_auth_scheme: AuthScheme::OpaqueV1,
         },
     )
     .await

@@ -876,24 +876,6 @@ fn a_key_adopted_after_a_lost_commit_clears_the_pending_rotation() {
     assert_eq!(commit(&a.ks, &fp)["code"], "no_pending_rotation");
 }
 
-#[test]
-fn an_srp_vault_cannot_rotate() {
-    let r = registered();
-    let device = Keystore::new();
-    let unlocked = sign_in_as(
-        &device,
-        &r.server,
-        &r.account,
-        PASSWORD,
-        &r.account.encrypted_private_key,
-        Vec::new(),
-        AuthScheme::SrpV1,
-    );
-    assert_eq!(unlocked["ok"], true, "{unlocked}");
-    assert_eq!(load(&device, vec![])["code"], "not_opaque");
-    assert_eq!(prepare(&device)["code"], "not_opaque");
-}
-
 fn copy(transitions: &[AccountKeyTransitionInput]) -> Vec<AccountKeyTransitionInput> {
     transitions
         .iter()
@@ -1302,28 +1284,17 @@ impl Registry {
     }
 }
 
-fn signed_in_as(
-    r: &Registry,
-    key: &Key,
-    stored: Vec<StoredAccountKey>,
-    scheme: AuthScheme,
-) -> Keystore {
+fn signed_in(r: &Registry, key: &Key, stored: Vec<StoredAccountKey>) -> Keystore {
     let device = Keystore::new();
-    let unlocked = sign_in_as(
+    let unlocked = sign_in(
         &device,
         &r.server,
         &r.account,
-        PASSWORD,
         &key.encrypted_private_key_armored,
         stored,
-        scheme,
     );
     assert_eq!(unlocked["ok"], true, "sign-in unlocks: {unlocked}");
     device
-}
-
-fn signed_in(r: &Registry, key: &Key, stored: Vec<StoredAccountKey>) -> Keystore {
-    signed_in_as(r, key, stored, AuthScheme::OpaqueV1)
 }
 
 fn stored_versions(ks: &Keystore) -> Vec<(i64, String, bool)> {
@@ -1472,60 +1443,4 @@ fn a_version_this_device_rotated_to_never_moves() {
         "the rotated key moved to version 3",
     );
     assert_eq!(current_fingerprint(&a.ks), (rotated, Some(2)));
-}
-
-fn scheme_of(ks: &Keystore) -> Option<AuthScheme> {
-    ks.status()
-        .accounts
-        .into_iter()
-        .find(|a| a.account_id == acct())
-        .map(|a| a.auth_scheme)
-}
-
-fn finalized(ks: &Keystore, stored: Vec<StoredAccountKey>) -> Value {
-    serde_json::to_value(ks.migration_finalized(acct(), stored)).unwrap()
-}
-
-#[test]
-fn a_staged_sign_in_stays_on_the_password_scheme_until_finalized() {
-    let mut r = registered();
-    let first = r.keys[0].clone();
-    let second = r.rotate();
-    let stored = r.ks.stored_account_keys(acct()).unwrap();
-
-    let device = signed_in_as(&r, &first, stored.clone(), AuthScheme::SrpV1);
-    assert_eq!(scheme_of(&device), Some(AuthScheme::SrpV1));
-    assert!(device.stored_account_keys(acct()).is_none());
-
-    assert_eq!(
-        finalized(&device, stored),
-        serde_json::json!({ "ok": true })
-    );
-    assert_eq!(scheme_of(&device), Some(AuthScheme::OpaqueV1));
-    assert_eq!(
-        current_fingerprint(&device),
-        (second.fingerprint_hex.clone(), Some(2))
-    );
-}
-
-#[test]
-fn finalizing_an_opaque_vault_again_is_refused() {
-    let r = registered();
-    let first = r.keys[0].clone();
-    let device = signed_in(&r, &first, Vec::new());
-
-    assert_eq!(
-        finalized(&device, Vec::new()),
-        serde_json::json!({ "ok": false, "code": "not_staged" })
-    );
-}
-
-#[test]
-fn finalizing_a_locked_account_is_refused() {
-    let ks = Keystore::new();
-
-    assert_eq!(
-        finalized(&ks, Vec::new()),
-        serde_json::json!({ "ok": false, "code": "locked" })
-    );
 }

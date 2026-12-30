@@ -89,7 +89,6 @@ fn a_registered_account_signs_in_again_and_reads_its_mail() {
         "not the password",
         &account.encrypted_private_key,
         Vec::new(),
-        AuthScheme::OpaqueV1,
     );
     assert_eq!(wrong["code"], "invalid_credentials", "{wrong}");
 
@@ -143,59 +142,166 @@ fn a_wrong_master_key_id_is_reported_as_a_mismatch() {
     );
 }
 
+const PINNED_CONFIG: &str = "0372dabb860974b2e2eefa80fcb2305f709feefe1b66280ad9280cbed9de6f32";
+const NEW_PASSWORD: &str = "an entirely different passphrase";
+
+fn password_migration() -> Value {
+    json!({
+        "migrationId": new_account_id(),
+        "operationId": new_account_id(),
+        "kind": "password_change",
+        "sourceAuthEpoch": 1,
+        "sourceCredentialGeneration": 1,
+        "sourceSessionEpoch": 1,
+        "targetProfileId": "opaque-current",
+        "targetConfigDigest": b64().encode(hex::decode(PINNED_CONFIG).unwrap()),
+        "targetServerKeyEpoch": 1,
+        "sourceRecordHash": b64().encode([1u8; 32]),
+        "sourceWrapperHash": b64().encode([2u8; 32]),
+    })
+}
+
+fn stage_target(
+    ks: &Keystore,
+    server: &OpaqueServer,
+    account_id: &str,
+    migration: &Value,
+) -> Result<StagedTarget, CredentialError> {
+    let target = ks.credential_target_start(account_id, &NEW_PASSWORD.to_owned().into())?;
+    let response = server.register(account_id, &target.registration_request, false);
+    runtime().block_on(ks.credential_target_stage(account_id, &target, &response, migration, None))
+}
+
+fn verify_target(
+    ks: &Keystore,
+    server: &OpaqueServer,
+    account_id: &str,
+    record: &str,
+    migration: &Value,
+    staged: &StagedCredential,
+) -> Result<CredentialProof, CredentialError> {
+    let rt = runtime();
+    let started = rt
+        .block_on(ks.opaque_start_auth(OpaqueStartAuthArgs {
+            password: NEW_PASSWORD.to_owned(),
+            email: None,
+            recovery: false,
+        }))
+        .unwrap();
+    let ke2 = server.ke2(account_id, &started.ke1, record, false);
+    let finished = json_of(rt.block_on(ks.opaque_finish_auth(OpaqueFinishAuthArgs {
+        operation_id: started.operation_id.clone(),
+        account_id: account_id.to_owned(),
+        ke2,
+        recovery: false,
+    })));
+    assert_eq!(finished["ok"], true, "{finished}");
+    rt.block_on(ks.credential_target_verify(
+        account_id,
+        migration,
+        CredentialCheck {
+            operation_id: &started.operation_id,
+            staged,
+            secret_bundles: Vec::new(),
+            challenge: &b64().encode([7u8; 32]),
+            clock_offset_ms: 0,
+        },
+    ))
+}
+
 #[test]
-fn a_password_change_keeps_the_master_key_and_the_new_password_signs_in() {
+fn a_proved_password_keeps_the_master_key_and_signs_in() {
     let server = OpaqueServer::start();
     let ks = Keystore::new();
     let account_id = new_account_id();
     let mut account = register(&ks, &server, &account_id);
-    let rt = runtime();
-    let new_password = "an entirely different passphrase";
+    let migration = password_migration();
 
-    let start = json_of(rt.block_on(ks.opaque_password_change_start(
-        OpaquePasswordChangeStartArgs {
-            account_id: account_id.clone(),
-            new_password: new_password.to_owned(),
-        },
-    )));
-    assert_eq!(start["ok"], true, "{start}");
-    let operation_id = start["operationId"].as_str().unwrap().to_owned();
-    let response = server.register(
+    let target = stage_target(&ks, &server, &account_id, &migration).expect("staged");
+    let staged = target.staged;
+    assert_eq!(staged.master_key_id, account.master_key_id);
+    assert!(target.head_mark.is_none());
+    assert!(
+        ks.credential_target_commit(&account_id, &migration)
+            .is_err()
+    );
+
+    let proved = verify_target(
+        &ks,
+        &server,
         &account_id,
-        start["registrationRequest"].as_str().unwrap(),
-        false,
-    );
-    let finished = json_of(rt.block_on(ks.opaque_password_change_finish(
-        OpaquePasswordChangeFinishArgs {
-            account_id: account_id.clone(),
-            operation_id: operation_id.clone(),
-            registration_response: response,
-        },
-    )));
-    assert_eq!(finished["ok"], true, "{finished}");
-    assert_eq!(finished["masterKeyId"], account.master_key_id.as_str());
-    let committed = json_of(
-        ks.opaque_password_change_commit(OpaquePasswordChangeCommitArgs {
-            account_id: account_id.clone(),
-            operation_id,
-        }),
-    );
-    assert_eq!(committed, json!({"ok": true, "persisted": false}));
+        &staged.opaque_record,
+        &migration,
+        &staged,
+    )
+    .expect("proved");
+    assert!(!proved.proof.is_empty() && !proved.signature.is_empty());
+    ks.credential_target_commit(&account_id, &migration)
+        .expect("committed");
 
-    account.record = finished["opaqueRecord"].as_str().unwrap().to_owned();
-    account.wrapped_master_key = finished["wrappedMasterKey"].as_str().unwrap().to_owned();
+    account.record = staged.opaque_record;
+    account.wrapped_master_key = staged.wrapped_master_key;
     ks.lock(&account_id);
     let unlocked = sign_in_as(
         &ks,
         &server,
         &account,
-        new_password,
+        NEW_PASSWORD,
         &account.encrypted_private_key,
         Vec::new(),
-        AuthScheme::OpaqueV1,
     );
     assert_eq!(unlocked["ok"], true, "{unlocked}");
     ks.clear(&account_id);
+}
+
+#[test]
+fn a_changed_staged_wrapper_is_never_proved() {
+    let server = OpaqueServer::start();
+    let ks = Keystore::new();
+    let account_id = new_account_id();
+    let account = register(&ks, &server, &account_id);
+    let migration = password_migration();
+    let staged = stage_target(&ks, &server, &account_id, &migration)
+        .expect("staged")
+        .staged;
+
+    let mut changed = staged.clone();
+    let mut wrapper = b64().decode(&staged.wrapped_master_key).unwrap();
+    *wrapper.last_mut().unwrap() ^= 1;
+    changed.wrapped_master_key = b64().encode(wrapper);
+    let refused = verify_target(
+        &ks,
+        &server,
+        &account_id,
+        &staged.opaque_record,
+        &migration,
+        &changed,
+    );
+    assert!(matches!(refused, Err(CredentialError::Refused(_))));
+    assert!(
+        ks.credential_target_commit(&account_id, &migration)
+            .is_err()
+    );
+
+    ks.credential_target_abandon(&account_id);
+    let unlocked = sign_in(
+        &ks,
+        &server,
+        &account,
+        &account.encrypted_private_key,
+        Vec::new(),
+    );
+    assert_eq!(unlocked["ok"], true, "{unlocked}");
+    ks.clear(&account_id);
+}
+
+#[test]
+fn a_locked_account_stages_nothing() {
+    let ks = Keystore::new();
+    assert!(matches!(
+        ks.credential_target_start(&new_account_id(), &NEW_PASSWORD.to_owned().into()),
+        Err(CredentialError::Locked)
+    ));
 }
 
 #[test]
@@ -293,7 +399,6 @@ fn a_recovery_phrase_resets_the_password_without_a_new_master_key() {
         new_password,
         &account.encrypted_private_key,
         Vec::new(),
-        AuthScheme::OpaqueV1,
     );
     assert_eq!(unlocked["ok"], true, "{unlocked}");
     ks.clear(&account_id);

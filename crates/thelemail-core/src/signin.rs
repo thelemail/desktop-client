@@ -2,20 +2,18 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use thelemail_keystore::{
-    AccountScopedArgs, AuthScheme, EnrollPersistentArgs, GetPublicKeyResponse,
-    OpaqueCompleteLoginUnlockArgs, OpaqueCompleteLoginUnlockResponse, OpaqueFinishAuthArgs,
-    OpaqueFinishAuthResponse, OpaqueStartAuthArgs, PlainOkResponse,
+    EnrollPersistentArgs, OpaqueCompleteLoginUnlockArgs, OpaqueCompleteLoginUnlockResponse,
+    OpaqueFinishAuthArgs, OpaqueFinishAuthResponse, OpaqueStartAuthArgs,
 };
 use tokio::sync::watch;
 use zeroize::Zeroizing;
 
 use crate::Core;
+use crate::api::credential_migrations::TargetProof;
 use crate::api::session::{self, CodeKind, LoginStep, SessionGrant, TwoFactorMethod};
-use crate::api::{ApiError, ErrorCode, me};
+use crate::api::{ApiError, ErrorCode};
+use crate::credential_migration::{self, CodeError};
 use crate::proof::{self, ProofError};
-
-const FINALIZE_ATTEMPTS: u32 = 3;
-const FINALIZE_RETRY: Duration = Duration::from_millis(400);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum SignInError {
@@ -151,17 +149,39 @@ impl Drop for Claim {
     }
 }
 
-pub struct Pending {
-    core: Arc<Core>,
+struct Ready {
+    account_id: String,
+    email: String,
+    remember: bool,
+    server_half: Option<Zeroizing<String>>,
+}
+
+struct LoginFactor {
     account_id: String,
     claim: Claim,
     operation_id: String,
     pending_token: Zeroizing<String>,
+    password: Zeroizing<String>,
+    remember: bool,
+}
+
+struct UpgradeFactor {
+    claim: Claim,
+    migration: Box<credential_migration::Pending>,
+    ready: Ready,
+}
+
+enum Stage {
+    Login(LoginFactor),
+    Upgrade(Box<UpgradeFactor>),
+}
+
+pub struct Pending {
+    core: Arc<Core>,
     methods: Vec<TwoFactorMethod>,
     email: String,
-    remember: bool,
     expires_at: Instant,
-    spent: bool,
+    stage: Option<Stage>,
 }
 
 impl Pending {
@@ -181,14 +201,22 @@ impl Pending {
         Instant::now() >= self.expires_at
     }
 
-    pub fn same_challenge(&self, other: &Self) -> bool {
-        *self.pending_token == *other.pending_token
+    pub fn is_upgrade(&self) -> bool {
+        matches!(self.stage, Some(Stage::Upgrade(_)))
     }
 
     fn spend(&mut self) {
-        if !self.spent {
-            self.spent = true;
-            self.core.keystore().abandon(&self.operation_id);
+        match self.stage.take() {
+            Some(Stage::Login(login)) => self.core.keystore().abandon(&login.operation_id),
+            Some(Stage::Upgrade(upgrade)) => {
+                let account_id = &upgrade.ready.account_id;
+                self.core.keystore().credential_target_abandon(account_id);
+                if upgrade.claim.held {
+                    crate::keystore::lock(&self.core, account_id);
+                    self.core.auth().forget(account_id);
+                }
+            }
+            None => {}
         }
     }
 }
@@ -286,7 +314,7 @@ async fn attempt(
     if expect.is_some_and(|id| id != account_id) {
         return Err(SignInError::AccountMismatch.into());
     }
-    let mut claim = Claim::new(core, account_id);
+    let claim = Claim::new(core, account_id);
     let proof = match &init.proof_challenge {
         Some(challenge) => {
             verifying(true);
@@ -336,17 +364,19 @@ async fn attempt(
         LoginStep::TwoFactor(two_factor) => {
             let pending = Pending {
                 core: core.clone(),
-                account_id: account_id.to_owned(),
-                claim,
-                pending_token: Zeroizing::new(two_factor.pending_token.clone()),
                 methods: two_factor.methods.clone(),
                 email: credentials.email.clone(),
-                remember: credentials.remember,
                 expires_at: crate::deadline::after(Duration::from_secs(
                     two_factor.expires_in_seconds,
                 )),
-                operation_id: operation.keep(),
-                spent: false,
+                stage: Some(Stage::Login(LoginFactor {
+                    account_id: account_id.to_owned(),
+                    claim,
+                    operation_id: operation.keep(),
+                    pending_token: Zeroizing::new(two_factor.pending_token.clone()),
+                    password: credentials.password.clone(),
+                    remember: credentials.remember,
+                })),
             };
             if *cancel.borrow() {
                 return Err(SignInError::Cancelled.into());
@@ -354,78 +384,155 @@ async fn attempt(
             Ok(Outcome::TwoFactor(pending))
         }
         LoginStep::Grant(grant) => {
-            let signed = finish(
+            finish(
                 core,
                 &grant,
                 &operation.id,
+                claim,
+                &credentials.password,
                 &credentials.email,
                 credentials.remember,
             )
-            .await?;
-            claim.settle();
-            Ok(Outcome::SignedIn(signed))
+            .await
         }
     }
+}
+
+enum Factor<'a> {
+    Code(CodeKind, &'a str),
+    Key(&'a serde_json::Value),
 }
 
 pub async fn verify_two_factor(
     pending: &mut Pending,
     kind: CodeKind,
     code: &str,
-) -> Result<SignedIn, SignInError> {
-    if pending.spent || pending.is_expired() {
-        pending.spend();
-        return Err(SignInError::ChallengeExpired);
-    }
-    let core = pending.core.clone();
-    let grant = session::verify_two_factor(
-        core.api(),
-        &pending.account_id,
-        kind,
-        &pending.pending_token,
-        code,
-        pending.remember,
-    )
-    .await;
-    settle(pending, grant).await
-}
-
-pub async fn key_challenge(pending: &mut Pending) -> Result<serde_json::Value, SignInError> {
-    if pending.spent || pending.is_expired() {
-        pending.spend();
-        return Err(SignInError::ChallengeExpired);
-    }
-    let core = pending.core.clone();
-    crate::api::twofactor::webauthn_login_init(core.api(), &pending.pending_token)
-        .await
-        .map(|options| options.public_key)
-        .map_err(|err| SignInError::from_two_factor(&err))
+) -> Result<Outcome, SignInError> {
+    verify(pending, Factor::Code(kind, code)).await
 }
 
 pub async fn verify_two_factor_key(
     pending: &mut Pending,
     credential: &serde_json::Value,
-) -> Result<SignedIn, SignInError> {
-    if pending.spent || pending.is_expired() {
+) -> Result<Outcome, SignInError> {
+    verify(pending, Factor::Key(credential)).await
+}
+
+pub async fn key_challenge(pending: &mut Pending) -> Result<serde_json::Value, SignInError> {
+    if pending.is_expired() && !pending.is_upgrade() {
         pending.spend();
-        return Err(SignInError::ChallengeExpired);
     }
     let core = pending.core.clone();
-    let grant = crate::api::twofactor::webauthn_login_verify::<SessionGrant>(
-        core.api(),
-        Some(&pending.account_id),
-        &pending.pending_token,
-        credential,
-        pending.remember,
-    )
-    .await;
-    settle(pending, grant).await
+    match &pending.stage {
+        Some(Stage::Login(login)) => {
+            crate::api::twofactor::webauthn_login_init(core.api(), &login.pending_token)
+                .await
+                .map(|options| options.public_key)
+                .map_err(|err| SignInError::from_two_factor(&err))
+        }
+        Some(Stage::Upgrade(upgrade)) => {
+            upgrade
+                .migration
+                .key_challenge()
+                .await
+                .map_err(|err| match err {
+                    CodeError::Expired => SignInError::ChallengeExpired,
+                    _ => SignInError::Failed,
+                })
+        }
+        None => Err(SignInError::ChallengeExpired),
+    }
+}
+
+async fn verify(pending: &mut Pending, factor: Factor<'_>) -> Result<Outcome, SignInError> {
+    if pending.is_expired() && !pending.is_upgrade() {
+        pending.spend();
+    }
+    let core = pending.core.clone();
+    match &pending.stage {
+        Some(Stage::Login(login)) => {
+            let grant = match factor {
+                Factor::Code(kind, code) => {
+                    session::verify_two_factor(
+                        core.api(),
+                        &login.account_id,
+                        kind,
+                        &login.pending_token,
+                        code,
+                        login.remember,
+                    )
+                    .await
+                }
+                Factor::Key(credential) => {
+                    crate::api::twofactor::webauthn_login_verify(
+                        core.api(),
+                        Some(&login.account_id),
+                        &login.pending_token,
+                        credential,
+                        login.remember,
+                    )
+                    .await
+                }
+            };
+            settle(pending, grant).await
+        }
+        Some(Stage::Upgrade(upgrade)) => {
+            let target = match factor {
+                Factor::Code(kind, code) => upgrade.migration.confirm_code(kind, code).await,
+                Factor::Key(credential) => upgrade.migration.confirm_key(credential).await,
+            };
+            match target {
+                Err(CodeError::Rejected) => Err(SignInError::CodeRejected),
+                Err(err) => {
+                    tracing::warn!("signin: the second factor for the upgrade failed: {err}");
+                    leave_upgrade(pending, None).await.map(Outcome::SignedIn)
+                }
+                Ok(target) => leave_upgrade(pending, Some(target))
+                    .await
+                    .map(Outcome::SignedIn),
+            }
+        }
+        None => Err(SignInError::ChallengeExpired),
+    }
+}
+
+pub async fn skip_upgrade(mut pending: Pending) -> Result<SignedIn, SignInError> {
+    leave_upgrade(&mut pending, None).await
+}
+
+async fn leave_upgrade(
+    pending: &mut Pending,
+    target: Option<TargetProof>,
+) -> Result<SignedIn, SignInError> {
+    let upgrade = match pending.stage.take() {
+        Some(Stage::Upgrade(upgrade)) => *upgrade,
+        other => {
+            pending.stage = other;
+            return Err(SignInError::ChallengeExpired);
+        }
+    };
+    let UpgradeFactor {
+        claim,
+        migration,
+        ready,
+    } = upgrade;
+    match target {
+        Some(target) => {
+            if let Err(err) = migration.complete(target, &|_| {}).await {
+                tracing::warn!("signin: the credential was not upgraded: {err}");
+            }
+        }
+        None => migration.abandon().await,
+    }
+    enter(&pending.core, ready, claim)
+        .await
+        .map_err(Failure::settle)
 }
 
 async fn settle(
     pending: &mut Pending,
     grant: Result<SessionGrant, ApiError>,
-) -> Result<SignedIn, SignInError> {
+) -> Result<Outcome, SignInError> {
     let grant = match grant.map_err(|err| SignInError::from_two_factor(&err)) {
         Ok(grant) => grant,
         Err(SignInError::CodeRejected) => return Err(SignInError::CodeRejected),
@@ -434,30 +541,75 @@ async fn settle(
             return Err(err);
         }
     };
+    let Some(Stage::Login(login)) = pending.stage.take() else {
+        return Err(SignInError::ChallengeExpired);
+    };
     let core = pending.core.clone();
-    let result = finish(
+    let operation = Operation {
+        core: &core,
+        id: login.operation_id,
+        held: true,
+    };
+    finish(
         &core,
         &grant,
-        &pending.operation_id,
+        &operation.id,
+        login.claim,
+        &login.password,
         &pending.email,
-        pending.remember,
+        login.remember,
     )
     .await
-    .map_err(Failure::settle);
-    if result.is_ok() {
-        pending.claim.settle();
-    }
-    pending.spend();
-    result
+    .map_err(Failure::settle)
 }
 
 async fn finish(
     core: &Arc<Core>,
     grant: &SessionGrant,
     operation_id: &str,
+    claim: Claim,
+    password: &Zeroizing<String>,
     email: &str,
     remember: bool,
-) -> Result<SignedIn, Failure> {
+) -> Result<Outcome, Failure> {
+    let unlocked_email = unlock(core, grant, operation_id).await?;
+    let ready = Ready {
+        account_id: grant.account_id.clone(),
+        email: if unlocked_email.is_empty() {
+            email.to_owned()
+        } else {
+            unlocked_email
+        },
+        remember,
+        server_half: grant.server_half.clone().map(Zeroizing::new),
+    };
+    if let Some(offer) = &grant.credential_migration {
+        match credential_migration::at_login(core, &ready.account_id, password, offer).await {
+            Ok(credential_migration::Outcome::Complete) => {}
+            Ok(credential_migration::Outcome::TwoFactor(migration)) => {
+                return Ok(Outcome::TwoFactor(Pending {
+                    core: core.clone(),
+                    methods: migration.methods().to_vec(),
+                    email: email.to_owned(),
+                    expires_at: migration.expires_at(),
+                    stage: Some(Stage::Upgrade(Box::new(UpgradeFactor {
+                        claim,
+                        migration,
+                        ready,
+                    }))),
+                }));
+            }
+            Err(err) => tracing::warn!("signin: the credential was not upgraded: {err}"),
+        }
+    }
+    enter(core, ready, claim).await.map(Outcome::SignedIn)
+}
+
+async fn unlock(
+    core: &Arc<Core>,
+    grant: &SessionGrant,
+    operation_id: &str,
+) -> Result<String, Failure> {
     if !grant.is_complete() || crate::ids::account_id(&grant.account_id).is_err() {
         return Err(SignInError::UnexpectedResponse.into());
     }
@@ -478,35 +630,25 @@ async fn finish(
             wrapped_master_key: grant.wrapped_master_key.clone(),
             master_key_id: grant.master_key_id.clone(),
             opaque_params_version: grant.opaque_params_version.unwrap_or(1),
-            server_auth_scheme: if grant.staged {
-                AuthScheme::SrpV1
-            } else {
-                AuthScheme::OpaqueV1
-            },
         },
     )
     .await;
-    let unlocked_email = match unlocked {
-        Ok(OpaqueCompleteLoginUnlockResponse::Ok { email, .. }) => email,
+    let err = match unlocked {
+        Ok(OpaqueCompleteLoginUnlockResponse::Ok { email, .. }) => return Ok(email),
         Ok(OpaqueCompleteLoginUnlockResponse::Err {
             code: "no_pending_operation",
             ..
-        }) => {
-            core.auth().forget(account_id);
-            return Err(SignInError::Interrupted.into());
-        }
-        Ok(OpaqueCompleteLoginUnlockResponse::Err { .. }) | Err(_) => {
-            core.auth().forget(account_id);
-            return Err(SignInError::UnlockFailed.into());
-        }
+        }) => SignInError::Interrupted,
+        Ok(OpaqueCompleteLoginUnlockResponse::Err { .. }) | Err(_) => SignInError::UnlockFailed,
     };
-    if grant.staged
-        && let Some(token) = grant.migration_finalize_grant.as_deref()
-    {
-        finalize_staged(core, account_id, token, &grant.master_key_id).await?;
-    }
-    if remember {
-        remember_session(core, account_id, grant.server_half.clone()).await;
+    core.auth().forget(account_id);
+    Err(err.into())
+}
+
+async fn enter(core: &Arc<Core>, ready: Ready, mut claim: Claim) -> Result<SignedIn, Failure> {
+    let account_id = ready.account_id.as_str();
+    if ready.remember {
+        remember_session(core, account_id, ready.server_half).await;
     }
     crate::account::load_profile(core, account_id).await;
     let email = core
@@ -515,8 +657,7 @@ async fn finish(
         .data()
         .map(|me| me.email.clone())
         .filter(|e| !e.is_empty())
-        .or_else(|| Some(unlocked_email).filter(|e| !e.is_empty()))
-        .unwrap_or_else(|| email.to_owned());
+        .unwrap_or(ready.email);
     let slot = match core.accounts().by_id(account_id) {
         Some(mut existing) => {
             existing.email.clone_from(&email);
@@ -535,6 +676,7 @@ async fn finish(
         },
     };
     core.accounts().activate(account_id);
+    claim.settle();
     Ok(SignedIn {
         account_id: account_id.to_owned(),
         slot,
@@ -542,7 +684,11 @@ async fn finish(
     })
 }
 
-async fn remember_session(core: &Arc<Core>, account_id: &str, server_half: Option<String>) {
+async fn remember_session(
+    core: &Arc<Core>,
+    account_id: &str,
+    server_half: Option<Zeroizing<String>>,
+) {
     let saving = core.clone();
     let id = account_id.to_owned();
     let saved = tokio::task::spawn_blocking(move || {
@@ -550,7 +696,7 @@ async fn remember_session(core: &Arc<Core>, account_id: &str, server_half: Optio
             &saving,
             EnrollPersistentArgs {
                 account_id: id.clone(),
-                server_half,
+                server_half: server_half.map(|half| half.as_str().to_owned()),
             },
         );
         crate::session::persist(&saving, &id)
@@ -561,85 +707,6 @@ async fn remember_session(core: &Arc<Core>, account_id: &str, server_half: Optio
         Ok(Ok(false)) => tracing::warn!("signin: no session cookie to remember"),
         Ok(Err(err)) => tracing::warn!("signin: remembering the session failed: {err}"),
         Err(err) => tracing::warn!("signin: remembering the session failed: {err}"),
-    }
-}
-
-async fn finalize_staged(
-    core: &Arc<Core>,
-    account_id: &str,
-    token: &str,
-    master_key_id: &str,
-) -> Result<(), Failure> {
-    if !key_is_published(core, account_id).await {
-        crate::keystore::lock(core, account_id);
-        core.auth().forget(account_id);
-        tracing::error!("signin: staged key does not match the published key");
-        return Err(SignInError::UnlockFailed.into());
-    }
-    let finalized = match finalize_migration(core, token).await {
-        Ok(()) => true,
-        Err(err) => {
-            tracing::warn!("signin: migration finalize failed: {err}");
-            server_finalized(core, account_id, master_key_id).await
-        }
-    };
-    if finalized {
-        let promoted = crate::keystore::migration_finalized(
-            core,
-            AccountScopedArgs {
-                account_id: account_id.to_owned(),
-            },
-        )
-        .await;
-        if !matches!(promoted, Ok(PlainOkResponse::Ok { .. })) {
-            tracing::warn!("signin: vault promotion failed");
-        }
-    }
-    Ok(())
-}
-
-async fn key_is_published(core: &Arc<Core>, account_id: &str) -> bool {
-    let Ok(me) = me::get(core.api(), account_id).await else {
-        return false;
-    };
-    match core.keystore().get_public_key(account_id) {
-        GetPublicKeyResponse::Ok { fingerprint, .. } => {
-            hex::encode(fingerprint) == me.key_fingerprint.to_lowercase()
-        }
-        GetPublicKeyResponse::Err { .. } => false,
-    }
-}
-
-async fn finalize_migration(core: &Arc<Core>, token: &str) -> Result<(), ApiError> {
-    let mut attempt = 1;
-    loop {
-        match session::migration_finalize(core.api(), token).await {
-            Ok(()) => return Ok(()),
-            Err(err)
-                if attempt >= FINALIZE_ATTEMPTS
-                    || err.status().is_some_and(|s| (400..500).contains(&s)) =>
-            {
-                return Err(err);
-            }
-            Err(_) => {
-                tokio::time::sleep(FINALIZE_RETRY * attempt).await;
-                attempt += 1;
-            }
-        }
-    }
-}
-
-async fn server_finalized(core: &Arc<Core>, account_id: &str, master_key_id: &str) -> bool {
-    match session::migration_status(core.api(), account_id).await {
-        Ok(status) => {
-            status.auth_scheme == "opaque_v1"
-                && status.migration_state.is_none()
-                && status.master_key_id.as_deref() == Some(master_key_id)
-        }
-        Err(err) => {
-            tracing::warn!("signin: migration status unavailable: {err}");
-            false
-        }
     }
 }
 
@@ -690,11 +757,7 @@ where
     C: FnOnce(String, Zeroizing<String>) -> CFut,
     CFut: Future<Output = Result<T, ApiError>>,
 {
-    let opaque = crate::keystore::status(core)
-        .accounts
-        .iter()
-        .any(|a| a.account_id == account_id && a.auth_scheme == AuthScheme::OpaqueV1);
-    if !opaque {
+    if !crate::keystore::holds(core, account_id) {
         return Err(Reauth::Upgrade);
     }
     let start = core

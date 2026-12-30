@@ -10,4 +10,8 @@ pub use search::{
     ArtifactContext, ArtifactKind, OpenedSearchRoot, SearchError, SearchRefusal, SearchSession,
     SourceKind,
 };
-pub use store::{HistoryKey, Keystore, KeystoreError, PersistedSession, SavedKeys, WrappedSecret};
+pub use store::{
+    CredentialCheck, CredentialError, CredentialProof, CredentialTarget, HeadInputs, HistoryKey,
+    Keystore, KeystoreError, PersistedSession, SavedKeys, StagedCredential, StagedTarget,
+    WrappedSecret,
+};

@@ -13,6 +13,7 @@ pub mod compose;
 pub mod confirmations;
 pub mod contact_keys;
 pub mod counts;
+pub mod credential_migration;
 pub mod deadline;
 pub mod deletion;
 pub mod directory;
@@ -28,6 +29,8 @@ pub mod lifecycle;
 pub mod links;
 pub mod mailbox;
 pub mod members;
+#[cfg(test)]
+pub(crate) mod migration_server;
 pub mod mirror;
 pub mod net;
 pub mod notify;
@@ -60,6 +63,7 @@ pub mod shell;
 pub mod signin;
 #[cfg(test)]
 pub(crate) mod stub;
+mod successor;
 pub mod time_presets;
 pub mod trust;
 pub mod uid_sync;
@@ -199,6 +203,7 @@ pub struct Core {
     uploads: Semaphore,
     policy: policy::Policy,
     log: Log,
+    credentials: credential_migration::Journal,
     events: broadcast::Sender<CoreEvent>,
 }
 
@@ -236,6 +241,7 @@ impl Core {
             uploads: Semaphore::new(thelemail_api::MAX_OPEN_UPLOADS),
             policy: open_policy(),
             log: open_log(),
+            credentials: credential_migration::Journal::default(),
             events,
         }
     }
@@ -278,6 +284,10 @@ impl Core {
 
     pub fn log(&self) -> &Log {
         &self.log
+    }
+
+    pub(crate) fn credentials(&self) -> &credential_migration::Journal {
+        &self.credentials
     }
 
     pub fn mirror(&self) -> &Mirror {

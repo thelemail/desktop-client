@@ -1,3 +1,4 @@
+use std::future::Future;
 use std::sync::Arc;
 
 use gpui_kit::component::input::{InputEvent, InputState};
@@ -6,12 +7,17 @@ use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement, Render,
     SharedString, Subscription, Text, Window, div,
 };
-use thelemail_core::api::session::{CodeKind, TwoFactorMethod};
+use thelemail_core::api::credential_migrations::{MigrationKind, TargetProof};
+use thelemail_core::api::session::{self, CodeKind};
+use thelemail_core::api::twofactor::{self, Proof};
+use thelemail_core::credential_migration::{
+    self as migration, ChangeError, CodeError, Outcome, Pending, Step,
+};
 use thelemail_core::password::{self, Confirmation, Requirements};
-use thelemail_core::security::{self, ChangeError, ChangeToken, CodeError, Verified, VerifyError};
+use thelemail_core::signin::{self, StepUpError};
 use thelemail_i18n::m;
 use thelemail_ui::auth::{PasswordChecks, WorkSteps};
-use thelemail_ui::button::{Button, Variant};
+use thelemail_ui::button::{Button, Size, Variant};
 use thelemail_ui::feedback::Note;
 use thelemail_ui::field::{FieldLabel, PasswordField, TextField};
 use thelemail_ui::icons::IconName;
@@ -19,7 +25,7 @@ use thelemail_ui::theme::{ActiveTokens, Theme};
 use zeroize::Zeroizing;
 
 use crate::account_head::blocked_message;
-use crate::reauth::{Mode, code_ready, normalize_code};
+use crate::reauth::{Factors, Mode, code_ready, normalize_code};
 use crate::services::Services;
 use crate::settings::ceremony::{CeremonyEvent, done_screen, error_line, pane, shell};
 use crate::settings::task;
@@ -28,31 +34,45 @@ use crate::webauthn;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Phase {
     Verify,
-    TwoFactor,
     NewPassword,
     Run,
+    TwoFactor,
     Done,
 }
 
-pub fn verify_message(err: VerifyError) -> &'static str {
+enum Enrolled {
+    Loading,
+    Loaded(Factors),
+    Failed,
+}
+
+enum Confirmed {
+    Changed,
+    Failed(ChangeError),
+    Refused(Box<Pending>, Option<&'static str>, bool),
+    Expired,
+}
+
+fn verify_message(err: StepUpError) -> &'static str {
     match err {
-        VerifyError::Upgrade => m::settings_ceremony_twofa_err_upgrade(),
-        VerifyError::Password => m::settings_ceremony_password_err_incorrect(),
-        VerifyError::Locked => m::settings_ceremony_password_err_rate_limited(),
-        VerifyError::Network => m::settings_ceremony_password_err_verify_network(),
+        StepUpError::Upgrade => m::settings_ceremony_twofa_err_upgrade(),
+        StepUpError::Password => m::settings_ceremony_password_err_incorrect(),
+        StepUpError::NotVerified => m::settings_ceremony_twofa_err_not_verified(),
+        StepUpError::Locked => m::settings_ceremony_password_err_rate_limited(),
+        StepUpError::Network => m::settings_ceremony_password_err_verify_network(),
     }
 }
 
-pub fn code_message(err: CodeError) -> &'static str {
+fn code_message(err: CodeError) -> &'static str {
     match err {
         CodeError::Rejected => m::settings_ceremony_password_err_twofa_failed(),
         CodeError::Locked => m::settings_ceremony_password_err_rate_limited(),
-        CodeError::Unexpected => m::settings_ceremony_password_err_unexpected_restart(),
-        CodeError::Network => m::common_something_went_wrong(),
+        CodeError::Expired => m::settings_ceremony_password_err_expired(),
+        CodeError::Unexpected | CodeError::Network => m::common_something_went_wrong(),
     }
 }
 
-pub fn change_message(err: ChangeError) -> &'static str {
+fn change_message(err: ChangeError) -> &'static str {
     match err {
         ChangeError::Head(blocked) => blocked_message(blocked),
         ChangeError::Locked => m::settings_ceremony_password_err_locked(),
@@ -71,10 +91,11 @@ pub struct PasswordCeremony {
     fresh: Entity<PasswordField>,
     confirm: Entity<PasswordField>,
     code: Entity<InputState>,
-    pending: Option<(Zeroizing<String>, Vec<TwoFactorMethod>)>,
-    had_two_factor: bool,
+    enrolled: Enrolled,
+    pending: Option<Box<Pending>>,
     mode: Mode,
-    token: Option<Arc<ChangeToken>>,
+    open: Arc<()>,
+    runtime: tokio::runtime::Handle,
     busy: bool,
     error: Option<&'static str>,
     progress: usize,
@@ -158,23 +179,62 @@ impl PasswordCeremony {
         ));
         let state = current.read(cx).state().clone();
         state.update(cx, |s, cx| s.focus(window, cx));
-        Self {
+        let runtime = cx.global::<Services>().runtime().clone();
+        let mut this = Self {
             account_id,
             phase: Phase::Verify,
             current,
             fresh,
             confirm,
             code,
+            enrolled: Enrolled::Loading,
             pending: None,
-            had_two_factor: false,
             mode: Mode::Totp,
-            token: None,
+            open: Arc::new(()),
+            runtime,
             busy: false,
             error: None,
             progress: 0,
             retryable: true,
             _subscriptions: subscriptions,
-        }
+        };
+        this.load(window, cx);
+        this
+    }
+
+    fn load(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.enrolled = Enrolled::Loading;
+        self.error = None;
+        cx.notify();
+        let core = cx.global::<Services>().core().clone();
+        let account_id = self.account_id.clone();
+        task::run_in(
+            window,
+            cx,
+            async move {
+                let resumed = migration::resume(&core, &account_id).await?;
+                let status = session::two_factor_status(core.api(), &account_id).await?;
+                Ok::<_, thelemail_core::api::ApiError>((resumed, Factors::of(&status.methods())))
+            },
+            |this, result, window, cx| {
+                match result {
+                    Ok((resumed, factors)) => {
+                        this.mode = factors.first_mode();
+                        this.enrolled = Enrolled::Loaded(factors);
+                        if resumed == Some(MigrationKind::PasswordChange) {
+                            this.succeed(window, cx);
+                        }
+                    }
+                    Err(err) => {
+                        tracing::warn!("password change: could not prepare: {err}");
+                        this.enrolled = Enrolled::Failed;
+                        this.error = Some(m::settings_ceremony_password_err_verify_network());
+                    }
+                }
+                cx.notify();
+            },
+        )
+        .detach();
     }
 
     fn value(field: &Entity<PasswordField>, cx: &Context<Self>) -> Zeroizing<String> {
@@ -186,12 +246,39 @@ impl PasswordCeremony {
         state.update(cx, |s, cx| s.set_value("", window, cx));
     }
 
-    fn methods(&self) -> &[TwoFactorMethod] {
-        self.pending.as_ref().map_or(&[], |(_, m)| m.as_slice())
+    fn factors(&self) -> Option<Factors> {
+        match (&self.pending, &self.enrolled) {
+            (Some(pending), _) => Some(Factors::of(pending.methods())),
+            (None, Enrolled::Loaded(factors)) => Some(factors.clone()),
+            (None, _) => None,
+        }
     }
 
-    fn has(&self, method: &TwoFactorMethod) -> bool {
-        self.methods().contains(method)
+    fn needs_factor(&self) -> bool {
+        matches!(&self.enrolled, Enrolled::Loaded(f) if f.needs_factor())
+    }
+
+    fn code_ready(&self, cx: &Context<Self>) -> bool {
+        self.factors().is_some_and(|f| f.totp || f.backup)
+            && code_ready(self.mode, &self.code.read(cx).value())
+    }
+
+    fn verify_ready(&self, cx: &Context<Self>) -> bool {
+        matches!(self.enrolled, Enrolled::Loaded(_))
+            && !Self::value(&self.current, cx).is_empty()
+            && (!self.needs_factor() || self.code_ready(cx))
+    }
+
+    fn reset_code(&mut self, focus: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(factors) = self.factors() {
+            self.mode = factors.first_mode();
+        }
+        self.code.update(cx, |s, cx| {
+            s.set_value("", window, cx);
+            if focus {
+                s.focus(window, cx);
+            }
+        });
     }
 
     fn new_ready(&self, cx: &Context<Self>) -> bool {
@@ -212,143 +299,264 @@ impl PasswordCeremony {
         }
     }
 
+    fn proof(&self, cx: &Context<Self>) -> Option<Proof> {
+        let code = Zeroizing::new(self.code.read(cx).value().to_string());
+        self.needs_factor().then(|| match self.mode {
+            Mode::Totp => Proof::totp(&code),
+            Mode::Backup => Proof::backup(&code),
+        })
+    }
+
+    fn set_busy(&mut self, busy: bool, cx: &mut Context<Self>) {
+        self.busy = busy;
+        self.current.update(cx, |f, cx| f.set_disabled(busy, cx));
+        cx.notify();
+    }
+
     fn verify(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let current = Self::value(&self.current, cx);
-        if self.busy || current.is_empty() {
+        if self.busy {
             return;
         }
-        self.busy = true;
+        if matches!(self.enrolled, Enrolled::Failed) {
+            self.load(window, cx);
+            return;
+        }
+        if !self.verify_ready(cx) {
+            return;
+        }
+        let current = Self::value(&self.current, cx);
+        let proof = self.proof(cx);
         self.error = None;
-        self.current.update(cx, |f, cx| f.set_disabled(true, cx));
-        cx.notify();
+        self.set_busy(true, cx);
         let core = cx.global::<Services>().core().clone();
         let account_id = self.account_id.clone();
         task::run_in(
             window,
             cx,
-            async move { security::verify_password(&core, &account_id, &current).await },
-            |this, result, window, cx| {
-                this.busy = false;
-                this.current.update(cx, |f, cx| f.set_disabled(false, cx));
-                match result {
-                    Ok(Verified::Token(token)) => this.accept(token, window, cx),
-                    Ok(Verified::TwoFactor { pending, methods }) => {
-                        this.mode = if methods.contains(&TwoFactorMethod::Totp) {
-                            Mode::Totp
-                        } else {
-                            Mode::Backup
-                        };
-                        this.pending = Some((pending, methods));
-                        this.had_two_factor = true;
-                        this.phase = Phase::TwoFactor;
-                        this.code.update(cx, |s, cx| {
-                            s.set_value("", window, cx);
-                            s.focus(window, cx);
-                        });
-                    }
-                    Err(err) => {
-                        tracing::warn!("password change: verify failed: {err}");
-                        this.error = Some(verify_message(err));
-                    }
-                }
-                cx.notify();
+            async move {
+                signin::step_up(&core, &account_id, &current, proof)
+                    .await
+                    .map_err(|err| (Some(verify_message(err)), err == StepUpError::NotVerified))
             },
+            Self::verified,
         )
         .detach();
     }
 
-    fn accept(&mut self, token: ChangeToken, window: &mut Window, cx: &mut Context<Self>) {
-        self.token = Some(Arc::new(token));
-        self.pending = None;
-        self.phase = Phase::NewPassword;
-        let state = self.fresh.read(cx).state().clone();
-        state.update(cx, |s, cx| s.focus(window, cx));
-    }
-
-    fn submit_code(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let code = Zeroizing::new(self.code.read(cx).value().to_string());
-        if self.busy || !code_ready(self.mode, &code) {
+    fn verify_key(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let current = Self::value(&self.current, cx);
+        if self.busy || current.is_empty() || !webauthn::supported() {
             return;
         }
-        let Some((pending, _)) = &self.pending else {
+        let Some(anchor) = self.anchor(window, cx) else {
             return;
         };
-        let pending = pending.clone();
-        let kind = match self.mode {
-            Mode::Totp => CodeKind::Totp,
-            Mode::Backup => CodeKind::Backup,
-        };
-        self.busy = true;
         self.error = None;
-        cx.notify();
+        self.set_busy(true, cx);
         let core = cx.global::<Services>().core().clone();
-        task::run_in(
-            window,
-            cx,
-            async move { security::password_second_factor(&core, kind, &pending, &code).await },
-            |this, result, window, cx| {
-                this.busy = false;
-                match result {
-                    Ok(token) => this.accept(token, window, cx),
-                    Err(err) => {
-                        tracing::warn!("password change: two-factor failed: {err}");
-                        this.code.update(cx, |s, cx| s.set_value("", window, cx));
-                        this.error = Some(code_message(err));
-                    }
-                }
-                cx.notify();
-            },
-        )
-        .detach();
-    }
-
-    fn submit_key(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.busy || !self.has(&TwoFactorMethod::Webauthn) || !webauthn::supported() {
-            return;
-        }
-        let Some((pending, _)) = &self.pending else {
-            return;
-        };
-        let pending = pending.clone();
-        let anchor = match webauthn::anchor(window) {
-            Ok(anchor) => anchor,
-            Err(err) => {
-                self.error = webauthn::message(&err);
-                cx.notify();
-                return;
-            }
-        };
-        self.busy = true;
-        self.error = None;
-        cx.notify();
-        let core = cx.global::<Services>().core().clone();
+        let account_id = self.account_id.clone();
         task::run_in(
             window,
             cx,
             async move {
-                let options = security::password_key_challenge(&core, &pending)
-                    .await
-                    .map_err(|err| Some(code_message(err)))?;
-                let credential = webauthn::get(&options, anchor)
-                    .await
-                    .map_err(|err| webauthn::message(&err))?;
-                security::password_second_factor_key(&core, &pending, &credential)
+                let challenge = twofactor::webauthn_proof_init(core.api(), &account_id)
                     .await
                     .map_err(|err| {
-                        tracing::warn!("password change: key verify failed: {err}");
-                        Some(code_message(err))
-                    })
+                        tracing::warn!("password change: key challenge failed: {err}");
+                        (Some(verify_message(StepUpError::Network)), false)
+                    })?;
+                let credential = webauthn::get(&challenge.public_key, anchor)
+                    .await
+                    .map_err(|err| (webauthn::message(&err), false))?;
+                let proof = Proof::webauthn(&challenge.registration_id, credential);
+                signin::step_up(&core, &account_id, &current, Some(proof))
+                    .await
+                    .map_err(|err| (Some(verify_message(err)), false))
+            },
+            Self::verified,
+        )
+        .detach();
+    }
+
+    fn verified(
+        &mut self,
+        result: Result<(), (Option<&'static str>, bool)>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.set_busy(false, cx);
+        match result {
+            Ok(()) => {
+                self.reset_code(false, window, cx);
+                self.phase = Phase::NewPassword;
+                let state = self.fresh.read(cx).state().clone();
+                state.update(cx, |s, cx| s.focus(window, cx));
+            }
+            Err((text, clear)) => {
+                tracing::warn!("password change: verify failed");
+                self.error = text;
+                if clear {
+                    self.code.update(cx, |s, cx| s.set_value("", window, cx));
+                }
+            }
+        }
+        cx.notify();
+    }
+
+    fn anchor(&mut self, window: &Window, cx: &mut Context<Self>) -> Option<webauthn::Anchor> {
+        match webauthn::anchor(window) {
+            Ok(anchor) => Some(anchor),
+            Err(err) => {
+                self.error = webauthn::message(&err);
+                cx.notify();
+                None
+            }
+        }
+    }
+
+    fn submit_code(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.busy || !self.code_ready(cx) {
+            return;
+        }
+        let Some(pending) = self.pending.take() else {
+            return;
+        };
+        let code = Zeroizing::new(self.code.read(cx).value().to_string());
+        let kind = match self.mode {
+            Mode::Totp => CodeKind::Totp,
+            Mode::Backup => CodeKind::Backup,
+        };
+        self.confirm(window, cx, async move {
+            let answer = pending.confirm_code(kind, &code).await;
+            (pending, answer.map_err(Err))
+        });
+    }
+
+    fn submit_key(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.busy || !webauthn::supported() {
+            return;
+        }
+        let Some(anchor) = self.anchor(window, cx) else {
+            return;
+        };
+        let Some(pending) = self.pending.take() else {
+            return;
+        };
+        self.confirm(window, cx, async move {
+            let answer = async {
+                let options = pending.key_challenge().await.map_err(Err)?;
+                let credential = webauthn::get(&options, anchor)
+                    .await
+                    .map_err(|err| Ok(webauthn::message(&err)))?;
+                pending.confirm_key(&credential).await.map_err(Err)
+            }
+            .await;
+            (pending, answer)
+        });
+    }
+
+    fn confirm(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        answer: impl Future<
+            Output = (
+                Box<Pending>,
+                Result<TargetProof, Result<Option<&'static str>, CodeError>>,
+            ),
+        > + Send
+        + 'static,
+    ) {
+        self.busy = true;
+        self.error = None;
+        cx.notify();
+        let open = Arc::downgrade(&self.open);
+        let progress = self.follow(cx);
+        task::run_in(
+            window,
+            cx,
+            async move {
+                let (pending, answer) = answer.await;
+                match answer {
+                    Ok(target) => match pending.complete(target, &progress).await {
+                        Ok(()) => Some(Confirmed::Changed),
+                        Err(err) => Some(Confirmed::Failed(err)),
+                    },
+                    Err(Err(CodeError::Expired)) => {
+                        pending.abandon().await;
+                        Some(Confirmed::Expired)
+                    }
+                    Err(_) if open.strong_count() == 0 => {
+                        pending.abandon().await;
+                        None
+                    }
+                    Err(Err(err)) => {
+                        tracing::warn!("password change: two-factor failed: {err}");
+                        Some(Confirmed::Refused(pending, Some(code_message(err)), true))
+                    }
+                    Err(Ok(text)) => Some(Confirmed::Refused(pending, text, false)),
+                }
             },
             |this, result, window, cx| {
                 this.busy = false;
                 match result {
-                    Ok(token) => this.accept(token, window, cx),
-                    Err(text) => this.error = text,
+                    Some(Confirmed::Changed) => this.succeed(window, cx),
+                    Some(Confirmed::Failed(err)) => this.fail(err),
+                    Some(Confirmed::Expired) => this.fail(ChangeError::Expired),
+                    Some(Confirmed::Refused(pending, text, clear)) => {
+                        this.pending = Some(pending);
+                        this.error = text;
+                        if clear {
+                            this.code.update(cx, |s, cx| s.set_value("", window, cx));
+                        }
+                    }
+                    None => {}
                 }
                 cx.notify();
             },
         )
         .detach();
+    }
+
+    fn follow(&self, cx: &mut Context<Self>) -> impl Fn(Step) + Send + Sync + 'static {
+        let (tx, rx) = async_channel::unbounded::<Step>();
+        cx.spawn(async move |this, cx| {
+            while let Ok(step) = rx.recv().await {
+                let alive = this.update(cx, |this, cx| {
+                    this.progress = match step {
+                        Step::Staging => 0,
+                        Step::Proving => 1,
+                        Step::Activating => 2,
+                    };
+                    if this.busy {
+                        this.phase = Phase::Run;
+                    }
+                    cx.notify();
+                });
+                if alive.is_err() {
+                    break;
+                }
+            }
+        })
+        .detach();
+        move |step| {
+            let _ = tx.try_send(step);
+        }
+    }
+
+    fn succeed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        for field in [&self.current, &self.fresh, &self.confirm] {
+            Self::clear(&field.clone(), window, cx);
+        }
+        self.error = None;
+        self.phase = Phase::Done;
+    }
+
+    fn fail(&mut self, err: ChangeError) {
+        tracing::warn!("password change: failed: {err}");
+        self.phase = Phase::Run;
+        self.error = Some(change_message(err));
+        self.retryable = err.retryable();
     }
 
     fn toggle_mode(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -365,13 +573,14 @@ impl PasswordCeremony {
     }
 
     fn change(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if !matches!(self.phase, Phase::NewPassword | Phase::Run) || !self.new_ready(cx) {
+        if self.busy
+            || !matches!(self.phase, Phase::NewPassword | Phase::Run)
+            || !self.new_ready(cx)
+        {
             return;
         }
-        let Some(token) = self.token.clone() else {
-            return;
-        };
         let fresh = Self::value(&self.fresh, cx);
+        self.busy = true;
         self.phase = Phase::Run;
         self.error = None;
         self.retryable = true;
@@ -379,43 +588,31 @@ impl PasswordCeremony {
         cx.notify();
         let core = cx.global::<Services>().core().clone();
         let account_id = self.account_id.clone();
-        let (tx, rx) = async_channel::unbounded::<usize>();
-        cx.spawn(async move |this, cx| {
-            while let Ok(step) = rx.recv().await {
-                let alive = this.update(cx, |this, cx| {
-                    this.progress = this.progress.max(step);
-                    cx.notify();
-                });
-                if alive.is_err() {
-                    break;
-                }
-            }
-        })
-        .detach();
+        let open = Arc::downgrade(&self.open);
+        let progress = self.follow(cx);
         task::run_in(
             window,
             cx,
             async move {
-                security::change_password(&core, &account_id, &token, &fresh, |step| {
-                    let _ = tx.try_send(step);
-                })
-                .await
+                match migration::change_password(&core, &account_id, &fresh, &progress).await {
+                    Ok(Outcome::TwoFactor(pending)) if open.strong_count() == 0 => {
+                        pending.abandon().await;
+                        None
+                    }
+                    other => Some(other),
+                }
             },
             |this, result, window, cx| {
+                this.busy = false;
                 match result {
-                    Ok(()) => {
-                        this.progress = 4;
-                        this.token = None;
-                        for field in [&this.current, &this.fresh, &this.confirm] {
-                            Self::clear(&field.clone(), window, cx);
-                        }
-                        this.phase = Phase::Done;
+                    Some(Ok(Outcome::Complete)) => this.succeed(window, cx),
+                    Some(Ok(Outcome::TwoFactor(pending))) => {
+                        this.pending = Some(pending);
+                        this.phase = Phase::TwoFactor;
+                        this.reset_code(true, window, cx);
                     }
-                    Err(err) => {
-                        tracing::warn!("password change: complete failed: {err}");
-                        this.error = Some(change_message(err));
-                        this.retryable = err.retryable();
-                    }
+                    Some(Err(err)) => this.fail(err),
+                    None => {}
                 }
                 cx.notify();
             },
@@ -423,17 +620,20 @@ impl PasswordCeremony {
         .detach();
     }
 
+    fn drop_pending(&mut self) {
+        if let Some(pending) = self.pending.take() {
+            self.runtime.spawn(pending.abandon());
+        }
+    }
+
     fn restart(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        security::abandon_password_change(cx.global::<Services>().core());
-        self.pending = None;
-        self.had_two_factor = false;
-        self.token = None;
+        self.drop_pending();
         self.error = None;
         self.progress = 0;
         self.retryable = true;
         self.phase = Phase::Verify;
         Self::clear(&self.current.clone(), window, cx);
-        self.code.update(cx, |s, cx| s.set_value("", window, cx));
+        self.reset_code(false, window, cx);
         let state = self.current.read(cx).state().clone();
         state.update(cx, |s, cx| s.focus(window, cx));
         cx.notify();
@@ -447,29 +647,94 @@ impl PasswordCeremony {
             cx.emit(CeremonyEvent::Completed);
             return;
         }
-        security::abandon_password_change(cx.global::<Services>().core());
+        self.drop_pending();
         cx.emit(CeremonyEvent::Closed);
     }
 
     fn steps(&self) -> (Vec<&'static str>, usize) {
-        let mut labels = vec![m::settings_ceremony_password_step_verify()];
-        let mut order = vec![Phase::Verify];
-        if self.had_two_factor {
+        let mut labels = vec![
+            m::settings_ceremony_password_step_verify(),
+            m::settings_ceremony_password_step_new(),
+            m::settings_ceremony_password_step_rewrap(),
+        ];
+        let mut order = vec![Phase::Verify, Phase::NewPassword, Phase::Run];
+        if self.needs_factor() {
             labels.push(m::settings_ceremony_password_step_twofa());
             order.push(Phase::TwoFactor);
         }
-        labels.extend([
-            m::settings_ceremony_password_step_new(),
-            m::settings_ceremony_password_step_rewrap(),
-            m::settings_ceremony_password_step_done(),
-        ]);
-        order.extend([Phase::NewPassword, Phase::Run, Phase::Done]);
+        labels.push(m::settings_ceremony_password_step_done());
+        order.push(Phase::Done);
         let at = order.iter().position(|p| *p == self.phase).unwrap_or(0);
         (labels, at)
     }
 
-    fn body(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
+    fn factor(&self, theme: Theme, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let factors = self.factors()?;
         let this = cx.weak_entity();
+        let label = match self.mode {
+            Mode::Totp => m::settings_ceremony_password_authenticator_code(),
+            Mode::Backup => m::settings_ceremony_password_backup_code(),
+        };
+        let verifying = self.phase == Phase::Verify;
+        let keyless = verifying && Self::value(&self.current, cx).is_empty();
+        let group = pane()
+            .when(factors.totp || factors.backup, |el| {
+                el.child(
+                    FieldLabel::new(label).theme(theme).control(
+                        TextField::new("pwc-code", &self.code)
+                            .mono()
+                            .label(label)
+                            .disabled(self.busy)
+                            .theme(theme),
+                    ),
+                )
+            })
+            .when(factors.totp && factors.backup, |el| {
+                let toggle = this.clone();
+                el.child(
+                    div().child(
+                        Button::new("pwc-mode")
+                            .ghost()
+                            .size(Size::Sm)
+                            .label(match self.mode {
+                                Mode::Totp => m::settings_ceremony_password_use_backup(),
+                                Mode::Backup => m::settings_ceremony_password_use_authenticator(),
+                            })
+                            .disabled(self.busy)
+                            .theme(theme)
+                            .on_click(move |_, window, cx| {
+                                let _ = toggle.update(cx, |this, cx| this.toggle_mode(window, cx));
+                            }),
+                    ),
+                )
+            })
+            .when(factors.key && webauthn::supported(), |el| {
+                let key = this.clone();
+                el.child(
+                    div().child(
+                        Button::new("pwc-key")
+                            .tonal()
+                            .size(Size::Sm)
+                            .icon(IconName::Fingerprint)
+                            .label(m::settings_ceremony_password_use_security_key())
+                            .disabled(self.busy || keyless)
+                            .theme(theme)
+                            .on_click(move |_, window, cx| {
+                                let _ = key.update(cx, |this, cx| {
+                                    if verifying {
+                                        this.verify_key(window, cx);
+                                    } else {
+                                        this.submit_key(window, cx);
+                                    }
+                                });
+                            }),
+                    ),
+                )
+            });
+        Some(group.into_any_element())
+    }
+
+    fn body(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
         let error = self.error.map(|text| error_line("pwc-error", text, theme));
         match self.phase {
             Phase::Verify => pane()
@@ -482,77 +747,17 @@ impl PasswordCeremony {
                         .theme(theme)
                         .control(self.current.clone()),
                 )
+                .children(self.factor(theme, cx).filter(|_| self.needs_factor()))
                 .children(error)
                 .into_any_element(),
-            Phase::TwoFactor => {
-                let has_totp = self.has(&TwoFactorMethod::Totp);
-                let has_backup = self.has(&TwoFactorMethod::BackupCode);
-                let label = match self.mode {
-                    Mode::Totp => m::settings_ceremony_password_authenticator_code(),
-                    Mode::Backup => m::settings_ceremony_password_backup_code(),
-                };
-                pane()
-                    .child(div().child(Text::new(
-                        "pwc-twofa-lede".into(),
-                        m::settings_ceremony_password_twofa_lede().into(),
-                    )))
-                    .when(has_totp || has_backup, |el| {
-                        el.child(
-                            FieldLabel::new(label).theme(theme).control(
-                                TextField::new("pwc-code", &self.code)
-                                    .mono()
-                                    .label(label)
-                                    .disabled(self.busy)
-                                    .theme(theme),
-                            ),
-                        )
-                    })
-                    .when(
-                        self.has(&TwoFactorMethod::Webauthn) && webauthn::supported(),
-                        |el| {
-                            let key = this.clone();
-                            el.child(
-                                div().child(
-                                    Button::new("pwc-key")
-                                        .ghost()
-                                        .size(thelemail_ui::button::Size::Sm)
-                                        .icon(IconName::Fingerprint)
-                                        .label(m::settings_ceremony_password_use_security_key())
-                                        .disabled(self.busy)
-                                        .theme(theme)
-                                        .on_click(move |_, window, cx| {
-                                            let _ = key
-                                                .update(cx, |this, cx| this.submit_key(window, cx));
-                                        }),
-                                ),
-                            )
-                        },
-                    )
-                    .when(has_totp && has_backup, |el| {
-                        let toggle = this.clone();
-                        el.child(
-                            div().child(
-                                Button::new("pwc-mode")
-                                    .ghost()
-                                    .size(thelemail_ui::button::Size::Sm)
-                                    .label(match self.mode {
-                                        Mode::Totp => m::settings_ceremony_password_use_backup(),
-                                        Mode::Backup => {
-                                            m::settings_ceremony_password_use_authenticator()
-                                        }
-                                    })
-                                    .disabled(self.busy)
-                                    .theme(theme)
-                                    .on_click(move |_, window, cx| {
-                                        let _ = toggle
-                                            .update(cx, |this, cx| this.toggle_mode(window, cx));
-                                    }),
-                            ),
-                        )
-                    })
-                    .children(error)
-                    .into_any_element()
-            }
+            Phase::TwoFactor => pane()
+                .child(div().child(Text::new(
+                    "pwc-twofa-lede".into(),
+                    m::settings_ceremony_password_twofa_lede().into(),
+                )))
+                .children(self.factor(theme, cx))
+                .children(error)
+                .into_any_element(),
             Phase::NewPassword => {
                 let fresh = Self::value(&self.fresh, cx);
                 let confirm = Self::value(&self.confirm, cx);
@@ -611,9 +816,8 @@ impl PasswordCeremony {
                         "pwc-run",
                         [
                             m::settings_ceremony_password_line_derive(),
-                            m::settings_ceremony_password_line_reencrypt(),
+                            m::settings_ceremony_password_line_check(),
                             m::settings_ceremony_password_line_server(),
-                            m::settings_ceremony_password_line_finalize(),
                         ]
                         .into_iter()
                         .map(SharedString::from)
@@ -672,13 +876,16 @@ impl PasswordCeremony {
         };
         match self.phase {
             Phase::Verify => {
-                let ready = !self.busy && !Self::value(&self.current, cx).is_empty();
+                let failed = matches!(self.enrolled, Enrolled::Failed);
+                let ready = !self.busy && (failed || self.verify_ready(cx));
                 vec![
                     cancel.into_any_element(),
                     primary(
                         "pwc-continue",
                         if self.busy {
                             m::settings_ceremony_password_checking()
+                        } else if failed {
+                            m::common_retry()
                         } else {
                             m::common_continue()
                         },
@@ -688,8 +895,7 @@ impl PasswordCeremony {
                 ]
             }
             Phase::TwoFactor => {
-                let code = self.code.read(cx).value();
-                let ready = !self.busy && code_ready(self.mode, &code);
+                let ready = !self.busy && self.code_ready(cx);
                 vec![
                     restart(self.busy).into_any_element(),
                     primary(
@@ -744,7 +950,7 @@ impl PasswordCeremony {
 
 impl Drop for PasswordCeremony {
     fn drop(&mut self) {
-        self.token = None;
+        self.drop_pending();
     }
 }
 

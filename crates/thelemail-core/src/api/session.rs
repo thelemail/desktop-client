@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
+use super::credential_migrations::MigrationOffer;
 use super::twofactor::Proof;
 use super::wire::wire_enum;
 use super::{Api, ApiError, Call, TokenType};
@@ -64,10 +65,16 @@ impl LoginInit {
 struct LoginInitRequest<'a> {
     email: &'a str,
     ke1: &'a str,
+    credential_migrations: bool,
 }
 
 pub async fn login_init(api: Api<'_>, email: &str, ke1: &str) -> Result<LoginInit, ApiError> {
-    api.public(Call::post("/v1/auth/login/init").json(&LoginInitRequest { email, ke1 }))
+    let request = LoginInitRequest {
+        email,
+        ke1,
+        credential_migrations: true,
+    };
+    api.public(Call::post("/v1/auth/login/init").json(&request))
         .await
 }
 
@@ -96,9 +103,7 @@ pub struct SessionGrant {
     #[serde(default)]
     pub server_half: Option<String>,
     #[serde(default)]
-    pub staged: bool,
-    #[serde(default)]
-    pub migration_finalize_grant: Option<String>,
+    pub credential_migration: Option<MigrationOffer>,
 }
 
 impl SessionGrant {
@@ -147,6 +152,7 @@ struct LoginCompleteRequest {
     enroll_persistent_session: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     proof: Option<String>,
+    credential_migrations: bool,
 }
 
 pub async fn login_complete(
@@ -162,6 +168,7 @@ pub async fn login_complete(
         ke3: ke3.to_owned(),
         enroll_persistent_session: remember,
         proof: proof.map(str::to_owned),
+        credential_migrations: true,
     };
     let call = Call::post("/v1/auth/login/complete")
         .json(&request)
@@ -322,35 +329,6 @@ pub async fn two_factor_status(
     account_id: &str,
 ) -> Result<TwoFactorStatus, ApiError> {
     api.json(account_id, Call::get("/v1/2fa").without_reauth())
-        .await
-}
-
-#[derive(Serialize, Zeroize, ZeroizeOnDrop)]
-#[serde(rename_all = "camelCase")]
-struct FinalizeRequest {
-    finalize_token: String,
-}
-
-pub async fn migration_finalize(api: Api<'_>, finalize_token: &str) -> Result<(), ApiError> {
-    let request = FinalizeRequest {
-        finalize_token: finalize_token.to_owned(),
-    };
-    let call = Call::post("/v1/auth/migration/finalize").json(&request);
-    api.public_empty(call).await
-}
-
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct MigrationStatus {
-    pub auth_scheme: String,
-    #[serde(default)]
-    pub migration_state: Option<String>,
-    #[serde(default)]
-    pub master_key_id: Option<String>,
-}
-
-pub async fn migration_status(api: Api<'_>, account_id: &str) -> Result<MigrationStatus, ApiError> {
-    api.json(account_id, Call::get("/v1/auth/migration/status"))
         .await
 }
 

@@ -4,8 +4,8 @@ use std::sync::{Arc, Mutex, OnceLock};
 use base64::Engine as _;
 use serde::Serialize;
 use thelemail_keystore::{
-    AccountKeyList, AuthScheme, CommitKeyRotationArgs, CommitKeyRotationResponse,
-    GetPublicKeyResponse, ListAccountKeysResponse, LoadAccountKeysArgs, PrepareKeyRotationArgs,
+    AccountKeyList, CommitKeyRotationArgs, CommitKeyRotationResponse, GetPublicKeyResponse,
+    ListAccountKeysResponse, LoadAccountKeysArgs, PrepareKeyRotationArgs,
     PrepareKeyRotationResponse, PreparedKeyTransition,
 };
 use tokio::sync::OwnedMutexGuard;
@@ -37,7 +37,6 @@ pub struct Overview {
     pub verification: Verification,
     pub incomplete: bool,
     pub locked: bool,
-    pub legacy_sign_in: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -50,8 +49,6 @@ pub struct Rotated {
 pub enum RotateError {
     #[error(transparent)]
     Head(#[from] Blocked),
-    #[error("sign-in upgrade required")]
-    SignIn,
     #[error("key history incomplete")]
     History,
     #[error("vault locked")]
@@ -128,13 +125,6 @@ fn current_fingerprint(core: &Core, account_id: &str) -> Option<String> {
         .map(|k| k.fingerprint_hex.to_lowercase())
 }
 
-fn legacy_sign_in(core: &Core, account_id: &str) -> bool {
-    crate::keystore::status(core)
-        .accounts
-        .iter()
-        .any(|a| a.account_id == account_id && a.auth_scheme == AuthScheme::SrpV1)
-}
-
 pub async fn post_quantum_confirmed(core: &Arc<Core>, account_id: &str) -> bool {
     matches!(
         core.keystore().get_pq_public_key(account_id),
@@ -147,7 +137,6 @@ pub async fn post_quantum_confirmed(core: &Arc<Core>, account_id: &str) -> bool 
 pub async fn overview(core: &Arc<Core>, account_id: &str) -> Overview {
     let server = reload(core, account_id).await;
     let incomplete = server.is_err();
-    let legacy_sign_in = legacy_sign_in(core, account_id);
     let Some((current, history)) = listed(core, account_id) else {
         return Overview {
             current: None,
@@ -156,7 +145,6 @@ pub async fn overview(core: &Arc<Core>, account_id: &str) -> Overview {
             verification: Verification::Unknown,
             incomplete,
             locked: true,
-            legacy_sign_in,
         };
     };
     let pq = match core.keystore().get_pq_public_key(account_id) {
@@ -186,7 +174,6 @@ pub async fn overview(core: &Arc<Core>, account_id: &str) -> Overview {
         verification,
         incomplete,
         locked: false,
-        legacy_sign_in,
     }
 }
 
@@ -219,7 +206,6 @@ struct Rotation<'a> {
 
 fn prepare_failure(code: &str) -> RotateError {
     match code {
-        "not_opaque" => RotateError::SignIn,
         "stale_key_version" | "key_history_incomplete" => RotateError::History,
         "locked" => RotateError::Locked,
         _ => RotateError::Failed,
@@ -474,7 +460,6 @@ mod tests {
 
     #[test]
     fn prepare_codes_map_to_what_the_user_can_do() {
-        assert_eq!(prepare_failure("not_opaque"), RotateError::SignIn);
         assert_eq!(prepare_failure("stale_key_version"), RotateError::History);
         assert_eq!(
             prepare_failure("key_history_incomplete"),
