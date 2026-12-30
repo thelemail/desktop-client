@@ -28,12 +28,16 @@ pub struct Status {
     pub refresh_due: bool,
     #[serde(default)]
     pub replace_due: bool,
+    #[serde(default)]
+    pub online: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Phase {
     Unavailable,
     None,
+    Phrase,
+    Offline,
     Unchecked,
     Checked,
     Refresh,
@@ -41,16 +45,19 @@ pub enum Phase {
 }
 
 impl Status {
-    pub fn phase(&self) -> Phase {
+    pub fn phase(&self, recovery_enabled: bool) -> Phase {
         let Some(latest) = &self.latest else {
-            return if self.available {
-                Phase::None
-            } else {
-                Phase::Unavailable
+            return match (self.available, recovery_enabled) {
+                (false, _) => Phase::Unavailable,
+                (true, true) => Phase::Phrase,
+                (true, false) => Phase::None,
             };
         };
         if self.replace_due {
             return Phase::Replace;
+        }
+        if !self.online {
+            return Phase::Offline;
         }
         if self.checked.as_ref().map(|p| &p.kit_id) != Some(&latest.kit_id) {
             return Phase::Unchecked;
@@ -179,32 +186,36 @@ mod tests {
             checked,
             refresh_due: false,
             replace_due: false,
+            online: true,
         }
     }
 
     #[test]
     fn a_kit_counts_as_checked_only_for_its_newest_file() {
-        assert_eq!(status(None, None).phase(), Phase::None);
+        assert_eq!(status(None, None).phase(false), Phase::None);
         let fresh = status(Some(package("a", 1, false)), None);
-        assert_eq!(fresh.phase(), Phase::Unchecked);
+        assert_eq!(fresh.phase(false), Phase::Unchecked);
         let first = package("a", 1, true);
         let done = status(Some(first.clone()), Some(first.clone()));
-        assert_eq!(done.phase(), Phase::Checked);
+        assert_eq!(done.phase(false), Phase::Checked);
         let newer = status(Some(package("a", 2, false)), Some(first.clone()));
-        assert_eq!(newer.phase(), Phase::Refresh);
+        assert_eq!(newer.phase(false), Phase::Refresh);
         let replaced = status(Some(package("b", 1, false)), Some(first.clone()));
-        assert_eq!(replaced.phase(), Phase::Unchecked);
+        assert_eq!(replaced.phase(false), Phase::Unchecked);
         let mut stale = done;
         stale.refresh_due = true;
-        assert_eq!(stale.phase(), Phase::Refresh);
+        assert_eq!(stale.phase(false), Phase::Refresh);
+        stale.online = false;
+        assert_eq!(stale.phase(false), Phase::Offline);
         stale.replace_due = true;
-        assert_eq!(stale.phase(), Phase::Replace);
+        assert_eq!(stale.phase(false), Phase::Replace);
     }
 
     #[test]
     fn an_account_without_a_head_cannot_make_a_kit() {
         let mut none = status(None, None);
+        assert_eq!(none.phase(true), Phase::Phrase);
         none.available = false;
-        assert_eq!(none.phase(), Phase::Unavailable);
+        assert_eq!(none.phase(false), Phase::Unavailable);
     }
 }

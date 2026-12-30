@@ -105,6 +105,7 @@ error_codes! {
     CryptoProfileStopped => "crypto_profile_stopped",
     ClientUpdateRequired => "client_update_required",
     CryptoHeadPending => "crypto_head_pending",
+    CryptoStateStale => "crypto_state_stale",
     OperationConflict => "operation_conflict",
     CredentialMigrationClosed => "credential_migration_closed",
     CredentialMigrationStale => "credential_migration_stale",

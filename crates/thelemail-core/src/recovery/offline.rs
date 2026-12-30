@@ -6,11 +6,12 @@ use zeroize::Zeroizing;
 
 use super::phrase;
 use crate::Core;
+use crate::api::credential_migrations::MigrationKind;
 use crate::api::recovery_kits::{self as api, Package, Status};
 use crate::api::{ApiError, ErrorCode};
+use crate::credential_migration::{self, ChangeError};
 use crate::productkeys::{self, Blocked};
 
-pub const WORDS: usize = 24;
 pub const MIN_PASSPHRASE: usize = 12;
 pub const MAX_FILE_BYTES: u64 = 64 << 20;
 
@@ -34,8 +35,21 @@ pub enum OfflineError {
     File(String),
     #[error("the kit was refused: {0}")]
     Refused(String),
+    #[error("the words were not accepted: {0}")]
+    Credential(ChangeError),
     #[error("request failed: {0}")]
-    Api(String),
+    Api(ApiError),
+}
+
+impl From<ChangeError> for OfflineError {
+    fn from(err: ChangeError) -> Self {
+        match err {
+            ChangeError::Head(blocked) => Self::Head(blocked),
+            ChangeError::Locked => Self::Locked,
+            ChangeError::ConfirmNeeded => Self::ConfirmNeeded,
+            other => Self::Credential(other),
+        }
+    }
 }
 
 impl From<ApiError> for OfflineError {
@@ -45,7 +59,7 @@ impl From<ApiError> for OfflineError {
                 Self::ConfirmNeeded
             }
             _ if matches!(err, ApiError::SessionLost) => Self::ConfirmNeeded,
-            _ => Self::Api(err.to_string()),
+            _ => Self::Api(err),
         }
     }
 }
@@ -115,15 +129,28 @@ pub async fn status(core: &Arc<Core>, account_id: &str) -> Result<Status, Offlin
     }
 }
 
+pub async fn available(core: &Arc<Core>, account_id: &str) -> Result<bool, OfflineError> {
+    Ok(api::status(core.api(), account_id).await?.available)
+}
+
 pub async fn prepare(core: &Arc<Core>, account_id: &str) -> Result<Prepared, OfflineError> {
     productkeys::require_confirmed(core, account_id).await?;
+    credential_migration::resume(core, account_id).await?;
+    make(core, account_id, None).await
+}
+
+async fn make(
+    core: &Arc<Core>,
+    account_id: &str,
+    words: Option<&Zeroizing<String>>,
+) -> Result<Prepared, OfflineError> {
     let sources = api::sources(core.api(), account_id).await?;
     let origin = core.net().config().web_origin.clone();
     let (package, phrase) = core
         .keystore()
-        .create_recovery_kit(account_id, &origin, sources)
+        .create_recovery_kit(account_id, &origin, sources, words)
         .await?;
-    if !phrase::is_valid(&phrase, WORDS) {
+    if !phrase::is_valid(&phrase, phrase::WORDS) {
         return Err(OfflineError::Refused("phrase".to_owned()));
     }
     let contents = core
@@ -142,6 +169,41 @@ pub async fn prepare(core: &Arc<Core>, account_id: &str) -> Result<Prepared, Off
 }
 
 pub async fn store(core: &Arc<Core>, kit: &Prepared) -> Result<KitFile, OfflineError> {
+    match put(core, kit).await {
+        Err(OfflineError::Api(err)) if err.code() == Some(&ErrorCode::CryptoStateStale) => {
+            let again = make(core, &kit.account_id, Some(&kit.phrase())).await?;
+            put(core, &again).await
+        }
+        other => other,
+    }
+}
+
+pub async fn activate(
+    core: &Arc<Core>,
+    kit: &Prepared,
+    stored: &mut Option<Package>,
+) -> Result<(), OfflineError> {
+    let kit_id = match stored {
+        Some(package) => package.kit_id.clone(),
+        None => stored.insert(store(core, kit).await?.stored).kit_id.clone(),
+    };
+    enroll(core, &kit.account_id, &kit_id, &kit.phrase()).await
+}
+
+pub async fn enroll(
+    core: &Arc<Core>,
+    account_id: &str,
+    kit_id: &str,
+    phrase: &Zeroizing<String>,
+) -> Result<(), OfflineError> {
+    if credential_migration::resume(core, account_id).await? != Some(MigrationKind::RecoveryEnroll)
+    {
+        credential_migration::enroll_recovery(core, account_id, kit_id, phrase).await?;
+    }
+    Ok(())
+}
+
+async fn put(core: &Arc<Core>, kit: &Prepared) -> Result<KitFile, OfflineError> {
     let api = core.api();
     let made = &kit.contents;
     api::reserve(api, &kit.account_id, &made.kit_id, &made.sha256).await?;

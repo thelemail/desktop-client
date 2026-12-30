@@ -32,6 +32,7 @@ pub struct Accounts {
     records: Mutex<Vec<AccountRecord>>,
     active: Mutex<Option<String>>,
     writing: Mutex<()>,
+    deferred: Mutex<HashSet<String>>,
 }
 
 pub fn now_ms() -> i64 {
@@ -59,6 +60,7 @@ impl Accounts {
             records: Mutex::new(records),
             active: Mutex::new(None),
             writing: Mutex::new(()),
+            deferred: Mutex::new(HashSet::new()),
         }
     }
 
@@ -142,6 +144,20 @@ impl Accounts {
         self.edit(account_id, |r| r.verdict = Some(verdict));
     }
 
+    pub fn defer_recovery(&self, account_id: &str) {
+        self.deferred
+            .lock()
+            .expect("deferred recovery")
+            .insert(account_id.to_owned());
+    }
+
+    pub fn recovery_deferred(&self, account_id: &str) -> bool {
+        self.deferred
+            .lock()
+            .expect("deferred recovery")
+            .contains(account_id)
+    }
+
     pub fn set_email(&self, account_id: &str, email: &str) {
         if email.is_empty() {
             return;
@@ -156,6 +172,10 @@ impl Accounts {
             records.retain(|r| r.account_id != account_id);
             records.len() != before
         };
+        self.deferred
+            .lock()
+            .expect("deferred recovery")
+            .remove(account_id);
         let mut active = self.active.lock().expect("active account");
         if active.as_deref() == Some(account_id) {
             *active = None;

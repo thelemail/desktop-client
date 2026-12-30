@@ -20,6 +20,8 @@ pub(crate) const GOOD_CODE: &str = "123456";
 #[derive(Default)]
 pub(crate) struct Behaviour {
     pub(crate) two_factor: bool,
+    pub(crate) recovery_two_factor: bool,
+    pub(crate) hidden_keys: bool,
     pub(crate) corrupt: Option<&'static str>,
     pub(crate) lost_activations: usize,
     pub(crate) pending_polls: usize,
@@ -37,6 +39,7 @@ struct State {
     uploads: HashMap<String, Value>,
     migration: Value,
     staged: Value,
+    recovery: Value,
     behaviour: Behaviour,
 }
 
@@ -79,8 +82,45 @@ fn at(id: &Value, revision: &Value) -> String {
     format!("{}/revisions/{revision}", id.as_str().expect("bundle id"))
 }
 
-fn kind_of(migration_kind: &str) -> bool {
-    migration_kind == "password_change"
+fn revokes(migration_kind: &Value) -> bool {
+    matches!(
+        migration_kind.as_str(),
+        Some("password_change" | "recovery_reset")
+    )
+}
+
+fn active_hash(state: &State, field: &str, hash: &str, recovery: bool) -> Value {
+    let mut active = state.crypto[field]
+        .as_array()
+        .expect("entries")
+        .iter()
+        .filter(|e| e["state"] == "active");
+    let entry = if recovery {
+        active.nth(1)
+    } else {
+        active.next()
+    };
+    entry.map_or(Value::Null, |e| e[hash].clone())
+}
+
+fn settle_hashes(state: &mut State, field: &str, hash: &str, head: &Value) {
+    let kind = state.migration["kind"].clone();
+    let password = active_hash(state, field, hash, false);
+    let listed = head.as_array().expect("hashes");
+    let recovery = active_hash(state, field, hash, true);
+    let other = |known: &Value| listed.iter().find(|h| *h != known).cloned();
+    let (password, recovery) = match kind.as_str() {
+        Some("recovery_enroll") => (password.clone(), other(&password)),
+        _ if listed.len() > 1 => (
+            other(&recovery).expect("password"),
+            Some(recovery).filter(Value::is_string),
+        ),
+        _ => (listed[0].clone(), None),
+    };
+    state.crypto[field] = std::iter::once(password)
+        .chain(recovery)
+        .map(|h| json!({"state": "active", hash: h}))
+        .collect();
 }
 
 impl MigrationServer {
@@ -182,15 +222,127 @@ impl MigrationServer {
         self.state.lock().unwrap().behaviour.pending_polls = polls;
     }
 
+    pub(crate) fn refuse(&self, step: (&'static str, &'static str, &'static str)) {
+        self.state.lock().unwrap().behaviour.refuse = Some(step);
+    }
+
+    pub(crate) fn allow(&self) {
+        self.state.lock().unwrap().behaviour.refuse = None;
+    }
+
     pub(crate) fn staged_record(&self) -> Value {
         self.state.lock().unwrap().staged["opaqueRecord"].clone()
     }
 
     pub(crate) fn sign_in(&self, record: &Value, ke1: &Value) -> String {
+        self.answer_login(record, ke1, false)
+    }
+
+    fn answer_login(&self, record: &Value, ke1: &Value, recovery: bool) -> String {
         self.opaque.ask(json!({
             "op": "login", "accountId": self.account_id, "message": ke1,
-            "record": record, "recovery": false
+            "record": record, "recovery": recovery
         }))
+    }
+
+    pub(crate) fn recovery_epoch(&self) -> i64 {
+        let state = self.state.lock().unwrap();
+        state.crypto["scope"]["recoveryEpoch"]
+            .as_i64()
+            .expect("epoch")
+    }
+
+    fn recovery(&self, state: &State, path: &str, body: &Value) -> Option<String> {
+        let ok = |value: &Value| Some(reply("200 OK", &value.to_string()));
+        let grant = || {
+            let keys = state.keys["keys"].as_array().expect("keys");
+            json!({
+                "scope": "recovery", "accountId": self.account_id,
+                "encryptedPrivateKey": keys.last().expect("key")["encryptedPrivateKey"],
+                "wrappedMasterKey": state.recovery["wrappedMasterKey"],
+                "resetToken": "reset-1", "resetTokenExpiresInSeconds": 600,
+            })
+        };
+        match path {
+            "/v1/auth/recovery/v2/init" => {
+                let ke2 = self.answer_login(&state.recovery["opaqueRecord"], &body["ke1"], true);
+                ok(&json!({
+                    "challengeId": "r1", "accountId": self.account_id, "ke2": ke2,
+                    "challengeTtlSeconds": 60,
+                }))
+            }
+            "/v1/auth/recovery/v2/complete" if state.behaviour.recovery_two_factor => {
+                ok(&json!({"twoFactor": {
+                    "pendingToken": "p1", "expiresInSeconds": 300, "methods": ["totp", "backupCode"],
+                }}))
+            }
+            "/v1/auth/recovery/v2/complete" => ok(&grant()),
+            "/v1/auth/2fa/totp/verify" | "/v1/auth/2fa/backup-code/verify"
+                if body["pendingToken"] == "p1" =>
+            {
+                if body["code"] != GOOD_CODE {
+                    return Some(error("401 Unauthorized", "invalid_credentials"));
+                }
+                ok(&grant())
+            }
+            _ => None,
+        }
+    }
+
+    fn me(&self) -> String {
+        let me = json!({
+            "accountId": self.account_id, "email": "nora@thelemail.test", "fullName": "Nora",
+            "status": "active", "createdAt": "t", "keyFingerprint": "ab", "keyVersion": 1,
+            "recoveryEnabled": self.state.lock().unwrap().recovery.is_object(),
+        });
+        reply("200 OK", &me.to_string())
+    }
+
+    fn account_state(state: &State) -> Value {
+        let mut product = state.product_keys.clone();
+        product.as_object_mut().expect("product").remove("head");
+        let bundles: Vec<Value> = state
+            .secrets
+            .values()
+            .chain(state.bundles.values())
+            .map(|b| {
+                json!({"bundleId": b["bundleId"], "revision": b["bundleRevision"], "bundle": b["bundle"]})
+            })
+            .collect();
+        let mut keys = state.keys.clone();
+        if state.behaviour.hidden_keys {
+            for key in keys["keys"].as_array_mut().expect("keys") {
+                key["encryptedPrivateKey"] = json!("");
+            }
+        }
+        json!({
+            "state": Self::crypto_state(state),
+            "keys": keys,
+            "aliasKeys": [],
+            "sources": {
+                "headEnvelope": {
+                    "products": [product],
+                    "authorityPublicKey": state.product_keys["authorityKey"]["publicKey"],
+                },
+                "publicHistory": {"external": state.crypto["history"]["events"], "internalPq": []},
+                "bundles": bundles,
+            },
+        })
+    }
+
+    fn crypto_state(state: &State) -> Value {
+        let mut crypto = state.crypto.clone();
+        crypto["bundles"] = state
+            .secrets
+            .values()
+            .map(|b| {
+                json!({
+                    "bundleId": b["bundleId"], "bundleRevision": b["bundleRevision"],
+                    "bytesHash": sha(unb64(&b["bundle"])),
+                })
+            })
+            .collect();
+        crypto
     }
 
     pub(crate) fn answer(&self, seen: &Seen) -> Option<String> {
@@ -202,7 +354,8 @@ impl MigrationServer {
         {
             return Some(error(status, code));
         }
-        self.migrations(&mut state, seen, &path, &body)
+        self.recovery(&state, &path, &body)
+            .or_else(|| self.migrations(&mut state, seen, &path, &body))
             .or_else(|| Self::records(&mut state, seen, &path, &body))
     }
 
@@ -230,11 +383,12 @@ impl MigrationServer {
         }
         let step = path.strip_prefix("/v1/auth/migrations")?;
         match step {
-            "" | "/from-login" => {
-                let kind = if step.is_empty() {
-                    "password_change"
-                } else {
-                    "opaque_reregister"
+            "" | "/from-login" | "/recovery-enrolment" | "/from-recovery" => {
+                let kind = match step {
+                    "" => "password_change",
+                    "/from-login" => "opaque_reregister",
+                    "/recovery-enrolment" => "recovery_enroll",
+                    _ => "recovery_reset",
                 };
                 state.migration = json!({
                     "migrationId": uuid::Uuid::new_v4().to_string(),
@@ -246,16 +400,38 @@ impl MigrationServer {
                     "targetConfigDigest": b64(hex::decode(PINNED_CONFIG).unwrap()),
                     "targetServerKeyEpoch": 1,
                 });
+                let recovery = matches!(kind, "recovery_enroll" | "recovery_reset");
+                if recovery {
+                    state.migration["sourceRecoveryEpoch"] =
+                        state.crypto["scope"]["recoveryEpoch"].clone();
+                }
+                if kind == "recovery_enroll" {
+                    state.migration["kitId"] = body["kitId"].clone();
+                }
+                let enroll = kind == "recovery_enroll";
+                let record = active_hash(state, "credentials", "recordHash", enroll);
+                let wrapper = active_hash(state, "slots", "wrapperHash", enroll);
+                let removed = |field: &str, hash: &str| match kind {
+                    "recovery_reset" => active_hash(state, field, hash, true),
+                    _ => Value::Null,
+                };
                 return ok(&json!({
                     "migration": state.migration,
-                    "sourceRecordHash": state.crypto["credentials"][0]["recordHash"],
-                    "sourceWrapperHash": state.crypto["slots"][0]["wrapperHash"],
+                    "sourceRecordHash": record.as_str().unwrap_or_default(),
+                    "sourceWrapperHash": wrapper,
+                    "removedRecordHash": removed("credentials", "recordHash"),
+                    "removedWrapperHash": removed("slots", "wrapperHash"),
+                    "removedKitId": match kind {
+                        "recovery_reset" => state.recovery["kitId"].clone(),
+                        _ => Value::Null,
+                    },
                     "headRequired": state.crypto["head"].is_object(),
                     "migrationGrant": "migration-grant", "migrationGrantTtlSeconds": 600,
                 }));
             }
             "/target/init" => {
-                let ke2 = self.sign_in(&state.staged["opaqueRecord"], &body["ke1"]);
+                let recovery = state.migration["kind"] == "recovery_enroll";
+                let ke2 = self.answer_login(&state.staged["opaqueRecord"], &body["ke1"], recovery);
                 return ok(&json!({"challengeId": "t1", "ke2": ke2, "challengeTtlSeconds": 120}));
             }
             "/target/complete" if state.behaviour.two_factor => {
@@ -271,9 +447,14 @@ impl MigrationServer {
             "registration" => {
                 let response = self.opaque.ask(json!({
                     "op": "register", "accountId": self.account_id,
-                    "message": body["registrationRequest"], "recovery": false
+                    "message": body["registrationRequest"],
+                    "recovery": state.migration["kind"] == "recovery_enroll",
                 }));
                 return ok(&json!({"registrationResponse": response}));
+            }
+            "account-state" => {
+                assert_eq!(seen.header("X-Migration-Grant"), Some("migration-grant"));
+                return ok(&Self::account_state(state));
             }
             "stage" => {
                 state.staged = body["staged"].clone();
@@ -316,10 +497,18 @@ impl MigrationServer {
         if staged["head"].is_string() {
             Self::switch_head(state, &staged["head"], &staged["headMac"], &staged);
         }
+        match state.migration["kind"].as_str() {
+            Some("recovery_enroll") => {
+                state.recovery = staged.clone();
+                state.recovery["kitId"] = state.migration["kitId"].clone();
+            }
+            Some("recovery_reset") => state.recovery = Value::Null,
+            _ => {}
+        }
         let epoch = state.crypto["scope"]["authEpoch"].as_i64().expect("epoch");
         if !staged["head"].is_string() {
             state.crypto["scope"]["authEpoch"] = json!(epoch + 1);
-            if kind_of(state.migration["kind"].as_str().expect("kind")) {
+            if revokes(&state.migration["kind"]) {
                 state.crypto["sessionEpoch"] = json!(2);
             }
         }
@@ -332,14 +521,15 @@ impl MigrationServer {
         for (field, from) in [
             ("stateRevision", "stateRevision"),
             ("authEpoch", "authEpoch"),
+            ("recoveryEpoch", "recoveryEpoch"),
             ("activeKeyEpoch", "keyEpoch"),
         ] {
             state.crypto["scope"][field] = head[from].clone();
         }
         state.crypto["sessionEpoch"] = head["observedSessionEpoch"].clone();
-        state.crypto["credentials"][0]["recordHash"] =
-            head["credentialDescriptorHashes"][0].clone();
-        state.crypto["slots"][0]["wrapperHash"] = head["slotDescriptorHashes"][0].clone();
+        let hashes = &head["credentialDescriptorHashes"];
+        settle_hashes(state, "credentials", "recordHash", hashes);
+        settle_hashes(state, "slots", "wrapperHash", &head["slotDescriptorHashes"]);
         let active = json!({
             "version": 2, "stateRevision": head["stateRevision"], "head": raw, "mac": mac,
             "previousHeadHash": head["previousHeadHash"],
@@ -392,17 +582,7 @@ impl MigrationServer {
                 "key_rotation_unavailable",
             )),
             "/v1/me/crypto-state" => {
-                let mut crypto = state.crypto.clone();
-                crypto["bundles"] = state
-                    .secrets
-                    .values()
-                    .map(|b| {
-                        json!({
-                            "bundleId": b["bundleId"], "bundleRevision": b["bundleRevision"],
-                            "bytesHash": sha(unb64(&b["bundle"])),
-                        })
-                    })
-                    .collect();
+                let mut crypto = Self::crypto_state(state);
                 if state.behaviour.pending_polls > 0 {
                     state.behaviour.pending_polls -= 1;
                     crypto["pendingHead"] = json!({"delayed": false});
@@ -456,6 +636,9 @@ pub(crate) async fn opened(behaviour: Behaviour) -> Opened {
     let server = MigrationServer::with_head(&account_id, &account, behaviour);
     let answering = server.clone();
     let stub = Stub::start(move |seen, _| {
+        if seen.path == "/v1/me" {
+            return answering.me();
+        }
         answering
             .answer(seen)
             .unwrap_or_else(|| error("404 Not Found", "not_found"))
