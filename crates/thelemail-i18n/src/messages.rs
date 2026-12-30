@@ -1,7 +1,7 @@
 use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
-pub const KEY_COUNT: usize = 3144;
+pub const KEY_COUNT: usize = 3230;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -15801,6 +15801,864 @@ pub fn mailbox_when_today_at(clock: impl std::fmt::Display) -> String {
         Locale::Pt => fill("Hoje às {clock}", args),
     }
 }
+pub fn offline_kit_create_failed() -> &'static str {
+    match locale() {
+        Locale::En => "Couldn’t make the kit. Check your connection and try again.",
+        Locale::De => {
+            "Das Kit konnte nicht erstellt werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+        }
+        Locale::Fr => "Impossible de créer le kit. Vérifiez votre connexion et réessayez.",
+        Locale::Pt => "Não foi possível criar o kit. Verifique a ligação e tente novamente.",
+    }
+}
+pub fn offline_kit_cta_again() -> &'static str {
+    match locale() {
+        Locale::En => "Download again",
+        Locale::De => "Erneut herunterladen",
+        Locale::Fr => "Télécharger à nouveau",
+        Locale::Pt => "Transferir de novo",
+    }
+}
+pub fn offline_kit_cta_check() -> &'static str {
+    match locale() {
+        Locale::En => "Check the file",
+        Locale::De => "Datei prüfen",
+        Locale::Fr => "Vérifier le fichier",
+        Locale::Pt => "Verificar o ficheiro",
+    }
+}
+pub fn offline_kit_cta_make() -> &'static str {
+    match locale() {
+        Locale::En => "Make a kit",
+        Locale::De => "Kit erstellen",
+        Locale::Fr => "Créer un kit",
+        Locale::Pt => "Criar um kit",
+    }
+}
+pub fn offline_kit_cta_refresh() -> &'static str {
+    match locale() {
+        Locale::En => "Get the new file",
+        Locale::De => "Neue Datei holen",
+        Locale::Fr => "Obtenir le nouveau fichier",
+        Locale::Pt => "Obter o novo ficheiro",
+    }
+}
+pub fn offline_kit_cta_replace() -> &'static str {
+    match locale() {
+        Locale::En => "Make a new kit",
+        Locale::De => "Neues Kit erstellen",
+        Locale::Fr => "Créer un nouveau kit",
+        Locale::Pt => "Criar um novo kit",
+    }
+}
+pub fn offline_kit_desc_checked(date: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("date", &date)];
+    match locale() {
+        Locale::En => fill(
+            "Your file was checked on {date}. Keep the words and the file in different places.",
+            args,
+        ),
+        Locale::De => fill(
+            "Ihre Datei wurde am {date} geprüft. Bewahren Sie Wörter und Datei an verschiedenen Orten auf.",
+            args,
+        ),
+        Locale::Fr => fill(
+            "Votre fichier a été vérifié le {date}. Gardez les mots et le fichier à des endroits différents.",
+            args,
+        ),
+        Locale::Pt => fill(
+            "O ficheiro foi verificado em {date}. Guarde as palavras e o ficheiro em locais diferentes.",
+            args,
+        ),
+    }
+}
+pub fn offline_kit_desc_none() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "24 words and an encrypted file that open your mail keys even if Thelemail is gone. The kit holds keys, not messages."
+        }
+        Locale::De => {
+            "24 Wörter und eine verschlüsselte Datei, die Ihre E-Mail-Schlüssel auch ohne Thelemail öffnen. Das Kit enthält Schlüssel, keine Nachrichten."
+        }
+        Locale::Fr => {
+            "24 mots et un fichier chiffré qui ouvrent vos clés de messagerie même si Thelemail n’existe plus. Le kit contient des clés, pas vos messages."
+        }
+        Locale::Pt => {
+            "24 palavras e um ficheiro encriptado que abrem as chaves do seu correio mesmo sem a Thelemail. O kit guarda chaves, não mensagens."
+        }
+    }
+}
+pub fn offline_kit_desc_refresh() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Your keys have changed since you saved your file. Download the new one. The same 24 words open it."
+        }
+        Locale::De => {
+            "Ihre Schlüssel haben sich geändert, seit Sie die Datei gespeichert haben. Laden Sie die neue herunter. Dieselben 24 Wörter öffnen sie."
+        }
+        Locale::Fr => {
+            "Vos clés ont changé depuis l’enregistrement de votre fichier. Téléchargez le nouveau. Les mêmes 24 mots l’ouvrent."
+        }
+        Locale::Pt => {
+            "As suas chaves mudaram desde que guardou o ficheiro. Transfira o novo. As mesmas 24 palavras abrem-no."
+        }
+    }
+}
+pub fn offline_kit_desc_replace() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This kit no longer covers your current keys. Make a new one, with new words."
+        }
+        Locale::De => {
+            "Dieses Kit deckt Ihre aktuellen Schlüssel nicht mehr ab. Erstellen Sie ein neues mit neuen Wörtern."
+        }
+        Locale::Fr => {
+            "Ce kit ne couvre plus vos clés actuelles. Créez-en un nouveau, avec de nouveaux mots."
+        }
+        Locale::Pt => {
+            "Este kit já não abrange as suas chaves atuais. Crie um novo, com novas palavras."
+        }
+    }
+}
+pub fn offline_kit_desc_unavailable() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Your account keys need an update first. Sign in on the web once, then come back."
+        }
+        Locale::De => {
+            "Ihre Kontoschlüssel müssen zuerst aktualisiert werden. Melden Sie sich einmal im Web an und kommen Sie dann zurück."
+        }
+        Locale::Fr => {
+            "Les clés de votre compte doivent d’abord être mises à jour. Connectez-vous une fois sur le web, puis revenez."
+        }
+        Locale::Pt => {
+            "As chaves da sua conta precisam primeiro de uma atualização. Inicie sessão uma vez na web e volte aqui."
+        }
+    }
+}
+pub fn offline_kit_desc_unchecked() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Your saved file hasn’t been checked yet. Check it now, so you know it opens when you need it."
+        }
+        Locale::De => {
+            "Ihre gespeicherte Datei wurde noch nicht geprüft. Prüfen Sie sie jetzt, damit sie sich im Ernstfall öffnen lässt."
+        }
+        Locale::Fr => {
+            "Votre fichier enregistré n’a pas encore été vérifié. Vérifiez-le maintenant pour être sûr qu’il s’ouvrira en cas de besoin."
+        }
+        Locale::Pt => {
+            "O ficheiro que guardou ainda não foi verificado. Verifique-o agora, para ter a certeza de que abre quando precisar."
+        }
+    }
+}
+pub fn offline_kit_done_desc() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "The saved copy is complete. When your keys change, we’ll offer a new file here. The same 24 words will open it."
+        }
+        Locale::De => {
+            "Die gespeicherte Kopie ist vollständig. Wenn sich Ihre Schlüssel ändern, bieten wir Ihnen hier eine neue Datei an. Dieselben 24 Wörter öffnen sie."
+        }
+        Locale::Fr => {
+            "La copie enregistrée est complète. Si vos clés changent, un nouveau fichier vous sera proposé ici. Les mêmes 24 mots l’ouvriront."
+        }
+        Locale::Pt => {
+            "A cópia guardada está completa. Quando as suas chaves mudarem, terá aqui um novo ficheiro. As mesmas 24 palavras abrem-no."
+        }
+    }
+}
+pub fn offline_kit_done_title() -> &'static str {
+    match locale() {
+        Locale::En => "Your file opens",
+        Locale::De => "Ihre Datei lässt sich öffnen",
+        Locale::Fr => "Votre fichier s’ouvre",
+        Locale::Pt => "O ficheiro abre",
+    }
+}
+pub fn offline_kit_err_check() -> &'static str {
+    match locale() {
+        Locale::En => "Couldn’t check the file. Check your connection and try again.",
+        Locale::De => {
+            "Die Datei konnte nicht geprüft werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+        }
+        Locale::Fr => "Impossible de vérifier le fichier. Vérifiez votre connexion et réessayez.",
+        Locale::Pt => {
+            "Não foi possível verificar o ficheiro. Verifique a ligação e tente novamente."
+        }
+    }
+}
+pub fn offline_kit_err_damaged() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This file is incomplete or isn’t an offline kit. Save it again and choose that copy."
+        }
+        Locale::De => {
+            "Diese Datei ist unvollständig oder kein Offline-Kit. Speichern Sie sie erneut und wählen Sie diese Kopie aus."
+        }
+        Locale::Fr => {
+            "Ce fichier est incomplet ou n’est pas un kit hors ligne. Enregistrez-le à nouveau et choisissez cette copie."
+        }
+        Locale::Pt => {
+            "Este ficheiro está incompleto ou não é um kit offline. Guarde-o de novo e escolha essa cópia."
+        }
+    }
+}
+pub fn offline_kit_err_older() -> &'static str {
+    match locale() {
+        Locale::En => "This is an older file. Save the new one and choose that copy.",
+        Locale::De => {
+            "Das ist eine ältere Datei. Speichern Sie die neue und wählen Sie diese Kopie aus."
+        }
+        Locale::Fr => {
+            "Ce fichier est plus ancien. Enregistrez le nouveau et choisissez cette copie."
+        }
+        Locale::Pt => "Este ficheiro é mais antigo. Guarde o novo e escolha essa cópia.",
+    }
+}
+pub fn offline_kit_err_other() -> &'static str {
+    match locale() {
+        Locale::En => "This file belongs to a different kit. Choose the one you just saved.",
+        Locale::De => {
+            "Diese Datei gehört zu einem anderen Kit. Wählen Sie die gerade gespeicherte aus."
+        }
+        Locale::Fr => {
+            "Ce fichier appartient à un autre kit. Choisissez celui que vous venez d’enregistrer."
+        }
+        Locale::Pt => "Este ficheiro pertence a outro kit. Escolha o que acabou de guardar.",
+    }
+}
+pub fn offline_kit_evidence_absent() -> &'static str {
+    match locale() {
+        Locale::En => "No entry in this file",
+        Locale::De => "Kein Eintrag in dieser Datei",
+        Locale::Fr => "Aucune entrée dans ce fichier",
+        Locale::Pt => "Sem entrada neste ficheiro",
+    }
+}
+pub fn offline_kit_evidence_confirmed() -> &'static str {
+    match locale() {
+        Locale::En => "Confirmed",
+        Locale::De => "Bestätigt",
+        Locale::Fr => "Confirmé",
+        Locale::Pt => "Confirmado",
+    }
+}
+pub fn offline_kit_evidence_unconfirmed() -> &'static str {
+    match locale() {
+        Locale::En => "Not confirmed. The keys still open.",
+        Locale::De => "Nicht bestätigt. Die Schlüssel lassen sich trotzdem öffnen.",
+        Locale::Fr => "Non confirmé. Les clés s’ouvrent quand même.",
+        Locale::Pt => "Não confirmado. As chaves abrem na mesma.",
+    }
+}
+pub fn offline_kit_export_busy() -> &'static str {
+    match locale() {
+        Locale::En => "Locking the keys…",
+        Locale::De => "Schlüssel werden gesperrt…",
+        Locale::Fr => "Verrouillage des clés…",
+        Locale::Pt => "A bloquear as chaves…",
+    }
+}
+pub fn offline_kit_export_confirm() -> &'static str {
+    match locale() {
+        Locale::En => "Repeat the passphrase",
+        Locale::De => "Passphrase wiederholen",
+        Locale::Fr => "Répétez la phrase secrète",
+        Locale::Pt => "Repita a frase secreta",
+    }
+}
+pub fn offline_kit_export_failed() -> &'static str {
+    match locale() {
+        Locale::En => "Couldn’t save the keys. Try again.",
+        Locale::De => "Die Schlüssel konnten nicht gespeichert werden. Versuchen Sie es erneut.",
+        Locale::Fr => "Impossible d’enregistrer les clés. Réessayez.",
+        Locale::Pt => "Não foi possível guardar as chaves. Tente novamente.",
+    }
+}
+pub fn offline_kit_export_hint() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "At least 12 characters. Your app must support OpenPGP version 6; GnuPG doesn’t."
+        }
+        Locale::De => {
+            "Mind. 12 Zeichen. Ihr Programm muss OpenPGP 6 unterstützen, GnuPG kann das nicht."
+        }
+        Locale::Fr => {
+            "12 caractères minimum. Il faut une application OpenPGP 6 ; GnuPG ne convient pas."
+        }
+        Locale::Pt => {
+            "Mínimo de 12 caracteres. É preciso uma aplicação OpenPGP 6; o GnuPG não serve."
+        }
+    }
+}
+pub fn offline_kit_export_label() -> &'static str {
+    match locale() {
+        Locale::En => "Passphrase for the exported keys",
+        Locale::De => "Passphrase für die exportierten Schlüssel",
+        Locale::Fr => "Phrase secrète pour les clés exportées",
+        Locale::Pt => "Frase secreta para as chaves exportadas",
+    }
+}
+pub fn offline_kit_export_mismatch() -> &'static str {
+    match locale() {
+        Locale::En => "The passphrases don’t match.",
+        Locale::De => "Die Passphrasen stimmen nicht überein.",
+        Locale::Fr => "Les phrases secrètes ne correspondent pas.",
+        Locale::Pt => "As frases secretas não coincidem.",
+    }
+}
+pub fn offline_kit_export_saved() -> &'static str {
+    match locale() {
+        Locale::En => "Key file saved.",
+        Locale::De => "Schlüsseldatei gespeichert.",
+        Locale::Fr => "Fichier de clés enregistré.",
+        Locale::Pt => "Ficheiro de chaves guardado.",
+    }
+}
+pub fn offline_kit_export_submit() -> &'static str {
+    match locale() {
+        Locale::En => "Save the private keys",
+        Locale::De => "Private Schlüssel speichern",
+        Locale::Fr => "Enregistrer les clés privées",
+        Locale::Pt => "Guardar as chaves privadas",
+    }
+}
+pub fn offline_kit_file_checking() -> &'static str {
+    match locale() {
+        Locale::En => "Checking…",
+        Locale::De => "Wird geprüft…",
+        Locale::Fr => "Vérification…",
+        Locale::Pt => "A verificar…",
+    }
+}
+pub fn offline_kit_file_choose() -> &'static str {
+    match locale() {
+        Locale::En => "Choose the saved file",
+        Locale::De => "Gespeicherte Datei auswählen",
+        Locale::Fr => "Choisir le fichier enregistré",
+        Locale::Pt => "Escolher o ficheiro guardado",
+    }
+}
+pub fn offline_kit_file_failed() -> &'static str {
+    match locale() {
+        Locale::En => "Couldn’t get the file. Check your connection and try again.",
+        Locale::De => {
+            "Die Datei konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+        }
+        Locale::Fr => "Impossible d’obtenir le fichier. Vérifiez votre connexion et réessayez.",
+        Locale::Pt => "Não foi possível obter o ficheiro. Verifique a ligação e tente novamente.",
+    }
+}
+pub fn offline_kit_file_hint() -> &'static str {
+    match locale() {
+        Locale::En => "Not checked yet.",
+        Locale::De => "Noch nicht geprüft.",
+        Locale::Fr => "Pas encore vérifié.",
+        Locale::Pt => "Ainda por verificar.",
+    }
+}
+pub fn offline_kit_file_instruct() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Save the file somewhere other than your words. We read the saved copy back to check that it’s complete. If you already saved this file, choose it instead."
+        }
+        Locale::De => {
+            "Speichern Sie die Datei an einem anderen Ort als Ihre Wörter. Wir lesen die gespeicherte Kopie zurück und prüfen, ob sie vollständig ist. Wenn Sie diese Datei schon gespeichert haben, wählen Sie sie stattdessen aus."
+        }
+        Locale::Fr => {
+            "Enregistrez le fichier ailleurs que vos mots. Nous relisons la copie enregistrée pour vérifier qu’elle est complète. Si vous avez déjà enregistré ce fichier, choisissez-le plutôt."
+        }
+        Locale::Pt => {
+            "Guarde o ficheiro num local diferente das palavras. Lemos a cópia guardada para verificar se está completa. Se já guardou este ficheiro, escolha-o."
+        }
+    }
+}
+pub fn offline_kit_file_later() -> &'static str {
+    match locale() {
+        Locale::En => "Check later",
+        Locale::De => "Später prüfen",
+        Locale::Fr => "Vérifier plus tard",
+        Locale::Pt => "Verificar mais tarde",
+    }
+}
+pub fn offline_kit_file_preparing() -> &'static str {
+    match locale() {
+        Locale::En => "Preparing the file…",
+        Locale::De => "Datei wird vorbereitet…",
+        Locale::Fr => "Préparation du fichier…",
+        Locale::Pt => "A preparar o ficheiro…",
+    }
+}
+pub fn offline_kit_file_save() -> &'static str {
+    match locale() {
+        Locale::En => "Save the file",
+        Locale::De => "Datei speichern",
+        Locale::Fr => "Enregistrer le fichier",
+        Locale::Pt => "Guardar o ficheiro",
+    }
+}
+pub fn offline_kit_leave() -> &'static str {
+    match locale() {
+        Locale::En => "These words won’t be shown again. If you close now, no kit is made.",
+        Locale::De => {
+            "Diese Wörter werden nicht noch einmal angezeigt. Wenn Sie jetzt schließen, wird kein Kit erstellt."
+        }
+        Locale::Fr => {
+            "Ces mots ne seront plus affichés. Si vous fermez maintenant, aucun kit ne sera créé."
+        }
+        Locale::Pt => {
+            "Estas palavras não voltarão a ser mostradas. Se fechar agora, não é criado nenhum kit."
+        }
+    }
+}
+pub fn offline_kit_load_failed() -> &'static str {
+    match locale() {
+        Locale::En => "Couldn’t load your offline key backup.",
+        Locale::De => "Ihre Offline-Schlüsselsicherung konnte nicht geladen werden.",
+        Locale::Fr => "Impossible de charger votre sauvegarde hors ligne.",
+        Locale::Pt => "Não foi possível carregar a cópia offline.",
+    }
+}
+pub fn offline_kit_loading() -> &'static str {
+    match locale() {
+        Locale::En => "Loading offline key backup",
+        Locale::De => "Offline-Schlüsselsicherung wird geladen",
+        Locale::Fr => "Chargement de la sauvegarde hors ligne",
+        Locale::Pt => "A carregar a cópia offline",
+    }
+}
+pub fn offline_kit_manage() -> &'static str {
+    match locale() {
+        Locale::En => "Replace or remove",
+        Locale::De => "Ersetzen oder entfernen",
+        Locale::Fr => "Remplacer ou supprimer",
+        Locale::Pt => "Substituir ou remover",
+    }
+}
+pub fn offline_kit_manage_desc() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "A new kit has new words. Files you saved earlier still open with their old words."
+        }
+        Locale::De => {
+            "Ein neues Kit hat neue Wörter. Früher gespeicherte Dateien lassen sich weiterhin mit ihren alten Wörtern öffnen."
+        }
+        Locale::Fr => {
+            "Un nouveau kit a de nouveaux mots. Les fichiers déjà enregistrés s’ouvrent toujours avec leurs anciens mots."
+        }
+        Locale::Pt => {
+            "Um novo kit tem novas palavras. Os ficheiros que já guardou continuam a abrir com as palavras antigas."
+        }
+    }
+}
+pub fn offline_kit_open_another() -> &'static str {
+    match locale() {
+        Locale::En => "Open another kit",
+        Locale::De => "Anderes Kit öffnen",
+        Locale::Fr => "Ouvrir un autre kit",
+        Locale::Pt => "Abrir outro kit",
+    }
+}
+pub fn offline_kit_open_busy() -> &'static str {
+    match locale() {
+        Locale::En => "Opening…",
+        Locale::De => "Wird geöffnet…",
+        Locale::Fr => "Ouverture…",
+        Locale::Pt => "A abrir…",
+    }
+}
+pub fn offline_kit_open_choose() -> &'static str {
+    match locale() {
+        Locale::En => "Choose the key file",
+        Locale::De => "Schlüsseldatei auswählen",
+        Locale::Fr => "Choisir le fichier de clés",
+        Locale::Pt => "Escolher o ficheiro de chaves",
+    }
+}
+pub fn offline_kit_open_err_damaged() -> &'static str {
+    match locale() {
+        Locale::En => "This file is incomplete, was changed, or isn’t an offline kit.",
+        Locale::De => "Diese Datei ist unvollständig, wurde verändert oder ist kein Offline-Kit.",
+        Locale::Fr => "Ce fichier est incomplet, a été modifié ou n’est pas un kit hors ligne.",
+        Locale::Pt => "Este ficheiro está incompleto, foi alterado ou não é um kit offline.",
+    }
+}
+pub fn offline_kit_open_err_match() -> &'static str {
+    match locale() {
+        Locale::En => "These words don’t open this file. Each kit has its own words.",
+        Locale::De => "Diese Wörter öffnen diese Datei nicht. Jedes Kit hat eigene Wörter.",
+        Locale::Fr => "Ces mots n’ouvrent pas ce fichier. Chaque kit a ses propres mots.",
+        Locale::Pt => {
+            "Estas palavras não abrem este ficheiro. Cada kit tem as suas próprias palavras."
+        }
+    }
+}
+pub fn offline_kit_open_err_other() -> &'static str {
+    match locale() {
+        Locale::En => "Something went wrong while opening the kit. Try again.",
+        Locale::De => "Beim Öffnen des Kits ist ein Fehler aufgetreten. Versuchen Sie es erneut.",
+        Locale::Fr => "Un problème est survenu à l’ouverture du kit. Réessayez.",
+        Locale::Pt => "Ocorreu um erro ao abrir o kit. Tente novamente.",
+    }
+}
+pub fn offline_kit_open_err_words() -> &'static str {
+    match locale() {
+        Locale::En => "These words aren’t valid. Check the spelling and the order.",
+        Locale::De => "Diese Wörter sind ungültig. Prüfen Sie Schreibweise und Reihenfolge.",
+        Locale::Fr => "Ces mots ne sont pas valides. Vérifiez l’orthographe et l’ordre.",
+        Locale::Pt => "Estas palavras não são válidas. Verifique a ortografia e a ordem.",
+    }
+}
+pub fn offline_kit_open_lede() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Choose your key file and enter its 24 words. Everything happens on this device, and nothing is sent to Thelemail."
+        }
+        Locale::De => {
+            "Wählen Sie Ihre Schlüsseldatei aus und geben Sie die 24 Wörter ein. Alles geschieht auf diesem Gerät, nichts wird an Thelemail gesendet."
+        }
+        Locale::Fr => {
+            "Choisissez votre fichier de clés et saisissez ses 24 mots. Tout se passe sur cet appareil, rien n’est envoyé à Thelemail."
+        }
+        Locale::Pt => {
+            "Escolha o ficheiro de chaves e introduza as 24 palavras. Tudo acontece neste dispositivo e nada é enviado para a Thelemail."
+        }
+    }
+}
+pub fn offline_kit_open_submit() -> &'static str {
+    match locale() {
+        Locale::En => "Open the kit",
+        Locale::De => "Kit öffnen",
+        Locale::Fr => "Ouvrir le kit",
+        Locale::Pt => "Abrir o kit",
+    }
+}
+pub fn offline_kit_open_title() -> &'static str {
+    match locale() {
+        Locale::En => "Open an offline kit",
+        Locale::De => "Offline-Kit öffnen",
+        Locale::Fr => "Ouvrir un kit hors ligne",
+        Locale::Pt => "Abrir um kit offline",
+    }
+}
+pub fn offline_kit_open_words() -> &'static str {
+    match locale() {
+        Locale::En => "Your 24 words",
+        Locale::De => "Ihre 24 Wörter",
+        Locale::Fr => "Vos 24 mots",
+        Locale::Pt => "As suas 24 palavras",
+    }
+}
+pub fn offline_kit_open_words_tip() -> &'static str {
+    match locale() {
+        Locale::En => "You can paste all 24 words at once.",
+        Locale::De => "Sie können alle 24 Wörter auf einmal einfügen.",
+        Locale::Fr => "Vous pouvez coller les 24 mots d’un coup.",
+        Locale::Pt => "Pode colar as 24 palavras de uma só vez.",
+    }
+}
+pub fn offline_kit_opened_account() -> &'static str {
+    match locale() {
+        Locale::En => "Account ID",
+        Locale::De => "Konto-ID",
+        Locale::Fr => "Identifiant du compte",
+        Locale::Pt => "ID da conta",
+    }
+}
+pub fn offline_kit_opened_file() -> &'static str {
+    match locale() {
+        Locale::En => "File version",
+        Locale::De => "Dateiversion",
+        Locale::Fr => "Version du fichier",
+        Locale::Pt => "Versão do ficheiro",
+    }
+}
+pub fn offline_kit_opened_keys() -> &'static str {
+    match locale() {
+        Locale::En => "Private keys",
+        Locale::De => "Private Schlüssel",
+        Locale::Fr => "Clés privées",
+        Locale::Pt => "Chaves privadas",
+    }
+}
+pub fn offline_kit_opened_lede(date: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("date", &date)];
+    match locale() {
+        Locale::En => fill(
+            "This file was made on {date}. Keys created after that are not in it.",
+            args,
+        ),
+        Locale::De => fill(
+            "Diese Datei wurde am {date} erstellt. Später erzeugte Schlüssel sind nicht enthalten.",
+            args,
+        ),
+        Locale::Fr => fill(
+            "Ce fichier a été créé le {date}. Les clés créées ensuite n’y figurent pas.",
+            args,
+        ),
+        Locale::Pt => fill(
+            "Este ficheiro foi criado em {date}. As chaves criadas depois não estão incluídas.",
+            args,
+        ),
+    }
+}
+pub fn offline_kit_opened_log() -> &'static str {
+    match locale() {
+        Locale::En => "Public key log",
+        Locale::De => "Öffentliches Schlüsselprotokoll",
+        Locale::Fr => "Journal public des clés",
+        Locale::Pt => "Registo público de chaves",
+    }
+}
+pub fn offline_kit_opened_title() -> &'static str {
+    match locale() {
+        Locale::En => "Your kit is open",
+        Locale::De => "Ihr Kit ist geöffnet",
+        Locale::Fr => "Votre kit est ouvert",
+        Locale::Pt => "O seu kit está aberto",
+    }
+}
+pub fn offline_kit_point_apart() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Anyone with both parts has your keys. Keep the words and the file in different places."
+        }
+        Locale::De => {
+            "Wer beide Teile hat, hat Ihre Schlüssel. Bewahren Sie Wörter und Datei an verschiedenen Orten auf."
+        }
+        Locale::Fr => {
+            "Quiconque a les deux parties a vos clés. Gardez les mots et le fichier à des endroits différents."
+        }
+        Locale::Pt => {
+            "Quem tiver as duas partes tem as suas chaves. Guarde as palavras e o ficheiro em locais diferentes."
+        }
+    }
+}
+pub fn offline_kit_point_keys() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "It holds your keys, not your mail. Export your messages separately to keep a copy of them."
+        }
+        Locale::De => {
+            "Es enthält Ihre Schlüssel, nicht Ihre E-Mails. Exportieren Sie Ihre Nachrichten separat, wenn Sie eine Kopie behalten möchten."
+        }
+        Locale::Fr => {
+            "Il contient vos clés, pas vos e-mails. Exportez vos messages séparément pour en garder une copie."
+        }
+        Locale::Pt => {
+            "Guarda as suas chaves, não o seu correio. Exporte as mensagens à parte para ficar com uma cópia."
+        }
+    }
+}
+pub fn offline_kit_point_phrase() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Your 12-word recovery phrase stays as it is. You still need it if you forget your password."
+        }
+        Locale::De => {
+            "Ihre Wiederherstellungsphrase mit 12 Wörtern bleibt unverändert. Sie brauchen sie weiterhin, wenn Sie Ihr Passwort vergessen."
+        }
+        Locale::Fr => {
+            "Votre phrase de récupération de 12 mots ne change pas. Elle reste nécessaire si vous oubliez votre mot de passe."
+        }
+        Locale::Pt => {
+            "A sua frase de recuperação de 12 palavras não muda. Continua a precisar dela se se esquecer da palavra-passe."
+        }
+    }
+}
+pub fn offline_kit_remove_body() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Thelemail deletes its copies of the key file. A file you saved yourself still opens with your 24 words, so destroy it too if you no longer want it."
+        }
+        Locale::De => {
+            "Thelemail löscht seine Kopien der Schlüsseldatei. Eine selbst gespeicherte Datei lässt sich weiterhin mit Ihren 24 Wörtern öffnen. Vernichten Sie auch diese, wenn Sie sie nicht mehr behalten möchten."
+        }
+        Locale::Fr => {
+            "Thelemail supprime ses copies du fichier de clés. Un fichier que vous avez enregistré s’ouvre toujours avec vos 24 mots : détruisez-le aussi si vous n’en voulez plus."
+        }
+        Locale::Pt => {
+            "A Thelemail apaga as suas cópias do ficheiro de chaves. Um ficheiro guardado por si continua a abrir com as 24 palavras, por isso destrua-o também se já não o quiser."
+        }
+    }
+}
+pub fn offline_kit_remove_failed() -> &'static str {
+    match locale() {
+        Locale::En => "Couldn’t remove the kit. Try again.",
+        Locale::De => "Das Kit konnte nicht entfernt werden. Versuchen Sie es erneut.",
+        Locale::Fr => "Impossible de supprimer le kit. Réessayez.",
+        Locale::Pt => "Não foi possível remover o kit. Tente novamente.",
+    }
+}
+pub fn offline_kit_remove_title() -> &'static str {
+    match locale() {
+        Locale::En => "Remove the offline kit?",
+        Locale::De => "Offline-Kit entfernen?",
+        Locale::Fr => "Supprimer le kit hors ligne ?",
+        Locale::Pt => "Remover o kit offline?",
+    }
+}
+pub fn offline_kit_save_failed() -> &'static str {
+    match locale() {
+        Locale::En => "Couldn’t save the file there. Choose another folder and try again.",
+        Locale::De => {
+            "Die Datei konnte dort nicht gespeichert werden. Wählen Sie einen anderen Ordner und versuchen Sie es erneut."
+        }
+        Locale::Fr => {
+            "Impossible d’enregistrer le fichier à cet endroit. Choisissez un autre dossier et réessayez."
+        }
+        Locale::Pt => {
+            "Não foi possível guardar o ficheiro nesse local. Escolha outra pasta e tente novamente."
+        }
+    }
+}
+pub fn offline_kit_start() -> &'static str {
+    match locale() {
+        Locale::En => "Show my words",
+        Locale::De => "Wörter anzeigen",
+        Locale::Fr => "Afficher mes mots",
+        Locale::Pt => "Mostrar as palavras",
+    }
+}
+pub fn offline_kit_status_checked() -> &'static str {
+    match locale() {
+        Locale::En => "Checked",
+        Locale::De => "Geprüft",
+        Locale::Fr => "Vérifié",
+        Locale::Pt => "Verificado",
+    }
+}
+pub fn offline_kit_status_refresh() -> &'static str {
+    match locale() {
+        Locale::En => "New file available",
+        Locale::De => "Neue Datei verfügbar",
+        Locale::Fr => "Nouveau fichier disponible",
+        Locale::Pt => "Novo ficheiro disponível",
+    }
+}
+pub fn offline_kit_status_replace() -> &'static str {
+    match locale() {
+        Locale::En => "New kit needed",
+        Locale::De => "Neues Kit nötig",
+        Locale::Fr => "Nouveau kit nécessaire",
+        Locale::Pt => "É preciso um novo kit",
+    }
+}
+pub fn offline_kit_status_unchecked() -> &'static str {
+    match locale() {
+        Locale::En => "Generated, not checked",
+        Locale::De => "Erstellt, nicht geprüft",
+        Locale::Fr => "Créé, non vérifié",
+        Locale::Pt => "Criado, por verificar",
+    }
+}
+pub fn offline_kit_step_file() -> &'static str {
+    match locale() {
+        Locale::En => "Key file",
+        Locale::De => "Schlüsseldatei",
+        Locale::Fr => "Fichier de clés",
+        Locale::Pt => "Ficheiro",
+    }
+}
+pub fn offline_kit_step_words() -> &'static str {
+    match locale() {
+        Locale::En => "Your words",
+        Locale::De => "Ihre Wörter",
+        Locale::Fr => "Vos mots",
+        Locale::Pt => "As palavras",
+    }
+}
+pub fn offline_kit_store_failed() -> &'static str {
+    match locale() {
+        Locale::En => "Couldn’t store the kit. Check your connection and try again.",
+        Locale::De => {
+            "Das Kit konnte nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+        }
+        Locale::Fr => "Impossible d’enregistrer le kit. Vérifiez votre connexion et réessayez.",
+        Locale::Pt => "Não foi possível guardar o kit. Verifique a ligação e tente novamente.",
+    }
+}
+pub fn offline_kit_title() -> &'static str {
+    match locale() {
+        Locale::En => "Offline key backup",
+        Locale::De => "Offline-Schlüsselsicherung",
+        Locale::Fr => "Sauvegarde hors ligne des clés",
+        Locale::Pt => "Cópia offline das chaves",
+    }
+}
+pub fn offline_kit_why_lede() -> Rich {
+    match locale() {
+        Locale::En => Rich::parse(
+            "The kit has two parts: <b>24 words</b> and an <b>encrypted key file</b>. Together they open your keys on any computer, without a Thelemail server.",
+        ),
+        Locale::De => Rich::parse(
+            "Das Kit besteht aus zwei Teilen: <b>24 Wörtern</b> und einer <b>verschlüsselten Schlüsseldatei</b>. Zusammen öffnen sie Ihre Schlüssel auf jedem Computer, ganz ohne Thelemail-Server.",
+        ),
+        Locale::Fr => Rich::parse(
+            "Le kit a deux parties : <b>24 mots</b> et un <b>fichier de clés chiffré</b>. Ensemble, ils ouvrent vos clés sur n’importe quel ordinateur, sans serveur Thelemail.",
+        ),
+        Locale::Pt => Rich::parse(
+            "O kit tem duas partes: <b>24 palavras</b> e um <b>ficheiro de chaves encriptado</b>. Juntas, abrem as suas chaves em qualquer computador, sem um servidor da Thelemail.",
+        ),
+    }
+}
+pub fn offline_kit_why_replace() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "The new kit replaces your current one here. Files you saved earlier still open with their old words."
+        }
+        Locale::De => {
+            "Das neue Kit ersetzt hier Ihr bisheriges. Früher gespeicherte Dateien lassen sich weiterhin mit ihren alten Wörtern öffnen."
+        }
+        Locale::Fr => {
+            "Le nouveau kit remplace ici l’actuel. Les fichiers déjà enregistrés s’ouvrent toujours avec leurs anciens mots."
+        }
+        Locale::Pt => {
+            "O novo kit substitui aqui o atual. Os ficheiros que já guardou continuam a abrir com as palavras antigas."
+        }
+    }
+}
+pub fn offline_kit_words_again() -> &'static str {
+    match locale() {
+        Locale::En => "Show the words again",
+        Locale::De => "Wörter noch einmal anzeigen",
+        Locale::Fr => "Revoir les mots",
+        Locale::Pt => "Mostrar as palavras de novo",
+    }
+}
+pub fn offline_kit_words_confirm() -> &'static str {
+    match locale() {
+        Locale::En => "Fill in these three words from your copy.",
+        Locale::De => "Tragen Sie diese drei Wörter aus Ihrer Kopie ein.",
+        Locale::Fr => "Saisissez ces trois mots d’après votre copie.",
+        Locale::Pt => "Preencha estas três palavras a partir da sua cópia.",
+    }
+}
+pub fn offline_kit_words_instruct() -> Rich {
+    match locale() {
+        Locale::En => Rich::parse(
+            "Write down these 24 words <b>in order</b>. You won’t see them again after this window closes.",
+        ),
+        Locale::De => Rich::parse(
+            "Schreiben Sie diese 24 Wörter <b>der Reihe nach</b> auf. Nach dem Schließen dieses Fensters sehen Sie sie nicht wieder.",
+        ),
+        Locale::Fr => Rich::parse(
+            "Notez ces 24 mots <b>dans l’ordre</b>. Vous ne les reverrez plus après la fermeture de cette fenêtre.",
+        ),
+        Locale::Pt => Rich::parse(
+            "Anote estas 24 palavras <b>por ordem</b>. Não voltará a vê-las depois de fechar esta janela.",
+        ),
+    }
+}
+pub fn offline_kit_words_reveal() -> &'static str {
+    match locale() {
+        Locale::En => "Show the words",
+        Locale::De => "Wörter anzeigen",
+        Locale::Fr => "Afficher les mots",
+        Locale::Pt => "Mostrar as palavras",
+    }
+}
 pub fn reauth_continue() -> &'static str {
     match locale() {
         Locale::En => "Continue",
@@ -15859,10 +16717,10 @@ pub fn recovery_kit_created() -> &'static str {
 }
 pub fn recovery_kit_eyebrow() -> &'static str {
     match locale() {
-        Locale::En => "Thelemail recovery kit",
-        Locale::De => "Thelemail-Wiederherstellungskit",
-        Locale::Fr => "Kit de récupération Thelemail",
-        Locale::Pt => "Kit de recuperação Thelemail",
+        Locale::En => "Thelemail account recovery",
+        Locale::De => "Thelemail-Kontowiederherstellung",
+        Locale::Fr => "Récupération de compte Thelemail",
+        Locale::Pt => "Recuperação de conta Thelemail",
     }
 }
 pub fn recovery_kit_footer() -> &'static str {
@@ -15946,16 +16804,16 @@ pub fn recovery_kit_title() -> &'static str {
 pub fn recovery_kit_what_body() -> &'static str {
     match locale() {
         Locale::En => {
-            "If you forget your password, these twelve words let you set a new one and unlock your mail again. Thelemail cannot reset your password for you, because we never hold a key to your mailbox."
+            "If you forget your password, these twelve words let you set a new one and unlock your mail again. Thelemail cannot reset your password for you, because we never hold a key to your mailbox. It needs Thelemail’s servers to work, so it is not an offline backup of your keys."
         }
         Locale::De => {
-            "Wenn Sie Ihr Passwort vergessen, können Sie mit diesen zwölf Wörtern ein neues festlegen und Ihre E-Mails wieder entsperren. Thelemail kann Ihr Passwort nicht für Sie zurücksetzen, weil wir keinen Schlüssel zu Ihrem Postfach besitzen."
+            "Wenn Sie Ihr Passwort vergessen, können Sie mit diesen zwölf Wörtern ein neues festlegen und Ihre E-Mails wieder entsperren. Thelemail kann Ihr Passwort nicht für Sie zurücksetzen, weil wir keinen Schlüssel zu Ihrem Postfach besitzen. Sie funktioniert nur mit den Servern von Thelemail und ist deshalb keine Offline-Sicherung Ihrer Schlüssel."
         }
         Locale::Fr => {
-            "Si vous oubliez votre mot de passe, ces douze mots vous permettent d’en définir un nouveau et de déverrouiller à nouveau vos e-mails. Thelemail ne peut pas réinitialiser votre mot de passe à votre place, car nous ne détenons aucune clé de votre boîte mail."
+            "Si vous oubliez votre mot de passe, ces douze mots vous permettent d’en définir un nouveau et de déverrouiller à nouveau vos e-mails. Thelemail ne peut pas réinitialiser votre mot de passe à votre place, car nous ne détenons aucune clé de votre boîte mail. Elle a besoin des serveurs de Thelemail pour fonctionner : ce n’est donc pas une sauvegarde hors ligne de vos clés."
         }
         Locale::Pt => {
-            "Se se esquecer da palavra-passe, estas doze palavras permitem definir uma nova e voltar a desbloquear o seu correio. A Thelemail não pode repor a palavra-passe por si, porque nunca guardamos uma chave da sua caixa de correio."
+            "Se se esquecer da palavra-passe, estas doze palavras permitem definir uma nova e voltar a desbloquear o seu correio. A Thelemail não pode repor a palavra-passe por si, porque nunca guardamos uma chave da sua caixa de correio. Precisa dos servidores da Thelemail para funcionar, por isso não é uma cópia offline das suas chaves."
         }
     }
 }
@@ -16087,15 +16945,15 @@ pub fn recovery_start_retry() -> &'static str {
 }
 pub fn recovery_start_save_failed() -> &'static str {
     match locale() {
-        Locale::En => "The recovery kit could not be saved. Try again, or use another option.",
+        Locale::En => "The recovery phrase could not be saved. Try again, or use another option.",
         Locale::De => {
-            "Das Wiederherstellungskit konnte nicht gespeichert werden. Versuchen Sie es erneut oder wählen Sie eine andere Option."
+            "Die Wiederherstellungsphrase konnte nicht gespeichert werden. Versuchen Sie es erneut oder wählen Sie eine andere Option."
         }
         Locale::Fr => {
-            "Le kit de récupération n’a pas pu être enregistré. Réessayez ou choisissez une autre option."
+            "La phrase de récupération n’a pas pu être enregistrée. Réessayez ou choisissez une autre option."
         }
         Locale::Pt => {
-            "Não foi possível guardar o kit de recuperação. Tente novamente ou use outra opção."
+            "Não foi possível guardar a frase de recuperação. Tente novamente ou use outra opção."
         }
     }
 }
@@ -16139,14 +16997,10 @@ pub fn recovery_start_way_pdf() -> &'static str {
 }
 pub fn recovery_start_way_pdf_sub() -> &'static str {
     match locale() {
-        Locale::En => "A one-page recovery kit for a safe or an encrypted drive.",
-        Locale::De => {
-            "Ein einseitiges Wiederherstellungskit für einen Safe oder ein verschlüsseltes Laufwerk."
-        }
-        Locale::Fr => "Un kit de récupération d’une page, pour un coffre ou un disque chiffré.",
-        Locale::Pt => {
-            "Um kit de recuperação de uma página para um cofre ou uma unidade encriptada."
-        }
+        Locale::En => "A one-page sheet for a safe or an encrypted drive.",
+        Locale::De => "Ein einseitiges Blatt für einen Safe oder ein verschlüsseltes Laufwerk.",
+        Locale::Fr => "Une feuille d’une page, pour un coffre ou un disque chiffré.",
+        Locale::Pt => "Uma folha de uma página para um cofre ou uma unidade encriptada.",
     }
 }
 pub fn recovery_start_way_print() -> &'static str {
@@ -29248,6 +30102,30 @@ pub fn settings_security_log_password_changed() -> &'static str {
         Locale::Pt => "Palavra-passe alterada",
     }
 }
+pub fn settings_security_log_recovery_kit_checked() -> &'static str {
+    match locale() {
+        Locale::En => "Offline kit file checked",
+        Locale::De => "Datei des Offline-Kits geprüft",
+        Locale::Fr => "Fichier du kit hors ligne vérifié",
+        Locale::Pt => "Ficheiro do kit offline verificado",
+    }
+}
+pub fn settings_security_log_recovery_kit_created() -> &'static str {
+    match locale() {
+        Locale::En => "Offline kit created",
+        Locale::De => "Offline-Kit erstellt",
+        Locale::Fr => "Kit hors ligne créé",
+        Locale::Pt => "Kit offline criado",
+    }
+}
+pub fn settings_security_log_recovery_kit_removed() -> &'static str {
+    match locale() {
+        Locale::En => "Offline kit removed",
+        Locale::De => "Offline-Kit entfernt",
+        Locale::Fr => "Kit hors ligne supprimé",
+        Locale::Pt => "Kit offline removido",
+    }
+}
 pub fn settings_security_log_recovery_phrase_set() -> &'static str {
     match locale() {
         Locale::En => "Recovery phrase set",
@@ -30696,6 +31574,14 @@ pub fn settings_words_ocr() -> &'static str {
         Locale::De => "ocr scan bild pdf dokument anhang",
         Locale::Fr => "ocr numérisation photo pdf document pièce jointe",
         Locale::Pt => "ocr digitalização fotografia pdf documento anexo",
+    }
+}
+pub fn settings_words_offline_kit() -> &'static str {
+    match locale() {
+        Locale::En => "backup offline 24 words key file emergency",
+        Locale::De => "sicherung offline 24 wörter schlüsseldatei notfall",
+        Locale::Fr => "sauvegarde hors ligne 24 mots fichier de clés urgence",
+        Locale::Pt => "cópia de segurança offline 24 palavras ficheiro chaves emergência",
     }
 }
 pub fn settings_words_passkeys() -> &'static str {
