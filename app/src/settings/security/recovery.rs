@@ -261,7 +261,7 @@ impl RecoveryCeremony {
                 match result {
                     Ok(setup) => {
                         this.setup = Some(setup);
-                        this.quiz = phrase::quiz();
+                        this.quiz = phrase::quiz(phrase::WORDS);
                         this.revealed = false;
                         this.saved = false;
                         this.save_error = None;

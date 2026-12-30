@@ -268,7 +268,7 @@ async fn a_phrase_resets_the_password_and_keeps_the_mailbox_key() {
     let f = fixture(|_, _| None).await;
     let setup = f.enrolled().await;
     assert_eq!(setup.words().len(), phrase::WORDS);
-    assert!(phrase::is_valid(&setup.phrase()));
+    assert!(phrase::is_valid(&setup.phrase(), phrase::WORDS));
     let posted = body(
         &f.stub
             .requests()

@@ -385,7 +385,7 @@ impl Recover {
         }
         let words = self.word_values(cx);
         let joined = phrase::join(&words);
-        if !phrase::is_valid(&joined) {
+        if !phrase::is_valid(&joined, phrase::WORDS) {
             self.phrase_error = Some(m::auth_s_recover_phrase_invalid().into());
             cx.notify();
             return;

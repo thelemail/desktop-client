@@ -43,7 +43,7 @@ async fn a_saved_phrase_recovers_the_account() {
     let setup = recovery::setup_start(&core, &signed.account_id)
         .await
         .expect("a phrase is generated");
-    assert!(phrase::is_valid(&setup.phrase()));
+    assert!(phrase::is_valid(&setup.phrase(), phrase::WORDS));
     recovery::setup_commit(&core, &setup)
         .await
         .expect("the phrase is saved");

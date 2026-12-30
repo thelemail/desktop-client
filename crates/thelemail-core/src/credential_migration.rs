@@ -18,6 +18,7 @@ use crate::api::credential_migrations::{
 use crate::api::session::{CodeKind, TwoFactorMethod, TwoFactorPending};
 use crate::api::{ApiError, twofactor};
 use crate::productkeys::{self, Blocked};
+use crate::recovery::offline;
 use crate::successor::{self, HeadError, lost_response};
 
 const RESEND_ATTEMPTS: u32 = 3;
@@ -483,10 +484,14 @@ pub async fn change_password(
     let _turn = core.credentials().turn.lock().await;
     progress(Step::Staging);
     productkeys::require_confirmed(core, account_id).await?;
-    successor::ensure_current(core, account_id).await?;
+    let published = successor::ensure_current(core, account_id).await?;
     let operation_id = uuid::Uuid::new_v4().to_string();
     let started = resend(|| api::start(core.api(), account_id, &operation_id)).await?;
-    migrate(core, account_id, new_password, started, false, progress).await
+    let outcome = migrate(core, account_id, new_password, started, false, progress).await;
+    if published {
+        offline::refresh_later(core, account_id);
+    }
+    outcome
 }
 
 pub(crate) async fn at_login(
@@ -500,10 +505,14 @@ pub(crate) async fn at_login(
     }
     let _turn = core.credentials().turn.lock().await;
     productkeys::require_confirmed(core, account_id).await?;
-    successor::ensure_current(core, account_id).await?;
+    let published = successor::ensure_current(core, account_id).await?;
     let operation_id = uuid::Uuid::new_v4().to_string();
     let started = resend(|| api::start_from_login(core.api(), offer, &operation_id)).await?;
-    migrate(core, account_id, password, started, true, &|_| {}).await
+    let outcome = migrate(core, account_id, password, started, true, &|_| {}).await;
+    if published {
+        offline::refresh_later(core, account_id);
+    }
+    outcome
 }
 
 pub async fn resume(core: &Arc<Core>, account_id: &str) -> Result<Option<MigrationKind>, ApiError> {

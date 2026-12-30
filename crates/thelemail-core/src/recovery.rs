@@ -1,4 +1,5 @@
 pub mod kit;
+pub mod offline;
 pub mod phrase;
 
 use std::sync::Arc;
@@ -166,7 +167,7 @@ pub async fn verify_phrase(
     phrase: &Zeroizing<String>,
     cancel: watch::Receiver<bool>,
 ) -> Result<Outcome, RecoveryError> {
-    if !phrase::is_valid(phrase) {
+    if !phrase::is_valid(phrase, phrase::WORDS) {
         return Err(RecoveryError::WrongPhrase);
     }
     check(&cancel)?;
@@ -475,7 +476,7 @@ pub async fn setup_start(core: &Arc<Core>, account_id: &str) -> Result<Setup, Se
         .split(' ')
         .map(|w| Zeroizing::new(w.to_owned()))
         .collect();
-    if !phrase::is_valid(&phrase) {
+    if !phrase::is_valid(&phrase, phrase::WORDS) {
         return Err(SetupError::Failed);
     }
     let registration_response =
