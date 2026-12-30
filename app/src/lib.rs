@@ -13,6 +13,7 @@ mod gate;
 mod icon_gallery;
 mod instance;
 mod invite;
+mod kit_flow;
 mod language;
 #[cfg(debug_assertions)]
 mod language_gallery;

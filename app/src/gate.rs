@@ -537,8 +537,11 @@ impl Gate {
             core.accounts().activate(&id);
             self.active = Some(id.clone());
         }
-        if let Some(verdict) = &record.verdict {
-            let target = guard::decide(verdict, slot, &route.pathname(), &route.search());
+        if let Some(mut verdict) = record.verdict {
+            if verdict.recovery_enabled == Some(false) && core.accounts().recovery_deferred(&id) {
+                verdict.recovery_enabled = None;
+            }
+            let target = guard::decide(&verdict, slot, &route.pathname(), &route.search());
             if let Some(next) = target.as_deref().and_then(Route::parse) {
                 self.redirect(next, cx);
                 return;

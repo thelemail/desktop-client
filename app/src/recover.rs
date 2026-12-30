@@ -7,6 +7,7 @@ use gpui_kit::{
     SharedString, Styled, Subscription, Task, Text, Window, div,
 };
 use thelemail_core::api::session::{CodeKind, TwoFactorMethod};
+use thelemail_core::credential_migration::Step as Change;
 use thelemail_core::password::{self, Confirmation, Requirements, Strength};
 use thelemail_core::recovery::{self, Outcome, Pending, Ready, RecoveryError, phrase};
 use thelemail_i18n::m;
@@ -15,6 +16,7 @@ use thelemail_ui::auth::{
     StepPills, WorkSteps, link_row,
 };
 use thelemail_ui::button::{Button, Size};
+use thelemail_ui::choice::{SegmentOption, Segmented, SegmentedSize};
 use thelemail_ui::feedback::{Link, Note, Status, Tone};
 use thelemail_ui::field::{FieldLabel, FieldSize, PasswordField, TextField};
 use thelemail_ui::icons::IconName;
@@ -32,6 +34,7 @@ use crate::secure::CaptureGuard;
 use crate::services::Services;
 use crate::webauthn;
 
+const LENGTHS: [usize; 2] = [phrase::WORDS, phrase::OLDER_WORDS];
 const BACKUP_MIN: usize = 8;
 const BACKUP_MAX: usize = 48;
 const BACKUP_PLACEHOLDER: &str = "XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX";
@@ -101,7 +104,6 @@ fn looks_like_email(value: &str) -> bool {
 fn phrase_message(err: RecoveryError) -> SharedString {
     match err {
         RecoveryError::WrongPhrase => m::auth_recover_phrase_wrong().into(),
-        RecoveryError::Legacy => m::auth_recover_reset_failed().into(),
         _ => m::auth_recover_phrase_server_error().into(),
     }
 }
@@ -153,7 +155,9 @@ pub struct Recover {
 impl Recover {
     pub fn new(email: Option<String>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let address = cx.new(|cx| InputState::new(window, cx).placeholder("you@yourdomain.com"));
-        let words = cx.new(|cx| PhraseInput::new("recover-word", phrase::WORDS, window, cx));
+        let words = cx.new(|cx| {
+            PhraseInput::new("recover-word", phrase::WORDS, window, cx).lengths(&LENGTHS)
+        });
         let code = cx.new(|cx| CodeState::new(window, cx));
         let backup = cx.new(|cx| InputState::new(window, cx).placeholder(BACKUP_PLACEHOLDER));
         let password = cx.new(|cx| {
@@ -283,6 +287,16 @@ impl Recover {
         }
     }
 
+    fn resize(&mut self, value: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(count) = value.parse().ok().filter(|n| LENGTHS.contains(n)) else {
+            return;
+        };
+        self.words
+            .update(cx, |words, cx| words.resize(count, window, cx));
+        self.phrase_edited(cx);
+        cx.notify();
+    }
+
     fn stop(&mut self) {
         self.attempt.invalidate();
         if let Some(cancel) = self.cancel.take() {
@@ -299,7 +313,7 @@ impl Recover {
             return;
         }
         let joined = self.words.read(cx).phrase(cx);
-        if !phrase::is_valid(&joined, phrase::WORDS) {
+        if !phrase::is_complete(&joined) {
             self.phrase_error = Some(m::auth_s_recover_phrase_invalid().into());
             cx.notify();
             return;
@@ -705,8 +719,27 @@ impl Recover {
         let token = self.attempt.begin();
         let runtime = cx.global::<Services>().runtime().clone();
         let (done_tx, done_rx) = async_channel::bounded(1);
+        let (step_tx, step_rx) = async_channel::unbounded();
+        cx.spawn_in(window, async move |this, cx| {
+            while let Ok(step) = step_rx.recv().await {
+                let _ = this.update(cx, |this, cx| {
+                    if this.attempt.is_current(token) {
+                        this.work_at = match step {
+                            Change::Staging => 1,
+                            Change::Proving => 2,
+                            Change::Activating => 3,
+                        };
+                        cx.notify();
+                    }
+                });
+            }
+        })
+        .detach();
         runtime.spawn(async move {
-            let result = recovery::reset_password(ready, &password).await;
+            let result = recovery::reset_password(ready, &password, &move |step| {
+                let _ = step_tx.try_send(step);
+            })
+            .await;
             drop(password);
             let _ = done_tx.send(result).await;
         });
@@ -723,11 +756,16 @@ impl Recover {
                         Ok(_) => this.work_at = 4,
                         Err(err) => {
                             tracing::warn!("recover: reset failed: {err}");
-                            this.work_error = Some(if *err == RecoveryError::ResetExpired {
-                                m::auth_recover_reset_expired().into()
-                            } else {
-                                m::auth_recover_reset_failed().into()
-                            });
+                            this.work_error = Some(
+                                match err {
+                                    RecoveryError::ResetExpired => m::auth_recover_reset_expired(),
+                                    RecoveryError::ResetUnconfirmed => {
+                                        m::auth_recover_reset_unknown()
+                                    }
+                                    _ => m::auth_recover_reset_failed(),
+                                }
+                                .into(),
+                            );
                         }
                     }
                     cx.notify();
@@ -824,9 +862,10 @@ impl Recover {
             None => (Tone::Hint, m::auth_recover_phrase_tip().into()),
         };
         let ready = looks_like_email(&self.address(cx)) && self.words.read(cx).filled(cx);
+        let count = self.words.read(cx).len();
         let submit = this.clone();
         let none = this.clone();
-        let login = this.clone();
+        let resize = this.clone();
         AuthStep::new("recover-phrase-card", m::auth_recover_title())
             .gate(Gate::Closed)
             .lede(m::auth_recover_sub())
@@ -852,8 +891,34 @@ impl Recover {
                     .child(
                         FieldLabel::new(m::auth_recover_phrase_label())
                             .theme(theme)
-                            .control(self.words.clone()),
+                            .control(
+                                Segmented::new(
+                                    "recover-word-count",
+                                    LENGTHS
+                                        .map(|n| {
+                                            SegmentOption::new(
+                                                n.to_string(),
+                                                m::auth_recover_word_count(n),
+                                            )
+                                        })
+                                        .into(),
+                                )
+                                .value(Some(count.to_string()))
+                                .size(SegmentedSize::Md)
+                                .block()
+                                .label(m::auth_recover_word_count_label())
+                                .disabled(self.checking)
+                                .theme(theme)
+                                .on_change(
+                                    move |value, window, cx| {
+                                        resize
+                                            .update(cx, |this, cx| this.resize(&value, window, cx))
+                                            .ok();
+                                    },
+                                ),
+                            ),
                     )
+                    .child(div().child(self.words.clone()))
                     .child(
                         Status::new("recover-phrase-status")
                             .slot()
@@ -890,25 +955,17 @@ impl Recover {
                                 none.update(cx, |this, cx| this.no_phrase(cx)).ok();
                             }),
                     )
-                    .child(Spans::new(&m::auth_recover_remembered()).interactive(
-                        "recover-remembered",
-                        &theme,
-                        move |_, _, cx| {
-                            login.update(cx, |this, cx| this.sign_in(cx)).ok();
-                        },
-                    )),
-            )
-            .child(
-                link_row(&theme).child(
-                    Link::new("recover-open-kit", m::offline_kit_open_title())
-                        .muted()
-                        .disabled(self.checking)
-                        .theme(theme)
-                        .on_click(|_, _, cx| {
-                            navigator(cx)
-                                .update(cx, |nav, cx| nav.push(Route::Auth(AuthPage::OpenKit), cx));
-                        }),
-                ),
+                    .child(
+                        Link::new("recover-open-kit", m::offline_kit_open_title())
+                            .muted()
+                            .disabled(self.checking)
+                            .theme(theme)
+                            .on_click(|_, _, cx| {
+                                navigator(cx).update(cx, |nav, cx| {
+                                    nav.push(Route::Auth(AuthPage::OpenKit), cx)
+                                });
+                            }),
+                    ),
             )
             .into_any_element()
     }
