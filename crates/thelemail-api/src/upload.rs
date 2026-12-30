@@ -6,7 +6,7 @@ use std::time::Duration;
 use bytes::Bytes;
 use futures_util::stream;
 use reqwest::header::{CONTENT_LENGTH, HeaderMap, HeaderName, HeaderValue, ORIGIN};
-use reqwest::{Body, Client};
+use reqwest::{Body, Client, Method};
 use serde::Deserialize;
 use tokio::sync::mpsc;
 use tokio::task::JoinHandle;
@@ -15,6 +15,7 @@ use url::Url;
 use crate::config::ApiConfig;
 use crate::transport::{
     ApiResponse, TransportError, is_forbidden_request_header, is_hidden_response_header,
+    is_native_custody,
 };
 
 pub const MAX_UPLOAD_BYTES: u64 = 96 * 1024 * 1024;
@@ -88,11 +89,13 @@ impl Uploads {
             let v = HeaderValue::from_str(value).map_err(|_| TransportError::InvalidRequest)?;
             headers.insert(n, v);
         }
-        headers.insert(
-            ORIGIN,
-            HeaderValue::from_str(&config.web_origin)
-                .map_err(|_| TransportError::InvalidRequest)?,
-        );
+        if !is_native_custody(&Method::PUT, url.path()) {
+            headers.insert(
+                ORIGIN,
+                HeaderValue::from_str(&config.web_origin)
+                    .map_err(|_| TransportError::InvalidRequest)?,
+            );
+        }
         headers.insert(CONTENT_LENGTH, HeaderValue::from(req.size));
 
         let mut sessions = self.sessions.lock().expect("upload sessions");
