@@ -46,6 +46,18 @@ pub fn action(action: &str) -> (IconName, SharedString) {
             IconName::Support,
             m::settings_security_log_recovery_phrase_set(),
         ),
+        "recovery_kit_created" => (
+            IconName::Archive,
+            m::settings_security_log_recovery_kit_created(),
+        ),
+        "recovery_kit_checked" => (
+            IconName::Archive,
+            m::settings_security_log_recovery_kit_checked(),
+        ),
+        "recovery_kit_removed" => (
+            IconName::Trash,
+            m::settings_security_log_recovery_kit_removed(),
+        ),
         "account_recovered" => (
             IconName::Support,
             m::settings_security_log_account_recovered(),

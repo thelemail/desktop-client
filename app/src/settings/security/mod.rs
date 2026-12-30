@@ -2,7 +2,9 @@ pub mod codes;
 pub mod contact;
 pub mod keys;
 pub mod log;
+pub mod offline_kit;
 pub mod password;
+pub mod phrase;
 pub mod privacy;
 pub mod recovery;
 pub mod rotate;
@@ -25,6 +27,7 @@ use thelemail_ui::theme::ActiveTokens;
 
 use self::contact::ImportKey;
 use self::log::Log;
+use self::offline_kit::OfflineKit;
 use self::password::PasswordCeremony;
 use self::recovery::RecoveryCeremony;
 use self::rotate::KeysCeremony;
@@ -143,6 +146,7 @@ pub fn keys_supported() -> bool {
 
 pub struct Security {
     ctx: Ctx,
+    offline_kit: Entity<OfflineKit>,
     signin: Entity<SignIn>,
     sessions: Entity<Sessions>,
     log: Entity<Log>,
@@ -155,10 +159,14 @@ pub fn new(ctx: Ctx, window: &mut Window, cx: &mut App) -> Entity<Security> {
 
 impl Security {
     fn new(ctx: Ctx, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let offline_kit = cx.new(|cx| OfflineKit::new(ctx.clone(), cx));
         let signin = cx.new(|cx| SignIn::new(ctx.clone(), window, cx));
         let sessions = cx.new(|cx| Sessions::new(ctx.account_id.clone(), cx));
         let log = cx.new(|cx| Log::new(ctx.account_id.clone(), cx));
         let touched = cx.subscribe(&signin, |this: &mut Self, _, _: &SecurityEvent, cx| {
+            this.touched(cx);
+        });
+        let kit = cx.subscribe(&offline_kit, |this: &mut Self, _, _: &SecurityEvent, cx| {
             this.touched(cx);
         });
         let done = cx.subscribe(&ctx.host, |this: &mut Self, _, event: &HostEvent, cx| {
@@ -181,10 +189,11 @@ impl Security {
             .spawn(async move { account::load_profile(&core, &account_id).await });
         Self {
             ctx,
+            offline_kit,
             signin,
             sessions,
             log,
-            _subscriptions: vec![touched, done, profile],
+            _subscriptions: vec![touched, kit, done, profile],
         }
     }
 
@@ -223,6 +232,7 @@ impl Render for Security {
             m::settings_signin_desc(),
             vec![
                 recovery,
+                self.offline_kit.clone().into_any_element(),
                 self.signin.clone().into_any_element(),
                 self.sessions.clone().into_any_element(),
                 self.log.clone().into_any_element(),
