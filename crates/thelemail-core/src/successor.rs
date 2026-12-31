@@ -4,7 +4,9 @@ use std::time::Duration;
 
 use base64::Engine as _;
 use serde_json::{Value, json};
-use thelemail_keystore::{CredentialError, HeadInputs};
+use thelemail_keystore::{
+    CredentialError, HeadInputs, LoadAccountKeysArgs, LoadAccountKeysResponse,
+};
 
 use crate::Core;
 use crate::api::aliases::AliasKeyGrant;
@@ -70,6 +72,13 @@ fn number(value: &Value, field: &'static str) -> Result<i64, HeadError> {
 
 fn has_head(state: &Value) -> bool {
     state.pointer("/head/version").and_then(Value::as_i64) == Some(2)
+}
+
+fn enabled(state: &Value) -> bool {
+    state
+        .pointer("/features/productKeys")
+        .and_then(Value::as_bool)
+        == Some(true)
 }
 
 struct Loaded {
@@ -307,9 +316,9 @@ impl Heads<'_> {
             "head": out["head"],
             "mac": out["mac"],
             "authoritySignature": out["authoritySignature"],
-            "legacySignature": null,
+            "legacySignature": out["legacySignature"],
             "transitionSignature": null,
-            "authorityPublicKey": null,
+            "authorityPublicKey": out["authorityPublicKey"],
             "delegations": out["delegations"],
         });
         let call = Call::post("/v1/me/crypto-state/heads")
@@ -317,7 +326,9 @@ impl Heads<'_> {
             .without_reauth();
         match self.core.api().empty(self.account_id, call).await {
             Ok(()) => {}
-            Err(err) if err.code() == Some(&ErrorCode::CryptoHeadPending) => {
+            Err(err)
+                if lost_response(&err) || err.code() == Some(&ErrorCode::CryptoHeadPending) =>
+            {
                 let state = self.settled().await?;
                 if state.pointer("/head/head") != Some(&out["head"]) {
                     return Err(err.into());
@@ -332,13 +343,94 @@ impl Heads<'_> {
         Ok(())
     }
 
+    async fn candidate(&self) -> Result<Option<Value>, HeadError> {
+        let base = format!("/v1/me/product-keys/{PRODUCT}");
+        let found = match self.get(format!("{base}/candidate")).await {
+            Ok(found) => found,
+            Err(ApiError::NotFound(_)) => return Ok(None),
+            Err(err) => return Err(err.into()),
+        };
+        let record = text(&found, "record")?;
+        let refs =
+            productkeys::refs_in(record).map_err(|_| HeadError::Malformed("key candidate"))?;
+        let mut bundles = Vec::with_capacity(refs.len());
+        for r in refs {
+            let path = format!(
+                "{base}/bundles/{}/revisions/{}",
+                segment(&r.bundle_id),
+                r.revision
+            );
+            bundles.push(self.get(path).await?);
+        }
+        Ok(Some(json!({
+            "record": record,
+            "rootBundle": found["rootBundle"],
+            "bundles": bundles,
+        })))
+    }
+
+    async fn load_keys(&self) -> Result<(), HeadError> {
+        let listed = serde_json::from_value(self.get("/v1/me/keys".to_owned()).await?)
+            .map_err(|_| HeadError::Malformed("account keys"))?;
+        let args = LoadAccountKeysArgs::from_list(self.account_id, listed);
+        match self.core.keystore().load_account_keys(args) {
+            LoadAccountKeysResponse::Err { code, .. } => {
+                Err(CredentialError::Refused(format!("account keys: {code}")).into())
+            }
+            _ => Ok(()),
+        }
+    }
+
+    async fn create(&self, state: &Value) -> Result<(), HeadError> {
+        self.load_keys().await?;
+        let events = self.history(state, "external").await?;
+        let pq = self.post_quantum().await?;
+        let grants = aliases::list_keys(self.core.api(), self.account_id).await?;
+        let pq = pq.as_ref().map(|(state, events)| (state, events.clone()));
+        let mut inputs = successor_state(state, events, pq, &grants)?;
+        inputs["previousHeadHash"] = state.pointer("/head/headHash").cloned().unwrap_or_default();
+        inputs["candidate"] = self.candidate().await?.unwrap_or_default();
+        let mark = productkeys::accepted(self.core.mirror(), self.account_id)
+            .map_err(|_| HeadError::Malformed("stored head mark"))?;
+        let clock = self.core.net().clock_offset_ms();
+        let out = self
+            .core
+            .keystore()
+            .build_bootstrap(self.account_id, inputs, mark, clock)
+            .await?;
+        self.publish(&out).await
+    }
+
+    async fn ensure_head(&self) -> Result<bool, HeadError> {
+        let state = self.settled().await?;
+        if has_head(&state) {
+            return Ok(true);
+        }
+        if !enabled(&state) || crate::policy::allow_key_change(self.core).await.is_err() {
+            return Ok(false);
+        }
+        match self.create(&state).await {
+            Ok(()) => Ok(true),
+            Err(HeadError::Keystore(CredentialError::Refused(reason))) => {
+                tracing::warn!("successor: first head refused: {reason}");
+                Ok(false)
+            }
+            Err(HeadError::Api(err @ (ApiError::Conflict(_) | ApiError::Forbidden(_)))) => {
+                if has_head(&self.settled().await?) {
+                    return Ok(true);
+                }
+                match err {
+                    ApiError::Forbidden(_) => Ok(false),
+                    err => Err(err.into()),
+                }
+            }
+            Err(err) => Err(err),
+        }
+    }
+
     async fn ensure_current(&self) -> Result<bool, HeadError> {
         let state = self.settled().await?;
-        let enabled = state
-            .pointer("/features/productKeys")
-            .and_then(Value::as_bool)
-            == Some(true);
-        if !enabled || !has_head(&state) {
+        if !enabled(&state) || !has_head(&state) {
             return Ok(false);
         }
         let loaded = self.load(state).await?;
@@ -367,6 +459,10 @@ pub(crate) fn remember(core: &Core, account_id: &str, mark: Option<&Value>) {
 
 pub(crate) async fn ensure_current(core: &Arc<Core>, account_id: &str) -> Result<bool, HeadError> {
     Heads { core, account_id }.ensure_current().await
+}
+
+pub(crate) async fn ensure_head(core: &Arc<Core>, account_id: &str) -> Result<bool, HeadError> {
+    Heads { core, account_id }.ensure_head().await
 }
 
 pub(crate) async fn inputs(core: &Arc<Core>, account_id: &str) -> Result<HeadInputs, HeadError> {

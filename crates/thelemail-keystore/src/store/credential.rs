@@ -222,4 +222,23 @@ impl Keystore {
             .await
             .unwrap_or(Err(CredentialError::Locked))
     }
+
+    pub async fn build_bootstrap(
+        &self,
+        account_id: &str,
+        state: Value,
+        head_mark: Option<Value>,
+        clock_offset_ms: i64,
+    ) -> Result<Value, CredentialError> {
+        if !self.opened(account_id) {
+            return Err(CredentialError::Locked);
+        }
+        let request = json!({
+            "op": "buildBootstrap", "accountId": account_id, "successor": state,
+            "headMark": head_mark, "serverClockOffsetMs": clock_offset_ms,
+        });
+        blocking(move || answer(&request))
+            .await
+            .unwrap_or(Err(CredentialError::Locked))
+    }
 }

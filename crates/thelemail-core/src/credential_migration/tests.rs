@@ -86,6 +86,91 @@ async fn an_unchanged_account_publishes_no_second_head() {
     assert_eq!(hits(&o, "/crypto-state/heads"), 1);
 }
 
+async fn headless(before: serde_json::Value) -> Opened {
+    let o = opened(Behaviour::default()).await;
+    o.server.drop_head(before);
+    o
+}
+
+#[tokio::test]
+async fn an_account_without_a_head_gets_one_it_can_read() {
+    let previous = serde_json::json!({"version": 1, "headHash": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="});
+    for before in [serde_json::Value::Null, previous] {
+        let o = headless(before.clone()).await;
+        assert_eq!(ensure_head(&o.core, &o.account_id).await, Ok(true));
+        assert_eq!(o.server.state_revision(), 2);
+        assert_eq!(
+            o.server.head()["previousHeadHash"].is_null(),
+            before.is_null()
+        );
+        assert!(o.server.foreign_uploads() > 0);
+        let mark = productkeys::accepted(o.core.mirror(), &o.account_id).expect("mark");
+        assert_eq!(mark.expect("kept")["stateRevision"], 2);
+        productkeys::require_confirmed(&o.core, &o.account_id)
+            .await
+            .expect("the new head reads back");
+        assert_eq!(ensure_head(&o.core, &o.account_id).await, Ok(true));
+        assert_eq!(hits(&o, "/crypto-state/heads"), 1);
+        let changed = change(&o).await;
+        assert!(matches!(changed, Ok(Outcome::Complete)), "{changed:?}");
+    }
+}
+
+#[tokio::test]
+async fn a_first_head_with_a_lost_answer_is_kept() {
+    let o = headless(serde_json::Value::Null).await;
+    o.server.behave(|b| b.lost_head = true);
+    assert_eq!(ensure_head(&o.core, &o.account_id).await, Ok(true));
+    let mark = productkeys::accepted(o.core.mirror(), &o.account_id).expect("mark");
+    assert_eq!(mark.expect("kept")["stateRevision"], 2);
+}
+
+#[tokio::test]
+async fn the_first_head_of_another_device_wins() {
+    let o = opened(Behaviour::default()).await;
+    let theirs = o.server.drop_head(serde_json::Value::Null);
+    o.server.behave(|b| b.rival = Some(theirs));
+    assert_eq!(ensure_head(&o.core, &o.account_id).await, Ok(true));
+    assert_eq!(o.server.state_revision(), 1);
+    let mark = productkeys::accepted(o.core.mirror(), &o.account_id).expect("mark");
+    assert!(mark.is_none());
+}
+
+#[tokio::test]
+async fn no_first_head_is_made_where_the_server_does_not_take_it() {
+    let o = headless(serde_json::Value::Null).await;
+    o.server.features(false);
+    assert_eq!(ensure_head(&o.core, &o.account_id).await, Ok(false));
+    o.server.features(true);
+    o.server
+        .refuse(("/revisions/1", "403 Forbidden", "auth_origin_required"));
+    assert_eq!(ensure_head(&o.core, &o.account_id).await, Ok(false));
+    o.server.refuse((
+        "/crypto-state/heads",
+        "500 Internal Server Error",
+        "internal",
+    ));
+    assert_eq!(
+        ensure_head(&o.core, &o.account_id).await,
+        Err(ChangeError::Server)
+    );
+    assert_eq!(o.server.state_revision(), 1);
+}
+
+#[tokio::test]
+async fn an_account_whose_head_is_gone_gets_no_new_one() {
+    let o = opened(Behaviour::default()).await;
+    productkeys::require_confirmed(&o.core, &o.account_id)
+        .await
+        .expect("confirmed");
+    o.server.drop_head(serde_json::Value::Null);
+    assert_eq!(
+        ensure_head(&o.core, &o.account_id).await,
+        Err(ChangeError::Head(Blocked::Refused))
+    );
+    assert_eq!(hits(&o, "/crypto-state/heads"), 0);
+}
+
 #[tokio::test]
 async fn corrupted_staged_bytes_leave_the_old_password_in_place() {
     for field in ["wrappedMasterKey", "opaqueRecord", "head", "headMac"] {

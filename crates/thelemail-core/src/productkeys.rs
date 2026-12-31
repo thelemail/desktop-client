@@ -83,6 +83,10 @@ pub(crate) fn bundle_refs(product_keys: &Value) -> Result<Vec<BundleRef>, String
         .pointer("/identityManifest/record")
         .and_then(Value::as_str)
         .ok_or("account head v2 without an identity manifest")?;
+    refs_in(record)
+}
+
+pub(crate) fn refs_in(record: &str) -> Result<Vec<BundleRef>, String> {
     let raw = base64::engine::general_purpose::STANDARD
         .decode(record)
         .map_err(|_| "identity manifest is not base64")?;

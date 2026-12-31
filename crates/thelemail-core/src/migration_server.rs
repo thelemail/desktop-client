@@ -25,6 +25,8 @@ pub(crate) struct Behaviour {
     pub(crate) corrupt: Option<&'static str>,
     pub(crate) lost_activations: usize,
     pub(crate) pending_polls: usize,
+    pub(crate) lost_head: bool,
+    pub(crate) rival: Option<Value>,
     pub(crate) refuse: Option<(&'static str, &'static str, &'static str)>,
 }
 
@@ -37,6 +39,7 @@ struct State {
     secrets: HashMap<String, Value>,
     bundles: HashMap<String, Value>,
     uploads: HashMap<String, Value>,
+    foreign_uploads: usize,
     migration: Value,
     staged: Value,
     recovery: Value,
@@ -202,6 +205,28 @@ impl MigrationServer {
             "features": {"productKeys": true},
         });
         Self::build(account_id, state)
+    }
+
+    pub(crate) fn drop_head(&self, before: Value) -> Value {
+        let mut state = self.state.lock().unwrap();
+        let head = std::mem::replace(&mut state.crypto["head"], before.clone());
+        state.product_keys = json!({"product": "app", "head": before});
+        state.root = Value::Null;
+        state.secrets.clear();
+        state.bundles.clear();
+        head
+    }
+
+    pub(crate) fn behave(&self, change: impl FnOnce(&mut Behaviour)) {
+        change(&mut self.state.lock().unwrap().behaviour);
+    }
+
+    pub(crate) fn features(&self, product_keys: bool) {
+        self.state.lock().unwrap().crypto["features"] = json!({"productKeys": product_keys});
+    }
+
+    pub(crate) fn foreign_uploads(&self) -> usize {
+        self.state.lock().unwrap().foreign_uploads
     }
 
     pub(crate) fn state_revision(&self) -> i64 {
@@ -534,8 +559,11 @@ impl MigrationServer {
             "version": 2, "stateRevision": head["stateRevision"], "head": raw, "mac": mac,
             "previousHeadHash": head["previousHeadHash"],
             "authoritySignature": sent["authoritySignature"],
-            "legacySignature": null, "transitionSignature": null,
+            "legacySignature": sent["legacySignature"], "transitionSignature": null,
         });
+        if sent["authorityPublicKey"].is_string() {
+            state.product_keys["authorityKey"] = json!({"publicKey": sent["authorityPublicKey"]});
+        }
         state.crypto["head"] = active.clone();
         state.product_keys["head"] = active;
         if let Some(manifest) = state.uploads.remove("identity") {
@@ -563,6 +591,8 @@ impl MigrationServer {
                     key.to_owned(),
                     json!({"product": "app", "bundleId": parts[6], "bundleRevision": parts[8].parse::<i64>().unwrap(), "bundle": body["bundle"]}),
                 );
+            } else if !path.starts_with(PRODUCT_KEYS) {
+                state.foreign_uploads += 1;
             } else if path.contains("/manifests/identity/") {
                 state.uploads.insert("identity".to_owned(), body.clone());
             } else {
@@ -590,7 +620,15 @@ impl MigrationServer {
                 ok(&crypto)
             }
             "/v1/me/crypto-state/heads" => {
+                if let Some(theirs) = state.behaviour.rival.take() {
+                    state.crypto["head"] = theirs.clone();
+                    state.product_keys["head"] = theirs;
+                    return Some(error("409 Conflict", "crypto_state_stale"));
+                }
                 Self::switch_head(state, &body["head"], &body["mac"], body);
+                if std::mem::take(&mut state.behaviour.lost_head) {
+                    return Some(error("502 Bad Gateway", "bad_gateway"));
+                }
                 if state.behaviour.pending_polls > 0 {
                     return Some(error("409 Conflict", "crypto_head_pending"));
                 }

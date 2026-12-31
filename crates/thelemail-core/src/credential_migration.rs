@@ -602,6 +602,12 @@ async fn without_factor(outcome: Outcome) -> Result<(), ChangeError> {
     }
 }
 
+pub(crate) async fn ensure_head(core: &Arc<Core>, account_id: &str) -> Result<bool, ChangeError> {
+    let _turn = core.credentials().turn.lock().await;
+    productkeys::require_confirmed(core, account_id).await?;
+    Ok(successor::ensure_head(core, account_id).await?)
+}
+
 pub(crate) async fn enroll_recovery(
     core: &Arc<Core>,
     account_id: &str,
