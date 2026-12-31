@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::wire::segment;
-use super::{Api, ApiError, Call};
+use super::{Api, ApiError, Call, ErrorCode};
 
 const BASE: &str = "/v1/me/recovery-kits";
 
@@ -16,7 +16,7 @@ pub struct Package {
     pub checked_at: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Status {
     pub available: bool,
@@ -34,7 +34,6 @@ pub struct Status {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Phase {
-    Unavailable,
     None,
     Phrase,
     Offline,
@@ -47,10 +46,10 @@ pub enum Phase {
 impl Status {
     pub fn phase(&self, recovery_enabled: bool) -> Phase {
         let Some(latest) = &self.latest else {
-            return match (self.available, recovery_enabled) {
-                (false, _) => Phase::Unavailable,
-                (true, true) => Phase::Phrase,
-                (true, false) => Phase::None,
+            return if recovery_enabled {
+                Phase::Phrase
+            } else {
+                Phase::None
             };
         };
         if self.replace_due {
@@ -97,7 +96,10 @@ fn large(api: Api<'_>, path: &str) -> Result<Call, ApiError> {
 }
 
 pub async fn status(api: Api<'_>, account_id: &str) -> Result<Status, ApiError> {
-    api.json(account_id, Call::get(BASE)).await
+    match api.json(account_id, Call::get(BASE)).await {
+        Err(err) if err.code() == Some(&ErrorCode::AuthOriginRequired) => Ok(Status::default()),
+        other => other,
+    }
 }
 
 pub async fn sources(api: Api<'_>, account_id: &str) -> Result<Value, ApiError> {
@@ -212,10 +214,8 @@ mod tests {
     }
 
     #[test]
-    fn an_account_without_a_head_cannot_make_a_kit() {
-        let mut none = status(None, None);
-        assert_eq!(none.phase(true), Phase::Phrase);
-        none.available = false;
-        assert_eq!(none.phase(false), Phase::Unavailable);
+    fn an_account_without_a_head_is_still_offered_a_kit() {
+        assert_eq!(Status::default().phase(true), Phase::Phrase);
+        assert_eq!(Status::default().phase(false), Phase::None);
     }
 }

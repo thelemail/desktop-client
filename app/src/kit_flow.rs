@@ -193,7 +193,7 @@ impl KitFlow {
         task::run(
             cx,
             async move {
-                if !offline::available(&core, &account_id).await? {
+                if !offline::ready(&core, &account_id).await? {
                     return Ok(None);
                 }
                 offline::prepare(&core, &account_id).await.map(Some)

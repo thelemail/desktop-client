@@ -129,7 +129,14 @@ pub async fn status(core: &Arc<Core>, account_id: &str) -> Result<Status, Offlin
     }
 }
 
-pub async fn available(core: &Arc<Core>, account_id: &str) -> Result<bool, OfflineError> {
+pub async fn ready(core: &Arc<Core>, account_id: &str) -> Result<bool, OfflineError> {
+    if api::status(core.api(), account_id).await?.available {
+        return Ok(true);
+    }
+    credential_migration::resume(core, account_id).await?;
+    if !credential_migration::ensure_head(core, account_id).await? {
+        return Ok(false);
+    }
     Ok(api::status(core.api(), account_id).await?.available)
 }
 

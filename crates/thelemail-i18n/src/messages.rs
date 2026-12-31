@@ -5240,6 +5240,44 @@ pub fn desktop_reauth_no_method() -> &'static str {
         }
     }
 }
+pub fn desktop_recovery_blocked_kit() -> &'static str {
+    match locale() {
+        Locale::En => "A recovery kit can’t be made for this account right now. Try again later.",
+        Locale::De => {
+            "Für dieses Konto kann gerade kein Wiederherstellungskit erstellt werden. Versuchen Sie es später erneut."
+        }
+        Locale::Fr => {
+            "Impossible de créer un kit de récupération pour ce compte pour le moment. Réessayez plus tard."
+        }
+        Locale::Pt => {
+            "De momento, não é possível criar um kit de recuperação para esta conta. Tente novamente mais tarde."
+        }
+    }
+}
+pub fn desktop_recovery_blocked_lede() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "A recovery kit can’t be made for this account right now. You can use your mailbox as usual. We’ll ask again next time you sign in."
+        }
+        Locale::De => {
+            "Für dieses Konto kann gerade kein Wiederherstellungskit erstellt werden. Sie können Ihr Postfach wie gewohnt nutzen. Bei der nächsten Anmeldung fragen wir erneut."
+        }
+        Locale::Fr => {
+            "Impossible de créer un kit de récupération pour ce compte pour le moment. Vous pouvez utiliser votre boîte mail normalement. Nous vous le redemanderons à la prochaine connexion."
+        }
+        Locale::Pt => {
+            "De momento, não é possível criar um kit de recuperação para esta conta. Pode usar a caixa de correio normalmente. Voltaremos a perguntar da próxima vez que iniciar sessão."
+        }
+    }
+}
+pub fn desktop_recovery_blocked_title() -> &'static str {
+    match locale() {
+        Locale::En => "Recovery can’t be set up right now",
+        Locale::De => "Wiederherstellung gerade nicht möglich",
+        Locale::Fr => "La récupération n’est pas disponible pour le moment",
+        Locale::Pt => "Não é possível configurar a recuperação agora",
+    }
+}
 pub fn desktop_report_headers_detail() -> &'static str {
     match locale() {
         Locale::En => {
@@ -15953,22 +15991,6 @@ pub fn offline_kit_desc_replace() -> &'static str {
         }
     }
 }
-pub fn offline_kit_desc_unavailable() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Your account keys need an update first. Open your mailbox once in this browser, then come back."
-        }
-        Locale::De => {
-            "Ihre Kontoschlüssel müssen zuerst aktualisiert werden. Öffnen Sie einmal Ihr Postfach in diesem Browser und kommen Sie dann zurück."
-        }
-        Locale::Fr => {
-            "Les clés de votre compte doivent d’abord être mises à jour. Ouvrez votre boîte mail une fois dans ce navigateur, puis revenez."
-        }
-        Locale::Pt => {
-            "As chaves da sua conta precisam primeiro de uma atualização. Abra a caixa de correio uma vez neste browser e volte aqui."
-        }
-    }
-}
 pub fn offline_kit_desc_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -16880,30 +16902,6 @@ pub fn recovery_kit_what_heading() -> &'static str {
         Locale::De => "Wofür diese Phrase da ist",
         Locale::Fr => "À quoi sert cette phrase",
         Locale::Pt => "Para que serve esta frase",
-    }
-}
-pub fn recovery_start_blocked_lede() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Your account keys need an update first, and it didn’t finish. You can use your mailbox now. We’ll ask again next time you sign in."
-        }
-        Locale::De => {
-            "Ihre Kontoschlüssel müssen zuerst aktualisiert werden, und das wurde nicht abgeschlossen. Sie können Ihr Postfach jetzt nutzen. Bei der nächsten Anmeldung fragen wir erneut."
-        }
-        Locale::Fr => {
-            "Les clés de votre compte doivent d’abord être mises à jour, et l’opération n’a pas abouti. Vous pouvez utiliser votre boîte mail dès maintenant. Nous vous le redemanderons à la prochaine connexion."
-        }
-        Locale::Pt => {
-            "As chaves da sua conta precisam primeiro de uma atualização, que não foi concluída. Já pode usar a caixa de correio. Voltaremos a perguntar da próxima vez que iniciar sessão."
-        }
-    }
-}
-pub fn recovery_start_blocked_title() -> &'static str {
-    match locale() {
-        Locale::En => "Recovery can’t be set up yet",
-        Locale::De => "Wiederherstellung noch nicht möglich",
-        Locale::Fr => "La récupération n’est pas encore possible",
-        Locale::Pt => "Ainda não é possível configurar a recuperação",
     }
 }
 pub fn recovery_start_confirm_needed() -> &'static str {

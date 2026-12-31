@@ -164,13 +164,6 @@ impl RecoveryCard {
             replacing: phase != Phase::None,
         };
         let (badge, desc, cta, start): (_, SharedString, _, _) = match phase {
-            Phase::Unavailable => {
-                return SettingsRow::new("recovery-row")
-                    .icon(IconName::Support)
-                    .title(m::settings_security_recovery_title())
-                    .description(m::offline_kit_desc_unavailable())
-                    .theme(theme);
-            }
             Phase::None => (
                 (m::settings_security_recovery_not_set(), BadgeTone::Warning),
                 m::settings_security_recovery_desc_unset().plain().into(),
@@ -361,7 +354,7 @@ impl Render for RecoveryCard {
         }
         if let Some(phase) = phase {
             card = card.child(self.row(phase, theme, cx));
-            if !matches!(phase, Phase::Unavailable | Phase::None | Phase::Phrase) {
+            if !matches!(phase, Phase::None | Phase::Phrase) {
                 card = card.child(self.manage(phase, theme, cx));
             }
         }
@@ -569,7 +562,7 @@ impl RecoveryCeremony {
                 StatusLine::new("ok-why-note")
                     .slot()
                     .tone(Tone::Bad)
-                    .text(m::offline_kit_desc_unavailable())
+                    .text(m::desktop_recovery_blocked_kit())
                     .theme(theme)
             } else {
                 self.note("ok-why-note", "", theme, cx)

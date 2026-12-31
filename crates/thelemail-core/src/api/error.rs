@@ -87,6 +87,7 @@ error_codes! {
     UnsubscribeRejected => "unsubscribe_rejected",
     UnsubscribeUnreachable => "unsubscribe_unreachable",
     AuthOriginUnavailable => "auth_origin_unavailable",
+    AuthOriginRequired => "auth_origin_required",
     HandoffAccountMismatch => "handoff_account_mismatch",
     StepUpGrantRequired => "step_up_grant_required",
     SourceBarrierPending => "source_barrier_pending",

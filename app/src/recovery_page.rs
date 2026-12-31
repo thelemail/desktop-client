@@ -381,8 +381,8 @@ impl RecoveryPage {
         let working = flow.is_working();
         let open = cx.weak_entity();
         let retry = self.flow.clone();
-        AuthStep::new("recovery-blocked", m::recovery_start_blocked_title())
-            .lede(m::recovery_start_blocked_lede())
+        AuthStep::new("recovery-blocked", m::desktop_recovery_blocked_title())
+            .lede(m::desktop_recovery_blocked_lede())
             .child(
                 Status::new("recovery-blocked-status")
                     .slot()
