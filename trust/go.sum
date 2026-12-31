@@ -64,8 +64,8 @@ github.com/thelemail/go-crypto v0.3.0 h1:knKbHqE+cZNfvLkchacFNMgfL63wOBSLS9JPbil
 github.com/thelemail/go-crypto v0.3.0/go.mod h1:gVSDqgLW4IW98Wyg7w6w30JCZKQ9xu1yWoMWEWEjNhk=
 github.com/thelemail/sqlite3mc-go v0.0.0-20261212224249-f9c28bda52ce h1:4IN/Jz9IDACCREQZnQtSBClyyXwF+MxtXmko3pWO0Gs=
 github.com/thelemail/sqlite3mc-go v0.0.0-20261212224249-f9c28bda52ce/go.mod h1:op8JKULmGMFjvzakv1BslHLaQ9GtqRgmA4EmEJ6q8dk=
-github.com/thelemail/trust v0.34.0 h1:RInC9Gi+ILCdv0iOvVrxJTQvBl0RnjjptvTIMNRiPRk=
-github.com/thelemail/trust v0.34.0/go.mod h1:T00FX69Ck7mHOtmfIaBxOQT/hq/1fzP+O79Ow3kqzPs=
+github.com/thelemail/trust v0.35.0 h1:u/CMwdaKXFAGnI1kbKVQ0RsTFZh7PzUCu40kq0Vig8o=
+github.com/thelemail/trust v0.35.0/go.mod h1:T00FX69Ck7mHOtmfIaBxOQT/hq/1fzP+O79Ow3kqzPs=
 github.com/theupdateframework/go-tuf/v2 v2.6.0 h1:HgItE9Zix8C4W5s9yHLqX7IcEvnfFcbfDPEcqt7ylH4=
 github.com/theupdateframework/go-tuf/v2 v2.6.0/go.mod h1:trDxSoaXyN3mP0vrWMCQ12KS+y3pcB+wwQ93fRNluIw=
 github.com/youmark/pkcs8 v0.0.0-20240726163527-a2c0da244d78 h1:ilQV1hzziu+LLM3zUTJ0trRztfwgjqKnBWNtSRkbmwM=
