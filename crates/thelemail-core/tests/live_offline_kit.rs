@@ -46,6 +46,11 @@ async fn a_saved_kit_is_checked_and_opens_without_the_server() {
     };
     let account_id = &signed.account_id;
 
+    assert!(
+        offline::ready(&core, account_id)
+            .await
+            .expect("the account head is in place")
+    );
     let kit = offline::prepare(&core, account_id)
         .await
         .expect("a kit is made");
