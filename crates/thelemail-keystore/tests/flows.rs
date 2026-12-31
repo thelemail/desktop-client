@@ -167,7 +167,7 @@ fn stage_target(
     account_id: &str,
     migration: &Value,
 ) -> Result<StagedTarget, CredentialError> {
-    let target = ks.credential_target_start(account_id, &NEW_PASSWORD.to_owned().into())?;
+    let target = ks.credential_target_start(account_id, OpaqueSecret::Password(NEW_PASSWORD))?;
     let response = server.register(account_id, &target.registration_request, false);
     runtime().block_on(ks.credential_target_stage(account_id, &target, &response, migration, None))
 }
@@ -299,53 +299,52 @@ fn a_changed_staged_wrapper_is_never_proved() {
 fn a_locked_account_stages_nothing() {
     let ks = Keystore::new();
     assert!(matches!(
-        ks.credential_target_start(&new_account_id(), &NEW_PASSWORD.to_owned().into()),
+        ks.credential_target_start(&new_account_id(), OpaqueSecret::Password(NEW_PASSWORD)),
         Err(CredentialError::Locked)
     ));
 }
 
+const KIT_WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art";
+
+fn recovery_migration(kind: &str) -> Value {
+    let mut migration = password_migration();
+    migration["kind"] = json!(kind);
+    migration["sourceRecoveryEpoch"] = json!(1);
+    if kind == "recovery_enroll" {
+        migration["kitId"] = json!(new_account_id());
+    }
+    migration
+}
+
 #[test]
-fn a_recovery_phrase_resets_the_password_without_a_new_master_key() {
+fn kit_words_reset_the_password_without_a_new_master_key() {
     let server = OpaqueServer::start();
     let ks = Keystore::new();
     let account_id = new_account_id();
     let mut account = register(&ks, &server, &account_id);
     let rt = runtime();
 
-    let setup = json_of(rt.block_on(ks.opaque_recovery_setup_start(
-        OpaqueRecoverySetupStartArgs {
-            account_id: account_id.clone(),
-        },
-    )));
-    assert_eq!(setup["ok"], true, "{setup}");
-    let phrase = setup["phrase"].as_str().unwrap().to_owned();
-    assert_eq!(phrase.split(' ').count(), 12);
-    let response = server.register(
-        &account_id,
-        setup["registrationRequest"].as_str().unwrap(),
-        true,
-    );
-    let recovery = json_of(rt.block_on(ks.opaque_recovery_setup_finish(
-        OpaqueRecoverySetupFinishArgs {
-            account_id: account_id.clone(),
-            operation_id: setup["operationId"].as_str().unwrap().to_owned(),
-            registration_response: response,
-        },
-    )));
-    assert_eq!(recovery["ok"], true, "{recovery}");
-    assert_eq!(recovery["masterKeyId"], account.master_key_id.as_str());
-    let recovery_record = recovery["opaqueRecord"].as_str().unwrap().to_owned();
-    let recovery_wrapped = recovery["wrappedMasterKey"].as_str().unwrap().to_owned();
+    let target = ks
+        .credential_target_start(&account_id, OpaqueSecret::Phrase(KIT_WORDS))
+        .expect("started");
+    let response = server.register(&account_id, &target.registration_request, true);
+    let enrolment = recovery_migration("recovery_enroll");
+    let recovery = rt
+        .block_on(ks.credential_target_stage(&account_id, &target, &response, &enrolment, None))
+        .expect("staged")
+        .staged;
+    assert_eq!(recovery.master_key_id, account.master_key_id);
+    ks.credential_target_abandon(&account_id);
     ks.clear(&account_id);
 
     let started = rt
         .block_on(ks.opaque_start_auth(OpaqueStartAuthArgs {
-            password: phrase,
+            password: KIT_WORDS.to_owned(),
             email: Some(EMAIL.to_owned()),
             recovery: true,
         }))
         .unwrap();
-    let ke2 = server.ke2(&account_id, &started.ke1, &recovery_record, true);
+    let ke2 = server.ke2(&account_id, &started.ke1, &recovery.opaque_record, true);
     let finished = json_of(rt.block_on(ks.opaque_finish_auth(OpaqueFinishAuthArgs {
         operation_id: started.operation_id.clone(),
         account_id: account_id.clone(),
@@ -353,50 +352,51 @@ fn a_recovery_phrase_resets_the_password_without_a_new_master_key() {
         recovery: true,
     })));
     assert_eq!(finished["ok"], true, "{finished}");
+    assert!(matches!(
+        ks.credential_target_start(&account_id, OpaqueSecret::Password(NEW_PASSWORD)),
+        Err(CredentialError::Locked)
+    ));
     let unwrapped = json_of(
         ks.opaque_complete_recovery_unlock(OpaqueCompleteRecoveryUnlockArgs {
             operation_id: started.operation_id.clone(),
             encrypted_private_key: account.encrypted_private_key.clone(),
-            wrapped_master_key: recovery_wrapped,
+            wrapped_master_key: recovery.wrapped_master_key,
         }),
     );
     assert_eq!(unwrapped["ok"], true, "{unwrapped}");
 
-    let new_password = "chosen after recovery";
-    let reset = json_of(rt.block_on(ks.opaque_prepare_credential_reset(
-        OpaquePrepareCredentialResetArgs {
-            operation_id: started.operation_id.clone(),
-            new_password: new_password.to_owned(),
-        },
-    )));
-    assert_eq!(reset["ok"], true, "{reset}");
-    let response = server.register(
+    let reset = recovery_migration("recovery_reset");
+    let staged = stage_target(&ks, &server, &account_id, &reset)
+        .expect("staged")
+        .staged;
+    assert_eq!(staged.master_key_id, account.master_key_id);
+    verify_target(
+        &ks,
+        &server,
         &account_id,
-        reset["registrationRequest"].as_str().unwrap(),
-        false,
-    );
-    let rewrapped = json_of(rt.block_on(ks.opaque_finish_credential_reset(
-        OpaqueFinishCredentialResetArgs {
-            operation_id: started.operation_id,
-            registration_response: response,
-        },
-    )));
-    assert_eq!(rewrapped["ok"], true, "{rewrapped}");
-    assert_eq!(rewrapped["masterKeyId"], account.master_key_id.as_str());
+        &staged.opaque_record,
+        &reset,
+        &staged,
+    )
+    .expect("proved");
+    ks.credential_target_commit(&account_id, &reset)
+        .expect("committed");
+    ks.abandon(&started.operation_id);
     assert!(
         json_of(ks.status())["accounts"]
             .as_array()
             .unwrap()
             .is_empty()
     );
+    assert!(ks.saved_keys(&account_id).is_none());
 
-    account.record = rewrapped["opaqueRecord"].as_str().unwrap().to_owned();
-    account.wrapped_master_key = rewrapped["wrappedMasterKey"].as_str().unwrap().to_owned();
+    account.record = staged.opaque_record;
+    account.wrapped_master_key = staged.wrapped_master_key;
     let unlocked = sign_in_as(
         &ks,
         &server,
         &account,
-        new_password,
+        NEW_PASSWORD,
         &account.encrypted_private_key,
         Vec::new(),
     );

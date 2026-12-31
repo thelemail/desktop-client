@@ -76,7 +76,9 @@ fn change_message(err: ChangeError) -> &'static str {
     match err {
         ChangeError::Head(blocked) => blocked_message(blocked),
         ChangeError::Locked => m::settings_ceremony_password_err_locked(),
-        ChangeError::Expired => m::settings_ceremony_password_err_expired(),
+        ChangeError::ConfirmNeeded | ChangeError::Expired => {
+            m::settings_ceremony_password_err_expired()
+        }
         ChangeError::Rejected => m::settings_ceremony_password_err_rejected(),
         ChangeError::RateLimited => m::settings_ceremony_password_err_rate_limited_then(),
         ChangeError::Server => m::settings_ceremony_password_err_update_server(),

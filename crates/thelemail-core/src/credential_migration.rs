@@ -5,18 +5,18 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value;
 use thelemail_keystore::{
-    CredentialCheck, CredentialError, OpaqueFinishAuthArgs, OpaqueFinishAuthResponse,
-    OpaqueStartAuthArgs,
+    CredentialCheck, CredentialError, HeadInputs, LoadAccountKeysArgs, OpaqueFinishAuthArgs,
+    OpaqueFinishAuthResponse, OpaqueSecret, OpaqueStartAuthArgs,
 };
 use zeroize::Zeroizing;
 
 use crate::Core;
 use crate::api::credential_migrations::{
-    self as api, Migration, MigrationKind, MigrationOffer, MigrationState, Started, TargetLogin,
-    TargetProof,
+    self as api, AccountState, Migration, MigrationKind, MigrationOffer, MigrationState, Started,
+    TargetLogin, TargetProof,
 };
 use crate::api::session::{CodeKind, TwoFactorMethod, TwoFactorPending};
-use crate::api::{ApiError, twofactor};
+use crate::api::{ApiError, ErrorCode, twofactor};
 use crate::productkeys::{self, Blocked};
 use crate::recovery::offline;
 use crate::successor::{self, HeadError, lost_response};
@@ -39,6 +39,8 @@ pub enum ChangeError {
     Head(#[from] Blocked),
     #[error("vault locked")]
     Locked,
+    #[error("confirmation needed")]
+    ConfirmNeeded,
     #[error("change request expired")]
     Expired,
     #[error("new credential rejected")]
@@ -131,7 +133,7 @@ impl Journal {
             .insert(account_id.to_owned(), migration_id.to_owned());
     }
 
-    fn read(&self, account_id: &str) -> Option<String> {
+    pub(crate) fn read(&self, account_id: &str) -> Option<String> {
         self.open
             .lock()
             .expect("migration journal")
@@ -147,10 +149,37 @@ impl Journal {
     }
 }
 
+#[derive(Clone, Copy)]
+enum Secret<'a> {
+    Password(&'a Zeroizing<String>),
+    Phrase(&'a Zeroizing<String>),
+}
+
+impl<'a> Secret<'a> {
+    fn value(self) -> &'a str {
+        match self {
+            Self::Password(value) | Self::Phrase(value) => value,
+        }
+    }
+
+    fn is_phrase(self) -> bool {
+        matches!(self, Self::Phrase(_))
+    }
+
+    fn opaque(self) -> OpaqueSecret<'a> {
+        match self {
+            Self::Password(value) => OpaqueSecret::Password(value),
+            Self::Phrase(value) => OpaqueSecret::Phrase(value),
+        }
+    }
+}
+
 struct Run {
     core: Arc<Core>,
     account_id: String,
     migration_id: String,
+    reset: bool,
+    account: Option<AccountState>,
     source: Value,
     head_mark: Option<Value>,
     grant: Zeroizing<String>,
@@ -251,18 +280,58 @@ impl Run {
         if let Err(err) = &result
             && *err != ChangeError::Unconfirmed
         {
-            drop_migration(&self.core, &self.account_id, &self.migration_id).await;
+            self.discard().await;
         }
         result
     }
 
-    async fn stage(
-        &mut self,
-        password: &Zeroizing<String>,
-        head_required: bool,
-    ) -> Result<(), ChangeError> {
-        let keystore = self.core.keystore();
-        let target = keystore.credential_target_start(&self.account_id, password)?;
+    async fn discard(&self) {
+        if self.reset {
+            self.core
+                .keystore()
+                .credential_target_abandon(&self.account_id);
+        } else {
+            drop_migration(&self.core, &self.account_id, &self.migration_id).await;
+        }
+    }
+
+    async fn head_inputs(&mut self, required: bool) -> Result<Option<HeadInputs>, ChangeError> {
+        if !self.reset {
+            return match required {
+                true => Ok(Some(successor::inputs(&self.core, &self.account_id).await?)),
+                false => Ok(None),
+            };
+        }
+        let mut account =
+            resend(|| api::account_state(self.core.api(), &self.migration_id, &self.grant)).await?;
+        let keys = std::mem::take(&mut account.keys);
+        let account = self.account.insert(account);
+        let keys = LoadAccountKeysArgs::from_list(&self.account_id, keys);
+        if !self.core.keystore().recovered_keys_open(&keys) {
+            tracing::warn!("credential migration: the head follows at sign-in");
+            return Ok(None);
+        }
+        Ok(successor::reset_inputs(
+            &self.core,
+            &self.account_id,
+            account,
+        )?)
+    }
+
+    async fn staged_bundles(&self, head: Option<&str>) -> Result<Vec<Value>, ChangeError> {
+        Ok(match (head, &self.account) {
+            (None, _) => Vec::new(),
+            (Some(head), Some(account)) => successor::reset_bundles(account, head)?,
+            (Some(head), None) => {
+                successor::committed_bundles(&self.core, &self.account_id, head).await?
+            }
+        })
+    }
+
+    async fn stage(&mut self, secret: Secret<'_>, head_required: bool) -> Result<(), ChangeError> {
+        let core = self.core.clone();
+        let keystore = core.keystore();
+        let target = keystore.credential_target_start(&self.account_id, secret.opaque())?;
         let _registration = Login {
             core: self.core.clone(),
             id: target.operation_id.clone(),
@@ -276,11 +345,7 @@ impl Run {
             )
         })
         .await?;
-        let head = if head_required {
-            Some(successor::inputs(&self.core, &self.account_id).await?)
-        } else {
-            None
-        };
+        let head = self.head_inputs(head_required).await?;
         let out = keystore
             .credential_target_stage(&self.account_id, &target, &response, &self.source, head)
             .await?;
@@ -297,16 +362,13 @@ impl Run {
         Ok(())
     }
 
-    async fn target_login(
-        &self,
-        password: &Zeroizing<String>,
-    ) -> Result<(Login, TargetLogin), ChangeError> {
+    async fn target_login(&self, secret: Secret<'_>) -> Result<(Login, TargetLogin), ChangeError> {
         let keystore = self.core.keystore();
         let start = keystore
             .opaque_start_auth(OpaqueStartAuthArgs {
-                password: password.as_str().to_owned(),
+                password: secret.value().to_owned(),
                 email: None,
-                recovery: false,
+                recovery: secret.is_phrase(),
             })
             .await
             .map_err(|_| ChangeError::Locked)?;
@@ -321,7 +383,7 @@ impl Run {
                 operation_id: login.id.clone(),
                 account_id: self.account_id.clone(),
                 ke2: init.ke2,
-                recovery: false,
+                recovery: secret.is_phrase(),
             })
             .await;
         let OpaqueFinishAuthResponse::Ok { ke3, .. } = finished else {
@@ -353,12 +415,7 @@ impl Run {
             let staged =
                 resend(|| api::staged_state(self.core.api(), &self.migration_id, &target.grant))
                     .await?;
-            let bundles = match &staged.head {
-                Some(head) => {
-                    successor::committed_bundles(&self.core, &self.account_id, head).await?
-                }
-                None => Vec::new(),
-            };
+            let bundles = self.staged_bundles(staged.head.as_deref()).await?;
             let proved = self
                 .core
                 .keystore()
@@ -439,7 +496,7 @@ impl Run {
 async fn migrate(
     core: &Arc<Core>,
     account_id: &str,
-    password: &Zeroizing<String>,
+    secret: Secret<'_>,
     started: Started,
     background: bool,
     progress: &(dyn Fn(Step) + Send + Sync),
@@ -453,14 +510,18 @@ async fn migrate(
         account_id: account_id.to_owned(),
         migration_id: migration_id.to_owned(),
         grant: Zeroizing::new(started.migration_grant.clone()),
+        reset: source["kind"] == MigrationKind::RecoveryReset.as_str(),
+        account: None,
         head_mark: None,
         background,
         source,
     };
-    core.credentials().write(account_id, &run.migration_id);
-    let staged = run.stage(password, started.head_required).await;
+    if !run.reset {
+        core.credentials().write(account_id, &run.migration_id);
+    }
+    let staged = run.stage(secret, started.head_required).await;
     run.guarded(async { staged }).await?;
-    let (login, answer) = run.guarded(run.target_login(password)).await?;
+    let (login, answer) = run.guarded(run.target_login(secret)).await?;
     match (answer.two_factor, answer.target_proof) {
         (Some(two_factor), _) => Ok(Outcome::TwoFactor(Box::new(Pending::new(
             run,
@@ -487,7 +548,15 @@ pub async fn change_password(
     let published = successor::ensure_current(core, account_id).await?;
     let operation_id = uuid::Uuid::new_v4().to_string();
     let started = resend(|| api::start(core.api(), account_id, &operation_id)).await?;
-    let outcome = migrate(core, account_id, new_password, started, false, progress).await;
+    let outcome = migrate(
+        core,
+        account_id,
+        Secret::Password(new_password),
+        started,
+        false,
+        progress,
+    )
+    .await;
     if published {
         offline::refresh_later(core, account_id);
     }
@@ -508,11 +577,74 @@ pub(crate) async fn at_login(
     let published = successor::ensure_current(core, account_id).await?;
     let operation_id = uuid::Uuid::new_v4().to_string();
     let started = resend(|| api::start_from_login(core.api(), offer, &operation_id)).await?;
-    let outcome = migrate(core, account_id, password, started, true, &|_| {}).await;
+    let outcome = migrate(
+        core,
+        account_id,
+        Secret::Password(password),
+        started,
+        true,
+        &|_| {},
+    )
+    .await;
     if published {
         offline::refresh_later(core, account_id);
     }
     outcome
+}
+
+async fn without_factor(outcome: Outcome) -> Result<(), ChangeError> {
+    match outcome {
+        Outcome::Complete => Ok(()),
+        Outcome::TwoFactor(pending) => {
+            pending.abandon().await;
+            Err(ChangeError::Rejected)
+        }
+    }
+}
+
+pub(crate) async fn ensure_head(core: &Arc<Core>, account_id: &str) -> Result<bool, ChangeError> {
+    let _turn = core.credentials().turn.lock().await;
+    productkeys::require_confirmed(core, account_id).await?;
+    Ok(successor::ensure_head(core, account_id).await?)
+}
+
+pub(crate) async fn enroll_recovery(
+    core: &Arc<Core>,
+    account_id: &str,
+    kit_id: &str,
+    phrase: &Zeroizing<String>,
+) -> Result<(), ChangeError> {
+    let _turn = core.credentials().turn.lock().await;
+    productkeys::require_confirmed(core, account_id).await?;
+    successor::ensure_current(core, account_id).await?;
+    let operation_id = uuid::Uuid::new_v4().to_string();
+    let started =
+        resend(|| api::start_recovery_enrolment(core.api(), account_id, &operation_id, kit_id))
+            .await
+            .map_err(|err| match err.code() {
+                Some(ErrorCode::ReauthenticationRequired | ErrorCode::StepUpRequired) => {
+                    ChangeError::ConfirmNeeded
+                }
+                _ => err.into(),
+            })?;
+    let secret = Secret::Phrase(phrase);
+    without_factor(migrate(core, account_id, secret, started, false, &|_| {}).await?).await
+}
+
+pub(crate) async fn reset_by_recovery(
+    core: &Arc<Core>,
+    account_id: &str,
+    reset_token: &str,
+    new_password: &Zeroizing<String>,
+    progress: &(dyn Fn(Step) + Send + Sync),
+) -> Result<(), ChangeError> {
+    let _turn = core.credentials().turn.lock().await;
+    progress(Step::Staging);
+    let operation_id = uuid::Uuid::new_v4().to_string();
+    let started =
+        resend(|| api::start_from_recovery(core.api(), reset_token, &operation_id)).await?;
+    let secret = Secret::Password(new_password);
+    without_factor(migrate(core, account_id, secret, started, false, progress).await?).await
 }
 
 pub async fn resume(core: &Arc<Core>, account_id: &str) -> Result<Option<MigrationKind>, ApiError> {
@@ -616,7 +748,7 @@ impl Pending {
     pub async fn abandon(self) {
         let Self { run, login, .. } = self;
         drop(login);
-        drop_migration(&run.core, &run.account_id, &run.migration_id).await;
+        run.discard().await;
     }
 }
 

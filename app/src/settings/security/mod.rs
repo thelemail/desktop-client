@@ -2,7 +2,6 @@ pub mod codes;
 pub mod contact;
 pub mod keys;
 pub mod log;
-pub mod offline_kit;
 pub mod password;
 pub mod phrase;
 pub mod privacy;
@@ -20,16 +19,17 @@ use gpui_kit::{
 use thelemail_core::CoreEvent;
 use thelemail_core::account;
 use thelemail_core::account::draft::Draft;
+use thelemail_core::api::me::Me;
 use thelemail_core::api::{ApiError, ErrorCode};
 use thelemail_i18n::dates::{DateStyle, format_date_long};
 use thelemail_i18n::m;
+use thelemail_ui::state::Resource;
 use thelemail_ui::theme::ActiveTokens;
 
 use self::contact::ImportKey;
 use self::log::Log;
-use self::offline_kit::OfflineKit;
 use self::password::PasswordCeremony;
-use self::recovery::RecoveryCeremony;
+use self::recovery::RecoveryCard;
 use self::rotate::KeysCeremony;
 use self::sessions::Sessions;
 use self::signin::SignIn;
@@ -50,7 +50,6 @@ pub enum Method {
 pub enum Launch {
     Password,
     TwoFactor(Option<Method>),
-    Recovery,
     Keys,
     ImportKey,
 }
@@ -69,6 +68,13 @@ pub struct Ctx {
 }
 
 impl Ctx {
+    pub fn profile(&self, cx: &App) -> Resource<Me, ApiError> {
+        cx.global::<Services>()
+            .core()
+            .account()
+            .profile(&self.account_id)
+    }
+
     pub fn launch(&self, launch: Launch, window: &mut Window, cx: &mut App) {
         let account_id = self.account_id.clone();
         let email = self.email.clone();
@@ -83,18 +89,6 @@ impl Ctx {
                     cx.new(|cx| TwoFactorCeremony::new(account_id, email, method, window, cx));
                 self.host
                     .update(cx, |host, cx| host.launch(Kind::TwoFactor, view, cx));
-            }
-            Launch::Recovery => {
-                let regenerating = recovery::state_of(
-                    &cx.global::<Services>()
-                        .core()
-                        .account()
-                        .profile(&account_id),
-                ) == recovery::State::Set;
-                let view =
-                    cx.new(|cx| RecoveryCeremony::new(account_id, email, regenerating, window, cx));
-                self.host
-                    .update(cx, |host, cx| host.launch(Kind::Recovery, view, cx));
             }
             Launch::Keys => {
                 let view = cx.new(|cx| KeysCeremony::new(account_id, cx));
@@ -146,7 +140,7 @@ pub fn keys_supported() -> bool {
 
 pub struct Security {
     ctx: Ctx,
-    offline_kit: Entity<OfflineKit>,
+    recovery: Entity<RecoveryCard>,
     signin: Entity<SignIn>,
     sessions: Entity<Sessions>,
     log: Entity<Log>,
@@ -159,14 +153,14 @@ pub fn new(ctx: Ctx, window: &mut Window, cx: &mut App) -> Entity<Security> {
 
 impl Security {
     fn new(ctx: Ctx, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let offline_kit = cx.new(|cx| OfflineKit::new(ctx.clone(), cx));
+        let recovery = cx.new(|cx| RecoveryCard::new(ctx.clone(), cx));
         let signin = cx.new(|cx| SignIn::new(ctx.clone(), window, cx));
         let sessions = cx.new(|cx| Sessions::new(ctx.account_id.clone(), cx));
         let log = cx.new(|cx| Log::new(ctx.account_id.clone(), cx));
         let touched = cx.subscribe(&signin, |this: &mut Self, _, _: &SecurityEvent, cx| {
             this.touched(cx);
         });
-        let kit = cx.subscribe(&offline_kit, |this: &mut Self, _, _: &SecurityEvent, cx| {
+        let kit = cx.subscribe(&recovery, |this: &mut Self, _, _: &SecurityEvent, cx| {
             this.touched(cx);
         });
         let done = cx.subscribe(&ctx.host, |this: &mut Self, _, event: &HostEvent, cx| {
@@ -189,7 +183,7 @@ impl Security {
             .spawn(async move { account::load_profile(&core, &account_id).await });
         Self {
             ctx,
-            offline_kit,
+            recovery,
             signin,
             sessions,
             log,
@@ -208,31 +202,10 @@ impl EventEmitter<SecurityEvent> for Security {}
 impl Render for Security {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.tokens();
-        let state = recovery::state_of(
-            &cx.global::<Services>()
-                .core()
-                .account()
-                .profile(&self.ctx.account_id),
-        );
-        let launch = self.ctx.clone();
-        let reload = self.ctx.account_id.clone();
-        let recovery = recovery::card(
-            state,
-            theme,
-            move |window, cx| launch.launch(Launch::Recovery, window, cx),
-            move |cx| {
-                let core = cx.global::<Services>().core().clone();
-                let account_id = reload.clone();
-                cx.global::<Services>()
-                    .runtime()
-                    .spawn(async move { account::load_profile(&core, &account_id).await });
-            },
-        );
         page(
             m::settings_signin_desc(),
             vec![
-                recovery,
-                self.offline_kit.clone().into_any_element(),
+                self.recovery.clone().into_any_element(),
                 self.signin.clone().into_any_element(),
                 self.sessions.clone().into_any_element(),
                 self.log.clone().into_any_element(),

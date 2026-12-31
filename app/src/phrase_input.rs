@@ -21,6 +21,7 @@ pub struct PhraseInput {
     settled: Vec<Zeroizing<String>>,
     invalid: bool,
     disabled: bool,
+    lengths: &'static [usize],
     _subscriptions: Vec<Subscription>,
 }
 
@@ -33,38 +34,53 @@ impl PhraseInput {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let words: Vec<Entity<InputState>> = (0..count)
-            .map(|_| cx.new(|cx| InputState::new(window, cx)))
-            .collect();
-        let subscriptions = words
-            .iter()
-            .enumerate()
-            .map(|(index, word)| {
-                cx.subscribe_in(
-                    word,
-                    window,
-                    move |this, state, event: &InputEvent, window, cx| match event {
-                        InputEvent::Change => this.word_changed(index, state, window, cx),
-                        InputEvent::PressEnter { .. } => {
-                            if index + 1 < this.words.len() {
-                                this.focus(index + 1, window, cx);
-                            } else {
-                                cx.emit(PhraseEvent::Submitted);
-                            }
-                        }
-                        _ => {}
-                    },
-                )
-            })
-            .collect();
-        Self {
+        let mut input = Self {
             id,
-            words,
-            settled: vec![Zeroizing::new(String::new()); count],
+            words: Vec::new(),
+            settled: Vec::new(),
             invalid: false,
             disabled: false,
-            _subscriptions: subscriptions,
+            lengths: &[],
+            _subscriptions: Vec::new(),
+        };
+        input.resize(count, window, cx);
+        input
+    }
+
+    pub fn lengths(mut self, lengths: &'static [usize]) -> Self {
+        self.lengths = lengths;
+        self
+    }
+
+    pub fn len(&self) -> usize {
+        self.words.len()
+    }
+
+    pub fn resize(&mut self, count: usize, window: &mut Window, cx: &mut Context<Self>) {
+        self.words.truncate(count);
+        self._subscriptions.truncate(count);
+        self.settled
+            .resize_with(count, || Zeroizing::new(String::new()));
+        for index in self.words.len()..count {
+            let word = cx.new(|cx| InputState::new(window, cx));
+            self._subscriptions.push(cx.subscribe_in(
+                &word,
+                window,
+                move |this, state, event: &InputEvent, window, cx| match event {
+                    InputEvent::Change => this.word_changed(index, state, window, cx),
+                    InputEvent::PressEnter { .. } => {
+                        if index + 1 < this.words.len() {
+                            this.focus(index + 1, window, cx);
+                        } else {
+                            cx.emit(PhraseEvent::Submitted);
+                        }
+                    }
+                    _ => {}
+                },
+            ));
+            self.words.push(word);
         }
+        cx.notify();
     }
 
     pub fn focus(&self, index: usize, window: &mut Window, cx: &mut App) {
@@ -112,9 +128,15 @@ impl PhraseInput {
         cx: &mut Context<Self>,
     ) {
         let raw = Zeroizing::new(state.read(cx).value().to_string());
+        let before = self.settled[index].clone();
+        let pasted = phrase::inserted(&before, &raw);
+        let count = phrase::count(pasted);
+        if count != self.words.len() && self.lengths.contains(&count) {
+            self.resize(count, window, cx);
+        }
+        let index = index.min(self.words.len() - 1);
         let mut words = self.values(cx);
         words[index].clone_from(&self.settled[index]);
-        let pasted = phrase::inserted(&self.settled[index], &raw);
         if let Some(last) = phrase::spread(&mut words, index, pasted) {
             for (input, value) in self.words.iter().zip(words.iter()) {
                 if input.read(cx).value().as_ref() != value.as_str() {

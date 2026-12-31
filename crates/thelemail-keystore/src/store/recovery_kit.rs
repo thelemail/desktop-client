@@ -156,6 +156,7 @@ impl Keystore {
         account_id: &str,
         origin: &str,
         sources: Value,
+        phrase: Option<&Zeroizing<String>>,
     ) -> Result<(Vec<u8>, Zeroizing<String>), RecoveryKitError> {
         self.require_unlocked(account_id)?;
         let request = json!({
@@ -163,6 +164,7 @@ impl Keystore {
             "accountId": account_id,
             "origin": origin,
             "sources": sources,
+            "phrase": phrase.map_or("", |phrase| phrase.as_str()),
         });
         run(move || {
             let mut created: Created = answer(&request)?;

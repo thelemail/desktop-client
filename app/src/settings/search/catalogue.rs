@@ -248,13 +248,6 @@ pub fn settings() -> Vec<Setting> {
         ),
         Setting::new(
             S::Security,
-            "offline-kit-card",
-            IconName::Archive,
-            m::offline_kit_title(),
-            m::settings_words_offline_kit(),
-        ),
-        Setting::new(
-            S::Security,
             "signin-password",
             IconName::Secure,
             m::settings_security_password_title(),

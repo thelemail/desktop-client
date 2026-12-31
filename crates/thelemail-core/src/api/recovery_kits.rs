@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::wire::segment;
-use super::{Api, ApiError, Call};
+use super::{Api, ApiError, Call, ErrorCode};
 
 const BASE: &str = "/v1/me/recovery-kits";
 
@@ -16,7 +16,7 @@ pub struct Package {
     pub checked_at: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Status {
     pub available: bool,
@@ -28,12 +28,15 @@ pub struct Status {
     pub refresh_due: bool,
     #[serde(default)]
     pub replace_due: bool,
+    #[serde(default)]
+    pub online: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Phase {
-    Unavailable,
     None,
+    Phrase,
+    Offline,
     Unchecked,
     Checked,
     Refresh,
@@ -41,16 +44,19 @@ pub enum Phase {
 }
 
 impl Status {
-    pub fn phase(&self) -> Phase {
+    pub fn phase(&self, recovery_enabled: bool) -> Phase {
         let Some(latest) = &self.latest else {
-            return if self.available {
-                Phase::None
+            return if recovery_enabled {
+                Phase::Phrase
             } else {
-                Phase::Unavailable
+                Phase::None
             };
         };
         if self.replace_due {
             return Phase::Replace;
+        }
+        if !self.online {
+            return Phase::Offline;
         }
         if self.checked.as_ref().map(|p| &p.kit_id) != Some(&latest.kit_id) {
             return Phase::Unchecked;
@@ -90,7 +96,10 @@ fn large(api: Api<'_>, path: &str) -> Result<Call, ApiError> {
 }
 
 pub async fn status(api: Api<'_>, account_id: &str) -> Result<Status, ApiError> {
-    api.json(account_id, Call::get(BASE)).await
+    match api.json(account_id, Call::get(BASE)).await {
+        Err(err) if err.code() == Some(&ErrorCode::AuthOriginRequired) => Ok(Status::default()),
+        other => other,
+    }
 }
 
 pub async fn sources(api: Api<'_>, account_id: &str) -> Result<Value, ApiError> {
@@ -179,32 +188,34 @@ mod tests {
             checked,
             refresh_due: false,
             replace_due: false,
+            online: true,
         }
     }
 
     #[test]
     fn a_kit_counts_as_checked_only_for_its_newest_file() {
-        assert_eq!(status(None, None).phase(), Phase::None);
+        assert_eq!(status(None, None).phase(false), Phase::None);
         let fresh = status(Some(package("a", 1, false)), None);
-        assert_eq!(fresh.phase(), Phase::Unchecked);
+        assert_eq!(fresh.phase(false), Phase::Unchecked);
         let first = package("a", 1, true);
         let done = status(Some(first.clone()), Some(first.clone()));
-        assert_eq!(done.phase(), Phase::Checked);
+        assert_eq!(done.phase(false), Phase::Checked);
         let newer = status(Some(package("a", 2, false)), Some(first.clone()));
-        assert_eq!(newer.phase(), Phase::Refresh);
+        assert_eq!(newer.phase(false), Phase::Refresh);
         let replaced = status(Some(package("b", 1, false)), Some(first.clone()));
-        assert_eq!(replaced.phase(), Phase::Unchecked);
+        assert_eq!(replaced.phase(false), Phase::Unchecked);
         let mut stale = done;
         stale.refresh_due = true;
-        assert_eq!(stale.phase(), Phase::Refresh);
+        assert_eq!(stale.phase(false), Phase::Refresh);
+        stale.online = false;
+        assert_eq!(stale.phase(false), Phase::Offline);
         stale.replace_due = true;
-        assert_eq!(stale.phase(), Phase::Replace);
+        assert_eq!(stale.phase(false), Phase::Replace);
     }
 
     #[test]
-    fn an_account_without_a_head_cannot_make_a_kit() {
-        let mut none = status(None, None);
-        none.available = false;
-        assert_eq!(none.phase(), Phase::Unavailable);
+    fn an_account_without_a_head_is_still_offered_a_kit() {
+        assert_eq!(Status::default().phase(true), Phase::Phrase);
+        assert_eq!(Status::default().phase(false), Phase::None);
     }
 }

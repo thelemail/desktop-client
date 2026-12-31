@@ -7,18 +7,16 @@ use std::time::{Duration, Instant};
 
 use thelemail_keystore::{
     OpaqueCompleteRecoveryUnlockArgs, OpaqueFinishAuthArgs, OpaqueFinishAuthResponse,
-    OpaqueFinishCredentialResetArgs, OpaquePrepareCredentialResetArgs,
-    OpaqueRecoverySetupFinishArgs, OpaqueRecoverySetupStartArgs, OpaqueRecoverySetupStartResponse,
-    OpaqueStartAuthArgs, PlainOkResponse, RegistrationRequestResponse, RewrapResponse,
+    OpaqueStartAuthArgs, PlainOkResponse,
 };
 use tokio::sync::watch;
 use zeroize::Zeroizing;
 
 use crate::Core;
-use crate::api::recovery::{self, RecoveryGrant, RecoveryStep, Rewrapped};
+use crate::api::ApiError;
+use crate::api::recovery::{self, RecoveryGrant, RecoveryStep};
 use crate::api::session::{CodeKind, TwoFactorMethod};
-use crate::api::{ApiError, ErrorCode};
-use crate::productkeys::{self, Blocked};
+use crate::credential_migration::{self, ChangeError, Step};
 
 pub const MAX_CODE_FAILURES: u32 = 5;
 
@@ -26,8 +24,6 @@ pub const MAX_CODE_FAILURES: u32 = 5;
 pub enum RecoveryError {
     #[error("phrase not accepted")]
     WrongPhrase,
-    #[error("phrase uses the previous sign-in system")]
-    Legacy,
     #[error("recovery unavailable")]
     Unavailable,
     #[error("code rejected")]
@@ -40,26 +36,10 @@ pub enum RecoveryError {
     ResetExpired,
     #[error("reset failed")]
     ResetFailed,
+    #[error("reset was not confirmed")]
+    ResetUnconfirmed,
     #[error("cancelled")]
     Cancelled,
-}
-
-fn rewrapped(response: RewrapResponse) -> Option<Rewrapped> {
-    match response {
-        RewrapResponse::Ok {
-            opaque_record,
-            wrapped_master_key,
-            master_key_id,
-            opaque_params_version,
-            ..
-        } => Some(Rewrapped {
-            opaque_record,
-            wrapped_master_key,
-            master_key_id,
-            opaque_params_version,
-        }),
-        RewrapResponse::Err { .. } => None,
-    }
 }
 
 struct Held {
@@ -90,6 +70,7 @@ pub enum Outcome {
 
 pub struct Pending {
     held: Held,
+    account_id: String,
     pending_token: Zeroizing<String>,
     methods: Vec<TwoFactorMethod>,
     email: String,
@@ -125,6 +106,7 @@ impl std::fmt::Debug for Pending {
 
 pub struct Ready {
     held: Held,
+    account_id: String,
     email: String,
     reset_token: Zeroizing<String>,
     expires_at: Instant,
@@ -167,7 +149,7 @@ pub async fn verify_phrase(
     phrase: &Zeroizing<String>,
     cancel: watch::Receiver<bool>,
 ) -> Result<Outcome, RecoveryError> {
-    if !phrase::is_valid(phrase, phrase::WORDS) {
+    if !phrase::is_complete(phrase) {
         return Err(RecoveryError::WrongPhrase);
     }
     check(&cancel)?;
@@ -186,19 +168,16 @@ pub async fn verify_phrase(
         live: true,
     };
     check(&cancel)?;
-    let init = recovery::opaque_init(core.api(), email, &start.ke1)
+    let init = recovery::init(core.api(), email, &start.ke1)
         .await
         .map_err(|err| phrase_failure(&err))?;
-    let Some((account_id, ke2)) = init.opaque() else {
-        return Err(RecoveryError::Legacy);
-    };
     check(&cancel)?;
     let finished = core
         .keystore()
         .opaque_finish_auth(OpaqueFinishAuthArgs {
             operation_id: held.operation_id.clone(),
-            account_id: account_id.to_owned(),
-            ke2: ke2.to_owned(),
+            account_id: init.account_id.clone(),
+            ke2: init.ke2,
             recovery: true,
         })
         .await;
@@ -211,7 +190,7 @@ pub async fn verify_phrase(
         OpaqueFinishAuthResponse::Err { .. } => return Err(RecoveryError::Unavailable),
     };
     check(&cancel)?;
-    let step = recovery::opaque_complete(core.api(), &init.challenge_id, &ke3)
+    let step = recovery::complete(core.api(), &init.challenge_id, &ke3)
         .await
         .map_err(|err| phrase_failure(&err))?;
     check(&cancel)?;
@@ -222,13 +201,21 @@ pub async fn verify_phrase(
             email: email.to_owned(),
             expires_at: crate::deadline::after(Duration::from_secs(two_factor.expires_in_seconds)),
             failures: 0,
+            account_id: init.account_id,
             held,
         })),
-        RecoveryStep::Grant(grant) => unlock(held, email, &grant).map(Outcome::Unlocked),
+        RecoveryStep::Grant(grant) => {
+            unlock(held, init.account_id, email, &grant).map(Outcome::Unlocked)
+        }
     }
 }
 
-fn unlock(mut held: Held, email: &str, grant: &RecoveryGrant) -> Result<Ready, RecoveryError> {
+fn unlock(
+    mut held: Held,
+    account_id: String,
+    email: &str,
+    grant: &RecoveryGrant,
+) -> Result<Ready, RecoveryError> {
     if !grant.is_complete() {
         return Err(RecoveryError::WrongPhrase);
     }
@@ -247,6 +234,7 @@ fn unlock(mut held: Held, email: &str, grant: &RecoveryGrant) -> Result<Ready, R
     let lifetime = Duration::from_secs(grant.reset_token_expires_in_seconds.max(1));
     Ok(Ready {
         held,
+        account_id,
         email: email.to_owned(),
         reset_token: Zeroizing::new(grant.reset_token.clone()),
         expires_at: crate::deadline::after(lifetime),
@@ -334,12 +322,13 @@ fn settle(
         core,
         operation_id: pending.held.operation_id.clone(),
     };
-    unlock(held, &pending.email, &grant)
+    unlock(held, pending.account_id.clone(), &pending.email, &grant)
 }
 
-fn reset_failure(err: &ApiError) -> RecoveryError {
+fn reset_failure(err: ChangeError) -> RecoveryError {
     match err {
-        ApiError::Unauthorized(_) => RecoveryError::ResetExpired,
+        ChangeError::Expired | ChangeError::Locked => RecoveryError::ResetExpired,
+        ChangeError::Unconfirmed => RecoveryError::ResetUnconfirmed,
         _ => RecoveryError::ResetFailed,
     }
 }
@@ -347,171 +336,24 @@ fn reset_failure(err: &ApiError) -> RecoveryError {
 pub async fn reset_password(
     mut ready: Ready,
     new_password: &Zeroizing<String>,
+    progress: &(dyn Fn(Step) + Send + Sync),
 ) -> Result<String, RecoveryError> {
-    let core = ready.held.core.clone();
-    let result = reset(&core, &ready, new_password).await;
-    ready.held.release();
-    core.keystore().discard_recovery();
-    result.map(|()| ready.email.clone())
-}
-
-async fn reset(
-    core: &Arc<Core>,
-    ready: &Ready,
-    new_password: &Zeroizing<String>,
-) -> Result<(), RecoveryError> {
     if ready.is_expired() {
         return Err(RecoveryError::ResetExpired);
     }
-    let operation_id = ready.held.operation_id.clone();
-    let prepared = core
-        .keystore()
-        .opaque_prepare_credential_reset(OpaquePrepareCredentialResetArgs {
-            operation_id: operation_id.clone(),
-            new_password: new_password.as_str().to_owned(),
-        })
-        .await;
-    let RegistrationRequestResponse::Ok {
-        registration_request,
-        ..
-    } = prepared
-    else {
-        return Err(RecoveryError::ResetExpired);
-    };
-    let registration_response =
-        recovery::reset_registration_init(core.api(), &ready.reset_token, &registration_request)
-            .await
-            .map_err(|err| reset_failure(&err))?;
-    let finished = core
-        .keystore()
-        .opaque_finish_credential_reset(OpaqueFinishCredentialResetArgs {
-            operation_id,
-            registration_response,
-        })
-        .await;
-    let rewrapped = rewrapped(finished).ok_or(RecoveryError::ResetExpired)?;
-    recovery::reset_opaque(core.api(), &ready.reset_token, &rewrapped)
-        .await
-        .map_err(|err| reset_failure(&err))
+    let result = credential_migration::reset_by_recovery(
+        &ready.held.core,
+        &ready.account_id,
+        &ready.reset_token,
+        new_password,
+        progress,
+    )
+    .await;
+    ready.held.release();
+    result.map(|()| ready.email.clone()).map_err(reset_failure)
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
-pub enum SetupError {
-    #[error(transparent)]
-    Head(#[from] Blocked),
-    #[error("vault locked")]
-    Locked,
-    #[error("confirmation needed")]
-    ConfirmNeeded,
-    #[error("setup failed")]
-    Failed,
-}
-
-impl SetupError {
-    fn from_api(err: &ApiError) -> Self {
-        match err.code() {
-            Some(ErrorCode::ReauthenticationRequired | ErrorCode::StepUpRequired) => {
-                Self::ConfirmNeeded
-            }
-            _ if matches!(err, ApiError::SessionLost) => Self::ConfirmNeeded,
-            _ => Self::Failed,
-        }
-    }
-}
-
-pub struct Setup {
-    account_id: String,
-    words: Vec<Zeroizing<String>>,
-    rewrapped: Rewrapped,
-}
-
-impl Setup {
-    pub fn account_id(&self) -> &str {
-        &self.account_id
-    }
-
-    pub fn words(&self) -> &[Zeroizing<String>] {
-        &self.words
-    }
-
-    pub fn phrase(&self) -> Zeroizing<String> {
-        phrase::join(&self.words)
-    }
-}
-
-impl std::fmt::Debug for Setup {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Setup")
-            .field("account_id", &self.account_id)
-            .finish_non_exhaustive()
-    }
-}
-
-pub async fn setup_start(core: &Arc<Core>, account_id: &str) -> Result<Setup, SetupError> {
-    productkeys::require_confirmed(core, account_id).await?;
-    let started = core
-        .keystore()
-        .opaque_recovery_setup_start(OpaqueRecoverySetupStartArgs {
-            account_id: account_id.to_owned(),
-        })
-        .await;
-    let (operation_id, phrase, registration_request) = match started {
-        OpaqueRecoverySetupStartResponse::Ok {
-            operation_id,
-            phrase,
-            registration_request,
-            ..
-        } => (operation_id, Zeroizing::new(phrase), registration_request),
-        OpaqueRecoverySetupStartResponse::Err { code: "locked", .. } => {
-            return Err(SetupError::Locked);
-        }
-        OpaqueRecoverySetupStartResponse::Err { .. } => return Err(SetupError::Failed),
-    };
-    let mut held = Held {
-        core: core.clone(),
-        operation_id,
-        live: true,
-    };
-    let words: Vec<Zeroizing<String>> = phrase
-        .split(' ')
-        .map(|w| Zeroizing::new(w.to_owned()))
-        .collect();
-    if !phrase::is_valid(&phrase, phrase::WORDS) {
-        return Err(SetupError::Failed);
-    }
-    let registration_response =
-        recovery::setup_registration_init(core.api(), account_id, &registration_request)
-            .await
-            .map_err(|err| SetupError::from_api(&err))?;
-    let finished = core
-        .keystore()
-        .opaque_recovery_setup_finish(OpaqueRecoverySetupFinishArgs {
-            account_id: account_id.to_owned(),
-            operation_id: held.operation_id.clone(),
-            registration_response,
-        })
-        .await;
-    held.live = false;
-    let rewrapped = match finished {
-        RewrapResponse::Err { code: "locked", .. } => return Err(SetupError::Locked),
-        other => rewrapped(other).ok_or(SetupError::Failed)?,
-    };
-    Ok(Setup {
-        account_id: account_id.to_owned(),
-        words,
-        rewrapped,
-    })
-}
-
-pub async fn setup_commit(core: &Arc<Core>, setup: &Setup) -> Result<(), SetupError> {
-    recovery::setup_opaque(core.api(), &setup.account_id, &setup.rewrapped)
-        .await
-        .map_err(|err| SetupError::from_api(&err))?;
-    mark_enabled(core, &setup.account_id);
-    Ok(())
-}
-
-fn mark_enabled(core: &Core, account_id: &str) {
+pub fn mark_enabled(core: &Core, account_id: &str) {
     core.account().mark_recovery_enabled(account_id);
     if let Some(mut verdict) = core
         .accounts()

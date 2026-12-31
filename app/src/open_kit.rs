@@ -5,6 +5,7 @@ use gpui_kit::{
     PathPromptOptions, Render, SharedString, Styled, Subscription, Text, Window, div,
 };
 use thelemail_core::recovery::offline::{self, MIN_PASSPHRASE};
+use thelemail_core::recovery::phrase;
 use thelemail_i18n::dates::{format_clock, format_date_spelled};
 use thelemail_i18n::{DateFormat, DateStyle, TimeFormat, m};
 use thelemail_keystore::{RecoveryKitContents, export_recovery_kit, open_recovery_kit};
@@ -84,7 +85,7 @@ fn captured(iso: &str) -> String {
 
 impl OpenKit {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let words = cx.new(|cx| PhraseInput::new("kit-word", offline::WORDS, window, cx));
+        let words = cx.new(|cx| PhraseInput::new("kit-word", phrase::WORDS, window, cx));
         let passphrase =
             cx.new(|cx| PasswordField::new("kit-passphrase", window, cx).size(FieldSize::Lg));
         let repeat = cx

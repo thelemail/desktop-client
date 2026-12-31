@@ -3,7 +3,7 @@ use std::sync::Arc;
 use thelemail_api::ApiConfig;
 use thelemail_core::Core;
 use thelemail_core::api::recovery_kits::Phase;
-use thelemail_core::recovery::offline;
+use thelemail_core::recovery::{offline, phrase};
 use thelemail_core::signin::{self, Credentials, Outcome};
 use thelemail_keystore::{export_recovery_kit, open_recovery_kit};
 use tokio::sync::watch;
@@ -46,18 +46,26 @@ async fn a_saved_kit_is_checked_and_opens_without_the_server() {
     };
     let account_id = &signed.account_id;
 
+    assert!(
+        offline::ready(&core, account_id)
+            .await
+            .expect("the account head is in place")
+    );
     let kit = offline::prepare(&core, account_id)
         .await
         .expect("a kit is made");
-    assert_eq!(kit.words().len(), offline::WORDS);
+    assert_eq!(kit.words().len(), phrase::WORDS);
     let file = offline::store(&core, &kit)
         .await
         .expect("the kit is stored");
+    offline::enroll(&core, account_id, &file.stored.kit_id, &kit.phrase())
+        .await
+        .expect("the words are enrolled");
     let phase = || async {
         offline::status(&core, account_id)
             .await
             .expect("status")
-            .phase()
+            .phase(true)
     };
     assert_eq!(phase().await, Phase::Unchecked);
 

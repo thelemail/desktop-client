@@ -1,7 +1,7 @@
 use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
-pub const KEY_COUNT: usize = 3232;
+pub const KEY_COUNT: usize = 3199;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -2497,16 +2497,6 @@ pub fn auth_recover_phrase_wrong() -> &'static str {
         Locale::Pt => "Essa frase não abre este arquivo. A ordem e a ortografia são importantes.",
     }
 }
-pub fn auth_recover_remembered() -> Rich {
-    match locale() {
-        Locale::En => Rich::parse("Remembered it after all? <link>Back to sign in</link>"),
-        Locale::De => Rich::parse("Doch wieder eingefallen? <link>Zurück zur Anmeldung</link>"),
-        Locale::Fr => {
-            Rich::parse("Vous vous en souvenez finalement ? <link>Retour à la connexion</link>")
-        }
-        Locale::Pt => Rich::parse("Afinal lembrou-se? <link>Voltar ao início de sessão</link>"),
-    }
-}
 pub fn auth_recover_reset_expired() -> &'static str {
     match locale() {
         Locale::En => "This recovery session expired. Start over and enter your phrase again.",
@@ -2537,6 +2527,22 @@ pub fn auth_recover_reset_password() -> &'static str {
         Locale::Pt => "Repor palavra-passe",
     }
 }
+pub fn auth_recover_reset_unknown() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "We couldn’t confirm the change. Try signing in with your new password first. If that doesn’t work, start over."
+        }
+        Locale::De => {
+            "Wir konnten die Änderung nicht bestätigen. Melden Sie sich zuerst mit Ihrem neuen Passwort an. Wenn das nicht funktioniert, beginnen Sie von vorn."
+        }
+        Locale::Fr => {
+            "Impossible de confirmer le changement. Essayez d’abord de vous connecter avec votre nouveau mot de passe. Si cela ne fonctionne pas, recommencez."
+        }
+        Locale::Pt => {
+            "Não foi possível confirmar a alteração. Tente primeiro iniciar sessão com a nova palavra-passe. Se não funcionar, comece de novo."
+        }
+    }
+}
 pub fn auth_recover_start_over() -> &'static str {
     match locale() {
         Locale::En => "Start over",
@@ -2547,13 +2553,15 @@ pub fn auth_recover_start_over() -> &'static str {
 }
 pub fn auth_recover_sub() -> &'static str {
     match locale() {
-        Locale::En => "Enter your email address and the twelve words you saved, in order.",
+        Locale::En => "Enter your email address and the 12 or 24 words you saved, in order.",
         Locale::De => {
-            "Geben Sie Ihre E-Mail-Adresse und die zwölf gespeicherten Wörter in der richtigen Reihenfolge ein."
+            "Geben Sie Ihre E-Mail-Adresse und die 12 oder 24 gespeicherten Wörter in der richtigen Reihenfolge ein."
         }
-        Locale::Fr => "Saisissez votre adresse e-mail et les douze mots enregistrés, dans l’ordre.",
+        Locale::Fr => {
+            "Saisissez votre adresse e-mail et les 12 ou 24 mots enregistrés, dans l’ordre."
+        }
         Locale::Pt => {
-            "Introduza o seu endereço de e-mail e as doze palavras que guardou, por ordem."
+            "Introduza o seu endereço de e-mail e as 12 ou 24 palavras que guardou, por ordem."
         }
     }
 }
@@ -2568,16 +2576,16 @@ pub fn auth_recover_title() -> &'static str {
 pub fn auth_recover_way_device_body() -> &'static str {
     match locale() {
         Locale::En => {
-            "A signed-in device holds your unlocked key. Open Settings → Security there and set up a fresh recovery phrase. No password needed."
+            "A signed-in device can still read your mail. Export your messages there first, so you keep a copy whatever happens."
         }
         Locale::De => {
-            "Ein angemeldetes Gerät hält Ihren entsperrten Schlüssel. Öffnen Sie dort Einstellungen → Sicherheit und richten Sie eine neue Wiederherstellungsphrase ein. Dafür ist kein Passwort nötig."
+            "Ein angemeldetes Gerät kann Ihre E-Mails noch lesen. Exportieren Sie dort zuerst Ihre Nachrichten, damit Sie auf jeden Fall eine Kopie behalten."
         }
         Locale::Fr => {
-            "Un appareil connecté détient votre clé déverrouillée. Ouvrez Paramètres → Sécurité sur cet appareil et configurez une nouvelle phrase de récupération, sans mot de passe requis."
+            "Un appareil connecté peut encore lire vos e-mails. Exportez-y d’abord vos messages pour en garder une copie quoi qu’il arrive."
         }
         Locale::Pt => {
-            "Um dispositivo com sessão iniciada tem a sua chave desbloqueada. Abra Definições → Segurança nesse dispositivo e configure uma nova frase de recuperação, sem precisar da palavra-passe."
+            "Um dispositivo com sessão iniciada ainda consegue ler o seu correio. Exporte primeiro as mensagens nesse dispositivo, para ficar com uma cópia aconteça o que acontecer."
         }
     }
 }
@@ -2635,6 +2643,23 @@ pub fn auth_recover_way_retry_title() -> &'static str {
         Locale::De => "Versuchen Sie erneut, sich an das Passwort zu erinnern.",
         Locale::Fr => "Essayez à nouveau de retrouver le mot de passe.",
         Locale::Pt => "Tente lembrar-se novamente da palavra-passe.",
+    }
+}
+pub fn auth_recover_word_count(count: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
+    match locale() {
+        Locale::En => fill("{count} words", args),
+        Locale::De => fill("{count} Wörter", args),
+        Locale::Fr => fill("{count} mots", args),
+        Locale::Pt => fill("{count} palavras", args),
+    }
+}
+pub fn auth_recover_word_count_label() -> &'static str {
+    match locale() {
+        Locale::En => "Length of your phrase",
+        Locale::De => "Länge Ihrer Phrase",
+        Locale::Fr => "Longueur de votre phrase",
+        Locale::Pt => "Comprimento da sua frase",
     }
 }
 pub fn auth_recover_work_derive() -> &'static str {
@@ -3247,27 +3272,19 @@ pub fn auth_s_recover_working_note() -> &'static str {
         }
     }
 }
-pub fn auth_s_recovery_keep() -> &'static str {
-    match locale() {
-        Locale::En => "Keep a copy somewhere outside this account",
-        Locale::De => "Bewahren Sie eine Kopie außerhalb dieses Kontos auf",
-        Locale::Fr => "Gardez une copie en dehors de ce compte",
-        Locale::Pt => "Guarde uma cópia fora desta conta",
-    }
-}
 pub fn auth_s_recovery_sentence() -> &'static str {
     match locale() {
         Locale::En => {
-            "If you ever forget your password, these twelve words are the only other way into your mail."
+            "If you ever forget your password, these 24 words are the only other way into your mail."
         }
         Locale::De => {
-            "Wenn Sie Ihr Passwort einmal vergessen, sind diese zwölf Wörter der einzige andere Weg zu Ihren E-Mails."
+            "Wenn Sie Ihr Passwort einmal vergessen, sind diese 24 Wörter der einzige andere Weg zu Ihren E-Mails."
         }
         Locale::Fr => {
-            "Si vous oubliez un jour votre mot de passe, ces douze mots sont le seul autre moyen d’accéder à vos e-mails."
+            "Si vous oubliez un jour votre mot de passe, ces 24 mots sont le seul autre moyen d’accéder à vos e-mails."
         }
         Locale::Pt => {
-            "Se algum dia se esquecer da palavra-passe, estas doze palavras são a única outra forma de aceder ao seu correio."
+            "Se algum dia se esquecer da palavra-passe, estas 24 palavras são a única outra forma de aceder ao seu correio."
         }
     }
 }
@@ -5221,6 +5238,44 @@ pub fn desktop_reauth_no_method() -> &'static str {
         Locale::Pt => {
             "As chaves de segurança ainda não funcionam aqui. Adicione uma aplicação de autenticação ou códigos de recuperação na web."
         }
+    }
+}
+pub fn desktop_recovery_blocked_kit() -> &'static str {
+    match locale() {
+        Locale::En => "A recovery kit can’t be made for this account right now. Try again later.",
+        Locale::De => {
+            "Für dieses Konto kann gerade kein Wiederherstellungskit erstellt werden. Versuchen Sie es später erneut."
+        }
+        Locale::Fr => {
+            "Impossible de créer un kit de récupération pour ce compte pour le moment. Réessayez plus tard."
+        }
+        Locale::Pt => {
+            "De momento, não é possível criar um kit de recuperação para esta conta. Tente novamente mais tarde."
+        }
+    }
+}
+pub fn desktop_recovery_blocked_lede() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "A recovery kit can’t be made for this account right now. You can use your mailbox as usual. We’ll ask again next time you sign in."
+        }
+        Locale::De => {
+            "Für dieses Konto kann gerade kein Wiederherstellungskit erstellt werden. Sie können Ihr Postfach wie gewohnt nutzen. Bei der nächsten Anmeldung fragen wir erneut."
+        }
+        Locale::Fr => {
+            "Impossible de créer un kit de récupération pour ce compte pour le moment. Vous pouvez utiliser votre boîte mail normalement. Nous vous le redemanderons à la prochaine connexion."
+        }
+        Locale::Pt => {
+            "De momento, não é possível criar um kit de recuperação para esta conta. Pode usar a caixa de correio normalmente. Voltaremos a perguntar da próxima vez que iniciar sessão."
+        }
+    }
+}
+pub fn desktop_recovery_blocked_title() -> &'static str {
+    match locale() {
+        Locale::En => "Recovery can’t be set up right now",
+        Locale::De => "Wiederherstellung gerade nicht möglich",
+        Locale::Fr => "La récupération n’est pas disponible pour le moment",
+        Locale::Pt => "Não é possível configurar a recuperação agora",
     }
 }
 pub fn desktop_report_headers_detail() -> &'static str {
@@ -15855,36 +15910,52 @@ pub fn offline_kit_desc_checked(date: impl std::fmt::Display) -> String {
     let args: &[(&str, &dyn std::fmt::Display)] = &[("date", &date)];
     match locale() {
         Locale::En => fill(
-            "Your file was checked on {date}. Keep the words and the file in different places.",
+            "Your 24 words can reset your password, and your file was checked on {date}. Keep them in different places.",
             args,
         ),
         Locale::De => fill(
-            "Ihre Datei wurde am {date} geprüft. Bewahren Sie Wörter und Datei an verschiedenen Orten auf.",
+            "Mit Ihren 24 Wörtern können Sie Ihr Passwort zurücksetzen. Ihre Datei wurde am {date} geprüft. Bewahren Sie beides an verschiedenen Orten auf.",
             args,
         ),
         Locale::Fr => fill(
-            "Votre fichier a été vérifié le {date}. Gardez les mots et le fichier à des endroits différents.",
+            "Vos 24 mots permettent de réinitialiser votre mot de passe et votre fichier a été vérifié le {date}. Gardez-les à des endroits différents.",
             args,
         ),
         Locale::Pt => fill(
-            "O ficheiro foi verificado em {date}. Guarde as palavras e o ficheiro em locais diferentes.",
+            "As suas 24 palavras podem repor a palavra-passe e o ficheiro foi verificado em {date}. Guarde-os em locais diferentes.",
             args,
         ),
     }
 }
-pub fn offline_kit_desc_none() -> &'static str {
+pub fn offline_kit_desc_offline() -> &'static str {
     match locale() {
         Locale::En => {
-            "24 words and an encrypted file that open your mail keys even if Thelemail is gone. The kit holds keys, not messages."
+            "These 24 words open your saved file, but they can’t reset your password. Make a new kit that does both."
         }
         Locale::De => {
-            "24 Wörter und eine verschlüsselte Datei, die Ihre E-Mail-Schlüssel auch ohne Thelemail öffnen. Das Kit enthält Schlüssel, keine Nachrichten."
+            "Diese 24 Wörter öffnen Ihre gespeicherte Datei, können aber Ihr Passwort nicht zurücksetzen. Erstellen Sie ein neues Kit, das beides kann."
         }
         Locale::Fr => {
-            "24 mots et un fichier chiffré qui ouvrent vos clés de messagerie même si Thelemail n’existe plus. Le kit contient des clés, pas vos messages."
+            "Ces 24 mots ouvrent votre fichier enregistré, mais ne peuvent pas réinitialiser votre mot de passe. Créez un nouveau kit qui fait les deux."
         }
         Locale::Pt => {
-            "24 palavras e um ficheiro encriptado que abrem as chaves do seu correio mesmo sem a Thelemail. O kit guarda chaves, não mensagens."
+            "Estas 24 palavras abrem o ficheiro que guardou, mas não podem repor a sua palavra-passe. Crie um novo kit que faça as duas coisas."
+        }
+    }
+}
+pub fn offline_kit_desc_phrase() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Your 12-word recovery phrase works. A recovery kit replaces it with 24 words that also open your keys without Thelemail."
+        }
+        Locale::De => {
+            "Ihre Wiederherstellungsphrase mit 12 Wörtern funktioniert. Ein Wiederherstellungskit ersetzt sie durch 24 Wörter, die Ihre Schlüssel auch ohne Thelemail öffnen."
+        }
+        Locale::Fr => {
+            "Votre phrase de récupération de 12 mots fonctionne. Un kit de récupération la remplace par 24 mots qui ouvrent aussi vos clés sans Thelemail."
+        }
+        Locale::Pt => {
+            "A sua frase de recuperação de 12 palavras funciona. Um kit de recuperação substitui-a por 24 palavras que também abrem as suas chaves sem a Thelemail."
         }
     }
 }
@@ -15920,35 +15991,19 @@ pub fn offline_kit_desc_replace() -> &'static str {
         }
     }
 }
-pub fn offline_kit_desc_unavailable() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Your account keys need an update first. Sign in on the web once, then come back."
-        }
-        Locale::De => {
-            "Ihre Kontoschlüssel müssen zuerst aktualisiert werden. Melden Sie sich einmal im Web an und kommen Sie dann zurück."
-        }
-        Locale::Fr => {
-            "Les clés de votre compte doivent d’abord être mises à jour. Connectez-vous une fois sur le web, puis revenez."
-        }
-        Locale::Pt => {
-            "As chaves da sua conta precisam primeiro de uma atualização. Inicie sessão uma vez na web e volte aqui."
-        }
-    }
-}
 pub fn offline_kit_desc_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
-            "Your saved file hasn’t been checked yet. Check it now, so you know it opens when you need it."
+            "Your 24 words can reset your password. Your saved file hasn’t been checked yet, so make sure it opens before you need it."
         }
         Locale::De => {
-            "Ihre gespeicherte Datei wurde noch nicht geprüft. Prüfen Sie sie jetzt, damit sie sich im Ernstfall öffnen lässt."
+            "Mit Ihren 24 Wörtern können Sie Ihr Passwort zurücksetzen. Ihre gespeicherte Datei wurde noch nicht geprüft. Stellen Sie sicher, dass sie sich öffnen lässt, bevor Sie sie brauchen."
         }
         Locale::Fr => {
-            "Votre fichier enregistré n’a pas encore été vérifié. Vérifiez-le maintenant pour être sûr qu’il s’ouvrira en cas de besoin."
+            "Vos 24 mots permettent de réinitialiser votre mot de passe. Votre fichier n’a pas encore été vérifié : assurez-vous qu’il s’ouvre avant d’en avoir besoin."
         }
         Locale::Pt => {
-            "O ficheiro que guardou ainda não foi verificado. Verifique-o agora, para ter a certeza de que abre quando precisar."
+            "As suas 24 palavras podem repor a palavra-passe. O ficheiro que guardou ainda não foi verificado. Confirme que abre antes de precisar dele."
         }
     }
 }
@@ -15991,16 +16046,16 @@ pub fn offline_kit_err_check() -> &'static str {
 pub fn offline_kit_err_damaged() -> &'static str {
     match locale() {
         Locale::En => {
-            "This file is incomplete or isn’t an offline kit. Save it again and choose that copy."
+            "This file is incomplete or isn’t a recovery kit. Save it again and choose that copy."
         }
         Locale::De => {
-            "Diese Datei ist unvollständig oder kein Offline-Kit. Speichern Sie sie erneut und wählen Sie diese Kopie aus."
+            "Diese Datei ist unvollständig oder kein Wiederherstellungskit. Speichern Sie sie erneut und wählen Sie diese Kopie aus."
         }
         Locale::Fr => {
-            "Ce fichier est incomplet ou n’est pas un kit hors ligne. Enregistrez-le à nouveau et choisissez cette copie."
+            "Ce fichier est incomplet ou n’est pas un kit de récupération. Enregistrez-le à nouveau et choisissez cette copie."
         }
         Locale::Pt => {
-            "Este ficheiro está incompleto ou não é um kit offline. Guarde-o de novo e escolha essa cópia."
+            "Este ficheiro está incompleto ou não é um kit de recuperação. Guarde-o de novo e escolha essa cópia."
         }
     }
 }
@@ -16110,10 +16165,10 @@ pub fn offline_kit_export_mismatch() -> &'static str {
 }
 pub fn offline_kit_export_saved() -> &'static str {
     match locale() {
-        Locale::En => "Key file saved.",
-        Locale::De => "Schlüsseldatei gespeichert.",
-        Locale::Fr => "Fichier de clés enregistré.",
-        Locale::Pt => "Ficheiro de chaves guardado.",
+        Locale::En => "Key file sent to your downloads.",
+        Locale::De => "Schlüsseldatei an Ihre Downloads übergeben.",
+        Locale::Fr => "Fichier de clés envoyé vers vos téléchargements.",
+        Locale::Pt => "Ficheiro de chaves enviado para as transferências.",
     }
 }
 pub fn offline_kit_export_submit() -> &'static str {
@@ -16161,16 +16216,16 @@ pub fn offline_kit_file_hint() -> &'static str {
 pub fn offline_kit_file_instruct() -> &'static str {
     match locale() {
         Locale::En => {
-            "Save the file somewhere other than your words. We read the saved copy back to check that it’s complete. If you already saved this file, choose it instead."
+            "Save the file somewhere other than your words. Then choose the saved copy, so we can check that it’s complete."
         }
         Locale::De => {
-            "Speichern Sie die Datei an einem anderen Ort als Ihre Wörter. Wir lesen die gespeicherte Kopie zurück und prüfen, ob sie vollständig ist. Wenn Sie diese Datei schon gespeichert haben, wählen Sie sie stattdessen aus."
+            "Speichern Sie die Datei an einem anderen Ort als Ihre Wörter. Wählen Sie dann die gespeicherte Kopie aus, damit wir prüfen können, ob sie vollständig ist."
         }
         Locale::Fr => {
-            "Enregistrez le fichier ailleurs que vos mots. Nous relisons la copie enregistrée pour vérifier qu’elle est complète. Si vous avez déjà enregistré ce fichier, choisissez-le plutôt."
+            "Enregistrez le fichier ailleurs que vos mots. Choisissez ensuite la copie enregistrée pour vérifier qu’elle est complète."
         }
         Locale::Pt => {
-            "Guarde o ficheiro num local diferente das palavras. Lemos a cópia guardada para verificar se está completa. Se já guardou este ficheiro, escolha-o."
+            "Guarde o ficheiro num local diferente das palavras. Depois escolha a cópia guardada, para verificarmos se está completa."
         }
     }
 }
@@ -16200,32 +16255,18 @@ pub fn offline_kit_file_save() -> &'static str {
 }
 pub fn offline_kit_leave() -> &'static str {
     match locale() {
-        Locale::En => "These words won’t be shown again. If you close now, no kit is made.",
+        Locale::En => {
+            "These words won’t be shown again. If you close now, they can’t reset your password."
+        }
         Locale::De => {
-            "Diese Wörter werden nicht noch einmal angezeigt. Wenn Sie jetzt schließen, wird kein Kit erstellt."
+            "Diese Wörter werden nicht noch einmal angezeigt. Wenn Sie jetzt schließen, können Sie damit Ihr Passwort nicht zurücksetzen."
         }
         Locale::Fr => {
-            "Ces mots ne seront plus affichés. Si vous fermez maintenant, aucun kit ne sera créé."
+            "Ces mots ne seront plus affichés. Si vous fermez maintenant, ils ne pourront pas réinitialiser votre mot de passe."
         }
         Locale::Pt => {
-            "Estas palavras não voltarão a ser mostradas. Se fechar agora, não é criado nenhum kit."
+            "Estas palavras não voltarão a ser mostradas. Se fechar agora, não poderão repor a sua palavra-passe."
         }
-    }
-}
-pub fn offline_kit_load_failed() -> &'static str {
-    match locale() {
-        Locale::En => "Couldn’t load your offline key backup.",
-        Locale::De => "Ihre Offline-Schlüsselsicherung konnte nicht geladen werden.",
-        Locale::Fr => "Impossible de charger votre sauvegarde hors ligne.",
-        Locale::Pt => "Não foi possível carregar a cópia offline.",
-    }
-}
-pub fn offline_kit_loading() -> &'static str {
-    match locale() {
-        Locale::En => "Loading offline key backup",
-        Locale::De => "Offline-Schlüsselsicherung wird geladen",
-        Locale::Fr => "Chargement de la sauvegarde hors ligne",
-        Locale::Pt => "A carregar a cópia offline",
     }
 }
 pub fn offline_kit_manage() -> &'static str {
@@ -16278,10 +16319,14 @@ pub fn offline_kit_open_choose() -> &'static str {
 }
 pub fn offline_kit_open_err_damaged() -> &'static str {
     match locale() {
-        Locale::En => "This file is incomplete, was changed, or isn’t an offline kit.",
-        Locale::De => "Diese Datei ist unvollständig, wurde verändert oder ist kein Offline-Kit.",
-        Locale::Fr => "Ce fichier est incomplet, a été modifié ou n’est pas un kit hors ligne.",
-        Locale::Pt => "Este ficheiro está incompleto, foi alterado ou não é um kit offline.",
+        Locale::En => "This file is incomplete, was changed, or isn’t a recovery kit.",
+        Locale::De => {
+            "Diese Datei ist unvollständig, wurde verändert oder ist kein Wiederherstellungskit."
+        }
+        Locale::Fr => {
+            "Ce fichier est incomplet, a été modifié ou n’est pas un kit de récupération."
+        }
+        Locale::Pt => "Este ficheiro está incompleto, foi alterado ou não é um kit de recuperação.",
     }
 }
 pub fn offline_kit_open_err_match() -> &'static str {
@@ -16296,10 +16341,14 @@ pub fn offline_kit_open_err_match() -> &'static str {
 }
 pub fn offline_kit_open_err_other() -> &'static str {
     match locale() {
-        Locale::En => "Something went wrong while opening the kit. Try again.",
-        Locale::De => "Beim Öffnen des Kits ist ein Fehler aufgetreten. Versuchen Sie es erneut.",
-        Locale::Fr => "Un problème est survenu à l’ouverture du kit. Réessayez.",
-        Locale::Pt => "Ocorreu um erro ao abrir o kit. Tente novamente.",
+        Locale::En => "Something went wrong while opening the kit. Reload the page and try again.",
+        Locale::De => {
+            "Beim Öffnen des Kits ist ein Fehler aufgetreten. Laden Sie die Seite neu und versuchen Sie es erneut."
+        }
+        Locale::Fr => {
+            "Un problème est survenu à l’ouverture du kit. Rechargez la page et réessayez."
+        }
+        Locale::Pt => "Ocorreu um erro ao abrir o kit. Recarregue a página e tente novamente.",
     }
 }
 pub fn offline_kit_open_err_words() -> &'static str {
@@ -16313,16 +16362,16 @@ pub fn offline_kit_open_err_words() -> &'static str {
 pub fn offline_kit_open_lede() -> &'static str {
     match locale() {
         Locale::En => {
-            "Choose your key file and enter its 24 words. Everything happens on this device, and nothing is sent to Thelemail."
+            "Choose your key file and enter its 24 words. Everything happens in this browser, and nothing is sent to Thelemail."
         }
         Locale::De => {
-            "Wählen Sie Ihre Schlüsseldatei aus und geben Sie die 24 Wörter ein. Alles geschieht auf diesem Gerät, nichts wird an Thelemail gesendet."
+            "Wählen Sie Ihre Schlüsseldatei aus und geben Sie die 24 Wörter ein. Alles geschieht in diesem Browser, nichts wird an Thelemail gesendet."
         }
         Locale::Fr => {
-            "Choisissez votre fichier de clés et saisissez ses 24 mots. Tout se passe sur cet appareil, rien n’est envoyé à Thelemail."
+            "Choisissez votre fichier de clés et saisissez ses 24 mots. Tout se passe dans ce navigateur, rien n’est envoyé à Thelemail."
         }
         Locale::Pt => {
-            "Escolha o ficheiro de chaves e introduza as 24 palavras. Tudo acontece neste dispositivo e nada é enviado para a Thelemail."
+            "Escolha o ficheiro de chaves e introduza as 24 palavras. Tudo acontece neste browser e nada é enviado para a Thelemail."
         }
     }
 }
@@ -16336,10 +16385,10 @@ pub fn offline_kit_open_submit() -> &'static str {
 }
 pub fn offline_kit_open_title() -> &'static str {
     match locale() {
-        Locale::En => "Open an offline kit",
-        Locale::De => "Offline-Kit öffnen",
-        Locale::Fr => "Ouvrir un kit hors ligne",
-        Locale::Pt => "Abrir um kit offline",
+        Locale::En => "Open a recovery kit",
+        Locale::De => "Wiederherstellungskit öffnen",
+        Locale::Fr => "Ouvrir un kit de récupération",
+        Locale::Pt => "Abrir um kit de recuperação",
     }
 }
 pub fn offline_kit_open_words() -> &'static str {
@@ -16422,16 +16471,16 @@ pub fn offline_kit_opened_title() -> &'static str {
 pub fn offline_kit_point_apart() -> &'static str {
     match locale() {
         Locale::En => {
-            "Anyone with both parts has your keys. Keep the words and the file in different places."
+            "Anyone with the words can get into your mail. Keep the words and the file in different places."
         }
         Locale::De => {
-            "Wer beide Teile hat, hat Ihre Schlüssel. Bewahren Sie Wörter und Datei an verschiedenen Orten auf."
+            "Wer die Wörter hat, kommt an Ihre E-Mails. Bewahren Sie Wörter und Datei an verschiedenen Orten auf."
         }
         Locale::Fr => {
-            "Quiconque a les deux parties a vos clés. Gardez les mots et le fichier à des endroits différents."
+            "Quiconque a les mots peut accéder à vos e-mails. Gardez les mots et le fichier à des endroits différents."
         }
         Locale::Pt => {
-            "Quem tiver as duas partes tem as suas chaves. Guarde as palavras e o ficheiro em locais diferentes."
+            "Quem tiver as palavras consegue aceder ao seu correio. Guarde as palavras e o ficheiro em locais diferentes."
         }
     }
 }
@@ -16454,32 +16503,32 @@ pub fn offline_kit_point_keys() -> &'static str {
 pub fn offline_kit_point_phrase() -> &'static str {
     match locale() {
         Locale::En => {
-            "Your 12-word recovery phrase stays as it is. You still need it if you forget your password."
+            "If you lose both your password and these words, nobody can open your mail again, not even Thelemail."
         }
         Locale::De => {
-            "Ihre Wiederherstellungsphrase mit 12 Wörtern bleibt unverändert. Sie brauchen sie weiterhin, wenn Sie Ihr Passwort vergessen."
+            "Wenn Sie Ihr Passwort und diese Wörter verlieren, kann niemand Ihre E-Mails wieder öffnen, auch Thelemail nicht."
         }
         Locale::Fr => {
-            "Votre phrase de récupération de 12 mots ne change pas. Elle reste nécessaire si vous oubliez votre mot de passe."
+            "Si vous perdez à la fois votre mot de passe et ces mots, personne ne pourra rouvrir vos e-mails, pas même Thelemail."
         }
         Locale::Pt => {
-            "A sua frase de recuperação de 12 palavras não muda. Continua a precisar dela se se esquecer da palavra-passe."
+            "Se perder a palavra-passe e estas palavras, ninguém poderá voltar a abrir o seu correio, nem mesmo a Thelemail."
         }
     }
 }
 pub fn offline_kit_remove_body() -> &'static str {
     match locale() {
         Locale::En => {
-            "Thelemail deletes its copies of the key file. A file you saved yourself still opens with your 24 words, so destroy it too if you no longer want it."
+            "These words will no longer reset your password, and Thelemail deletes its copies of the key file. Until you make a new kit, forgetting your password means losing your mail. A file you saved yourself still opens with its words."
         }
         Locale::De => {
-            "Thelemail löscht seine Kopien der Schlüsseldatei. Eine selbst gespeicherte Datei lässt sich weiterhin mit Ihren 24 Wörtern öffnen. Vernichten Sie auch diese, wenn Sie sie nicht mehr behalten möchten."
+            "Mit diesen Wörtern lässt sich Ihr Passwort dann nicht mehr zurücksetzen, und Thelemail löscht seine Kopien der Schlüsseldatei. Bis Sie ein neues Kit erstellen, verlieren Sie mit dem Passwort auch Ihre E-Mails. Eine selbst gespeicherte Datei lässt sich weiterhin mit ihren Wörtern öffnen."
         }
         Locale::Fr => {
-            "Thelemail supprime ses copies du fichier de clés. Un fichier que vous avez enregistré s’ouvre toujours avec vos 24 mots : détruisez-le aussi si vous n’en voulez plus."
+            "Ces mots ne réinitialiseront plus votre mot de passe, et Thelemail supprime ses copies du fichier de clés. Tant que vous n’avez pas créé de nouveau kit, oublier votre mot de passe revient à perdre vos e-mails. Un fichier que vous avez enregistré s’ouvre toujours avec ses mots."
         }
         Locale::Pt => {
-            "A Thelemail apaga as suas cópias do ficheiro de chaves. Um ficheiro guardado por si continua a abrir com as 24 palavras, por isso destrua-o também se já não o quiser."
+            "Estas palavras deixam de repor a sua palavra-passe e a Thelemail apaga as suas cópias do ficheiro de chaves. Até criar um novo kit, esquecer a palavra-passe significa perder o correio. Um ficheiro que tenha guardado continua a abrir com as respetivas palavras."
         }
     }
 }
@@ -16493,10 +16542,10 @@ pub fn offline_kit_remove_failed() -> &'static str {
 }
 pub fn offline_kit_remove_title() -> &'static str {
     match locale() {
-        Locale::En => "Remove the offline kit?",
-        Locale::De => "Offline-Kit entfernen?",
-        Locale::Fr => "Supprimer le kit hors ligne ?",
-        Locale::Pt => "Remover o kit offline?",
+        Locale::En => "Remove the recovery kit?",
+        Locale::De => "Wiederherstellungskit entfernen?",
+        Locale::Fr => "Supprimer le kit de récupération ?",
+        Locale::Pt => "Remover o kit de recuperação?",
     }
 }
 pub fn offline_kit_save_failed() -> &'static str {
@@ -16527,6 +16576,14 @@ pub fn offline_kit_status_checked() -> &'static str {
         Locale::De => "Geprüft",
         Locale::Fr => "Vérifié",
         Locale::Pt => "Verificado",
+    }
+}
+pub fn offline_kit_status_offline() -> &'static str {
+    match locale() {
+        Locale::En => "Works offline only",
+        Locale::De => "Nur offline nutzbar",
+        Locale::Fr => "Hors ligne uniquement",
+        Locale::Pt => "Só funciona offline",
     }
 }
 pub fn offline_kit_status_refresh() -> &'static str {
@@ -16587,51 +16644,57 @@ pub fn offline_kit_step_words() -> &'static str {
 }
 pub fn offline_kit_store_failed() -> &'static str {
     match locale() {
-        Locale::En => "Couldn’t store the kit. Check your connection and try again.",
-        Locale::De => {
-            "Das Kit konnte nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+        Locale::En => {
+            "We couldn’t confirm that the new words are active. Check your connection and try again."
         }
-        Locale::Fr => "Impossible d’enregistrer le kit. Vérifiez votre connexion et réessayez.",
-        Locale::Pt => "Não foi possível guardar o kit. Verifique a ligação e tente novamente.",
+        Locale::De => {
+            "Wir konnten nicht bestätigen, dass die neuen Wörter aktiv sind. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+        }
+        Locale::Fr => {
+            "Impossible de confirmer que les nouveaux mots sont actifs. Vérifiez votre connexion et réessayez."
+        }
+        Locale::Pt => {
+            "Não foi possível confirmar que as novas palavras estão ativas. Verifique a ligação e tente novamente."
+        }
     }
 }
 pub fn offline_kit_title() -> &'static str {
     match locale() {
-        Locale::En => "Offline key backup",
-        Locale::De => "Offline-Schlüsselsicherung",
-        Locale::Fr => "Sauvegarde hors ligne des clés",
-        Locale::Pt => "Cópia offline das chaves",
+        Locale::En => "Recovery kit",
+        Locale::De => "Wiederherstellungskit",
+        Locale::Fr => "Kit de récupération",
+        Locale::Pt => "Kit de recuperação",
     }
 }
 pub fn offline_kit_why_lede() -> Rich {
     match locale() {
         Locale::En => Rich::parse(
-            "The kit has two parts: <b>24 words</b> and an <b>encrypted key file</b>. Together they open your keys on any computer, without a Thelemail server.",
+            "The kit has two parts: <b>24 words</b> and an <b>encrypted key file</b>. The words reset your password if you forget it. Together with the file, they open your keys without a Thelemail server.",
         ),
         Locale::De => Rich::parse(
-            "Das Kit besteht aus zwei Teilen: <b>24 Wörtern</b> und einer <b>verschlüsselten Schlüsseldatei</b>. Zusammen öffnen sie Ihre Schlüssel auf jedem Computer, ganz ohne Thelemail-Server.",
+            "Das Kit besteht aus zwei Teilen: <b>24 Wörtern</b> und einer <b>verschlüsselten Schlüsseldatei</b>. Mit den Wörtern setzen Sie ein vergessenes Passwort zurück. Zusammen mit der Datei öffnen sie Ihre Schlüssel auch ohne Thelemail-Server.",
         ),
         Locale::Fr => Rich::parse(
-            "Le kit a deux parties : <b>24 mots</b> et un <b>fichier de clés chiffré</b>. Ensemble, ils ouvrent vos clés sur n’importe quel ordinateur, sans serveur Thelemail.",
+            "Le kit a deux parties : <b>24 mots</b> et un <b>fichier de clés chiffré</b>. Les mots réinitialisent votre mot de passe si vous l’oubliez. Avec le fichier, ils ouvrent vos clés sans serveur Thelemail.",
         ),
         Locale::Pt => Rich::parse(
-            "O kit tem duas partes: <b>24 palavras</b> e um <b>ficheiro de chaves encriptado</b>. Juntas, abrem as suas chaves em qualquer computador, sem um servidor da Thelemail.",
+            "O kit tem duas partes: <b>24 palavras</b> e um <b>ficheiro de chaves encriptado</b>. As palavras repõem a palavra-passe se a esquecer. Com o ficheiro, abrem as suas chaves sem um servidor da Thelemail.",
         ),
     }
 }
 pub fn offline_kit_why_replace() -> &'static str {
     match locale() {
         Locale::En => {
-            "The new kit replaces your current one here. Files you saved earlier still open with their old words."
+            "Your new words replace the current ones once you confirm them. Files you saved earlier still open with their old words."
         }
         Locale::De => {
-            "Das neue Kit ersetzt hier Ihr bisheriges. Früher gespeicherte Dateien lassen sich weiterhin mit ihren alten Wörtern öffnen."
+            "Ihre neuen Wörter ersetzen die bisherigen, sobald Sie sie bestätigen. Früher gespeicherte Dateien lassen sich weiterhin mit den alten Wörtern öffnen."
         }
         Locale::Fr => {
-            "Le nouveau kit remplace ici l’actuel. Les fichiers déjà enregistrés s’ouvrent toujours avec leurs anciens mots."
+            "Vos nouveaux mots remplacent les actuels dès que vous les confirmez. Les fichiers enregistrés auparavant s’ouvrent toujours avec leurs anciens mots."
         }
         Locale::Pt => {
-            "O novo kit substitui aqui o atual. Os ficheiros que já guardou continuam a abrir com as palavras antigas."
+            "As novas palavras substituem as atuais assim que as confirmar. Os ficheiros que guardou antes continuam a abrir com as palavras antigas."
         }
     }
 }
@@ -16756,16 +16819,16 @@ pub fn recovery_kit_footer() -> &'static str {
 pub fn recovery_kit_keep_body() -> &'static str {
     match locale() {
         Locale::En => {
-            "Anyone who has these words can unlock your mail. Store this page offline: in a safe, a locked drawer or an encrypted drive. Don’t email it, photograph it or keep it in a shared folder, and delete the file from your downloads once it is stored."
+            "Anyone who has these words can unlock your mail. Store this page offline and apart from your key file: in a safe, a locked drawer or an encrypted drive. Don’t email it, photograph it or keep it in a shared folder, and delete the file from your downloads once it is stored."
         }
         Locale::De => {
-            "Wer diese Wörter kennt, kann Ihre E-Mails entsperren. Bewahren Sie diese Seite offline auf: in einem Safe, einer verschlossenen Schublade oder auf einem verschlüsselten Laufwerk. Verschicken Sie sie nicht per E-Mail, fotografieren Sie sie nicht und legen Sie sie nicht in einem geteilten Ordner ab. Löschen Sie die Datei aus Ihren Downloads, sobald sie verwahrt ist."
+            "Wer diese Wörter kennt, kann Ihre E-Mails entsperren. Bewahren Sie diese Seite offline und getrennt von Ihrer Schlüsseldatei auf: in einem Safe, einer verschlossenen Schublade oder auf einem verschlüsselten Laufwerk. Verschicken Sie sie nicht per E-Mail, fotografieren Sie sie nicht und legen Sie sie nicht in einem geteilten Ordner ab. Löschen Sie die Datei aus Ihren Downloads, sobald sie verwahrt ist."
         }
         Locale::Fr => {
-            "Quiconque possède ces mots peut déverrouiller vos e-mails. Conservez cette page hors ligne : dans un coffre, un tiroir fermé à clé ou sur un disque chiffré. Ne l’envoyez pas par e-mail, ne la photographiez pas et ne la placez pas dans un dossier partagé. Supprimez le fichier de vos téléchargements une fois rangé."
+            "Quiconque possède ces mots peut déverrouiller vos e-mails. Conservez cette page hors ligne et à l’écart de votre fichier de clés : dans un coffre, un tiroir fermé à clé ou sur un disque chiffré. Ne l’envoyez pas par e-mail, ne la photographiez pas et ne la placez pas dans un dossier partagé. Supprimez le fichier de vos téléchargements une fois rangé."
         }
         Locale::Pt => {
-            "Quem tiver estas palavras pode desbloquear o seu correio. Guarde esta página offline: num cofre, numa gaveta fechada à chave ou numa unidade encriptada. Não a envie por e-mail, não a fotografe nem a guarde numa pasta partilhada, e apague o ficheiro das transferências depois de a guardar."
+            "Quem tiver estas palavras pode desbloquear o seu correio. Guarde esta página offline e separada do ficheiro de chaves: num cofre, numa gaveta fechada à chave ou numa unidade encriptada. Não a envie por e-mail, não a fotografe nem a guarde numa pasta partilhada, e apague o ficheiro das transferências depois de a guardar."
         }
     }
 }
@@ -16780,33 +16843,33 @@ pub fn recovery_kit_keep_heading() -> &'static str {
 pub fn recovery_kit_new_body() -> &'static str {
     match locale() {
         Locale::En => {
-            "Generating a new phrase in Settings retires this one straight away. Destroy this page when that happens."
+            "Once you confirm new words in your account settings, these no longer reset your password. They still open key files saved with them. Destroy this page and those files when you no longer need them."
         }
         Locale::De => {
-            "Eine neue Phrase in den Einstellungen macht diese hier sofort ungültig. Vernichten Sie diese Seite dann."
+            "Sobald Sie in Ihren Kontoeinstellungen neue Wörter bestätigen, lässt sich Ihr Passwort mit diesen nicht mehr zurücksetzen. Schlüsseldateien, die dazu gehören, öffnen sie weiterhin. Vernichten Sie diese Seite und die Dateien, wenn Sie sie nicht mehr brauchen."
         }
         Locale::Fr => {
-            "Générer une nouvelle phrase dans les Paramètres rend celle-ci immédiatement caduque. Détruisez alors cette page."
+            "Dès que vous confirmez de nouveaux mots dans les paramètres de votre compte, ceux-ci ne réinitialisent plus votre mot de passe. Ils ouvrent toujours les fichiers de clés enregistrés avec eux. Détruisez cette page et ces fichiers quand vous n’en avez plus besoin."
         }
         Locale::Pt => {
-            "Gerar uma nova frase nas Definições anula esta de imediato. Destrua esta página quando isso acontecer."
+            "Assim que confirmar novas palavras nas definições da conta, estas deixam de repor a sua palavra-passe. Continuam a abrir os ficheiros de chaves guardados com elas. Destrua esta página e esses ficheiros quando já não precisar deles."
         }
     }
 }
 pub fn recovery_kit_new_heading() -> &'static str {
     match locale() {
-        Locale::En => "If you make a new phrase",
-        Locale::De => "Wenn Sie eine neue Phrase erzeugen",
-        Locale::Fr => "Si vous créez une nouvelle phrase",
-        Locale::Pt => "Se criar uma nova frase",
+        Locale::En => "If you make new words",
+        Locale::De => "Wenn Sie neue Wörter erstellen",
+        Locale::Fr => "Si vous créez de nouveaux mots",
+        Locale::Pt => "Se criar novas palavras",
     }
 }
 pub fn recovery_kit_phrase_heading() -> &'static str {
     match locale() {
-        Locale::En => "Twelve words, in order",
-        Locale::De => "Zwölf Wörter, in dieser Reihenfolge",
-        Locale::Fr => "Douze mots, dans l’ordre",
-        Locale::Pt => "Doze palavras, por ordem",
+        Locale::En => "24 words, in order",
+        Locale::De => "24 Wörter, in dieser Reihenfolge",
+        Locale::Fr => "24 mots, dans l’ordre",
+        Locale::Pt => "24 palavras, por ordem",
     }
 }
 pub fn recovery_kit_title() -> &'static str {
@@ -16820,16 +16883,16 @@ pub fn recovery_kit_title() -> &'static str {
 pub fn recovery_kit_what_body() -> &'static str {
     match locale() {
         Locale::En => {
-            "If you forget your password, these twelve words let you set a new one and unlock your mail again. Thelemail cannot reset your password for you, because we never hold a key to your mailbox. It needs Thelemail’s servers to work, so it is not an offline backup of your keys."
+            "If you forget your password, these 24 words let you set a new one and unlock your mail again. Together with your saved key file, they also open your keys without Thelemail. Thelemail cannot reset your password for you, because we never hold a key to your mailbox."
         }
         Locale::De => {
-            "Wenn Sie Ihr Passwort vergessen, können Sie mit diesen zwölf Wörtern ein neues festlegen und Ihre E-Mails wieder entsperren. Thelemail kann Ihr Passwort nicht für Sie zurücksetzen, weil wir keinen Schlüssel zu Ihrem Postfach besitzen. Sie funktioniert nur mit den Servern von Thelemail und ist deshalb keine Offline-Sicherung Ihrer Schlüssel."
+            "Wenn Sie Ihr Passwort vergessen, können Sie mit diesen 24 Wörtern ein neues festlegen und Ihre E-Mails wieder entsperren. Zusammen mit Ihrer gespeicherten Schlüsseldatei öffnen sie Ihre Schlüssel auch ohne Thelemail. Thelemail kann Ihr Passwort nicht für Sie zurücksetzen, weil wir keinen Schlüssel zu Ihrem Postfach besitzen."
         }
         Locale::Fr => {
-            "Si vous oubliez votre mot de passe, ces douze mots vous permettent d’en définir un nouveau et de déverrouiller à nouveau vos e-mails. Thelemail ne peut pas réinitialiser votre mot de passe à votre place, car nous ne détenons aucune clé de votre boîte mail. Elle a besoin des serveurs de Thelemail pour fonctionner : ce n’est donc pas une sauvegarde hors ligne de vos clés."
+            "Si vous oubliez votre mot de passe, ces 24 mots vous permettent d’en définir un nouveau et de déverrouiller à nouveau vos e-mails. Avec votre fichier de clés enregistré, ils ouvrent aussi vos clés sans Thelemail. Thelemail ne peut pas réinitialiser votre mot de passe à votre place, car nous ne détenons aucune clé de votre boîte mail."
         }
         Locale::Pt => {
-            "Se se esquecer da palavra-passe, estas doze palavras permitem definir uma nova e voltar a desbloquear o seu correio. A Thelemail não pode repor a palavra-passe por si, porque nunca guardamos uma chave da sua caixa de correio. Precisa dos servidores da Thelemail para funcionar, por isso não é uma cópia offline das suas chaves."
+            "Se se esquecer da palavra-passe, estas 24 palavras permitem definir uma nova e voltar a desbloquear o seu correio. Com o ficheiro de chaves que guardou, também abrem as suas chaves sem a Thelemail. A Thelemail não pode repor a palavra-passe por si, porque nunca guardamos uma chave da sua caixa de correio."
         }
     }
 }
@@ -16841,28 +16904,20 @@ pub fn recovery_kit_what_heading() -> &'static str {
         Locale::Pt => "Para que serve esta frase",
     }
 }
-pub fn recovery_start_ack() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "I understand that if I lose my password and this phrase, my mail cannot be recovered, not by me and not by Thelemail."
-        }
-        Locale::De => {
-            "Mir ist klar: Wenn ich mein Passwort und diese Phrase verliere, können meine E-Mails nicht wiederhergestellt werden, weder von mir noch von Thelemail."
-        }
-        Locale::Fr => {
-            "Je comprends que si je perds mon mot de passe et cette phrase, mes e-mails ne pourront pas être récupérés, ni par moi ni par Thelemail."
-        }
-        Locale::Pt => {
-            "Compreendo que, se perder a palavra-passe e esta frase, o meu correio não pode ser recuperado, nem por mim nem pela Thelemail."
-        }
-    }
-}
 pub fn recovery_start_confirm_needed() -> &'static str {
     match locale() {
-        Locale::En => "Confirm it is you to create your recovery phrase.",
-        Locale::De => "Bestätige, dass du es bist, um deine Wiederherstellungsphrase zu erstellen.",
-        Locale::Fr => "Confirmez votre identité pour créer votre phrase de récupération.",
-        Locale::Pt => "Confirme que é você para criar a sua frase de recuperação.",
+        Locale::En => "Confirm it is you to finish setting up recovery.",
+        Locale::De => "Bestätigen Sie Ihre Identität, um die Wiederherstellung einzurichten.",
+        Locale::Fr => "Confirmez votre identité pour terminer la configuration de la récupération.",
+        Locale::Pt => "Confirme a sua identidade para concluir a configuração da recuperação.",
+    }
+}
+pub fn recovery_start_confirm_title() -> &'static str {
+    match locale() {
+        Locale::En => "Check your copy",
+        Locale::De => "Kopie prüfen",
+        Locale::Fr => "Vérifiez votre copie",
+        Locale::Pt => "Verifique a sua cópia",
     }
 }
 pub fn recovery_start_copy_failed() -> &'static str {
@@ -16877,62 +16932,52 @@ pub fn recovery_start_copy_failed() -> &'static str {
         Locale::Pt => "O navegador bloqueou a área de transferência. Transfira ou imprima a frase.",
     }
 }
+pub fn recovery_start_file_later() -> &'static str {
+    match locale() {
+        Locale::En => "Do this later",
+        Locale::De => "Später erledigen",
+        Locale::Fr => "Plus tard",
+        Locale::Pt => "Fazer mais tarde",
+    }
+}
+pub fn recovery_start_file_lede() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Your words are active. With this file they also open your keys if Thelemail is ever unavailable. Keep the two in different places."
+        }
+        Locale::De => {
+            "Ihre Wörter sind aktiv. Mit dieser Datei öffnen sie Ihre Schlüssel auch dann, wenn Thelemail einmal nicht erreichbar ist. Bewahren Sie beides an verschiedenen Orten auf."
+        }
+        Locale::Fr => {
+            "Vos mots sont actifs. Avec ce fichier, ils ouvrent aussi vos clés si Thelemail devient indisponible. Gardez les deux à des endroits différents."
+        }
+        Locale::Pt => {
+            "As suas palavras estão ativas. Com este ficheiro, também abrem as suas chaves se a Thelemail ficar indisponível. Guarde os dois em locais diferentes."
+        }
+    }
+}
+pub fn recovery_start_file_title() -> &'static str {
+    match locale() {
+        Locale::En => "Save your key file",
+        Locale::De => "Schlüsseldatei speichern",
+        Locale::Fr => "Enregistrez votre fichier de clés",
+        Locale::Pt => "Guarde o ficheiro de chaves",
+    }
+}
 pub fn recovery_start_footer() -> &'static str {
     match locale() {
         Locale::En => {
-            "The phrase never leaves this device. Thelemail stores only what it needs to verify it. You can generate a new one at any time from Settings › Security & privacy, and the old phrase stops working immediately."
+            "The words never leave this device. You can make new ones at any time in your account settings, and these then stop resetting your password."
         }
         Locale::De => {
-            "Die Phrase verlässt dieses Gerät nie. Thelemail speichert nur, was zur Überprüfung nötig ist. Unter Einstellungen › Sicherheit & Datenschutz können Sie jederzeit eine neue erzeugen, und die alte Phrase verliert sofort ihre Gültigkeit."
+            "Die Wörter verlassen dieses Gerät nie. In Ihren Kontoeinstellungen können Sie jederzeit neue erstellen. Mit diesen hier lässt sich Ihr Passwort dann nicht mehr zurücksetzen."
         }
         Locale::Fr => {
-            "La phrase ne quitte jamais cet appareil. Thelemail ne conserve que ce qui est nécessaire pour la vérifier. Vous pouvez en générer une nouvelle à tout moment dans Paramètres › Sécurité et confidentialité, et l’ancienne cesse aussitôt de fonctionner."
+            "Ces mots ne quittent jamais cet appareil. Vous pouvez en créer de nouveaux à tout moment dans les paramètres de votre compte ; ceux-ci ne permettront alors plus de réinitialiser votre mot de passe."
         }
         Locale::Pt => {
-            "A frase nunca sai deste dispositivo. A Thelemail guarda apenas o necessário para a verificar. Pode gerar uma nova a qualquer momento em Definições › Segurança e privacidade, e a frase antiga deixa de funcionar de imediato."
+            "As palavras nunca saem deste dispositivo. Pode criar novas a qualquer momento nas definições da conta, e estas deixam então de repor a sua palavra-passe."
         }
-    }
-}
-pub fn recovery_start_hint_ack() -> &'static str {
-    match locale() {
-        Locale::En => "Tick the box above to continue.",
-        Locale::De => "Setzen Sie oben das Häkchen, um fortzufahren.",
-        Locale::Fr => "Cochez la case ci-dessus pour continuer.",
-        Locale::Pt => "Marque a caixa acima para continuar.",
-    }
-}
-pub fn recovery_start_hint_reveal() -> &'static str {
-    match locale() {
-        Locale::En => "Reveal the phrase to save a copy.",
-        Locale::De => "Zeigen Sie die Phrase an, um eine Kopie zu sichern.",
-        Locale::Fr => "Affichez la phrase pour en garder une copie.",
-        Locale::Pt => "Mostre a frase para guardar uma cópia.",
-    }
-}
-pub fn recovery_start_hint_save() -> &'static str {
-    match locale() {
-        Locale::En => "Keep a copy first. Download, copy or print the phrase.",
-        Locale::De => {
-            "Sichern Sie zuerst eine Kopie. Laden Sie die Phrase herunter, kopieren oder drucken Sie sie."
-        }
-        Locale::Fr => "Gardez d’abord une copie : téléchargez, copiez ou imprimez la phrase.",
-        Locale::Pt => "Guarde primeiro uma cópia. Transfira, copie ou imprima a frase.",
-    }
-}
-pub fn recovery_start_open_mailbox() -> &'static str {
-    match locale() {
-        Locale::En => "Open my mailbox",
-        Locale::De => "Mein Postfach öffnen",
-        Locale::Fr => "Ouvrir ma boîte mail",
-        Locale::Pt => "Abrir a minha caixa de correio",
-    }
-}
-pub fn recovery_start_phrase_meta() -> &'static str {
-    match locale() {
-        Locale::En => "12 words · generated on this device",
-        Locale::De => "12 Wörter · auf diesem Gerät erzeugt",
-        Locale::Fr => "12 mots · générés sur cet appareil",
-        Locale::Pt => "12 palavras · geradas neste dispositivo",
     }
 }
 pub fn recovery_start_phrase_note() -> &'static str {
@@ -16989,20 +17034,6 @@ pub fn recovery_start_way_copy() -> &'static str {
         Locale::Pt => "Copiar para a área de transferência",
     }
 }
-pub fn recovery_start_way_copy_sub() -> &'static str {
-    match locale() {
-        Locale::En => "Paste it into your password manager, then clear the clipboard.",
-        Locale::De => {
-            "Fügen Sie sie in Ihren Passwortmanager ein und leeren Sie danach die Zwischenablage."
-        }
-        Locale::Fr => {
-            "Collez-la dans votre gestionnaire de mots de passe, puis videz le presse-papiers."
-        }
-        Locale::Pt => {
-            "Cole-a no seu gestor de palavras-passe e depois limpe a área de transferência."
-        }
-    }
-}
 pub fn recovery_start_way_pdf() -> &'static str {
     match locale() {
         Locale::En => "Download as PDF",
@@ -17011,32 +17042,12 @@ pub fn recovery_start_way_pdf() -> &'static str {
         Locale::Pt => "Transferir em PDF",
     }
 }
-pub fn recovery_start_way_pdf_sub() -> &'static str {
-    match locale() {
-        Locale::En => "A one-page sheet for a safe or an encrypted drive.",
-        Locale::De => "Ein einseitiges Blatt für einen Safe oder ein verschlüsseltes Laufwerk.",
-        Locale::Fr => "Une feuille d’une page, pour un coffre ou un disque chiffré.",
-        Locale::Pt => "Uma folha de uma página para um cofre ou uma unidade encriptada.",
-    }
-}
 pub fn recovery_start_way_print() -> &'static str {
     match locale() {
         Locale::En => "Print",
         Locale::De => "Drucken",
         Locale::Fr => "Imprimer",
         Locale::Pt => "Imprimir",
-    }
-}
-pub fn recovery_start_way_print_sub() -> &'static str {
-    match locale() {
-        Locale::En => "Paper in a drawer works. Nothing on the sheet identifies the account.",
-        Locale::De => {
-            "Papier in einer Schublade genügt. Nichts auf dem Blatt verrät, zu welchem Konto es gehört."
-        }
-        Locale::Fr => {
-            "Une feuille dans un tiroir suffit. Rien sur la page ne permet d’identifier le compte."
-        }
-        Locale::Pt => "Uma folha numa gaveta serve. Nada na folha identifica a conta.",
     }
 }
 pub fn search_query_error_around_distance() -> &'static str {
@@ -22236,80 +22247,6 @@ pub fn settings_ceremony_password_verifying() -> &'static str {
         Locale::Pt => "A verificar…",
     }
 }
-pub fn settings_ceremony_recovery_ack() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "I understand that without this phrase, a forgotten password means permanent data loss."
-        }
-        Locale::De => {
-            "Ich verstehe, dass ohne diese Phrase ein vergessenes Passwort zu dauerhaftem Datenverlust führt."
-        }
-        Locale::Fr => {
-            "Je comprends que sans cette phrase, l’oubli du mot de passe entraîne la perte définitive de mes données."
-        }
-        Locale::Pt => {
-            "Compreendo que, sem esta frase, esquecer a palavra-passe implica a perda permanente dos dados."
-        }
-    }
-}
-pub fn settings_ceremony_recovery_confirm_finish() -> &'static str {
-    match locale() {
-        Locale::En => "Confirm & finish",
-        Locale::De => "Bestätigen & abschließen",
-        Locale::Fr => "Confirmer et terminer",
-        Locale::Pt => "Confirmar e concluir",
-    }
-}
-pub fn settings_ceremony_recovery_done_desc() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Your spare key is yours alone. Keep the twelve words offline and safe. You won’t be shown them again."
-        }
-        Locale::De => {
-            "Ihr Ersatzschlüssel gehört nur Ihnen. Bewahren Sie die zwölf Wörter sicher und offline auf. Sie werden nicht erneut angezeigt."
-        }
-        Locale::Fr => {
-            "Votre clé de secours n’appartient qu’à vous. Conservez les douze mots hors ligne et en lieu sûr : ils ne vous seront plus affichés."
-        }
-        Locale::Pt => {
-            "A chave de reserva é só sua. Guarde as doze palavras em segurança, sem ligação à rede. Não voltarão a ser mostradas."
-        }
-    }
-}
-pub fn settings_ceremony_recovery_done_reminder() -> &'static str {
-    match locale() {
-        Locale::En => "Stored offline · never uploaded to Thelemail",
-        Locale::De => "Offline aufbewahrt · niemals zu Thelemail hochgeladen",
-        Locale::Fr => "Conservée hors ligne · jamais envoyée à Thelemail",
-        Locale::Pt => "Guardada sem ligação à rede · nunca enviada para o Thelemail",
-    }
-}
-pub fn settings_ceremony_recovery_done_title() -> &'static str {
-    match locale() {
-        Locale::En => "Recovery is set up",
-        Locale::De => "Wiederherstellung eingerichtet",
-        Locale::Fr => "La récupération est configurée",
-        Locale::Pt => "Recuperação configurada",
-    }
-}
-pub fn settings_ceremony_recovery_download() -> &'static str {
-    match locale() {
-        Locale::En => "Download recovery file",
-        Locale::De => "Wiederherstellungsdatei herunterladen",
-        Locale::Fr => "Télécharger le fichier de récupération",
-        Locale::Pt => "Transferir ficheiro de recuperação",
-    }
-}
-pub fn settings_ceremony_recovery_err_generate() -> &'static str {
-    match locale() {
-        Locale::En => "Could not generate a phrase. Check your connection and retry.",
-        Locale::De => {
-            "Die Phrase konnte nicht erstellt werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
-        }
-        Locale::Fr => "Impossible de générer une phrase. Vérifiez votre connexion et réessayez.",
-        Locale::Pt => "Não foi possível gerar uma frase. Verifique a ligação e tente novamente.",
-    }
-}
 pub fn settings_ceremony_recovery_err_locked() -> &'static str {
     match locale() {
         Locale::En => "Your mailbox is locked on this device. Sign in again, then retry.",
@@ -22324,156 +22261,12 @@ pub fn settings_ceremony_recovery_err_locked() -> &'static str {
         }
     }
 }
-pub fn settings_ceremony_recovery_err_save() -> &'static str {
-    match locale() {
-        Locale::En => "Could not save your recovery setup. Check your connection and retry.",
-        Locale::De => {
-            "Ihre Wiederherstellungseinstellungen konnten nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
-        }
-        Locale::Fr => {
-            "Impossible d’enregistrer votre configuration de récupération. Vérifiez votre connexion et réessayez."
-        }
-        Locale::Pt => {
-            "Não foi possível guardar a configuração de recuperação. Verifique a ligação e tente novamente."
-        }
-    }
-}
-pub fn settings_ceremony_recovery_eyebrow() -> &'static str {
-    match locale() {
-        Locale::En => "Account recovery · ceremony",
-        Locale::De => "Kontowiederherstellung · Einrichtung",
-        Locale::Fr => "Récupération du compte · procédure",
-        Locale::Pt => "Recuperação da conta · procedimento",
-    }
-}
-pub fn settings_ceremony_recovery_generate() -> &'static str {
-    match locale() {
-        Locale::En => "Generate my phrase",
-        Locale::De => "Meine Phrase erstellen",
-        Locale::Fr => "Générer ma phrase",
-        Locale::Pt => "Gerar a minha frase",
-    }
-}
 pub fn settings_ceremony_recovery_generating() -> &'static str {
     match locale() {
         Locale::En => "Generating…",
         Locale::De => "Wird erstellt…",
         Locale::Fr => "Génération…",
         Locale::Pt => "A gerar…",
-    }
-}
-pub fn settings_ceremony_recovery_instruct_confirm() -> &'static str {
-    match locale() {
-        Locale::En => "Confirm you’ve stored the phrase by filling in these words.",
-        Locale::De => {
-            "Bestätigen Sie durch Eingabe dieser Wörter, dass Sie die Phrase aufbewahrt haben."
-        }
-        Locale::Fr => "Confirmez que vous avez conservé la phrase en saisissant ces mots.",
-        Locale::Pt => "Confirme que guardou a frase preenchendo estas palavras.",
-    }
-}
-pub fn settings_ceremony_recovery_instruct_write() -> Rich {
-    match locale() {
-        Locale::En => Rich::parse(
-            "Write these twelve words down <b>in order</b>, somewhere only you can reach. We’ll ask you to confirm a few on the next step.",
-        ),
-        Locale::De => Rich::parse(
-            "Schreiben Sie diese zwölf Wörter <b>in der richtigen Reihenfolge</b> an einem nur für Sie zugänglichen Ort auf. Im nächsten Schritt müssen Sie einige davon bestätigen.",
-        ),
-        Locale::Fr => Rich::parse(
-            "Notez ces douze mots <b>dans l’ordre</b>, dans un endroit accessible à vous seul. Nous vous demanderons d’en confirmer quelques-uns à l’étape suivante.",
-        ),
-        Locale::Pt => Rich::parse(
-            "Anote estas doze palavras <b>por ordem</b>, num local a que só tenha acesso. No passo seguinte, pediremos que confirme algumas.",
-        ),
-    }
-}
-pub fn settings_ceremony_recovery_lede_regenerate() -> Rich {
-    match locale() {
-        Locale::En => Rich::parse(
-            "You already have a phrase. Generating a new one <b>retires the old phrase immediately</b>, and it won’t open this account anymore.",
-        ),
-        Locale::De => Rich::parse(
-            "Sie haben bereits eine Phrase. Wenn Sie eine neue erstellen, <b>wird die alte sofort ungültig</b>. Sie kann dieses Konto dann nicht mehr öffnen.",
-        ),
-        Locale::Fr => Rich::parse(
-            "Vous possédez déjà une phrase. En générer une nouvelle <b>invalide immédiatement l’ancienne</b>, qui ne pourra plus ouvrir ce compte.",
-        ),
-        Locale::Pt => Rich::parse(
-            "Já tem uma frase. Gerar uma nova <b>invalida imediatamente a anterior</b>, que deixará de abrir esta conta.",
-        ),
-    }
-}
-pub fn settings_ceremony_recovery_lede_spare_key() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "A recovery phrase is your own spare key. Twelve words, generated on this device. Anyone with them can unlock your archive, so they’re yours alone to keep."
-        }
-        Locale::De => {
-            "Eine Wiederherstellungsphrase ist Ihr eigener Ersatzschlüssel. Zwölf Wörter, die auf diesem Gerät erzeugt werden. Wer sie besitzt, kann Ihr Archiv entsperren. Bewahren Sie sie daher nur für sich auf."
-        }
-        Locale::Fr => {
-            "Une phrase de récupération est votre propre clé de secours. Douze mots générés sur cet appareil. Toute personne les possédant peut déverrouiller vos archives : vous devez donc les conserver pour vous seul."
-        }
-        Locale::Pt => {
-            "Uma frase de recuperação é a sua chave de reserva. Doze palavras, geradas neste dispositivo. Qualquer pessoa que as tenha pode desbloquear o arquivo, por isso cabe-lhe guardá-las."
-        }
-    }
-}
-pub fn settings_ceremony_recovery_lede_zero_access() -> Rich {
-    match locale() {
-        Locale::En => Rich::parse(
-            "Thelemail is <b>zero-access encrypted</b>. Your password unlocks your private key, and we never hold a copy. That privacy has a cost: if you forget your password, <b>we cannot get you back in</b>.",
-        ),
-        Locale::De => Rich::parse(
-            "Thelemail verwendet <b>Zero-Access-Verschlüsselung</b>. Ihr Passwort entsperrt Ihren privaten Schlüssel, von dem wir niemals eine Kopie besitzen. Diese Privatsphäre hat einen Preis: Wenn Sie Ihr Passwort vergessen, <b>können wir Ihnen keinen erneuten Zugang verschaffen</b>.",
-        ),
-        Locale::Fr => Rich::parse(
-            "Thelemail utilise le <b>chiffrement à accès nul</b>. Votre mot de passe déverrouille votre clé privée, dont nous ne détenons jamais de copie. Cette confidentialité a une contrepartie : si vous oubliez votre mot de passe, <b>nous ne pouvons pas vous rendre l’accès au compte</b>.",
-        ),
-        Locale::Pt => Rich::parse(
-            "O Thelemail usa <b>cifragem sem acesso pelo fornecedor</b>. A palavra-passe desbloqueia a sua chave privada e nunca guardamos uma cópia. Essa privacidade tem um custo: se esquecer a palavra-passe, <b>não conseguimos devolver-lhe o acesso</b>.",
-        ),
-    }
-}
-pub fn settings_ceremony_recovery_point_deed() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Treat it like the deed to the archive. A safe, a password manager, paper in a drawer."
-        }
-        Locale::De => {
-            "Behandeln Sie sie wie die Eigentumsurkunde Ihres Archivs. Im Tresor, im Passwortmanager oder auf Papier in einer Schublade."
-        }
-        Locale::Fr => {
-            "Traitez-la comme le titre de propriété de vos archives. Un coffre-fort, un gestionnaire de mots de passe, une feuille dans un tiroir."
-        }
-        Locale::Pt => {
-            "Trate-a como a escritura do arquivo. Num cofre, num gestor de palavras-passe ou num papel numa gaveta."
-        }
-    }
-}
-pub fn settings_ceremony_recovery_point_gone() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Lose both your password and this phrase, and the mail is gone for good, not just locked."
-        }
-        Locale::De => {
-            "Wenn Sie sowohl Ihr Passwort als auch diese Phrase verlieren, sind die E-Mails verloren. Nicht gesperrt, sondern verloren."
-        }
-        Locale::Fr => {
-            "Si vous perdez à la fois votre mot de passe et cette phrase, vos e-mails sont définitivement perdus, pas simplement verrouillés."
-        }
-        Locale::Pt => {
-            "Se perder a palavra-passe e esta frase, as mensagens perdem-se para sempre, não ficam apenas bloqueadas."
-        }
-    }
-}
-pub fn settings_ceremony_recovery_point_offline() -> &'static str {
-    match locale() {
-        Locale::En => "Stored offline by you and never uploaded to Thelemail.",
-        Locale::De => "Von Ihnen offline aufbewahrt, niemals zu Thelemail hochgeladen.",
-        Locale::Fr => "Conservée hors ligne par vos soins, jamais envoyée à Thelemail.",
-        Locale::Pt => "Guardada por si sem ligação à rede e nunca enviada para o Thelemail.",
     }
 }
 pub fn settings_ceremony_recovery_reveal() -> &'static str {
@@ -22492,14 +22285,6 @@ pub fn settings_ceremony_recovery_reveal_sub() -> &'static str {
         Locale::Pt => "Certifique-se de que ninguém está a ver o seu ecrã",
     }
 }
-pub fn settings_ceremony_recovery_saved() -> &'static str {
-    match locale() {
-        Locale::En => "Saved",
-        Locale::De => "Gespeichert",
-        Locale::Fr => "Enregistré",
-        Locale::Pt => "Guardado",
-    }
-}
 pub fn settings_ceremony_recovery_saving() -> &'static str {
     match locale() {
         Locale::En => "Saving…",
@@ -22508,52 +22293,12 @@ pub fn settings_ceremony_recovery_saving() -> &'static str {
         Locale::Pt => "A guardar…",
     }
 }
-pub fn settings_ceremony_recovery_show_again() -> &'static str {
-    match locale() {
-        Locale::En => "Show me the phrase again",
-        Locale::De => "Phrase erneut anzeigen",
-        Locale::Fr => "Afficher à nouveau la phrase",
-        Locale::Pt => "Mostrar a frase novamente",
-    }
-}
-pub fn settings_ceremony_recovery_step_confirm() -> &'static str {
-    match locale() {
-        Locale::En => "Confirm",
-        Locale::De => "Bestätigen",
-        Locale::Fr => "Confirmer",
-        Locale::Pt => "Confirmar",
-    }
-}
 pub fn settings_ceremony_recovery_step_done() -> &'static str {
     match locale() {
         Locale::En => "Done",
         Locale::De => "Fertig",
         Locale::Fr => "Terminé",
         Locale::Pt => "Concluído",
-    }
-}
-pub fn settings_ceremony_recovery_step_phrase() -> &'static str {
-    match locale() {
-        Locale::En => "Your phrase",
-        Locale::De => "Ihre Phrase",
-        Locale::Fr => "Votre phrase",
-        Locale::Pt => "A sua frase",
-    }
-}
-pub fn settings_ceremony_recovery_step_why() -> &'static str {
-    match locale() {
-        Locale::En => "Why it matters",
-        Locale::De => "Warum das wichtig ist",
-        Locale::Fr => "Pourquoi c’est important",
-        Locale::Pt => "Porque é importante",
-    }
-}
-pub fn settings_ceremony_recovery_title() -> &'static str {
-    match locale() {
-        Locale::En => "Set up account recovery",
-        Locale::De => "Kontowiederherstellung einrichten",
-        Locale::Fr => "Configurer la récupération du compte",
-        Locale::Pt => "Configurar a recuperação da conta",
     }
 }
 pub fn settings_ceremony_recovery_word_n(n: impl std::fmt::Display) -> String {
@@ -29300,22 +29045,6 @@ pub fn settings_secret_copy_failed() -> &'static str {
         Locale::Pt => "Não foi possível copiar. Transfira-os ou anote-os.",
     }
 }
-pub fn settings_secret_copy_failed_phrase() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Couldn’t copy. Download the recovery file instead, or write the phrase down."
-        }
-        Locale::De => {
-            "Kopieren fehlgeschlagen. Laden Sie stattdessen die Wiederherstellungsdatei herunter oder schreiben Sie die Phrase auf."
-        }
-        Locale::Fr => {
-            "Impossible de copier. Téléchargez plutôt le fichier de récupération, ou notez la phrase."
-        }
-        Locale::Pt => {
-            "Não foi possível copiar. Transfira o ficheiro de recuperação ou anote a frase."
-        }
-    }
-}
 pub fn settings_secret_leave_backup_codes() -> &'static str {
     match locale() {
         Locale::En => {
@@ -29338,22 +29067,6 @@ pub fn settings_secret_leave_confirm() -> &'static str {
         Locale::De => "Trotzdem schließen",
         Locale::Fr => "Fermer quand même",
         Locale::Pt => "Fechar mesmo assim",
-    }
-}
-pub fn settings_secret_leave_recovery() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "This recovery phrase won’t be shown again. If you close now, it isn’t saved and you’ll have to start over."
-        }
-        Locale::De => {
-            "Diese Wiederherstellungsphrase wird nicht noch einmal angezeigt. Wenn Sie jetzt schließen, wird sie nicht gespeichert und Sie müssen von vorn beginnen."
-        }
-        Locale::Fr => {
-            "Cette phrase de récupération ne sera plus affichée. Si vous fermez maintenant, elle n’est pas enregistrée et vous devrez recommencer."
-        }
-        Locale::Pt => {
-            "Esta frase de recuperação não volta a ser mostrada. Se fechar agora, não fica guardada e terá de começar de novo."
-        }
     }
 }
 pub fn settings_secret_leave_stay() -> &'static str {
@@ -30120,26 +29833,26 @@ pub fn settings_security_log_password_changed() -> &'static str {
 }
 pub fn settings_security_log_recovery_kit_checked() -> &'static str {
     match locale() {
-        Locale::En => "Offline kit file checked",
-        Locale::De => "Datei des Offline-Kits geprüft",
-        Locale::Fr => "Fichier du kit hors ligne vérifié",
-        Locale::Pt => "Ficheiro do kit offline verificado",
+        Locale::En => "Recovery kit file checked",
+        Locale::De => "Datei des Wiederherstellungskits geprüft",
+        Locale::Fr => "Fichier du kit de récupération vérifié",
+        Locale::Pt => "Ficheiro do kit de recuperação verificado",
     }
 }
 pub fn settings_security_log_recovery_kit_created() -> &'static str {
     match locale() {
-        Locale::En => "Offline kit created",
-        Locale::De => "Offline-Kit erstellt",
-        Locale::Fr => "Kit hors ligne créé",
-        Locale::Pt => "Kit offline criado",
+        Locale::En => "Recovery kit created",
+        Locale::De => "Wiederherstellungskit erstellt",
+        Locale::Fr => "Kit de récupération créé",
+        Locale::Pt => "Kit de recuperação criado",
     }
 }
 pub fn settings_security_log_recovery_kit_removed() -> &'static str {
     match locale() {
-        Locale::En => "Offline kit removed",
-        Locale::De => "Offline-Kit entfernt",
-        Locale::Fr => "Kit hors ligne supprimé",
-        Locale::Pt => "Kit offline removido",
+        Locale::En => "Recovery kit removed",
+        Locale::De => "Wiederherstellungskit entfernt",
+        Locale::Fr => "Kit de récupération supprimé",
+        Locale::Pt => "Kit de recuperação removido",
     }
 }
 pub fn settings_security_log_recovery_phrase_set() -> &'static str {
@@ -30539,22 +30252,6 @@ pub fn settings_security_recovery_checking() -> &'static str {
         Locale::Pt => "A verificar a recuperação da conta",
     }
 }
-pub fn settings_security_recovery_desc_set() -> &'static str {
-    match locale() {
-        Locale::En => {
-            "Your recovery phrase is the only way back into your archive if you forget your password. Keep it somewhere safe and offline."
-        }
-        Locale::De => {
-            "Ihre Wiederherstellungsphrase ist der einzige Weg zurück in Ihr Archiv, falls Sie Ihr Passwort vergessen. Bewahren Sie sie sicher und offline auf."
-        }
-        Locale::Fr => {
-            "Votre phrase de récupération est le seul moyen de retrouver vos archives si vous oubliez votre mot de passe. Conservez-la en lieu sûr, hors ligne."
-        }
-        Locale::Pt => {
-            "A sua frase de recuperação é a única forma de voltar ao seu arquivo se esquecer a palavra-passe. Guarde-a num local seguro e offline."
-        }
-    }
-}
 pub fn settings_security_recovery_desc_unset() -> Rich {
     match locale() {
         Locale::En => Rich::parse(
@@ -30587,22 +30284,6 @@ pub fn settings_security_recovery_not_set() -> &'static str {
         Locale::De => "Nicht eingerichtet",
         Locale::Fr => "Non configurée",
         Locale::Pt => "Não configurado",
-    }
-}
-pub fn settings_security_recovery_recommended() -> &'static str {
-    match locale() {
-        Locale::En => "Action recommended",
-        Locale::De => "Handlung empfohlen",
-        Locale::Fr => "Action recommandée",
-        Locale::Pt => "Ação recomendada",
-    }
-}
-pub fn settings_security_recovery_regenerate() -> &'static str {
-    match locale() {
-        Locale::En => "Regenerate recovery phrase",
-        Locale::De => "Wiederherstellungsphrase neu erstellen",
-        Locale::Fr => "Régénérer la phrase de récupération",
-        Locale::Pt => "Gerar nova frase de recuperação",
     }
 }
 pub fn settings_security_recovery_setup() -> &'static str {
@@ -31592,14 +31273,6 @@ pub fn settings_words_ocr() -> &'static str {
         Locale::Pt => "ocr digitalização fotografia pdf documento anexo",
     }
 }
-pub fn settings_words_offline_kit() -> &'static str {
-    match locale() {
-        Locale::En => "backup offline 24 words key file emergency",
-        Locale::De => "sicherung offline 24 wörter schlüsseldatei notfall",
-        Locale::Fr => "sauvegarde hors ligne 24 mots fichier de clés urgence",
-        Locale::Pt => "cópia de segurança offline 24 palavras ficheiro chaves emergência",
-    }
-}
 pub fn settings_words_passkeys() -> &'static str {
     match locale() {
         Locale::En => {
@@ -31644,10 +31317,18 @@ pub fn settings_words_plan() -> &'static str {
 }
 pub fn settings_words_recovery() -> &'static str {
     match locale() {
-        Locale::En => "forgot reset backup lost access words",
-        Locale::De => "vergessen zurücksetzen sicherung zugang verloren wörter",
-        Locale::Fr => "oublié réinitialiser sauvegarde accès perdu mots",
-        Locale::Pt => "esqueci repor cópia acesso perdido palavras",
+        Locale::En => {
+            "forgot reset backup lost access offline 24 words key file emergency kit phrase"
+        }
+        Locale::De => {
+            "vergessen zurücksetzen sicherung zugang verloren offline 24 wörter schlüsseldatei notfall kit phrase"
+        }
+        Locale::Fr => {
+            "oublié réinitialiser sauvegarde accès perdu hors ligne 24 mots fichier de clés urgence kit phrase"
+        }
+        Locale::Pt => {
+            "esqueci repor cópia de segurança acesso perdido offline 24 palavras ficheiro chaves emergência kit frase"
+        }
     }
 }
 pub fn settings_words_reply_button() -> &'static str {
@@ -31792,14 +31473,6 @@ pub fn store_ceremony_done_password() -> &'static str {
         Locale::De => "Passwort geändert",
         Locale::Fr => "Mot de passe modifié",
         Locale::Pt => "Palavra-passe alterada",
-    }
-}
-pub fn store_ceremony_done_recovery() -> &'static str {
-    match locale() {
-        Locale::En => "Recovery set up",
-        Locale::De => "Wiederherstellung eingerichtet",
-        Locale::Fr => "Récupération configurée",
-        Locale::Pt => "Recuperação configurada",
     }
 }
 pub fn store_ceremony_done_twofa() -> &'static str {

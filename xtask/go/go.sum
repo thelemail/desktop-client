@@ -20,8 +20,8 @@ github.com/gtank/ristretto255 v0.2.0 h1:LeOuWr6giplWkkMizx2emfG03SRPJqKt1nfIHLVH
 github.com/gtank/ristretto255 v0.2.0/go.mod h1:OJ1ox/dWcp7sJ5grYDcZ+kkHYuj5nelW5aaL7ESVXBw=
 github.com/thelemail/go-crypto v0.3.0 h1:knKbHqE+cZNfvLkchacFNMgfL63wOBSLS9JPbil1lso=
 github.com/thelemail/go-crypto v0.3.0/go.mod h1:gVSDqgLW4IW98Wyg7w6w30JCZKQ9xu1yWoMWEWEjNhk=
-github.com/thelemail/trust v0.34.0 h1:RInC9Gi+ILCdv0iOvVrxJTQvBl0RnjjptvTIMNRiPRk=
-github.com/thelemail/trust v0.34.0/go.mod h1:T00FX69Ck7mHOtmfIaBxOQT/hq/1fzP+O79Ow3kqzPs=
+github.com/thelemail/trust v0.35.0 h1:u/CMwdaKXFAGnI1kbKVQ0RsTFZh7PzUCu40kq0Vig8o=
+github.com/thelemail/trust v0.35.0/go.mod h1:T00FX69Ck7mHOtmfIaBxOQT/hq/1fzP+O79Ow3kqzPs=
 golang.org/x/crypto v0.61.0 h1:+NM0C+V6ik1W6g+IfnOCluS/oMe9xRcsUPWL5QRmLqU=
 golang.org/x/crypto v0.61.0/go.mod h1:TGXmdml0XUWQoOrnHpTCpkjJrNiVRC+uPNmK7V7E5Zs=
 golang.org/x/mod v0.43.0 h1:MFuq5J6s35W9D3IjkwyWc9vHh0nENOrt5K8Iof4ofmg=

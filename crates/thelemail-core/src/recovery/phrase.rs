@@ -2,7 +2,8 @@ use bip39::Language;
 use sha2::{Digest, Sha256};
 use zeroize::Zeroizing;
 
-pub const WORDS: usize = 12;
+pub const WORDS: usize = 24;
+pub const OLDER_WORDS: usize = 12;
 
 pub fn clean_word(raw: &str) -> String {
     raw.to_lowercase()
@@ -18,6 +19,10 @@ fn tokens(text: &str) -> Vec<Zeroizing<String>> {
         .filter(|t| !t.is_empty())
         .map(|t| Zeroizing::new(t.to_owned()))
         .collect()
+}
+
+pub fn count(text: &str) -> usize {
+    tokens(text).len()
 }
 
 pub fn inserted<'a>(before: &str, after: &'a str) -> &'a str {
@@ -98,6 +103,12 @@ pub fn is_valid(phrase: &str, count: usize) -> bool {
     bits[entropy] >> spare == Sha256::digest(&bits[..entropy])[0] >> spare
 }
 
+pub fn is_complete(phrase: &str) -> bool {
+    [WORDS, OLDER_WORDS]
+        .into_iter()
+        .any(|count| is_valid(phrase, count))
+}
+
 pub const QUIZ: usize = 3;
 
 pub fn quiz(words: usize) -> Vec<usize> {
@@ -134,32 +145,39 @@ mod tests {
     const SECOND: &str =
         "legal winner thank year wave sausage worth useful legal winner thank yellow";
 
-    fn grid(words: &[&str]) -> [Zeroizing<String>; WORDS] {
+    fn grid(words: &[&str]) -> [Zeroizing<String>; OLDER_WORDS] {
         std::array::from_fn(|i| Zeroizing::new(words.get(i).copied().unwrap_or("").to_owned()))
     }
 
-    fn plain(words: &[Zeroizing<String>; WORDS]) -> Vec<&str> {
+    fn plain(words: &[Zeroizing<String>; OLDER_WORDS]) -> Vec<&str> {
         words.iter().map(|w| w.as_str()).collect()
     }
 
     #[test]
     fn known_vectors_pass_and_a_bad_checksum_fails() {
-        assert!(is_valid(VALID, WORDS));
-        assert!(is_valid(SECOND, WORDS));
-        assert!(!is_valid(&VALID.replace("about", "abandon"), WORDS));
-        assert!(!is_valid(&VALID.replace("about", "zzzz"), WORDS));
-        assert!(!is_valid("abandon about", WORDS));
+        assert!(is_valid(VALID, OLDER_WORDS));
+        assert!(is_valid(SECOND, OLDER_WORDS));
+        assert!(!is_valid(&VALID.replace("about", "abandon"), OLDER_WORDS));
+        assert!(!is_valid(&VALID.replace("about", "zzzz"), OLDER_WORDS));
+        assert!(!is_valid("abandon about", OLDER_WORDS));
     }
 
     #[test]
     fn a_long_phrase_needs_its_own_checksum() {
         let zeros = format!("{}art", "abandon ".repeat(23));
         let ones = format!("{}vote", "zoo ".repeat(23));
-        assert!(is_valid(&zeros, 24));
-        assert!(is_valid(&ones, 24));
-        assert!(!is_valid(&zeros.replace("art", "about"), 24));
-        assert!(!is_valid(&zeros, WORDS));
-        assert!(!is_valid(VALID, 24));
+        assert!(is_valid(&zeros, WORDS));
+        assert!(is_valid(&ones, WORDS));
+        assert!(!is_valid(&zeros.replace("art", "about"), WORDS));
+        assert!(!is_valid(&zeros, OLDER_WORDS));
+        assert!(!is_valid(VALID, WORDS));
+    }
+
+    #[test]
+    fn both_lengths_are_complete() {
+        assert!(is_complete(VALID));
+        assert!(is_complete(&format!("{}art", "abandon ".repeat(23))));
+        assert!(!is_complete("abandon about"));
     }
 
     #[test]
@@ -212,6 +230,6 @@ mod tests {
             "winner", "thank", "yellow",
         ]);
         assert_eq!(join(&words).as_str(), SECOND);
-        assert!(is_valid(&join(&words), WORDS));
+        assert!(is_valid(&join(&words), OLDER_WORDS));
     }
 }

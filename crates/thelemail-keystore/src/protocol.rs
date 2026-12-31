@@ -482,63 +482,6 @@ pub enum LoadAliasKeysResponse {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct OpaqueRecoverySetupStartArgs {
-    pub account_id: String,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(untagged)]
-pub enum OpaqueRecoverySetupStartResponse {
-    Ok {
-        ok: bool,
-        #[serde(rename = "operationId")]
-        operation_id: String,
-        phrase: String,
-        #[serde(rename = "registrationRequest")]
-        registration_request: String,
-    },
-    Err {
-        ok: bool,
-        code: &'static str,
-    },
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct OpaqueRecoverySetupFinishArgs {
-    pub account_id: String,
-    pub operation_id: String,
-    pub registration_response: String,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(untagged)]
-pub enum RewrapResponse {
-    Ok {
-        ok: bool,
-        #[serde(rename = "opaqueRecord")]
-        opaque_record: String,
-        #[serde(rename = "wrappedMasterKey")]
-        wrapped_master_key: String,
-        #[serde(rename = "masterKeyId")]
-        master_key_id: String,
-        #[serde(rename = "opaqueParamsVersion")]
-        opaque_params_version: u32,
-    },
-    Err {
-        ok: bool,
-        code: &'static str,
-    },
-}
-
-impl RewrapResponse {
-    pub fn err(code: &'static str) -> Self {
-        Self::Err { ok: false, code }
-    }
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub struct OpaqueCompleteRecoveryUnlockArgs {
     pub operation_id: String,
     pub encrypted_private_key: String,
@@ -560,34 +503,6 @@ impl PlainOkResponse {
     pub fn err(code: &'static str) -> Self {
         Self::Err { ok: false, code }
     }
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct OpaquePrepareCredentialResetArgs {
-    pub operation_id: String,
-    pub new_password: String,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(untagged)]
-pub enum RegistrationRequestResponse {
-    Ok {
-        ok: bool,
-        #[serde(rename = "registrationRequest")]
-        registration_request: String,
-    },
-    Err {
-        ok: bool,
-        code: &'static str,
-    },
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct OpaqueFinishCredentialResetArgs {
-    pub operation_id: String,
-    pub registration_response: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -951,7 +866,7 @@ pub struct ListedKey {
     pub transitions: Vec<ListedTransition>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountKeyList {
     pub current_version: i64,

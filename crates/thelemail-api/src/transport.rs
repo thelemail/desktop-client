@@ -370,8 +370,8 @@ const NATIVE_CUSTODY_PATHS: [&str; 10] = [
     "/v1/auth/2fa/backup-code/verify",
     "/v1/auth/2fa/webauthn/init",
     "/v1/auth/2fa/webauthn/verify",
-    "/v1/auth/recovery/setup",
-    "/v1/auth/recovery/setup-opaque",
+    "/v1/auth/recovery/v2/init",
+    "/v1/auth/recovery/v2/complete",
     "/v1/me/keys/rotations",
     "/v1/me/crypto-state/heads",
     "/v1/auth/migrations",
@@ -407,7 +407,8 @@ mod tests {
     fn custody_calls_match_the_mobile_list() {
         for path in [
             "/v1/auth/refresh",
-            "/v1/auth/recovery/setup-opaque",
+            "/v1/auth/recovery/v2/init",
+            "/v1/auth/recovery/v2/complete",
             "/v1/me/keys/rotations",
             "/v1/me/crypto-state/heads",
             "/v1/me/crypto-state/bundles/b-1/revisions/2",

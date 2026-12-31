@@ -1,8 +1,9 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use thelemail_keystore::{CredentialProof, StagedCredential};
+use thelemail_keystore::{AccountKeyList, CredentialProof, StagedCredential};
 use zeroize::{Zeroize, ZeroizeOnDrop};
 
+use super::aliases::AliasKeyGrant;
 use super::session::{CodeKind, TwoFactorPending};
 use super::wire::{segment, wire_enum};
 use super::{Api, ApiError, Call};
@@ -14,6 +15,8 @@ wire_enum!(MigrationKind {
     SrpToOpaque => "srp_to_opaque",
     Reregister => "opaque_reregister",
     PasswordChange => "password_change",
+    RecoveryEnroll => "recovery_enroll",
+    RecoveryReset => "recovery_reset",
 });
 
 wire_enum!(MigrationState {
@@ -53,6 +56,15 @@ pub struct Started {
     #[serde(default)]
     #[zeroize(skip)]
     pub source_wrapper_hash: Option<String>,
+    #[serde(default)]
+    #[zeroize(skip)]
+    pub removed_record_hash: Option<String>,
+    #[serde(default)]
+    #[zeroize(skip)]
+    pub removed_wrapper_hash: Option<String>,
+    #[serde(default)]
+    #[zeroize(skip)]
+    pub removed_kit_id: Option<String>,
     #[zeroize(skip)]
     pub head_required: bool,
     pub migration_grant: String,
@@ -63,6 +75,9 @@ impl Started {
         let mut source = self.migration.clone();
         source["sourceRecordHash"] = json!(self.source_record_hash);
         source["sourceWrapperHash"] = json!(self.source_wrapper_hash);
+        source["removedRecordHash"] = json!(self.removed_record_hash);
+        source["removedWrapperHash"] = json!(self.removed_wrapper_hash);
+        source["removedKitId"] = json!(self.removed_kit_id);
         source
     }
 }
@@ -98,6 +113,18 @@ pub struct TargetLogin {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AccountState {
+    pub state: Value,
+    #[serde(default)]
+    pub pq_state: Option<Value>,
+    pub keys: AccountKeyList,
+    pub alias_keys: Vec<AliasKeyGrant>,
+    #[serde(default)]
+    pub sources: Option<Value>,
+}
+
+#[derive(Debug, Deserialize)]
 struct StagedState {
     staged: StagedCredential,
 }
@@ -125,6 +152,36 @@ pub async fn start_from_login(
     let body = json!({ "grantToken": offer.grant, "operationId": operation_id });
     api.public(Call::post(format!("{BASE}/from-login")).json(&body))
         .await
+}
+
+pub async fn start_recovery_enrolment(
+    api: Api<'_>,
+    account_id: &str,
+    operation_id: &str,
+    kit_id: &str,
+) -> Result<Started, ApiError> {
+    let body = json!({ "operationId": operation_id, "kitId": kit_id });
+    let call = Call::post(format!("{BASE}/recovery-enrolment")).json(&body);
+    api.json(account_id, call).await
+}
+
+pub async fn start_from_recovery(
+    api: Api<'_>,
+    reset_token: &str,
+    operation_id: &str,
+) -> Result<Started, ApiError> {
+    let body = json!({ "resetToken": reset_token, "operationId": operation_id });
+    api.public(Call::post(format!("{BASE}/from-recovery")).json(&body))
+        .await
+}
+
+pub async fn account_state(
+    api: Api<'_>,
+    migration_id: &str,
+    grant: &str,
+) -> Result<AccountState, ApiError> {
+    let call = Call::get(at(migration_id, "/account-state")).header(GRANT_HEADER, grant);
+    api.public(call).await
 }
 
 pub async fn register(
