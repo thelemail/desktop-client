@@ -13,11 +13,15 @@ use zeroize::Zeroizing;
 use crate::protocol::*;
 
 mod credential;
+mod passkey;
 mod recovery_kit;
 
 pub use credential::{
     CredentialCheck, CredentialError, CredentialProof, CredentialTarget, HeadInputs,
     StagedCredential, StagedTarget,
+};
+pub use passkey::{
+    PasskeyCheck, PasskeyIdentity, PasskeyUnlockArgs, StagedPasskey, StagedPasskeyTarget,
 };
 pub use recovery_kit::{
     RecoveryKitContents, RecoveryKitError, RecoveryKitKey, export_recovery_kit, open_recovery_kit,

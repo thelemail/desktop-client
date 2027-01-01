@@ -12,7 +12,8 @@ pub use search::{
 };
 pub use store::{
     CredentialCheck, CredentialError, CredentialProof, CredentialTarget, HeadInputs, HistoryKey,
-    Keystore, KeystoreError, OpaqueSecret, PersistedSession, RecoveryKitContents, RecoveryKitError,
-    RecoveryKitKey, SavedKeys, StagedCredential, StagedTarget, WrappedSecret, export_recovery_kit,
-    open_recovery_kit,
+    Keystore, KeystoreError, OpaqueSecret, PasskeyCheck, PasskeyIdentity, PasskeyUnlockArgs,
+    PersistedSession, RecoveryKitContents, RecoveryKitError, RecoveryKitKey, SavedKeys,
+    StagedCredential, StagedPasskey, StagedPasskeyTarget, StagedTarget, WrappedSecret,
+    export_recovery_kit, open_recovery_kit,
 };
