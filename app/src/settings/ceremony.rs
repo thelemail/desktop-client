@@ -161,6 +161,26 @@ pub fn done_screen(
     desc: impl Into<SharedString>,
     theme: Theme,
 ) -> gpui_kit::Div {
+    let tint = (ColorToken::Success100, ColorToken::Success700);
+    outcome_screen(icon, tint, title, desc, theme)
+}
+
+pub fn warning_screen(
+    title: impl Into<SharedString>,
+    desc: impl Into<SharedString>,
+    theme: Theme,
+) -> gpui_kit::Div {
+    let tint = (ColorToken::Warning100, ColorToken::Warning700);
+    outcome_screen(IconName::Warning, tint, title, desc, theme)
+}
+
+fn outcome_screen(
+    icon: IconName,
+    (fill, ink): (ColorToken, ColorToken),
+    title: impl Into<SharedString>,
+    desc: impl Into<SharedString>,
+    theme: Theme,
+) -> gpui_kit::Div {
     div()
         .flex()
         .flex_col()
@@ -172,8 +192,8 @@ pub fn done_screen(
             icon,
             56.0,
             24.0,
-            theme.color(ColorToken::Success100),
-            theme.color(ColorToken::Success700),
+            theme.color(fill),
+            theme.color(ink),
         ))
         .child(
             div()

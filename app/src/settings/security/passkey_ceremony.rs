@@ -23,7 +23,7 @@ use super::{Ctx, Launch, Method, date_style};
 use crate::account_head::blocked_message;
 use crate::services::Services;
 use crate::settings::account::points;
-use crate::settings::ceremony::{CeremonyEvent, done_screen, pane, shell};
+use crate::settings::ceremony::{CeremonyEvent, done_screen, pane, shell, warning_screen};
 use crate::settings::task;
 use crate::webauthn;
 
@@ -292,8 +292,7 @@ impl PasskeyCeremony {
                 theme,
             )
             .into_any_element(),
-            Step::Unfit => done_screen(
-                IconName::Warning,
+            Step::Unfit => warning_screen(
                 m::settings_passkey_unfit_title(),
                 m::settings_passkey_unfit_desc(),
                 theme,
