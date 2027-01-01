@@ -1497,6 +1497,10 @@ async fn an_ocr_claim_on_a_shared_document_waits_for_its_images() {
         other.with(|c| artifact::encode(&artifact::read(c, M1).unwrap().unwrap()))
     };
     fake.put(M1, OCR_REV, 1, &payload);
+    fake.bodies
+        .lock()
+        .unwrap()
+        .insert(M1.to_owned(), scan_mime("lighthouse"));
     fake.server()
         .claims
         .push_back(ocr_claim("c1", &[(M1, OCR_REV)], NOW + 600_000));
@@ -1509,6 +1513,34 @@ async fn an_ocr_claim_on_a_shared_document_waits_for_its_images() {
     assert!(outcomes(&fake).is_empty());
     let due = fake.with(|c| thelemail_search::attachments::ocr_due(c, i64::MAX, 5, true).unwrap());
     assert_eq!(due.len(), 1);
+    assert_eq!(*fake.fetched.lock().unwrap(), [M1]);
+}
+
+#[tokio::test]
+async fn an_ocr_claim_is_handed_back_when_the_body_cannot_be_fetched() {
+    let fake = Fake::new();
+    fake.ocr.store(true, std::sync::atomic::Ordering::SeqCst);
+    fake.message(M1, "2026-01-02T00:00:00Z");
+    let payload = {
+        let other = Fake::new();
+        other.message(M1, "2026-01-02T00:00:00Z");
+        other.with(|c| Fake::store_body(c, M1, &scan_mime("lighthouse")));
+        unreadable(&other);
+        other.with(|c| artifact::encode(&artifact::read(c, M1).unwrap().unwrap()))
+    };
+    fake.put(M1, OCR_REV, 1, &payload);
+    fake.server()
+        .claims
+        .push_back(ocr_claim("c1", &[(M1, OCR_REV)], NOW + 600_000));
+    let mut engine = ready(&fake).await;
+    engine.hydrate().await.unwrap();
+    assert_eq!(fake.hits("lighthouse"), 1);
+    for _ in 0..4 {
+        engine.round().await.unwrap();
+    }
+    assert_eq!(outcomes(&fake), [Outcome::Released]);
+    assert!(fake.with(|c| table::held(c).unwrap()).is_empty());
+    assert!(engine.claim_at > NOW);
 }
 
 #[tokio::test]

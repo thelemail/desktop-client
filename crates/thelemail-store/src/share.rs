@@ -166,6 +166,9 @@ fn ocr_settlement(conn: &Connection, held: &Held) -> Result<Settlement, StoreErr
         return Ok(Settlement::Done);
     }
     if thelemail_search::attachments::ocr_pending(conn, &held.source_id, source.content_rev)? {
+        if crate::body_failures::awaited(conn, &held.source_id)? {
+            return Ok(Settlement::NeedsBody);
+        }
         return Ok(Settlement::Uploading);
     }
     if shared.is_some_and(|a| a.state == state::DUE) {

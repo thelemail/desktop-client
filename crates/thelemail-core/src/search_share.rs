@@ -922,7 +922,7 @@ impl<E: Env> Engine<E> {
         let progress = settled
             .iter()
             .any(|(_, s)| matches!(s, Settlement::Done | Settlement::Failed(_)));
-        let refused = settled
+        let mut refused = settled
             .iter()
             .any(|(_, s)| matches!(s, Settlement::Released));
         let mut done = Vec::new();
@@ -956,7 +956,8 @@ impl<E: Env> Engine<E> {
             if *tries >= BODY_ATTEMPTS {
                 self.body_tries.remove(&h.source_id);
                 let r = if h.kind == claim::OCR {
-                    report(&h, Outcome::Done, None)
+                    refused = true;
+                    report(&h, Outcome::Released, None)
                 } else {
                     report(&h, Outcome::Failed, Some("body".to_owned()))
                 };
