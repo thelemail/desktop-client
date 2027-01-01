@@ -11,6 +11,7 @@ use gpui_kit::{
 use thelemail_core::api::ReauthHandler;
 use thelemail_core::api::session::{self, TwoFactorMethod};
 use thelemail_core::api::twofactor::{self, Proof};
+use thelemail_core::passkeys::{self, PasskeyStepUpError};
 use thelemail_core::signin::{self, StepUpError};
 use thelemail_i18n::m;
 use thelemail_ui::button::{Button, Size};
@@ -23,6 +24,7 @@ use tokio::sync::oneshot;
 use zeroize::Zeroizing;
 
 use crate::services::Services;
+use crate::settings::task;
 use crate::webauthn;
 
 const TOTP_LENGTH: usize = 6;
@@ -108,6 +110,7 @@ struct Prompt {
     reply: Option<oneshot::Sender<bool>>,
     methods: Methods,
     mode: Mode,
+    passkey: bool,
     error: Option<SharedString>,
     busy: bool,
 }
@@ -228,12 +231,14 @@ impl Reauth {
             reply: Some(request.reply),
             methods: Methods::Loading,
             mode: Mode::Totp,
+            passkey: false,
             error: None,
             busy: false,
         });
         let state = self.password.read(cx).state().clone();
         state.update(cx, |s, cx| s.focus(window, cx));
         self.load(window, cx);
+        self.load_passkey(window, cx);
         cx.notify();
     }
 
@@ -407,6 +412,16 @@ impl Reauth {
             .await;
             let _ = tx.send(result).await;
         });
+        self.prompted(account_id, rx, window, cx);
+    }
+
+    fn prompted(
+        &self,
+        account_id: String,
+        rx: async_channel::Receiver<Result<(), Option<&'static str>>>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         cx.spawn_in(window, async move |this, cx| {
             let Ok(result) = rx.recv().await else {
                 return;
@@ -430,6 +445,64 @@ impl Reauth {
             });
         })
         .detach();
+    }
+
+    fn load_passkey(&self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(account_id) = self.prompt.as_ref().map(|p| p.account_id.clone()) else {
+            return;
+        };
+        let core = cx.global::<Services>().core().clone();
+        let asked = account_id.clone();
+        task::run_in(
+            window,
+            cx,
+            async move { webauthn::has_passkeys(&core, &asked).await },
+            move |this, offered, _, cx| {
+                let untouched = this.password.read(cx).state().read(cx).value().is_empty();
+                if let Some(prompt) = &mut this.prompt
+                    && prompt.account_id == account_id
+                {
+                    prompt.passkey = offered && untouched;
+                    cx.notify();
+                }
+            },
+        )
+        .detach();
+    }
+
+    fn confirm_passkey(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(prompt) = self.prompt.as_mut().filter(|p| p.passkey && !p.busy) else {
+            return;
+        };
+        let anchor = match webauthn::anchor(window) {
+            Ok(anchor) => anchor,
+            Err(err) => {
+                prompt.error = webauthn::message(&err).map(SharedString::from);
+                cx.notify();
+                return;
+            }
+        };
+        prompt.busy = true;
+        prompt.error = None;
+        let account_id = prompt.account_id.clone();
+        self.password.update(cx, |p, cx| p.set_disabled(true, cx));
+        cx.notify();
+        let core = cx.global::<Services>().core().clone();
+        let (tx, rx) = async_channel::bounded(1);
+        let asked = account_id.clone();
+        cx.global::<Services>().runtime().spawn(async move {
+            let result = passkeys::step_up(&core, &asked, &anchor)
+                .await
+                .map_err(|err| {
+                    tracing::warn!("reauth: passkey step-up failed: {err}");
+                    match err {
+                        PasskeyStepUpError::Prompt(err) => webauthn::message(&err),
+                        PasskeyStepUpError::Refused(err) => Some(error_text(err)),
+                    }
+                });
+            let _ = tx.send(result).await;
+        });
+        self.prompted(account_id, rx, window, cx);
     }
 
     fn confirmed(
@@ -579,7 +652,27 @@ impl Render for Reauth {
                 ),
             );
         }
+        if prompt.passkey {
+            let passkey = this.clone();
+            body = body.child(
+                div().child(
+                    Button::new("reauth-passkey")
+                        .tonal()
+                        .size(Size::Sm)
+                        .icon(IconName::Passkey)
+                        .label(m::auth_passkey_use())
+                        .disabled(prompt.busy)
+                        .theme(theme)
+                        .on_click(move |_, window, cx| {
+                            passkey
+                                .update(cx, |this, cx| this.confirm_passkey(window, cx))
+                                .ok();
+                        }),
+                ),
+            );
+        }
         let stranded = !keys
+            && !prompt.passkey
             && factors
                 .as_ref()
                 .is_some_and(|f| f.needs_factor() && !f.needs_code());

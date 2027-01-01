@@ -13,6 +13,7 @@ use gpui_kit::{
 use thelemail_core::api::ApiError;
 use thelemail_core::api::ErrorCode;
 use thelemail_core::api::twofactor::{self, EnrollAction, Proof, Status};
+use thelemail_core::passkeys::{self, PasskeyStepUpError};
 use thelemail_core::security;
 use thelemail_core::signin::StepUpError;
 use thelemail_i18n::m;
@@ -99,6 +100,7 @@ fn key_refusal(err: &webauthn::Error) -> Refused {
 enum ProofSource {
     Code,
     Key,
+    Passkey,
 }
 
 fn now_millis() -> i64 {
@@ -121,6 +123,7 @@ pub struct TwoFactorCeremony {
     password: Entity<PasswordField>,
     proof_code: Entity<InputState>,
     mode: Mode,
+    passkey: bool,
     grant: Option<(EnrollAction, Zeroizing<String>)>,
     qr: Option<Qr>,
     totp: Entity<CodeState>,
@@ -221,6 +224,7 @@ impl TwoFactorCeremony {
             password,
             proof_code,
             mode: Mode::Totp,
+            passkey: false,
             grant: None,
             qr: None,
             totp,
@@ -233,6 +237,7 @@ impl TwoFactorCeremony {
             _subscriptions: subscriptions,
         };
         this.load_status(cx);
+        this.load_passkey(cx);
         if this.step == Step::Setup {
             this.reset_key_name(window, cx);
             this.focus_password(window, cx);
@@ -258,6 +263,21 @@ impl TwoFactorCeremony {
                         this.confirm_error = Some(m::settings_ceremony_twofa_err_network());
                     }
                 }
+                cx.notify();
+            },
+        )
+        .detach();
+    }
+
+    fn load_passkey(&mut self, cx: &mut Context<Self>) {
+        let core = cx.global::<Services>().core().clone();
+        let account_id = self.account_id.clone();
+        task::run(
+            cx,
+            async move { webauthn::has_passkeys(&core, &account_id).await },
+            |this, offered, cx| {
+                let untouched = this.password.read(cx).state().read(cx).value().is_empty();
+                this.passkey = offered && untouched;
                 cx.notify();
             },
         )
@@ -364,15 +384,14 @@ impl TwoFactorCeremony {
         let ready = match source {
             ProofSource::Code => self.can_confirm(cx),
             ProofSource::Key => self.can_use_key(cx),
+            ProofSource::Passkey => self.passkey && !self.busy,
         };
         if self.step != Step::Setup || self.unlocked() || !ready {
             return;
         }
-        let Some(factors) = self.factors() else {
-            return;
-        };
+        let needs_factor = self.factors().is_some_and(|f| f.needs_factor());
         let anchor = match source {
-            ProofSource::Key => match webauthn::anchor(window) {
+            ProofSource::Key | ProofSource::Passkey => match webauthn::anchor(window) {
                 Ok(anchor) => Some(anchor),
                 Err(err) => {
                     self.confirm_error = webauthn::message(&err);
@@ -383,11 +402,10 @@ impl TwoFactorCeremony {
             ProofSource::Code => None,
         };
         let code = Zeroizing::new(self.proof_code.read(cx).value().to_string());
-        let proof =
-            (source == ProofSource::Code && factors.needs_factor()).then(|| match self.mode {
-                Mode::Totp => Proof::totp(&code),
-                Mode::Backup => Proof::backup(&code),
-            });
+        let proof = (source == ProofSource::Code && needs_factor).then(|| match self.mode {
+            Mode::Totp => Proof::totp(&code),
+            Mode::Backup => Proof::backup(&code),
+        });
         drop(code);
         let password = Zeroizing::new(self.password.read(cx).state().read(cx).value().to_string());
         let action = self.action();
@@ -401,6 +419,14 @@ impl TwoFactorCeremony {
             window,
             cx,
             async move {
+                if let (ProofSource::Passkey, Some(anchor)) = (source, anchor) {
+                    return passkeys::enroll_grant(&core, &account_id, &anchor, action)
+                        .await
+                        .map_err(|err| match err {
+                            PasskeyStepUpError::Prompt(err) => key_refusal(&err),
+                            PasskeyStepUpError::Refused(err) => Refused::StepUp(err),
+                        });
+                }
                 let proof = match anchor {
                     Some(anchor) => {
                         let challenge = twofactor::webauthn_proof_init(core.api(), &account_id)
@@ -927,9 +953,31 @@ impl TwoFactorCeremony {
                     )
                 },
             )
+            .when(self.passkey, |el| {
+                let passkey = this.clone();
+                el.child(
+                    div().child(
+                        Button::new("tfc-use-passkey")
+                            .tonal()
+                            .size(Size::Sm)
+                            .icon(IconName::Passkey)
+                            .label(m::auth_passkey_use())
+                            .disabled(self.busy)
+                            .theme(theme)
+                            .on_click(move |_, window, cx| {
+                                let _ = passkey.update(cx, |this, cx| {
+                                    this.confirm_with(ProofSource::Passkey, window, cx)
+                                });
+                            }),
+                    ),
+                )
+            })
             .when(
                 factors.as_ref().is_some_and(|f| {
-                    f.needs_factor() && !f.needs_code() && !(f.key && keys_supported())
+                    !self.passkey
+                        && f.needs_factor()
+                        && !f.needs_code()
+                        && !(f.key && keys_supported())
                 }),
                 |el| {
                     el.child(
