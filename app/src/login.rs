@@ -8,6 +8,10 @@ use gpui_kit::{
     SharedString, Styled, Subscription, Task, Text, Window, div,
 };
 use thelemail_core::api::session::{CodeKind, TwoFactorMethod};
+use thelemail_core::passkeys;
+use thelemail_core::signin::passkey::{
+    self, PasskeyOutcome, PasskeyRequest, PasskeySignInError, PendingPasskey,
+};
 use thelemail_core::signin::{self, Credentials, Outcome, Pending, SignInError, SignedIn};
 use thelemail_i18n::m;
 use thelemail_mime::is_email;
@@ -31,6 +35,7 @@ use crate::language;
 use crate::nav::navigator;
 use crate::router::{AuthPage, Entry, Route, resolve_return_to};
 use crate::services::Services;
+use crate::settings::task;
 use crate::webauthn;
 
 const MAX_CODE_FAILURES: u32 = 5;
@@ -108,6 +113,20 @@ fn message(err: SignInError) -> String {
     }
 }
 
+fn passkey_message(err: PasskeySignInError) -> Option<String> {
+    match err {
+        PasskeySignInError::Prompt(err) => webauthn::message(&err).map(str::to_owned),
+        PasskeySignInError::SignIn(SignInError::Cancelled) => None,
+        PasskeySignInError::SignIn(SignInError::UnlockFailed) => {
+            Some(m::auth_passkey_cannot_open().into())
+        }
+        PasskeySignInError::SignIn(
+            SignInError::WrongCredentials | SignInError::AccountMismatch,
+        ) => Some(m::auth_passkey_rejected().into()),
+        PasskeySignInError::SignIn(err) => Some(message(err)),
+    }
+}
+
 struct Challenge {
     pending: Option<Pending>,
     email: String,
@@ -139,6 +158,12 @@ pub struct Login {
     verifying: bool,
     sealed: bool,
     challenge: Option<Challenge>,
+    passkeys: bool,
+    passkey_shown: bool,
+    passkey_busy: bool,
+    again: bool,
+    pending_passkey: Option<Box<PendingPasskey>>,
+    runtime: tokio::runtime::Handle,
     attempt: Latest,
     cancel: Option<watch::Sender<bool>>,
     _subscriptions: Vec<Subscription>,
@@ -221,6 +246,12 @@ impl Login {
             verifying: false,
             sealed: false,
             challenge: None,
+            passkeys: false,
+            passkey_shown: false,
+            passkey_busy: false,
+            again: false,
+            pending_passkey: None,
+            runtime: cx.global::<Services>().runtime().clone(),
             attempt: Latest::new(),
             cancel: None,
             _subscriptions: subscriptions,
@@ -233,7 +264,158 @@ impl Login {
             login.step = Step::Password;
         }
         login.focus(window, cx);
+        login.load_passkeys(cx);
         login
+    }
+
+    fn load_passkeys(&self, cx: &mut Context<Self>) {
+        let core = cx.global::<Services>().core().clone();
+        task::run(
+            cx,
+            async move { passkeys::offered(&core).await },
+            |this, offered, cx| {
+                this.passkeys = offered;
+                let typed = this.step == Step::Identify && !this.identifier(cx).is_empty()
+                    || !this.take_password(cx).is_empty();
+                if !typed {
+                    this.passkey_shown = offered;
+                }
+                cx.notify();
+            },
+        )
+        .detach();
+    }
+
+    fn locked(&self) -> bool {
+        self.busy || self.passkey_busy || self.sealed
+    }
+
+    fn with_passkey(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.locked() {
+            return;
+        }
+        let email = Some(self.identifier(cx)).filter(|e| is_email(e));
+        let expect = self
+            .unlocking(cx)
+            .then(|| self.resume.as_ref().map(|(_, id)| id.clone()))
+            .flatten();
+        let remember = self.remember;
+        let core = cx.global::<Services>().core().clone();
+        self.run_passkey(window, cx, move |anchor, cancelled| async move {
+            let request = PasskeyRequest {
+                email: email.as_deref(),
+                expect: expect.as_deref(),
+                remember,
+            };
+            match passkey::sign_in(&core, request, &anchor, cancelled).await {
+                Ok(PasskeyOutcome::SignedIn(signed)) => (Ok(Some(signed)), None),
+                Ok(PasskeyOutcome::Again(pending)) => (Ok(None), Some(pending)),
+                Err(err) => (Err(err), None),
+            }
+        });
+    }
+
+    fn passkey_again(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.locked() || self.pending_passkey.is_none() {
+            return;
+        }
+        let pending = &mut self.pending_passkey;
+        let Some(pending) = webauthn::anchor(window)
+            .is_ok()
+            .then(|| pending.take())
+            .flatten()
+        else {
+            return;
+        };
+        self.run_passkey(window, cx, move |anchor, cancelled| async move {
+            match pending.confirm(&anchor).await {
+                Ok(signed) => (Ok(Some(signed)), None),
+                Err((err, Some(pending))) if *cancelled.borrow() => {
+                    pending.abandon().await;
+                    (Err(err), None)
+                }
+                Err((err, pending)) => (Err(err), pending),
+            }
+        });
+    }
+
+    fn run_passkey<F>(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        work: impl FnOnce(webauthn::Anchor, watch::Receiver<bool>) -> F,
+    ) where
+        F: Future<
+                Output = (
+                    Result<Option<SignedIn>, PasskeySignInError>,
+                    Option<Box<PendingPasskey>>,
+                ),
+            > + Send
+            + 'static,
+    {
+        self.error = None;
+        let anchor = match webauthn::anchor(window) {
+            Ok(anchor) => anchor,
+            Err(err) => {
+                self.error = webauthn::message(&err).map(SharedString::from);
+                cx.notify();
+                return;
+            }
+        };
+        let token = self.attempt.begin();
+        let (cancel, cancelled) = watch::channel(false);
+        self.cancel = Some(cancel);
+        self.passkey_busy = true;
+        self.set_password_state(cx);
+        cx.notify();
+        task::run_in(
+            window,
+            cx,
+            work(anchor, cancelled),
+            move |this, (result, pending), window, cx| {
+                this.pending_passkey = pending;
+                if !this.attempt.is_current(token) {
+                    this.drop_passkey();
+                    return;
+                }
+                this.cancel = None;
+                this.passkey_busy = false;
+                let was = this.again;
+                this.again = this.pending_passkey.is_some();
+                match result {
+                    Ok(Some(signed)) => this.finish(signed, cx),
+                    Ok(None) => {}
+                    Err(err) => {
+                        tracing::warn!("login: passkey sign-in failed: {err}");
+                        this.error = passkey_message(err).map(SharedString::from);
+                    }
+                }
+                this.set_password_state(cx);
+                if was && !this.again && !this.sealed {
+                    this.focus(window, cx);
+                }
+                cx.notify();
+            },
+        )
+        .detach();
+    }
+
+    fn drop_passkey(&mut self) {
+        self.again = false;
+        if let Some(pending) = self.pending_passkey.take() {
+            self.runtime.spawn(pending.abandon());
+        }
+    }
+
+    fn leave_passkey(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.locked() {
+            return;
+        }
+        self.drop_passkey();
+        self.error = None;
+        self.passkey_shown = self.passkeys;
+        self.focus(window, cx);
+        cx.notify();
     }
 
     fn resume(entry: &Entry, cx: &App) -> Option<(String, String)> {
@@ -283,7 +465,7 @@ impl Login {
     }
 
     fn proceed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.step != Step::Identify {
+        if self.step != Step::Identify || self.locked() {
             return;
         }
         let identifier = self.identifier(cx);
@@ -300,12 +482,13 @@ impl Login {
         self.email
             .update(cx, |s, cx| s.set_value(identifier, window, cx));
         self.step = Step::Password;
+        self.passkey_shown = self.passkeys;
         self.focus(window, cx);
         cx.notify();
     }
 
     fn change_email(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.busy || self.sealed {
+        if self.locked() {
             return;
         }
         self.stop();
@@ -314,6 +497,7 @@ impl Login {
         self.error = None;
         self.identify_error = None;
         self.step = Step::Identify;
+        self.passkey_shown = self.passkeys;
         self.focus(window, cx);
         cx.notify();
     }
@@ -335,7 +519,7 @@ impl Login {
     }
 
     fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.step != Step::Password || self.busy || self.sealed {
+        if self.step != Step::Password || self.locked() {
             return;
         }
         let email = self.identifier(cx);
@@ -412,7 +596,7 @@ impl Login {
     }
 
     fn set_password_state(&self, cx: &mut Context<Self>) {
-        let busy = self.busy || self.sealed;
+        let busy = self.locked();
         let invalid = self.error.is_some();
         self.password.update(cx, |p, cx| {
             p.set_disabled(busy, cx);
@@ -834,6 +1018,7 @@ impl Login {
 impl Drop for Login {
     fn drop(&mut self) {
         self.stop();
+        self.drop_passkey();
     }
 }
 
@@ -846,6 +1031,7 @@ impl Render for Login {
         let card = match self.challenge.as_ref() {
             Some(challenge) if challenge.choosing => self.switch_card(challenge, &theme, cx),
             Some(challenge) => self.challenge_card(challenge, &theme, window, cx),
+            None if self.again => self.again_card(theme, cx),
             None => self.form_card(&theme, cx),
         };
         crate::auth_shell::shell(&page, theme, cx).child(card)
@@ -875,7 +1061,7 @@ impl Login {
         let card = match self.step {
             Step::Identify => {
                 let empty = self.identifier(cx).is_empty();
-                let bad = self.identify_error.is_some();
+                let problem = self.identify_error.clone().or_else(|| self.error.clone());
                 step("login-email-step", Gate::Closed)
                     .child(
                         FieldLabel::new(m::common_email_address())
@@ -885,35 +1071,42 @@ impl Login {
                                     .size(FieldSize::Lg)
                                     .mono()
                                     .label(m::common_email_address())
-                                    .invalid(bad)
+                                    .invalid(self.identify_error.is_some())
+                                    .disabled(self.passkey_busy || self.sealed)
                                     .theme(theme),
                             ),
                     )
                     .child(
                         Status::new("login-email-status")
                             .slot()
-                            .tone(if bad { Tone::Bad } else { Tone::Hint })
-                            .text(self.identify_error.clone().unwrap_or_default())
+                            .tone(if problem.is_some() {
+                                Tone::Bad
+                            } else {
+                                Tone::Hint
+                            })
+                            .text(problem.unwrap_or_default())
                             .theme(theme),
                     )
+                    .children(self.passkey_shown.then(|| self.remember_box(theme, cx)))
                     .child(
                         Button::new("login-continue")
                             .primary()
                             .size(Size::Lg)
                             .block()
                             .label(m::common_continue())
-                            .disabled(empty)
+                            .disabled(empty || self.locked())
                             .theme(theme)
                             .on_click(move |_, window, cx| {
                                 this.update(cx, |this, cx| this.proceed(window, cx)).ok();
                             }),
                     )
+                    .children(self.passkey_button(theme, cx))
             }
             Step::Password => {
                 let change = {
                     let this = this.clone();
                     Link::new("login-change", m::auth_login_change_email())
-                        .disabled(self.busy || self.sealed)
+                        .disabled(self.locked())
                         .theme(theme)
                         .on_click(move |_, window, cx| {
                             this.update(cx, |this, cx| this.change_email(window, cx))
@@ -942,12 +1135,13 @@ impl Login {
                             .label(m::auth_sign_in())
                             .busy(self.busy && !self.sealed)
                             .busy_label(busy_label)
-                            .disabled(!ready)
+                            .disabled(!ready || self.passkey_busy)
                             .theme(theme)
                             .on_click(move |_, window, cx| {
                                 this.update(cx, |this, cx| this.submit(window, cx)).ok();
                             }),
                     )
+                    .children(self.passkey_button(theme, cx))
             }
         };
         let page = AuthPage::Login(self.entry.clone());
@@ -973,13 +1167,100 @@ impl Login {
         .into_any_element()
     }
 
+    fn passkey_button(&self, theme: Theme, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let this = cx.entity().downgrade();
+        self.passkey_shown.then(|| {
+            Button::new("login-passkey")
+                .tonal()
+                .size(Size::Lg)
+                .block()
+                .icon(IconName::Passkey)
+                .label(m::auth_passkey_sign_in())
+                .busy(self.passkey_busy)
+                .busy_label(m::auth_passkey_waiting())
+                .disabled(self.busy || self.sealed)
+                .theme(theme)
+                .on_click(move |_, window, cx| {
+                    this.update(cx, |this, cx| this.with_passkey(window, cx))
+                        .ok();
+                })
+                .into_any_element()
+        })
+    }
+
+    fn remember_box(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
+        let this = cx.entity().downgrade();
+        Checkbox::new("login-remember")
+            .checked(self.remember)
+            .label(m::auth_login_remember_me())
+            .hint(m::auth_login_remember_hint())
+            .disabled(self.locked())
+            .theme(theme)
+            .on_change(move |_, _, cx| {
+                this.update(cx, |this, cx| {
+                    this.remember = !this.remember;
+                    cx.notify();
+                })
+                .ok();
+            })
+            .into_any_element()
+    }
+
+    fn again_card(&self, theme: Theme, cx: &mut Context<Self>) -> AnyElement {
+        let this = cx.entity().downgrade();
+        let back = this.clone();
+        let (tone, text) = match &self.error {
+            Some(error) => (Tone::Bad, error.clone()),
+            None => (Tone::Hint, SharedString::default()),
+        };
+        AuthStep::new("login-passkey-again", m::auth_passkey_confirm_title())
+            .lede(m::desktop_passkey_confirm_lede())
+            .width(StepWidth::Narrow)
+            .gate(Gate::Half)
+            .theme(theme)
+            .child(
+                Status::new("login-passkey-status")
+                    .slot()
+                    .tone(tone)
+                    .text(text)
+                    .theme(theme),
+            )
+            .child(
+                Button::new("login-passkey-open")
+                    .primary()
+                    .size(Size::Lg)
+                    .block()
+                    .label(m::auth_passkey_confirm_cta())
+                    .busy(self.passkey_busy)
+                    .busy_label(m::auth_passkey_waiting())
+                    .theme(theme)
+                    .on_click(move |_, window, cx| {
+                        this.update(cx, |this, cx| this.passkey_again(window, cx))
+                            .ok();
+                    }),
+            )
+            .child(
+                link_row(&theme).child(
+                    Link::new("login-passkey-leave", m::auth_passkey_use_password())
+                        .muted()
+                        .disabled(self.locked())
+                        .theme(theme)
+                        .on_click(move |_, window, cx| {
+                            back.update(cx, |this, cx| this.leave_passkey(window, cx))
+                                .ok();
+                        }),
+                ),
+            )
+            .into_any_element()
+    }
+
     fn password_block(&self, theme: &Theme, cx: &mut Context<Self>) -> [AnyElement; 3] {
         let theme = *theme;
         let this = cx.entity().downgrade();
         let forgot = {
             let this = this.clone();
             Link::new("login-forgot", m::auth_login_forgot_password())
-                .disabled(self.busy || self.sealed)
+                .disabled(self.locked())
                 .theme(theme)
                 .on_click(move |_, _, cx| {
                     this.update(cx, |this, cx| this.recover(cx)).ok();
@@ -992,7 +1273,6 @@ impl Login {
         } else {
             (Tone::Hint, SharedString::default())
         };
-        let remember = self.remember;
         [
             FieldLabel::new(m::common_password())
                 .aux(forgot)
@@ -1005,20 +1285,7 @@ impl Login {
                 .text(text)
                 .theme(theme)
                 .into_any_element(),
-            Checkbox::new("login-remember")
-                .checked(remember)
-                .label(m::auth_login_remember_me())
-                .hint(m::auth_login_remember_hint())
-                .disabled(self.busy || self.sealed)
-                .theme(theme)
-                .on_change(move |_, _, cx| {
-                    this.update(cx, |this, cx| {
-                        this.remember = !this.remember;
-                        cx.notify();
-                    })
-                    .ok();
-                })
-                .into_any_element(),
+            self.remember_box(theme, cx),
         ]
     }
 
