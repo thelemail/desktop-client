@@ -162,6 +162,10 @@ pub async fn sign_in(
         return pending.open(&secret).await.map(PasskeyOutcome::SignedIn);
     }
     match passkeys::evaluate(authenticator, &pending.passkey).await {
+        Err(_) if *cancel.borrow() => {
+            pending.abandon().await;
+            Err(SignInError::Cancelled.into())
+        }
         Err(err) => {
             tracing::info!("signin: the passkey is needed once more: {err}");
             Ok(PasskeyOutcome::Again(Box::new(pending)))
@@ -174,10 +178,6 @@ pub async fn sign_in(
 }
 
 impl PendingPasskey {
-    pub fn email(&self) -> Option<&str> {
-        Some(self.email.as_str()).filter(|e| !e.is_empty())
-    }
-
     pub async fn confirm(
         self: Box<Self>,
         authenticator: &dyn Authenticator,
