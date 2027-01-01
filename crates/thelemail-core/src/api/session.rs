@@ -28,6 +28,19 @@ pub async fn logout(api: Api<'_>, account_id: &str) -> Result<(), ApiError> {
     api.empty(account_id, call).await
 }
 
+pub async fn retire(
+    api: Api<'_>,
+    account_id: &str,
+    csrf_token: Option<&str>,
+) -> Result<(), ApiError> {
+    let call = Call::post("/v1/auth/logout").anonymous();
+    let call = match csrf_token {
+        Some(token) => call.header("X-CSRF-Token", token),
+        None => call,
+    };
+    api.empty(account_id, call).await
+}
+
 pub async fn logout_all(api: Api<'_>, account_id: &str) -> Result<(), ApiError> {
     let call = Call::post("/v1/auth/logout/all").anonymous().csrf();
     api.empty(account_id, call).await

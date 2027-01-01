@@ -27,6 +27,7 @@ pub(crate) struct Behaviour {
     pub(crate) pending_polls: usize,
     pub(crate) lost_head: bool,
     pub(crate) rival: Option<Value>,
+    pub(crate) wrong_passkey: bool,
     pub(crate) refuse: Option<(&'static str, &'static str, &'static str)>,
 }
 
@@ -43,6 +44,8 @@ struct State {
     migration: Value,
     staged: Value,
     recovery: Value,
+    passkey: Value,
+    descriptor: String,
     behaviour: Behaviour,
 }
 
@@ -124,6 +127,17 @@ fn settle_hashes(state: &mut State, field: &str, hash: &str, head: &Value) {
         .chain(recovery)
         .map(|h| json!({"state": "active", hash: h}))
         .collect();
+}
+
+fn keep_hashes(state: &mut State, field: &str, hash: &str, head: &Value) {
+    let held = state.crypto[field].as_array().expect("entries").clone();
+    let listed = head.as_array().expect("hashes");
+    let kept = held.iter().filter(|e| listed.contains(&e[hash])).cloned();
+    let added = listed
+        .iter()
+        .filter(|h| !held.iter().any(|e| e[hash] == **h))
+        .map(|h| json!({"state": "active", "kind": "passkey", hash: h}));
+    state.crypto[field] = kept.chain(added).collect();
 }
 
 impl MigrationServer {
@@ -314,6 +328,137 @@ impl MigrationServer {
         }
     }
 
+    pub(crate) fn passkey_active(&self) -> bool {
+        self.state.lock().unwrap().passkey["wrapper"].is_string()
+    }
+
+    fn start_passkey(state: &mut State, kind: &str, operation_id: &Value) -> Value {
+        state.migration = json!({
+            "migrationId": uuid::Uuid::new_v4().to_string(),
+            "operationId": operation_id, "kind": kind, "state": "open",
+            "sourceAuthEpoch": state.crypto["scope"]["authEpoch"],
+            "sourceCredentialGeneration": 1,
+            "sourceSessionEpoch": state.crypto["sessionEpoch"],
+            "targetProfileId": "opaque-current", "targetConfigDigest": "", "targetServerKeyEpoch": 0,
+        });
+        json!({
+            "migration": state.migration, "sourceRecordHash": "", "headRequired": true,
+            "migrationGrant": "migration-grant", "migrationGrantTtlSeconds": 600,
+        })
+    }
+
+    fn passkeys(&self, state: &mut State, seen: &Seen, path: &str, body: &Value) -> Option<String> {
+        let ok = |value: &Value| Some(reply("200 OK", &value.to_string()));
+        assert!(!seen.body.contains("\"prf\""), "{}", seen.body);
+        match path {
+            "/v1/auth/migrations/passkey-enrolment" => {
+                let started = Self::start_passkey(state, "passkey_enroll", &body["operationId"]);
+                let slot = uuid::Uuid::new_v4().to_string();
+                state.passkey = json!({
+                    "accountId": self.account_id, "credentialId": state.migration["migrationId"],
+                    "slotId": slot, "rpId": "auth.thelemail.com", "prfInput": b64([9u8; 32]),
+                    "purpose": "passkey-amk", "type": "thelemail-passkey-credential/v1",
+                });
+                return ok(&json!({
+                    "started": started, "slotId": slot, "rpId": "auth.thelemail.com",
+                    "prfInput": b64([9u8; 32]),
+                    "publicKey": {"challenge": "AQ", "rp": {"id": "auth.thelemail.com", "name": "T"}},
+                }));
+            }
+            "/v1/auth/migrations/passkey-removal" => {
+                let mut started =
+                    Self::start_passkey(state, "passkey_remove", &body["operationId"]);
+                let hash = |field: &str, hash: &str| {
+                    let listed = state.crypto[field].as_array().expect("entries");
+                    let found = listed.iter().find(|e| e["kind"] == "passkey");
+                    found.map_or(Value::Null, |e| e[hash].clone())
+                };
+                let id = match state.behaviour.wrong_passkey {
+                    true => json!(uuid::Uuid::new_v4().to_string()),
+                    false => body["passkeyId"].clone(),
+                };
+                started["removedPasskeys"] = json!([{
+                    "passkeyId": id,
+                    "credentialHash": hash("credentials", "recordHash"),
+                    "wrapperHash": hash("slots", "wrapperHash"),
+                }]);
+                return ok(&started);
+            }
+            "/v1/auth/passkey/init" | "/v1/auth/step-up/passkey/init" => {
+                return ok(&json!({
+                    "challengeId": "p1", "challengeTtlSeconds": 60,
+                    "publicKey": {"challenge": "AQ", "rpId": "auth.thelemail.com"},
+                }));
+            }
+            "/v1/auth/passkey/complete" => {
+                let keys = state.keys["keys"].as_array().expect("keys");
+                let grant = json!({
+                    "accessToken": "passkey-access", "tokenType": "DPoP", "expiresInSeconds": 900,
+                    "accountId": self.account_id, "csrfToken": "passkey-csrf",
+                    "encryptedPrivateKey": keys.last().expect("key")["encryptedPrivateKey"],
+                    "descriptor": b64(&state.descriptor), "wrapper": state.passkey["wrapper"],
+                    "masterKeyId": state.passkey["masterKeyId"],
+                });
+                let cookie = crate::session::refresh_cookie_name(&self.account_id);
+                let answer = reply("200 OK", &grant.to_string());
+                return Some(answer.replacen(
+                    "\r\n",
+                    &format!("\r\nSet-Cookie: {cookie}=rt-passkey; Path=/v1/auth\r\n"),
+                    1,
+                ));
+            }
+            "/v1/auth/logout" => return Some(no_content()),
+            "/v1/auth/step-up/opaque/confirm" => {
+                return ok(&json!({
+                    "accessToken": "stepped", "expiresInSeconds": 900, "accountId": self.account_id,
+                }));
+            }
+            _ => {}
+        }
+        let (_, step) = path.split_once("/passkey/")?;
+        match step {
+            "registration" => {
+                let raw = base64::engine::general_purpose::URL_SAFE_NO_PAD
+                    .decode(body["credential"]["id"].as_str().expect("id"))
+                    .expect("id");
+                state.passkey["webauthnCredentialId"] = json!(b64(raw));
+                state.passkey["publicKeyHash"] = json!(sha("public key"));
+                state.descriptor = state.passkey.to_string();
+                ok(&json!({
+                    "webauthnCredentialId": state.passkey["webauthnCredentialId"],
+                    "publicKeyHash": state.passkey["publicKeyHash"],
+                }))
+            }
+            "stage" => {
+                assert!(body["staged"].get("descriptor").is_none());
+                state.staged = body["staged"].clone();
+                state.migration["state"] = json!("staged");
+                ok(&state.migration)
+            }
+            "target/init" => ok(&json!({
+                "publicKey": {"challenge": "AQ", "rpId": "auth.thelemail.com"},
+            })),
+            "target/complete" => ok(&json!({
+                "migrationId": state.migration["migrationId"], "grant": "target-grant",
+                "ttlSeconds": 120, "challenge": b64([7u8; 32]),
+            })),
+            "staged-state" => {
+                assert_eq!(seen.header("X-Migration-Grant"), Some("target-grant"));
+                let mut staged = state.staged.clone();
+                if let Some(field) = state.behaviour.corrupt {
+                    let mut raw = unb64(&staged[field]);
+                    *raw.last_mut().expect("bytes") ^= 1;
+                    staged[field] = json!(b64(raw));
+                }
+                ok(&json!({
+                    "migration": state.migration, "descriptor": b64(&state.descriptor),
+                    "staged": staged,
+                }))
+            }
+            _ => None,
+        }
+    }
+
     fn me(&self) -> String {
         let me = json!({
             "accountId": self.account_id, "email": "nora@thelemail.test", "fullName": "Nora",
@@ -379,7 +524,8 @@ impl MigrationServer {
         {
             return Some(error(status, code));
         }
-        self.recovery(&state, &path, &body)
+        self.passkeys(&mut state, seen, &path, &body)
+            .or_else(|| self.recovery(&state, &path, &body))
             .or_else(|| self.migrations(&mut state, seen, &path, &body))
             .or_else(|| Self::records(&mut state, seen, &path, &body))
     }
@@ -516,7 +662,11 @@ impl MigrationServer {
         if state.migration["state"] == "active" {
             return;
         }
-        assert_eq!(state.migration["state"], "proven");
+        let ready = match state.migration["kind"].as_str() {
+            Some("passkey_remove") => "staged",
+            _ => "proven",
+        };
+        assert_eq!(state.migration["state"], ready);
         state.migration["state"] = json!("active");
         let staged = state.staged.clone();
         if staged["head"].is_string() {
@@ -528,6 +678,11 @@ impl MigrationServer {
                 state.recovery["kitId"] = state.migration["kitId"].clone();
             }
             Some("recovery_reset") => state.recovery = Value::Null,
+            Some("passkey_enroll") => {
+                state.passkey["wrapper"] = staged["wrapper"].clone();
+                state.passkey["masterKeyId"] = staged["masterKeyId"].clone();
+            }
+            Some("passkey_remove") => state.passkey = Value::Null,
             _ => {}
         }
         let epoch = state.crypto["scope"]["authEpoch"].as_i64().expect("epoch");
@@ -553,8 +708,13 @@ impl MigrationServer {
         }
         state.crypto["sessionEpoch"] = head["observedSessionEpoch"].clone();
         let hashes = &head["credentialDescriptorHashes"];
-        settle_hashes(state, "credentials", "recordHash", hashes);
-        settle_hashes(state, "slots", "wrapperHash", &head["slotDescriptorHashes"]);
+        let slots = &head["slotDescriptorHashes"];
+        let settle = match state.migration["kind"].as_str() {
+            Some("passkey_enroll" | "passkey_remove") => keep_hashes,
+            _ => settle_hashes,
+        };
+        settle(state, "credentials", "recordHash", hashes);
+        settle(state, "slots", "wrapperHash", slots);
         let active = json!({
             "version": 2, "stateRevision": head["stateRevision"], "head": raw, "mac": mac,
             "previousHeadHash": head["previousHeadHash"],

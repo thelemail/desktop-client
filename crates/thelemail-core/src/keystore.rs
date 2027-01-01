@@ -46,6 +46,14 @@ pub async fn opaque_complete_login_unlock(
     .map_err(|_| KeystoreError::Protocol)
 }
 
+pub(crate) fn passkey_unlock(core: &Core, args: PasskeyUnlockArgs<'_>) -> bool {
+    let stored = read_key_history(args.account_id);
+    core.keystore()
+        .passkey_unlock(args, &stored)
+        .inspect_err(|err| tracing::warn!("keystore: the passkey did not open the vault: {err}"))
+        .is_ok()
+}
+
 pub async fn opaque_finish_registration(
     core: &Core,
     args: OpaqueFinishRegistrationArgs,

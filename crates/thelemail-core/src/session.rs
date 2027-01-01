@@ -4,6 +4,7 @@ use std::time::Duration;
 use sha2::{Digest, Sha256};
 use thelemail_api::Net;
 use thelemail_keystore::TryRestoreArgs;
+use zeroize::Zeroizing;
 
 use crate::api::{ApiError, REFRESH_SKEW};
 use crate::{Core, keychain};
@@ -21,7 +22,7 @@ fn refresh_cookie_suffix(account_id: &str) -> String {
     hex::encode(&digest[..4])
 }
 
-fn refresh_cookie_name(account_id: &str) -> String {
+pub(crate) fn refresh_cookie_name(account_id: &str) -> String {
     format!("rt_{}", refresh_cookie_suffix(account_id))
 }
 
@@ -45,6 +46,31 @@ fn find_refresh_cookie(cookies: &[(String, String)], account_id: &str) -> Option
 
 fn changed_cookie<'a>(saved: &str, current: Option<&'a str>) -> Option<&'a str> {
     current.filter(|value| !value.is_empty() && *value != saved)
+}
+
+fn place_cookie(net: &Net, account_id: &str, value: Option<&str>) {
+    let name = refresh_cookie_name(account_id);
+    net.forget_cookie(&name);
+    net.forget_cookie(&legacy_refresh_cookie_name(account_id));
+    if let Some(value) = value
+        && let Err(err) = net.import_cookie(&name, value)
+    {
+        tracing::warn!("session: the sign-in cookie was not stored: {err}");
+    }
+}
+
+pub(crate) fn held_cookie(net: &Net, account_id: &str) -> Option<Zeroizing<String>> {
+    find_refresh_cookie(&net.export_cookies(), account_id).map(Zeroizing::new)
+}
+
+pub(crate) fn swap_cookie(
+    net: &Net,
+    account_id: &str,
+    value: Option<&str>,
+) -> Option<Zeroizing<String>> {
+    let held = held_cookie(net, account_id);
+    place_cookie(net, account_id, value);
+    held
 }
 
 pub fn sync_persisted(net: &Net, account_id: &str) {
@@ -94,6 +120,7 @@ pub fn forget(
     let _guard = saved_session_lock();
     core.auth().forget(account_id);
     core.account().forget(account_id);
+    core.passkeys().forget(account_id);
     core.net().forget_cookie(&refresh_cookie_name(account_id));
     core.net()
         .forget_cookie(&legacy_refresh_cookie_name(account_id));

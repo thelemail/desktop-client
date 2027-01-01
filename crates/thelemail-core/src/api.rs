@@ -20,6 +20,7 @@ pub mod keys;
 pub mod lifecycle;
 pub mod me;
 pub mod messages;
+pub mod passkeys;
 pub mod read_delegations;
 pub mod recovery;
 pub mod recovery_kits;

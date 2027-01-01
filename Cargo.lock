@@ -9922,6 +9922,7 @@ dependencies = [
  "thelemail-state",
  "thelemail-store",
  "thelemail-trust",
+ "thelemail-webauthn",
  "thiserror 2.0.20",
  "tokio",
  "tokio-util",

@@ -37,6 +37,7 @@ pub mod notify;
 pub mod ocr_text;
 #[cfg(test)]
 pub(crate) mod opaque_server;
+pub mod passkeys;
 pub mod password;
 pub mod paths;
 pub mod policy;
@@ -204,6 +205,7 @@ pub struct Core {
     policy: policy::Policy,
     log: Log,
     credentials: credential_migration::Journal,
+    passkeys: passkeys::Known,
     events: broadcast::Sender<CoreEvent>,
 }
 
@@ -242,6 +244,7 @@ impl Core {
             policy: open_policy(),
             log: open_log(),
             credentials: credential_migration::Journal::default(),
+            passkeys: passkeys::Known::load(accounts_path().with_file_name("passkeys.json")),
             events,
         }
     }
@@ -288,6 +291,10 @@ impl Core {
 
     pub(crate) fn credentials(&self) -> &credential_migration::Journal {
         &self.credentials
+    }
+
+    pub(crate) fn passkeys(&self) -> &passkeys::Known {
+        &self.passkeys
     }
 
     pub fn mirror(&self) -> &Mirror {
