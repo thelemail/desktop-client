@@ -364,7 +364,7 @@ pub fn user_agent() -> String {
     format!("Thelemail/{} (macOS)", env!("CARGO_PKG_VERSION"))
 }
 
-const NATIVE_CUSTODY_PATHS: [&str; 12] = [
+const NATIVE_CUSTODY_PATHS: [&str; 13] = [
     "/v1/auth/refresh",
     "/v1/auth/2fa/totp/verify",
     "/v1/auth/2fa/backup-code/verify",
@@ -372,6 +372,7 @@ const NATIVE_CUSTODY_PATHS: [&str; 12] = [
     "/v1/auth/2fa/webauthn/verify",
     "/v1/auth/passkey/init",
     "/v1/auth/passkey/complete",
+    "/v1/auth/passkeys",
     "/v1/auth/recovery/v2/init",
     "/v1/auth/recovery/v2/complete",
     "/v1/me/keys/rotations",
@@ -423,6 +424,7 @@ mod tests {
             "/v1/auth/2fa/webauthn/verify",
             "/v1/auth/passkey/init",
             "/v1/auth/passkey/complete",
+            "/v1/auth/passkeys",
             "/v1/me/recovery-kits",
             "/v1/me/recovery-kits/sources",
             "/v1/me/recovery-kits/k-1/packages/1",
