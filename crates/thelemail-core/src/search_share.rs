@@ -173,6 +173,8 @@ pub struct Engine<E: Env> {
     current: Arc<Mutex<Option<String>>>,
     failed_at: i64,
     relisted_at: i64,
+    claim_at: i64,
+    claim_pause: Duration,
     body_tries: HashMap<String, u32>,
 }
 
@@ -284,6 +286,8 @@ impl<E: Env> Engine<E> {
             current: Arc::default(),
             failed_at: 0,
             relisted_at: 0,
+            claim_at: 0,
+            claim_pause: BACKOFF_MIN,
             body_tries: HashMap::new(),
         }
     }
@@ -915,6 +919,12 @@ impl<E: Env> Engine<E> {
                 Ok(out)
             })
             .await?;
+        let progress = settled
+            .iter()
+            .any(|(_, s)| matches!(s, Settlement::Done | Settlement::Failed(_)));
+        let refused = settled
+            .iter()
+            .any(|(_, s)| matches!(s, Settlement::Released));
         let mut done = Vec::new();
         let mut reports: HashMap<String, Vec<(Held, ClaimReport)>> = HashMap::new();
         let mut bodies = Vec::new();
@@ -964,6 +974,13 @@ impl<E: Env> Engine<E> {
         if !done.is_empty() {
             self.index(move |c| Ok(table::release_held(c, &done)?))
                 .await?;
+        }
+        if progress {
+            self.claim_at = 0;
+            self.claim_pause = BACKOFF_MIN;
+        } else if refused {
+            self.claim_at = now + self.claim_pause.as_millis() as i64;
+            self.claim_pause = (self.claim_pause * 2).min(BACKOFF_MAX);
         }
         Ok(())
     }
@@ -1299,6 +1316,9 @@ impl<E: Env> Engine<E> {
         if published {
             return Ok(Round::Busy);
         }
+        if self.env.now() < self.claim_at {
+            return Ok(Round::Idle);
+        }
         let generation_id = self.live()?.generation_id.clone();
         let mut kinds = vec![ArtifactKind::Document];
         if self.env.has_model() {
@@ -1342,12 +1362,15 @@ impl<E: Env> Engine<E> {
         let claim_id = batch.claim_id;
         self.index(move |c| {
             table::hold(c, &claim_id, at, &items)?;
+            if items_have_ocr {
+                thelemail_search::attachments::ocr_backfill(c)?;
+            }
             for (kind, source_id, content_rev) in &items {
                 if *kind == claim::VECTORS {
                     vectors::hold_upload(c, source_id, *content_rev)?;
                 }
                 if *kind == claim::OCR {
-                    thelemail_search::attachments::wake_ocr(c, source_id, *content_rev)?;
+                    thelemail_search::attachments::wake_ocr(c, source_id)?;
                 }
             }
             Ok(())

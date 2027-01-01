@@ -552,7 +552,7 @@ pub fn ocr_due(
         format!(
             " AND (q.ocr_local = 1
                OR EXISTS (SELECT 1 FROM search_artifacts a WHERE a.source_id = q.source_id AND a.state = {local})
-               OR EXISTS (SELECT 1 FROM search_held_claims h WHERE h.kind = {ocr} AND h.source_id = q.source_id AND h.content_rev = q.content_rev))",
+               OR EXISTS (SELECT 1 FROM search_held_claims h WHERE h.kind = {ocr} AND h.source_id = q.source_id))",
             local = crate::share::state::LOCAL,
             ocr = crate::share::claim::OCR,
         )
@@ -594,11 +594,11 @@ pub fn ocr_due(
     .collect()
 }
 
-pub fn wake_ocr(conn: &Connection, source_id: &str, content_rev: i64) -> rusqlite::Result<()> {
+pub fn wake_ocr(conn: &Connection, source_id: &str) -> rusqlite::Result<()> {
     conn.prepare_cached(
-        "UPDATE search_attachment_queue SET ocr_next_at = 0 WHERE source_id = ? AND content_rev = ? AND ocr_state = 0",
+        "UPDATE search_attachment_queue SET ocr_next_at = 0 WHERE source_id = ? AND ocr_state = ?",
     )?
-    .execute(params![source_id, content_rev])?;
+    .execute(params![source_id, coverage::PENDING])?;
     Ok(())
 }
 
