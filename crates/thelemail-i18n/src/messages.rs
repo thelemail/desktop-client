@@ -1407,18 +1407,10 @@ pub fn auth_notification_confirm_working() -> &'static str {
 }
 pub fn auth_passkey_cannot_open() -> &'static str {
     match locale() {
-        Locale::En => {
-            "That passkey couldn’t open your mail, so you were not signed in. Use your password instead."
-        }
-        Locale::De => {
-            "Dieser Passkey konnte Ihre E-Mails nicht öffnen, daher wurden Sie nicht angemeldet. Verwenden Sie stattdessen Ihr Passwort."
-        }
-        Locale::Fr => {
-            "Cette clé d’accès n’a pas pu ouvrir vos e-mails, vous n’avez donc pas été connecté. Utilisez votre mot de passe."
-        }
-        Locale::Pt => {
-            "Essa chave de acesso não conseguiu abrir o seu correio, por isso a sessão não foi iniciada. Use a palavra-passe."
-        }
+        Locale::En => "That passkey couldn’t open your mail. Use your password instead.",
+        Locale::De => "Dieser Passkey öffnet Ihre E-Mails nicht. Verwenden Sie Ihr Passwort.",
+        Locale::Fr => "Cette clé d’accès n’ouvre pas vos e-mails. Utilisez votre mot de passe.",
+        Locale::Pt => "Esta chave de acesso não abre o seu correio. Use a palavra-passe.",
     }
 }
 pub fn auth_passkey_confirm_cta() -> &'static str {

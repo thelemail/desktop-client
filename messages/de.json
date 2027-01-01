@@ -4263,7 +4263,7 @@
 	"auth_passkey_sign_in": "Mit Passkey anmelden",
 	"auth_passkey_waiting": "Warten auf Ihren Passkey…",
 	"auth_passkey_rejected": "Mit diesem Passkey ist hier keine Anmeldung möglich. Verwenden Sie Ihr Passwort oder einen anderen Passkey.",
-	"auth_passkey_cannot_open": "Dieser Passkey konnte Ihre E-Mails nicht öffnen, daher wurden Sie nicht angemeldet. Verwenden Sie stattdessen Ihr Passwort.",
+	"auth_passkey_cannot_open": "Dieser Passkey öffnet Ihre E-Mails nicht. Verwenden Sie Ihr Passwort.",
 	"auth_passkey_confirm_title": "Passkey noch einmal verwenden",
 	"auth_passkey_confirm_cta": "Meine E-Mails öffnen",
 	"auth_passkey_use_password": "Stattdessen Passwort verwenden",

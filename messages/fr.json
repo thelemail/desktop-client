@@ -4263,7 +4263,7 @@
   "auth_passkey_sign_in": "Se connecter avec une clé d’accès",
   "auth_passkey_waiting": "En attente de votre clé d’accès…",
   "auth_passkey_rejected": "Cette clé d’accès ne permet pas de se connecter ici. Utilisez votre mot de passe ou une autre clé d’accès.",
-  "auth_passkey_cannot_open": "Cette clé d’accès n’a pas pu ouvrir vos e-mails, vous n’avez donc pas été connecté. Utilisez votre mot de passe.",
+  "auth_passkey_cannot_open": "Cette clé d’accès n’ouvre pas vos e-mails. Utilisez votre mot de passe.",
   "auth_passkey_confirm_title": "Utilisez votre clé d’accès encore une fois",
   "auth_passkey_confirm_cta": "Ouvrir mes e-mails",
   "auth_passkey_use_password": "Utiliser votre mot de passe",
