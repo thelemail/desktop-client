@@ -1,6 +1,7 @@
 use serde_json::{Map, Value, json};
 
 use crate::options::{Transport, encode};
+use crate::{Registered, Secret};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum UsedAttachment {
@@ -17,16 +18,23 @@ impl UsedAttachment {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Debug, Default)]
+pub struct Prf {
+    pub refused: bool,
+    pub secret: Option<Secret>,
+}
+
+#[derive(Debug)]
 pub struct Registration {
     pub credential_id: Vec<u8>,
     pub client_data_json: Vec<u8>,
     pub attestation_object: Vec<u8>,
     pub transports: Vec<Transport>,
     pub attachment: Option<UsedAttachment>,
+    pub prf: Prf,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct Assertion {
     pub credential_id: Vec<u8>,
     pub client_data_json: Vec<u8>,
@@ -34,6 +42,7 @@ pub struct Assertion {
     pub signature: Vec<u8>,
     pub user_handle: Option<Vec<u8>>,
     pub attachment: Option<UsedAttachment>,
+    pub secret: Option<Secret>,
 }
 
 fn credential(
@@ -82,6 +91,14 @@ impl Registration {
         );
         credential(&self.credential_id, response, self.attachment)
     }
+
+    pub fn into_registered(self) -> Registered {
+        Registered {
+            credential: self.to_json(),
+            refused: self.prf.refused,
+            secret: self.prf.secret,
+        }
+    }
 }
 
 impl Assertion {
@@ -106,16 +123,17 @@ impl Assertion {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::options::{Ceremony, client_data, decode};
+    use crate::options::{Ceremony, RelyingParty, client_data, decode};
 
     #[test]
     fn registration_matches_simplewebauthn_shape() {
         let registration = Registration {
             credential_id: vec![0xfb, 0xff, 0x01],
-            client_data_json: client_data(Ceremony::Create, &[0xff, 0xee]),
+            client_data_json: client_data(Ceremony::Create, RelyingParty::Account, &[0xff, 0xee]),
             attestation_object: vec![0xa3, 0x63, 0x66, 0x6d, 0x74],
             transports: vec![Transport::Usb, Transport::Nfc, Transport::Usb],
             attachment: Some(UsedAttachment::CrossPlatform),
+            prf: Prf::default(),
         };
         let out = registration.to_json();
         assert_eq!(
@@ -143,6 +161,37 @@ mod tests {
     }
 
     #[test]
+    fn the_secret_stays_out_of_what_the_server_gets() {
+        let registration = Registration {
+            credential_id: vec![1],
+            client_data_json: vec![2],
+            attestation_object: vec![3],
+            transports: vec![],
+            attachment: None,
+            prf: Prf {
+                refused: false,
+                secret: Secret::new(vec![0xaa; 32]),
+            },
+        };
+        assert!(!format!("{registration:?}").contains("170"));
+        let registered = registration.into_registered();
+        assert_eq!(registered.credential["clientExtensionResults"], json!({}));
+        assert!(
+            !registered
+                .credential
+                .to_string()
+                .contains(&encode(&[0xaa; 32]))
+        );
+        assert_eq!(registered.secret.unwrap().expose(), &[0xaa; 32]);
+    }
+
+    #[test]
+    fn a_secret_of_another_length_is_dropped() {
+        assert!(Secret::new(vec![0xaa; 16]).is_none());
+        assert!(Secret::new(Vec::new()).is_none());
+    }
+
+    #[test]
     fn registration_without_attachment_omits_it() {
         let out = Registration {
             credential_id: vec![1],
@@ -150,6 +199,7 @@ mod tests {
             attestation_object: vec![3],
             transports: vec![],
             attachment: None,
+            prf: Prf::default(),
         }
         .to_json();
         assert!(out.get("authenticatorAttachment").is_none());
@@ -165,6 +215,7 @@ mod tests {
             signature: vec![0x30, 0x45, 0x02],
             user_handle: Some(vec![0x01, 0x93]),
             attachment: Some(UsedAttachment::Platform),
+            secret: Secret::new(vec![0xaa; 32]),
         };
         assert_eq!(
             assertion.to_json(),
@@ -193,6 +244,7 @@ mod tests {
             signature: vec![4],
             user_handle: Some(vec![]),
             attachment: None,
+            secret: None,
         };
         assert!(assertion.to_json()["response"].get("userHandle").is_none());
         assertion.user_handle = None;
