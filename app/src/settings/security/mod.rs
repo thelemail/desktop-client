@@ -2,6 +2,8 @@ pub mod codes;
 pub mod contact;
 pub mod keys;
 pub mod log;
+pub mod passkey_ceremony;
+pub mod passkeys;
 pub mod password;
 pub mod phrase;
 pub mod privacy;
@@ -28,6 +30,8 @@ use thelemail_ui::theme::ActiveTokens;
 
 use self::contact::ImportKey;
 use self::log::Log;
+use self::passkey_ceremony::PasskeyCeremony;
+use self::passkeys::PasskeysCard;
 use self::password::PasswordCeremony;
 use self::recovery::RecoveryCard;
 use self::rotate::KeysCeremony;
@@ -50,6 +54,7 @@ pub enum Method {
 pub enum Launch {
     Password,
     TwoFactor(Option<Method>),
+    Passkey,
     Keys,
     ImportKey,
 }
@@ -89,6 +94,12 @@ impl Ctx {
                     cx.new(|cx| TwoFactorCeremony::new(account_id, email, method, window, cx));
                 self.host
                     .update(cx, |host, cx| host.launch(Kind::TwoFactor, view, cx));
+            }
+            Launch::Passkey => {
+                let ctx = self.clone();
+                let view = cx.new(|cx| PasskeyCeremony::new(ctx, window, cx));
+                self.host
+                    .update(cx, |host, cx| host.launch(Kind::Passkey, view, cx));
             }
             Launch::Keys => {
                 let view = cx.new(|cx| KeysCeremony::new(account_id, cx));
@@ -142,6 +153,7 @@ pub struct Security {
     ctx: Ctx,
     recovery: Entity<RecoveryCard>,
     signin: Entity<SignIn>,
+    passkeys: Entity<PasskeysCard>,
     sessions: Entity<Sessions>,
     log: Entity<Log>,
     _subscriptions: Vec<Subscription>,
@@ -155,9 +167,13 @@ impl Security {
     fn new(ctx: Ctx, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let recovery = cx.new(|cx| RecoveryCard::new(ctx.clone(), cx));
         let signin = cx.new(|cx| SignIn::new(ctx.clone(), window, cx));
+        let passkeys = cx.new(|cx| PasskeysCard::new(ctx.clone(), cx));
         let sessions = cx.new(|cx| Sessions::new(ctx.account_id.clone(), cx));
         let log = cx.new(|cx| Log::new(ctx.account_id.clone(), cx));
         let touched = cx.subscribe(&signin, |this: &mut Self, _, _: &SecurityEvent, cx| {
+            this.touched(cx);
+        });
+        let removed = cx.subscribe(&passkeys, |this: &mut Self, _, _: &SecurityEvent, cx| {
             this.touched(cx);
         });
         let kit = cx.subscribe(&recovery, |this: &mut Self, _, _: &SecurityEvent, cx| {
@@ -166,6 +182,7 @@ impl Security {
         let done = cx.subscribe(&ctx.host, |this: &mut Self, _, event: &HostEvent, cx| {
             let HostEvent::Completed(_) = event;
             this.signin.update(cx, |signin, cx| signin.load(cx));
+            this.passkeys.update(cx, |passkeys, cx| passkeys.load(cx));
             this.touched(cx);
         });
         let hub = cx.global::<Hub>().0.clone();
@@ -185,9 +202,10 @@ impl Security {
             ctx,
             recovery,
             signin,
+            passkeys,
             sessions,
             log,
-            _subscriptions: vec![touched, kit, done, profile],
+            _subscriptions: vec![touched, removed, kit, done, profile],
         }
     }
 
@@ -207,6 +225,7 @@ impl Render for Security {
             vec![
                 self.recovery.clone().into_any_element(),
                 self.signin.clone().into_any_element(),
+                self.passkeys.clone().into_any_element(),
                 self.sessions.clone().into_any_element(),
                 self.log.clone().into_any_element(),
             ],

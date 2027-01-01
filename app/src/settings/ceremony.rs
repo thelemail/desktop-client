@@ -16,6 +16,7 @@ use thelemail_ui::zoom::px;
 pub enum Kind {
     Password,
     TwoFactor,
+    Passkey,
     BackupCodes,
     Recovery,
     Keys,
@@ -34,6 +35,7 @@ impl Kind {
         match self {
             Self::Password => Some(m::store_ceremony_done_password()),
             Self::TwoFactor => Some(m::store_ceremony_done_twofa()),
+            Self::Passkey => Some(m::settings_passkey_done_title()),
             Self::BackupCodes => None,
             Self::Recovery => Some(m::offline_kit_done_title()),
             Self::Keys => Some(m::store_ceremony_done_keys()),
