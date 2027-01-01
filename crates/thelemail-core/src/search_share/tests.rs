@@ -112,6 +112,8 @@ struct Server {
     vectors: BTreeMap<String, Stored>,
     seq: i64,
     claims: VecDeque<ClaimBatch>,
+    offered: Vec<(String, i64)>,
+    taken: Vec<String>,
     renewed: i64,
     failures: Vec<ClaimFailure>,
     revisions: HashMap<String, i64>,
@@ -129,6 +131,7 @@ struct Fake {
     bodies: Mutex<HashMap<String, String>>,
     fetched: Mutex<Vec<String>>,
     clock: Mutex<i64>,
+    ticking: Mutex<Option<tokio::time::Instant>>,
     model: std::sync::atomic::AtomicBool,
     changed: std::sync::atomic::AtomicUsize,
     ocr: std::sync::atomic::AtomicBool,
@@ -158,6 +161,7 @@ impl Fake {
             bodies: Mutex::default(),
             fetched: Mutex::default(),
             clock: Mutex::new(NOW),
+            ticking: Mutex::default(),
             model: std::sync::atomic::AtomicBool::new(false),
             changed: std::sync::atomic::AtomicUsize::new(0),
             ocr: std::sync::atomic::AtomicBool::new(false),
@@ -495,11 +499,34 @@ impl Env for Fake {
         limit: i64,
     ) -> Result<ClaimBatch, ApiError> {
         self.log(&format!("claim {kinds:?} {limit}"))?;
-        Ok(self.server().claims.pop_front().unwrap_or(ClaimBatch {
+        if self.ticking.lock().unwrap().is_some() {
+            tokio::time::sleep(Duration::from_secs(1)).await;
+        }
+        let expires = self.now() + 600_000;
+        let mut s = self.server();
+        if let Some(batch) = s.claims.pop_front() {
+            return Ok(batch);
+        }
+        if kinds.contains(&ArtifactKind::Ocr) {
+            let open: Vec<(String, i64)> = s
+                .offered
+                .iter()
+                .filter(|(id, _)| !s.taken.contains(id))
+                .take(limit as usize)
+                .cloned()
+                .collect();
+            if !open.is_empty() {
+                s.taken.extend(open.iter().map(|(id, _)| id.clone()));
+                let items: Vec<(&str, i64)> =
+                    open.iter().map(|(id, rev)| (id.as_str(), *rev)).collect();
+                return Ok(ocr_claim(&format!("o{}", s.calls.len()), &items, expires));
+            }
+        }
+        Ok(ClaimBatch {
             claim_id: String::new(),
             expires_at: String::new(),
             items: Vec::new(),
-        }))
+        })
     }
 
     async fn renew(&self, _generation_id: String, claim_id: String) -> Result<Renewal, ApiError> {
@@ -523,6 +550,10 @@ impl Env for Fake {
         self.log(&format!("release {claim_id}"))?;
         let mut s = self.server();
         for item in items {
+            s.taken.retain(|id| *id != item.source_id);
+            if item.outcome == Outcome::Done {
+                s.offered.retain(|(id, _)| *id != item.source_id);
+            }
             s.releases.push((claim_id.clone(), item));
         }
         Ok(())
@@ -642,7 +673,12 @@ impl Env for Fake {
     }
 
     fn now(&self) -> i64 {
-        *self.clock.lock().unwrap()
+        let passed = self
+            .ticking
+            .lock()
+            .unwrap()
+            .map_or(0, |from| from.elapsed().as_millis() as i64);
+        *self.clock.lock().unwrap() + passed
     }
 
     fn has_model(&self) -> bool {
@@ -1255,21 +1291,41 @@ async fn vectors_failures_from_the_server_fail_the_local_source() {
     );
 }
 
+const OCR_REV: i64 = 751;
+
+fn unreadable(fake: &Fake) {
+    fake.with(|c| {
+        let due = thelemail_search::attachments::due(c, i64::MAX, 1)
+            .unwrap()
+            .remove(0);
+        thelemail_search::attachments::settle(
+            c,
+            &due,
+            thelemail_search::types::coverage::UNSUPPORTED,
+            None,
+            &[],
+        )
+        .unwrap();
+    });
+}
+
+fn outcomes(fake: &Fake) -> Vec<Outcome> {
+    fake.server()
+        .releases
+        .iter()
+        .map(|(_, r)| r.outcome.clone())
+        .collect()
+}
+
 #[tokio::test]
 async fn an_ocr_claim_with_nothing_to_read_is_reported_done() {
     let fake = Fake::new();
     fake.ocr.store(true, std::sync::atomic::Ordering::SeqCst);
     fake.message(M1, "2026-01-02T00:00:00Z");
     fake.body(M1, "lighthouse");
-    let rev = fake.with(|c| {
-        thelemail_search::writer::find(c, &thelemail_search::types::SourceKey::message(M1))
-            .unwrap()
-            .unwrap()
-            .content_rev
-    });
     fake.server()
         .claims
-        .push_back(ocr_claim("c1", &[(M1, rev)], NOW + 600_000));
+        .push_back(ocr_claim("c1", &[(M1, OCR_REV)], NOW + 600_000));
     let mut engine = ready(&fake).await;
     engine.hydrate().await.unwrap();
     for _ in 0..3 {
@@ -1296,10 +1352,10 @@ async fn an_ocr_claim_waits_for_the_scan_then_reseals_and_reports_done() {
     fake.ocr.store(true, std::sync::atomic::Ordering::SeqCst);
     fake.message(M1, "2026-01-02T00:00:00Z");
     fake.with(|c| Fake::store_body(c, M1, &scan_mime("lighthouse")));
-    fake.publish(M1, 21, "lighthouse");
+    fake.publish(M1, OCR_REV, "lighthouse");
     let mut engine = ready(&fake).await;
     engine.hydrate().await.unwrap();
-    let due = fake.with(|c| {
+    fake.with(|c| {
         let due = thelemail_search::attachments::due(c, i64::MAX, 1)
             .unwrap()
             .remove(0);
@@ -1313,11 +1369,10 @@ async fn an_ocr_claim_waits_for_the_scan_then_reseals_and_reports_done() {
         .unwrap();
         thelemail_search::attachments::ocr_candidate(c, M1, &due.attachment_id, due.content_rev)
             .unwrap();
-        due
     });
     fake.server()
         .claims
-        .push_back(ocr_claim("c1", &[(M1, due.content_rev)], NOW + 600_000));
+        .push_back(ocr_claim("c1", &[(M1, OCR_REV)], NOW + 600_000));
     engine.round().await.unwrap();
     for _ in 0..3 {
         engine.round().await.unwrap();
@@ -1389,4 +1444,196 @@ async fn ocr_failures_from_the_server_never_fail_the_document() {
     engine.hydrate().await.unwrap();
     engine.round().await.unwrap();
     assert!(fake.row(M1).is_none_or(|a| a.state != table::state::FAILED));
+}
+
+#[tokio::test]
+async fn an_ocr_claim_waits_while_the_attachment_is_still_to_be_read() {
+    let fake = Fake::new();
+    fake.ocr.store(true, std::sync::atomic::Ordering::SeqCst);
+    fake.message(M1, "2026-01-02T00:00:00Z");
+    fake.with(|c| Fake::store_body(c, M1, &scan_mime("lighthouse")));
+    fake.server()
+        .claims
+        .push_back(ocr_claim("c1", &[(M1, OCR_REV)], NOW + 600_000));
+    let mut engine = ready(&fake).await;
+    engine.hydrate().await.unwrap();
+    for _ in 0..4 {
+        engine.round().await.unwrap();
+    }
+    assert!(outcomes(&fake).is_empty());
+    assert_eq!(fake.with(|c| table::held(c).unwrap()).len(), 1);
+}
+
+#[tokio::test]
+async fn an_ocr_claim_picks_up_attachments_settled_before_ocr_existed() {
+    let fake = Fake::new();
+    fake.ocr.store(true, std::sync::atomic::Ordering::SeqCst);
+    fake.message(M1, "2026-01-02T00:00:00Z");
+    fake.with(|c| Fake::store_body(c, M1, &scan_mime("lighthouse")));
+    unreadable(&fake);
+    fake.server()
+        .claims
+        .push_back(ocr_claim("c1", &[(M1, OCR_REV)], NOW + 600_000));
+    let mut engine = ready(&fake).await;
+    engine.hydrate().await.unwrap();
+    for _ in 0..4 {
+        engine.round().await.unwrap();
+    }
+    assert!(outcomes(&fake).is_empty());
+    let due = fake.with(|c| thelemail_search::attachments::ocr_due(c, i64::MAX, 5, true).unwrap());
+    assert_eq!(due.len(), 1);
+}
+
+#[tokio::test]
+async fn an_ocr_claim_on_a_shared_document_waits_for_its_images() {
+    let fake = Fake::new();
+    fake.ocr.store(true, std::sync::atomic::Ordering::SeqCst);
+    fake.message(M1, "2026-01-02T00:00:00Z");
+    let payload = {
+        let other = Fake::new();
+        other.message(M1, "2026-01-02T00:00:00Z");
+        other.with(|c| Fake::store_body(c, M1, &scan_mime("lighthouse")));
+        unreadable(&other);
+        other.with(|c| artifact::encode(&artifact::read(c, M1).unwrap().unwrap()))
+    };
+    fake.put(M1, OCR_REV, 1, &payload);
+    fake.bodies
+        .lock()
+        .unwrap()
+        .insert(M1.to_owned(), scan_mime("lighthouse"));
+    fake.server()
+        .claims
+        .push_back(ocr_claim("c1", &[(M1, OCR_REV)], NOW + 600_000));
+    let mut engine = ready(&fake).await;
+    engine.hydrate().await.unwrap();
+    assert_eq!(fake.hits("lighthouse"), 1);
+    for _ in 0..4 {
+        engine.round().await.unwrap();
+    }
+    assert!(outcomes(&fake).is_empty());
+    let due = fake.with(|c| thelemail_search::attachments::ocr_due(c, i64::MAX, 5, true).unwrap());
+    assert_eq!(due.len(), 1);
+    assert_eq!(*fake.fetched.lock().unwrap(), [M1]);
+}
+
+#[tokio::test]
+async fn an_ocr_claim_is_handed_back_when_the_body_cannot_be_fetched() {
+    let fake = Fake::new();
+    fake.ocr.store(true, std::sync::atomic::Ordering::SeqCst);
+    fake.message(M1, "2026-01-02T00:00:00Z");
+    let payload = {
+        let other = Fake::new();
+        other.message(M1, "2026-01-02T00:00:00Z");
+        other.with(|c| Fake::store_body(c, M1, &scan_mime("lighthouse")));
+        unreadable(&other);
+        other.with(|c| artifact::encode(&artifact::read(c, M1).unwrap().unwrap()))
+    };
+    fake.put(M1, OCR_REV, 1, &payload);
+    fake.server()
+        .claims
+        .push_back(ocr_claim("c1", &[(M1, OCR_REV)], NOW + 600_000));
+    let mut engine = ready(&fake).await;
+    engine.hydrate().await.unwrap();
+    assert_eq!(fake.hits("lighthouse"), 1);
+    for _ in 0..4 {
+        engine.round().await.unwrap();
+    }
+    assert_eq!(outcomes(&fake), [Outcome::Released]);
+    assert!(fake.with(|c| table::held(c).unwrap()).is_empty());
+    assert!(engine.claim_at > NOW);
+}
+
+#[tokio::test]
+async fn an_ocr_claim_for_an_older_revision_is_released() {
+    let fake = Fake::new();
+    fake.ocr.store(true, std::sync::atomic::Ordering::SeqCst);
+    fake.message(M1, "2026-01-02T00:00:00Z");
+    fake.publish(M1, OCR_REV + 1, "lighthouse");
+    fake.server()
+        .claims
+        .push_back(ocr_claim("c1", &[(M1, OCR_REV)], NOW + 600_000));
+    let mut engine = ready(&fake).await;
+    engine.hydrate().await.unwrap();
+    for _ in 0..2 {
+        engine.round().await.unwrap();
+    }
+    assert_eq!(outcomes(&fake), vec![Outcome::Released]);
+}
+
+fn claims_made(fake: &Fake) -> usize {
+    fake.calls()
+        .iter()
+        .filter(|c| c.starts_with("claim "))
+        .count()
+}
+
+async fn run_for(fake: &Arc<Fake>, time: Duration) {
+    *fake.ticking.lock().unwrap() = Some(tokio::time::Instant::now());
+    let engine = Arc::new(tokio::sync::Mutex::new(Engine::new(fake.clone())));
+    let cancel = CancellationToken::new();
+    let (first, _ready) = watch::channel(false);
+    let wake = Arc::new(tokio::sync::Notify::new());
+    let task = tokio::spawn(run(
+        engine,
+        fake.clone(),
+        cancel.clone(),
+        first,
+        wake.clone(),
+    ));
+    let until = tokio::time::Instant::now() + time;
+    while tokio::time::Instant::now() < until && claims_made(fake) < 1_000 {
+        tokio::time::sleep(Duration::from_secs(5)).await;
+        wake.notify_one();
+    }
+    cancel.cancel();
+    task.await.unwrap();
+}
+
+#[tokio::test(start_paused = true)]
+async fn work_this_device_cannot_do_is_not_claimed_in_a_loop() {
+    let fake = Fake::new();
+    fake.ocr.store(true, std::sync::atomic::Ordering::SeqCst);
+    fake.server().offered = vec![(M1.to_owned(), 751), (M2.to_owned(), 752)];
+    run_for(&fake, Duration::from_secs(3_600)).await;
+    let made = claims_made(&fake);
+    assert!((2..=12).contains(&made), "{made} claims in an hour");
+    assert!(outcomes(&fake).iter().all(|o| *o == Outcome::Released));
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_mailbox_without_images_is_finished_and_left_alone() {
+    let fake = Fake::new();
+    fake.ocr.store(true, std::sync::atomic::Ordering::SeqCst);
+    for (id, rev) in [(M1, 751), (M2, 752), (M3, 753)] {
+        fake.message(id, "2026-01-02T00:00:00Z");
+        fake.publish(id, rev, "lighthouse");
+        fake.server().offered.push((id.to_owned(), rev));
+    }
+    run_for(&fake, Duration::from_secs(300)).await;
+    assert_eq!(outcomes(&fake), vec![Outcome::Done; 3]);
+    assert!(fake.server().offered.is_empty());
+}
+
+#[tokio::test]
+async fn new_mail_is_still_shared_while_claiming_is_paused() {
+    let fake = Fake::new();
+    fake.ocr.store(true, std::sync::atomic::Ordering::SeqCst);
+    fake.server().offered = vec![(M2.to_owned(), 752)];
+    let mut engine = ready(&fake).await;
+    engine.hydrate().await.unwrap();
+    for _ in 0..3 {
+        engine.round().await.unwrap();
+    }
+    assert_eq!(claims_made(&fake), 1);
+    fake.message(M1, "2026-01-02T00:00:00Z");
+    fake.body(M1, "lighthouse");
+    fake.server().revisions.insert(M1.to_owned(), 751);
+    engine.round().await.unwrap();
+    assert_eq!(fake.server().uploads.len(), 1);
+    assert_eq!(claims_made(&fake), 1);
+    *fake.clock.lock().unwrap() += BACKOFF_MIN.as_millis() as i64;
+    for _ in 0..2 {
+        engine.round().await.unwrap();
+    }
+    assert_eq!(claims_made(&fake), 2);
 }

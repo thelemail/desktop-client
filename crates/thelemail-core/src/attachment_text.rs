@@ -219,6 +219,25 @@ async fn work(core: &Arc<Core>, account_id: &str, due: &Due) -> Outcome {
     }
 }
 
+async fn missing(core: &Arc<Core>, account_id: &str, due: &Due) -> Outcome {
+    let id = due.source_id.clone();
+    let awaited = blocking(core, account_id, move |conn| absent(conn, &id)).await;
+    match awaited {
+        Ok(outcome) => outcome,
+        Err(_) => Outcome::Stop(NETWORK_BACKOFF, "index"),
+    }
+}
+
+fn absent(conn: &rusqlite::Connection, source_id: &str) -> rusqlite::Result<Outcome> {
+    let awaited = thelemail_store::body_failures::awaited(conn, source_id)
+        .map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))?;
+    Ok(if awaited {
+        Outcome::Refund(NETWORK_BACKOFF, "body")
+    } else {
+        Outcome::Strike("gone")
+    })
+}
+
 async fn bytes(core: &Arc<Core>, account_id: &str, due: &Due) -> Result<File, Outcome> {
     if due.attachment_id.starts_with("mime:") {
         let (id, attachment) = (due.source_id.clone(), due.attachment_id.clone());
@@ -240,7 +259,7 @@ async fn bytes(core: &Arc<Core>, account_id: &str, due: &Due) -> Result<File, Ou
                 filename: file.filename,
                 mime: file.mime,
             }),
-            Ok(None) => Err(Outcome::Strike("gone")),
+            Ok(None) => Err(missing(core, account_id, due).await),
             Err(_) => Err(Outcome::Stop(NETWORK_BACKOFF, "index")),
         };
     }
@@ -259,7 +278,7 @@ async fn bytes(core: &Arc<Core>, account_id: &str, due: &Due) -> Result<File, Ou
         .flatten()
     };
     let Some(item) = item else {
-        return Err(Outcome::Strike("gone"));
+        return Err(missing(core, account_id, due).await);
     };
     if item.pointer.size_bytes > MAX_FILE_CIPHERTEXT {
         return Err(Outcome::Settled(
@@ -396,6 +415,31 @@ High tide at six\r\n\
             row(&conn),
             (coverage::TIMEOUT, 0, Some("timeout".to_owned()))
         );
+    }
+
+    #[test]
+    fn an_attachment_waits_for_a_body_that_is_not_here_yet() {
+        let (_dir, conn) = setup();
+        conn.execute("DELETE FROM bodies", []).unwrap();
+        for _ in 0..5 {
+            conn.execute("UPDATE search_attachment_queue SET next_at = 0", [])
+                .unwrap();
+            let due = claim(&conn);
+            let outcome = absent(&conn, "m1").unwrap();
+            settle(&conn, &due, outcome).unwrap();
+        }
+        assert_eq!(row(&conn), (coverage::PENDING, 0, Some("body".to_owned())));
+    }
+
+    #[test]
+    fn an_attachment_missing_from_its_body_is_given_up() {
+        let (_dir, conn) = setup();
+        for _ in 0..3 {
+            let due = claim(&conn);
+            let outcome = absent(&conn, "m1").unwrap();
+            settle(&conn, &due, outcome).unwrap();
+        }
+        assert_eq!(row(&conn).0, coverage::FAILED);
     }
 
     #[test]

@@ -212,9 +212,16 @@ ALTER TABLE search_attachment_queue ADD COLUMN ocr_local INTEGER NOT NULL DEFAUL
 CREATE INDEX search_attachment_queue_ocr_due ON search_attachment_queue (ocr_state, ocr_next_at);
 ";
 
-pub const SCHEMA_VERSION: i64 = 5;
+const MISSED: &str = "
+UPDATE search_attachment_queue
+   SET state = 0, next_at = 0, attempts = 0, failures = 0, reason = NULL
+ WHERE state = 5 AND reason = 'gone';
+";
+
+pub const SCHEMA_VERSION: i64 = 6;
 const SHARED_SINCE: i64 = 3;
 const SEMANTIC_SINCE: i64 = 4;
+const OCR_SINCE: i64 = 5;
 
 pub fn home(conn: &Connection) -> rusqlite::Result<&'static str> {
     let attached: bool = conn.query_row(
@@ -280,7 +287,10 @@ pub fn prepare(conn: &Connection) -> rusqlite::Result<Prepared> {
     if version < SEMANTIC_SINCE {
         tx.execute_batch(SEMANTIC)?;
     }
-    tx.execute_batch(OCR)?;
+    if version < OCR_SINCE {
+        tx.execute_batch(OCR)?;
+    }
+    tx.execute_batch(MISSED)?;
     tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     tx.commit()?;
     Ok(Prepared::Current)

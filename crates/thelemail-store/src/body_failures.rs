@@ -33,6 +33,18 @@ pub fn failed(conn: &Connection, rowid: i64) -> Result<Option<String>, StoreErro
         .optional()?)
 }
 
+pub fn awaited(conn: &Connection, message_id: &str) -> Result<bool, StoreError> {
+    Ok(conn
+        .prepare_cached(
+            "SELECT EXISTS (SELECT 1 FROM messages m
+               LEFT JOIN bodies b ON b.rowid = m.rowid
+               LEFT JOIN body_failures f ON f.rowid = m.rowid
+              WHERE m.id = ?1 AND m.deleted = 0 AND b.rowid IS NULL
+                AND coalesce(f.failures, 0) < ?2)",
+        )?
+        .query_row(params![message_id, MAX_FAILURES], |r| r.get(0))?)
+}
+
 pub fn settled(conn: &Connection, rowid: i64) -> Result<(), StoreError> {
     conn.prepare_cached("DELETE FROM body_failures WHERE rowid = ?1")?
         .execute([rowid])?;

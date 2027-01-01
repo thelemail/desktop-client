@@ -148,22 +148,30 @@ fn ocr_settlement(conn: &Connection, held: &Held) -> Result<Settlement, StoreErr
     let Some((body, _)) = body(conn, &held.source_id)? else {
         return Ok(Settlement::Released);
     };
-    let key = thelemail_search::types::SourceKey::message(&held.source_id);
-    match thelemail_search::writer::find(conn, &key)? {
-        Some(src) if src.content_rev != held.content_rev => return Ok(Settlement::Released),
-        None => return Ok(Settlement::NeedsBody),
-        _ => {}
+    let shared = share::get(conn, &held.source_id)?;
+    if shared
+        .as_ref()
+        .is_some_and(|a| a.content_rev > held.content_rev)
+    {
+        return Ok(Settlement::Released);
     }
+    let key = thelemail_search::types::SourceKey::message(&held.source_id);
+    let Some(source) = thelemail_search::writer::find(conn, &key)? else {
+        return Ok(Settlement::NeedsBody);
+    };
     if body == coverage::PENDING || body == coverage::PROCESSING {
         return Ok(Settlement::NeedsBody);
     }
     if body != coverage::COMPLETE {
         return Ok(Settlement::Done);
     }
-    if thelemail_search::attachments::ocr_pending(conn, &held.source_id, held.content_rev)? {
+    if thelemail_search::attachments::ocr_pending(conn, &held.source_id, source.content_rev)? {
+        if crate::body_failures::awaited(conn, &held.source_id)? {
+            return Ok(Settlement::NeedsBody);
+        }
         return Ok(Settlement::Uploading);
     }
-    if share::get(conn, &held.source_id)?.is_some_and(|a| a.state == state::DUE) {
+    if shared.is_some_and(|a| a.state == state::DUE) {
         return Ok(Settlement::Uploading);
     }
     Ok(Settlement::Done)

@@ -136,6 +136,28 @@ fn a_semantic_index_gains_the_ocr_columns_and_keeps_its_queue() {
 }
 
 #[test]
+fn attachments_given_up_before_their_body_arrived_are_read_again() {
+    let conn = Connection::open_in_memory().unwrap();
+    prepare(&conn).unwrap();
+    conn.execute_batch(
+        "INSERT INTO search_attachment_queue (source_id, attachment_id, content_rev, filename, mime, state, epoch, reason)
+           VALUES ('m1', 'a1', 1, 'scan.png', 'image/png', 5, 1, 'gone'),
+                  ('m1', 'a2', 1, 'odd.pdf', 'application/pdf', 5, 1, 'malformed');
+         PRAGMA user_version = 5;",
+    )
+    .unwrap();
+    assert_eq!(prepare(&conn).unwrap(), Prepared::Current);
+    let states: Vec<i64> = conn
+        .prepare("SELECT state FROM search_attachment_queue ORDER BY attachment_id")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap();
+    assert_eq!(states, [0, 5]);
+}
+
+#[test]
 fn an_unknown_version_is_rebuilt() {
     let conn = Connection::open_in_memory().unwrap();
     prepare(&conn).unwrap();
