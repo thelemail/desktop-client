@@ -29,7 +29,7 @@ pub struct HeadInputs {
 }
 
 impl HeadInputs {
-    fn into_request(self, mut request: Value) -> Value {
+    pub(super) fn into_request(self, mut request: Value) -> Value {
         request["productKeys"] = self.product_keys;
         request["productBundles"] = Value::Array(self.product_bundles);
         request["successor"] = self.successor;
@@ -79,7 +79,9 @@ struct Drift {
     drift: bool,
 }
 
-fn answer<T: serde::de::DeserializeOwned>(request: &Value) -> Result<T, CredentialError> {
+pub(super) fn answer<T: serde::de::DeserializeOwned>(
+    request: &Value,
+) -> Result<T, CredentialError> {
     let answer: Value = trust(Family::Session, request)?;
     if let Some(reason) = answer.get("refused").and_then(Value::as_str) {
         return Err(CredentialError::Refused(reason.to_owned()));

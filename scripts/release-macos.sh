@@ -89,7 +89,7 @@ requirement="=anchor apple generic and identifier \"com.thelemail.desktop\" and 
 codesign --verify --deep --strict -R "$requirement" "$app" \
 	|| { echo "release-macos: $app does not meet the updater's code requirement" >&2; exit 1; }
 signed="$(codesign -d --entitlements - --xml "$app")"
-for domain in "webcredentials:thelemail.com" "applinks:app.thelemail.com"; do
+for domain in "webcredentials:thelemail.com" "webcredentials:auth.thelemail.com" "applinks:app.thelemail.com"; do
 	grep -q "$domain" <<<"$signed" \
 		|| { echo "release-macos: $app is not signed with $domain" >&2; exit 1; }
 done

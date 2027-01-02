@@ -67,6 +67,8 @@ pub fn action(action: &str) -> (IconName, SharedString) {
             IconName::ShieldOff,
             m::settings_security_log_totp_disabled(),
         ),
+        "passkey_added" => (IconName::Passkey, m::settings_security_log_passkey_added()),
+        "passkey_removed" => (IconName::Trash, m::settings_security_log_passkey_removed()),
         "webauthn_added" => (IconName::Usb, m::settings_security_log_webauthn_added()),
         "webauthn_removed" => (IconName::Usb, m::settings_security_log_webauthn_removed()),
         "backup_codes_regenerated" => (

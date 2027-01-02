@@ -15,6 +15,8 @@ use crate::api::{ApiError, ErrorCode};
 use crate::credential_migration::{self, CodeError};
 use crate::proof::{self, ProofError};
 
+pub mod passkey;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum SignInError {
     #[error("wrong credentials")]
@@ -725,7 +727,7 @@ pub enum StepUpError {
 }
 
 impl StepUpError {
-    fn from_api(err: &ApiError, with_code: bool) -> Self {
+    pub(crate) fn from_api(err: &ApiError, with_code: bool) -> Self {
         match err {
             ApiError::Conflict(_) => Self::Upgrade,
             ApiError::Unauthorized(_) if with_code => Self::NotVerified,

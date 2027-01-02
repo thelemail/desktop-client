@@ -1,3 +1,4 @@
+use thelemail_core::passkeys;
 use thelemail_i18n::dates::{DateStyle, format_date_long};
 use thelemail_i18n::m;
 pub use thelemail_webauthn::{Anchor, Attachment, Error, create, get};
@@ -25,6 +26,19 @@ pub fn message(err: &Error) -> Option<&'static str> {
         Error::Platform(detail) => {
             tracing::warn!("webauthn: platform error: {detail}");
             Some(m::auth_webauthn_err_unknown())
+        }
+    }
+}
+
+pub async fn has_passkeys(core: &thelemail_core::Core, account_id: &str) -> bool {
+    if !passkeys::supported() {
+        return false;
+    }
+    match passkeys::list(core, account_id).await {
+        Ok(list) => list.available && !list.passkeys.is_empty(),
+        Err(err) => {
+            tracing::warn!("passkeys: the list did not load: {err}");
+            false
         }
     }
 }

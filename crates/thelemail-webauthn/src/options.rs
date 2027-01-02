@@ -7,9 +7,32 @@ use serde_json::Value;
 
 use crate::Error;
 
-pub const RP_ID: &str = "thelemail.com";
-#[cfg(any(windows, test))]
-pub const ORIGIN: &str = "https://thelemail.com";
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RelyingParty {
+    Account,
+    Unlock,
+}
+
+impl RelyingParty {
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::Account => "thelemail.com",
+            Self::Unlock => "auth.thelemail.com",
+        }
+    }
+
+    fn parse(id: Option<&str>) -> Result<Self, Error> {
+        match id {
+            None => Ok(Self::Account),
+            Some(id) => [Self::Account, Self::Unlock]
+                .into_iter()
+                .find(|rp| rp.id() == id)
+                .ok_or_else(|| {
+                    Error::Platform(format!("relying party {id} is not one of Thelemail's"))
+                }),
+        }
+    }
+}
 
 const DEFAULT_ALGORITHMS: [i32; 2] = [-7, -257];
 
@@ -93,6 +116,7 @@ pub struct Descriptor {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Creation {
+    pub rp: RelyingParty,
     pub rp_name: String,
     pub user_id: Vec<u8>,
     pub user_name: String,
@@ -108,6 +132,7 @@ pub struct Creation {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Request {
+    pub rp: RelyingParty,
     pub challenge: Vec<u8>,
     pub timeout: Option<Duration>,
     pub allow: Vec<Descriptor>,
@@ -217,16 +242,6 @@ pub fn encode(bytes: &[u8]) -> String {
     URL_SAFE_NO_PAD.encode(bytes)
 }
 
-fn check_rp(id: Option<&str>) -> Result<(), Error> {
-    match id {
-        None => Ok(()),
-        Some(RP_ID) => Ok(()),
-        Some(other) => Err(Error::Platform(format!(
-            "relying party {other} is not {RP_ID}"
-        ))),
-    }
-}
-
 fn timeout(ms: Option<u64>) -> Option<Duration> {
     ms.filter(|ms| *ms > 0).map(Duration::from_millis)
 }
@@ -254,7 +269,7 @@ impl Creation {
     pub fn parse(options: &Value) -> Result<Self, Error> {
         let raw: RawCreation = serde_json::from_value(unwrap(options).clone())
             .map_err(|err| malformed(&err.to_string()))?;
-        check_rp(raw.rp.id.as_deref())?;
+        let rp = RelyingParty::parse(raw.rp.id.as_deref())?;
         let mut algorithms: Vec<i32> = raw
             .pub_key_cred_params
             .iter()
@@ -271,6 +286,7 @@ impl Creation {
             Requirement::Discouraged
         };
         Ok(Self {
+            rp,
             rp_name: raw.rp.name,
             user_id: decode("user.id", &raw.user.id)?,
             user_display_name: if raw.user.display_name.is_empty() {
@@ -297,8 +313,8 @@ impl Request {
     pub fn parse(options: &Value) -> Result<Self, Error> {
         let raw: RawRequest = serde_json::from_value(unwrap(options).clone())
             .map_err(|err| malformed(&err.to_string()))?;
-        check_rp(raw.rp_id.as_deref())?;
         Ok(Self {
+            rp: RelyingParty::parse(raw.rp_id.as_deref())?,
             challenge: decode("challenge", &raw.challenge)?,
             timeout: timeout(raw.timeout),
             allow: descriptors("allowCredentials", raw.allow_credentials)?,
@@ -311,11 +327,12 @@ impl Request {
 }
 
 #[cfg(any(windows, test))]
-pub fn client_data(ceremony: Ceremony, challenge: &[u8]) -> Vec<u8> {
+pub fn client_data(ceremony: Ceremony, rp: RelyingParty, challenge: &[u8]) -> Vec<u8> {
     format!(
-        r#"{{"type":"{}","challenge":"{}","origin":"{ORIGIN}","crossOrigin":false}}"#,
+        r#"{{"type":"{}","challenge":"{}","origin":"https://{}","crossOrigin":false}}"#,
         ceremony.as_str(),
-        encode(challenge)
+        encode(challenge),
+        rp.id()
     )
     .into_bytes()
 }
@@ -450,8 +467,20 @@ mod tests {
         options["rp"]["id"] = json!("example.com");
         assert!(matches!(Creation::parse(&options), Err(Error::Platform(_))));
 
-        let request = json!({"challenge": "AA", "rpId": "example.com"});
-        assert!(matches!(Request::parse(&request), Err(Error::Platform(_))));
+        for id in ["example.com", "evil.auth.thelemail.com", ""] {
+            let request = json!({"challenge": "AA", "rpId": id});
+            assert!(matches!(Request::parse(&request), Err(Error::Platform(_))));
+        }
+    }
+
+    #[test]
+    fn keeps_the_relying_party_it_was_given() {
+        let request = json!({"challenge": "AA", "rpId": "auth.thelemail.com"});
+        assert_eq!(Request::parse(&request).unwrap().rp, RelyingParty::Unlock);
+        assert_eq!(
+            Creation::parse(&creation_fixture()).unwrap().rp,
+            RelyingParty::Account
+        );
     }
 
     #[test]
@@ -504,16 +533,20 @@ mod tests {
 
     #[test]
     fn builds_client_data_for_windows() {
-        let bytes = client_data(Ceremony::Create, b"foo-bar_baz>\xff");
+        let bytes = client_data(Ceremony::Create, RelyingParty::Account, b"foo-bar_baz>\xff");
         assert_eq!(
             std::str::from_utf8(&bytes).unwrap(),
             r#"{"type":"webauthn.create","challenge":"Zm9vLWJhcl9iYXo-_w","origin":"https://thelemail.com","crossOrigin":false}"#
         );
-        let parsed: Value =
-            serde_json::from_slice(&client_data(Ceremony::Get, &[1, 2, 3])).unwrap();
+        let parsed: Value = serde_json::from_slice(&client_data(
+            Ceremony::Get,
+            RelyingParty::Unlock,
+            &[1, 2, 3],
+        ))
+        .unwrap();
         assert_eq!(parsed["type"], "webauthn.get");
         assert_eq!(parsed["challenge"], "AQID");
-        assert_eq!(parsed["origin"], ORIGIN);
+        assert_eq!(parsed["origin"], "https://auth.thelemail.com");
         assert_eq!(parsed["crossOrigin"], false);
     }
 }

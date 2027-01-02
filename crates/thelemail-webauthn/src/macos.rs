@@ -24,6 +24,9 @@ use objc2_authentication_services::{
     ASAuthorizationPublicKeyCredentialAttestationKindEnterprise,
     ASAuthorizationPublicKeyCredentialAttestationKindIndirect,
     ASAuthorizationPublicKeyCredentialAttestationKindNone,
+    ASAuthorizationPublicKeyCredentialPRFAssertionInput,
+    ASAuthorizationPublicKeyCredentialPRFAssertionInputValues,
+    ASAuthorizationPublicKeyCredentialPRFRegistrationInput,
     ASAuthorizationPublicKeyCredentialParameters, ASAuthorizationPublicKeyCredentialRegistration,
     ASAuthorizationPublicKeyCredentialRegistrationRequest,
     ASAuthorizationPublicKeyCredentialResidentKeyPreferenceDiscouraged,
@@ -48,9 +51,11 @@ use objc2_foundation::{
 };
 use objc2_security::SecTask;
 
-use crate::options::{Conveyance, Creation, Descriptor, RP_ID, Request, Requirement, Transport};
-use crate::response::{Assertion, Registration, UsedAttachment};
-use crate::{Anchor, Attachment, Error, Handle};
+use crate::options::{
+    Conveyance, Creation, Descriptor, RelyingParty, Request, Requirement, Transport,
+};
+use crate::response::{Assertion, Prf, Registration, UsedAttachment};
+use crate::{Anchor, Attachment, Error, Handle, Purpose, Secret, SecretInput};
 
 const ASSOCIATED_DOMAINS: &str = "com.apple.developer.associated-domains";
 
@@ -212,14 +217,34 @@ fn abort(id: u64, expired: bool) {
 }
 
 pub fn supported() -> bool {
+    at_least(13)
+}
+
+pub fn unlock_supported() -> bool {
+    at_least(15)
+}
+
+fn at_least(major: isize) -> bool {
     NSProcessInfo::processInfo().isOperatingSystemAtLeastVersion(NSOperatingSystemVersion {
-        majorVersion: 13,
+        majorVersion: major,
         minorVersion: 0,
         patchVersion: 0,
     })
 }
 
-fn entitled() -> bool {
+fn secret_values(
+    input: &SecretInput,
+) -> Retained<ASAuthorizationPublicKeyCredentialPRFAssertionInputValues> {
+    unsafe {
+        ASAuthorizationPublicKeyCredentialPRFAssertionInputValues::initWithSaltInput1_saltInput2(
+            ASAuthorizationPublicKeyCredentialPRFAssertionInputValues::alloc(),
+            &data(input),
+            None,
+        )
+    }
+}
+
+fn entitled(rp: RelyingParty) -> bool {
     let Some(task) = (unsafe { SecTask::from_self(None) }) else {
         return false;
     };
@@ -230,7 +255,7 @@ fn entitled() -> bool {
     let Some(domains) = value.downcast_ref::<CFArray>() else {
         return false;
     };
-    let wanted = format!("webcredentials:{RP_ID}");
+    let wanted = format!("webcredentials:{}", rp.id());
     let domains = unsafe { domains.cast_unchecked::<CFType>() };
     domains.iter().any(|domain| {
         domain
@@ -260,7 +285,7 @@ fn map_error(error: &NSError) -> Error {
         ASAuthorizationError::MatchedExcludedCredential => Error::InvalidState,
         ASAuthorizationError::Failed if description.contains("not associated with domain") => {
             Error::Unavailable(format!(
-                "{RP_ID} does not list this app under webcredentials: {description}"
+                "the site does not list this app under webcredentials: {description}"
             ))
         }
         ASAuthorizationError::Failed
@@ -386,8 +411,9 @@ fn key_descriptors(
 fn registration_requests(
     creation: &Creation,
     attachment: Attachment,
+    input: Option<&SecretInput>,
 ) -> Result<Vec<Retained<ASAuthorizationRequest>>, Error> {
-    let rp = NSString::from_str(RP_ID);
+    let rp = NSString::from_str(creation.rp.id());
     let challenge = data(&creation.challenge);
     let user_id = data(&creation.user_id);
     let name = NSString::from_str(&creation.user_name);
@@ -410,6 +436,16 @@ fn registration_requests(
             request.setDisplayName(Some(&display_name));
             request.setUserVerificationPreference(user_verification(creation.user_verification)?);
             request.setAttestationPreference(attestation(creation.attestation)?);
+        }
+        if let Some(input) = input {
+            unsafe {
+                request.setPrf(Some(
+                    &ASAuthorizationPublicKeyCredentialPRFRegistrationInput::initWithInputValues(
+                        ASAuthorizationPublicKeyCredentialPRFRegistrationInput::alloc(),
+                        Some(&secret_values(input)),
+                    ),
+                ));
+            }
         }
         if !creation.exclude.is_empty() && request.respondsToSelector(sel!(setExcludedCredentials:))
         {
@@ -458,8 +494,11 @@ fn registration_requests(
     Ok(requests)
 }
 
-fn assertion_requests(request: &Request) -> Result<Vec<Retained<ASAuthorizationRequest>>, Error> {
-    let rp = NSString::from_str(RP_ID);
+fn assertion_requests(
+    request: &Request,
+    purpose: Purpose,
+) -> Result<Vec<Retained<ASAuthorizationRequest>>, Error> {
+    let rp = NSString::from_str(request.rp.id());
     let challenge = data(&request.challenge);
 
     let platform = unsafe {
@@ -472,6 +511,20 @@ fn assertion_requests(request: &Request) -> Result<Vec<Retained<ASAuthorizationR
     unsafe {
         platform.setUserVerificationPreference(user_verification(request.user_verification)?);
         platform.setAllowedCredentials(&platform_descriptors(&request.allow));
+    }
+    if let Purpose::Unlock(input) = purpose {
+        if let Some(input) = input {
+            unsafe {
+                platform.setPrf(Some(
+                    &ASAuthorizationPublicKeyCredentialPRFAssertionInput::initWithInputValues_perCredentialInputValues(
+                        ASAuthorizationPublicKeyCredentialPRFAssertionInput::alloc(),
+                        Some(&secret_values(&input)),
+                        None,
+                    ),
+                ));
+            }
+        }
+        return Ok(vec![Retained::into_super(platform)]);
     }
 
     let key = unsafe {
@@ -500,6 +553,19 @@ fn platform_attachment(attachment: ASAuthorizationPublicKeyCredentialAttachment)
     }
 }
 
+fn registered_prf(passkey: &ASAuthorizationPlatformPublicKeyCredentialRegistration) -> Prf {
+    if !passkey.respondsToSelector(sel!(prf)) {
+        return Prf::default();
+    }
+    match unsafe { passkey.prf() } {
+        Some(output) => Prf {
+            refused: !unsafe { output.isSupported() },
+            secret: unsafe { output.first() }.map(bytes).and_then(Secret::new),
+        },
+        None => Prf::default(),
+    }
+}
+
 fn registration(credential: &AnyObject) -> Result<Registration, Error> {
     let missing = || Error::Platform("the authenticator returned no attestation".into());
     if let Some(passkey) =
@@ -518,6 +584,7 @@ fn registration(credential: &AnyObject) -> Result<Registration, Error> {
                 .ok_or_else(missing)?,
             transports: vec![Transport::Hybrid, Transport::Internal],
             attachment: Some(attachment),
+            prf: registered_prf(passkey),
         });
     }
     if let Some(key) =
@@ -542,6 +609,7 @@ fn registration(credential: &AnyObject) -> Result<Registration, Error> {
                 .ok_or_else(missing)?,
             transports,
             attachment: Some(UsedAttachment::CrossPlatform),
+            prf: Prf::default(),
         });
     }
     Err(Error::Platform(
@@ -558,12 +626,19 @@ fn assertion(credential: &AnyObject) -> Result<Assertion, Error> {
         } else {
             UsedAttachment::Platform
         };
-        return Ok(read_assertion(passkey, attachment));
+        let secret = if passkey.respondsToSelector(sel!(prf)) {
+            unsafe { passkey.prf() }
+                .map(|output| bytes(unsafe { output.first() }))
+                .and_then(Secret::new)
+        } else {
+            None
+        };
+        return Ok(read_assertion(passkey, attachment, secret));
     }
     if let Some(key) =
         credential.downcast_ref::<ASAuthorizationSecurityKeyPublicKeyCredentialAssertion>()
     {
-        return Ok(read_assertion(key, UsedAttachment::CrossPlatform));
+        return Ok(read_assertion(key, UsedAttachment::CrossPlatform, None));
     }
     Err(Error::Platform(
         "the authenticator returned an unexpected credential".into(),
@@ -573,6 +648,7 @@ fn assertion(credential: &AnyObject) -> Result<Assertion, Error> {
 fn read_assertion(
     credential: &(impl ASAuthorizationPublicKeyCredentialAssertion + Message),
     attachment: UsedAttachment,
+    secret: Option<Secret>,
 ) -> Assertion {
     unsafe {
         Assertion {
@@ -582,6 +658,7 @@ fn read_assertion(
             signature: bytes(credential.signature()),
             user_handle: Some(bytes(credential.userID())),
             attachment: Some(attachment),
+            secret,
         }
     }
 }
@@ -589,14 +666,16 @@ fn read_assertion(
 fn begin(
     id: u64,
     anchor: Anchor,
+    rp: RelyingParty,
     timeout: Option<Duration>,
     reply: Reply,
     requests: impl FnOnce() -> Result<Vec<Retained<ASAuthorizationRequest>>, Error>,
 ) {
     let mtm = unsafe { MainThreadMarker::new_unchecked() };
-    if !entitled() {
+    if !entitled(rp) {
         return reply.reject(Error::Unavailable(format!(
-            "this build is not signed with the webcredentials:{RP_ID} associated domain"
+            "this build is not signed with the webcredentials:{} associated domain",
+            rp.id()
         )));
     }
     let Some(window) = presentation_window(mtm, anchor) else {
@@ -666,29 +745,40 @@ impl Drop for Pending {
 pub async fn create(
     creation: Creation,
     attachment: Attachment,
+    input: Option<SecretInput>,
     anchor: Anchor,
 ) -> Result<Registration, Error> {
     let (tx, rx) = oneshot::channel();
     let mut pending = Pending::new();
     let id = pending.id;
     DispatchQueue::main().exec_async(move || {
-        begin(id, anchor, creation.timeout, Reply::Create(tx), || {
-            registration_requests(&creation, attachment)
-        })
+        begin(
+            id,
+            anchor,
+            creation.rp,
+            creation.timeout,
+            Reply::Create(tx),
+            || registration_requests(&creation, attachment, input.as_ref()),
+        )
     });
     let result = rx.await.unwrap_or(Err(Error::Cancelled));
     pending.done = true;
     result
 }
 
-pub async fn get(request: Request, anchor: Anchor) -> Result<Assertion, Error> {
+pub async fn get(request: Request, purpose: Purpose, anchor: Anchor) -> Result<Assertion, Error> {
     let (tx, rx) = oneshot::channel();
     let mut pending = Pending::new();
     let id = pending.id;
     DispatchQueue::main().exec_async(move || {
-        begin(id, anchor, request.timeout, Reply::Get(tx), || {
-            assertion_requests(&request)
-        })
+        begin(
+            id,
+            anchor,
+            request.rp,
+            request.timeout,
+            Reply::Get(tx),
+            || assertion_requests(&request, purpose),
+        )
     });
     let result = rx.await.unwrap_or(Err(Error::Cancelled));
     pending.done = true;

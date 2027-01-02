@@ -7,6 +7,7 @@ mod win32;
 
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use serde_json::Value;
+use zeroize::{Zeroize, Zeroizing};
 
 use crate::options::{Creation, Request};
 
@@ -33,6 +34,42 @@ pub enum Error {
     Unavailable(String),
     #[error("{0}")]
     Platform(String),
+}
+
+pub const SECRET_LENGTH: usize = 32;
+pub type SecretInput = [u8; SECRET_LENGTH];
+
+pub struct Secret(Zeroizing<[u8; SECRET_LENGTH]>);
+
+impl Secret {
+    pub fn new(mut bytes: Vec<u8>) -> Option<Self> {
+        let secret = bytes.as_slice().try_into().ok().map(Zeroizing::new);
+        bytes.zeroize();
+        secret.map(Self)
+    }
+
+    pub fn expose(&self) -> &[u8; SECRET_LENGTH] {
+        &self.0
+    }
+}
+
+impl std::fmt::Debug for Secret {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Secret")
+    }
+}
+
+#[derive(Debug)]
+pub struct Registered {
+    pub credential: Value,
+    pub refused: bool,
+    pub secret: Option<Secret>,
+}
+
+#[derive(Debug)]
+pub struct Asserted {
+    pub credential: Value,
+    pub secret: Option<Secret>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -78,6 +115,10 @@ pub fn supported() -> bool {
     sys::supported()
 }
 
+pub fn unlock_supported() -> bool {
+    sys::unlock_supported()
+}
+
 pub async fn create(
     options: &Value,
     attachment: Attachment,
@@ -87,7 +128,9 @@ pub async fn create(
     if !supported() {
         return Err(Error::Unsupported);
     }
-    Ok(sys::create(creation, attachment, anchor).await?.to_json())
+    Ok(sys::create(creation, attachment, None, anchor)
+        .await?
+        .to_json())
 }
 
 pub async fn get(options: &Value, anchor: Anchor) -> Result<Value, Error> {
@@ -95,7 +138,51 @@ pub async fn get(options: &Value, anchor: Anchor) -> Result<Value, Error> {
     if !supported() {
         return Err(Error::Unsupported);
     }
-    Ok(sys::get(request, anchor).await?.to_json())
+    Ok(sys::get(request, Purpose::Confirm, anchor).await?.to_json())
+}
+
+pub async fn create_unlock(
+    options: &Value,
+    input: SecretInput,
+    anchor: Anchor,
+) -> Result<Registered, Error> {
+    let creation = Creation::parse(options)?;
+    if !unlock_supported() {
+        return Err(Error::Unsupported);
+    }
+    Ok(
+        sys::create(creation, UNLOCK_ATTACHMENT, Some(input), anchor)
+            .await?
+            .into_registered(),
+    )
+}
+
+pub async fn get_unlock(
+    options: &Value,
+    input: Option<SecretInput>,
+    anchor: Anchor,
+) -> Result<Asserted, Error> {
+    let request = Request::parse(options)?;
+    if !unlock_supported() {
+        return Err(Error::Unsupported);
+    }
+    let assertion = sys::get(request, Purpose::Unlock(input), anchor).await?;
+    Ok(Asserted {
+        credential: assertion.to_json(),
+        secret: assertion.secret,
+    })
+}
+
+const UNLOCK_ATTACHMENT: Attachment = if cfg!(target_os = "macos") {
+    Attachment::Platform
+} else {
+    Attachment::Any
+};
+
+#[derive(Clone, Copy)]
+enum Purpose {
+    Confirm,
+    Unlock(Option<SecretInput>),
 }
 
 #[cfg(target_os = "macos")]
@@ -106,7 +193,7 @@ use win32 as sys;
 
 #[cfg(not(any(target_os = "macos", windows)))]
 mod sys {
-    use super::{Anchor, Attachment, Error, Handle};
+    use super::{Anchor, Attachment, Error, Handle, Purpose, SecretInput};
     use crate::options::{Creation, Request};
     use crate::response::{Assertion, Registration};
 
@@ -114,13 +201,22 @@ mod sys {
         false
     }
 
-    pub async fn create(_: Creation, _: Attachment, anchor: Anchor) -> Result<Registration, Error> {
+    pub fn unlock_supported() -> bool {
+        false
+    }
+
+    pub async fn create(
+        _: Creation,
+        _: Attachment,
+        _: Option<SecretInput>,
+        anchor: Anchor,
+    ) -> Result<Registration, Error> {
         match anchor.0 {
             Handle::Detached => Err(Error::Unsupported),
         }
     }
 
-    pub async fn get(_: Request, anchor: Anchor) -> Result<Assertion, Error> {
+    pub async fn get(_: Request, _: Purpose, anchor: Anchor) -> Result<Assertion, Error> {
         match anchor.0 {
             Handle::Detached => Err(Error::Unsupported),
         }

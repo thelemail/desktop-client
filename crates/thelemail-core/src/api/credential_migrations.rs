@@ -17,6 +17,8 @@ wire_enum!(MigrationKind {
     PasswordChange => "password_change",
     RecoveryEnroll => "recovery_enroll",
     RecoveryReset => "recovery_reset",
+    PasskeyEnroll => "passkey_enroll",
+    PasskeyRemove => "passkey_remove",
 });
 
 wire_enum!(MigrationState {
@@ -65,6 +67,9 @@ pub struct Started {
     #[serde(default)]
     #[zeroize(skip)]
     pub removed_kit_id: Option<String>,
+    #[serde(default)]
+    #[zeroize(skip)]
+    pub removed_passkeys: Vec<Value>,
     #[zeroize(skip)]
     pub head_required: bool,
     pub migration_grant: String,
@@ -78,6 +83,7 @@ impl Started {
         source["removedRecordHash"] = json!(self.removed_record_hash);
         source["removedWrapperHash"] = json!(self.removed_wrapper_hash);
         source["removedKitId"] = json!(self.removed_kit_id);
+        source["removedPasskeys"] = json!(self.removed_passkeys);
         source
     }
 }
@@ -170,7 +176,11 @@ pub async fn start_from_recovery(
     reset_token: &str,
     operation_id: &str,
 ) -> Result<Started, ApiError> {
-    let body = json!({ "resetToken": reset_token, "operationId": operation_id });
+    let body = json!({
+        "resetToken": reset_token,
+        "operationId": operation_id,
+        "removesPasskeys": true,
+    });
     api.public(Call::post(format!("{BASE}/from-recovery")).json(&body))
         .await
 }

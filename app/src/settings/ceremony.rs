@@ -16,6 +16,7 @@ use thelemail_ui::zoom::px;
 pub enum Kind {
     Password,
     TwoFactor,
+    Passkey,
     BackupCodes,
     Recovery,
     Keys,
@@ -34,6 +35,7 @@ impl Kind {
         match self {
             Self::Password => Some(m::store_ceremony_done_password()),
             Self::TwoFactor => Some(m::store_ceremony_done_twofa()),
+            Self::Passkey => Some(m::settings_passkey_done_title()),
             Self::BackupCodes => None,
             Self::Recovery => Some(m::offline_kit_done_title()),
             Self::Keys => Some(m::store_ceremony_done_keys()),
@@ -159,6 +161,26 @@ pub fn done_screen(
     desc: impl Into<SharedString>,
     theme: Theme,
 ) -> gpui_kit::Div {
+    let tint = (ColorToken::Success100, ColorToken::Success700);
+    outcome_screen(icon, tint, title, desc, theme)
+}
+
+pub fn warning_screen(
+    title: impl Into<SharedString>,
+    desc: impl Into<SharedString>,
+    theme: Theme,
+) -> gpui_kit::Div {
+    let tint = (ColorToken::Warning100, ColorToken::Warning700);
+    outcome_screen(IconName::Warning, tint, title, desc, theme)
+}
+
+fn outcome_screen(
+    icon: IconName,
+    (fill, ink): (ColorToken, ColorToken),
+    title: impl Into<SharedString>,
+    desc: impl Into<SharedString>,
+    theme: Theme,
+) -> gpui_kit::Div {
     div()
         .flex()
         .flex_col()
@@ -170,8 +192,8 @@ pub fn done_screen(
             icon,
             56.0,
             24.0,
-            theme.color(ColorToken::Success100),
-            theme.color(ColorToken::Success700),
+            theme.color(fill),
+            theme.color(ink),
         ))
         .child(
             div()

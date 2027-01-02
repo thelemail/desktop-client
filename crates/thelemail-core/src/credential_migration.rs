@@ -21,6 +21,8 @@ use crate::productkeys::{self, Blocked};
 use crate::recovery::offline;
 use crate::successor::{self, HeadError, lost_response};
 
+pub mod passkey;
+
 const RESEND_ATTEMPTS: u32 = 3;
 const RESEND_DELAY: Duration = Duration::from_millis(400);
 const POLL: Duration = Duration::from_secs(1);
@@ -272,6 +274,35 @@ async fn drop_migration(core: &Core, account_id: &str, migration_id: &str) {
 }
 
 impl Run {
+    fn new(
+        core: &Arc<Core>,
+        account_id: &str,
+        source: Value,
+        grant: Zeroizing<String>,
+        background: bool,
+    ) -> Result<Self, ChangeError> {
+        let migration_id = source
+            .get("migrationId")
+            .and_then(Value::as_str)
+            .ok_or(ChangeError::Server)?
+            .to_owned();
+        let run = Self {
+            core: core.clone(),
+            account_id: account_id.to_owned(),
+            migration_id,
+            grant,
+            reset: source["kind"] == MigrationKind::RecoveryReset.as_str(),
+            account: None,
+            head_mark: None,
+            background,
+            source,
+        };
+        if !run.reset {
+            core.credentials().write(account_id, &run.migration_id);
+        }
+        Ok(run)
+    }
+
     async fn guarded<T>(
         &self,
         work: impl Future<Output = Result<T, ChangeError>>,
@@ -441,14 +472,21 @@ impl Run {
         self.activate().await
     }
 
+    async fn activated(&self) -> Result<Migration, ChangeError> {
+        match resend(|| api::activate(self.core.api(), &self.migration_id, &self.grant)).await {
+            Ok(first) => Ok(first),
+            Err(err) if lost_response(&err) => Err(ChangeError::Unconfirmed),
+            Err(err) => self.guarded(async { Err(err.into()) }).await,
+        }
+    }
+
+    async fn settle(&self) -> Result<(), ChangeError> {
+        let first = self.activated().await?;
+        self.close(first).await
+    }
+
     async fn activate(self) -> Result<(), ChangeError> {
-        let first =
-            resend(|| api::activate(self.core.api(), &self.migration_id, &self.grant)).await;
-        let first = match first {
-            Ok(first) => first,
-            Err(err) if lost_response(&err) => return Err(ChangeError::Unconfirmed),
-            Err(err) => return self.guarded(async { Err(err.into()) }).await,
-        };
+        let first = self.activated().await?;
         if self.background && first.state == MigrationState::Activating {
             tokio::spawn(async move {
                 if let Err(err) = self.close(first).await {
@@ -478,11 +516,13 @@ impl Run {
     }
 
     fn commit(&self) {
-        let committed = self
-            .core
-            .keystore()
-            .credential_target_commit(&self.account_id, &self.source);
-        if let Err(err) = committed {
+        let keeps_secret = self.source["kind"] == MigrationKind::PasskeyRemove.as_str();
+        if !keeps_secret
+            && let Err(err) = self
+                .core
+                .keystore()
+                .credential_target_commit(&self.account_id, &self.source)
+        {
             tracing::warn!("credential migration: the new credential was not taken: {err}");
             crate::keystore::forget_persisted(&self.core, &self.account_id);
         }
@@ -501,24 +541,8 @@ async fn migrate(
     background: bool,
     progress: &(dyn Fn(Step) + Send + Sync),
 ) -> Result<Outcome, ChangeError> {
-    let source = started.source();
-    let Some(migration_id) = source.get("migrationId").and_then(Value::as_str) else {
-        return Err(ChangeError::Server);
-    };
-    let mut run = Run {
-        core: core.clone(),
-        account_id: account_id.to_owned(),
-        migration_id: migration_id.to_owned(),
-        grant: Zeroizing::new(started.migration_grant.clone()),
-        reset: source["kind"] == MigrationKind::RecoveryReset.as_str(),
-        account: None,
-        head_mark: None,
-        background,
-        source,
-    };
-    if !run.reset {
-        core.credentials().write(account_id, &run.migration_id);
-    }
+    let grant = Zeroizing::new(started.migration_grant.clone());
+    let mut run = Run::new(core, account_id, started.source(), grant, background)?;
     let staged = run.stage(secret, started.head_required).await;
     run.guarded(async { staged }).await?;
     let (login, answer) = run.guarded(run.target_login(secret)).await?;
@@ -644,7 +668,9 @@ pub(crate) async fn reset_by_recovery(
     let started =
         resend(|| api::start_from_recovery(core.api(), reset_token, &operation_id)).await?;
     let secret = Secret::Password(new_password);
-    without_factor(migrate(core, account_id, secret, started, false, progress).await?).await
+    without_factor(migrate(core, account_id, secret, started, false, progress).await?).await?;
+    core.passkeys().forget(account_id);
+    Ok(())
 }
 
 pub async fn resume(core: &Arc<Core>, account_id: &str) -> Result<Option<MigrationKind>, ApiError> {

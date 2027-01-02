@@ -6,23 +6,28 @@ use windows::Win32::Foundation::{
     ERROR_TIMEOUT, HWND, NTE_EXISTS, NTE_NOT_SUPPORTED, NTE_USER_CANCELLED,
 };
 use windows::Win32::Networking::WindowsWebServices::{
-    WEBAUTHN_API_VERSION_1, WEBAUTHN_API_VERSION_3, WEBAUTHN_ASSERTION,
-    WEBAUTHN_ASSERTION_VERSION_4, WEBAUTHN_ATTESTATION_CONVEYANCE_PREFERENCE_DIRECT,
+    WEBAUTHN_API_VERSION_1, WEBAUTHN_API_VERSION_3, WEBAUTHN_API_VERSION_6, WEBAUTHN_ASSERTION,
+    WEBAUTHN_ASSERTION_VERSION_3, WEBAUTHN_ASSERTION_VERSION_4,
+    WEBAUTHN_ATTESTATION_CONVEYANCE_PREFERENCE_DIRECT,
     WEBAUTHN_ATTESTATION_CONVEYANCE_PREFERENCE_INDIRECT,
     WEBAUTHN_ATTESTATION_CONVEYANCE_PREFERENCE_NONE, WEBAUTHN_AUTHENTICATOR_ATTACHMENT_ANY,
     WEBAUTHN_AUTHENTICATOR_ATTACHMENT_CROSS_PLATFORM, WEBAUTHN_AUTHENTICATOR_ATTACHMENT_PLATFORM,
     WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS,
     WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS_VERSION_4,
+    WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS_VERSION_6,
     WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS,
     WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_VERSION_3,
-    WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_VERSION_4, WEBAUTHN_CLIENT_DATA,
+    WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_VERSION_4,
+    WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_VERSION_6, WEBAUTHN_CLIENT_DATA,
     WEBAUTHN_CLIENT_DATA_CURRENT_VERSION, WEBAUTHN_COSE_CREDENTIAL_PARAMETER,
     WEBAUTHN_COSE_CREDENTIAL_PARAMETER_CURRENT_VERSION, WEBAUTHN_COSE_CREDENTIAL_PARAMETERS,
     WEBAUTHN_CREDENTIAL_ATTESTATION, WEBAUTHN_CREDENTIAL_ATTESTATION_VERSION_3,
-    WEBAUTHN_CREDENTIAL_EX, WEBAUTHN_CREDENTIAL_EX_CURRENT_VERSION, WEBAUTHN_CREDENTIAL_LIST,
+    WEBAUTHN_CREDENTIAL_ATTESTATION_VERSION_5, WEBAUTHN_CREDENTIAL_EX,
+    WEBAUTHN_CREDENTIAL_EX_CURRENT_VERSION, WEBAUTHN_CREDENTIAL_LIST,
     WEBAUTHN_CREDENTIAL_TYPE_PUBLIC_KEY, WEBAUTHN_CTAP_TRANSPORT_BLE,
     WEBAUTHN_CTAP_TRANSPORT_HYBRID, WEBAUTHN_CTAP_TRANSPORT_INTERNAL, WEBAUTHN_CTAP_TRANSPORT_NFC,
-    WEBAUTHN_CTAP_TRANSPORT_USB, WEBAUTHN_HASH_ALGORITHM_SHA_256, WEBAUTHN_RP_ENTITY_INFORMATION,
+    WEBAUTHN_CTAP_TRANSPORT_USB, WEBAUTHN_HASH_ALGORITHM_SHA_256, WEBAUTHN_HMAC_SECRET_SALT,
+    WEBAUTHN_HMAC_SECRET_SALT_VALUES, WEBAUTHN_RP_ENTITY_INFORMATION,
     WEBAUTHN_RP_ENTITY_INFORMATION_CURRENT_VERSION, WEBAUTHN_USER_ENTITY_INFORMATION,
     WEBAUTHN_USER_ENTITY_INFORMATION_CURRENT_VERSION,
     WEBAUTHN_USER_VERIFICATION_REQUIREMENT_DISCOURAGED,
@@ -35,10 +40,11 @@ use windows::Win32::Networking::WindowsWebServices::{
 use windows::core::{GUID, PCWSTR};
 
 use crate::options::{
-    Ceremony, Conveyance, Creation, Descriptor, RP_ID, Request, Requirement, Transport, client_data,
+    Ceremony, Conveyance, Creation, Descriptor, RelyingParty, Request, Requirement, Transport,
+    client_data,
 };
-use crate::response::{Assertion, Registration, UsedAttachment};
-use crate::{Anchor, Attachment, Error, Handle};
+use crate::response::{Assertion, Prf, Registration, UsedAttachment};
+use crate::{Anchor, Attachment, Error, Handle, Purpose, Secret, SecretInput};
 
 const DEFAULT_TIMEOUT: Duration = Duration::from_secs(300);
 
@@ -56,6 +62,10 @@ fn api_version() -> u32 {
 
 pub fn supported() -> bool {
     api_version() >= WEBAUTHN_API_VERSION_1
+}
+
+pub fn unlock_supported() -> bool {
+    api_version() >= WEBAUTHN_API_VERSION_6
 }
 
 fn wide(text: &str) -> Vec<u16> {
@@ -188,8 +198,8 @@ struct ClientData {
 }
 
 impl ClientData {
-    fn new(ceremony: Ceremony, challenge: &[u8]) -> Self {
-        let mut bytes = client_data(ceremony, challenge);
+    fn new(ceremony: Ceremony, rp: RelyingParty, challenge: &[u8]) -> Self {
+        let mut bytes = client_data(ceremony, rp, challenge);
         let raw = WEBAUTHN_CLIENT_DATA {
             dwVersion: WEBAUTHN_CLIENT_DATA_CURRENT_VERSION,
             cbClientDataJSON: bytes.len() as u32,
@@ -220,11 +230,12 @@ fn make_credential(
     hwnd: isize,
     creation: &Creation,
     attachment: Attachment,
+    unlock: bool,
     mut cancellation: Option<GUID>,
 ) -> Result<Registration, Error> {
-    let rp_id = wide(RP_ID);
+    let rp_id = wide(creation.rp.id());
     let rp_name = wide(if creation.rp_name.is_empty() {
-        RP_ID
+        creation.rp.id()
     } else {
         &creation.rp_name
     });
@@ -261,12 +272,14 @@ fn make_credential(
         pCredentialParameters: parameters.as_mut_ptr(),
     };
 
-    let client = ClientData::new(Ceremony::Create, &creation.challenge);
+    let client = ClientData::new(Ceremony::Create, creation.rp, &creation.challenge);
     let mut exclude = CredentialList::new(&creation.exclude);
 
     let modern = api_version() >= WEBAUTHN_API_VERSION_3;
     let mut options = WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS {
-        dwVersion: if modern {
+        dwVersion: if unlock {
+            WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_VERSION_6
+        } else if modern {
             WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_VERSION_4
         } else {
             WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_VERSION_3
@@ -289,6 +302,7 @@ fn make_credential(
     if modern {
         options.bPreferResidentKey = (creation.resident_key == Requirement::Preferred).into();
     }
+    options.bEnablePrf = unlock.into();
 
     let attestation = unsafe {
         WebAuthNAuthenticatorMakeCredential(
@@ -315,19 +329,46 @@ fn make_credential(
         attestation_object: copy(raw.pbAttestationObject, raw.cbAttestationObject),
         transports: transports(used),
         attachment: (used != 0).then(|| used_attachment(used)),
+        prf: Prf {
+            refused: unlock
+                && raw.dwVersion >= WEBAUTHN_CREDENTIAL_ATTESTATION_VERSION_5
+                && !raw.bPrfEnabled.as_bool(),
+            secret: None,
+        },
     })
 }
 
 fn get_assertion(
     hwnd: isize,
     request: &Request,
+    purpose: Purpose,
     mut cancellation: Option<GUID>,
 ) -> Result<Assertion, Error> {
-    let rp_id = wide(RP_ID);
-    let client = ClientData::new(Ceremony::Get, &request.challenge);
+    let rp_id = wide(request.rp.id());
+    let client = ClientData::new(Ceremony::Get, request.rp, &request.challenge);
     let mut allow = CredentialList::new(&request.allow);
+    let mut input = match purpose {
+        Purpose::Unlock(input) => input,
+        Purpose::Confirm => None,
+    };
+    let mut salt = input.as_mut().map(|input| WEBAUTHN_HMAC_SECRET_SALT {
+        cbFirst: input.len() as u32,
+        pbFirst: input.as_mut_ptr(),
+        ..Default::default()
+    });
+    let mut salts = salt.as_mut().map(|salt| WEBAUTHN_HMAC_SECRET_SALT_VALUES {
+        pGlobalHmacSalt: salt,
+        ..Default::default()
+    });
     let options = WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS {
-        dwVersion: WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS_VERSION_4,
+        dwVersion: if salts.is_some() {
+            WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS_VERSION_6
+        } else {
+            WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS_VERSION_4
+        },
+        pHmacSecretSaltValues: salts
+            .as_mut()
+            .map_or(ptr::null_mut(), |salts| salts as *mut _),
         dwTimeoutMilliseconds: milliseconds(request.timeout),
         dwAuthenticatorAttachment: WEBAUTHN_AUTHENTICATOR_ATTACHMENT_ANY,
         dwUserVerificationRequirement: user_verification(request.user_verification),
@@ -355,6 +396,12 @@ fn get_assertion(
     } else {
         0
     };
+    let secret = if salts.is_some() && raw.dwVersion >= WEBAUTHN_ASSERTION_VERSION_3 {
+        unsafe { raw.pHmacSecret.as_ref() }
+            .and_then(|values| Secret::new(copy(values.pbFirst, values.cbFirst)))
+    } else {
+        None
+    };
     Ok(Assertion {
         credential_id: copy(raw.Credential.pbId, raw.Credential.cbId),
         client_data_json: client.bytes.clone(),
@@ -362,6 +409,7 @@ fn get_assertion(
         signature: copy(raw.pbSignature, raw.cbSignature),
         user_handle: Some(copy(raw.pbUserId, raw.cbUserId)),
         attachment: (used != 0).then(|| used_attachment(used)),
+        secret,
     })
 }
 
@@ -416,13 +464,15 @@ async fn run<T: Send + 'static>(
 pub async fn create(
     creation: Creation,
     attachment: Attachment,
+    input: Option<SecretInput>,
     anchor: Anchor,
 ) -> Result<Registration, Error> {
     let hwnd = window(anchor)?;
-    run(move |id| make_credential(hwnd, &creation, attachment, id)).await
+    let unlock = input.is_some();
+    run(move |id| make_credential(hwnd, &creation, attachment, unlock, id)).await
 }
 
-pub async fn get(request: Request, anchor: Anchor) -> Result<Assertion, Error> {
+pub async fn get(request: Request, purpose: Purpose, anchor: Anchor) -> Result<Assertion, Error> {
     let hwnd = window(anchor)?;
-    run(move |id| get_assertion(hwnd, &request, id)).await
+    run(move |id| get_assertion(hwnd, &request, purpose, id)).await
 }

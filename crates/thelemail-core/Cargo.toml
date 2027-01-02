@@ -42,6 +42,7 @@ thelemail-files = { path = "../thelemail-files" }
 thelemail-store = { path = "../thelemail-store" }
 thelemail-state = { path = "../thelemail-state" }
 thelemail-trust = { path = "../thelemail-trust" }
+thelemail-webauthn = { path = "../thelemail-webauthn" }
 thiserror.workspace = true
 tokio = { workspace = true }
 tokio-util.workspace = true

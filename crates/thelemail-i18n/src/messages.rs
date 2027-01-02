@@ -1,7 +1,7 @@
 use crate::plural::{Category, cardinal, ordinal};
 use crate::rich::{Rich, fill};
 use crate::{Locale, locale};
-pub const KEY_COUNT: usize = 3199;
+pub const KEY_COUNT: usize = 3238;
 pub fn account_key_unchecked() -> &'static str {
     match locale() {
         Locale::En => {
@@ -1403,6 +1403,76 @@ pub fn auth_notification_confirm_working() -> &'static str {
         Locale::De => "Wird bestätigt…",
         Locale::Fr => "Confirmation…",
         Locale::Pt => "A confirmar…",
+    }
+}
+pub fn auth_passkey_cannot_open() -> &'static str {
+    match locale() {
+        Locale::En => "That passkey couldn’t open your mail. Use your password instead.",
+        Locale::De => "Dieser Passkey öffnet Ihre E-Mails nicht. Verwenden Sie Ihr Passwort.",
+        Locale::Fr => "Cette clé d’accès n’ouvre pas vos e-mails. Utilisez votre mot de passe.",
+        Locale::Pt => "Esta chave de acesso não abre o seu correio. Use a palavra-passe.",
+    }
+}
+pub fn auth_passkey_confirm_cta() -> &'static str {
+    match locale() {
+        Locale::En => "Open my mail",
+        Locale::De => "Meine E-Mails öffnen",
+        Locale::Fr => "Ouvrir mes e-mails",
+        Locale::Pt => "Abrir o meu correio",
+    }
+}
+pub fn auth_passkey_confirm_title() -> &'static str {
+    match locale() {
+        Locale::En => "Use your passkey once more",
+        Locale::De => "Passkey noch einmal verwenden",
+        Locale::Fr => "Utilisez votre clé d’accès encore une fois",
+        Locale::Pt => "Use a chave de acesso mais uma vez",
+    }
+}
+pub fn auth_passkey_rejected() -> &'static str {
+    match locale() {
+        Locale::En => "That passkey can’t sign in here. Use your password, or try another passkey.",
+        Locale::De => {
+            "Mit diesem Passkey ist hier keine Anmeldung möglich. Verwenden Sie Ihr Passwort oder einen anderen Passkey."
+        }
+        Locale::Fr => {
+            "Cette clé d’accès ne permet pas de se connecter ici. Utilisez votre mot de passe ou une autre clé d’accès."
+        }
+        Locale::Pt => {
+            "Não é possível iniciar sessão aqui com essa chave de acesso. Use a palavra-passe ou outra chave de acesso."
+        }
+    }
+}
+pub fn auth_passkey_sign_in() -> &'static str {
+    match locale() {
+        Locale::En => "Sign in with a passkey",
+        Locale::De => "Mit Passkey anmelden",
+        Locale::Fr => "Se connecter avec une clé d’accès",
+        Locale::Pt => "Iniciar sessão com uma chave de acesso",
+    }
+}
+pub fn auth_passkey_use() -> &'static str {
+    match locale() {
+        Locale::En => "Use a passkey",
+        Locale::De => "Passkey verwenden",
+        Locale::Fr => "Utiliser une clé d’accès",
+        Locale::Pt => "Usar uma chave de acesso",
+    }
+}
+pub fn auth_passkey_use_password() -> &'static str {
+    match locale() {
+        Locale::En => "Use your password instead",
+        Locale::De => "Stattdessen Passwort verwenden",
+        Locale::Fr => "Utiliser votre mot de passe",
+        Locale::Pt => "Usar a palavra-passe",
+    }
+}
+pub fn auth_passkey_waiting() -> &'static str {
+    match locale() {
+        Locale::En => "Waiting for your passkey…",
+        Locale::De => "Warten auf Ihren Passkey…",
+        Locale::Fr => "En attente de votre clé d’accès…",
+        Locale::Pt => "A aguardar a chave de acesso…",
     }
 }
 pub fn auth_password_req_length(count: impl std::fmt::Display) -> String {
@@ -5109,6 +5179,36 @@ pub fn desktop_open_link_title() -> &'static str {
         Locale::De => "Link aus einer E-Mail öffnen",
         Locale::Fr => "Ouvrir un lien reçu par e-mail",
         Locale::Pt => "Abrir uma ligação de um e-mail",
+    }
+}
+pub fn desktop_passkey_confirm_lede() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "The first time on this computer, opening your mail takes a second confirmation. Next time, one is enough."
+        }
+        Locale::De => {
+            "Beim ersten Mal auf diesem Computer ist zum Öffnen Ihrer E-Mails eine zweite Bestätigung nötig. Danach reicht eine."
+        }
+        Locale::Fr => {
+            "La première fois sur cet ordinateur, l’ouverture de vos e-mails demande une seconde confirmation. Ensuite, une seule suffit."
+        }
+        Locale::Pt => {
+            "Na primeira vez neste computador, abrir o seu correio requer uma segunda confirmação. Depois, basta uma."
+        }
+    }
+}
+pub fn desktop_passkey_evaluate() -> &'static str {
+    match locale() {
+        Locale::En => "Passkey created. Use it once so this computer can lock your mail key to it.",
+        Locale::De => {
+            "Passkey erstellt. Verwenden Sie ihn einmal, damit dieser Computer Ihren E-Mail-Schlüssel damit sichern kann."
+        }
+        Locale::Fr => {
+            "Clé d’accès créée. Utilisez-la une fois pour que cet ordinateur protège la clé de vos e-mails avec elle."
+        }
+        Locale::Pt => {
+            "Chave de acesso criada. Use-a uma vez para este computador proteger com ela a chave do seu correio."
+        }
     }
 }
 pub fn desktop_policy_keys_paused() -> &'static str {
@@ -28321,6 +28421,321 @@ pub fn settings_off() -> &'static str {
         Locale::Pt => "Desativado",
     }
 }
+pub fn settings_passkey_confirm() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Use the passkey once more to check that it opens your mail. It starts working after this step."
+        }
+        Locale::De => {
+            "Verwenden Sie den Passkey noch einmal, um zu prüfen, ob er Ihre E-Mails öffnet. Danach ist er einsatzbereit."
+        }
+        Locale::Fr => {
+            "Utilisez la clé d’accès encore une fois pour vérifier qu’elle ouvre vos e-mails. Elle sera active après cette étape."
+        }
+        Locale::Pt => {
+            "Use a chave de acesso mais uma vez para verificar que abre o seu correio. Fica ativa depois deste passo."
+        }
+    }
+}
+pub fn settings_passkey_create() -> &'static str {
+    match locale() {
+        Locale::En => "Create passkey",
+        Locale::De => "Passkey erstellen",
+        Locale::Fr => "Créer la clé d’accès",
+        Locale::Pt => "Criar chave de acesso",
+    }
+}
+pub fn settings_passkey_done_desc(name: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
+    match locale() {
+        Locale::En => fill(
+            "You can now sign in and open your mail with “{name}”.",
+            args,
+        ),
+        Locale::De => fill(
+            "Sie können sich jetzt mit „{name}“ anmelden und Ihre E-Mails öffnen.",
+            args,
+        ),
+        Locale::Fr => fill(
+            "Vous pouvez maintenant vous connecter et ouvrir vos e-mails avec « {name} ».",
+            args,
+        ),
+        Locale::Pt => fill(
+            "Já pode iniciar sessão e abrir o correio com “{name}”.",
+            args,
+        ),
+    }
+}
+pub fn settings_passkey_done_title() -> &'static str {
+    match locale() {
+        Locale::En => "Passkey added",
+        Locale::De => "Passkey hinzugefügt",
+        Locale::Fr => "Clé d’accès ajoutée",
+        Locale::Pt => "Chave de acesso adicionada",
+    }
+}
+pub fn settings_passkey_err_confirm_needed() -> &'static str {
+    match locale() {
+        Locale::En => "Confirm it’s you to add a passkey.",
+        Locale::De => "Bestätigen Sie Ihre Identität, um einen Passkey hinzuzufügen.",
+        Locale::Fr => "Confirmez votre identité pour ajouter une clé d’accès.",
+        Locale::Pt => "Confirme a sua identidade para adicionar uma chave de acesso.",
+    }
+}
+pub fn settings_passkey_err_failed() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "The passkey wasn’t added. Try again. You can delete the unused one from your device."
+        }
+        Locale::De => {
+            "Der Passkey wurde nicht hinzugefügt. Versuchen Sie es erneut. Den ungenutzten können Sie auf Ihrem Gerät löschen."
+        }
+        Locale::Fr => {
+            "La clé d’accès n’a pas été ajoutée. Réessayez. Vous pouvez supprimer de votre appareil celle qui n’a pas servi."
+        }
+        Locale::Pt => {
+            "A chave de acesso não foi adicionada. Tente novamente. Pode apagar do dispositivo a que não foi usada."
+        }
+    }
+}
+pub fn settings_passkey_err_unconfirmed() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "We couldn’t confirm whether the passkey was added. Close this and check your list of passkeys."
+        }
+        Locale::De => {
+            "Es ließ sich nicht bestätigen, ob der Passkey hinzugefügt wurde. Schließen Sie dieses Fenster und prüfen Sie Ihre Passkey-Liste."
+        }
+        Locale::Fr => {
+            "Nous n’avons pas pu confirmer l’ajout de la clé d’accès. Fermez cette fenêtre et vérifiez la liste de vos clés d’accès."
+        }
+        Locale::Pt => {
+            "Não foi possível confirmar se a chave de acesso foi adicionada. Feche esta janela e consulte a sua lista de chaves de acesso."
+        }
+    }
+}
+pub fn settings_passkey_lede() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Your device will ask for your fingerprint, face or PIN, then ask again to check that the passkey really opens your mail."
+        }
+        Locale::De => {
+            "Ihr Gerät fragt nach Fingerabdruck, Gesicht oder PIN und danach noch einmal, um zu prüfen, ob der Passkey Ihre E-Mails wirklich öffnet."
+        }
+        Locale::Fr => {
+            "Votre appareil demandera votre empreinte, votre visage ou votre code, puis une seconde fois pour vérifier que la clé d’accès ouvre bien vos e-mails."
+        }
+        Locale::Pt => {
+            "O dispositivo pede a impressão digital, o rosto ou o PIN e depois volta a pedir, para verificar que a chave de acesso abre mesmo o seu correio."
+        }
+    }
+}
+pub fn settings_passkey_name_hint() -> &'static str {
+    match locale() {
+        Locale::En => "Shown in your list of passkeys.",
+        Locale::De => "Erscheint in Ihrer Passkey-Liste.",
+        Locale::Fr => "Affiché dans la liste de vos clés d’accès.",
+        Locale::Pt => "Aparece na sua lista de chaves de acesso.",
+    }
+}
+pub fn settings_passkey_name_required() -> &'static str {
+    match locale() {
+        Locale::En => "Give this passkey a name.",
+        Locale::De => "Geben Sie diesem Passkey einen Namen.",
+        Locale::Fr => "Donnez un nom à cette clé d’accès.",
+        Locale::Pt => "Dê um nome a esta chave de acesso.",
+    }
+}
+pub fn settings_passkey_point_kit() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "Keep your recovery kit. It is still the way back in if you lose your passkeys and password."
+        }
+        Locale::De => {
+            "Bewahren Sie Ihr Wiederherstellungskit auf. Es bleibt der Weg zurück, wenn Sie Passkeys und Passwort verlieren."
+        }
+        Locale::Fr => {
+            "Gardez votre kit de récupération. Il reste le moyen de revenir si vous perdez vos clés d’accès et votre mot de passe."
+        }
+        Locale::Pt => {
+            "Guarde o kit de recuperação. Continua a ser a forma de voltar a entrar se perder as chaves de acesso e a palavra-passe."
+        }
+    }
+}
+pub fn settings_passkey_point_synced() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "A synced passkey is as safe as the Apple, Google or password manager account that holds it. Protect that account well."
+        }
+        Locale::De => {
+            "Ein synchronisierter Passkey ist so sicher wie das Apple-, Google- oder Passwortmanager-Konto, in dem er liegt. Schützen Sie dieses Konto gut."
+        }
+        Locale::Fr => {
+            "Une clé d’accès synchronisée est aussi sûre que le compte Apple, Google ou le gestionnaire de mots de passe qui la conserve. Protégez bien ce compte."
+        }
+        Locale::Pt => {
+            "Uma chave de acesso sincronizada é tão segura como a conta Apple, Google ou do gestor de palavras-passe que a guarda. Proteja bem essa conta."
+        }
+    }
+}
+pub fn settings_passkey_step_confirm() -> &'static str {
+    match locale() {
+        Locale::En => "Confirm",
+        Locale::De => "Bestätigen",
+        Locale::Fr => "Confirmer",
+        Locale::Pt => "Confirmar",
+    }
+}
+pub fn settings_passkey_step_name() -> &'static str {
+    match locale() {
+        Locale::En => "Name",
+        Locale::De => "Name",
+        Locale::Fr => "Nom",
+        Locale::Pt => "Nome",
+    }
+}
+pub fn settings_passkey_unfit_desc() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "This device or password manager doesn’t support the feature that unlocks mail, so nothing was added. You still need your password or recovery kit to open your mail. You can try another device, or set up a passkey as a second factor."
+        }
+        Locale::De => {
+            "Dieses Gerät oder dieser Passwortmanager unterstützt die Funktion zum Entsperren von E-Mails nicht, daher wurde nichts hinzugefügt. Zum Öffnen Ihrer E-Mails brauchen Sie weiterhin Ihr Passwort oder Ihr Wiederherstellungskit. Versuchen Sie es mit einem anderen Gerät oder richten Sie einen Passkey als zweiten Faktor ein."
+        }
+        Locale::Fr => {
+            "Cet appareil ou ce gestionnaire de mots de passe ne prend pas en charge la fonction qui déverrouille les e-mails, rien n’a donc été ajouté. Il vous faut toujours votre mot de passe ou votre kit de récupération pour ouvrir vos e-mails. Essayez un autre appareil, ou configurez une clé d’accès comme second facteur."
+        }
+        Locale::Pt => {
+            "Este dispositivo ou gestor de palavras-passe não suporta a função que desbloqueia o correio, por isso nada foi adicionado. Continua a precisar da palavra-passe ou do kit de recuperação para abrir o correio. Experimente outro dispositivo ou configure uma chave de acesso como segundo fator."
+        }
+    }
+}
+pub fn settings_passkey_unfit_factor() -> &'static str {
+    match locale() {
+        Locale::En => "Set up as second factor",
+        Locale::De => "Als zweiten Faktor einrichten",
+        Locale::Fr => "Configurer comme second facteur",
+        Locale::Pt => "Configurar como segundo fator",
+    }
+}
+pub fn settings_passkey_unfit_title() -> &'static str {
+    match locale() {
+        Locale::En => "This passkey can’t open your mail",
+        Locale::De => "Dieser Passkey kann Ihre E-Mails nicht öffnen",
+        Locale::Fr => "Cette clé d’accès ne peut pas ouvrir vos e-mails",
+        Locale::Pt => "Esta chave de acesso não consegue abrir o seu correio",
+    }
+}
+pub fn settings_passkeys_add() -> &'static str {
+    match locale() {
+        Locale::En => "Add a passkey",
+        Locale::De => "Passkey hinzufügen",
+        Locale::Fr => "Ajouter une clé d’accès",
+        Locale::Pt => "Adicionar chave de acesso",
+    }
+}
+pub fn settings_passkeys_add_title() -> &'static str {
+    match locale() {
+        Locale::En => "Sign in and open your mail without a password",
+        Locale::De => "Ohne Passwort anmelden und E-Mails öffnen",
+        Locale::Fr => "Se connecter et ouvrir vos e-mails sans mot de passe",
+        Locale::Pt => "Iniciar sessão e abrir o correio sem palavra-passe",
+    }
+}
+pub fn settings_passkeys_desc() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "A passkey signs you in and opens your mail. Your password and recovery kit keep working."
+        }
+        Locale::De => {
+            "Ein Passkey meldet Sie an und öffnet Ihre E-Mails. Passwort und Wiederherstellungskit funktionieren weiterhin."
+        }
+        Locale::Fr => {
+            "Une clé d’accès vous connecte et ouvre vos e-mails. Votre mot de passe et votre kit de récupération restent valables."
+        }
+        Locale::Pt => {
+            "Uma chave de acesso inicia a sessão e abre o seu correio. A palavra-passe e o kit de recuperação continuam a funcionar."
+        }
+    }
+}
+pub fn settings_passkeys_full(count: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("count", &count)];
+    match locale() {
+        Locale::En => fill(
+            "This account has {count} passkeys, the most it can hold. Remove one to add another.",
+            args,
+        ),
+        Locale::De => fill(
+            "Dieses Konto hat {count} Passkeys, mehr sind nicht möglich. Entfernen Sie einen, um einen neuen hinzuzufügen.",
+            args,
+        ),
+        Locale::Fr => fill(
+            "Ce compte a {count} clés d’accès, le maximum. Supprimez-en une pour en ajouter une autre.",
+            args,
+        ),
+        Locale::Pt => fill(
+            "Esta conta tem {count} chaves de acesso, o máximo. Remova uma para adicionar outra.",
+            args,
+        ),
+    }
+}
+pub fn settings_passkeys_load_failed() -> &'static str {
+    match locale() {
+        Locale::En => "Couldn’t load your passkeys.",
+        Locale::De => "Ihre Passkeys konnten nicht geladen werden.",
+        Locale::Fr => "Impossible de charger vos clés d’accès.",
+        Locale::Pt => "Não foi possível carregar as suas chaves de acesso.",
+    }
+}
+pub fn settings_passkeys_remove_confirm() -> &'static str {
+    match locale() {
+        Locale::En => "Remove passkey",
+        Locale::De => "Passkey entfernen",
+        Locale::Fr => "Supprimer la clé d’accès",
+        Locale::Pt => "Remover chave de acesso",
+    }
+}
+pub fn settings_passkeys_remove_desc() -> &'static str {
+    match locale() {
+        Locale::En => {
+            "It will no longer sign you in or open your mail. You can then delete it from your device or password manager too."
+        }
+        Locale::De => {
+            "Er meldet Sie nicht mehr an und öffnet Ihre E-Mails nicht mehr. Danach können Sie ihn auch auf Ihrem Gerät oder in Ihrem Passwortmanager löschen."
+        }
+        Locale::Fr => {
+            "Elle ne vous connectera plus et n’ouvrira plus vos e-mails. Vous pourrez ensuite la supprimer aussi de votre appareil ou de votre gestionnaire de mots de passe."
+        }
+        Locale::Pt => {
+            "Deixará de iniciar sessão e de abrir o seu correio. Depois, pode apagá-la também do dispositivo ou do gestor de palavras-passe."
+        }
+    }
+}
+pub fn settings_passkeys_remove_failed() -> &'static str {
+    match locale() {
+        Locale::En => "The passkey wasn’t removed. Try again.",
+        Locale::De => "Der Passkey wurde nicht entfernt. Versuchen Sie es erneut.",
+        Locale::Fr => "La clé d’accès n’a pas été supprimée. Réessayez.",
+        Locale::Pt => "A chave de acesso não foi removida. Tente novamente.",
+    }
+}
+pub fn settings_passkeys_remove_title(name: impl std::fmt::Display) -> String {
+    let args: &[(&str, &dyn std::fmt::Display)] = &[("name", &name)];
+    match locale() {
+        Locale::En => fill("Remove “{name}”?", args),
+        Locale::De => fill("„{name}“ entfernen?", args),
+        Locale::Fr => fill("Supprimer « {name} » ?", args),
+        Locale::Pt => fill("Remover “{name}”?", args),
+    }
+}
+pub fn settings_passkeys_title() -> &'static str {
+    match locale() {
+        Locale::En => "Passkeys",
+        Locale::De => "Passkeys",
+        Locale::Fr => "Clés d’accès",
+        Locale::Pt => "Chaves de acesso",
+    }
+}
 pub fn settings_plan_business() -> &'static str {
     match locale() {
         Locale::En => "Business",
@@ -29821,6 +30236,22 @@ pub fn settings_security_log_other_sessions_revoked() -> &'static str {
         Locale::De => "Andere Sitzungen abgemeldet",
         Locale::Fr => "Autres sessions déconnectées",
         Locale::Pt => "Outras sessões terminadas",
+    }
+}
+pub fn settings_security_log_passkey_added() -> &'static str {
+    match locale() {
+        Locale::En => "Passkey added",
+        Locale::De => "Passkey hinzugefügt",
+        Locale::Fr => "Clé d’accès ajoutée",
+        Locale::Pt => "Chave de acesso adicionada",
+    }
+}
+pub fn settings_security_log_passkey_removed() -> &'static str {
+    match locale() {
+        Locale::En => "Passkey removed",
+        Locale::De => "Passkey entfernt",
+        Locale::Fr => "Clé d’accès supprimée",
+        Locale::Pt => "Chave de acesso removida",
     }
 }
 pub fn settings_security_log_password_changed() -> &'static str {
